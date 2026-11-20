@@ -95,10 +95,20 @@ public fun openpty(amain: MutPtr, asubord: MutPtr, name: MutPtr, termp: ConstPtr
     }
     val ptemBuf =
         io.github.kotlinmania.rustlang.core.mem
-            .AddressableArrayLocal(ptemBytes, PrimitiveLayouts.U8)
+            .AddressableArrayLocal(
+                ptemBytes,
+                io.github.kotlinmania.rustlang.core.mem.FixedArrayTypeLayout(PrimitiveLayouts.U8, ptemBytes.size),
+                ptemBytes.size,
+                PrimitiveLayouts.U8.strideBytes,
+            )
     val ldtermBuf =
         io.github.kotlinmania.rustlang.core.mem
-            .AddressableArrayLocal(ldtermBytes, PrimitiveLayouts.U8)
+            .AddressableArrayLocal(
+                ldtermBytes,
+                io.github.kotlinmania.rustlang.core.mem.FixedArrayTypeLayout(PrimitiveLayouts.U8, ldtermBytes.size),
+                ldtermBytes.size,
+                PrimitiveLayouts.U8.strideBytes,
+            )
     // Check if the STREAMS modules are already pushed:
     val setup = ioctl(fds, I_FIND, ldtermBuf.rawAddress)
     if (setup < 0) {

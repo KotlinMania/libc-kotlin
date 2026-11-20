@@ -3,8 +3,8 @@ package io.github.kotlinmania.libc.types
 
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
-import io.github.kotlinmania.rustlang.core.mem.MaybeUninit
-import io.github.kotlinmania.rustlang.core.mem.ObjectSlotLayout
+import io.github.kotlinmania.rustlang.core.mem.UnresolvedTypeLayout
+import io.github.kotlinmania.rustlang.core.mem.maybeuninit.MaybeUninit
 
 // Platform-agnostic support types.
 
@@ -17,7 +17,7 @@ import io.github.kotlinmania.rustlang.core.mem.ObjectSlotLayout
  * while providing `Default`.
  */
 internal class Padding<T>(
-    public var value: MaybeUninit<T> = MaybeUninit.uninit(ObjectSlotLayout<T>()),
+    public var value: MaybeUninit<T> = MaybeUninit.uninit(UnresolvedTypeLayout<T>()),
 ) {
     public var field0: MaybeUninit<T>
         get() = value
@@ -50,7 +50,7 @@ internal class Padding<T>(
      */
 
     public companion object {
-        public fun <T> default(): Padding<T> = Padding(MaybeUninit.zeroed(ObjectSlotLayout<T>()))
+        public fun <T> default(): Padding<T> = Padding(MaybeUninit.zeroed(UnresolvedTypeLayout<T>()))
 
         // Note: Change this into zeroed() and use MaybeUninit.zeroed()
         // when we depend on rustc 1.75.0.
@@ -61,7 +61,7 @@ internal class Padding<T>(
         internal fun <T> uninit(): Padding<T> {
             // We can still safely use uninit here, since padding is something
             // that is not meant to be read or written anyways.
-            return Padding(MaybeUninit.uninit(ObjectSlotLayout<T>()))
+            return Padding(MaybeUninit.uninit(UnresolvedTypeLayout<T>()))
         }
     }
 }
