@@ -21,6 +21,9 @@ import io.github.kotlinmania.libc.unix.sysconf
 import io.github.kotlinmania.libc.unix.unlink
 import io.github.kotlinmania.libc.unix.write
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
+import io.github.kotlinmania.rustlang.core.ptr.mutptr.cast
+import io.github.kotlinmania.rustlang.core.ptr.mutptr.castConst
+import io.github.kotlinmania.rustlang.core.ptr.mutptr.isNull
 import kotlin.random.Random
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

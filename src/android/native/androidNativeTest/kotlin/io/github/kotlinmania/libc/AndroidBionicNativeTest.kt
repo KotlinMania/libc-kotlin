@@ -5,6 +5,7 @@ package io.github.kotlinmania.libc
 import io.github.kotlinmania.libc.unix.cinterop.libcUnixAtexit
 import io.github.kotlinmania.libc.unix.dlsym
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.ptr.mutptr.isNull
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.toCPointer
 import kotlin.test.Test

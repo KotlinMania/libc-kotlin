@@ -8,9 +8,11 @@ import io.github.kotlinmania.libc.unix.memcpy
 import io.github.kotlinmania.libc.unix.memset
 import io.github.kotlinmania.libc.unix.realloc
 import io.github.kotlinmania.libc.unix.strlen
-import io.github.kotlinmania.rustlang.alloc.ffi.CString
+import io.github.kotlinmania.rustlang.alloc.ffi.cstr.CString
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.ptr.mutptr.castConst
+import io.github.kotlinmania.rustlang.core.ptr.mutptr.isNull
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
@@ -23,7 +25,7 @@ internal inline fun <R> withCString(
     return try {
         block(cstr.asPtr())
     } finally {
-        cstr.deallocate()
+        cstr.drop()
     }
 }
 
