@@ -18,6 +18,7 @@ import io.github.kotlinmania.libc.unix.setsid
 import io.github.kotlinmania.libc.unix.strcpy
 import io.github.kotlinmania.libc.unix.tcsetattr
 import io.github.kotlinmania.libc.unix.unlockpt
+import io.github.kotlinmania.rustlang.core.mem.FixedArrayTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
@@ -97,7 +98,7 @@ public fun openpty(amain: MutPtr, asubord: MutPtr, name: MutPtr, termp: ConstPtr
         io.github.kotlinmania.rustlang.core.mem
             .AddressableArrayLocal(
                 ptemBytes,
-                io.github.kotlinmania.rustlang.core.mem.FixedArrayTypeLayout(PrimitiveLayouts.U8, ptemBytes.size),
+                FixedArrayTypeLayout(PrimitiveLayouts.U8, ptemBytes.size),
                 ptemBytes.size,
                 PrimitiveLayouts.U8.strideBytes,
             )
@@ -105,7 +106,7 @@ public fun openpty(amain: MutPtr, asubord: MutPtr, name: MutPtr, termp: ConstPtr
         io.github.kotlinmania.rustlang.core.mem
             .AddressableArrayLocal(
                 ldtermBytes,
-                io.github.kotlinmania.rustlang.core.mem.FixedArrayTypeLayout(PrimitiveLayouts.U8, ldtermBytes.size),
+                FixedArrayTypeLayout(PrimitiveLayouts.U8, ldtermBytes.size),
                 ldtermBytes.size,
                 PrimitiveLayouts.U8.strideBytes,
             )
