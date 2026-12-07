@@ -38,6 +38,9 @@ import org.gradle.process.ExecOperations;
  * Compiles per-target C static wrappers and JVM/Android JNI shared libraries.
  */
 public final class FfiBuildSupport {
+    // Kotlin/Native's AndroidLinker uses API 21 for arm64 and x64.
+    private static final String KOTLIN_NATIVE_ANDROID_API = "21";
+
     private FfiBuildSupport() {}
 
     public abstract static class ExecTask extends DefaultTask {
@@ -209,8 +212,6 @@ public final class FfiBuildSupport {
         String variantCap = isDebug ? "Debug" : "Release";
         String variantLower = isDebug ? "debug" : "release";
         String wrapperTaskName = "compile" + ffiName + "Wrapper" + variantCap + "For" + targetCapitalized;
-        Object minSdkProp = project.findProperty("android.minSdk");
-        String androidMinSdk = minSdkProp != null ? minSdkProp.toString().trim() : "24";
         return project.getTasks().register(wrapperTaskName, ExecTask.class, task -> {
             task.setGroup("build");
             task.setDescription("Compiles " + variantLower + " native C/C++ wrapper sources into static libraries for " + konanTargetName);
@@ -219,7 +220,7 @@ public final class FfiBuildSupport {
             File outFile = new File(outDir, ffiWrapperBase + ".a");
             task.getInputs().files(project.fileTree(cinteropDir, spec -> spec.include("*.c", "*.cpp", "*.S", "*.s", "*.h", "*.hpp")));
             if (konanTargetName.startsWith("android")) {
-                task.getInputs().property("androidMinSdk", androidMinSdk);
+                task.getInputs().property("androidNativeApiLevel", KOTLIN_NATIVE_ANDROID_API);
                 task.getInputs().property("androidArm64BranchProtection", konanTargetName.contains("arm64") ? "standard" : "none");
             }
             if (konanTargetName.startsWith("linux")) {
@@ -271,7 +272,7 @@ public final class FfiBuildSupport {
                     String asmStem = dotIdx > 0 ? asmName.substring(0, dotIdx) : asmName;
                     File asmObj = new File(outDir, "asm_" + i + "_" + asmStem + ".o");
                     if (compileSingleNativeObject(
-                        project, konanTargetName, konanDataDir, konanDeps, androidMinSdk,
+                        project, konanTargetName, konanDataDir, konanDeps,
                         isDebug, isMac, isLinux, isWindows, execOps, asmFile, asmObj
                     ) && asmObj.isFile()) {
                         asmObjFiles.add(asmObj);
@@ -289,7 +290,7 @@ public final class FfiBuildSupport {
                     }
 
                     boolean compiledLocally = compileSingleNativeObject(
-                        project, konanTargetName, konanDataDir, konanDeps, androidMinSdk,
+                        project, konanTargetName, konanDataDir, konanDeps,
                         isDebug, isMac, isLinux, isWindows, execOps, srcFile, tempObj
                     );
                     if (compiledLocally) {
@@ -430,12 +431,7 @@ public final class FfiBuildSupport {
             task.doLast(t -> {
                 File root = project.getLayout().getBuildDirectory()
                     .dir("generated/jniResources/" + projectNsPath + "/native").get().getAsFile();
-                List<String> required = List.of(
-                    "macos-aarch64/lib" + ffiNameLower + "_jni.dylib",
-                    "linux-x86_64/lib" + ffiNameLower + "_jni.so",
-                    "linux-aarch64/lib" + ffiNameLower + "_jni.so",
-                    "windows-x86_64/" + ffiNameLower + "_jni.dll"
-                );
+                List<String> required = resolveRequiredJniPayloads(project, ffiNameLower, isWindowsHost, isMacHost);
                 for (String rel : required) {
                     if (!new File(root, rel).isFile()) {
                         throw new GradleException("Missing release JNI payload: " + rel);
@@ -445,6 +441,95 @@ public final class FfiBuildSupport {
         });
 
         return packageFfiJni;
+    }
+
+    private static boolean isProjectTargetEnabled(Project project, String targetName) {
+        Object raw = project.findProperty("project.target." + targetName);
+        if (raw == null) {
+            return true;
+        }
+        return !"false".equalsIgnoreCase(raw.toString().trim());
+    }
+
+    private static String jniPayloadForHostSlug(String hostSlug, String ffiNameLower) {
+        return switch (hostSlug) {
+            case "macos-aarch64" -> "macos-aarch64/lib" + ffiNameLower + "_jni.dylib";
+            case "linux-x86_64" -> "linux-x86_64/lib" + ffiNameLower + "_jni.so";
+            case "linux-aarch64" -> "linux-aarch64/lib" + ffiNameLower + "_jni.so";
+            case "windows-x86_64" -> "windows-x86_64/" + ffiNameLower + "_jni.dll";
+            default -> throw new GradleException(
+                "Unsupported project.ffi.jvm.hosts entry '" + hostSlug
+                    + "' (expected macos-aarch64, linux-x86_64, linux-aarch64, or windows-x86_64)"
+            );
+        };
+    }
+
+    private static List<String> resolveRequiredJniPayloads(
+        Project project,
+        String ffiNameLower,
+        boolean isWindowsHost,
+        boolean isMacHost
+    ) {
+        Object explicitHostsObj = project.findProperty("project.ffi.jvm.hosts");
+        if (explicitHostsObj != null && !explicitHostsObj.toString().trim().isEmpty()) {
+            List<String> explicit = new ArrayList<>();
+            for (String token : explicitHostsObj.toString().split(",")) {
+                String slug = token.trim();
+                if (!slug.isEmpty()) {
+                    String payload = jniPayloadForHostSlug(slug, ffiNameLower);
+                    if (!explicit.contains(payload)) {
+                        explicit.add(payload);
+                    }
+                }
+            }
+            if (!explicit.isEmpty()) {
+                return explicit;
+            }
+        }
+
+        List<String> derived = new ArrayList<>();
+        if (isProjectTargetEnabled(project, "macosArm64")) {
+            derived.add(jniPayloadForHostSlug("macos-aarch64", ffiNameLower));
+        }
+        if (isProjectTargetEnabled(project, "linuxX64")) {
+            derived.add(jniPayloadForHostSlug("linux-x86_64", ffiNameLower));
+        }
+        if (isProjectTargetEnabled(project, "linuxArm64")) {
+            derived.add(jniPayloadForHostSlug("linux-aarch64", ffiNameLower));
+        }
+        if (isProjectTargetEnabled(project, "mingwX64")) {
+            derived.add(jniPayloadForHostSlug("windows-x86_64", ffiNameLower));
+        }
+        if (!derived.isEmpty()) {
+            return derived;
+        }
+
+        String hostPlatform = isWindowsHost ? "windows" : (isMacHost ? "macos" : "linux");
+        String archRaw = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
+        String hostArchitecture = ("aarch64".equals(archRaw) || "arm64".equals(archRaw)) ? "aarch64" : "x86_64";
+        return List.of(jniPayloadForHostSlug(hostPlatform + "-" + hostArchitecture, ffiNameLower));
+    }
+
+    private static List<String> resolveWindowsJniLinkFlags(Project project) {
+        java.util.LinkedHashSet<String> flags = new java.util.LinkedHashSet<>();
+        flags.add("-lws2_32");
+        Object extraObj = project.findProperty("project.ffi.jvm.windowsLibraries");
+        if (extraObj != null) {
+            for (String raw : extraObj.toString().split(",")) {
+                String token = raw.trim();
+                if (token.isEmpty()) {
+                    continue;
+                }
+                if (token.startsWith("-l")) {
+                    flags.add(token);
+                } else if (token.toLowerCase(Locale.ROOT).endsWith(".lib")) {
+                    flags.add("-l" + token.substring(0, token.length() - 4));
+                } else {
+                    flags.add("-l" + token);
+                }
+            }
+        }
+        return new ArrayList<>(flags);
     }
 
     private static TaskProvider<ExecTask> registerJniVariantTask(
@@ -559,7 +644,7 @@ public final class FfiBuildSupport {
                     cmd.add("-o");
                     cmd.add(outFile.getAbsolutePath());
                     if (isWindowsHost) {
-                        cmd.add("-lws2_32");
+                        cmd.addAll(resolveWindowsJniLinkFlags(project));
                     }
                     task.getExecOperations().exec(s -> s.commandLine(cmd)).assertNormalExitValue();
                 } finally {
@@ -639,10 +724,12 @@ public final class FfiBuildSupport {
             task.setGroup("build");
             task.setDescription("Compiles " + variantLower + " Android JNI C sources into shared libraries");
             if (nativeFfiEnabled && nativeFfiCompileWrapper) {
-                task.dependsOn(
-                    "compile" + ffiName + "Wrapper" + variantCap + "ForAndroidNativeArm64",
-                    "compile" + ffiName + "Wrapper" + variantCap + "ForAndroidNativeX64"
-                );
+                for (String androidNativeCap : List.of("AndroidNativeArm64", "AndroidNativeX64")) {
+                    String wrapperTask = "compile" + ffiName + "Wrapper" + variantCap + "For" + androidNativeCap;
+                    if (project.getTasks().getNames().contains(wrapperTask)) {
+                        task.dependsOn(wrapperTask);
+                    }
+                }
             }
             task.getInputs().property("androidMinSdk", configuredMinSdk);
             task.getInputs().property("androidArm64BranchProtection", "standard");
@@ -1086,7 +1173,6 @@ public final class FfiBuildSupport {
         String konanTargetName,
         File konanDataDir,
         File konanDeps,
-        String androidMinSdk,
         boolean isDebug,
         boolean isMac,
         boolean isLinux,
@@ -1135,9 +1221,8 @@ public final class FfiBuildSupport {
             File sysroot = new File(ndkDir, "sysroot");
             String clangSuffix = isCpp ? "clang++" : "clang";
             boolean isArm64 = konanTargetName.contains("arm64");
-            File clangBin = isArm64
-                ? new File(ndkDir, "bin/aarch64-linux-android" + androidMinSdk + "-" + clangSuffix)
-                : new File(ndkDir, "bin/x86_64-linux-android" + androidMinSdk + "-" + clangSuffix);
+            String clangTarget = isArm64 ? "aarch64-linux-android" : "x86_64-linux-android";
+            File clangBin = new File(ndkDir, "bin/" + clangTarget + KOTLIN_NATIVE_ANDROID_API + "-" + clangSuffix);
             if (clangBin.exists() && sysroot.exists()) {
                 List<String> cmd = new ArrayList<>(List.of(
                     clangBin.getAbsolutePath(), "--sysroot=" + sysroot.getAbsolutePath(), "-fPIC"

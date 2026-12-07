@@ -55,13 +55,6 @@ permissions:
   contents: read
 
 jobs:
-  jni:
-    if: >-
-      (inputs.target == '' || inputs.target == 'all' || inputs.target == 'jvm' || inputs.target == 'js')
-    uses: ./.github/workflows/jni-payloads.yml
-    permissions:
-      contents: read
-
   jvm:
     if: >-
       (inputs.target == '' || inputs.target == 'all' || inputs.target == 'jvm') &&
