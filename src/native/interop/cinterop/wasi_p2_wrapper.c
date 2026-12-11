@@ -78,12 +78,12 @@ int32_t libcWasiP2Getpeername(int32_t arg0Socket, void* addr, void* addrlen) {
     return (int32_t)getpeername(arg0Socket, addr, addrlen);
 }
 
-int64_t libcWasiP2Sendto(int32_t arg0Socket, void* buffer, uint64_t length, int32_t flags, void* addr, uint32_t addrlen) {
-    return (int64_t)sendto(arg0Socket, buffer, length, flags, addr, addrlen);
+int32_t libcWasiP2Sendto(int32_t arg0Socket, void* buffer, uint32_t length, int32_t flags, void* addr, uint32_t addrlen) {
+    return (int32_t)sendto(arg0Socket, buffer, length, flags, addr, addrlen);
 }
 
-int64_t libcWasiP2Recvfrom(int32_t arg0Socket, void* buffer, uint64_t length, int32_t flags, void* addr, void* addrlen) {
-    return (int64_t)recvfrom(arg0Socket, buffer, length, flags, addr, addrlen);
+int32_t libcWasiP2Recvfrom(int32_t arg0Socket, void* buffer, uint32_t length, int32_t flags, void* addr, void* addrlen) {
+    return (int32_t)recvfrom(arg0Socket, buffer, length, flags, addr, addrlen);
 }
 
 int32_t libcWasiP2Getsockopt(int32_t sockfd, int32_t level, int32_t optname, void* optval, void* optlen) {

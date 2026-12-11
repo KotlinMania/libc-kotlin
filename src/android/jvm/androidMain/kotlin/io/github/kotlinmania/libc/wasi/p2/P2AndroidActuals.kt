@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.wasi.p2
 
@@ -39,10 +39,10 @@ private object WasiP2JniBridge {
     external fun libcWasiP2Getpeername(socket: Int, addr: Long, addrlen: Long): Int
 
     @JvmStatic
-    external fun libcWasiP2Sendto(socket: Int, buffer: Long, length: Long, flags: Int, addr: Long, addrlen: Int): Long
+    external fun libcWasiP2Sendto(socket: Int, buffer: Long, length: Int, flags: Int, addr: Long, addrlen: Int): Int
 
     @JvmStatic
-    external fun libcWasiP2Recvfrom(socket: Int, buffer: Long, length: Long, flags: Int, addr: Long, addrlen: Long): Long
+    external fun libcWasiP2Recvfrom(socket: Int, buffer: Long, length: Int, flags: Int, addr: Long, addrlen: Long): Int
 
     @JvmStatic
     external fun libcWasiP2Getsockopt(sockfd: Int, level: Int, optname: Int, optval: Long, optlen: Long): Int
@@ -85,10 +85,10 @@ public actual fun getpeername(socket: CInt, addr: MutPtr, addrlen: MutPtr): CInt
     WasiP2JniBridge.libcWasiP2Getpeername(socket, addr.rawAddress, addrlen.rawAddress)
 
 public actual fun sendto(socket: CInt, buffer: ConstPtr, length: SizeT, flags: CInt, addr: ConstPtr, addrlen: SocklenT): SsizeT =
-    WasiP2JniBridge.libcWasiP2Sendto(socket, buffer.rawAddress, length.toLong(), flags, addr.rawAddress, addrlen.toInt())
+    WasiP2JniBridge.libcWasiP2Sendto(socket, buffer.rawAddress, length.toInt(), flags, addr.rawAddress, addrlen.toInt())
 
 public actual fun recvfrom(socket: CInt, buffer: MutPtr, length: SizeT, flags: CInt, addr: MutPtr, addrlen: MutPtr): SsizeT =
-    WasiP2JniBridge.libcWasiP2Recvfrom(socket, buffer.rawAddress, length.toLong(), flags, addr.rawAddress, addrlen.rawAddress)
+    WasiP2JniBridge.libcWasiP2Recvfrom(socket, buffer.rawAddress, length.toInt(), flags, addr.rawAddress, addrlen.rawAddress)
 
 public actual fun getsockopt(sockfd: CInt, level: CInt, optname: CInt, optval: MutPtr, optlen: MutPtr): CInt =
     WasiP2JniBridge.libcWasiP2Getsockopt(sockfd, level, optname, optval.rawAddress, optlen.rawAddress)

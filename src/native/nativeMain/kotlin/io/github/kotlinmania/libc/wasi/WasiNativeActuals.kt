@@ -1,8 +1,7 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.wasi
 
-import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CDouble
 import io.github.kotlinmania.libc.CFloat
 import io.github.kotlinmania.libc.CInt
@@ -31,6 +30,9 @@ import io.github.kotlinmania.libc.wasi.cinterop.libcWasiChmod
 import io.github.kotlinmania.libc.wasi.cinterop.libcWasiClearenv
 import io.github.kotlinmania.libc.wasi.cinterop.libcWasiClearerr
 import io.github.kotlinmania.libc.wasi.cinterop.libcWasiClock
+import io.github.kotlinmania.libc.wasi.cinterop.libcWasiClockGetres
+import io.github.kotlinmania.libc.wasi.cinterop.libcWasiClockGettime
+import io.github.kotlinmania.libc.wasi.cinterop.libcWasiClockNanosleep
 import io.github.kotlinmania.libc.wasi.cinterop.libcWasiClose
 import io.github.kotlinmania.libc.wasi.cinterop.libcWasiClosedir
 import io.github.kotlinmania.libc.wasi.cinterop.libcWasiCreat
@@ -301,6 +303,7 @@ import io.github.kotlinmania.libc.wasi.cinterop.libcWasiWritev
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
@@ -518,13 +521,13 @@ public actual fun nanosleep(a: ConstPtr, b: MutPtr): CInt =
     libcWasiNanosleep(a.rawAddress.toCPointer<ByteVar>(), b.rawAddress.toCPointer<ByteVar>())
 
 public actual fun clockGetres(a: ClockidT, b: MutPtr): CInt =
-    0
+    libcWasiClockGetres(a.value.rawAddress.toCPointer<ByteVar>(), b.rawAddress.toCPointer<ByteVar>())
 
 public actual fun clockGettime(a: ClockidT, b: MutPtr): CInt =
-    0
+    libcWasiClockGettime(a.value.rawAddress.toCPointer<ByteVar>(), b.rawAddress.toCPointer<ByteVar>())
 
 public actual fun clockNanosleep(a: ClockidT, a2: CInt, b: ConstPtr, c: MutPtr): CInt =
-    0
+    libcWasiClockNanosleep(a.value.rawAddress.toCPointer<ByteVar>(), a2, b.rawAddress.toCPointer<ByteVar>(), c.rawAddress.toCPointer<ByteVar>())
 
 public actual fun isalnum(c: CInt): CInt =
     libcWasiIsalnum(c)
@@ -986,7 +989,7 @@ public actual fun wasilibcUnlinkat(fd: CInt, path: ConstPtr): CInt =
 public actual fun wasilibcRmdirat(fd: CInt, path: ConstPtr): CInt =
     libcWasiWasilibcRmdirat(fd, path.rawAddress.toCPointer<ByteVar>())
 
-public actual fun wasilibcFindRelpath(path: ConstPtr, absPrefix: MutPtr, relativePath: MutPtr, relativePathLen: ULong): CInt =
+public actual fun wasilibcFindRelpath(path: ConstPtr, absPrefix: MutPtr, relativePath: MutPtr, relativePathLen: UInt): CInt =
     libcWasiWasilibcFindRelpath(path.rawAddress.toCPointer<ByteVar>(), absPrefix.rawAddress.toCPointer<ByteVar>(), relativePath.rawAddress.toCPointer<ByteVar>(), relativePathLen)
 
 public actual fun wasilibcTell(fd: CInt): OffT =
@@ -1004,7 +1007,7 @@ public actual fun wasilibcNocwdLinkat(olddirfd: CInt, oldpath: ConstPtr, newdirf
 public actual fun wasilibcNocwdSymlinkat(target: ConstPtr, dirfd: CInt, path: ConstPtr): CInt =
     libcWasiWasilibcNocwdSymlinkat(target.rawAddress.toCPointer<ByteVar>(), dirfd, path.rawAddress.toCPointer<ByteVar>())
 
-public actual fun wasilibcNocwdReadlinkat(dirfd: CInt, path: ConstPtr, buf: MutPtr, bufsize: ULong): Long =
+public actual fun wasilibcNocwdReadlinkat(dirfd: CInt, path: ConstPtr, buf: MutPtr, bufsize: UInt): Int =
     libcWasiWasilibcNocwdReadlinkat(dirfd, path.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), bufsize)
 
 public actual fun wasilibcNocwdFaccessat(dirfd: CInt, path: ConstPtr, mode: CInt, flags: CInt): CInt =

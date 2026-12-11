@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
+@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.wasi
 
@@ -55,7 +55,9 @@ public actual fun alignedAlloc(a: SizeT, b: SizeT): MutPtr =
 public actual fun calloc(amt: SizeT, amt2: SizeT): MutPtr =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiCalloc")
 
-public actual fun free(ptr: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiFree")
+public actual fun free(ptr: MutPtr) {
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiFree")
+}
 
 public actual fun getenv(s: ConstPtr): MutPtr =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiGetenv")
@@ -73,7 +75,7 @@ public actual fun sbrk(increment: IntptrT): MutPtr =
 private external fun wasiLibcWasiRand(): Int
 
 public actual fun rand(): CInt =
-    wasiLibcWasiRand()
+    wasiLibcWasiRand().toInt()
 
 public actual fun read(fd: CInt, ptr: MutPtr, size: SizeT): SsizeT =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiRead")
@@ -91,7 +93,7 @@ public actual fun unsetenv(k: ConstPtr): CInt =
 private external fun wasiLibcWasiClearenv(): Int
 
 public actual fun clearenv(): CInt =
-    wasiLibcWasiClearenv()
+    wasiLibcWasiClearenv().toInt()
 
 public actual fun write(fd: CInt, ptr: ConstPtr, size: SizeT): SsizeT =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiWrite")
@@ -120,7 +122,9 @@ public actual fun ferror(f: MutPtr): CInt =
 public actual fun fflush(f: MutPtr): CInt =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiFflush")
 
-public actual fun clearerr(f: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiClearerr")
+public actual fun clearerr(f: MutPtr) {
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiClearerr")
+}
 
 public actual fun fseek(f: MutPtr, b: CLong, c: CInt): CInt =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiFseek")
@@ -128,7 +132,9 @@ public actual fun fseek(f: MutPtr, b: CLong, c: CInt): CInt =
 public actual fun ftell(f: MutPtr): CLong =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiFtell")
 
-public actual fun rewind(f: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiRewind")
+public actual fun rewind(f: MutPtr) {
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiRewind")
+}
 
 public actual fun fgetpos(f: MutPtr, pos: MutPtr): CInt =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiFgetpos")
@@ -152,7 +158,7 @@ public actual fun getc(f: MutPtr): CInt =
 private external fun wasiLibcWasiGetchar(): Int
 
 public actual fun getchar(): CInt =
-    wasiLibcWasiGetchar()
+    wasiLibcWasiGetchar().toInt()
 
 public actual fun ungetc(a: CInt, f: MutPtr): CInt =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiUngetc")
@@ -167,7 +173,7 @@ public actual fun putc(a: CInt, f: MutPtr): CInt =
 private external fun wasiLibcWasiPutchar(a: Int): Int
 
 public actual fun putchar(a: CInt): CInt =
-    wasiLibcWasiPutchar(a)
+    wasiLibcWasiPutchar(a).toInt()
 
 public actual fun fputs(a: ConstPtr, f: MutPtr): CInt =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiFputs")
@@ -175,7 +181,9 @@ public actual fun fputs(a: ConstPtr, f: MutPtr): CInt =
 public actual fun puts(a: ConstPtr): CInt =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiPuts")
 
-public actual fun perror(a: ConstPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiPerror")
+public actual fun perror(a: ConstPtr) {
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiPerror")
+}
 
 @kotlin.wasm.WasmImport("libc", "libcWasiSrand")
 private external fun wasiLibcWasiSrand(a: Int): Unit
@@ -204,10 +212,10 @@ public actual fun randR(a: MutPtr): CInt =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiRandR")
 
 @kotlin.wasm.WasmImport("libc", "libcWasiRandom")
-private external fun wasiLibcWasiRandom(): Long
+private external fun wasiLibcWasiRandom(): Int
 
 public actual fun random(): CLong =
-    wasiLibcWasiRandom()
+    wasiLibcWasiRandom().toInt()
 
 @kotlin.wasm.WasmImport("libc", "libcWasiSrandom")
 private external fun wasiLibcWasiSrandom(a: Int): Unit
@@ -222,7 +230,7 @@ public actual fun putenv(a: MutPtr): CInt =
 private external fun wasiLibcWasiClock(): Long
 
 public actual fun clock(): ClockT =
-    wasiLibcWasiClock()
+    wasiLibcWasiClock().toLong()
 
 public actual fun time(a: MutPtr): TimeT =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiTime")
@@ -231,7 +239,7 @@ public actual fun time(a: MutPtr): TimeT =
 private external fun wasiLibcWasiDifftime(a: Long, b: Long): Double
 
 public actual fun difftime(a: TimeT, b: TimeT): CDouble =
-    wasiLibcWasiDifftime(a, b)
+    wasiLibcWasiDifftime(a, b).toDouble()
 
 public actual fun mktime(a: MutPtr): TimeT =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiMktime")
@@ -273,90 +281,92 @@ public actual fun clockNanosleep(a: ClockidT, a2: CInt, b: ConstPtr, c: MutPtr):
 private external fun wasiLibcWasiIsalnum(c: Int): Int
 
 public actual fun isalnum(c: CInt): CInt =
-    wasiLibcWasiIsalnum(c)
+    wasiLibcWasiIsalnum(c).toInt()
 
 @kotlin.wasm.WasmImport("libc", "libcWasiIsalpha")
 private external fun wasiLibcWasiIsalpha(c: Int): Int
 
 public actual fun isalpha(c: CInt): CInt =
-    wasiLibcWasiIsalpha(c)
+    wasiLibcWasiIsalpha(c).toInt()
 
 @kotlin.wasm.WasmImport("libc", "libcWasiIscntrl")
 private external fun wasiLibcWasiIscntrl(c: Int): Int
 
 public actual fun iscntrl(c: CInt): CInt =
-    wasiLibcWasiIscntrl(c)
+    wasiLibcWasiIscntrl(c).toInt()
 
 @kotlin.wasm.WasmImport("libc", "libcWasiIsdigit")
 private external fun wasiLibcWasiIsdigit(c: Int): Int
 
 public actual fun isdigit(c: CInt): CInt =
-    wasiLibcWasiIsdigit(c)
+    wasiLibcWasiIsdigit(c).toInt()
 
 @kotlin.wasm.WasmImport("libc", "libcWasiIsgraph")
 private external fun wasiLibcWasiIsgraph(c: Int): Int
 
 public actual fun isgraph(c: CInt): CInt =
-    wasiLibcWasiIsgraph(c)
+    wasiLibcWasiIsgraph(c).toInt()
 
 @kotlin.wasm.WasmImport("libc", "libcWasiIslower")
 private external fun wasiLibcWasiIslower(c: Int): Int
 
 public actual fun islower(c: CInt): CInt =
-    wasiLibcWasiIslower(c)
+    wasiLibcWasiIslower(c).toInt()
 
 @kotlin.wasm.WasmImport("libc", "libcWasiIsprint")
 private external fun wasiLibcWasiIsprint(c: Int): Int
 
 public actual fun isprint(c: CInt): CInt =
-    wasiLibcWasiIsprint(c)
+    wasiLibcWasiIsprint(c).toInt()
 
 @kotlin.wasm.WasmImport("libc", "libcWasiIspunct")
 private external fun wasiLibcWasiIspunct(c: Int): Int
 
 public actual fun ispunct(c: CInt): CInt =
-    wasiLibcWasiIspunct(c)
+    wasiLibcWasiIspunct(c).toInt()
 
 @kotlin.wasm.WasmImport("libc", "libcWasiIsspace")
 private external fun wasiLibcWasiIsspace(c: Int): Int
 
 public actual fun isspace(c: CInt): CInt =
-    wasiLibcWasiIsspace(c)
+    wasiLibcWasiIsspace(c).toInt()
 
 @kotlin.wasm.WasmImport("libc", "libcWasiIsupper")
 private external fun wasiLibcWasiIsupper(c: Int): Int
 
 public actual fun isupper(c: CInt): CInt =
-    wasiLibcWasiIsupper(c)
+    wasiLibcWasiIsupper(c).toInt()
 
 @kotlin.wasm.WasmImport("libc", "libcWasiIsxdigit")
 private external fun wasiLibcWasiIsxdigit(c: Int): Int
 
 public actual fun isxdigit(c: CInt): CInt =
-    wasiLibcWasiIsxdigit(c)
+    wasiLibcWasiIsxdigit(c).toInt()
 
 @kotlin.wasm.WasmImport("libc", "libcWasiIsblank")
 private external fun wasiLibcWasiIsblank(c: Int): Int
 
 public actual fun isblank(c: CInt): CInt =
-    wasiLibcWasiIsblank(c)
+    wasiLibcWasiIsblank(c).toInt()
 
 @kotlin.wasm.WasmImport("libc", "libcWasiTolower")
 private external fun wasiLibcWasiTolower(c: Int): Int
 
 public actual fun tolower(c: CInt): CInt =
-    wasiLibcWasiTolower(c)
+    wasiLibcWasiTolower(c).toInt()
 
 @kotlin.wasm.WasmImport("libc", "libcWasiToupper")
 private external fun wasiLibcWasiToupper(c: Int): Int
 
 public actual fun toupper(c: CInt): CInt =
-    wasiLibcWasiToupper(c)
+    wasiLibcWasiToupper(c).toInt()
 
 public actual fun setvbuf(stream: MutPtr, buffer: MutPtr, mode: CInt, size: SizeT): CInt =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiSetvbuf")
 
-public actual fun setbuf(stream: MutPtr, buf: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiSetbuf")
+public actual fun setbuf(stream: MutPtr, buf: MutPtr) {
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiSetbuf")
+}
 
 public actual fun fgets(buf: MutPtr, n: CInt, stream: MutPtr): MutPtr =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiFgets")
@@ -497,19 +507,19 @@ public actual fun sscanf(s: ConstPtr, format: ConstPtr, vararg variadicArgs: Lon
 private external fun wasiLibcWasiGetcharUnlocked(): Int
 
 public actual fun getcharUnlocked(): CInt =
-    wasiLibcWasiGetcharUnlocked()
+    wasiLibcWasiGetcharUnlocked().toInt()
 
 @kotlin.wasm.WasmImport("libc", "libcWasiPutcharUnlocked")
 private external fun wasiLibcWasiPutcharUnlocked(c: Int): Int
 
 public actual fun putcharUnlocked(c: CInt): CInt =
-    wasiLibcWasiPutcharUnlocked(c)
+    wasiLibcWasiPutcharUnlocked(c).toInt()
 
 @kotlin.wasm.WasmImport("libc", "libcWasiShutdown")
 private external fun wasiLibcWasiShutdown(socket: Int, how: Int): Int
 
 public actual fun shutdown(socket: CInt, how: CInt): CInt =
-    wasiLibcWasiShutdown(socket, how)
+    wasiLibcWasiShutdown(socket, how).toInt()
 
 public actual fun fstat(fildes: CInt, buf: MutPtr): CInt =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiFstat")
@@ -547,12 +557,16 @@ public actual fun readdir(dirp: MutPtr): MutPtr =
 public actual fun closedir(dirp: MutPtr): CInt =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiClosedir")
 
-public actual fun rewinddir(dirp: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiRewinddir")
+public actual fun rewinddir(dirp: MutPtr) {
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiRewinddir")
+}
 
 public actual fun dirfd(dirp: MutPtr): CInt =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiDirfd")
 
-public actual fun seekdir(dirp: MutPtr, loc: CLong): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiSeekdir")
+public actual fun seekdir(dirp: MutPtr, loc: CLong) {
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiSeekdir")
+}
 
 public actual fun telldir(dirp: MutPtr): CLong =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiTelldir")
@@ -588,13 +602,13 @@ public actual fun access(path: ConstPtr, amode: CInt): CInt =
 private external fun wasiLibcWasiClose(fd: Int): Int
 
 public actual fun close(fd: CInt): CInt =
-    wasiLibcWasiClose(fd)
+    wasiLibcWasiClose(fd).toInt()
 
 @kotlin.wasm.WasmImport("libc", "libcWasiFpathconf")
-private external fun wasiLibcWasiFpathconf(filedes: Int, name: Int): Long
+private external fun wasiLibcWasiFpathconf(filedes: Int, name: Int): Int
 
 public actual fun fpathconf(filedes: CInt, name: CInt): CLong =
-    wasiLibcWasiFpathconf(filedes, name)
+    wasiLibcWasiFpathconf(filedes, name).toInt()
 
 public actual fun getopt(argc: CInt, argv: ConstPtr, optstr: ConstPtr): CInt =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiGetopt")
@@ -603,7 +617,7 @@ public actual fun getopt(argc: CInt, argv: ConstPtr, optstr: ConstPtr): CInt =
 private external fun wasiLibcWasiIsatty(fd: Int): Int
 
 public actual fun isatty(fd: CInt): CInt =
-    wasiLibcWasiIsatty(fd)
+    wasiLibcWasiIsatty(fd).toInt()
 
 public actual fun link(src: ConstPtr, dst: ConstPtr): CInt =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiLink")
@@ -612,7 +626,7 @@ public actual fun link(src: ConstPtr, dst: ConstPtr): CInt =
 private external fun wasiLibcWasiLseek(fd: Int, offset: Long, whence: Int): Long
 
 public actual fun lseek(fd: CInt, offset: OffT, whence: CInt): OffT =
-    wasiLibcWasiLseek(fd, offset, whence)
+    wasiLibcWasiLseek(fd, offset, whence).toLong()
 
 public actual fun pathconf(path: ConstPtr, name: CInt): CLong =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiPathconf")
@@ -642,13 +656,13 @@ public actual fun lstat(path: ConstPtr, buf: MutPtr): CInt =
 private external fun wasiLibcWasiFsync(fd: Int): Int
 
 public actual fun fsync(fd: CInt): CInt =
-    wasiLibcWasiFsync(fd)
+    wasiLibcWasiFsync(fd).toInt()
 
 @kotlin.wasm.WasmImport("libc", "libcWasiFdatasync")
 private external fun wasiLibcWasiFdatasync(fd: Int): Int
 
 public actual fun fdatasync(fd: CInt): CInt =
-    wasiLibcWasiFdatasync(fd)
+    wasiLibcWasiFdatasync(fd).toInt()
 
 public actual fun symlink(path1: ConstPtr, path2: ConstPtr): CInt =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiSymlink")
@@ -660,7 +674,7 @@ public actual fun truncate(path: ConstPtr, length: OffT): CInt =
 private external fun wasiLibcWasiFtruncate(fd: Int, length: Long): Int
 
 public actual fun ftruncate(fd: CInt, length: OffT): CInt =
-    wasiLibcWasiFtruncate(fd, length)
+    wasiLibcWasiFtruncate(fd, length).toInt()
 
 public actual fun getrusage(resource: CInt, usage: MutPtr): CInt =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiGetrusage")
@@ -678,7 +692,7 @@ public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
 private external fun wasiLibcWasiUsleep(secs: Int): Int
 
 public actual fun usleep(secs: CUint): CInt =
-    wasiLibcWasiUsleep(secs.toInt())
+    wasiLibcWasiUsleep(secs.toInt()).toInt()
 
 public actual fun send(socket: CInt, buf: ConstPtr, len: SizeT, flags: CInt): SsizeT =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiSend")
@@ -702,10 +716,10 @@ public actual fun timegm(tm: MutPtr): TimeT =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiTimegm")
 
 @kotlin.wasm.WasmImport("libc", "libcWasiSysconf")
-private external fun wasiLibcWasiSysconf(name: Int): Long
+private external fun wasiLibcWasiSysconf(name: Int): Int
 
 public actual fun sysconf(name: CInt): CLong =
-    wasiLibcWasiSysconf(name)
+    wasiLibcWasiSysconf(name).toInt()
 
 public actual fun ioctl(fd: CInt, request: CInt, vararg variadicArgs: Long): CInt =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiIoctl")
@@ -720,7 +734,7 @@ public actual fun ftello(stream: MutPtr): OffT =
 private external fun wasiLibcWasiPosixFallocate(fd: Int, offset: Long, len: Long): Int
 
 public actual fun posixFallocate(fd: CInt, offset: OffT, len: OffT): CInt =
-    wasiLibcWasiPosixFallocate(fd, offset, len)
+    wasiLibcWasiPosixFallocate(fd, offset, len).toInt()
 
 public actual fun strcasestr(cs: ConstPtr, ct: ConstPtr): MutPtr =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiStrcasestr")
@@ -747,7 +761,7 @@ public actual fun preadv(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): S
 private external fun wasiLibcWasiPosixFadvise(fd: Int, offset: Long, len: Long, advise: Int): Int
 
 public actual fun posixFadvise(fd: CInt, offset: OffT, len: OffT, advise: CInt): CInt =
-    wasiLibcWasiPosixFadvise(fd, offset, len, advise)
+    wasiLibcWasiPosixFadvise(fd, offset, len, advise).toInt()
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiFutimens")
@@ -765,18 +779,20 @@ public actual fun memrchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
 private external fun wasiLibcWasiAbs(i: Int): Int
 
 public actual fun abs(i: CInt): CInt =
-    wasiLibcWasiAbs(i)
+    wasiLibcWasiAbs(i).toInt()
 
 @kotlin.wasm.WasmImport("libc", "libcWasiLabs")
-private external fun wasiLibcWasiLabs(i: Long): Long
+private external fun wasiLibcWasiLabs(i: Int): Int
 
 public actual fun labs(i: CLong): CLong =
-    wasiLibcWasiLabs(i)
+    wasiLibcWasiLabs(i).toInt()
 
 public actual fun duplocale(base: LocaleT): LocaleT =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiDuplocale")
 
-public actual fun freelocale(loc: LocaleT): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiFreelocale")
+public actual fun freelocale(loc: LocaleT) {
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiFreelocale")
+}
 
 public actual fun newlocale(mask: CInt, locale: ConstPtr, base: LocaleT): LocaleT =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiNewlocale")
@@ -788,7 +804,7 @@ public actual fun uselocale(loc: LocaleT): LocaleT =
 private external fun wasiLibcWasiSchedYield(): Int
 
 public actual fun schedYield(): CInt =
-    wasiLibcWasiSchedYield()
+    wasiLibcWasiSchedYield().toInt()
 
 public actual fun getcwd(buf: MutPtr, size: SizeT): MutPtr =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiGetcwd")
@@ -812,7 +828,7 @@ public actual fun wasilibcRegisterPreopenedFd(fd: CInt, path: ConstPtr): CInt =
 private external fun wasiLibcWasiWasilibcFdRenumber(fd: Int, newfd: Int): Int
 
 public actual fun wasilibcFdRenumber(fd: CInt, newfd: CInt): CInt =
-    wasiLibcWasiWasilibcFdRenumber(fd, newfd)
+    wasiLibcWasiWasilibcFdRenumber(fd, newfd).toInt()
 
 public actual fun wasilibcUnlinkat(fd: CInt, path: ConstPtr): CInt =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiWasilibcUnlinkat")
@@ -820,14 +836,14 @@ public actual fun wasilibcUnlinkat(fd: CInt, path: ConstPtr): CInt =
 public actual fun wasilibcRmdirat(fd: CInt, path: ConstPtr): CInt =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiWasilibcRmdirat")
 
-public actual fun wasilibcFindRelpath(path: ConstPtr, absPrefix: MutPtr, relativePath: MutPtr, relativePathLen: ULong): CInt =
+public actual fun wasilibcFindRelpath(path: ConstPtr, absPrefix: MutPtr, relativePath: MutPtr, relativePathLen: UInt): CInt =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiWasilibcFindRelpath")
 
 @kotlin.wasm.WasmImport("libc", "libcWasiWasilibcTell")
 private external fun wasiLibcWasiWasilibcTell(fd: Int): Long
 
 public actual fun wasilibcTell(fd: CInt): OffT =
-    wasiLibcWasiWasilibcTell(fd)
+    wasiLibcWasiWasilibcTell(fd).toLong()
 
 public actual fun wasilibcNocwdWasilibcUnlinkat(dirfd: CInt, path: ConstPtr): CInt =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiWasilibcNocwdWasilibcUnlinkat")
@@ -841,7 +857,7 @@ public actual fun wasilibcNocwdLinkat(olddirfd: CInt, oldpath: ConstPtr, newdirf
 public actual fun wasilibcNocwdSymlinkat(target: ConstPtr, dirfd: CInt, path: ConstPtr): CInt =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiWasilibcNocwdSymlinkat")
 
-public actual fun wasilibcNocwdReadlinkat(dirfd: CInt, path: ConstPtr, buf: MutPtr, bufsize: ULong): Long =
+public actual fun wasilibcNocwdReadlinkat(dirfd: CInt, path: ConstPtr, buf: MutPtr, bufsize: UInt): Int =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiWasilibcNocwdReadlinkat")
 
 public actual fun wasilibcNocwdFaccessat(dirfd: CInt, path: ConstPtr, mode: CInt, flags: CInt): CInt =
@@ -895,7 +911,9 @@ private external fun wasiLibcWasiArc4random(): Int
 public actual fun arc4random(): UInt =
     wasiLibcWasiArc4random().toUInt()
 
-public actual fun arc4randomBuf(a: MutPtr, b: SizeT): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiArc4randomBuf")
+public actual fun arc4randomBuf(a: MutPtr, b: SizeT) {
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiArc4randomBuf")
+}
 
 @kotlin.wasm.WasmImport("libc", "libcWasiArc4randomUniform")
 private external fun wasiLibcWasiArc4randomUniform(a: Int): Int
@@ -913,7 +931,7 @@ public actual fun chmod(path: ConstPtr, mode: ModeT): CInt =
 private external fun wasiLibcWasiFchmod(fd: Int, mode: Int): Int
 
 public actual fun fchmod(fd: CInt, mode: ModeT): CInt =
-    wasiLibcWasiFchmod(fd, mode.toInt())
+    wasiLibcWasiFchmod(fd, mode.toInt()).toInt()
 
 public actual fun realpath(pathname: ConstPtr, resolved: MutPtr): MutPtr =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiRealpath")
@@ -955,7 +973,7 @@ public actual fun pthreadKeyCreate(key: MutPtr, dtor: PthreadKeyCreateDtorCallba
 private external fun wasiLibcWasiPthreadKeyDelete(key: Int): Int
 
 public actual fun pthreadKeyDelete(key: PthreadKeyT): CInt =
-    wasiLibcWasiPthreadKeyDelete(key.toInt())
+    wasiLibcWasiPthreadKeyDelete(key.toInt()).toInt()
 
 public actual fun pthreadGetspecific(key: PthreadKeyT): MutPtr =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiPthreadGetspecific")

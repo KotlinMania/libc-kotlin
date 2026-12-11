@@ -1,0 +1,20 @@
+#ifndef LIBC_NEW_APPLE_LIBPTHREAD_PTHREAD_INTROSPECTION_APPLE_MAIN_NEW_APPLE_LIBPTHREAD_PTHREAD_INTROSPECTION_APPLE_MAIN_WRAPPER_H
+#define LIBC_NEW_APPLE_LIBPTHREAD_PTHREAD_INTROSPECTION_APPLE_MAIN_NEW_APPLE_LIBPTHREAD_PTHREAD_INTROSPECTION_APPLE_MAIN_WRAPPER_H
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void* libcNewAppleLibpthreadPthreadIntrospectionAppleMainExternPthreadIntrospectionHookInstall(void* hook);
+int32_t libcNewAppleLibpthreadPthreadIntrospectionAppleMainExternPthreadIntrospectionSetspecificNp(void* thread, uint64_t key, void* value);
+void* libcNewAppleLibpthreadPthreadIntrospectionAppleMainExternPthreadIntrospectionGetspecificNp(void* thread, uint64_t key);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* LIBC_NEW_APPLE_LIBPTHREAD_PTHREAD_INTROSPECTION_APPLE_MAIN_NEW_APPLE_LIBPTHREAD_PTHREAD_INTROSPECTION_APPLE_MAIN_WRAPPER_H */

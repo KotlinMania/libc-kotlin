@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.wasi
 
@@ -52,10 +52,10 @@ public actual fun abort(): Nothing {
 }
 
 public actual fun alignedAlloc(a: SizeT, b: SizeT): MutPtr =
-    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiAlignedAlloc(a.toString(), b.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiAlignedAlloc(a.toInt(), b.toInt()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun calloc(amt: SizeT, amt2: SizeT): MutPtr =
-    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiCalloc(amt.toString(), amt2.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiCalloc(amt.toInt(), amt2.toInt()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun free(ptr: MutPtr) {
     if (wasiNapiAddon != null) {
@@ -69,22 +69,22 @@ public actual fun getenv(s: ConstPtr): MutPtr =
     if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiGetenv(s.rawAddress.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun malloc(amt: SizeT): MutPtr =
-    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiMalloc(amt.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiMalloc(amt.toInt()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mallocUsableSize(ptr: MutPtr): SizeT =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiMallocUsableSize(ptr.rawAddress.toString()) as String).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiMallocUsableSize(ptr.rawAddress.toString()) as Int).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun sbrk(increment: IntptrT): MutPtr =
-    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiSbrk(increment.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiSbrk(increment) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun rand(): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiRand() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun read(fd: CInt, ptr: MutPtr, size: SizeT): SsizeT =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiRead(fd, ptr.rawAddress.toString(), size.toString()) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiRead(fd, ptr.rawAddress.toString(), size.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun realloc(ptr: MutPtr, amt: SizeT): MutPtr =
-    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiRealloc(ptr.rawAddress.toString(), amt.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiRealloc(ptr.rawAddress.toString(), amt.toInt()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun setenv(k: ConstPtr, v: ConstPtr, a: CInt): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiSetenv(k.rawAddress.toString(), v.rawAddress.toString(), a) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
@@ -96,7 +96,7 @@ public actual fun clearenv(): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiClearenv() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun write(fd: CInt, ptr: ConstPtr, size: SizeT): SsizeT =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiWrite(fd, ptr.rawAddress.toString(), size.toString()) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiWrite(fd, ptr.rawAddress.toString(), size.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun fopen(a: ConstPtr, b: ConstPtr): MutPtr =
     if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiFopen(a.rawAddress.toString(), b.rawAddress.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
@@ -131,10 +131,10 @@ public actual fun clearerr(f: MutPtr) {
 }
 
 public actual fun fseek(f: MutPtr, b: CLong, c: CInt): CInt =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiFseek(f.rawAddress.toString(), b.toString(), c) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiFseek(f.rawAddress.toString(), b, c) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ftell(f: MutPtr): CLong =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiFtell(f.rawAddress.toString()) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiFtell(f.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun rewind(f: MutPtr) {
     if (wasiNapiAddon != null) {
@@ -151,10 +151,10 @@ public actual fun fsetpos(f: MutPtr, pos: ConstPtr): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiFsetpos(f.rawAddress.toString(), pos.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun fread(buf: MutPtr, a: SizeT, b: SizeT, f: MutPtr): SizeT =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiFread(buf.rawAddress.toString(), a.toString(), b.toString(), f.rawAddress.toString()) as String).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiFread(buf.rawAddress.toString(), a.toInt(), b.toInt(), f.rawAddress.toString()) as Int).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun fwrite(buf: ConstPtr, a: SizeT, b: SizeT, f: MutPtr): SizeT =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiFwrite(buf.rawAddress.toString(), a.toString(), b.toString(), f.rawAddress.toString()) as String).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiFwrite(buf.rawAddress.toString(), a.toInt(), b.toInt(), f.rawAddress.toString()) as Int).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun fgetc(f: MutPtr): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiFgetc(f.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
@@ -215,13 +215,13 @@ public actual fun quickExit(a: CInt): Nothing {
 }
 
 public actual fun posixMemalign(a: MutPtr, b: SizeT, c: SizeT): CInt =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiPosixMemalign(a.rawAddress.toString(), b.toString(), c.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiPosixMemalign(a.rawAddress.toString(), b.toInt(), c.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun randR(a: MutPtr): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiRandR(a.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun random(): CLong =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiRandom() as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiRandom() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun srandom(a: CUint) {
     if (wasiNapiAddon != null) {
@@ -247,7 +247,7 @@ public actual fun mktime(a: MutPtr): TimeT =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiMktime(a.rawAddress.toString()) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strftime(a: MutPtr, b: SizeT, c: ConstPtr, d: ConstPtr): SizeT =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrftime(a.rawAddress.toString(), b.toString(), c.rawAddress.toString(), d.rawAddress.toString()) as String).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrftime(a.rawAddress.toString(), b.toInt(), c.rawAddress.toString(), d.rawAddress.toString()) as Int).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun gmtime(a: ConstPtr): MutPtr =
     if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiGmtime(a.rawAddress.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
@@ -271,13 +271,13 @@ public actual fun nanosleep(a: ConstPtr, b: MutPtr): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiNanosleep(a.rawAddress.toString(), b.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun clockGetres(a: ClockidT, b: MutPtr): CInt =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiClockGetres(a.value.rawAddress.toString(), b.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun clockGettime(a: ClockidT, b: MutPtr): CInt =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiClockGettime(a.value.rawAddress.toString(), b.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun clockNanosleep(a: ClockidT, a2: CInt, b: ConstPtr, c: MutPtr): CInt =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiClockNanosleep(a.value.rawAddress.toString(), a2, b.rawAddress.toString(), c.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun isalnum(c: CInt): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiIsalnum(c) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
@@ -322,7 +322,7 @@ public actual fun toupper(c: CInt): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiToupper(c) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun setvbuf(stream: MutPtr, buffer: MutPtr, mode: CInt, size: SizeT): CInt =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiSetvbuf(stream.rawAddress.toString(), buffer.rawAddress.toString(), mode, size.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiSetvbuf(stream.rawAddress.toString(), buffer.rawAddress.toString(), mode, size.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun setbuf(stream: MutPtr, buf: MutPtr) {
     if (wasiNapiAddon != null) {
@@ -342,7 +342,7 @@ public actual fun atoi(s: ConstPtr): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiAtoi(s.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun atol(s: ConstPtr): CLong =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiAtol(s.rawAddress.toString()) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiAtol(s.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun atoll(s: ConstPtr): CLonglong =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiAtoll(s.rawAddress.toString()) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
@@ -354,13 +354,13 @@ public actual fun strtof(s: ConstPtr, endp: MutPtr): CFloat =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrtof(s.rawAddress.toString(), endp.rawAddress.toString()) as Double).toFloat() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strtol(s: ConstPtr, endp: MutPtr, base: CInt): CLong =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrtol(s.rawAddress.toString(), endp.rawAddress.toString(), base) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrtol(s.rawAddress.toString(), endp.rawAddress.toString(), base) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strtoll(s: ConstPtr, endp: MutPtr, base: CInt): CLonglong =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrtoll(s.rawAddress.toString(), endp.rawAddress.toString(), base) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strtoul(s: ConstPtr, endp: MutPtr, base: CInt): CUlong =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrtoul(s.rawAddress.toString(), endp.rawAddress.toString(), base) as String).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrtoul(s.rawAddress.toString(), endp.rawAddress.toString(), base) as Int).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strtoull(s: ConstPtr, endp: MutPtr, base: CInt): CUlonglong =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrtoull(s.rawAddress.toString(), endp.rawAddress.toString(), base) as String).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
@@ -369,19 +369,19 @@ public actual fun strcpy(dst: MutPtr, src: ConstPtr): MutPtr =
     if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiStrcpy(dst.rawAddress.toString(), src.rawAddress.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strncpy(dst: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
-    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiStrncpy(dst.rawAddress.toString(), src.rawAddress.toString(), n.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiStrncpy(dst.rawAddress.toString(), src.rawAddress.toString(), n.toInt()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strcat(s: MutPtr, ct: ConstPtr): MutPtr =
     if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiStrcat(s.rawAddress.toString(), ct.rawAddress.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strncat(s: MutPtr, ct: ConstPtr, n: SizeT): MutPtr =
-    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiStrncat(s.rawAddress.toString(), ct.rawAddress.toString(), n.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiStrncat(s.rawAddress.toString(), ct.rawAddress.toString(), n.toInt()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strcmp(cs: ConstPtr, ct: ConstPtr): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrcmp(cs.rawAddress.toString(), ct.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strncmp(cs: ConstPtr, ct: ConstPtr, n: SizeT): CInt =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrncmp(cs.rawAddress.toString(), ct.rawAddress.toString(), n.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrncmp(cs.rawAddress.toString(), ct.rawAddress.toString(), n.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strcoll(cs: ConstPtr, ct: ConstPtr): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrcoll(cs.rawAddress.toString(), ct.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
@@ -393,16 +393,16 @@ public actual fun strrchr(cs: ConstPtr, c: CInt): MutPtr =
     if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiStrrchr(cs.rawAddress.toString(), c) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strspn(cs: ConstPtr, ct: ConstPtr): SizeT =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrspn(cs.rawAddress.toString(), ct.rawAddress.toString()) as String).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrspn(cs.rawAddress.toString(), ct.rawAddress.toString()) as Int).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strcspn(cs: ConstPtr, ct: ConstPtr): SizeT =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrcspn(cs.rawAddress.toString(), ct.rawAddress.toString()) as String).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrcspn(cs.rawAddress.toString(), ct.rawAddress.toString()) as Int).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strdup(cs: ConstPtr): MutPtr =
     if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiStrdup(cs.rawAddress.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strndup(cs: ConstPtr, n: SizeT): MutPtr =
-    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiStrndup(cs.rawAddress.toString(), n.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiStrndup(cs.rawAddress.toString(), n.toInt()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strpbrk(cs: ConstPtr, ct: ConstPtr): MutPtr =
     if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiStrpbrk(cs.rawAddress.toString(), ct.rawAddress.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
@@ -414,13 +414,13 @@ public actual fun strcasecmp(s1: ConstPtr, s2: ConstPtr): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrcasecmp(s1.rawAddress.toString(), s2.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strncasecmp(s1: ConstPtr, s2: ConstPtr, n: SizeT): CInt =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrncasecmp(s1.rawAddress.toString(), s2.rawAddress.toString(), n.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrncasecmp(s1.rawAddress.toString(), s2.rawAddress.toString(), n.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strlen(cs: ConstPtr): SizeT =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrlen(cs.rawAddress.toString()) as String).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrlen(cs.rawAddress.toString()) as Int).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strnlen(cs: ConstPtr, maxlen: SizeT): SizeT =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrnlen(cs.rawAddress.toString(), maxlen.toString()) as String).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrnlen(cs.rawAddress.toString(), maxlen.toInt()) as Int).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strerror(n: CInt): MutPtr =
     if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiStrerror(n) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
@@ -429,22 +429,22 @@ public actual fun strtok(s: MutPtr, t: ConstPtr): MutPtr =
     if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiStrtok(s.rawAddress.toString(), t.rawAddress.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strxfrm(s: MutPtr, ct: ConstPtr, n: SizeT): SizeT =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrxfrm(s.rawAddress.toString(), ct.rawAddress.toString(), n.toString()) as String).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrxfrm(s.rawAddress.toString(), ct.rawAddress.toString(), n.toInt()) as Int).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun memchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiMemchr(cx.rawAddress.toString(), c, n.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiMemchr(cx.rawAddress.toString(), c, n.toInt()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun memcmp(cx: ConstPtr, ct: ConstPtr, n: SizeT): CInt =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiMemcmp(cx.rawAddress.toString(), ct.rawAddress.toString(), n.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiMemcmp(cx.rawAddress.toString(), ct.rawAddress.toString(), n.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun memcpy(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
-    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiMemcpy(dest.rawAddress.toString(), src.rawAddress.toString(), n.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiMemcpy(dest.rawAddress.toString(), src.rawAddress.toString(), n.toInt()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun memmove(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
-    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiMemmove(dest.rawAddress.toString(), src.rawAddress.toString(), n.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiMemmove(dest.rawAddress.toString(), src.rawAddress.toString(), n.toInt()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun memset(dest: MutPtr, c: CInt, n: SizeT): MutPtr =
-    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiMemset(dest.rawAddress.toString(), c, n.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiMemset(dest.rawAddress.toString(), c, n.toInt()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun fprintf(stream: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiFprintf(stream.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
@@ -453,7 +453,7 @@ public actual fun printf(format: ConstPtr, vararg variadicArgs: Long): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiPrintf(format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun snprintf(s: MutPtr, n: SizeT, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiSnprintf(s.rawAddress.toString(), n.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiSnprintf(s.rawAddress.toString(), n.toInt(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun sprintf(s: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiSprintf(s.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
@@ -525,14 +525,14 @@ public actual fun dirfd(dirp: MutPtr): CInt =
 
 public actual fun seekdir(dirp: MutPtr, loc: CLong) {
     if (wasiNapiAddon != null) {
-        wasiNapiAddon.libcWasiSeekdir(dirp.rawAddress.toString(), loc.toString())
+        wasiNapiAddon.libcWasiSeekdir(dirp.rawAddress.toString(), loc)
     } else {
         throw UnsupportedOperationException("Native FFI addon is not available")
     }
 }
 
 public actual fun telldir(dirp: MutPtr): CLong =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiTelldir(dirp.rawAddress.toString()) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiTelldir(dirp.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun openat(dirfd: CInt, pathname: ConstPtr, flags: CInt, vararg variadicArgs: Long): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiOpenat(dirfd, pathname.rawAddress.toString(), flags, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
@@ -547,7 +547,7 @@ public actual fun mkdirat(dirfd: CInt, pathname: ConstPtr, mode: ModeT): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiMkdirat(dirfd, pathname.rawAddress.toString(), mode.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun readlinkat(dirfd: CInt, pathname: ConstPtr, buf: MutPtr, bufsiz: SizeT): SsizeT =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiReadlinkat(dirfd, pathname.rawAddress.toString(), buf.rawAddress.toString(), bufsiz.toString()) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiReadlinkat(dirfd, pathname.rawAddress.toString(), buf.rawAddress.toString(), bufsiz.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun renameat(olddirfd: CInt, oldpath: ConstPtr, newdirfd: CInt, newpath: ConstPtr): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiRenameat(olddirfd, oldpath.rawAddress.toString(), newdirfd, newpath.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
@@ -565,7 +565,7 @@ public actual fun close(fd: CInt): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiClose(fd) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun fpathconf(filedes: CInt, name: CInt): CLong =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiFpathconf(filedes, name) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiFpathconf(filedes, name) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getopt(argc: CInt, argv: ConstPtr, optstr: ConstPtr): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiGetopt(argc, argv.rawAddress.toString(), optstr.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
@@ -580,7 +580,7 @@ public actual fun lseek(fd: CInt, offset: OffT, whence: CInt): OffT =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiLseek(fd, offset.toString(), whence) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pathconf(path: ConstPtr, name: CInt): CLong =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiPathconf(path.rawAddress.toString(), name) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiPathconf(path.rawAddress.toString(), name) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun rmdir(path: ConstPtr): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiRmdir(path.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
@@ -592,10 +592,10 @@ public actual fun unlink(c: ConstPtr): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiUnlink(c.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pread(fd: CInt, buf: MutPtr, count: SizeT, offset: OffT): SsizeT =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiPread(fd, buf.rawAddress.toString(), count.toString(), offset.toString()) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiPread(fd, buf.rawAddress.toString(), count.toInt(), offset.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pwrite(fd: CInt, buf: ConstPtr, count: SizeT, offset: OffT): SsizeT =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiPwrite(fd, buf.rawAddress.toString(), count.toString(), offset.toString()) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiPwrite(fd, buf.rawAddress.toString(), count.toInt(), offset.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun lstat(path: ConstPtr, buf: MutPtr): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiLstat(path.rawAddress.toString(), buf.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
@@ -625,19 +625,19 @@ public actual fun times(buf: MutPtr): ClockT =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiTimes(buf.rawAddress.toString()) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrerrorR(errnum, buf.rawAddress.toString(), buflen.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiStrerrorR(errnum, buf.rawAddress.toString(), buflen.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun usleep(secs: CUint): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiUsleep(secs.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun send(socket: CInt, buf: ConstPtr, len: SizeT, flags: CInt): SsizeT =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiSend(socket, buf.rawAddress.toString(), len.toString(), flags) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiSend(socket, buf.rawAddress.toString(), len.toInt(), flags) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun recv(socket: CInt, buf: MutPtr, len: SizeT, flags: CInt): SsizeT =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiRecv(socket, buf.rawAddress.toString(), len.toString(), flags) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiRecv(socket, buf.rawAddress.toString(), len.toInt(), flags) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun poll(fds: MutPtr, nfds: NfdsT, timeout: CInt): CInt =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiPoll(fds.rawAddress.toString(), nfds.toString(), timeout) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiPoll(fds.rawAddress.toString(), nfds.toInt(), timeout) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun setlocale(category: CInt, locale: ConstPtr): MutPtr =
     if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiSetlocale(category, locale.rawAddress.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
@@ -646,13 +646,13 @@ public actual fun localeconv(): MutPtr =
     if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiLocaleconv() as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun readlink(path: ConstPtr, buf: MutPtr, bufsz: SizeT): SsizeT =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiReadlink(path.rawAddress.toString(), buf.rawAddress.toString(), bufsz.toString()) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiReadlink(path.rawAddress.toString(), buf.rawAddress.toString(), bufsz.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun timegm(tm: MutPtr): TimeT =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiTimegm(tm.rawAddress.toString()) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun sysconf(name: CInt): CLong =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiSysconf(name) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiSysconf(name) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ioctl(fd: CInt, request: CInt, vararg variadicArgs: Long): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiIoctl(fd, request, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
@@ -670,22 +670,22 @@ public actual fun strcasestr(cs: ConstPtr, ct: ConstPtr): MutPtr =
     if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiStrcasestr(cs.rawAddress.toString(), ct.rawAddress.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getline(lineptr: MutPtr, n: MutPtr, stream: MutPtr): SsizeT =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiGetline(lineptr.rawAddress.toString(), n.rawAddress.toString(), stream.rawAddress.toString()) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiGetline(lineptr.rawAddress.toString(), n.rawAddress.toString(), stream.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun faccessat(dirfd: CInt, pathname: ConstPtr, mode: CInt, flags: CInt): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiFaccessat(dirfd, pathname.rawAddress.toString(), mode, flags) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun writev(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiWritev(fd, iov.rawAddress.toString(), iovcnt) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiWritev(fd, iov.rawAddress.toString(), iovcnt) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun readv(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiReadv(fd, iov.rawAddress.toString(), iovcnt) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiReadv(fd, iov.rawAddress.toString(), iovcnt) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pwritev(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiPwritev(fd, iov.rawAddress.toString(), iovcnt, offset.toString()) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiPwritev(fd, iov.rawAddress.toString(), iovcnt, offset.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun preadv(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiPreadv(fd, iov.rawAddress.toString(), iovcnt, offset.toString()) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiPreadv(fd, iov.rawAddress.toString(), iovcnt, offset.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixFadvise(fd: CInt, offset: OffT, len: OffT, advise: CInt): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiPosixFadvise(fd, offset.toString(), len.toString(), advise) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
@@ -697,16 +697,16 @@ public actual fun utimensat(dirfd: CInt, path: ConstPtr, times: ConstPtr, flag: 
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiUtimensat(dirfd, path.rawAddress.toString(), times.rawAddress.toString(), flag) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getentropy(buf: MutPtr, buflen: SizeT): CInt =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiGetentropy(buf.rawAddress.toString(), buflen.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiGetentropy(buf.rawAddress.toString(), buflen.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun memrchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiMemrchr(cx.rawAddress.toString(), c, n.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiMemrchr(cx.rawAddress.toString(), c, n.toInt()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun abs(i: CInt): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiAbs(i) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun labs(i: CLong): CLong =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiLabs(i.toString()) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiLabs(i) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun duplocale(base: LocaleT): LocaleT =
     if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiDuplocale(base.rawAddress.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
@@ -729,7 +729,7 @@ public actual fun schedYield(): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiSchedYield() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getcwd(buf: MutPtr, size: SizeT): MutPtr =
-    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiGetcwd(buf.rawAddress.toString(), size.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) MutPtr((wasiNapiAddon.libcWasiGetcwd(buf.rawAddress.toString(), size.toInt()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun chdir(dir: ConstPtr): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiChdir(dir.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
@@ -755,8 +755,8 @@ public actual fun wasilibcUnlinkat(fd: CInt, path: ConstPtr): CInt =
 public actual fun wasilibcRmdirat(fd: CInt, path: ConstPtr): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiWasilibcRmdirat(fd, path.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
-public actual fun wasilibcFindRelpath(path: ConstPtr, absPrefix: MutPtr, relativePath: MutPtr, relativePathLen: ULong): CInt =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiWasilibcFindRelpath(path.rawAddress.toString(), absPrefix.rawAddress.toString(), relativePath.rawAddress.toString(), relativePathLen.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun wasilibcFindRelpath(path: ConstPtr, absPrefix: MutPtr, relativePath: MutPtr, relativePathLen: UInt): CInt =
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiWasilibcFindRelpath(path.rawAddress.toString(), absPrefix.rawAddress.toString(), relativePath.rawAddress.toString(), relativePathLen.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun wasilibcTell(fd: CInt): OffT =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiWasilibcTell(fd) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
@@ -773,8 +773,8 @@ public actual fun wasilibcNocwdLinkat(olddirfd: CInt, oldpath: ConstPtr, newdirf
 public actual fun wasilibcNocwdSymlinkat(target: ConstPtr, dirfd: CInt, path: ConstPtr): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiWasilibcNocwdSymlinkat(target.rawAddress.toString(), dirfd, path.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
-public actual fun wasilibcNocwdReadlinkat(dirfd: CInt, path: ConstPtr, buf: MutPtr, bufsize: ULong): Long =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiWasilibcNocwdReadlinkat(dirfd, path.rawAddress.toString(), buf.rawAddress.toString(), bufsize.toString()) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun wasilibcNocwdReadlinkat(dirfd: CInt, path: ConstPtr, buf: MutPtr, bufsize: UInt): Int =
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiWasilibcNocwdReadlinkat(dirfd, path.rawAddress.toString(), buf.rawAddress.toString(), bufsize.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun wasilibcNocwdFaccessat(dirfd: CInt, path: ConstPtr, mode: CInt, flags: CInt): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiWasilibcNocwdFaccessat(dirfd, path.rawAddress.toString(), mode, flags) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
@@ -826,7 +826,7 @@ public actual fun arc4random(): UInt =
 
 public actual fun arc4randomBuf(a: MutPtr, b: SizeT) {
     if (wasiNapiAddon != null) {
-        wasiNapiAddon.libcWasiArc4randomBuf(a.rawAddress.toString(), b.toString())
+        wasiNapiAddon.libcWasiArc4randomBuf(a.rawAddress.toString(), b.toInt())
     } else {
         throw UnsupportedOperationException("Native FFI addon is not available")
     }
@@ -869,7 +869,7 @@ public actual fun pthreadAttrGetstacksize(attr: ConstPtr, stacksize: MutPtr): CI
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiPthreadAttrGetstacksize(attr.rawAddress.toString(), stacksize.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadAttrSetstacksize(attr: MutPtr, stackSize: SizeT): CInt =
-    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiPthreadAttrSetstacksize(attr.rawAddress.toString(), stackSize.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiPthreadAttrSetstacksize(attr.rawAddress.toString(), stackSize.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadAttrSetdetachstate(attr: MutPtr, state: CInt): CInt =
     if (wasiNapiAddon != null) (wasiNapiAddon.libcWasiPthreadAttrSetdetachstate(attr.rawAddress.toString(), state) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")

@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.js.ExperimentalWasmJsInterop::class)
+@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmJsInterop::class)
 
 package io.github.kotlinmania.libc.wasi.p2
 
@@ -39,10 +39,10 @@ private external fun wasmLibcWasiP2Getsockname(p0: Int, p1: String, p2: String):
 private external fun wasmLibcWasiP2Getpeername(p0: Int, p1: String, p2: String): Int
 
 @JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcWasiP2Sendto(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcWasiP2Sendto(p0: Int, p1: String, p2: String, p3: Int, p4: String, p5: Int): String
+private external fun wasmLibcWasiP2Sendto(p0: Int, p1: String, p2: Int, p3: Int, p4: String, p5: Int): Int
 
 @JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcWasiP2Recvfrom(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcWasiP2Recvfrom(p0: Int, p1: String, p2: String, p3: Int, p4: String, p5: String): String
+private external fun wasmLibcWasiP2Recvfrom(p0: Int, p1: String, p2: Int, p3: Int, p4: String, p5: String): Int
 
 @JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcWasiP2Getsockopt(p0, p1, p2, p3, p4)")
 private external fun wasmLibcWasiP2Getsockopt(p0: Int, p1: Int, p2: Int, p3: String, p4: String): Int
@@ -84,10 +84,10 @@ public actual fun getpeername(socket: CInt, addr: MutPtr, addrlen: MutPtr): CInt
     if (wasiP2NapiAvailable) wasmLibcWasiP2Getpeername(socket, addr.rawAddress.toString(), addrlen.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun sendto(socket: CInt, buffer: ConstPtr, length: SizeT, flags: CInt, addr: ConstPtr, addrlen: SocklenT): SsizeT =
-    if (wasiP2NapiAvailable) wasmLibcWasiP2Sendto(socket, buffer.rawAddress.toString(), length.toString(), flags, addr.rawAddress.toString(), addrlen.toInt()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiP2NapiAvailable) wasmLibcWasiP2Sendto(socket, buffer.rawAddress.toString(), length.toInt(), flags, addr.rawAddress.toString(), addrlen.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun recvfrom(socket: CInt, buffer: MutPtr, length: SizeT, flags: CInt, addr: MutPtr, addrlen: MutPtr): SsizeT =
-    if (wasiP2NapiAvailable) wasmLibcWasiP2Recvfrom(socket, buffer.rawAddress.toString(), length.toString(), flags, addr.rawAddress.toString(), addrlen.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiP2NapiAvailable) wasmLibcWasiP2Recvfrom(socket, buffer.rawAddress.toString(), length.toInt(), flags, addr.rawAddress.toString(), addrlen.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getsockopt(sockfd: CInt, level: CInt, optname: CInt, optval: MutPtr, optlen: MutPtr): CInt =
     if (wasiP2NapiAvailable) wasmLibcWasiP2Getsockopt(sockfd, level, optname, optval.rawAddress.toString(), optlen.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")

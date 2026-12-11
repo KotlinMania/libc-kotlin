@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.wasi.p2
 
@@ -37,10 +37,10 @@ public actual fun getpeername(socket: CInt, addr: MutPtr, addrlen: MutPtr): CInt
     if (wasiP2NapiAddon != null) (wasiP2NapiAddon.libcWasiP2Getpeername(socket, addr.rawAddress.toString(), addrlen.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun sendto(socket: CInt, buffer: ConstPtr, length: SizeT, flags: CInt, addr: ConstPtr, addrlen: SocklenT): SsizeT =
-    if (wasiP2NapiAddon != null) (wasiP2NapiAddon.libcWasiP2Sendto(socket, buffer.rawAddress.toString(), length.toString(), flags, addr.rawAddress.toString(), addrlen.toInt()) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiP2NapiAddon != null) (wasiP2NapiAddon.libcWasiP2Sendto(socket, buffer.rawAddress.toString(), length.toInt(), flags, addr.rawAddress.toString(), addrlen.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun recvfrom(socket: CInt, buffer: MutPtr, length: SizeT, flags: CInt, addr: MutPtr, addrlen: MutPtr): SsizeT =
-    if (wasiP2NapiAddon != null) (wasiP2NapiAddon.libcWasiP2Recvfrom(socket, buffer.rawAddress.toString(), length.toString(), flags, addr.rawAddress.toString(), addrlen.rawAddress.toString()) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    if (wasiP2NapiAddon != null) (wasiP2NapiAddon.libcWasiP2Recvfrom(socket, buffer.rawAddress.toString(), length.toInt(), flags, addr.rawAddress.toString(), addrlen.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getsockopt(sockfd: CInt, level: CInt, optname: CInt, optval: MutPtr, optlen: MutPtr): CInt =
     if (wasiP2NapiAddon != null) (wasiP2NapiAddon.libcWasiP2Getsockopt(sockfd, level, optname, optval.rawAddress.toString(), optlen.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")

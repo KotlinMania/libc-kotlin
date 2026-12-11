@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.wasi
 
@@ -38,10 +38,10 @@ private object WasiJniBridge {
     external fun libcWasiAbort()
 
     @JvmStatic
-    external fun libcWasiAlignedAlloc(a: Long, b: Long): Long
+    external fun libcWasiAlignedAlloc(a: Int, b: Int): Long
 
     @JvmStatic
-    external fun libcWasiCalloc(amt: Long, amt2: Long): Long
+    external fun libcWasiCalloc(amt: Int, amt2: Int): Long
 
     @JvmStatic
     external fun libcWasiFree(ptr: Long)
@@ -50,22 +50,22 @@ private object WasiJniBridge {
     external fun libcWasiGetenv(s: Long): Long
 
     @JvmStatic
-    external fun libcWasiMalloc(amt: Long): Long
+    external fun libcWasiMalloc(amt: Int): Long
 
     @JvmStatic
-    external fun libcWasiMallocUsableSize(ptr: Long): Long
+    external fun libcWasiMallocUsableSize(ptr: Long): Int
 
     @JvmStatic
-    external fun libcWasiSbrk(increment: Long): Long
+    external fun libcWasiSbrk(increment: Int): Long
 
     @JvmStatic
     external fun libcWasiRand(): Int
 
     @JvmStatic
-    external fun libcWasiRead(fd: Int, ptr: Long, size: Long): Long
+    external fun libcWasiRead(fd: Int, ptr: Long, size: Int): Int
 
     @JvmStatic
-    external fun libcWasiRealloc(ptr: Long, amt: Long): Long
+    external fun libcWasiRealloc(ptr: Long, amt: Int): Long
 
     @JvmStatic
     external fun libcWasiSetenv(k: Long, v: Long, a: Int): Int
@@ -77,7 +77,7 @@ private object WasiJniBridge {
     external fun libcWasiClearenv(): Int
 
     @JvmStatic
-    external fun libcWasiWrite(fd: Int, ptr: Long, size: Long): Long
+    external fun libcWasiWrite(fd: Int, ptr: Long, size: Int): Int
 
     @JvmStatic
     external fun libcWasiFopen(a: Long, b: Long): Long
@@ -107,10 +107,10 @@ private object WasiJniBridge {
     external fun libcWasiClearerr(f: Long)
 
     @JvmStatic
-    external fun libcWasiFseek(f: Long, b: Long, c: Int): Int
+    external fun libcWasiFseek(f: Long, b: Int, c: Int): Int
 
     @JvmStatic
-    external fun libcWasiFtell(f: Long): Long
+    external fun libcWasiFtell(f: Long): Int
 
     @JvmStatic
     external fun libcWasiRewind(f: Long)
@@ -122,10 +122,10 @@ private object WasiJniBridge {
     external fun libcWasiFsetpos(f: Long, pos: Long): Int
 
     @JvmStatic
-    external fun libcWasiFread(buf: Long, a: Long, b: Long, f: Long): Long
+    external fun libcWasiFread(buf: Long, a: Int, b: Int, f: Long): Int
 
     @JvmStatic
-    external fun libcWasiFwrite(buf: Long, a: Long, b: Long, f: Long): Long
+    external fun libcWasiFwrite(buf: Long, a: Int, b: Int, f: Long): Int
 
     @JvmStatic
     external fun libcWasiFgetc(f: Long): Int
@@ -170,13 +170,13 @@ private object WasiJniBridge {
     external fun libcWasiQuickExit(a: Int)
 
     @JvmStatic
-    external fun libcWasiPosixMemalign(a: Long, b: Long, c: Long): Int
+    external fun libcWasiPosixMemalign(a: Long, b: Int, c: Int): Int
 
     @JvmStatic
     external fun libcWasiRandR(a: Long): Int
 
     @JvmStatic
-    external fun libcWasiRandom(): Long
+    external fun libcWasiRandom(): Int
 
     @JvmStatic
     external fun libcWasiSrandom(a: Int)
@@ -197,7 +197,7 @@ private object WasiJniBridge {
     external fun libcWasiMktime(a: Long): Long
 
     @JvmStatic
-    external fun libcWasiStrftime(a: Long, b: Long, c: Long, d: Long): Long
+    external fun libcWasiStrftime(a: Long, b: Int, c: Long, d: Long): Int
 
     @JvmStatic
     external fun libcWasiGmtime(a: Long): Long
@@ -219,6 +219,15 @@ private object WasiJniBridge {
 
     @JvmStatic
     external fun libcWasiNanosleep(a: Long, b: Long): Int
+
+    @JvmStatic
+    external fun libcWasiClockGetres(a: Long, b: Long): Int
+
+    @JvmStatic
+    external fun libcWasiClockGettime(a: Long, b: Long): Int
+
+    @JvmStatic
+    external fun libcWasiClockNanosleep(a: Long, a2: Int, b: Long, c: Long): Int
 
     @JvmStatic
     external fun libcWasiIsalnum(c: Int): Int
@@ -263,7 +272,7 @@ private object WasiJniBridge {
     external fun libcWasiToupper(c: Int): Int
 
     @JvmStatic
-    external fun libcWasiSetvbuf(stream: Long, buffer: Long, mode: Int, size: Long): Int
+    external fun libcWasiSetvbuf(stream: Long, buffer: Long, mode: Int, size: Int): Int
 
     @JvmStatic
     external fun libcWasiSetbuf(stream: Long, buf: Long)
@@ -278,7 +287,7 @@ private object WasiJniBridge {
     external fun libcWasiAtoi(s: Long): Int
 
     @JvmStatic
-    external fun libcWasiAtol(s: Long): Long
+    external fun libcWasiAtol(s: Long): Int
 
     @JvmStatic
     external fun libcWasiAtoll(s: Long): Long
@@ -290,13 +299,13 @@ private object WasiJniBridge {
     external fun libcWasiStrtof(s: Long, endp: Long): Float
 
     @JvmStatic
-    external fun libcWasiStrtol(s: Long, endp: Long, base: Int): Long
+    external fun libcWasiStrtol(s: Long, endp: Long, base: Int): Int
 
     @JvmStatic
     external fun libcWasiStrtoll(s: Long, endp: Long, base: Int): Long
 
     @JvmStatic
-    external fun libcWasiStrtoul(s: Long, endp: Long, base: Int): Long
+    external fun libcWasiStrtoul(s: Long, endp: Long, base: Int): Int
 
     @JvmStatic
     external fun libcWasiStrtoull(s: Long, endp: Long, base: Int): Long
@@ -305,19 +314,19 @@ private object WasiJniBridge {
     external fun libcWasiStrcpy(dst: Long, src: Long): Long
 
     @JvmStatic
-    external fun libcWasiStrncpy(dst: Long, src: Long, n: Long): Long
+    external fun libcWasiStrncpy(dst: Long, src: Long, n: Int): Long
 
     @JvmStatic
     external fun libcWasiStrcat(s: Long, ct: Long): Long
 
     @JvmStatic
-    external fun libcWasiStrncat(s: Long, ct: Long, n: Long): Long
+    external fun libcWasiStrncat(s: Long, ct: Long, n: Int): Long
 
     @JvmStatic
     external fun libcWasiStrcmp(cs: Long, ct: Long): Int
 
     @JvmStatic
-    external fun libcWasiStrncmp(cs: Long, ct: Long, n: Long): Int
+    external fun libcWasiStrncmp(cs: Long, ct: Long, n: Int): Int
 
     @JvmStatic
     external fun libcWasiStrcoll(cs: Long, ct: Long): Int
@@ -329,16 +338,16 @@ private object WasiJniBridge {
     external fun libcWasiStrrchr(cs: Long, c: Int): Long
 
     @JvmStatic
-    external fun libcWasiStrspn(cs: Long, ct: Long): Long
+    external fun libcWasiStrspn(cs: Long, ct: Long): Int
 
     @JvmStatic
-    external fun libcWasiStrcspn(cs: Long, ct: Long): Long
+    external fun libcWasiStrcspn(cs: Long, ct: Long): Int
 
     @JvmStatic
     external fun libcWasiStrdup(cs: Long): Long
 
     @JvmStatic
-    external fun libcWasiStrndup(cs: Long, n: Long): Long
+    external fun libcWasiStrndup(cs: Long, n: Int): Long
 
     @JvmStatic
     external fun libcWasiStrpbrk(cs: Long, ct: Long): Long
@@ -350,13 +359,13 @@ private object WasiJniBridge {
     external fun libcWasiStrcasecmp(s1: Long, s2: Long): Int
 
     @JvmStatic
-    external fun libcWasiStrncasecmp(s1: Long, s2: Long, n: Long): Int
+    external fun libcWasiStrncasecmp(s1: Long, s2: Long, n: Int): Int
 
     @JvmStatic
-    external fun libcWasiStrlen(cs: Long): Long
+    external fun libcWasiStrlen(cs: Long): Int
 
     @JvmStatic
-    external fun libcWasiStrnlen(cs: Long, maxlen: Long): Long
+    external fun libcWasiStrnlen(cs: Long, maxlen: Int): Int
 
     @JvmStatic
     external fun libcWasiStrerror(n: Int): Long
@@ -365,22 +374,22 @@ private object WasiJniBridge {
     external fun libcWasiStrtok(s: Long, t: Long): Long
 
     @JvmStatic
-    external fun libcWasiStrxfrm(s: Long, ct: Long, n: Long): Long
+    external fun libcWasiStrxfrm(s: Long, ct: Long, n: Int): Int
 
     @JvmStatic
-    external fun libcWasiMemchr(cx: Long, c: Int, n: Long): Long
+    external fun libcWasiMemchr(cx: Long, c: Int, n: Int): Long
 
     @JvmStatic
-    external fun libcWasiMemcmp(cx: Long, ct: Long, n: Long): Int
+    external fun libcWasiMemcmp(cx: Long, ct: Long, n: Int): Int
 
     @JvmStatic
-    external fun libcWasiMemcpy(dest: Long, src: Long, n: Long): Long
+    external fun libcWasiMemcpy(dest: Long, src: Long, n: Int): Long
 
     @JvmStatic
-    external fun libcWasiMemmove(dest: Long, src: Long, n: Long): Long
+    external fun libcWasiMemmove(dest: Long, src: Long, n: Int): Long
 
     @JvmStatic
-    external fun libcWasiMemset(dest: Long, c: Int, n: Long): Long
+    external fun libcWasiMemset(dest: Long, c: Int, n: Int): Long
 
     @JvmStatic
     external fun libcWasiFprintf(stream: Long, format: Long, kmVac: Int, kmVa0: Long, kmVa1: Long, kmVa2: Long, kmVa3: Long): Int
@@ -389,7 +398,7 @@ private object WasiJniBridge {
     external fun libcWasiPrintf(format: Long, kmVac: Int, kmVa0: Long, kmVa1: Long, kmVa2: Long, kmVa3: Long): Int
 
     @JvmStatic
-    external fun libcWasiSnprintf(s: Long, n: Long, format: Long, kmVac: Int, kmVa0: Long, kmVa1: Long, kmVa2: Long, kmVa3: Long): Int
+    external fun libcWasiSnprintf(s: Long, n: Int, format: Long, kmVac: Int, kmVa0: Long, kmVa1: Long, kmVa2: Long, kmVa3: Long): Int
 
     @JvmStatic
     external fun libcWasiSprintf(s: Long, format: Long, kmVac: Int, kmVa0: Long, kmVa1: Long, kmVa2: Long, kmVa3: Long): Int
@@ -455,10 +464,10 @@ private object WasiJniBridge {
     external fun libcWasiDirfd(dirp: Long): Int
 
     @JvmStatic
-    external fun libcWasiSeekdir(dirp: Long, loc: Long)
+    external fun libcWasiSeekdir(dirp: Long, loc: Int)
 
     @JvmStatic
-    external fun libcWasiTelldir(dirp: Long): Long
+    external fun libcWasiTelldir(dirp: Long): Int
 
     @JvmStatic
     external fun libcWasiOpenat(dirfd: Int, pathname: Long, flags: Int, kmVac: Int, kmVa0: Long, kmVa1: Long, kmVa2: Long, kmVa3: Long): Int
@@ -473,7 +482,7 @@ private object WasiJniBridge {
     external fun libcWasiMkdirat(dirfd: Int, pathname: Long, mode: Int): Int
 
     @JvmStatic
-    external fun libcWasiReadlinkat(dirfd: Int, pathname: Long, buf: Long, bufsiz: Long): Long
+    external fun libcWasiReadlinkat(dirfd: Int, pathname: Long, buf: Long, bufsiz: Int): Int
 
     @JvmStatic
     external fun libcWasiRenameat(olddirfd: Int, oldpath: Long, newdirfd: Int, newpath: Long): Int
@@ -491,7 +500,7 @@ private object WasiJniBridge {
     external fun libcWasiClose(fd: Int): Int
 
     @JvmStatic
-    external fun libcWasiFpathconf(filedes: Int, name: Int): Long
+    external fun libcWasiFpathconf(filedes: Int, name: Int): Int
 
     @JvmStatic
     external fun libcWasiGetopt(argc: Int, argv: Long, optstr: Long): Int
@@ -506,7 +515,7 @@ private object WasiJniBridge {
     external fun libcWasiLseek(fd: Int, offset: Long, whence: Int): Long
 
     @JvmStatic
-    external fun libcWasiPathconf(path: Long, name: Int): Long
+    external fun libcWasiPathconf(path: Long, name: Int): Int
 
     @JvmStatic
     external fun libcWasiRmdir(path: Long): Int
@@ -518,10 +527,10 @@ private object WasiJniBridge {
     external fun libcWasiUnlink(c: Long): Int
 
     @JvmStatic
-    external fun libcWasiPread(fd: Int, buf: Long, count: Long, offset: Long): Long
+    external fun libcWasiPread(fd: Int, buf: Long, count: Int, offset: Long): Int
 
     @JvmStatic
-    external fun libcWasiPwrite(fd: Int, buf: Long, count: Long, offset: Long): Long
+    external fun libcWasiPwrite(fd: Int, buf: Long, count: Int, offset: Long): Int
 
     @JvmStatic
     external fun libcWasiLstat(path: Long, buf: Long): Int
@@ -551,19 +560,19 @@ private object WasiJniBridge {
     external fun libcWasiTimes(buf: Long): Long
 
     @JvmStatic
-    external fun libcWasiStrerrorR(errnum: Int, buf: Long, buflen: Long): Int
+    external fun libcWasiStrerrorR(errnum: Int, buf: Long, buflen: Int): Int
 
     @JvmStatic
     external fun libcWasiUsleep(secs: Int): Int
 
     @JvmStatic
-    external fun libcWasiSend(socket: Int, buf: Long, len: Long, flags: Int): Long
+    external fun libcWasiSend(socket: Int, buf: Long, len: Int, flags: Int): Int
 
     @JvmStatic
-    external fun libcWasiRecv(socket: Int, buf: Long, len: Long, flags: Int): Long
+    external fun libcWasiRecv(socket: Int, buf: Long, len: Int, flags: Int): Int
 
     @JvmStatic
-    external fun libcWasiPoll(fds: Long, nfds: Long, timeout: Int): Int
+    external fun libcWasiPoll(fds: Long, nfds: Int, timeout: Int): Int
 
     @JvmStatic
     external fun libcWasiSetlocale(category: Int, locale: Long): Long
@@ -572,13 +581,13 @@ private object WasiJniBridge {
     external fun libcWasiLocaleconv(): Long
 
     @JvmStatic
-    external fun libcWasiReadlink(path: Long, buf: Long, bufsz: Long): Long
+    external fun libcWasiReadlink(path: Long, buf: Long, bufsz: Int): Int
 
     @JvmStatic
     external fun libcWasiTimegm(tm: Long): Long
 
     @JvmStatic
-    external fun libcWasiSysconf(name: Int): Long
+    external fun libcWasiSysconf(name: Int): Int
 
     @JvmStatic
     external fun libcWasiIoctl(fd: Int, request: Int, kmVac: Int, kmVa0: Long, kmVa1: Long, kmVa2: Long, kmVa3: Long): Int
@@ -596,22 +605,22 @@ private object WasiJniBridge {
     external fun libcWasiStrcasestr(cs: Long, ct: Long): Long
 
     @JvmStatic
-    external fun libcWasiGetline(lineptr: Long, n: Long, stream: Long): Long
+    external fun libcWasiGetline(lineptr: Long, n: Long, stream: Long): Int
 
     @JvmStatic
     external fun libcWasiFaccessat(dirfd: Int, pathname: Long, mode: Int, flags: Int): Int
 
     @JvmStatic
-    external fun libcWasiWritev(fd: Int, iov: Long, iovcnt: Int): Long
+    external fun libcWasiWritev(fd: Int, iov: Long, iovcnt: Int): Int
 
     @JvmStatic
-    external fun libcWasiReadv(fd: Int, iov: Long, iovcnt: Int): Long
+    external fun libcWasiReadv(fd: Int, iov: Long, iovcnt: Int): Int
 
     @JvmStatic
-    external fun libcWasiPwritev(fd: Int, iov: Long, iovcnt: Int, offset: Long): Long
+    external fun libcWasiPwritev(fd: Int, iov: Long, iovcnt: Int, offset: Long): Int
 
     @JvmStatic
-    external fun libcWasiPreadv(fd: Int, iov: Long, iovcnt: Int, offset: Long): Long
+    external fun libcWasiPreadv(fd: Int, iov: Long, iovcnt: Int, offset: Long): Int
 
     @JvmStatic
     external fun libcWasiPosixFadvise(fd: Int, offset: Long, len: Long, advise: Int): Int
@@ -623,16 +632,16 @@ private object WasiJniBridge {
     external fun libcWasiUtimensat(dirfd: Int, path: Long, times: Long, flag: Int): Int
 
     @JvmStatic
-    external fun libcWasiGetentropy(buf: Long, buflen: Long): Int
+    external fun libcWasiGetentropy(buf: Long, buflen: Int): Int
 
     @JvmStatic
-    external fun libcWasiMemrchr(cx: Long, c: Int, n: Long): Long
+    external fun libcWasiMemrchr(cx: Long, c: Int, n: Int): Long
 
     @JvmStatic
     external fun libcWasiAbs(i: Int): Int
 
     @JvmStatic
-    external fun libcWasiLabs(i: Long): Long
+    external fun libcWasiLabs(i: Int): Int
 
     @JvmStatic
     external fun libcWasiDuplocale(base: Long): Long
@@ -650,7 +659,7 @@ private object WasiJniBridge {
     external fun libcWasiSchedYield(): Int
 
     @JvmStatic
-    external fun libcWasiGetcwd(buf: Long, size: Long): Long
+    external fun libcWasiGetcwd(buf: Long, size: Int): Long
 
     @JvmStatic
     external fun libcWasiChdir(dir: Long): Int
@@ -677,7 +686,7 @@ private object WasiJniBridge {
     external fun libcWasiWasilibcRmdirat(fd: Int, path: Long): Int
 
     @JvmStatic
-    external fun libcWasiWasilibcFindRelpath(path: Long, absPrefix: Long, relativePath: Long, relativePathLen: Long): Int
+    external fun libcWasiWasilibcFindRelpath(path: Long, absPrefix: Long, relativePath: Long, relativePathLen: Int): Int
 
     @JvmStatic
     external fun libcWasiWasilibcTell(fd: Int): Long
@@ -695,7 +704,7 @@ private object WasiJniBridge {
     external fun libcWasiWasilibcNocwdSymlinkat(target: Long, dirfd: Int, path: Long): Int
 
     @JvmStatic
-    external fun libcWasiWasilibcNocwdReadlinkat(dirfd: Int, path: Long, buf: Long, bufsize: Long): Long
+    external fun libcWasiWasilibcNocwdReadlinkat(dirfd: Int, path: Long, buf: Long, bufsize: Int): Int
 
     @JvmStatic
     external fun libcWasiWasilibcNocwdFaccessat(dirfd: Int, path: Long, mode: Int, flags: Int): Int
@@ -746,7 +755,7 @@ private object WasiJniBridge {
     external fun libcWasiArc4random(): Int
 
     @JvmStatic
-    external fun libcWasiArc4randomBuf(a: Long, b: Long)
+    external fun libcWasiArc4randomBuf(a: Long, b: Int)
 
     @JvmStatic
     external fun libcWasiArc4randomUniform(a: Int): Int
@@ -785,7 +794,7 @@ private object WasiJniBridge {
     external fun libcWasiPthreadAttrGetstacksize(attr: Long, stacksize: Long): Int
 
     @JvmStatic
-    external fun libcWasiPthreadAttrSetstacksize(attr: Long, stackSize: Long): Int
+    external fun libcWasiPthreadAttrSetstacksize(attr: Long, stackSize: Int): Int
 
     @JvmStatic
     external fun libcWasiPthreadAttrSetdetachstate(attr: Long, state: Int): Int
@@ -904,10 +913,10 @@ public actual fun abort(): Nothing {
 }
 
 public actual fun alignedAlloc(a: SizeT, b: SizeT): MutPtr =
-    MutPtr(WasiJniBridge.libcWasiAlignedAlloc(a.toLong(), b.toLong()))
+    MutPtr(WasiJniBridge.libcWasiAlignedAlloc(a.toInt(), b.toInt()))
 
 public actual fun calloc(amt: SizeT, amt2: SizeT): MutPtr =
-    MutPtr(WasiJniBridge.libcWasiCalloc(amt.toLong(), amt2.toLong()))
+    MutPtr(WasiJniBridge.libcWasiCalloc(amt.toInt(), amt2.toInt()))
 
 public actual fun free(ptr: MutPtr) {
     WasiJniBridge.libcWasiFree(ptr.rawAddress)
@@ -917,10 +926,10 @@ public actual fun getenv(s: ConstPtr): MutPtr =
     MutPtr(WasiJniBridge.libcWasiGetenv(s.rawAddress))
 
 public actual fun malloc(amt: SizeT): MutPtr =
-    MutPtr(WasiJniBridge.libcWasiMalloc(amt.toLong()))
+    MutPtr(WasiJniBridge.libcWasiMalloc(amt.toInt()))
 
 public actual fun mallocUsableSize(ptr: MutPtr): SizeT =
-    WasiJniBridge.libcWasiMallocUsableSize(ptr.rawAddress).toULong()
+    WasiJniBridge.libcWasiMallocUsableSize(ptr.rawAddress).toUInt()
 
 public actual fun sbrk(increment: IntptrT): MutPtr =
     MutPtr(WasiJniBridge.libcWasiSbrk(increment))
@@ -929,10 +938,10 @@ public actual fun rand(): CInt =
     WasiJniBridge.libcWasiRand()
 
 public actual fun read(fd: CInt, ptr: MutPtr, size: SizeT): SsizeT =
-    WasiJniBridge.libcWasiRead(fd, ptr.rawAddress, size.toLong())
+    WasiJniBridge.libcWasiRead(fd, ptr.rawAddress, size.toInt())
 
 public actual fun realloc(ptr: MutPtr, amt: SizeT): MutPtr =
-    MutPtr(WasiJniBridge.libcWasiRealloc(ptr.rawAddress, amt.toLong()))
+    MutPtr(WasiJniBridge.libcWasiRealloc(ptr.rawAddress, amt.toInt()))
 
 public actual fun setenv(k: ConstPtr, v: ConstPtr, a: CInt): CInt =
     WasiJniBridge.libcWasiSetenv(k.rawAddress, v.rawAddress, a)
@@ -944,7 +953,7 @@ public actual fun clearenv(): CInt =
     WasiJniBridge.libcWasiClearenv()
 
 public actual fun write(fd: CInt, ptr: ConstPtr, size: SizeT): SsizeT =
-    WasiJniBridge.libcWasiWrite(fd, ptr.rawAddress, size.toLong())
+    WasiJniBridge.libcWasiWrite(fd, ptr.rawAddress, size.toInt())
 
 public actual fun fopen(a: ConstPtr, b: ConstPtr): MutPtr =
     MutPtr(WasiJniBridge.libcWasiFopen(a.rawAddress, b.rawAddress))
@@ -991,10 +1000,10 @@ public actual fun fsetpos(f: MutPtr, pos: ConstPtr): CInt =
     WasiJniBridge.libcWasiFsetpos(f.rawAddress, pos.rawAddress)
 
 public actual fun fread(buf: MutPtr, a: SizeT, b: SizeT, f: MutPtr): SizeT =
-    WasiJniBridge.libcWasiFread(buf.rawAddress, a.toLong(), b.toLong(), f.rawAddress).toULong()
+    WasiJniBridge.libcWasiFread(buf.rawAddress, a.toInt(), b.toInt(), f.rawAddress).toUInt()
 
 public actual fun fwrite(buf: ConstPtr, a: SizeT, b: SizeT, f: MutPtr): SizeT =
-    WasiJniBridge.libcWasiFwrite(buf.rawAddress, a.toLong(), b.toLong(), f.rawAddress).toULong()
+    WasiJniBridge.libcWasiFwrite(buf.rawAddress, a.toInt(), b.toInt(), f.rawAddress).toUInt()
 
 public actual fun fgetc(f: MutPtr): CInt =
     WasiJniBridge.libcWasiFgetc(f.rawAddress)
@@ -1043,7 +1052,7 @@ public actual fun quickExit(a: CInt): Nothing {
 }
 
 public actual fun posixMemalign(a: MutPtr, b: SizeT, c: SizeT): CInt =
-    WasiJniBridge.libcWasiPosixMemalign(a.rawAddress, b.toLong(), c.toLong())
+    WasiJniBridge.libcWasiPosixMemalign(a.rawAddress, b.toInt(), c.toInt())
 
 public actual fun randR(a: MutPtr): CInt =
     WasiJniBridge.libcWasiRandR(a.rawAddress)
@@ -1071,7 +1080,7 @@ public actual fun mktime(a: MutPtr): TimeT =
     WasiJniBridge.libcWasiMktime(a.rawAddress)
 
 public actual fun strftime(a: MutPtr, b: SizeT, c: ConstPtr, d: ConstPtr): SizeT =
-    WasiJniBridge.libcWasiStrftime(a.rawAddress, b.toLong(), c.rawAddress, d.rawAddress).toULong()
+    WasiJniBridge.libcWasiStrftime(a.rawAddress, b.toInt(), c.rawAddress, d.rawAddress).toUInt()
 
 public actual fun gmtime(a: ConstPtr): MutPtr =
     MutPtr(WasiJniBridge.libcWasiGmtime(a.rawAddress))
@@ -1095,13 +1104,13 @@ public actual fun nanosleep(a: ConstPtr, b: MutPtr): CInt =
     WasiJniBridge.libcWasiNanosleep(a.rawAddress, b.rawAddress)
 
 public actual fun clockGetres(a: ClockidT, b: MutPtr): CInt =
-    0
+    WasiJniBridge.libcWasiClockGetres(a.value.rawAddress, b.rawAddress)
 
 public actual fun clockGettime(a: ClockidT, b: MutPtr): CInt =
-    0
+    WasiJniBridge.libcWasiClockGettime(a.value.rawAddress, b.rawAddress)
 
 public actual fun clockNanosleep(a: ClockidT, a2: CInt, b: ConstPtr, c: MutPtr): CInt =
-    0
+    WasiJniBridge.libcWasiClockNanosleep(a.value.rawAddress, a2, b.rawAddress, c.rawAddress)
 
 public actual fun isalnum(c: CInt): CInt =
     WasiJniBridge.libcWasiIsalnum(c)
@@ -1146,7 +1155,7 @@ public actual fun toupper(c: CInt): CInt =
     WasiJniBridge.libcWasiToupper(c)
 
 public actual fun setvbuf(stream: MutPtr, buffer: MutPtr, mode: CInt, size: SizeT): CInt =
-    WasiJniBridge.libcWasiSetvbuf(stream.rawAddress, buffer.rawAddress, mode, size.toLong())
+    WasiJniBridge.libcWasiSetvbuf(stream.rawAddress, buffer.rawAddress, mode, size.toInt())
 
 public actual fun setbuf(stream: MutPtr, buf: MutPtr) {
     WasiJniBridge.libcWasiSetbuf(stream.rawAddress, buf.rawAddress)
@@ -1180,7 +1189,7 @@ public actual fun strtoll(s: ConstPtr, endp: MutPtr, base: CInt): CLonglong =
     WasiJniBridge.libcWasiStrtoll(s.rawAddress, endp.rawAddress, base)
 
 public actual fun strtoul(s: ConstPtr, endp: MutPtr, base: CInt): CUlong =
-    WasiJniBridge.libcWasiStrtoul(s.rawAddress, endp.rawAddress, base).toULong()
+    WasiJniBridge.libcWasiStrtoul(s.rawAddress, endp.rawAddress, base).toUInt()
 
 public actual fun strtoull(s: ConstPtr, endp: MutPtr, base: CInt): CUlonglong =
     WasiJniBridge.libcWasiStrtoull(s.rawAddress, endp.rawAddress, base).toULong()
@@ -1189,19 +1198,19 @@ public actual fun strcpy(dst: MutPtr, src: ConstPtr): MutPtr =
     MutPtr(WasiJniBridge.libcWasiStrcpy(dst.rawAddress, src.rawAddress))
 
 public actual fun strncpy(dst: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
-    MutPtr(WasiJniBridge.libcWasiStrncpy(dst.rawAddress, src.rawAddress, n.toLong()))
+    MutPtr(WasiJniBridge.libcWasiStrncpy(dst.rawAddress, src.rawAddress, n.toInt()))
 
 public actual fun strcat(s: MutPtr, ct: ConstPtr): MutPtr =
     MutPtr(WasiJniBridge.libcWasiStrcat(s.rawAddress, ct.rawAddress))
 
 public actual fun strncat(s: MutPtr, ct: ConstPtr, n: SizeT): MutPtr =
-    MutPtr(WasiJniBridge.libcWasiStrncat(s.rawAddress, ct.rawAddress, n.toLong()))
+    MutPtr(WasiJniBridge.libcWasiStrncat(s.rawAddress, ct.rawAddress, n.toInt()))
 
 public actual fun strcmp(cs: ConstPtr, ct: ConstPtr): CInt =
     WasiJniBridge.libcWasiStrcmp(cs.rawAddress, ct.rawAddress)
 
 public actual fun strncmp(cs: ConstPtr, ct: ConstPtr, n: SizeT): CInt =
-    WasiJniBridge.libcWasiStrncmp(cs.rawAddress, ct.rawAddress, n.toLong())
+    WasiJniBridge.libcWasiStrncmp(cs.rawAddress, ct.rawAddress, n.toInt())
 
 public actual fun strcoll(cs: ConstPtr, ct: ConstPtr): CInt =
     WasiJniBridge.libcWasiStrcoll(cs.rawAddress, ct.rawAddress)
@@ -1213,16 +1222,16 @@ public actual fun strrchr(cs: ConstPtr, c: CInt): MutPtr =
     MutPtr(WasiJniBridge.libcWasiStrrchr(cs.rawAddress, c))
 
 public actual fun strspn(cs: ConstPtr, ct: ConstPtr): SizeT =
-    WasiJniBridge.libcWasiStrspn(cs.rawAddress, ct.rawAddress).toULong()
+    WasiJniBridge.libcWasiStrspn(cs.rawAddress, ct.rawAddress).toUInt()
 
 public actual fun strcspn(cs: ConstPtr, ct: ConstPtr): SizeT =
-    WasiJniBridge.libcWasiStrcspn(cs.rawAddress, ct.rawAddress).toULong()
+    WasiJniBridge.libcWasiStrcspn(cs.rawAddress, ct.rawAddress).toUInt()
 
 public actual fun strdup(cs: ConstPtr): MutPtr =
     MutPtr(WasiJniBridge.libcWasiStrdup(cs.rawAddress))
 
 public actual fun strndup(cs: ConstPtr, n: SizeT): MutPtr =
-    MutPtr(WasiJniBridge.libcWasiStrndup(cs.rawAddress, n.toLong()))
+    MutPtr(WasiJniBridge.libcWasiStrndup(cs.rawAddress, n.toInt()))
 
 public actual fun strpbrk(cs: ConstPtr, ct: ConstPtr): MutPtr =
     MutPtr(WasiJniBridge.libcWasiStrpbrk(cs.rawAddress, ct.rawAddress))
@@ -1234,13 +1243,13 @@ public actual fun strcasecmp(s1: ConstPtr, s2: ConstPtr): CInt =
     WasiJniBridge.libcWasiStrcasecmp(s1.rawAddress, s2.rawAddress)
 
 public actual fun strncasecmp(s1: ConstPtr, s2: ConstPtr, n: SizeT): CInt =
-    WasiJniBridge.libcWasiStrncasecmp(s1.rawAddress, s2.rawAddress, n.toLong())
+    WasiJniBridge.libcWasiStrncasecmp(s1.rawAddress, s2.rawAddress, n.toInt())
 
 public actual fun strlen(cs: ConstPtr): SizeT =
-    WasiJniBridge.libcWasiStrlen(cs.rawAddress).toULong()
+    WasiJniBridge.libcWasiStrlen(cs.rawAddress).toUInt()
 
 public actual fun strnlen(cs: ConstPtr, maxlen: SizeT): SizeT =
-    WasiJniBridge.libcWasiStrnlen(cs.rawAddress, maxlen.toLong()).toULong()
+    WasiJniBridge.libcWasiStrnlen(cs.rawAddress, maxlen.toInt()).toUInt()
 
 public actual fun strerror(n: CInt): MutPtr =
     MutPtr(WasiJniBridge.libcWasiStrerror(n))
@@ -1249,22 +1258,22 @@ public actual fun strtok(s: MutPtr, t: ConstPtr): MutPtr =
     MutPtr(WasiJniBridge.libcWasiStrtok(s.rawAddress, t.rawAddress))
 
 public actual fun strxfrm(s: MutPtr, ct: ConstPtr, n: SizeT): SizeT =
-    WasiJniBridge.libcWasiStrxfrm(s.rawAddress, ct.rawAddress, n.toLong()).toULong()
+    WasiJniBridge.libcWasiStrxfrm(s.rawAddress, ct.rawAddress, n.toInt()).toUInt()
 
 public actual fun memchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(WasiJniBridge.libcWasiMemchr(cx.rawAddress, c, n.toLong()))
+    MutPtr(WasiJniBridge.libcWasiMemchr(cx.rawAddress, c, n.toInt()))
 
 public actual fun memcmp(cx: ConstPtr, ct: ConstPtr, n: SizeT): CInt =
-    WasiJniBridge.libcWasiMemcmp(cx.rawAddress, ct.rawAddress, n.toLong())
+    WasiJniBridge.libcWasiMemcmp(cx.rawAddress, ct.rawAddress, n.toInt())
 
 public actual fun memcpy(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
-    MutPtr(WasiJniBridge.libcWasiMemcpy(dest.rawAddress, src.rawAddress, n.toLong()))
+    MutPtr(WasiJniBridge.libcWasiMemcpy(dest.rawAddress, src.rawAddress, n.toInt()))
 
 public actual fun memmove(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
-    MutPtr(WasiJniBridge.libcWasiMemmove(dest.rawAddress, src.rawAddress, n.toLong()))
+    MutPtr(WasiJniBridge.libcWasiMemmove(dest.rawAddress, src.rawAddress, n.toInt()))
 
 public actual fun memset(dest: MutPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(WasiJniBridge.libcWasiMemset(dest.rawAddress, c, n.toLong()))
+    MutPtr(WasiJniBridge.libcWasiMemset(dest.rawAddress, c, n.toInt()))
 
 public actual fun fprintf(stream: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
     WasiJniBridge.libcWasiFprintf(stream.rawAddress, format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
@@ -1273,7 +1282,7 @@ public actual fun printf(format: ConstPtr, vararg variadicArgs: Long): CInt =
     WasiJniBridge.libcWasiPrintf(format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
 
 public actual fun snprintf(s: MutPtr, n: SizeT, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    WasiJniBridge.libcWasiSnprintf(s.rawAddress, n.toLong(), format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    WasiJniBridge.libcWasiSnprintf(s.rawAddress, n.toInt(), format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
 
 public actual fun sprintf(s: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
     WasiJniBridge.libcWasiSprintf(s.rawAddress, format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
@@ -1359,7 +1368,7 @@ public actual fun mkdirat(dirfd: CInt, pathname: ConstPtr, mode: ModeT): CInt =
     WasiJniBridge.libcWasiMkdirat(dirfd, pathname.rawAddress, mode.toInt())
 
 public actual fun readlinkat(dirfd: CInt, pathname: ConstPtr, buf: MutPtr, bufsiz: SizeT): SsizeT =
-    WasiJniBridge.libcWasiReadlinkat(dirfd, pathname.rawAddress, buf.rawAddress, bufsiz.toLong())
+    WasiJniBridge.libcWasiReadlinkat(dirfd, pathname.rawAddress, buf.rawAddress, bufsiz.toInt())
 
 public actual fun renameat(olddirfd: CInt, oldpath: ConstPtr, newdirfd: CInt, newpath: ConstPtr): CInt =
     WasiJniBridge.libcWasiRenameat(olddirfd, oldpath.rawAddress, newdirfd, newpath.rawAddress)
@@ -1404,10 +1413,10 @@ public actual fun unlink(c: ConstPtr): CInt =
     WasiJniBridge.libcWasiUnlink(c.rawAddress)
 
 public actual fun pread(fd: CInt, buf: MutPtr, count: SizeT, offset: OffT): SsizeT =
-    WasiJniBridge.libcWasiPread(fd, buf.rawAddress, count.toLong(), offset)
+    WasiJniBridge.libcWasiPread(fd, buf.rawAddress, count.toInt(), offset)
 
 public actual fun pwrite(fd: CInt, buf: ConstPtr, count: SizeT, offset: OffT): SsizeT =
-    WasiJniBridge.libcWasiPwrite(fd, buf.rawAddress, count.toLong(), offset)
+    WasiJniBridge.libcWasiPwrite(fd, buf.rawAddress, count.toInt(), offset)
 
 public actual fun lstat(path: ConstPtr, buf: MutPtr): CInt =
     WasiJniBridge.libcWasiLstat(path.rawAddress, buf.rawAddress)
@@ -1437,19 +1446,19 @@ public actual fun times(buf: MutPtr): ClockT =
     WasiJniBridge.libcWasiTimes(buf.rawAddress)
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    WasiJniBridge.libcWasiStrerrorR(errnum, buf.rawAddress, buflen.toLong())
+    WasiJniBridge.libcWasiStrerrorR(errnum, buf.rawAddress, buflen.toInt())
 
 public actual fun usleep(secs: CUint): CInt =
     WasiJniBridge.libcWasiUsleep(secs.toInt())
 
 public actual fun send(socket: CInt, buf: ConstPtr, len: SizeT, flags: CInt): SsizeT =
-    WasiJniBridge.libcWasiSend(socket, buf.rawAddress, len.toLong(), flags)
+    WasiJniBridge.libcWasiSend(socket, buf.rawAddress, len.toInt(), flags)
 
 public actual fun recv(socket: CInt, buf: MutPtr, len: SizeT, flags: CInt): SsizeT =
-    WasiJniBridge.libcWasiRecv(socket, buf.rawAddress, len.toLong(), flags)
+    WasiJniBridge.libcWasiRecv(socket, buf.rawAddress, len.toInt(), flags)
 
 public actual fun poll(fds: MutPtr, nfds: NfdsT, timeout: CInt): CInt =
-    WasiJniBridge.libcWasiPoll(fds.rawAddress, nfds.toLong(), timeout)
+    WasiJniBridge.libcWasiPoll(fds.rawAddress, nfds.toInt(), timeout)
 
 public actual fun setlocale(category: CInt, locale: ConstPtr): MutPtr =
     MutPtr(WasiJniBridge.libcWasiSetlocale(category, locale.rawAddress))
@@ -1458,7 +1467,7 @@ public actual fun localeconv(): MutPtr =
     MutPtr(WasiJniBridge.libcWasiLocaleconv())
 
 public actual fun readlink(path: ConstPtr, buf: MutPtr, bufsz: SizeT): SsizeT =
-    WasiJniBridge.libcWasiReadlink(path.rawAddress, buf.rawAddress, bufsz.toLong())
+    WasiJniBridge.libcWasiReadlink(path.rawAddress, buf.rawAddress, bufsz.toInt())
 
 public actual fun timegm(tm: MutPtr): TimeT =
     WasiJniBridge.libcWasiTimegm(tm.rawAddress)
@@ -1509,10 +1518,10 @@ public actual fun utimensat(dirfd: CInt, path: ConstPtr, times: ConstPtr, flag: 
     WasiJniBridge.libcWasiUtimensat(dirfd, path.rawAddress, times.rawAddress, flag)
 
 public actual fun getentropy(buf: MutPtr, buflen: SizeT): CInt =
-    WasiJniBridge.libcWasiGetentropy(buf.rawAddress, buflen.toLong())
+    WasiJniBridge.libcWasiGetentropy(buf.rawAddress, buflen.toInt())
 
 public actual fun memrchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(WasiJniBridge.libcWasiMemrchr(cx.rawAddress, c, n.toLong()))
+    MutPtr(WasiJniBridge.libcWasiMemrchr(cx.rawAddress, c, n.toInt()))
 
 public actual fun abs(i: CInt): CInt =
     WasiJniBridge.libcWasiAbs(i)
@@ -1537,7 +1546,7 @@ public actual fun schedYield(): CInt =
     WasiJniBridge.libcWasiSchedYield()
 
 public actual fun getcwd(buf: MutPtr, size: SizeT): MutPtr =
-    MutPtr(WasiJniBridge.libcWasiGetcwd(buf.rawAddress, size.toLong()))
+    MutPtr(WasiJniBridge.libcWasiGetcwd(buf.rawAddress, size.toInt()))
 
 public actual fun chdir(dir: ConstPtr): CInt =
     WasiJniBridge.libcWasiChdir(dir.rawAddress)
@@ -1563,8 +1572,8 @@ public actual fun wasilibcUnlinkat(fd: CInt, path: ConstPtr): CInt =
 public actual fun wasilibcRmdirat(fd: CInt, path: ConstPtr): CInt =
     WasiJniBridge.libcWasiWasilibcRmdirat(fd, path.rawAddress)
 
-public actual fun wasilibcFindRelpath(path: ConstPtr, absPrefix: MutPtr, relativePath: MutPtr, relativePathLen: ULong): CInt =
-    WasiJniBridge.libcWasiWasilibcFindRelpath(path.rawAddress, absPrefix.rawAddress, relativePath.rawAddress, relativePathLen.toLong())
+public actual fun wasilibcFindRelpath(path: ConstPtr, absPrefix: MutPtr, relativePath: MutPtr, relativePathLen: UInt): CInt =
+    WasiJniBridge.libcWasiWasilibcFindRelpath(path.rawAddress, absPrefix.rawAddress, relativePath.rawAddress, relativePathLen.toInt())
 
 public actual fun wasilibcTell(fd: CInt): OffT =
     WasiJniBridge.libcWasiWasilibcTell(fd)
@@ -1581,8 +1590,8 @@ public actual fun wasilibcNocwdLinkat(olddirfd: CInt, oldpath: ConstPtr, newdirf
 public actual fun wasilibcNocwdSymlinkat(target: ConstPtr, dirfd: CInt, path: ConstPtr): CInt =
     WasiJniBridge.libcWasiWasilibcNocwdSymlinkat(target.rawAddress, dirfd, path.rawAddress)
 
-public actual fun wasilibcNocwdReadlinkat(dirfd: CInt, path: ConstPtr, buf: MutPtr, bufsize: ULong): Long =
-    WasiJniBridge.libcWasiWasilibcNocwdReadlinkat(dirfd, path.rawAddress, buf.rawAddress, bufsize.toLong())
+public actual fun wasilibcNocwdReadlinkat(dirfd: CInt, path: ConstPtr, buf: MutPtr, bufsize: UInt): Int =
+    WasiJniBridge.libcWasiWasilibcNocwdReadlinkat(dirfd, path.rawAddress, buf.rawAddress, bufsize.toInt())
 
 public actual fun wasilibcNocwdFaccessat(dirfd: CInt, path: ConstPtr, mode: CInt, flags: CInt): CInt =
     WasiJniBridge.libcWasiWasilibcNocwdFaccessat(dirfd, path.rawAddress, mode, flags)
@@ -1633,7 +1642,7 @@ public actual fun arc4random(): UInt =
     WasiJniBridge.libcWasiArc4random().toUInt()
 
 public actual fun arc4randomBuf(a: MutPtr, b: SizeT) {
-    WasiJniBridge.libcWasiArc4randomBuf(a.rawAddress, b.toLong())
+    WasiJniBridge.libcWasiArc4randomBuf(a.rawAddress, b.toInt())
 }
 
 public actual fun arc4randomUniform(a: UInt): UInt =
@@ -1673,7 +1682,7 @@ public actual fun pthreadAttrGetstacksize(attr: ConstPtr, stacksize: MutPtr): CI
     WasiJniBridge.libcWasiPthreadAttrGetstacksize(attr.rawAddress, stacksize.rawAddress)
 
 public actual fun pthreadAttrSetstacksize(attr: MutPtr, stackSize: SizeT): CInt =
-    WasiJniBridge.libcWasiPthreadAttrSetstacksize(attr.rawAddress, stackSize.toLong())
+    WasiJniBridge.libcWasiPthreadAttrSetstacksize(attr.rawAddress, stackSize.toInt())
 
 public actual fun pthreadAttrSetdetachstate(attr: MutPtr, state: CInt): CInt =
     WasiJniBridge.libcWasiPthreadAttrSetdetachstate(attr.rawAddress, state)

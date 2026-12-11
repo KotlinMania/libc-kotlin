@@ -1,8 +1,44 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include <jni.h>
 #include <stdbool.h>
+#include <stdint.h>
+#if defined(__has_include)
+#  if __has_include(<jni.h>)
+#    include <jni.h>
+#    define KM_HAS_JNI_H 1
+#  endif
+#endif
+#ifndef KM_HAS_JNI_H
+typedef uint8_t jboolean;
+typedef int8_t jbyte;
+typedef uint16_t jchar;
+typedef int16_t jshort;
+typedef int32_t jint;
+typedef int64_t jlong;
+typedef float jfloat;
+typedef double jdouble;
+typedef jint jsize;
+typedef void* jobject;
+typedef jobject jclass;
+typedef jobject jstring;
+typedef jobject jthrowable;
+typedef jobject jarray;
+typedef jarray jbyteArray;
+struct JNINativeInterface_;
+typedef const struct JNINativeInterface_* JNIEnv;
+struct JNINativeInterface_ {
+    const char* (*GetStringUTFChars)(JNIEnv*, jstring, jboolean*);
+    void (*ReleaseStringUTFChars)(JNIEnv*, jstring, const char*);
+};
+#ifdef _WIN32
+#  define JNIEXPORT __declspec(dllexport)
+#  define JNICALL __stdcall
+#else
+#  define JNIEXPORT __attribute__((visibility("default")))
+#  define JNICALL
+#endif
+#endif
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -283,10 +319,10 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_wasi_p2_WasiP2JniBridge_l
     return (jint)km_res;
 }
 
-JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_wasi_p2_WasiP2JniBridge_libcWasiP2Sendto(JNIEnv* km_env, jclass km_clazz, jint arg0Socket, jlong buffer, jlong length, jint flags, jlong addr, jint addrlen) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_wasi_p2_WasiP2JniBridge_libcWasiP2Sendto(JNIEnv* km_env, jclass km_clazz, jint arg0Socket, jlong buffer, jint length, jint flags, jlong addr, jint addrlen) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int32_t, void*, uint32_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, uint32_t, int32_t, void*, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -306,20 +342,20 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_wasi_p2_WasiP2JniBridge_
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "sendto");
     }
 #endif
-    int64_t km_res;
+    int32_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((int32_t)arg0Socket, (void*)(uintptr_t)buffer, (uint64_t)length, (int32_t)flags, (void*)(uintptr_t)addr, (uint32_t)addrlen);
+        km_res = km_fn_ptr((int32_t)arg0Socket, (void*)(uintptr_t)buffer, (uint32_t)length, (int32_t)flags, (void*)(uintptr_t)addr, (uint32_t)addrlen);
     } else {
         errno = ENOSYS;
         km_res = -1;
     }
-    return (jlong)km_res;
+    return (jint)km_res;
 }
 
-JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_wasi_p2_WasiP2JniBridge_libcWasiP2Recvfrom(JNIEnv* km_env, jclass km_clazz, jint arg0Socket, jlong buffer, jlong length, jint flags, jlong addr, jlong addrlen) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_wasi_p2_WasiP2JniBridge_libcWasiP2Recvfrom(JNIEnv* km_env, jclass km_clazz, jint arg0Socket, jlong buffer, jint length, jint flags, jlong addr, jlong addrlen) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int32_t, void*, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, uint32_t, int32_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -339,14 +375,14 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_wasi_p2_WasiP2JniBridge_
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "recvfrom");
     }
 #endif
-    int64_t km_res;
+    int32_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((int32_t)arg0Socket, (void*)(uintptr_t)buffer, (uint64_t)length, (int32_t)flags, (void*)(uintptr_t)addr, (void*)(uintptr_t)addrlen);
+        km_res = km_fn_ptr((int32_t)arg0Socket, (void*)(uintptr_t)buffer, (uint32_t)length, (int32_t)flags, (void*)(uintptr_t)addr, (void*)(uintptr_t)addrlen);
     } else {
         errno = ENOSYS;
         km_res = -1;
     }
-    return (jlong)km_res;
+    return (jint)km_res;
 }
 
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_wasi_p2_WasiP2JniBridge_libcWasiP2Getsockopt(JNIEnv* km_env, jclass km_clazz, jint sockfd, jint level, jint optname, jlong optval, jlong optlen) {

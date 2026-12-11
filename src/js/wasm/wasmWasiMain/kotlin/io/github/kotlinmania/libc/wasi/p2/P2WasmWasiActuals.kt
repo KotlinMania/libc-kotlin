@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
+@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.wasi.p2
 
@@ -14,7 +14,7 @@ import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 private external fun wasiLibcWasiP2Socket(domain: Int, type: Int, protocol: Int): Int
 
 public actual fun socket(domain: CInt, type: CInt, protocol: CInt): CInt =
-    wasiLibcWasiP2Socket(domain, type, protocol)
+    wasiLibcWasiP2Socket(domain, type, protocol).toInt()
 
 public actual fun connect(fd: CInt, name: ConstPtr, addrlen: SocklenT): CInt =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiP2Connect")
@@ -26,7 +26,7 @@ public actual fun bind(socket: CInt, addr: ConstPtr, addrlen: SocklenT): CInt =
 private external fun wasiLibcWasiP2Listen(socket: Int, backlog: Int): Int
 
 public actual fun listen(socket: CInt, backlog: CInt): CInt =
-    wasiLibcWasiP2Listen(socket, backlog)
+    wasiLibcWasiP2Listen(socket, backlog).toInt()
 
 public actual fun accept(socket: CInt, addr: MutPtr, addrlen: MutPtr): CInt =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiP2Accept")
@@ -55,7 +55,9 @@ public actual fun setsockopt(sockfd: CInt, level: CInt, optname: CInt, optval: C
 public actual fun getaddrinfo(host: ConstPtr, serv: ConstPtr, hint: ConstPtr, res: MutPtr): CInt =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiP2Getaddrinfo")
 
-public actual fun freeaddrinfo(p: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiP2Freeaddrinfo")
+public actual fun freeaddrinfo(p: MutPtr) {
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiP2Freeaddrinfo")
+}
 
 public actual fun gaiStrerror(ecode: CInt): ConstPtr =
     throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWasiP2GaiStrerror")
