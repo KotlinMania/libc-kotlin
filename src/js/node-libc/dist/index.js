@@ -1,20 +1,50 @@
-const candidates = [
-    './build/Release/libc_native.node',
-    './build/Release/c_native.node',
-    './build/Debug/libc_native.node',
-    './build/Debug/c_native.node',
-];
+const platformMap = { darwin: 'macos', linux: 'linux', win32: 'windows' };
+const archMap = { arm64: 'aarch64', x64: 'x86_64' };
+const hostSlug =
+    platformMap[process.platform] && archMap[process.arch]
+        ? `${platformMap[process.platform]}-${archMap[process.arch]}`
+        : null;
+const preferDebug =
+    process.env.KOTLINMANIA_FFI_DEBUG === '1' ||
+    String(process.env.KOTLINMANIA_FFI_DEBUG || '').toLowerCase() === 'true';
+
+const candidates = [];
+if (hostSlug) {
+    if (preferDebug) {
+        candidates.push(`./prebuilds/${hostSlug}/debug/libc_native.node`);
+        candidates.push(`./prebuilds/${hostSlug}/debug/c_native.node`);
+        candidates.push(`./prebuilds/${hostSlug}/libc_native.node`);
+        candidates.push(`./prebuilds/${hostSlug}/c_native.node`);
+    } else {
+        candidates.push(`./prebuilds/${hostSlug}/libc_native.node`);
+        candidates.push(`./prebuilds/${hostSlug}/c_native.node`);
+        candidates.push(`./prebuilds/${hostSlug}/debug/libc_native.node`);
+        candidates.push(`./prebuilds/${hostSlug}/debug/c_native.node`);
+    }
+}
+if (preferDebug) {
+    candidates.push('./build/Debug/libc_native.node');
+    candidates.push('./build/Debug/c_native.node');
+    candidates.push('./build/Release/libc_native.node');
+    candidates.push('./build/Release/c_native.node');
+} else {
+    candidates.push('./build/Release/libc_native.node');
+    candidates.push('./build/Release/c_native.node');
+    candidates.push('./build/Debug/libc_native.node');
+    candidates.push('./build/Debug/c_native.node');
+}
+
 let loaded = null;
-let lastErr = null;
+const errors = [];
 for (const candidate of candidates) {
     try {
         loaded = require(candidate);
         break;
     } catch (err) {
-        lastErr = err;
+        errors.push(`${candidate}: ${err.message}`);
     }
 }
 if (!loaded) {
-    throw new Error('Could not load libc_native addon: ' + (lastErr ? lastErr.message : 'not found'));
+    throw new Error('Could not load libc_native.node addon:\n' + errors.join('\n'));
 }
 module.exports = loaded;
