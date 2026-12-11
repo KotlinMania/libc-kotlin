@@ -66,9 +66,18 @@ public fun bpfStmt(code: U16, k: U32): SockFilter = SockFilter(code = code, jt =
 public fun bpfJump(code: U16, k: U32, jt: U8, jf: U8): SockFilter = SockFilter(code = code, jt = jt, jf = jf, k = k)
 
 public fun sunLen(s: SockaddrUn): Int {
+    val sunPathList = s.sunPath.toList()
     val buf =
         io.github.kotlinmania.rustlang.core.mem
-            .AddressableArrayLocal(s.sunPath.toList(), io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8)
+            .AddressableArrayLocal(
+                sunPathList,
+                io.github.kotlinmania.rustlang.core.mem.FixedArrayTypeLayout(
+                    io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8,
+                    sunPathList.size,
+                ),
+                sunPathList.size,
+                io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8.strideBytes,
+            )
     val len = strlen(ConstPtr(buf.rawAddress)).toInt()
     io.github.kotlinmania.rustlang.core.intrinsics
         .kmDealloc(buf.rawAddress, maxOf(1L, buf.layout.sizeBytes), 1L)

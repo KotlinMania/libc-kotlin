@@ -10,7 +10,6 @@ import io.github.kotlinmania.libc.CShort
 import io.github.kotlinmania.libc.CUchar
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUshort
-import io.github.kotlinmania.rustlang.core.ffi.ExternFnPtr
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.TypeLayout
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
@@ -3237,42 +3236,9 @@ public data class SaUT(
         DebugStruct(f, "sa_u_t").finishNonExhaustive()
     }
 
-    public fun eq(other: SaUT): Boolean =
-        run {
-            val h1 =
-                when (val matchVal = this.saHandler) {
-                    null -> 0
-                    else -> {
-                        val handler = matchVal
-                        ((handler as? ExternFnPtr)?.rawAddress ?: error("Kotlin closure callback has no native C function address")).toInt()
-                    }
-                }
-            val h2 =
-                when (val matchVal1 = other.saHandler) {
-                    null -> 0
-                    else -> {
-                        val handler1 = matchVal1
-                        ((handler1 as? ExternFnPtr)?.rawAddress ?: error("Kotlin closure callback has no native C function address")).toInt()
-                    }
-                }
-            h1 == h2
-        }
+    public fun eq(other: SaUT): Boolean = this.saHandler == other.saHandler
 
-    public override fun hashCode(): Int {
-        var state = 0
-        run {
-            val h =
-                when (val matchVal = this.saHandler) {
-                    null -> 0
-                    else -> {
-                        val handler = matchVal
-                        ((handler as? ExternFnPtr)?.rawAddress ?: error("Kotlin closure callback has no native C function address")).toInt()
-                    }
-                }
-            state = 31 * state + (h).hashCode()
-        }
-        return state
-    }
+    public override fun hashCode(): Int = this.saHandler?.hashCode() ?: 0
 }
 
 public class Sigval internal constructor(
