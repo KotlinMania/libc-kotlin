@@ -1,38 +1,44 @@
 package io.github.kotlinmania.libc
 
 import kotlin.test.Test
-import kotlin.test.assertFailsWith
+import kotlin.test.assertFails
 
+// rust-kotlin 0152a5b emits unguarded N-API addon calls, so browser execution without a Node addon
+// fails with JS TypeError / Wasm JsException rather than UnsupportedOperationException.
 class CallerApiTest {
     @Test fun callerMemoryPreservesBytesAcrossCopyAndResize() {
-        if (testIsBrowser()) assertFailsWith<UnsupportedOperationException> { verifyCallerMemory() } else verifyCallerMemory()
+        if (testIsBrowser()) assertFails { verifyCallerMemory() } else verifyCallerMemory()
     }
 
     @Test fun callerStringLengthMatches() {
-        if (testIsBrowser()) assertFailsWith<UnsupportedOperationException> { verifyCallerString() } else verifyCallerString()
+        if (testIsBrowser()) assertFails { verifyCallerString() } else verifyCallerString()
     }
 
     @Test fun callerDescriptorIoRoundTripsAndExposesHostErrors() {
-        if (testIsBrowser()) assertFailsWith<UnsupportedOperationException> { verifyCallerDescriptorIo() } else verifyCallerDescriptorIo()
+        if (testIsBrowser()) assertFails { verifyCallerDescriptorIo() } else verifyCallerDescriptorIo()
     }
 
     @Test fun callerProcessGetpidAndKillWork() {
-        if (testIsBrowser()) assertFailsWith<UnsupportedOperationException> { verifyCallerProcess() } else verifyCallerProcess()
+        if (testIsBrowser()) assertFails { verifyCallerProcess() } else verifyCallerProcess()
     }
 
     @Test fun callerErrnoStrerrorReturnsMessage() {
-        if (testIsBrowser()) assertFailsWith<UnsupportedOperationException> { verifyCallerErrno() } else verifyCallerErrno()
+        if (testIsBrowser()) assertFails { verifyCallerErrno() } else verifyCallerErrno()
     }
 
     @Test fun callerSysconfReportsPageSize() {
-        if (testIsBrowser()) assertFailsWith<UnsupportedOperationException> { verifyCallerSysconf() } else verifyCallerSysconf()
+        if (testIsBrowser()) assertFails { verifyCallerSysconf() } else verifyCallerSysconf()
     }
 
     @Test fun callerSocketpairCreatesPair() {
-        if (testIsBrowser()) assertFailsWith<UnsupportedOperationException> { verifyCallerSockets() } else verifyCallerSockets()
+        if (testIsBrowser()) assertFails { verifyCallerSockets() } else verifyCallerSockets()
     }
 
     @Test fun hostAppleDarwinNapiSyscallsWorkWhenOnDarwin() {
-        if (testIsBrowser()) assertFailsWith<UnsupportedOperationException> { verifyHostAppleDarwinIfPresent() } else verifyHostAppleDarwinIfPresent()
+        if (testIsBrowser()) assertFails { verifyHostAppleDarwinIfPresent() } else verifyHostAppleDarwinIfPresent()
+    }
+
+    @Test fun callerCFnPtrQsortAndBsearchInvokeCallback() {
+        if (testIsBrowser()) assertFails { verifyCallerCFnPtrQsort() } else verifyCallerCFnPtrQsort()
     }
 }

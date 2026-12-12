@@ -16,6 +16,7 @@ import io.github.kotlinmania.libc.unix.bsd.PthreadT
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.IdtypeT
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.ioc
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.openbsd.DevT
+import io.github.kotlinmania.rustlang.core.mem.NativeHandleTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.TypeLayout
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
@@ -26,17 +27,17 @@ public fun io(g: CUlong, n: CUlong): CUlong = ioc(IOC_VOID, g, n, 0uL)
 /**
  * Build an ioctl number for an read-only ioctl.
  */
-public fun <T> ior(g: CUlong, n: CUlong, typeLayoutT: TypeLayout<T>): CUlong = ioc(IOC_OUT, g, n, sizeOf<T>(typeLayoutT = typeLayoutT).toULong())
+public fun <T> ior(g: CUlong, n: CUlong, typeLayoutT: TypeLayout<T> = NativeHandleTypeLayout()): CUlong = ioc(IOC_OUT, g, n, sizeOf<T>(typeLayoutT = typeLayoutT).toULong())
 
 /**
  * Build an ioctl number for an write-only ioctl.
  */
-public fun <T> iow(g: CUlong, n: CUlong, typeLayoutT: TypeLayout<T>): CUlong = ioc(IOC_IN, g, n, sizeOf<T>(typeLayoutT = typeLayoutT).toULong())
+public fun <T> iow(g: CUlong, n: CUlong, typeLayoutT: TypeLayout<T> = NativeHandleTypeLayout()): CUlong = ioc(IOC_IN, g, n, sizeOf<T>(typeLayoutT = typeLayoutT).toULong())
 
 /**
  * Build an ioctl number for a read-write ioctl.
  */
-public fun <T> iowr(g: CUlong, n: CUlong, typeLayoutT: TypeLayout<T>): CUlong = ioc(IOC_INOUT, g, n, sizeOf<T>(typeLayoutT = typeLayoutT).toULong())
+public fun <T> iowr(g: CUlong, n: CUlong, typeLayoutT: TypeLayout<T> = NativeHandleTypeLayout()): CUlong = ioc(IOC_INOUT, g, n, sizeOf<T>(typeLayoutT = typeLayoutT).toULong())
 
 public expect fun setgrent()
 

@@ -1,13 +1,14 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.new.common.posix.pthread
 
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CUint
-import io.github.kotlinmania.libc.new.qurt.ClockidT
-import io.github.kotlinmania.libc.new.qurt.PthreadT
-import io.github.kotlinmania.libc.new.qurt.SizeT
+import io.github.kotlinmania.libc.unix.SizeT
+import io.github.kotlinmania.libc.unix.bsd.apple.ClockidT
+import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.PthreadT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -47,8 +48,25 @@ private object NewCommonPosixPthreadJniBridge {
                 return
             }
         }
-        val resourcePath = "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName"
-        val stream = NewCommonPosixPthreadJniBridge::class.java.classLoader?.getResourceAsStream(resourcePath)
+        val preferDebug =
+            System.getProperty("kotlinmania.ffi.debug", "").equals("true", ignoreCase = true) ||
+                System.getenv("KOTLINMANIA_FFI_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
+        val resourcePaths =
+            if (preferDebug) {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                )
+            } else {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                )
+            }
+        val stream =
+            resourcePaths.firstNotNullOfOrNull { path ->
+                NewCommonPosixPthreadJniBridge::class.java.classLoader?.getResourceAsStream(path)
+            }
         if (stream != null) {
             val suffix = "." + libFileName.substringAfterLast('.')
             val extracted =
@@ -206,8 +224,8 @@ private object NewCommonPosixPthreadJniBridge {
     external fun libcNewCommonPosixPthreadPthreadSpinUnlock(lock: Long): Int
 }
 
-public actual fun pthreadAtfork(prepare: PthreadAtforkPrepareCallback?, parent: PthreadAtforkPrepareCallback?, child: PthreadAtforkPrepareCallback?): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadAtfork(0L, 0L, 0L)
+public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadAtfork((prepare?.rawAddress ?: 0L), (parent?.rawAddress ?: 0L), (child?.rawAddress ?: 0L))
 
 public actual fun pthreadAttrGetguardsize(attr: ConstPtr, guardsize: MutPtr): CInt =
     NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadAttrGetguardsize(attr.rawAddress, guardsize.rawAddress)
@@ -270,13 +288,13 @@ public actual fun pthreadCondattrGetpshared(attr: ConstPtr, pshared: MutPtr): CI
     NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadCondattrGetpshared(attr.rawAddress, pshared.rawAddress)
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadCondattrSetclock(attr.rawAddress, clockId)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadCondattrSetclock(attr.rawAddress, clockId.toInt())
 
 public actual fun pthreadCondattrSetpshared(attr: MutPtr, pshared: CInt): CInt =
     NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadCondattrSetpshared(attr.rawAddress, pshared)
 
-public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadCreate(native.rawAddress, attr.rawAddress, 0L, value.rawAddress)
+public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadCreate(native.rawAddress, attr.rawAddress, f.rawAddress, value.rawAddress)
 
 public actual fun pthreadGetcpuclockid(thread: PthreadT, clkId: MutPtr): CInt =
     NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadGetcpuclockid(thread.toLong(), clkId.rawAddress)
@@ -317,8 +335,8 @@ public actual fun pthreadRwlockattrGetpshared(attr: ConstPtr, value: MutPtr): CI
 public actual fun pthreadRwlockattrSetpshared(attr: MutPtr, value: CInt): CInt =
     NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadRwlockattrSetpshared(attr.rawAddress, value)
 
-public actual fun pthreadOnce(control: MutPtr, routine: PthreadAtforkPrepareCallback): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadOnce(control.rawAddress, 0L)
+public actual fun pthreadOnce(control: MutPtr, routine: CFnPtr): CInt =
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadOnce(control.rawAddress, routine.rawAddress)
 
 public actual fun pthreadSetschedparam(native: PthreadT, policy: CInt, param: ConstPtr): CInt =
     NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadSetschedparam(native.toLong(), policy, param.rawAddress)

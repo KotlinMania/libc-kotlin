@@ -7,10 +7,14 @@ import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CLonglong
 import io.github.kotlinmania.libc.CUlong
-import io.github.kotlinmania.libc.U128
 import io.github.kotlinmania.libc.unix.SizeT
+import io.github.kotlinmania.rustlang.core.U128
+import io.github.kotlinmania.rustlang.core.mem.FieldSpec
+import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
-import io.github.kotlinmania.rustlang.core.mem.TypeLayout
+import io.github.kotlinmania.rustlang.core.mem.ReprKind
+import io.github.kotlinmania.rustlang.core.mem.StructLayout
+import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
 
 public typealias ClockT = Int
@@ -23,159 +27,151 @@ public typealias SusecondsT = Long
 
 public typealias RegisterT = Long
 
-public data class Gpregs(
-    public var gpX: LongArray = LongArray(30),
-    public var gpLr: RegisterT = 0L,
-    public var gpSp: RegisterT = 0L,
-    public var gpElr: RegisterT = 0L,
-    public var gpSpsr: UInt = 0u,
-    public var gpPad: CInt = 0,
+public open class Gpregs(
+    public var gpX: LongArray,
+    public var gpLr: RegisterT,
+    public var gpSp: RegisterT,
+    public var gpElr: RegisterT,
+    public var gpSpsr: UInt,
+    public var gpPad: CInt,
 ) {
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is Gpregs) return false
-        if (!this.gpX.contentEquals(other.gpX)) return false
-        if (this.gpLr != other.gpLr) return false
-        if (this.gpSp != other.gpSp) return false
-        if (this.gpElr != other.gpElr) return false
-        if (this.gpSpsr != other.gpSpsr) return false
-        if (this.gpPad != other.gpPad) return false
-        return true
-    }
+    public open fun clone(): Gpregs = Gpregs(gpX, gpLr, gpSp, gpElr, gpSpsr, gpPad)
 
-    override fun hashCode(): Int {
-        var result = this.gpX.contentHashCode()
-        result = 31 * result + this.gpLr.hashCode()
-        result = 31 * result + this.gpSp.hashCode()
-        result = 31 * result + this.gpElr.hashCode()
-        result = 31 * result + this.gpSpsr.hashCode()
-        result = 31 * result + this.gpPad.hashCode()
-        return result
-    }
+    override fun toString(): String = "Gpregs(gpX=$gpX, gpLr=$gpLr, gpSp=$gpSp, gpElr=$gpElr, gpSpsr=$gpSpsr, gpPad=$gpPad)"
 
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<Gpregs> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<Gpregs> {
-                override val alignBytes: Long = 8L
-                override val sizeBytes: Long = 272L
-                override fun readNative(addr: Long): Gpregs =
+        public val TYPE_LAYOUT: StructTypeLayout<Gpregs> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "Gpregs",
+                    fields =
+                        listOf(
+                            FieldSpec("gpX", 240L, 8L),
+                            FieldSpec("gpLr", 8L, 8L),
+                            FieldSpec("gpSp", 8L, 8L),
+                            FieldSpec("gpElr", 8L, 8L),
+                            FieldSpec("gpSpsr", 4L, 4L),
+                            FieldSpec("gpPad", 4L, 4L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
                     Gpregs(
-                        (
-                            io.github.kotlinmania.rustlang.core.mem
-                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64, (30).toInt())
-                        ).readNative(addr).toLongArray(),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr + 240L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr + 248L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr + 256L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 264L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 268L),
+                        (PrimitiveArrayLayouts.longArray(30)).readNative(addr),
+                        (PrimitiveLayouts.I64).readNative(addr + 240L),
+                        (PrimitiveLayouts.I64).readNative(addr + 248L),
+                        (PrimitiveLayouts.I64).readNative(addr + 256L),
+                        (PrimitiveLayouts.U32).readNative(addr + 264L),
+                        (PrimitiveLayouts.I32).readNative(addr + 268L),
                     )
-                override fun writeNative(addr: Long, value: Gpregs) {
-                    (
-                        io.github.kotlinmania.rustlang.core.mem
-                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64, (30).toInt())
-                    ).writeNative(addr, value.gpX.toList())
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr + 240L, value.gpLr)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr + 248L, value.gpSp)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr + 256L, value.gpElr)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 264L, value.gpSpsr)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 268L, value.gpPad)
-                }
-            }
+                },
+                { addr, value ->
+                    (PrimitiveArrayLayouts.longArray(30)).writeNative(addr, value.gpX)
+                    (PrimitiveLayouts.I64).writeNative(addr + 240L, value.gpLr)
+                    (PrimitiveLayouts.I64).writeNative(addr + 248L, value.gpSp)
+                    (PrimitiveLayouts.I64).writeNative(addr + 256L, value.gpElr)
+                    (PrimitiveLayouts.U32).writeNative(addr + 264L, value.gpSpsr)
+                    (PrimitiveLayouts.I32).writeNative(addr + 268L, value.gpPad)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<Gpregs> = TYPE_LAYOUT
     }
 }
 
-public data class Fpregs(
-    public var fpQ: U128 = U128(),
-    public var fpSr: UInt = 0u,
-    public var fpCr: UInt = 0u,
-    public var fpFlags: CInt = 0,
-    public var fpPad: CInt = 0,
+public open class Fpregs(
+    public var fpQ: U128,
+    public var fpSr: UInt,
+    public var fpCr: UInt,
+    public var fpFlags: CInt,
+    public var fpPad: CInt,
 ) {
+    public open fun clone(): Fpregs = Fpregs(fpQ, fpSr, fpCr, fpFlags, fpPad)
+
+    override fun toString(): String = "Fpregs(fpQ=$fpQ, fpSr=$fpSr, fpCr=$fpCr, fpFlags=$fpFlags, fpPad=$fpPad)"
+
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<Fpregs> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<Fpregs> {
-                override val alignBytes: Long = 16L
-                override val sizeBytes: Long = 32L
-                override fun readNative(addr: Long): Fpregs =
+        public val TYPE_LAYOUT: StructTypeLayout<Fpregs> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "Fpregs",
+                    fields =
+                        listOf(
+                            FieldSpec("fpQ", 16L, 16L),
+                            FieldSpec("fpSr", 4L, 4L),
+                            FieldSpec("fpCr", 4L, 4L),
+                            FieldSpec("fpFlags", 4L, 4L),
+                            FieldSpec("fpPad", 4L, 4L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
                     Fpregs(
-                        (
-                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
-                                .u128Layout(::U128, { it.high }, { it.low })
-                        ).readNative(addr),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 16L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 20L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 24L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 28L),
+                        (PrimitiveLayouts.U128).readNative(addr),
+                        (PrimitiveLayouts.U32).readNative(addr + 16L),
+                        (PrimitiveLayouts.U32).readNative(addr + 20L),
+                        (PrimitiveLayouts.I32).readNative(addr + 24L),
+                        (PrimitiveLayouts.I32).readNative(addr + 28L),
                     )
-                override fun writeNative(addr: Long, value: Fpregs) {
-                    (
-                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
-                            .u128Layout(::U128, { it.high }, { it.low })
-                    ).writeNative(addr, value.fpQ)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 16L, value.fpSr)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 20L, value.fpCr)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 24L, value.fpFlags)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 28L, value.fpPad)
-                }
-            }
+                },
+                { addr, value ->
+                    (PrimitiveLayouts.U128).writeNative(addr, value.fpQ)
+                    (PrimitiveLayouts.U32).writeNative(addr + 16L, value.fpSr)
+                    (PrimitiveLayouts.U32).writeNative(addr + 20L, value.fpCr)
+                    (PrimitiveLayouts.I32).writeNative(addr + 24L, value.fpFlags)
+                    (PrimitiveLayouts.I32).writeNative(addr + 28L, value.fpPad)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<Fpregs> = TYPE_LAYOUT
     }
 }
 
-public data class McontextT(
-    public var mcGpregs: Gpregs = Gpregs(),
-    public var mcFpregs: Fpregs = Fpregs(),
-    public var mcFlags: CInt = 0,
-    public var mcPad: CInt = 0,
-    public var mcSpare: ULongArray = ULongArray(8),
+public open class McontextT(
+    public var mcGpregs: Gpregs,
+    public var mcFpregs: Fpregs,
+    public var mcFlags: CInt,
+    public var mcPad: CInt,
+    public var mcSpare: ULongArray,
 ) {
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is McontextT) return false
-        if (this.mcGpregs != other.mcGpregs) return false
-        if (this.mcFpregs != other.mcFpregs) return false
-        if (this.mcFlags != other.mcFlags) return false
-        if (this.mcPad != other.mcPad) return false
-        if (!this.mcSpare.contentEquals(other.mcSpare)) return false
-        return true
-    }
+    public open fun clone(): McontextT = McontextT(mcGpregs, mcFpregs, mcFlags, mcPad, mcSpare)
 
-    override fun hashCode(): Int {
-        var result = this.mcGpregs.hashCode()
-        result = 31 * result + this.mcFpregs.hashCode()
-        result = 31 * result + this.mcFlags.hashCode()
-        result = 31 * result + this.mcPad.hashCode()
-        result = 31 * result + this.mcSpare.contentHashCode()
-        return result
-    }
+    override fun toString(): String = "McontextT(mcGpregs=$mcGpregs, mcFpregs=$mcFpregs, mcFlags=$mcFlags, mcPad=$mcPad, mcSpare=$mcSpare)"
 
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<McontextT> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<McontextT> {
-                override val alignBytes: Long = 16L
-                override val sizeBytes: Long = 384L
-                override fun readNative(addr: Long): McontextT =
+        public val TYPE_LAYOUT: StructTypeLayout<McontextT> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "McontextT",
+                    fields =
+                        listOf(
+                            FieldSpec("mcGpregs", 272L, 8L),
+                            FieldSpec("mcFpregs", 32L, 16L),
+                            FieldSpec("mcFlags", 4L, 4L),
+                            FieldSpec("mcPad", 4L, 4L),
+                            FieldSpec("mcSpare", 64L, 8L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
                     McontextT(
                         (Gpregs.typeLayout()).readNative(addr),
                         (Fpregs.typeLayout()).readNative(addr + 272L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 304L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 308L),
-                        (
-                            io.github.kotlinmania.rustlang.core.mem
-                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64, (8).toInt())
-                        ).readNative(addr + 312L).toULongArray(),
+                        (PrimitiveLayouts.I32).readNative(addr + 304L),
+                        (PrimitiveLayouts.I32).readNative(addr + 308L),
+                        (PrimitiveArrayLayouts.uLongArray(8)).readNative(addr + 312L),
                     )
-                override fun writeNative(addr: Long, value: McontextT) {
+                },
+                { addr, value ->
                     (Gpregs.typeLayout()).writeNative(addr, value.mcGpregs)
                     (Fpregs.typeLayout()).writeNative(addr + 272L, value.mcFpregs)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 304L, value.mcFlags)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 308L, value.mcPad)
-                    (
-                        io.github.kotlinmania.rustlang.core.mem
-                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64, (8).toInt())
-                    ).writeNative(addr + 312L, value.mcSpare.toList())
-                }
-            }
+                    (PrimitiveLayouts.I32).writeNative(addr + 304L, value.mcFlags)
+                    (PrimitiveLayouts.I32).writeNative(addr + 308L, value.mcPad)
+                    (PrimitiveArrayLayouts.uLongArray(8)).writeNative(addr + 312L, value.mcSpare)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<McontextT> = TYPE_LAYOUT
     }
 }
 
@@ -190,4 +186,4 @@ public val MINSIGSTKSZ: SizeT = 4096uL
 // 1024 * 4
 public val TIOCTIMESTAMP: CUlong = 0x40107459uL
 
-internal val ALIGNBYTES: Int = sizeOf<CLonglong>(typeLayoutT = PrimitiveLayouts.I64) - 1
+public val ALIGNBYTES: Int = sizeOf<CLonglong>(typeLayoutT = PrimitiveLayouts.I64) - 1

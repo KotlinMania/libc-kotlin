@@ -9,6 +9,44 @@
 extern "C" {
 #endif
 
+typedef struct km_c_Rlimit64 {
+    uint64_t rlimCur;
+    uint64_t rlimMax;
+} km_c_Rlimit64_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_Rlimit64_t) == 16, "km_c_Rlimit64_t size mismatch");
+_Static_assert(offsetof(km_c_Rlimit64_t, rlimCur) == 0, "km_c_Rlimit64_t.rlimCur offset mismatch");
+_Static_assert(offsetof(km_c_Rlimit64_t, rlimMax) == 8, "km_c_Rlimit64_t.rlimMax offset mismatch");
+#endif
+
+typedef struct km_c_Passwd {
+    void* pwName;
+    void* pwPasswd;
+    uint32_t pwUid;
+    uint32_t pwGid;
+    void* pwGecos;
+    void* pwDir;
+    void* pwShell;
+} km_c_Passwd_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_Passwd_t) == 48, "km_c_Passwd_t size mismatch");
+_Static_assert(offsetof(km_c_Passwd_t, pwName) == 0, "km_c_Passwd_t.pwName offset mismatch");
+_Static_assert(offsetof(km_c_Passwd_t, pwPasswd) == 8, "km_c_Passwd_t.pwPasswd offset mismatch");
+_Static_assert(offsetof(km_c_Passwd_t, pwUid) == 16, "km_c_Passwd_t.pwUid offset mismatch");
+_Static_assert(offsetof(km_c_Passwd_t, pwGid) == 20, "km_c_Passwd_t.pwGid offset mismatch");
+_Static_assert(offsetof(km_c_Passwd_t, pwGecos) == 24, "km_c_Passwd_t.pwGecos offset mismatch");
+_Static_assert(offsetof(km_c_Passwd_t, pwDir) == 32, "km_c_Passwd_t.pwDir offset mismatch");
+_Static_assert(offsetof(km_c_Passwd_t, pwShell) == 40, "km_c_Passwd_t.pwShell offset mismatch");
+#endif
+
+typedef struct km_c_PthreadSpinlockT {
+    int64_t field0Private;
+} km_c_PthreadSpinlockT_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_PthreadSpinlockT_t) == 8, "km_c_PthreadSpinlockT_t size mismatch");
+_Static_assert(offsetof(km_c_PthreadSpinlockT_t, field0Private) == 0, "km_c_PthreadSpinlockT_t.field0Private offset mismatch");
+#endif
+
 bool libcUnixLinuxlikeAndroidB64SystemPropertyWait(void* pi, uint32_t oldSerial, void* newSerialPtr, void* relativeTimeout);
 
 #ifdef __cplusplus

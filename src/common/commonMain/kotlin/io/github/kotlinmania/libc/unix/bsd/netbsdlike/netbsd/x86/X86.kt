@@ -9,4 +9,4 @@ import io.github.kotlinmania.rustlang.core.mem.sizeOf
 
 public typealias CpuSimpleLockNvT = CUchar
 
-internal val ALIGNBYTES: Int = sizeOf<CInt>(typeLayoutT = PrimitiveLayouts.I32) - 1
+public val ALIGNBYTES: Int = sizeOf<CInt>(typeLayoutT = PrimitiveLayouts.I32) - 1

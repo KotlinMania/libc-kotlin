@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
+@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.new.qurt.semaphore
 
@@ -7,21 +7,39 @@ import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-// The host must provide the C companion wrapper exports in import module libc.
+// The host provides the C wrapper as import module libc, over this module's linear memory.
+@kotlin.wasm.WasmImport("libc", "libcNewQurtSemaphoreSemInit")
+private external fun wasiLibcNewQurtSemaphoreSemInit(p0: Int, p1: Int, p2: Int): Int
+
 public actual fun semInit(sem: MutPtr, pshared: CInt, value: CUint): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtSemaphoreSemInit")
+    wasiLibcNewQurtSemaphoreSemInit(sem.rawAddress.toInt(), pshared, value.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtSemaphoreSemDestroy")
+private external fun wasiLibcNewQurtSemaphoreSemDestroy(p0: Int): Int
 
 public actual fun semDestroy(sem: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtSemaphoreSemDestroy")
+    wasiLibcNewQurtSemaphoreSemDestroy(sem.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtSemaphoreSemWait")
+private external fun wasiLibcNewQurtSemaphoreSemWait(p0: Int): Int
 
 public actual fun semWait(sem: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtSemaphoreSemWait")
+    wasiLibcNewQurtSemaphoreSemWait(sem.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtSemaphoreSemTrywait")
+private external fun wasiLibcNewQurtSemaphoreSemTrywait(p0: Int): Int
 
 public actual fun semTrywait(sem: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtSemaphoreSemTrywait")
+    wasiLibcNewQurtSemaphoreSemTrywait(sem.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtSemaphoreSemPost")
+private external fun wasiLibcNewQurtSemaphoreSemPost(p0: Int): Int
 
 public actual fun semPost(sem: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtSemaphoreSemPost")
+    wasiLibcNewQurtSemaphoreSemPost(sem.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtSemaphoreSemGetvalue")
+private external fun wasiLibcNewQurtSemaphoreSemGetvalue(p0: Int, p1: Int): Int
 
 public actual fun semGetvalue(sem: MutPtr, sval: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtSemaphoreSemGetvalue")
+    wasiLibcNewQurtSemaphoreSemGetvalue(sem.rawAddress.toInt(), sval.rawAddress.toInt())

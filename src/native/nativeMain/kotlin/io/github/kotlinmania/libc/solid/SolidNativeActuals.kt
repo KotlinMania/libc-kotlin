@@ -1,4 +1,4 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.solid
 
@@ -41,6 +41,7 @@ import io.github.kotlinmania.libc.solid.cinterop.libcSolidCtimeR
 import io.github.kotlinmania.libc.solid.cinterop.libcSolidDehumanizeNumber
 import io.github.kotlinmania.libc.solid.cinterop.libcSolidDifftime
 import io.github.kotlinmania.libc.solid.cinterop.libcSolidDiprintf
+import io.github.kotlinmania.libc.solid.cinterop.libcSolidDiv
 import io.github.kotlinmania.libc.solid.cinterop.libcSolidDrand48
 import io.github.kotlinmania.libc.solid.cinterop.libcSolidDup
 import io.github.kotlinmania.libc.solid.cinterop.libcSolidDup2
@@ -126,7 +127,9 @@ import io.github.kotlinmania.libc.solid.cinterop.libcSolidL64a
 import io.github.kotlinmania.libc.solid.cinterop.libcSolidL64aR
 import io.github.kotlinmania.libc.solid.cinterop.libcSolidLabs
 import io.github.kotlinmania.libc.solid.cinterop.libcSolidLcong48
+import io.github.kotlinmania.libc.solid.cinterop.libcSolidLdiv
 import io.github.kotlinmania.libc.solid.cinterop.libcSolidLlabs
+import io.github.kotlinmania.libc.solid.cinterop.libcSolidLldiv
 import io.github.kotlinmania.libc.solid.cinterop.libcSolidLocaleconv
 import io.github.kotlinmania.libc.solid.cinterop.libcSolidLocaleconvL
 import io.github.kotlinmania.libc.solid.cinterop.libcSolidLocaltime
@@ -181,6 +184,7 @@ import io.github.kotlinmania.libc.solid.cinterop.libcSolidPutenv
 import io.github.kotlinmania.libc.solid.cinterop.libcSolidPuts
 import io.github.kotlinmania.libc.solid.cinterop.libcSolidPutw
 import io.github.kotlinmania.libc.solid.cinterop.libcSolidQabs
+import io.github.kotlinmania.libc.solid.cinterop.libcSolidQdiv
 import io.github.kotlinmania.libc.solid.cinterop.libcSolidQsort
 import io.github.kotlinmania.libc.solid.cinterop.libcSolidQuickExit
 import io.github.kotlinmania.libc.solid.cinterop.libcSolidRadixsort
@@ -308,9 +312,14 @@ import io.github.kotlinmania.libc.solid.cinterop.libcSolidWcstombsL
 import io.github.kotlinmania.libc.solid.cinterop.libcSolidWctomb
 import io.github.kotlinmania.libc.solid.cinterop.libcSolidWctombL
 import io.github.kotlinmania.libc.solid.cinterop.libcSolidWrite
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
+import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
@@ -645,29 +654,29 @@ public actual fun strtold(arg1: ConstPtr, arg2: MutPtr): Double =
     libcSolidStrtold(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())
 
 public actual fun strtodL(arg1: ConstPtr, arg2: MutPtr, arg3: LocaleT): Double =
-    libcSolidStrtodL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toLong().toCPointer<ByteVar>())
+    libcSolidStrtodL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
 
 public actual fun strtofL(arg1: ConstPtr, arg2: MutPtr, arg3: LocaleT): Float =
-    libcSolidStrtofL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toLong().toCPointer<ByteVar>())
+    libcSolidStrtofL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
 
 public actual fun strtoldL(arg1: ConstPtr, arg2: MutPtr, arg3: LocaleT): Double =
-    libcSolidStrtoldL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toLong().toCPointer<ByteVar>())
+    libcSolidStrtoldL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
 
 public actual fun exit(arg1: CInt): Nothing {
     libcSolidExit(arg1)
-    error("Unreachable noreturn C function exit")
+    kmAbort()
 }
 
 public actual fun abort(): Nothing {
     libcSolidAbort()
-    error("Unreachable noreturn C function abort")
+    kmAbort()
 }
 
 public actual fun abs(arg1: CInt): CInt =
     libcSolidAbs(arg1)
 
-public actual fun atexit(arg1: AtexitArg1Callback?): CInt =
-    libcSolidAtexit(0L.toCPointer<ByteVar>())
+public actual fun atexit(arg1: CFnPtr?): CInt =
+    libcSolidAtexit((arg1?.rawAddress ?: 0L).toCPointer<ByteVar>())
 
 public actual fun atoi(arg1: ConstPtr): CInt =
     libcSolidAtoi(arg1.rawAddress.toCPointer<ByteVar>())
@@ -684,14 +693,25 @@ public actual fun ltoa(arg1: CLong, arg2: MutPtr, arg3: CInt): MutPtr =
 public actual fun ultoa(arg1: CUlong, arg2: MutPtr, arg3: CInt): MutPtr =
     MutPtr(libcSolidUltoa(arg1, arg2.rawAddress.toCPointer<ByteVar>(), arg3)?.toLong() ?: 0L)
 
-public actual fun bsearch(arg1: ConstPtr, arg2: ConstPtr, arg3: SizeT, arg4: SizeT, arg5: BsearchArg5Callback?): MutPtr =
-    MutPtr(libcSolidBsearch(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4, 0L.toCPointer<ByteVar>())?.toLong() ?: 0L)
+public actual fun bsearch(arg1: ConstPtr, arg2: ConstPtr, arg3: SizeT, arg4: SizeT, arg5: CFnPtr?): MutPtr =
+    MutPtr(libcSolidBsearch(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4, (arg5?.rawAddress ?: 0L).toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun calloc(arg1: SizeT, arg2: SizeT): MutPtr =
     MutPtr(libcSolidCalloc(arg1, arg2)?.toLong() ?: 0L)
 
-public actual fun div(arg1: CInt, arg2: CInt): DivT =
-    DivT()
+public actual fun div(arg1: CInt, arg2: CInt): DivT {
+    val kmRetLayout = DivT.TYPE_LAYOUT
+    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
+    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
+    var kmRetAddr = 0L
+    try {
+        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
+        libcSolidDiv(arg1, arg2, kmRetAddr.toCPointer<ByteVar>())
+        return kmRetLayout.readNative(kmRetAddr)
+    } finally {
+        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
+    }
+}
 
 public actual fun free(arg1: MutPtr) {
     libcSolidFree(arg1.rawAddress.toCPointer<ByteVar>())
@@ -703,14 +723,25 @@ public actual fun getenv(arg1: ConstPtr): MutPtr =
 public actual fun labs(arg1: CLong): CLong =
     libcSolidLabs(arg1)
 
-public actual fun ldiv(arg1: CLong, arg2: CLong): LdivT =
-    LdivT()
+public actual fun ldiv(arg1: CLong, arg2: CLong): LdivT {
+    val kmRetLayout = LdivT.TYPE_LAYOUT
+    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
+    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
+    var kmRetAddr = 0L
+    try {
+        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
+        libcSolidLdiv(arg1, arg2, kmRetAddr.toCPointer<ByteVar>())
+        return kmRetLayout.readNative(kmRetAddr)
+    } finally {
+        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
+    }
+}
 
 public actual fun malloc(arg1: SizeT): MutPtr =
     MutPtr(libcSolidMalloc(arg1)?.toLong() ?: 0L)
 
-public actual fun qsort(arg1: MutPtr, arg2: SizeT, arg3: SizeT, arg4: BsearchArg5Callback?) {
-    libcSolidQsort(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3, 0L.toCPointer<ByteVar>())
+public actual fun qsort(arg1: MutPtr, arg2: SizeT, arg3: SizeT, arg4: CFnPtr?) {
+    libcSolidQsort(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3, (arg4?.rawAddress ?: 0L).toCPointer<ByteVar>())
 }
 
 public actual fun rand(): CInt =
@@ -813,8 +844,19 @@ public actual fun atoll(arg1: ConstPtr): CLonglong =
 public actual fun llabs(arg1: CLonglong): CLonglong =
     libcSolidLlabs(arg1)
 
-public actual fun lldiv(arg1: CLonglong, arg2: CLonglong): LldivT =
-    LldivT()
+public actual fun lldiv(arg1: CLonglong, arg2: CLonglong): LldivT {
+    val kmRetLayout = LldivT.TYPE_LAYOUT
+    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
+    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
+    var kmRetAddr = 0L
+    try {
+        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
+        libcSolidLldiv(arg1, arg2, kmRetAddr.toCPointer<ByteVar>())
+        return kmRetLayout.readNative(kmRetAddr)
+    } finally {
+        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
+    }
+}
 
 public actual fun strtoll(arg1: ConstPtr, arg2: MutPtr, arg3: CInt): CLonglong =
     libcSolidStrtoll(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
@@ -825,8 +867,8 @@ public actual fun strtoull(arg1: ConstPtr, arg2: MutPtr, arg3: CInt): CUlonglong
 public actual fun alignedAlloc(arg1: SizeT, arg2: SizeT): MutPtr =
     MutPtr(libcSolidAlignedAlloc(arg1, arg2)?.toLong() ?: 0L)
 
-public actual fun atQuickExit(arg1: AtexitArg1Callback?): CInt =
-    libcSolidAtQuickExit(0L.toCPointer<ByteVar>())
+public actual fun atQuickExit(arg1: CFnPtr?): CInt =
+    libcSolidAtQuickExit((arg1?.rawAddress ?: 0L).toCPointer<ByteVar>())
 
 public actual fun quickExit(arg1: CInt) {
     libcSolidQuickExit(arg1)
@@ -847,11 +889,11 @@ public actual fun dehumanizeNumber(arg1: ConstPtr, arg2: MutPtr): CInt =
 public actual fun getenvR(arg1: ConstPtr, arg2: MutPtr, arg3: SizeT): CInt =
     libcSolidGetenvR(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
 
-public actual fun heapsort(arg1: MutPtr, arg2: SizeT, arg3: SizeT, arg4: BsearchArg5Callback?): CInt =
-    libcSolidHeapsort(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3, 0L.toCPointer<ByteVar>())
+public actual fun heapsort(arg1: MutPtr, arg2: SizeT, arg3: SizeT, arg4: CFnPtr?): CInt =
+    libcSolidHeapsort(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3, (arg4?.rawAddress ?: 0L).toCPointer<ByteVar>())
 
-public actual fun mergesort(arg1: MutPtr, arg2: SizeT, arg3: SizeT, arg4: BsearchArg5Callback?): CInt =
-    libcSolidMergesort(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3, 0L.toCPointer<ByteVar>())
+public actual fun mergesort(arg1: MutPtr, arg2: SizeT, arg3: SizeT, arg4: CFnPtr?): CInt =
+    libcSolidMergesort(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3, (arg4?.rawAddress ?: 0L).toCPointer<ByteVar>())
 
 public actual fun radixsort(arg1: MutPtr, arg2: CInt, arg3: ConstPtr, arg4: CUint): CInt =
     libcSolidRadixsort(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3.rawAddress.toCPointer<ByteVar>(), arg4)
@@ -884,44 +926,55 @@ public actual fun strsuftollx(arg1: ConstPtr, arg2: ConstPtr, arg3: CLonglong, a
 public actual fun l64aR(arg1: CLong, arg2: MutPtr, arg3: CInt): CInt =
     libcSolidL64aR(arg1, arg2.rawAddress.toCPointer<ByteVar>(), arg3)
 
-public actual fun qdiv(arg1: QuadT, arg2: QuadT): QdivT =
-    QdivT()
+public actual fun qdiv(arg1: QuadT, arg2: QuadT): QdivT {
+    val kmRetLayout = QdivT.TYPE_LAYOUT
+    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
+    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
+    var kmRetAddr = 0L
+    try {
+        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
+        libcSolidQdiv(arg1, arg2, kmRetAddr.toCPointer<ByteVar>())
+        return kmRetLayout.readNative(kmRetAddr)
+    } finally {
+        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
+    }
+}
 
 public actual fun strtolL(arg1: ConstPtr, arg2: MutPtr, arg3: CInt, arg4: LocaleT): CLong =
-    libcSolidStrtolL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4.toLong().toCPointer<ByteVar>())
+    libcSolidStrtolL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4)
 
 public actual fun strtoulL(arg1: ConstPtr, arg2: MutPtr, arg3: CInt, arg4: LocaleT): CUlong =
-    libcSolidStrtoulL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4.toLong().toCPointer<ByteVar>())
+    libcSolidStrtoulL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4)
 
 public actual fun strtollL(arg1: ConstPtr, arg2: MutPtr, arg3: CInt, arg4: LocaleT): CLonglong =
-    libcSolidStrtollL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4.toLong().toCPointer<ByteVar>())
+    libcSolidStrtollL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4)
 
 public actual fun strtoullL(arg1: ConstPtr, arg2: MutPtr, arg3: CInt, arg4: LocaleT): CUlonglong =
-    libcSolidStrtoullL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4.toLong().toCPointer<ByteVar>())
+    libcSolidStrtoullL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4)
 
 public actual fun strtoqL(arg1: ConstPtr, arg2: MutPtr, arg3: CInt, arg4: LocaleT): QuadT =
-    libcSolidStrtoqL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4.toLong().toCPointer<ByteVar>())
+    libcSolidStrtoqL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4)
 
 public actual fun strtouqL(arg1: ConstPtr, arg2: MutPtr, arg3: CInt, arg4: LocaleT): UQuadT =
-    libcSolidStrtouqL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4.toLong().toCPointer<ByteVar>())
+    libcSolidStrtouqL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4)
 
 public actual fun mbCurMaxL(arg1: LocaleT): SizeT =
-    libcSolidMbCurMaxL(arg1.toLong().toCPointer<ByteVar>())
+    libcSolidMbCurMaxL(arg1)
 
 public actual fun mblenL(arg1: ConstPtr, arg2: SizeT, arg3: LocaleT): CInt =
-    libcSolidMblenL(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3.toLong().toCPointer<ByteVar>())
+    libcSolidMblenL(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3)
 
 public actual fun mbstowcsL(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT, arg4: LocaleT): SizeT =
-    libcSolidMbstowcsL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4.toLong().toCPointer<ByteVar>())
+    libcSolidMbstowcsL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4)
 
 public actual fun wctombL(arg1: MutPtr, arg2: WcharT, arg3: LocaleT): CInt =
-    libcSolidWctombL(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3.toLong().toCPointer<ByteVar>())
+    libcSolidWctombL(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3)
 
 public actual fun mbtowcL(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT, arg4: LocaleT): CInt =
-    libcSolidMbtowcL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4.toLong().toCPointer<ByteVar>())
+    libcSolidMbtowcL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4)
 
 public actual fun wcstombsL(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT, arg4: LocaleT): SizeT =
-    libcSolidWcstombsL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4.toLong().toCPointer<ByteVar>())
+    libcSolidWcstombsL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4)
 
 public actual fun memchr(arg1: ConstPtr, arg2: CInt, arg3: SizeT): MutPtr =
     MutPtr(libcSolidMemchr(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3)?.toLong() ?: 0L)
@@ -1041,13 +1094,13 @@ public actual fun consttimeMemequal(arg1: ConstPtr, arg2: ConstPtr, arg3: SizeT)
     libcSolidConsttimeMemequal(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
 
 public actual fun strcollL(arg1: ConstPtr, arg2: ConstPtr, arg3: LocaleT): CInt =
-    libcSolidStrcollL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toLong().toCPointer<ByteVar>())
+    libcSolidStrcollL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
 
 public actual fun strxfrmL(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT, arg4: LocaleT): SizeT =
-    libcSolidStrxfrmL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4.toLong().toCPointer<ByteVar>())
+    libcSolidStrxfrmL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4)
 
 public actual fun strerrorL(arg1: CInt, arg2: LocaleT): MutPtr =
-    MutPtr(libcSolidStrerrorL(arg1, arg2.toLong().toCPointer<ByteVar>())?.toLong() ?: 0L)
+    MutPtr(libcSolidStrerrorL(arg1, arg2)?.toLong() ?: 0L)
 
 public actual fun bcmp(arg1: ConstPtr, arg2: ConstPtr, arg3: SizeT): CInt =
     libcSolidBcmp(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
@@ -1072,10 +1125,10 @@ public actual fun popcountl(arg1: CUlong): CUint =
 public actual fun popcountll(arg1: CUlonglong): CUint =
     libcSolidPopcountll(arg1)
 
-public actual fun popcount32(arg1: UInt): CUint =
+public actual fun popcount32(arg1: kotlin.UInt): CUint =
     libcSolidPopcount32(arg1)
 
-public actual fun popcount64(arg1: ULong): CUint =
+public actual fun popcount64(arg1: kotlin.ULong): CUint =
     libcSolidPopcount64(arg1)
 
 public actual fun rindex(arg1: ConstPtr, arg2: CInt): MutPtr =
@@ -1217,23 +1270,23 @@ public actual fun setlocale(arg1: CInt, arg2: ConstPtr): MutPtr =
     MutPtr(libcSolidSetlocale(arg1, arg2.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun duplocale(arg1: LocaleT): LocaleT =
-    (libcSolidDuplocale(arg1.toLong().toCPointer<ByteVar>())?.toLong() ?: 0L).toULong()
+    libcSolidDuplocale(arg1)
 
 public actual fun freelocale(arg1: LocaleT) {
-    libcSolidFreelocale(arg1.toLong().toCPointer<ByteVar>())
+    libcSolidFreelocale(arg1)
 }
 
 public actual fun localeconvL(arg1: LocaleT): MutPtr =
-    MutPtr(libcSolidLocaleconvL(arg1.toLong().toCPointer<ByteVar>())?.toLong() ?: 0L)
+    MutPtr(libcSolidLocaleconvL(arg1)?.toLong() ?: 0L)
 
 public actual fun newlocale(arg1: CInt, arg2: ConstPtr, arg3: LocaleT): LocaleT =
-    (libcSolidNewlocale(arg1, arg2.rawAddress.toCPointer<ByteVar>(), arg3.toLong().toCPointer<ByteVar>())?.toLong() ?: 0L).toULong()
+    libcSolidNewlocale(arg1, arg2.rawAddress.toCPointer<ByteVar>(), arg3)
 
 public actual fun nlLanginfo(item: NlItem): MutPtr =
     MutPtr(libcSolidNlLanginfo(item)?.toLong() ?: 0L)
 
 public actual fun nlLanginfoL(item: NlItem, locale: LocaleT): MutPtr =
-    MutPtr(libcSolidNlLanginfoL(item, locale.toLong().toCPointer<ByteVar>())?.toLong() ?: 0L)
+    MutPtr(libcSolidNlLanginfoL(item, locale)?.toLong() ?: 0L)
 
 public actual fun memalign(align: SizeT, size: SizeT): MutPtr =
     MutPtr(libcSolidMemalign(align, size)?.toLong() ?: 0L)

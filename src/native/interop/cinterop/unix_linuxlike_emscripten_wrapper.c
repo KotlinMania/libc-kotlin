@@ -1082,8 +1082,8 @@ int32_t libcUnixLinuxlikeEmscriptenGetentropy(void* buf, uint64_t buflen) {
     return -1;
 }
 
-void* libcUnixLinuxlikeEmscriptenGetgrgid(uint16_t gid) {
-    typedef void* (*km_fn_t)(uint16_t);
+void* libcUnixLinuxlikeEmscriptenGetgrgid(uint32_t gid) {
+    typedef void* (*km_fn_t)(uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1166,8 +1166,8 @@ int32_t libcUnixLinuxlikeEmscriptenGetgrnamR(const char* name, void* grp, char* 
     return -1;
 }
 
-int32_t libcUnixLinuxlikeEmscriptenGetgrgidR(uint16_t gid, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint16_t, void*, char*, uint64_t, void*);
+int32_t libcUnixLinuxlikeEmscriptenGetgrgidR(uint32_t gid, void* grp, char* buf, uint64_t buflen, void* result) {
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

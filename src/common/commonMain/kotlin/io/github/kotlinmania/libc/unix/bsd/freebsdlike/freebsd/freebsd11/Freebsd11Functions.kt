@@ -6,12 +6,9 @@ import io.github.kotlinmania.libc.CLong
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.unix.LocaleT
 import io.github.kotlinmania.libc.unix.SizeT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-
-public fun interface QsortRComparCallback {
-    public operator fun invoke(arg0: MutPtr, arg1: ConstPtr, arg2: ConstPtr): CInt
-}
 
 public fun makedev(major: CUint, minor: CUint): DevT {
     val major1 = major
@@ -45,4 +42,4 @@ public expect fun basename(path: ConstPtr): MutPtr
 // Argument order of the function pointer changed in FreeBSD 14. From 14 onwards the signature
 // matches the POSIX specification by having the third argument be a mutable pointer, on
 // earlier versions the first argument is the mutable pointer.
-public expect fun qsortR(base: MutPtr, num: SizeT, size: SizeT, arg: MutPtr, compar: QsortRComparCallback?)
+public expect fun qsortR(base: MutPtr, num: SizeT, size: SizeT, arg: MutPtr, compar: CFnPtr?)

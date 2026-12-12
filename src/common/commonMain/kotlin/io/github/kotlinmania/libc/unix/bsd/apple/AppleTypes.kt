@@ -10,6 +10,9 @@ import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
 import io.github.kotlinmania.libc.CUshort
 import io.github.kotlinmania.libc.unix.UintptrT
+import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+import io.github.kotlinmania.rustlang.core.mem.TransparentTypeLayout
+import io.github.kotlinmania.rustlang.core.mem.TypeLayout
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -297,47 +300,132 @@ public typealias VolCapabilitiesSetT = UIntArray
 
 public typealias MachTimebaseInfoDataT = MachTimebaseInfo
 
-public class Timezone(
+public open class Timezone(
     public val handle: Long = -1L,
 ) {
     public val ptr: Long get() = handle
 }
 
-public enum class SysdirSearchPathDirectoryT(
+public sealed class SysdirSearchPathDirectoryT(
     public val value: UInt,
 ) {
-    SYSDIR_DIRECTORY_APPLICATION(1u),
-    SYSDIR_DIRECTORY_DEMO_APPLICATION(2u),
-    SYSDIR_DIRECTORY_DEVELOPER_APPLICATION(3u),
-    SYSDIR_DIRECTORY_ADMIN_APPLICATION(4u),
-    SYSDIR_DIRECTORY_LIBRARY(5u),
-    SYSDIR_DIRECTORY_DEVELOPER(6u),
-    SYSDIR_DIRECTORY_USER(7u),
-    SYSDIR_DIRECTORY_DOCUMENTATION(8u),
-    SYSDIR_DIRECTORY_DOCUMENT(9u),
-    SYSDIR_DIRECTORY_CORESERVICE(10u),
-    SYSDIR_DIRECTORY_AUTOSAVED_INFORMATION(11u),
-    SYSDIR_DIRECTORY_DESKTOP(12u),
-    SYSDIR_DIRECTORY_CACHES(13u),
-    SYSDIR_DIRECTORY_APPLICATION_SUPPORT(14u),
-    SYSDIR_DIRECTORY_DOWNLOADS(15u),
-    SYSDIR_DIRECTORY_INPUT_METHODS(16u),
-    SYSDIR_DIRECTORY_MOVIES(17u),
-    SYSDIR_DIRECTORY_MUSIC(18u),
-    SYSDIR_DIRECTORY_PICTURES(19u),
-    SYSDIR_DIRECTORY_PRINTER_DESCRIPTION(20u),
-    SYSDIR_DIRECTORY_SHARED_PUBLIC(21u),
-    SYSDIR_DIRECTORY_PREFERENCE_PANES(22u),
-    SYSDIR_DIRECTORY_ALL_APPLICATIONS(100u),
-    SYSDIR_DIRECTORY_ALL_LIBRARIES(101u),
+    public data object SysdirDirectoryApplication : SysdirSearchPathDirectoryT(1u)
+    public data object SysdirDirectoryDemoApplication : SysdirSearchPathDirectoryT(2u)
+    public data object SysdirDirectoryDeveloperApplication : SysdirSearchPathDirectoryT(3u)
+    public data object SysdirDirectoryAdminApplication : SysdirSearchPathDirectoryT(4u)
+    public data object SysdirDirectoryLibrary : SysdirSearchPathDirectoryT(5u)
+    public data object SysdirDirectoryDeveloper : SysdirSearchPathDirectoryT(6u)
+    public data object SysdirDirectoryUser : SysdirSearchPathDirectoryT(7u)
+    public data object SysdirDirectoryDocumentation : SysdirSearchPathDirectoryT(8u)
+    public data object SysdirDirectoryDocument : SysdirSearchPathDirectoryT(9u)
+    public data object SysdirDirectoryCoreservice : SysdirSearchPathDirectoryT(10u)
+    public data object SysdirDirectoryAutosavedInformation : SysdirSearchPathDirectoryT(11u)
+    public data object SysdirDirectoryDesktop : SysdirSearchPathDirectoryT(12u)
+    public data object SysdirDirectoryCaches : SysdirSearchPathDirectoryT(13u)
+    public data object SysdirDirectoryApplicationSupport : SysdirSearchPathDirectoryT(14u)
+    public data object SysdirDirectoryDownloads : SysdirSearchPathDirectoryT(15u)
+    public data object SysdirDirectoryInputMethods : SysdirSearchPathDirectoryT(16u)
+    public data object SysdirDirectoryMovies : SysdirSearchPathDirectoryT(17u)
+    public data object SysdirDirectoryMusic : SysdirSearchPathDirectoryT(18u)
+    public data object SysdirDirectoryPictures : SysdirSearchPathDirectoryT(19u)
+    public data object SysdirDirectoryPrinterDescription : SysdirSearchPathDirectoryT(20u)
+    public data object SysdirDirectorySharedPublic : SysdirSearchPathDirectoryT(21u)
+    public data object SysdirDirectoryPreferencePanes : SysdirSearchPathDirectoryT(22u)
+    public data object SysdirDirectoryAllApplications : SysdirSearchPathDirectoryT(100u)
+    public data object SysdirDirectoryAllLibraries : SysdirSearchPathDirectoryT(101u)
+
+    public fun toByte(): Byte = value.toByte()
+
+    public fun toUByte(): UByte = value.toUByte()
+
+    public fun toShort(): Short = value.toShort()
+
+    public fun toUShort(): UShort = value.toUShort()
+
+    public fun toInt(): Int = value.toInt()
+
+    public fun toUInt(): UInt = value
+
+    public fun toLong(): Long = value.toLong()
+
+    public fun toULong(): ULong = value.toULong()
+
+    public open fun clone(): SysdirSearchPathDirectoryT = this
+
+    public companion object {
+        public fun fromValue(value: UInt): SysdirSearchPathDirectoryT =
+            when (value) {
+                SysdirSearchPathDirectoryT.SysdirDirectoryApplication.value -> SysdirSearchPathDirectoryT.SysdirDirectoryApplication
+                SysdirSearchPathDirectoryT.SysdirDirectoryDemoApplication.value -> SysdirSearchPathDirectoryT.SysdirDirectoryDemoApplication
+                SysdirSearchPathDirectoryT.SysdirDirectoryDeveloperApplication.value -> SysdirSearchPathDirectoryT.SysdirDirectoryDeveloperApplication
+                SysdirSearchPathDirectoryT.SysdirDirectoryAdminApplication.value -> SysdirSearchPathDirectoryT.SysdirDirectoryAdminApplication
+                SysdirSearchPathDirectoryT.SysdirDirectoryLibrary.value -> SysdirSearchPathDirectoryT.SysdirDirectoryLibrary
+                SysdirSearchPathDirectoryT.SysdirDirectoryDeveloper.value -> SysdirSearchPathDirectoryT.SysdirDirectoryDeveloper
+                SysdirSearchPathDirectoryT.SysdirDirectoryUser.value -> SysdirSearchPathDirectoryT.SysdirDirectoryUser
+                SysdirSearchPathDirectoryT.SysdirDirectoryDocumentation.value -> SysdirSearchPathDirectoryT.SysdirDirectoryDocumentation
+                SysdirSearchPathDirectoryT.SysdirDirectoryDocument.value -> SysdirSearchPathDirectoryT.SysdirDirectoryDocument
+                SysdirSearchPathDirectoryT.SysdirDirectoryCoreservice.value -> SysdirSearchPathDirectoryT.SysdirDirectoryCoreservice
+                SysdirSearchPathDirectoryT.SysdirDirectoryAutosavedInformation.value -> SysdirSearchPathDirectoryT.SysdirDirectoryAutosavedInformation
+                SysdirSearchPathDirectoryT.SysdirDirectoryDesktop.value -> SysdirSearchPathDirectoryT.SysdirDirectoryDesktop
+                SysdirSearchPathDirectoryT.SysdirDirectoryCaches.value -> SysdirSearchPathDirectoryT.SysdirDirectoryCaches
+                SysdirSearchPathDirectoryT.SysdirDirectoryApplicationSupport.value -> SysdirSearchPathDirectoryT.SysdirDirectoryApplicationSupport
+                SysdirSearchPathDirectoryT.SysdirDirectoryDownloads.value -> SysdirSearchPathDirectoryT.SysdirDirectoryDownloads
+                SysdirSearchPathDirectoryT.SysdirDirectoryInputMethods.value -> SysdirSearchPathDirectoryT.SysdirDirectoryInputMethods
+                SysdirSearchPathDirectoryT.SysdirDirectoryMovies.value -> SysdirSearchPathDirectoryT.SysdirDirectoryMovies
+                SysdirSearchPathDirectoryT.SysdirDirectoryMusic.value -> SysdirSearchPathDirectoryT.SysdirDirectoryMusic
+                SysdirSearchPathDirectoryT.SysdirDirectoryPictures.value -> SysdirSearchPathDirectoryT.SysdirDirectoryPictures
+                SysdirSearchPathDirectoryT.SysdirDirectoryPrinterDescription.value -> SysdirSearchPathDirectoryT.SysdirDirectoryPrinterDescription
+                SysdirSearchPathDirectoryT.SysdirDirectorySharedPublic.value -> SysdirSearchPathDirectoryT.SysdirDirectorySharedPublic
+                SysdirSearchPathDirectoryT.SysdirDirectoryPreferencePanes.value -> SysdirSearchPathDirectoryT.SysdirDirectoryPreferencePanes
+                SysdirSearchPathDirectoryT.SysdirDirectoryAllApplications.value -> SysdirSearchPathDirectoryT.SysdirDirectoryAllApplications
+                SysdirSearchPathDirectoryT.SysdirDirectoryAllLibraries.value -> SysdirSearchPathDirectoryT.SysdirDirectoryAllLibraries
+                else -> throw IllegalArgumentException("Invalid SysdirSearchPathDirectoryT discriminant: " + value)
+            }
+
+        public fun typeLayout(): TypeLayout<SysdirSearchPathDirectoryT> =
+            TransparentTypeLayout<SysdirSearchPathDirectoryT, UInt>(PrimitiveLayouts.U32, ::fromValue, { it.value })
+    }
 }
 
-public enum class SysdirSearchPathDomainMaskT(
+public sealed class SysdirSearchPathDomainMaskT(
     public val value: UInt,
 ) {
-    SYSDIR_DOMAIN_MASK_USER((1u shl 0)),
-    SYSDIR_DOMAIN_MASK_LOCAL((1u shl 1)),
-    SYSDIR_DOMAIN_MASK_NETWORK((1u shl 2)),
-    SYSDIR_DOMAIN_MASK_SYSTEM((1u shl 3)),
-    SYSDIR_DOMAIN_MASK_ALL(0x0ffffu),
+    public data object SysdirDomainMaskUser : SysdirSearchPathDomainMaskT((1u shl 0))
+    public data object SysdirDomainMaskLocal : SysdirSearchPathDomainMaskT((1u shl 1))
+    public data object SysdirDomainMaskNetwork : SysdirSearchPathDomainMaskT((1u shl 2))
+    public data object SysdirDomainMaskSystem : SysdirSearchPathDomainMaskT((1u shl 3))
+    public data object SysdirDomainMaskAll : SysdirSearchPathDomainMaskT(0x0ffffu)
+
+    public fun toByte(): Byte = value.toByte()
+
+    public fun toUByte(): UByte = value.toUByte()
+
+    public fun toShort(): Short = value.toShort()
+
+    public fun toUShort(): UShort = value.toUShort()
+
+    public fun toInt(): Int = value.toInt()
+
+    public fun toUInt(): UInt = value
+
+    public fun toLong(): Long = value.toLong()
+
+    public fun toULong(): ULong = value.toULong()
+
+    public open fun clone(): SysdirSearchPathDomainMaskT = this
+
+    public companion object {
+        public fun fromValue(value: UInt): SysdirSearchPathDomainMaskT =
+            when (value) {
+                SysdirSearchPathDomainMaskT.SysdirDomainMaskUser.value -> SysdirSearchPathDomainMaskT.SysdirDomainMaskUser
+                SysdirSearchPathDomainMaskT.SysdirDomainMaskLocal.value -> SysdirSearchPathDomainMaskT.SysdirDomainMaskLocal
+                SysdirSearchPathDomainMaskT.SysdirDomainMaskNetwork.value -> SysdirSearchPathDomainMaskT.SysdirDomainMaskNetwork
+                SysdirSearchPathDomainMaskT.SysdirDomainMaskSystem.value -> SysdirSearchPathDomainMaskT.SysdirDomainMaskSystem
+                SysdirSearchPathDomainMaskT.SysdirDomainMaskAll.value -> SysdirSearchPathDomainMaskT.SysdirDomainMaskAll
+                else -> throw IllegalArgumentException("Invalid SysdirSearchPathDomainMaskT discriminant: " + value)
+            }
+
+        public fun typeLayout(): TypeLayout<SysdirSearchPathDomainMaskT> =
+            TransparentTypeLayout<SysdirSearchPathDomainMaskT, UInt>(PrimitiveLayouts.U32, ::fromValue, { it.value })
+    }
 }

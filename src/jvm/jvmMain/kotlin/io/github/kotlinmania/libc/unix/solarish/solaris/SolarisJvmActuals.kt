@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.solarish.solaris
 
@@ -8,6 +8,7 @@ import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.unix.PidT
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.solarish.PthreadT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -47,8 +48,25 @@ private object UnixSolarishSolarisJniBridge {
                 return
             }
         }
-        val resourcePath = "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName"
-        val stream = UnixSolarishSolarisJniBridge::class.java.classLoader?.getResourceAsStream(resourcePath)
+        val preferDebug =
+            System.getProperty("kotlinmania.ffi.debug", "").equals("true", ignoreCase = true) ||
+                System.getenv("KOTLINMANIA_FFI_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
+        val resourcePaths =
+            if (preferDebug) {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                )
+            } else {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                )
+            }
+        val stream =
+            resourcePaths.firstNotNullOfOrNull { path ->
+                UnixSolarishSolarisJniBridge::class.java.classLoader?.getResourceAsStream(path)
+            }
         if (stream != null) {
             val suffix = "." + libFileName.substringAfterLast('.')
             val extracted =
@@ -86,7 +104,7 @@ private object UnixSolarishSolarisJniBridge {
     external fun libcUnixSolarishSolarisFattach(fildes: Int, path: Long): Int
 
     @JvmStatic
-    external fun libcUnixSolarishSolarisPthreadGetattrNp(thread: Long, attr: Long): Int
+    external fun libcUnixSolarishSolarisPthreadGetattrNp(thread: Int, attr: Long): Int
 
     @JvmStatic
     external fun libcUnixSolarishSolarisEuidaccess(path: Long, amode: Int): Int
@@ -110,14 +128,14 @@ public actual fun doorCall(d: CInt, params: MutPtr): CInt =
 public actual fun doorReturn(dataPtr: MutPtr, dataSize: SizeT, descPtr: MutPtr, numDesc: CUint): CInt =
     UnixSolarishSolarisJniBridge.libcUnixSolarishSolarisDoorReturn(dataPtr.rawAddress, dataSize.toLong(), descPtr.rawAddress, numDesc.toInt())
 
-public actual fun doorCreate(serverProcedure: DoorCreateServerProcedureCallback, cookie: MutPtr, attributes: DoorAttrT): CInt =
-    UnixSolarishSolarisJniBridge.libcUnixSolarishSolarisDoorCreate(0L, cookie.rawAddress, attributes.toInt())
+public actual fun doorCreate(serverProcedure: CFnPtr, cookie: MutPtr, attributes: DoorAttrT): CInt =
+    UnixSolarishSolarisJniBridge.libcUnixSolarishSolarisDoorCreate(serverProcedure.rawAddress, cookie.rawAddress, attributes.toInt())
 
 public actual fun fattach(fildes: CInt, path: ConstPtr): CInt =
     UnixSolarishSolarisJniBridge.libcUnixSolarishSolarisFattach(fildes, path.rawAddress)
 
 public actual fun pthreadGetattrNp(thread: PthreadT, attr: MutPtr): CInt =
-    UnixSolarishSolarisJniBridge.libcUnixSolarishSolarisPthreadGetattrNp(thread.toLong(), attr.rawAddress)
+    UnixSolarishSolarisJniBridge.libcUnixSolarishSolarisPthreadGetattrNp(thread.toInt(), attr.rawAddress)
 
 public actual fun euidaccess(path: ConstPtr, amode: CInt): CInt =
     UnixSolarishSolarisJniBridge.libcUnixSolarishSolarisEuidaccess(path.rawAddress, amode)

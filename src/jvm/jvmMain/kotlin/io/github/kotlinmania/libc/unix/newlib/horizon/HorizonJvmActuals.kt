@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.newlib.horizon
 
@@ -10,6 +10,7 @@ import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.newlib.ClockidT
 import io.github.kotlinmania.libc.unix.newlib.PthreadT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -49,8 +50,25 @@ private object UnixNewlibHorizonJniBridge {
                 return
             }
         }
-        val resourcePath = "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName"
-        val stream = UnixNewlibHorizonJniBridge::class.java.classLoader?.getResourceAsStream(resourcePath)
+        val preferDebug =
+            System.getProperty("kotlinmania.ffi.debug", "").equals("true", ignoreCase = true) ||
+                System.getenv("KOTLINMANIA_FFI_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
+        val resourcePaths =
+            if (preferDebug) {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                )
+            } else {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                )
+            }
+        val stream =
+            resourcePaths.firstNotNullOfOrNull { path ->
+                UnixNewlibHorizonJniBridge::class.java.classLoader?.getResourceAsStream(path)
+            }
         if (stream != null) {
             val suffix = "." + libFileName.substringAfterLast('.')
             val extracted =
@@ -106,8 +124,8 @@ private object UnixNewlibHorizonJniBridge {
     external fun libcUnixNewlibHorizonGethostid(): Long
 }
 
-public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt =
-    UnixNewlibHorizonJniBridge.libcUnixNewlibHorizonPthreadCreate(native.rawAddress, attr.rawAddress, 0L, value.rawAddress)
+public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
+    UnixNewlibHorizonJniBridge.libcUnixNewlibHorizonPthreadCreate(native.rawAddress, attr.rawAddress, f.rawAddress, value.rawAddress)
 
 public actual fun pthreadAttrGetschedparam(attr: ConstPtr, param: MutPtr): CInt =
     UnixNewlibHorizonJniBridge.libcUnixNewlibHorizonPthreadAttrGetschedparam(attr.rawAddress, param.rawAddress)

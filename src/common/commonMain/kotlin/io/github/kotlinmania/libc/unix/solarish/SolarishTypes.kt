@@ -109,13 +109,13 @@ public typealias PosixSpawnattrT = MutPtr
 
 public typealias PosixSpawnFileActionsT = MutPtr
 
-public class Timezone(
+public open class Timezone(
     public val handle: Long = -1L,
 ) {
     public val ptr: Long get() = handle
 }
 
-public class UcredT(
+public open class UcredT(
     public val handle: Long = -1L,
 ) {
     public val ptr: Long get() = handle

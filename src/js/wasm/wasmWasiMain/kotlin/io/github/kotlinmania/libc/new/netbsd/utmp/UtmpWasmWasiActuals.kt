@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
+@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.new.netbsd.utmp
 
@@ -7,21 +7,29 @@ import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-// The host must provide the C companion wrapper exports in import module libc.
+// The host provides the C wrapper as import module libc, over this module's linear memory.
+@kotlin.wasm.WasmImport("libc", "libcNewNetbsdUtmpUtmpname")
+private external fun wasiLibcNewNetbsdUtmpUtmpname(p0: Int): Int
+
 public actual fun utmpname(file: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewNetbsdUtmpUtmpname")
+    wasiLibcNewNetbsdUtmpUtmpname(file.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcNewNetbsdUtmpSetutent")
-private external fun wasiLibcNewNetbsdUtmpSetutent(): Unit
+private external fun wasiLibcNewNetbsdUtmpSetutent()
 
-public actual fun setutent(): Unit =
+public actual fun setutent() {
     wasiLibcNewNetbsdUtmpSetutent()
+}
+
+@kotlin.wasm.WasmImport("libc", "libcNewNetbsdUtmpGetutent")
+private external fun wasiLibcNewNetbsdUtmpGetutent(): Int
 
 public actual fun getutent(): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewNetbsdUtmpGetutent")
+    MutPtr(wasiLibcNewNetbsdUtmpGetutent().toUInt().toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcNewNetbsdUtmpEndutent")
-private external fun wasiLibcNewNetbsdUtmpEndutent(): Unit
+private external fun wasiLibcNewNetbsdUtmpEndutent()
 
-public actual fun endutent(): Unit =
+public actual fun endutent() {
     wasiLibcNewNetbsdUtmpEndutent()
+}

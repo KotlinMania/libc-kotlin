@@ -1,8 +1,44 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include <jni.h>
 #include <stdbool.h>
+#include <stdint.h>
+#if defined(__has_include)
+#  if __has_include(<jni.h>)
+#    include <jni.h>
+#    define KM_HAS_JNI_H 1
+#  endif
+#endif
+#ifndef KM_HAS_JNI_H
+typedef uint8_t jboolean;
+typedef int8_t jbyte;
+typedef uint16_t jchar;
+typedef int16_t jshort;
+typedef int32_t jint;
+typedef int64_t jlong;
+typedef float jfloat;
+typedef double jdouble;
+typedef jint jsize;
+typedef void* jobject;
+typedef jobject jclass;
+typedef jobject jstring;
+typedef jobject jthrowable;
+typedef jobject jarray;
+typedef jarray jbyteArray;
+struct JNINativeInterface_;
+typedef const struct JNINativeInterface_* JNIEnv;
+struct JNINativeInterface_ {
+    const char* (*GetStringUTFChars)(JNIEnv*, jstring, jboolean*);
+    void (*ReleaseStringUTFChars)(JNIEnv*, jstring, const char*);
+};
+#ifdef _WIN32
+#  define JNIEXPORT __declspec(dllexport)
+#  define JNICALL __stdcall
+#else
+#  define JNIEXPORT __attribute__((visibility("default")))
+#  define JNICALL
+#endif
+#endif
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -250,7 +286,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativ
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeGetAreaInfo(JNIEnv* km_env, jclass km_clazz, jint id, jlong areaInfo, jlong size) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeExternGetAreaInfo(JNIEnv* km_env, jclass km_clazz, jint id, jlong areaInfo, jlong size) {
     (void)km_env;
     (void)km_clazz;
     typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
@@ -281,7 +317,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativ
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeGetNextAreaInfo(JNIEnv* km_env, jclass km_clazz, jint team, jlong cookie, jlong areaInfo, jlong size) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeExternGetNextAreaInfo(JNIEnv* km_env, jclass km_clazz, jint team, jlong cookie, jlong areaInfo, jlong size) {
     (void)km_env;
     (void)km_clazz;
     typedef int32_t (*km_fn_t)(int32_t, void*, void*, uint64_t);
@@ -708,7 +744,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativ
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeGetPortInfo(JNIEnv* km_env, jclass km_clazz, jint port, jlong buf, jlong portInfoSize) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeExternGetPortInfo(JNIEnv* km_env, jclass km_clazz, jint port, jlong buf, jlong portInfoSize) {
     (void)km_env;
     (void)km_clazz;
     typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
@@ -739,7 +775,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativ
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeGetNextPortInfo(JNIEnv* km_env, jclass km_clazz, jint port, jlong cookie, jlong portInfo, jlong portInfoSize) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeExternGetNextPortInfo(JNIEnv* km_env, jclass km_clazz, jint port, jlong cookie, jlong portInfo, jlong portInfoSize) {
     (void)km_env;
     (void)km_clazz;
     typedef int32_t (*km_fn_t)(int32_t, void*, void*, uint64_t);
@@ -770,7 +806,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativ
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeGetPortMessageInfoEtc(JNIEnv* km_env, jclass km_clazz, jint port, jlong info, jlong infoSize, jint flags, jlong timeout) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeExternGetPortMessageInfoEtc(JNIEnv* km_env, jclass km_clazz, jint port, jlong info, jlong infoSize, jint flags, jlong timeout) {
     (void)km_env;
     (void)km_clazz;
     typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, uint32_t, int64_t);
@@ -1131,7 +1167,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativ
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeGetSemInfo(JNIEnv* km_env, jclass km_clazz, jint id, jlong info, jlong infoSize) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeExternGetSemInfo(JNIEnv* km_env, jclass km_clazz, jint id, jlong info, jlong infoSize) {
     (void)km_env;
     (void)km_clazz;
     typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
@@ -1162,7 +1198,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativ
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeGetNextSemInfo(JNIEnv* km_env, jclass km_clazz, jint team, jlong cookie, jlong info, jlong infoSize) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeExternGetNextSemInfo(JNIEnv* km_env, jclass km_clazz, jint team, jlong cookie, jlong info, jlong infoSize) {
     (void)km_env;
     (void)km_clazz;
     typedef int32_t (*km_fn_t)(int32_t, void*, void*, uint64_t);
@@ -1226,7 +1262,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativ
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeGetTeamInfo(JNIEnv* km_env, jclass km_clazz, jint team, jlong info, jlong size) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeExternGetTeamInfo(JNIEnv* km_env, jclass km_clazz, jint team, jlong info, jlong size) {
     (void)km_env;
     (void)km_clazz;
     typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
@@ -1257,7 +1293,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativ
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeGetNextTeamInfo(JNIEnv* km_env, jclass km_clazz, jlong cookie, jlong info, jlong size) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeExternGetNextTeamInfo(JNIEnv* km_env, jclass km_clazz, jlong cookie, jlong info, jlong size) {
     (void)km_env;
     (void)km_clazz;
     typedef int32_t (*km_fn_t)(void*, void*, uint64_t);
@@ -1945,7 +1981,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativ
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeGetThreadInfo(JNIEnv* km_env, jclass km_clazz, jint id, jlong info, jlong size) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeExternGetThreadInfo(JNIEnv* km_env, jclass km_clazz, jint id, jlong info, jlong size) {
     (void)km_env;
     (void)km_clazz;
     typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
@@ -1976,7 +2012,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativ
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeGetNextThreadInfo(JNIEnv* km_env, jclass km_clazz, jint team, jlong cookie, jlong info, jlong size) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeExternGetNextThreadInfo(JNIEnv* km_env, jclass km_clazz, jint team, jlong cookie, jlong info, jlong size) {
     (void)km_env;
     (void)km_clazz;
     typedef int32_t (*km_fn_t)(int32_t, void*, void*, uint64_t);
@@ -2010,7 +2046,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativ
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeGetPthreadThreadId(JNIEnv* km_env, jclass km_clazz, jlong thread) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*);
+    typedef int32_t (*km_fn_t)(uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2032,7 +2068,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativ
 #endif
     int32_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((void*)(uintptr_t)thread);
+        km_res = km_fn_ptr((uint64_t)thread);
     } else {
         errno = ENOSYS;
         km_res = -1;
@@ -2040,7 +2076,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativ
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeGetTeamUsageInfo(JNIEnv* km_env, jclass km_clazz, jint team, jint who, jlong info, jlong size) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeExternGetTeamUsageInfo(JNIEnv* km_env, jclass km_clazz, jint team, jint who, jlong info, jlong size) {
     (void)km_env;
     (void)km_clazz;
     typedef int32_t (*km_fn_t)(int32_t, int32_t, void*, uint64_t);
@@ -3800,7 +3836,7 @@ JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativ
     }
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeGetImageInfo(JNIEnv* km_env, jclass km_clazz, jint image, jlong info, jlong size) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeExternGetImageInfo(JNIEnv* km_env, jclass km_clazz, jint image, jlong info, jlong size) {
     (void)km_env;
     (void)km_clazz;
     typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
@@ -3831,7 +3867,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativ
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeGetNextImageInfo(JNIEnv* km_env, jclass km_clazz, jint team, jlong cookie, jlong info, jlong size) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_haiku_UnixHaikuNativeJniBridge_libcUnixHaikuNativeExternGetNextImageInfo(JNIEnv* km_env, jclass km_clazz, jint team, jlong cookie, jlong info, jlong size) {
     (void)km_env;
     (void)km_clazz;
     typedef int32_t (*km_fn_t)(int32_t, void*, void*, uint64_t);

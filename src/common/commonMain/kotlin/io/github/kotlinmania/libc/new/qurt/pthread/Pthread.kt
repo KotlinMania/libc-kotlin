@@ -10,24 +10,13 @@ import io.github.kotlinmania.libc.new.qurt.PthreadMutexT
 import io.github.kotlinmania.libc.new.qurt.PthreadOnceT
 import io.github.kotlinmania.libc.new.qurt.PthreadT
 import io.github.kotlinmania.libc.new.qurt.SizeT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 // Header: `pthread.h`
 //
 // QuRT provides a subset of POSIX pthread functionality optimized for real-time systems.
-
-public fun interface PthreadCreateStartRoutineCallback {
-    public operator fun invoke(arg0: MutPtr): MutPtr
-}
-
-public fun interface PthreadKeyCreateDestructorCallback {
-    public operator fun invoke(arg0: MutPtr)
-}
-
-public fun interface PthreadOnceInitRoutineCallback {
-    public operator fun invoke()
-}
 
 // Thread creation attributes
 public val PTHREAD_CREATE_JOINABLE: CInt = 0
@@ -75,7 +64,7 @@ public val PTHREAD_INHERIT_SCHED: CInt = 0
 public val PTHREAD_EXPLICIT_SCHED: CInt = 1
 
 // Thread management
-public expect fun pthreadCreate(thread: MutPtr, attr: ConstPtr, startRoutine: PthreadCreateStartRoutineCallback, arg: MutPtr): CInt
+public expect fun pthreadCreate(thread: MutPtr, attr: ConstPtr, startRoutine: CFnPtr, arg: MutPtr): CInt
 
 public expect fun pthreadJoin(thread: PthreadT, retval: MutPtr): CInt
 
@@ -141,7 +130,7 @@ public expect fun pthreadCondattrDestroy(attr: MutPtr): CInt
 public expect fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt
 
 // Thread-local storage
-public expect fun pthreadKeyCreate(key: MutPtr, destructor: PthreadKeyCreateDestructorCallback?): CInt
+public expect fun pthreadKeyCreate(key: MutPtr, destructor: CFnPtr?): CInt
 
 public expect fun pthreadKeyDelete(key: PthreadKeyT): CInt
 
@@ -150,7 +139,7 @@ public expect fun pthreadGetspecific(key: PthreadKeyT): MutPtr
 public expect fun pthreadSetspecific(key: PthreadKeyT, value: ConstPtr): CInt
 
 // One-time initialization
-public expect fun pthreadOnce(onceControl: MutPtr, initRoutine: PthreadOnceInitRoutineCallback): CInt
+public expect fun pthreadOnce(onceControl: MutPtr, initRoutine: CFnPtr): CInt
 
 // GNU extensions
 public expect fun pthreadGetnameNp(thread: PthreadT, name: MutPtr, len: SizeT): CInt

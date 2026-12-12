@@ -14,28 +14,32 @@ import io.github.kotlinmania.libc.unix.bsd.Msghdr
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.IdT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.KeyT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.ModeT
+import io.github.kotlinmania.rustlang.core.mem.NativeHandleTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+import io.github.kotlinmania.rustlang.core.mem.rustDerefPtr
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
+import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
 
-public fun cmsgAlign(n: Int): Int = (n + (sizeOf<CLong>(typeLayoutT = PrimitiveLayouts.I64) - 1)) and (sizeOf<CLong>(typeLayoutT = PrimitiveLayouts.I64) - 1).inv()
+internal fun cmsgAlign(n: Int): Int = (n + (sizeOf<CLong>(typeLayoutT = PrimitiveLayouts.I64) - 1)) and (sizeOf<CLong>(typeLayoutT = PrimitiveLayouts.I64) - 1).inv()
 
-public fun cmsgData(cmsg: ConstPtr): MutPtr = MutPtr(((MutPtr(cmsg.rawAddress, cmsg.rawMeta))).rawAddress + ((cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout()))).toLong() * (PrimitiveLayouts.U8).strideBytes))
+public fun cmsgData(cmsg: ConstPtr): MutPtr = (MutPtr(cmsg.rawAddress, cmsg.rawMeta)).offset(cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())), PrimitiveLayouts.U8)
 
-public fun cmsgLen(length: CUint): CUint = (cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())) + length.toInt()).toUInt()
+public fun cmsgLen(length: CUint): CUint = (cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())) + length.toInt()).toUInt()
 
 public fun cmsgNxthdr(mhdr: ConstPtr, cmsg: ConstPtr): MutPtr {
-    val next = cmsg.rawAddress.toInt() + cmsgAlign(((Cmsghdr.typeLayout()).readNative((cmsg).rawAddress).cmsgLen).toInt()) + cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout()))
-    val max = ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControl).rawAddress.toInt() + ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControllen).toInt()
+    val next = cmsg.rawAddress.toInt() + cmsgAlign((rustDerefPtr<Cmsghdr>(cmsg).cmsgLen).toInt()) + cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>()))
+    val max = (rustDerefPtr<Msghdr>(mhdr).msgControl).rawAddress.toInt() + (rustDerefPtr<Msghdr>(mhdr).msgControllen).toInt()
     return if (next <= max) {
-        MutPtr((cmsg.rawAddress.toInt() + cmsgAlign(((Cmsghdr.typeLayout()).readNative((cmsg).rawAddress).cmsgLen).toInt())).toLong())
+        MutPtr((cmsg.rawAddress.toInt() + cmsgAlign((rustDerefPtr<Cmsghdr>(cmsg).cmsgLen).toInt())).toLong())
     } else {
         MutPtr(0L)
     }
 }
 
-public fun cmsgSpace(length: CUint): CUint = (cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())) + cmsgAlign(length.toInt())).toUInt()
+public fun cmsgSpace(length: CUint): CUint = (cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())) + cmsgAlign(length.toInt())).toUInt()
 
 public fun cpuZero(cpuset: CpuSetT) {
     for (idx in cpuset.ary.indices) {

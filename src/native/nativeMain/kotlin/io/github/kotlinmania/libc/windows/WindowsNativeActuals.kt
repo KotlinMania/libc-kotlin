@@ -1,8 +1,7 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.windows
 
-import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CDouble
 import io.github.kotlinmania.libc.CFloat
 import io.github.kotlinmania.libc.CInt
@@ -189,9 +188,12 @@ import io.github.kotlinmania.libc.windows.cinterop.libcWindowsWrmdir
 import io.github.kotlinmania.libc.windows.cinterop.libcWindowsWsetlocale
 import io.github.kotlinmania.libc.windows.cinterop.libcWindowsWstat
 import io.github.kotlinmania.libc.windows.cinterop.libcWindowsWutime
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
@@ -243,12 +245,12 @@ public actual fun tolower(c: CInt): CInt =
 public actual fun toupper(c: CInt): CInt =
     libcWindowsToupper(c)
 
-public actual fun qsort(base: MutPtr, num: SizeT, size: SizeT, compar: QsortComparCallback?) {
-    libcWindowsQsort(base.rawAddress.toCPointer<ByteVar>(), num, size, 0L.toCPointer<ByteVar>())
+public actual fun qsort(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?) {
+    libcWindowsQsort(base.rawAddress.toCPointer<ByteVar>(), num, size, (compar?.rawAddress ?: 0L).toCPointer<ByteVar>())
 }
 
-public actual fun qsortS(base: MutPtr, num: SizeT, size: SizeT, compar: QsortSComparCallback?, arg: MutPtr) {
-    libcWindowsQsortS(base.rawAddress.toCPointer<ByteVar>(), num, size, 0L.toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>())
+public actual fun qsortS(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?, arg: MutPtr) {
+    libcWindowsQsortS(base.rawAddress.toCPointer<ByteVar>(), num, size, (compar?.rawAddress ?: 0L).toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun fopen(filename: ConstPtr, mode: ConstPtr): MutPtr =
@@ -383,16 +385,16 @@ public actual fun free(p: MutPtr) {
 
 public actual fun abort(): Nothing {
     libcWindowsAbort()
-    error("Unreachable noreturn C function abort")
+    kmAbort()
 }
 
 public actual fun exit(status: CInt): Nothing {
     libcWindowsExit(status)
-    error("Unreachable noreturn C function exit")
+    kmAbort()
 }
 
-public actual fun atexit(cb: AtexitCbCallback): CInt =
-    libcWindowsAtexit(0L.toCPointer<ByteVar>())
+public actual fun atexit(cb: CFnPtr): CInt =
+    libcWindowsAtexit(cb.rawAddress.toCPointer<ByteVar>())
 
 public actual fun system(s: ConstPtr): CInt =
     libcWindowsSystem(s.rawAddress.toCPointer<ByteVar>())

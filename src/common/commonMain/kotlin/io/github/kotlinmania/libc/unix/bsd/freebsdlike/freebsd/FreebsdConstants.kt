@@ -29,191 +29,191 @@ public val CAP_RIGHTS_VERSION_00: Int = 0
 
 public val CAP_RIGHTS_VERSION: Int = CAP_RIGHTS_VERSION_00
 
-public val CAP_READ: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000000001uL))
+public val CAP_READ: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000000001uL))
 
-public val CAP_WRITE: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000000002uL))
+public val CAP_WRITE: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000000002uL))
 
-public val CAP_SEEK_TELL: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000000004uL))
+public val CAP_SEEK_TELL: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000000004uL))
 
-public val CAP_SEEK: ULong = CAP_SEEK_TELL or 0x0000000000000008uL
+public val CAP_SEEK: kotlin.ULong = CAP_SEEK_TELL or 0x0000000000000008uL
 
-public val CAP_PREAD: ULong = CAP_SEEK or CAP_READ
+public val CAP_PREAD: kotlin.ULong = CAP_SEEK or CAP_READ
 
-public val CAP_PWRITE: ULong = CAP_SEEK or CAP_WRITE
+public val CAP_PWRITE: kotlin.ULong = CAP_SEEK or CAP_WRITE
 
-public val CAP_MMAP: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000000010uL))
+public val CAP_MMAP: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000000010uL))
 
-public val CAP_MMAP_R: ULong = CAP_MMAP or CAP_SEEK or CAP_READ
+public val CAP_MMAP_R: kotlin.ULong = CAP_MMAP or CAP_SEEK or CAP_READ
 
-public val CAP_MMAP_W: ULong = CAP_MMAP or CAP_SEEK or CAP_WRITE
+public val CAP_MMAP_W: kotlin.ULong = CAP_MMAP or CAP_SEEK or CAP_WRITE
 
-public val CAP_MMAP_X: ULong = CAP_MMAP or CAP_SEEK or 0x0000000000000020uL
+public val CAP_MMAP_X: kotlin.ULong = CAP_MMAP or CAP_SEEK or 0x0000000000000020uL
 
-public val CAP_MMAP_RW: ULong = CAP_MMAP_R or CAP_MMAP_W
+public val CAP_MMAP_RW: kotlin.ULong = CAP_MMAP_R or CAP_MMAP_W
 
-public val CAP_MMAP_RX: ULong = CAP_MMAP_R or CAP_MMAP_X
+public val CAP_MMAP_RX: kotlin.ULong = CAP_MMAP_R or CAP_MMAP_X
 
-public val CAP_MMAP_WX: ULong = CAP_MMAP_W or CAP_MMAP_X
+public val CAP_MMAP_WX: kotlin.ULong = CAP_MMAP_W or CAP_MMAP_X
 
-public val CAP_MMAP_RWX: ULong = CAP_MMAP_R or CAP_MMAP_W or CAP_MMAP_X
+public val CAP_MMAP_RWX: kotlin.ULong = CAP_MMAP_R or CAP_MMAP_W or CAP_MMAP_X
 
-public val CAP_CREATE: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000000040uL))
+public val CAP_CREATE: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000000040uL))
 
-public val CAP_FEXECVE: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000000080uL))
+public val CAP_FEXECVE: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000000080uL))
 
-public val CAP_FSYNC: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000000100uL))
+public val CAP_FSYNC: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000000100uL))
 
-public val CAP_FTRUNCATE: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000000200uL))
+public val CAP_FTRUNCATE: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000000200uL))
 
-public val CAP_LOOKUP: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000000400uL))
+public val CAP_LOOKUP: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000000400uL))
 
-public val CAP_FCHDIR: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000000800uL))
+public val CAP_FCHDIR: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000000800uL))
 
-public val CAP_FCHFLAGS: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000001000uL))
+public val CAP_FCHFLAGS: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000001000uL))
 
-public val CAP_CHFLAGSAT: ULong = CAP_FCHFLAGS or CAP_LOOKUP
+public val CAP_CHFLAGSAT: kotlin.ULong = CAP_FCHFLAGS or CAP_LOOKUP
 
-public val CAP_FCHMOD: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000002000uL))
+public val CAP_FCHMOD: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000002000uL))
 
-public val CAP_FCHMODAT: ULong = CAP_FCHMOD or CAP_LOOKUP
+public val CAP_FCHMODAT: kotlin.ULong = CAP_FCHMOD or CAP_LOOKUP
 
-public val CAP_FCHOWN: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000004000uL))
+public val CAP_FCHOWN: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000004000uL))
 
-public val CAP_FCHOWNAT: ULong = CAP_FCHOWN or CAP_LOOKUP
+public val CAP_FCHOWNAT: kotlin.ULong = CAP_FCHOWN or CAP_LOOKUP
 
-public val CAP_FCNTL: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000008000uL))
+public val CAP_FCNTL: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000008000uL))
 
-public val CAP_FLOCK: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000010000uL))
+public val CAP_FLOCK: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000010000uL))
 
-public val CAP_FPATHCONF: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000020000uL))
+public val CAP_FPATHCONF: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000020000uL))
 
-public val CAP_FSCK: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000040000uL))
+public val CAP_FSCK: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000040000uL))
 
-public val CAP_FSTAT: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000080000uL))
+public val CAP_FSTAT: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000080000uL))
 
-public val CAP_FSTATAT: ULong = CAP_FSTAT or CAP_LOOKUP
+public val CAP_FSTATAT: kotlin.ULong = CAP_FSTAT or CAP_LOOKUP
 
-public val CAP_FSTATFS: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000100000uL))
+public val CAP_FSTATFS: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000100000uL))
 
-public val CAP_FUTIMES: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000200000uL))
+public val CAP_FUTIMES: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000000200000uL))
 
-public val CAP_FUTIMESAT: ULong = CAP_FUTIMES or CAP_LOOKUP
+public val CAP_FUTIMESAT: kotlin.ULong = CAP_FUTIMES or CAP_LOOKUP
 
 // Note: this was named CAP_LINKAT prior to FreeBSD 11.0.
-public val CAP_LINKAT_TARGET: ULong = CAP_LOOKUP or 0x0000000000400000uL
+public val CAP_LINKAT_TARGET: kotlin.ULong = CAP_LOOKUP or 0x0000000000400000uL
 
-public val CAP_MKDIRAT: ULong = CAP_LOOKUP or 0x0000000000800000uL
+public val CAP_MKDIRAT: kotlin.ULong = CAP_LOOKUP or 0x0000000000800000uL
 
-public val CAP_MKFIFOAT: ULong = CAP_LOOKUP or 0x0000000001000000uL
+public val CAP_MKFIFOAT: kotlin.ULong = CAP_LOOKUP or 0x0000000001000000uL
 
-public val CAP_MKNODAT: ULong = CAP_LOOKUP or 0x0000000002000000uL
+public val CAP_MKNODAT: kotlin.ULong = CAP_LOOKUP or 0x0000000002000000uL
 
 // Note: this was named CAP_RENAMEAT prior to FreeBSD 11.0.
-public val CAP_RENAMEAT_SOURCE: ULong = CAP_LOOKUP or 0x0000000004000000uL
+public val CAP_RENAMEAT_SOURCE: kotlin.ULong = CAP_LOOKUP or 0x0000000004000000uL
 
-public val CAP_SYMLINKAT: ULong = CAP_LOOKUP or 0x0000000008000000uL
+public val CAP_SYMLINKAT: kotlin.ULong = CAP_LOOKUP or 0x0000000008000000uL
 
-public val CAP_UNLINKAT: ULong = CAP_LOOKUP or 0x0000000010000000uL
+public val CAP_UNLINKAT: kotlin.ULong = CAP_LOOKUP or 0x0000000010000000uL
 
-public val CAP_ACCEPT: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000020000000uL))
+public val CAP_ACCEPT: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000020000000uL))
 
-public val CAP_BIND: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000040000000uL))
+public val CAP_BIND: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000040000000uL))
 
-public val CAP_CONNECT: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000080000000uL))
+public val CAP_CONNECT: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000080000000uL))
 
-public val CAP_GETPEERNAME: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000100000000uL))
+public val CAP_GETPEERNAME: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000100000000uL))
 
-public val CAP_GETSOCKNAME: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000200000000uL))
+public val CAP_GETSOCKNAME: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000200000000uL))
 
-public val CAP_GETSOCKOPT: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000400000000uL))
+public val CAP_GETSOCKOPT: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000400000000uL))
 
-public val CAP_LISTEN: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000800000000uL))
+public val CAP_LISTEN: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000000800000000uL))
 
-public val CAP_PEELOFF: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000001000000000uL))
+public val CAP_PEELOFF: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000001000000000uL))
 
-public val CAP_RECV: ULong = CAP_READ
+public val CAP_RECV: kotlin.ULong = CAP_READ
 
-public val CAP_SEND: ULong = CAP_WRITE
+public val CAP_SEND: kotlin.ULong = CAP_WRITE
 
-public val CAP_SETSOCKOPT: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000002000000000uL))
+public val CAP_SETSOCKOPT: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000002000000000uL))
 
-public val CAP_SHUTDOWN: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000004000000000uL))
+public val CAP_SHUTDOWN: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000004000000000uL))
 
-public val CAP_BINDAT: ULong = CAP_LOOKUP or 0x0000008000000000uL
+public val CAP_BINDAT: kotlin.ULong = CAP_LOOKUP or 0x0000008000000000uL
 
-public val CAP_CONNECTAT: ULong = CAP_LOOKUP or 0x0000010000000000uL
+public val CAP_CONNECTAT: kotlin.ULong = CAP_LOOKUP or 0x0000010000000000uL
 
-public val CAP_LINKAT_SOURCE: ULong = CAP_LOOKUP or 0x0000020000000000uL
+public val CAP_LINKAT_SOURCE: kotlin.ULong = CAP_LOOKUP or 0x0000020000000000uL
 
-public val CAP_RENAMEAT_TARGET: ULong = CAP_LOOKUP or 0x0000040000000000uL
+public val CAP_RENAMEAT_TARGET: kotlin.ULong = CAP_LOOKUP or 0x0000040000000000uL
 
-public val CAP_SOCK_CLIENT: ULong = CAP_CONNECT or CAP_GETPEERNAME or CAP_GETSOCKNAME or CAP_GETSOCKOPT or CAP_PEELOFF or CAP_RECV or CAP_SEND or CAP_SETSOCKOPT or CAP_SHUTDOWN
+public val CAP_SOCK_CLIENT: kotlin.ULong = CAP_CONNECT or CAP_GETPEERNAME or CAP_GETSOCKNAME or CAP_GETSOCKOPT or CAP_PEELOFF or CAP_RECV or CAP_SEND or CAP_SETSOCKOPT or CAP_SHUTDOWN
 
-public val CAP_SOCK_SERVER: ULong = CAP_ACCEPT or CAP_BIND or CAP_GETPEERNAME or CAP_GETSOCKNAME or CAP_GETSOCKOPT or CAP_LISTEN or CAP_PEELOFF or CAP_RECV or CAP_SEND or CAP_SETSOCKOPT or CAP_SHUTDOWN
+public val CAP_SOCK_SERVER: kotlin.ULong = CAP_ACCEPT or CAP_BIND or CAP_GETPEERNAME or CAP_GETSOCKNAME or CAP_GETSOCKOPT or CAP_LISTEN or CAP_PEELOFF or CAP_RECV or CAP_SEND or CAP_SETSOCKOPT or CAP_SHUTDOWN
 
-public val CAP_ALL0: ULong = ((1uL shl (57 + (0)).toInt()) or (0x000007FFFFFFFFFFuL))
+public val CAP_ALL0: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x000007FFFFFFFFFFuL))
 
-public val CAP_UNUSED0_44: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000080000000000uL))
+public val CAP_UNUSED0_44: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0000080000000000uL))
 
-public val CAP_UNUSED0_57: ULong = ((1uL shl (57 + (0)).toInt()) or (0x0100000000000000uL))
+public val CAP_UNUSED0_57: kotlin.ULong = ((1uL shl (57 + (0)).toInt()) or (0x0100000000000000uL))
 
-public val CAP_MAC_GET: ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000000001uL))
+public val CAP_MAC_GET: kotlin.ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000000001uL))
 
-public val CAP_MAC_SET: ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000000002uL))
+public val CAP_MAC_SET: kotlin.ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000000002uL))
 
-public val CAP_SEM_GETVALUE: ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000000004uL))
+public val CAP_SEM_GETVALUE: kotlin.ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000000004uL))
 
-public val CAP_SEM_POST: ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000000008uL))
+public val CAP_SEM_POST: kotlin.ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000000008uL))
 
-public val CAP_SEM_WAIT: ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000000010uL))
+public val CAP_SEM_WAIT: kotlin.ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000000010uL))
 
-public val CAP_EVENT: ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000000020uL))
+public val CAP_EVENT: kotlin.ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000000020uL))
 
-public val CAP_KQUEUE_EVENT: ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000000040uL))
+public val CAP_KQUEUE_EVENT: kotlin.ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000000040uL))
 
-public val CAP_IOCTL: ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000000080uL))
+public val CAP_IOCTL: kotlin.ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000000080uL))
 
-public val CAP_TTYHOOK: ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000000100uL))
+public val CAP_TTYHOOK: kotlin.ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000000100uL))
 
-public val CAP_PDGETPID: ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000000200uL))
+public val CAP_PDGETPID: kotlin.ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000000200uL))
 
-public val CAP_PDWAIT: ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000000400uL))
+public val CAP_PDWAIT: kotlin.ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000000400uL))
 
-public val CAP_PDKILL: ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000000800uL))
+public val CAP_PDKILL: kotlin.ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000000800uL))
 
-public val CAP_EXTATTR_DELETE: ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000001000uL))
+public val CAP_EXTATTR_DELETE: kotlin.ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000001000uL))
 
-public val CAP_EXTATTR_GET: ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000002000uL))
+public val CAP_EXTATTR_GET: kotlin.ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000002000uL))
 
-public val CAP_EXTATTR_LIST: ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000004000uL))
+public val CAP_EXTATTR_LIST: kotlin.ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000004000uL))
 
-public val CAP_EXTATTR_SET: ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000008000uL))
+public val CAP_EXTATTR_SET: kotlin.ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000008000uL))
 
-public val CAP_ACL_CHECK: ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000010000uL))
+public val CAP_ACL_CHECK: kotlin.ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000010000uL))
 
-public val CAP_ACL_DELETE: ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000020000uL))
+public val CAP_ACL_DELETE: kotlin.ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000020000uL))
 
-public val CAP_ACL_GET: ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000040000uL))
+public val CAP_ACL_GET: kotlin.ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000040000uL))
 
-public val CAP_ACL_SET: ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000080000uL))
+public val CAP_ACL_SET: kotlin.ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000080000uL))
 
-public val CAP_KQUEUE_CHANGE: ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000100000uL))
+public val CAP_KQUEUE_CHANGE: kotlin.ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000100000uL))
 
-public val CAP_KQUEUE: ULong = CAP_KQUEUE_EVENT or CAP_KQUEUE_CHANGE
+public val CAP_KQUEUE: kotlin.ULong = CAP_KQUEUE_EVENT or CAP_KQUEUE_CHANGE
 
-public val CAP_ALL1: ULong = ((1uL shl (57 + (1)).toInt()) or (0x00000000001FFFFFuL))
+public val CAP_ALL1: kotlin.ULong = ((1uL shl (57 + (1)).toInt()) or (0x00000000001FFFFFuL))
 
-public val CAP_UNUSED1_22: ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000200000uL))
+public val CAP_UNUSED1_22: kotlin.ULong = ((1uL shl (57 + (1)).toInt()) or (0x0000000000200000uL))
 
-public val CAP_UNUSED1_57: ULong = ((1uL shl (57 + (1)).toInt()) or (0x0100000000000000uL))
+public val CAP_UNUSED1_57: kotlin.ULong = ((1uL shl (57 + (1)).toInt()) or (0x0100000000000000uL))
 
-public val CAP_FCNTL_GETFL: UInt = 1u shl 3
+public val CAP_FCNTL_GETFL: kotlin.UInt = 1u shl 3
 
-public val CAP_FCNTL_SETFL: UInt = 1u shl 4
+public val CAP_FCNTL_SETFL: kotlin.UInt = 1u shl 4
 
-public val CAP_FCNTL_GETOWN: UInt = 1u shl 5
+public val CAP_FCNTL_GETOWN: kotlin.UInt = 1u shl 5
 
-public val CAP_FCNTL_SETOWN: UInt = 1u shl 6
+public val CAP_FCNTL_SETOWN: kotlin.UInt = 1u shl 6
 
 // sys/devicestat.h
 public val DEVSTAT_N_TRANS_FLAGS: CInt = 4
@@ -385,103 +385,103 @@ public val EVFILT_SENDFILE: Short = (-12).toShort()
 
 public val EVFILT_EMPTY: Short = (-13).toShort()
 
-public val EV_ADD: UShort = 0x1u
+public val EV_ADD: kotlin.UShort = 0x1u.toUShort()
 
-public val EV_DELETE: UShort = 0x2u
+public val EV_DELETE: kotlin.UShort = 0x2u.toUShort()
 
-public val EV_ENABLE: UShort = 0x4u
+public val EV_ENABLE: kotlin.UShort = 0x4u.toUShort()
 
-public val EV_DISABLE: UShort = 0x8u
+public val EV_DISABLE: kotlin.UShort = 0x8u.toUShort()
 
-public val EV_FORCEONESHOT: UShort = 0x100u
+public val EV_FORCEONESHOT: kotlin.UShort = 0x100u.toUShort()
 
-public val EV_KEEPUDATA: UShort = 0x200u
+public val EV_KEEPUDATA: kotlin.UShort = 0x200u.toUShort()
 
-public val EV_ONESHOT: UShort = 0x10u
+public val EV_ONESHOT: kotlin.UShort = 0x10u.toUShort()
 
-public val EV_CLEAR: UShort = 0x20u
+public val EV_CLEAR: kotlin.UShort = 0x20u.toUShort()
 
-public val EV_RECEIPT: UShort = 0x40u
+public val EV_RECEIPT: kotlin.UShort = 0x40u.toUShort()
 
-public val EV_DISPATCH: UShort = 0x80u
+public val EV_DISPATCH: kotlin.UShort = 0x80u.toUShort()
 
-public val EV_SYSFLAGS: UShort = 0xf000u
+public val EV_SYSFLAGS: kotlin.UShort = 0xf000u.toUShort()
 
-public val EV_DROP: UShort = 0x1000u
+public val EV_DROP: kotlin.UShort = 0x1000u.toUShort()
 
-public val EV_FLAG1: UShort = 0x2000u
+public val EV_FLAG1: kotlin.UShort = 0x2000u.toUShort()
 
-public val EV_FLAG2: UShort = 0x4000u
+public val EV_FLAG2: kotlin.UShort = 0x4000u.toUShort()
 
-public val EV_EOF: UShort = 0x8000u
+public val EV_EOF: kotlin.UShort = 0x8000u.toUShort()
 
-public val EV_ERROR: UShort = 0x4000u
+public val EV_ERROR: kotlin.UShort = 0x4000u.toUShort()
 
-public val NOTE_TRIGGER: UInt = 0x01000000u
+public val NOTE_TRIGGER: kotlin.UInt = 0x01000000u
 
-public val NOTE_FFNOP: UInt = 0x00000000u
+public val NOTE_FFNOP: kotlin.UInt = 0x00000000u
 
-public val NOTE_FFAND: UInt = 0x40000000u
+public val NOTE_FFAND: kotlin.UInt = 0x40000000u
 
-public val NOTE_FFOR: UInt = 0x80000000u
+public val NOTE_FFOR: kotlin.UInt = 0x80000000u
 
-public val NOTE_FFCOPY: UInt = 0xc0000000u
+public val NOTE_FFCOPY: kotlin.UInt = 0xc0000000u
 
-public val NOTE_FFCTRLMASK: UInt = 0xc0000000u
+public val NOTE_FFCTRLMASK: kotlin.UInt = 0xc0000000u
 
-public val NOTE_FFLAGSMASK: UInt = 0x00ffffffu
+public val NOTE_FFLAGSMASK: kotlin.UInt = 0x00ffffffu
 
-public val NOTE_LOWAT: UInt = 0x00000001u
+public val NOTE_LOWAT: kotlin.UInt = 0x00000001u
 
-public val NOTE_FILE_POLL: UInt = 0x00000002u
+public val NOTE_FILE_POLL: kotlin.UInt = 0x00000002u
 
-public val NOTE_DELETE: UInt = 0x00000001u
+public val NOTE_DELETE: kotlin.UInt = 0x00000001u
 
-public val NOTE_WRITE: UInt = 0x00000002u
+public val NOTE_WRITE: kotlin.UInt = 0x00000002u
 
-public val NOTE_EXTEND: UInt = 0x00000004u
+public val NOTE_EXTEND: kotlin.UInt = 0x00000004u
 
-public val NOTE_ATTRIB: UInt = 0x00000008u
+public val NOTE_ATTRIB: kotlin.UInt = 0x00000008u
 
-public val NOTE_LINK: UInt = 0x00000010u
+public val NOTE_LINK: kotlin.UInt = 0x00000010u
 
-public val NOTE_RENAME: UInt = 0x00000020u
+public val NOTE_RENAME: kotlin.UInt = 0x00000020u
 
-public val NOTE_REVOKE: UInt = 0x00000040u
+public val NOTE_REVOKE: kotlin.UInt = 0x00000040u
 
-public val NOTE_OPEN: UInt = 0x00000080u
+public val NOTE_OPEN: kotlin.UInt = 0x00000080u
 
-public val NOTE_CLOSE: UInt = 0x00000100u
+public val NOTE_CLOSE: kotlin.UInt = 0x00000100u
 
-public val NOTE_CLOSE_WRITE: UInt = 0x00000200u
+public val NOTE_CLOSE_WRITE: kotlin.UInt = 0x00000200u
 
-public val NOTE_READ: UInt = 0x00000400u
+public val NOTE_READ: kotlin.UInt = 0x00000400u
 
-public val NOTE_EXIT: UInt = 0x80000000u
+public val NOTE_EXIT: kotlin.UInt = 0x80000000u
 
-public val NOTE_FORK: UInt = 0x40000000u
+public val NOTE_FORK: kotlin.UInt = 0x40000000u
 
-public val NOTE_EXEC: UInt = 0x20000000u
+public val NOTE_EXEC: kotlin.UInt = 0x20000000u
 
-public val NOTE_PDATAMASK: UInt = 0x000fffffu
+public val NOTE_PDATAMASK: kotlin.UInt = 0x000fffffu
 
-public val NOTE_PCTRLMASK: UInt = 0xf0000000u
+public val NOTE_PCTRLMASK: kotlin.UInt = 0xf0000000u
 
-public val NOTE_TRACK: UInt = 0x00000001u
+public val NOTE_TRACK: kotlin.UInt = 0x00000001u
 
-public val NOTE_TRACKERR: UInt = 0x00000002u
+public val NOTE_TRACKERR: kotlin.UInt = 0x00000002u
 
-public val NOTE_CHILD: UInt = 0x00000004u
+public val NOTE_CHILD: kotlin.UInt = 0x00000004u
 
-public val NOTE_SECONDS: UInt = 0x00000001u
+public val NOTE_SECONDS: kotlin.UInt = 0x00000001u
 
-public val NOTE_MSECONDS: UInt = 0x00000002u
+public val NOTE_MSECONDS: kotlin.UInt = 0x00000002u
 
-public val NOTE_USECONDS: UInt = 0x00000004u
+public val NOTE_USECONDS: kotlin.UInt = 0x00000004u
 
-public val NOTE_NSECONDS: UInt = 0x00000008u
+public val NOTE_NSECONDS: kotlin.UInt = 0x00000008u
 
-public val NOTE_ABSTIME: UInt = 0x00000010u
+public val NOTE_ABSTIME: kotlin.UInt = 0x00000010u
 
 public val MADV_PROTECT: CInt = 10
 
@@ -906,7 +906,7 @@ public val FIOSEEKHOLE: CUlong = 0xc0086662uL
 
 public val FIOSSHMLPGCNF: CUlong = 0x80306664uL
 
-public val JAIL_API_VERSION: UInt = 2u
+public val JAIL_API_VERSION: kotlin.UInt = 2u
 
 public val JAIL_CREATE: CInt = 0x01
 
@@ -1104,9 +1104,9 @@ public val PTRACE_VFORK: CInt = 0x0020
 
 public val PTRACE_DEFAULT: CInt = PTRACE_EXEC
 
-public val PC_COMPRESS: UInt = 0x00000001u
+public val PC_COMPRESS: kotlin.UInt = 0x00000001u
 
-public val PC_ALL: UInt = 0x00000002u
+public val PC_ALL: kotlin.UInt = 0x00000002u
 
 public val PROC_SPROTECT: CInt = 1
 
@@ -2610,11 +2610,11 @@ public val PD_CLOEXEC: CInt = 0x00000002
 public val PD_ALLOWED_AT_FORK: CInt = PD_DAEMON or PD_CLOEXEC
 
 // Values for struct rtprio (type_ field)
-public val RTP_PRIO_REALTIME: CUshort = 2u
+public val RTP_PRIO_REALTIME: CUshort = 2u.toUShort()
 
-public val RTP_PRIO_NORMAL: CUshort = 3u
+public val RTP_PRIO_NORMAL: CUshort = 3u.toUShort()
 
-public val RTP_PRIO_IDLE: CUshort = 4u
+public val RTP_PRIO_IDLE: CUshort = 4u.toUShort()
 
 // Flags for chflags(2)
 public val UF_SYSTEM: CUlong = 0x00000080uL
@@ -3400,19 +3400,19 @@ public val P_TREE_FIRST_ORPHAN: CInt = 0x00000002
 
 public val P_TREE_REAPER: CInt = 0x00000004
 
-public val SIDL: CChar = 1u
+public val SIDL: CChar = 1u.toUByte()
 
-public val SRUN: CChar = 2u
+public val SRUN: CChar = 2u.toUByte()
 
-public val SSLEEP: CChar = 3u
+public val SSLEEP: CChar = 3u.toUByte()
 
-public val SSTOP: CChar = 4u
+public val SSTOP: CChar = 4u.toUByte()
 
-public val SZOMB: CChar = 5u
+public val SZOMB: CChar = 5u.toUByte()
 
-public val SWAIT: CChar = 6u
+public val SWAIT: CChar = 6u.toUByte()
 
-public val SLOCK: CChar = 7u
+public val SLOCK: CChar = 7u.toUByte()
 
 public val P_MAGIC: CInt = 0xbeefface.toInt()
 
@@ -3555,82 +3555,82 @@ public val MNAMELEN: CInt = 88
 /**
  * Using journaled soft updates.
  */
-public val MNT_SUJ: ULong = 0x100000000uL
+public val MNT_SUJ: kotlin.ULong = 0x100000000uL
 
 /**
  * Mounted by automountd(8).
  */
-public val MNT_AUTOMOUNTED: ULong = 0x200000000uL
+public val MNT_AUTOMOUNTED: kotlin.ULong = 0x200000000uL
 
 /**
  * Filesys metadata untrusted.
  */
-public val MNT_UNTRUSTED: ULong = 0x800000000uL
+public val MNT_UNTRUSTED: kotlin.ULong = 0x800000000uL
 
 /**
  * Require TLS.
  */
-public val MNT_EXTLS: ULong = 0x4000000000uL
+public val MNT_EXTLS: kotlin.ULong = 0x4000000000uL
 
 /**
  * Require TLS with client cert.
  */
-public val MNT_EXTLSCERT: ULong = 0x8000000000uL
+public val MNT_EXTLSCERT: kotlin.ULong = 0x8000000000uL
 
 /**
  * Require TLS with user cert.
  */
-public val MNT_EXTLSCERTUSER: ULong = 0x10000000000uL
+public val MNT_EXTLSCERTUSER: kotlin.ULong = 0x10000000000uL
 
 /**
  * Filesystem is stored locally.
  */
-public val MNT_LOCAL: ULong = 0x000001000uL
+public val MNT_LOCAL: kotlin.ULong = 0x000001000uL
 
 /**
  * Quotas are enabled on fs.
  */
-public val MNT_QUOTA: ULong = 0x000002000uL
+public val MNT_QUOTA: kotlin.ULong = 0x000002000uL
 
 /**
  * Identifies the root fs.
  */
-public val MNT_ROOTFS: ULong = 0x000004000uL
+public val MNT_ROOTFS: kotlin.ULong = 0x000004000uL
 
 /**
  * Mounted by a user.
  */
-public val MNT_USER: ULong = 0x000008000uL
+public val MNT_USER: kotlin.ULong = 0x000008000uL
 
 /**
  * Do not show entry in df.
  */
-public val MNT_IGNORE: ULong = 0x000800000uL
+public val MNT_IGNORE: kotlin.ULong = 0x000800000uL
 
 /**
  * Filesystem is verified.
  */
-public val MNT_VERIFIED: ULong = 0x400000000uL
+public val MNT_VERIFIED: kotlin.ULong = 0x400000000uL
 
 /**
  * Do not cover a mount point.
  */
-public val MNT_NOCOVER: ULong = 0x001000000000uL
+public val MNT_NOCOVER: kotlin.ULong = 0x001000000000uL
 
 /**
  * Only mount on empty dir.
  */
-public val MNT_EMPTYDIR: ULong = 0x002000000000uL
+public val MNT_EMPTYDIR: kotlin.ULong = 0x002000000000uL
 
 /**
  * Recursively unmount uppers.
  */
-public val MNT_RECURSE: ULong = 0x100000000000uL
+public val MNT_RECURSE: kotlin.ULong = 0x100000000000uL
 
 /**
  * Unmount in async context.
  */
-public val MNT_DEFERRED: ULong = 0x200000000000uL
+public val MNT_DEFERRED: kotlin.ULong = 0x200000000000uL
 
 /**
  * Get configured filesystems.
@@ -3847,7 +3847,7 @@ public val UMTX_OP_SHM: CInt = 25
 
 public val UMTX_OP_ROBUST_LISTS: CInt = 26
 
-public val UMTX_ABSTIME: UInt = 1u
+public val UMTX_ABSTIME: kotlin.UInt = 1u
 
 public val CPU_LEVEL_ROOT: CInt = 1
 

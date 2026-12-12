@@ -1474,8 +1474,36 @@ int32_t libcUnixLinuxlikeLinuxGnuPthreadRwlockattrSetkindNp(void* attr, int32_t 
     return ENOSYS;
 }
 
-int32_t libcUnixLinuxlikeLinuxGnuPthreadTryjoinNp(void* thread, void* retval) {
-    typedef int32_t (*km_fn_t)(void*, void*);
+int32_t libcUnixLinuxlikeLinuxGnuPthreadSigqueue(uint64_t thread, int32_t sig, void* value) {
+    typedef int32_t (*km_fn_t)(uint64_t, int32_t, km_v_Sigval_t);
+    static km_fn_t km_fn_ptr = NULL;
+#ifdef _WIN32
+    if (km_fn_ptr == NULL) {
+        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "pthread_sigqueue");
+        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_pthread_sigqueue");
+        if (km_fn_ptr == NULL) {
+            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "pthread_sigqueue");
+            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_pthread_sigqueue");
+        }
+    }
+#else
+    if (km_fn_ptr == NULL) {
+        km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "pthread_sigqueue");
+    }
+#endif
+    if (km_fn_ptr != NULL) {
+        return km_fn_ptr(thread, sig, *(km_v_Sigval_t*)value);
+    }
+    errno = ENOSYS;
+    return ENOSYS;
+}
+
+int32_t libcUnixLinuxlikeLinuxGnuPthreadTryjoinNp(uint64_t thread, void* retval) {
+    typedef int32_t (*km_fn_t)(uint64_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1502,8 +1530,8 @@ int32_t libcUnixLinuxlikeLinuxGnuPthreadTryjoinNp(void* thread, void* retval) {
     return ENOSYS;
 }
 
-int32_t libcUnixLinuxlikeLinuxGnuPthreadTimedjoinNp(void* thread, void* retval, void* abstime) {
-    typedef int32_t (*km_fn_t)(void*, void*, void*);
+int32_t libcUnixLinuxlikeLinuxGnuPthreadTimedjoinNp(uint64_t thread, void* retval, void* abstime) {
+    typedef int32_t (*km_fn_t)(uint64_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1528,6 +1556,62 @@ int32_t libcUnixLinuxlikeLinuxGnuPthreadTimedjoinNp(void* thread, void* retval, 
     }
     errno = ENOSYS;
     return ENOSYS;
+}
+
+void libcUnixLinuxlikeLinuxGnuMallinfo(void* km_ret) {
+    typedef km_v_Mallinfo_t (*km_fn_t)(void);
+    static km_fn_t km_fn_ptr = NULL;
+#ifdef _WIN32
+    if (km_fn_ptr == NULL) {
+        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "mallinfo");
+        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_mallinfo");
+        if (km_fn_ptr == NULL) {
+            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "mallinfo");
+            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_mallinfo");
+        }
+    }
+#else
+    if (km_fn_ptr == NULL) {
+        km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "mallinfo");
+    }
+#endif
+    if (km_fn_ptr != NULL) {
+        *(km_v_Mallinfo_t*)km_ret = km_fn_ptr();
+        return;
+    }
+    errno = ENOSYS;
+}
+
+void libcUnixLinuxlikeLinuxGnuMallinfo2(void* km_ret) {
+    typedef km_v_Mallinfo2_t (*km_fn_t)(void);
+    static km_fn_t km_fn_ptr = NULL;
+#ifdef _WIN32
+    if (km_fn_ptr == NULL) {
+        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "mallinfo2");
+        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_mallinfo2");
+        if (km_fn_ptr == NULL) {
+            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "mallinfo2");
+            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_mallinfo2");
+        }
+    }
+#else
+    if (km_fn_ptr == NULL) {
+        km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "mallinfo2");
+    }
+#endif
+    if (km_fn_ptr != NULL) {
+        *(km_v_Mallinfo2_t*)km_ret = km_fn_ptr();
+        return;
+    }
+    errno = ENOSYS;
 }
 
 void libcUnixLinuxlikeLinuxGnuMallocStats(void) {
@@ -2452,8 +2536,8 @@ int32_t libcUnixLinuxlikeLinuxGnuCloseRange(uint32_t first, uint32_t last, int32
     return -1;
 }
 
-int32_t libcUnixLinuxlikeLinuxGnuMqNotify(void* mqdes, void* sevp) {
-    typedef int32_t (*km_fn_t)(void*, void*);
+int32_t libcUnixLinuxlikeLinuxGnuMqNotify(int32_t mqdes, void* sevp) {
+    typedef int32_t (*km_fn_t)(int32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

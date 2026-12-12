@@ -17,16 +17,16 @@ import io.github.kotlinmania.libc.new.qurt.CSchar
 // Character properties
 public val CHAR_BIT: CUint = 8u
 
-public val CHAR_MAX: CChar = 255u
+public val CHAR_MAX: CChar = 255u.toUByte()
 
 // unsigned char on Hexagon
-public val CHAR_MIN: CChar = 0u
+public val CHAR_MIN: CChar = 0u.toUByte()
 
 public val SCHAR_MAX: CSchar = 127
 
 public val SCHAR_MIN: CSchar = (-128).toByte()
 
-public val UCHAR_MAX: CUchar = 255u
+public val UCHAR_MAX: CUchar = 255u.toUByte()
 
 // Integer properties
 public val INT_MAX: CInt = 2147483647
@@ -43,9 +43,9 @@ public val ULONG_MAX: CUlong = 4294967295uL
 
 public val SHRT_MAX: CShort = 32767
 
-public val SHRT_MIN: CShort = (-32768)
+public val SHRT_MIN: CShort = (-32768).toShort()
 
-public val USHRT_MAX: CUshort = 65535u
+public val USHRT_MAX: CUshort = 65535u.toUShort()
 
 // POSIX Limits
 public val ARG_MAX: CInt = 4096

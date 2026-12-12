@@ -355,33 +355,33 @@ public val EVFILT_USER: Short = (-9).toShort()
 
 public val EVFILT_FS: Short = (-10).toShort()
 
-public val EV_ADD: UShort = 0x1u
+public val EV_ADD: UShort = 0x1u.toUShort()
 
-public val EV_DELETE: UShort = 0x2u
+public val EV_DELETE: UShort = 0x2u.toUShort()
 
-public val EV_ENABLE: UShort = 0x4u
+public val EV_ENABLE: UShort = 0x4u.toUShort()
 
-public val EV_DISABLE: UShort = 0x8u
+public val EV_DISABLE: UShort = 0x8u.toUShort()
 
-public val EV_ONESHOT: UShort = 0x10u
+public val EV_ONESHOT: UShort = 0x10u.toUShort()
 
-public val EV_CLEAR: UShort = 0x20u
+public val EV_CLEAR: UShort = 0x20u.toUShort()
 
-public val EV_RECEIPT: UShort = 0x40u
+public val EV_RECEIPT: UShort = 0x40u.toUShort()
 
-public val EV_DISPATCH: UShort = 0x80u
+public val EV_DISPATCH: UShort = 0x80u.toUShort()
 
-public val EV_NODATA: UShort = 0x1000u
+public val EV_NODATA: UShort = 0x1000u.toUShort()
 
-public val EV_FLAG1: UShort = 0x2000u
+public val EV_FLAG1: UShort = 0x2000u.toUShort()
 
-public val EV_ERROR: UShort = 0x4000u
+public val EV_ERROR: UShort = 0x4000u.toUShort()
 
-public val EV_EOF: UShort = 0x8000u
+public val EV_EOF: UShort = 0x8000u.toUShort()
 
-public val EV_HUP: UShort = 0x8000u
+public val EV_HUP: UShort = 0x8000u.toUShort()
 
-public val EV_SYSFLAGS: UShort = 0xf000u
+public val EV_SYSFLAGS: UShort = 0xf000u.toUShort()
 
 public val FIODNAME: CUlong = 0x80106678uL
 
@@ -1236,13 +1236,13 @@ public val P_PGID: IdtypeT = 2u
 public val P_ALL: IdtypeT = 7u
 
 // Values for struct rtprio (type_ field)
-public val RTP_PRIO_REALTIME: CUshort = 0u
+public val RTP_PRIO_REALTIME: CUshort = 0u.toUShort()
 
-public val RTP_PRIO_NORMAL: CUshort = 1u
+public val RTP_PRIO_NORMAL: CUshort = 1u.toUShort()
 
-public val RTP_PRIO_IDLE: CUshort = 2u
+public val RTP_PRIO_IDLE: CUshort = 2u.toUShort()
 
-public val RTP_PRIO_THREAD: CUshort = 3u
+public val RTP_PRIO_THREAD: CUshort = 3u.toUShort()
 
 // Flags for chflags(2)
 public val UF_NOHISTORY: CUlong = 0x00000040uL
@@ -1294,4 +1294,4 @@ public val RTAX_MPLS3: CInt = 10
 
 public val RTAX_MAX: CInt = 11
 
-public val CPU_SETSIZE: SizeT = sizeOf<CpumaskT>(typeLayoutT = CpumaskT.typeLayout()).toULong() * 8uL
+public val CPU_SETSIZE: SizeT = (sizeOf<CpumaskT>(typeLayoutT = CpumaskT.typeLayout()) * 8).toULong()

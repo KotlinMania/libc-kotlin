@@ -6,11 +6,16 @@ import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.new.apple.xnu.arm.mcontext.McontextT
 import io.github.kotlinmania.libc.unix.bsd.apple.SigsetT
 import io.github.kotlinmania.libc.unix.bsd.apple.StackT
+import io.github.kotlinmania.rustlang.core.mem.FieldSpec
+import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+import io.github.kotlinmania.rustlang.core.mem.ReprKind
+import io.github.kotlinmania.rustlang.core.mem.StructLayout
+import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 // Header: `sys / _types / _ucontext.h`
 
-public class DarwinUcontext internal constructor(
+public open class DarwinUcontext internal constructor(
     public var ucOnstack: CInt,
     public var ucSigmask: SigsetT,
     public var ucStack: StackT,
@@ -24,59 +29,55 @@ public class DarwinUcontext internal constructor(
     public var ucMcontext: McontextT = ucMcontextCtorArg
         internal set
 
-    public constructor() : this(
-        ucOnstack = 0,
-        ucSigmask = 0u,
-        ucStack = StackT(),
-        ucLinkCtorArg = MutPtr(0L),
-        ucMcsize = 0,
-        ucMcontextCtorArg = MutPtr(0L),
-    )
+    public open fun clone(): DarwinUcontext = DarwinUcontext(ucOnstack, ucSigmask, ucStack, ucLink, ucMcsize, ucMcontext)
 
-    public operator fun component1(): CInt = this.ucOnstack
-
-    public operator fun component2(): SigsetT = this.ucSigmask
-
-    public operator fun component3(): StackT = this.ucStack
-
-    public operator fun component4(): MutPtr = this.ucLink
-
-    public operator fun component5(): Int = this.ucMcsize
-
-    public operator fun component6(): McontextT = this.ucMcontext
-
-    public fun copy(ucOnstack: CInt = this.ucOnstack, ucSigmask: SigsetT = this.ucSigmask, ucStack: StackT = this.ucStack, ucLink: MutPtr = this.ucLink, ucMcsize: Int = this.ucMcsize, ucMcontext: McontextT = this.ucMcontext): DarwinUcontext = DarwinUcontext(ucOnstack = ucOnstack, ucSigmask = ucSigmask, ucStack = ucStack, ucLinkCtorArg = ucLink, ucMcsize = ucMcsize, ucMcontextCtorArg = ucMcontext)
-
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is DarwinUcontext) return false
-        if (this.ucOnstack != other.ucOnstack) return false
-        if (this.ucSigmask != other.ucSigmask) return false
-        if (this.ucStack != other.ucStack) return false
-        if (this.ucLink != other.ucLink) return false
-        if (this.ucMcsize != other.ucMcsize) return false
-        if (this.ucMcontext != other.ucMcontext) return false
-        return true
-    }
-
-    override fun hashCode(): Int {
-        var result = this.ucOnstack.hashCode()
-        result = 31 * result + this.ucSigmask.hashCode()
-        result = 31 * result + this.ucStack.hashCode()
-        result = 31 * result + this.ucLink.hashCode()
-        result = 31 * result + this.ucMcsize.hashCode()
-        result = 31 * result + this.ucMcontext.hashCode()
-        return result
-    }
+    override fun toString(): String = "DarwinUcontext(ucOnstack=$ucOnstack, ucSigmask=$ucSigmask, ucStack=$ucStack, ucLink=$ucLink, ucMcsize=$ucMcsize, ucMcontext=$ucMcontext)"
 
     public companion object {
+        public val TYPE_LAYOUT: StructTypeLayout<DarwinUcontext> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "DarwinUcontext",
+                    fields =
+                        listOf(
+                            FieldSpec("ucOnstack", 4L, 4L),
+                            FieldSpec("ucSigmask", 4L, 4L),
+                            FieldSpec("ucStack", StackT.typeLayout().sizeBytes, StackT.typeLayout().alignBytes),
+                            FieldSpec("ucLink", 8L, 8L),
+                            FieldSpec("ucMcsize", 4L, 4L),
+                            FieldSpec("ucMcontext", 8L, 8L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
+                    DarwinUcontext(
+                        (PrimitiveLayouts.I32).readNative(addr),
+                        (PrimitiveLayouts.U32).readNative(addr + 4L),
+                        (StackT.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ucStack")),
+                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ucLink")),
+                        (PrimitiveLayouts.USIZE32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ucMcsize")),
+                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ucMcontext")),
+                    )
+                },
+                { addr, value ->
+                    (PrimitiveLayouts.I32).writeNative(addr, value.ucOnstack)
+                    (PrimitiveLayouts.U32).writeNative(addr + 4L, value.ucSigmask)
+                    (StackT.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ucStack"), value.ucStack)
+                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ucLink"), value.ucLink)
+                    (PrimitiveLayouts.USIZE32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ucMcsize"), value.ucMcsize)
+                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ucMcontext"), value.ucMcontext)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<DarwinUcontext> = TYPE_LAYOUT
+
         public operator fun invoke(
-            ucOnstack: CInt = 0,
-            ucSigmask: SigsetT = 0u,
-            ucStack: StackT = StackT(),
-            ucLink: MutPtr = MutPtr(0L),
-            ucMcsize: Int = 0,
-            ucMcontext: McontextT = MutPtr(0L),
+            ucOnstack: CInt,
+            ucSigmask: SigsetT,
+            ucStack: StackT,
+            ucLink: MutPtr,
+            ucMcsize: Int,
+            ucMcontext: McontextT,
         ): DarwinUcontext =
             DarwinUcontext(
                 ucOnstack = ucOnstack,

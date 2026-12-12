@@ -6,112 +6,260 @@ import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CUchar
 import io.github.kotlinmania.libc.CUshort
 import io.github.kotlinmania.libc.unix.Timeval
+import io.github.kotlinmania.rustlang.core.mem.AlignedTypeLayout
+import io.github.kotlinmania.rustlang.core.mem.FieldSpec
+import io.github.kotlinmania.rustlang.core.mem.NativeHandleTypeLayout
+import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+import io.github.kotlinmania.rustlang.core.mem.ReprKind
+import io.github.kotlinmania.rustlang.core.mem.StructLayout
+import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
+import io.github.kotlinmania.rustlang.core.mem.TransparentTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.TypeLayout
+import io.github.kotlinmania.rustlang.core.mem.allocateNativeCell
+import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-public class IfData(
-    public var ifiType: CUchar = 0u,
-    public var ifiTypelen: CUchar = 0u,
-    public var ifiPhysical: CUchar = 0u,
-    public var ifiAddrlen: CUchar = 0u,
-    public var ifiHdrlen: CUchar = 0u,
-    public var ifiRecvquota: CUchar = 0u,
-    public var ifiXmitquota: CUchar = 0u,
-    public var ifiUnused1: CUchar = 0u,
-    public var ifiMtu: UInt = 0u,
-    public var ifiMetric: UInt = 0u,
-    public var ifiBaudrate: UInt = 0u,
-    public var ifiIpackets: UInt = 0u,
-    public var ifiIerrors: UInt = 0u,
-    public var ifiOpackets: UInt = 0u,
-    public var ifiOerrors: UInt = 0u,
-    public var ifiCollisions: UInt = 0u,
-    public var ifiIbytes: UInt = 0u,
-    public var ifiObytes: UInt = 0u,
-    public var ifiImcasts: UInt = 0u,
-    public var ifiOmcasts: UInt = 0u,
-    public var ifiIqdrops: UInt = 0u,
-    public var ifiNoproto: UInt = 0u,
-    public var ifiRecvtiming: UInt = 0u,
-    public var ifiXmittiming: UInt = 0u,
-    public var ifiLastchange: Timeval = Timeval(),
-    public var ifiUnused2: UInt = 0u,
-    public var ifiHwassist: UInt = 0u,
-    public var ifiReserved1: UInt = 0u,
-    public var ifiReserved2: UInt = 0u,
-)
-
-public data class BpfHdr(
-    public var bhTstamp: Timeval = Timeval(),
-    public var bhCaplen: UInt = 0u,
-    public var bhDatalen: UInt = 0u,
-    public var bhHdrlen: CUshort = 0u,
-)
-
-public data class MallocZoneT(
-    public var private: ULongArray = ULongArray(18),
+public open class IfData(
+    public var ifiType: CUchar,
+    public var ifiTypelen: CUchar,
+    public var ifiPhysical: CUchar,
+    public var ifiAddrlen: CUchar,
+    public var ifiHdrlen: CUchar,
+    public var ifiRecvquota: CUchar,
+    public var ifiXmitquota: CUchar,
+    public var ifiUnused1: CUchar,
+    public var ifiMtu: UInt,
+    public var ifiMetric: UInt,
+    public var ifiBaudrate: UInt,
+    public var ifiIpackets: UInt,
+    public var ifiIerrors: UInt,
+    public var ifiOpackets: UInt,
+    public var ifiOerrors: UInt,
+    public var ifiCollisions: UInt,
+    public var ifiIbytes: UInt,
+    public var ifiObytes: UInt,
+    public var ifiImcasts: UInt,
+    public var ifiOmcasts: UInt,
+    public var ifiIqdrops: UInt,
+    public var ifiNoproto: UInt,
+    public var ifiRecvtiming: UInt,
+    public var ifiXmittiming: UInt,
+    public var ifiLastchange: Timeval,
+    public var ifiUnused2: UInt,
+    public var ifiHwassist: UInt,
+    public var ifiReserved1: UInt,
+    public var ifiReserved2: UInt,
 ) {
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is MallocZoneT) return false
-        if (!this.private.contentEquals(other.private)) return false
-        return true
-    }
+    public open fun clone(): IfData = IfData(ifiType, ifiTypelen, ifiPhysical, ifiAddrlen, ifiHdrlen, ifiRecvquota, ifiXmitquota, ifiUnused1, ifiMtu, ifiMetric, ifiBaudrate, ifiIpackets, ifiIerrors, ifiOpackets, ifiOerrors, ifiCollisions, ifiIbytes, ifiObytes, ifiImcasts, ifiOmcasts, ifiIqdrops, ifiNoproto, ifiRecvtiming, ifiXmittiming, ifiLastchange, ifiUnused2, ifiHwassist, ifiReserved1, ifiReserved2)
 
-    override fun hashCode(): Int = this.private.contentHashCode()
+    override fun toString(): String = "IfData(ifiType=$ifiType, ifiTypelen=$ifiTypelen, ifiPhysical=$ifiPhysical, ifiAddrlen=$ifiAddrlen, ifiHdrlen=$ifiHdrlen, ifiRecvquota=$ifiRecvquota, ifiXmitquota=$ifiXmitquota, ifiUnused1=$ifiUnused1, ifiMtu=$ifiMtu, ifiMetric=$ifiMetric, ifiBaudrate=$ifiBaudrate, ifiIpackets=$ifiIpackets, ifiIerrors=$ifiIerrors, ifiOpackets=$ifiOpackets, ifiOerrors=$ifiOerrors, ifiCollisions=$ifiCollisions, ifiIbytes=$ifiIbytes, ifiObytes=$ifiObytes, ifiImcasts=$ifiImcasts, ifiOmcasts=$ifiOmcasts, ifiIqdrops=$ifiIqdrops, ifiNoproto=$ifiNoproto, ifiRecvtiming=$ifiRecvtiming, ifiXmittiming=$ifiXmittiming, ifiLastchange=$ifiLastchange, ifiUnused2=$ifiUnused2, ifiHwassist=$ifiHwassist, ifiReserved1=$ifiReserved1, ifiReserved2=$ifiReserved2)"
 
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<MallocZoneT> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<MallocZoneT> {
-                override val alignBytes: Long = 8L
-                override val sizeBytes: Long = 144L
-                override fun readNative(addr: Long): MallocZoneT =
-                    MallocZoneT(
-                        (
-                            io.github.kotlinmania.rustlang.core.mem
-                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64, (18).toInt())
-                        ).readNative(addr).toULongArray(),
+        public val TYPE_LAYOUT: StructTypeLayout<IfData> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "IfData",
+                    fields =
+                        listOf(
+                            FieldSpec("ifiType", 1L, 1L),
+                            FieldSpec("ifiTypelen", 1L, 1L),
+                            FieldSpec("ifiPhysical", 1L, 1L),
+                            FieldSpec("ifiAddrlen", 1L, 1L),
+                            FieldSpec("ifiHdrlen", 1L, 1L),
+                            FieldSpec("ifiRecvquota", 1L, 1L),
+                            FieldSpec("ifiXmitquota", 1L, 1L),
+                            FieldSpec("ifiUnused1", 1L, 1L),
+                            FieldSpec("ifiMtu", 4L, 4L),
+                            FieldSpec("ifiMetric", 4L, 4L),
+                            FieldSpec("ifiBaudrate", 4L, 4L),
+                            FieldSpec("ifiIpackets", 4L, 4L),
+                            FieldSpec("ifiIerrors", 4L, 4L),
+                            FieldSpec("ifiOpackets", 4L, 4L),
+                            FieldSpec("ifiOerrors", 4L, 4L),
+                            FieldSpec("ifiCollisions", 4L, 4L),
+                            FieldSpec("ifiIbytes", 4L, 4L),
+                            FieldSpec("ifiObytes", 4L, 4L),
+                            FieldSpec("ifiImcasts", 4L, 4L),
+                            FieldSpec("ifiOmcasts", 4L, 4L),
+                            FieldSpec("ifiIqdrops", 4L, 4L),
+                            FieldSpec("ifiNoproto", 4L, 4L),
+                            FieldSpec("ifiRecvtiming", 4L, 4L),
+                            FieldSpec("ifiXmittiming", 4L, 4L),
+                            FieldSpec("ifiLastchange", Timeval.typeLayout().sizeBytes, Timeval.typeLayout().alignBytes),
+                            FieldSpec("ifiUnused2", 4L, 4L),
+                            FieldSpec("ifiHwassist", 4L, 4L),
+                            FieldSpec("ifiReserved1", 4L, 4L),
+                            FieldSpec("ifiReserved2", 4L, 4L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
+                    IfData(
+                        (PrimitiveLayouts.U8).readNative(addr),
+                        (PrimitiveLayouts.U8).readNative(addr + 1L),
+                        (PrimitiveLayouts.U8).readNative(addr + 2L),
+                        (PrimitiveLayouts.U8).readNative(addr + 3L),
+                        (PrimitiveLayouts.U8).readNative(addr + 4L),
+                        (PrimitiveLayouts.U8).readNative(addr + 5L),
+                        (PrimitiveLayouts.U8).readNative(addr + 6L),
+                        (PrimitiveLayouts.U8).readNative(addr + 7L),
+                        (PrimitiveLayouts.U32).readNative(addr + 8L),
+                        (PrimitiveLayouts.U32).readNative(addr + 12L),
+                        (PrimitiveLayouts.U32).readNative(addr + 16L),
+                        (PrimitiveLayouts.U32).readNative(addr + 20L),
+                        (PrimitiveLayouts.U32).readNative(addr + 24L),
+                        (PrimitiveLayouts.U32).readNative(addr + 28L),
+                        (PrimitiveLayouts.U32).readNative(addr + 32L),
+                        (PrimitiveLayouts.U32).readNative(addr + 36L),
+                        (PrimitiveLayouts.U32).readNative(addr + 40L),
+                        (PrimitiveLayouts.U32).readNative(addr + 44L),
+                        (PrimitiveLayouts.U32).readNative(addr + 48L),
+                        (PrimitiveLayouts.U32).readNative(addr + 52L),
+                        (PrimitiveLayouts.U32).readNative(addr + 56L),
+                        (PrimitiveLayouts.U32).readNative(addr + 60L),
+                        (PrimitiveLayouts.U32).readNative(addr + 64L),
+                        (PrimitiveLayouts.U32).readNative(addr + 68L),
+                        (Timeval.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ifiLastchange")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ifiUnused2")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ifiHwassist")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ifiReserved1")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ifiReserved2")),
                     )
-                override fun writeNative(addr: Long, value: MallocZoneT) {
-                    (
-                        io.github.kotlinmania.rustlang.core.mem
-                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64, (18).toInt())
-                    ).writeNative(addr, value.private.toList())
-                }
-            }
+                },
+                { addr, value ->
+                    (PrimitiveLayouts.U8).writeNative(addr, value.ifiType)
+                    (PrimitiveLayouts.U8).writeNative(addr + 1L, value.ifiTypelen)
+                    (PrimitiveLayouts.U8).writeNative(addr + 2L, value.ifiPhysical)
+                    (PrimitiveLayouts.U8).writeNative(addr + 3L, value.ifiAddrlen)
+                    (PrimitiveLayouts.U8).writeNative(addr + 4L, value.ifiHdrlen)
+                    (PrimitiveLayouts.U8).writeNative(addr + 5L, value.ifiRecvquota)
+                    (PrimitiveLayouts.U8).writeNative(addr + 6L, value.ifiXmitquota)
+                    (PrimitiveLayouts.U8).writeNative(addr + 7L, value.ifiUnused1)
+                    (PrimitiveLayouts.U32).writeNative(addr + 8L, value.ifiMtu)
+                    (PrimitiveLayouts.U32).writeNative(addr + 12L, value.ifiMetric)
+                    (PrimitiveLayouts.U32).writeNative(addr + 16L, value.ifiBaudrate)
+                    (PrimitiveLayouts.U32).writeNative(addr + 20L, value.ifiIpackets)
+                    (PrimitiveLayouts.U32).writeNative(addr + 24L, value.ifiIerrors)
+                    (PrimitiveLayouts.U32).writeNative(addr + 28L, value.ifiOpackets)
+                    (PrimitiveLayouts.U32).writeNative(addr + 32L, value.ifiOerrors)
+                    (PrimitiveLayouts.U32).writeNative(addr + 36L, value.ifiCollisions)
+                    (PrimitiveLayouts.U32).writeNative(addr + 40L, value.ifiIbytes)
+                    (PrimitiveLayouts.U32).writeNative(addr + 44L, value.ifiObytes)
+                    (PrimitiveLayouts.U32).writeNative(addr + 48L, value.ifiImcasts)
+                    (PrimitiveLayouts.U32).writeNative(addr + 52L, value.ifiOmcasts)
+                    (PrimitiveLayouts.U32).writeNative(addr + 56L, value.ifiIqdrops)
+                    (PrimitiveLayouts.U32).writeNative(addr + 60L, value.ifiNoproto)
+                    (PrimitiveLayouts.U32).writeNative(addr + 64L, value.ifiRecvtiming)
+                    (PrimitiveLayouts.U32).writeNative(addr + 68L, value.ifiXmittiming)
+                    (Timeval.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ifiLastchange"), value.ifiLastchange)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ifiUnused2"), value.ifiUnused2)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ifiHwassist"), value.ifiHwassist)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ifiReserved1"), value.ifiReserved1)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ifiReserved2"), value.ifiReserved2)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<IfData> = TYPE_LAYOUT
     }
 }
 
-public data class MaxAlignT(
-    public var priv: DoubleArray = DoubleArray(2),
+public open class BpfHdr(
+    public var bhTstamp: Timeval,
+    public var bhCaplen: UInt,
+    public var bhDatalen: UInt,
+    public var bhHdrlen: CUshort,
 ) {
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is MaxAlignT) return false
-        if (!this.priv.contentEquals(other.priv)) return false
-        return true
-    }
+    public open fun clone(): BpfHdr = BpfHdr(bhTstamp, bhCaplen, bhDatalen, bhHdrlen)
 
-    override fun hashCode(): Int = this.priv.contentHashCode()
+    override fun toString(): String = "BpfHdr(bhTstamp=$bhTstamp, bhCaplen=$bhCaplen, bhDatalen=$bhDatalen, bhHdrlen=$bhHdrlen)"
 
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<MaxAlignT> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<MaxAlignT> {
-                override val alignBytes: Long = 16L
-                override val sizeBytes: Long = 16L
-                override fun readNative(addr: Long): MaxAlignT =
-                    MaxAlignT(
-                        (
-                            io.github.kotlinmania.rustlang.core.mem
-                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.F64, (2).toInt())
-                        ).readNative(addr).toDoubleArray(),
+        public val TYPE_LAYOUT: StructTypeLayout<BpfHdr> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "BpfHdr",
+                    fields =
+                        listOf(
+                            FieldSpec("bhTstamp", Timeval.typeLayout().sizeBytes, Timeval.typeLayout().alignBytes),
+                            FieldSpec("bhCaplen", 4L, 4L),
+                            FieldSpec("bhDatalen", 4L, 4L),
+                            FieldSpec("bhHdrlen", 2L, 2L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
+                    BpfHdr(
+                        (Timeval.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("bhTstamp")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("bhCaplen")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("bhDatalen")),
+                        (PrimitiveLayouts.U16).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("bhHdrlen")),
                     )
-                override fun writeNative(addr: Long, value: MaxAlignT) {
-                    (
-                        io.github.kotlinmania.rustlang.core.mem
-                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.F64, (2).toInt())
-                    ).writeNative(addr, value.priv.toList())
-                }
-            }
+                },
+                { addr, value ->
+                    (Timeval.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("bhTstamp"), value.bhTstamp)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("bhCaplen"), value.bhCaplen)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("bhDatalen"), value.bhDatalen)
+                    (PrimitiveLayouts.U16).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("bhHdrlen"), value.bhHdrlen)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<BpfHdr> = TYPE_LAYOUT
+    }
+}
+
+public open class MallocZoneT(
+    public var private: ULongArray,
+) {
+    public open fun clone(): MallocZoneT = MallocZoneT(private)
+
+    override fun toString(): String = "MallocZoneT(private=$private)"
+
+    public companion object {
+        public val TYPE_LAYOUT: StructTypeLayout<MallocZoneT> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "MallocZoneT",
+                    fields =
+                        listOf(
+                            FieldSpec("private", 144L, 8L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
+                    MallocZoneT(
+                        (PrimitiveArrayLayouts.uLongArray(18)).readNative(addr),
+                    )
+                },
+                { addr, value ->
+                    (PrimitiveArrayLayouts.uLongArray(18)).writeNative(addr, value.private)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<MallocZoneT> = TYPE_LAYOUT
+    }
+}
+
+public open class MaxAlignT internal constructor(
+    public val fieldStorage: MutPtr,
+    public val fieldLayout: TypeLayout<DoubleArray> = NativeHandleTypeLayout(),
+) {
+    public var priv: DoubleArray
+        get() = fieldLayout.readNative(fieldStorage.rawAddress)
+        set(value) {
+            fieldLayout.writeNative(fieldStorage.rawAddress, value)
+        }
+
+    internal constructor(priv: DoubleArray, fieldLayout: TypeLayout<DoubleArray> = NativeHandleTypeLayout()) : this(allocateNativeCell(priv, AlignedTypeLayout(fieldLayout, 16L)), AlignedTypeLayout(fieldLayout, 16L))
+
+    public fun pointerLayout(): TypeLayout<MaxAlignT> = TransparentTypeLayout(fieldLayout, { ptr, layout -> MaxAlignT(ptr, layout) }, { it.priv })
+
+    public open fun clone(): MaxAlignT = MaxAlignT(priv, fieldLayout)
+
+    public companion object {
+        public operator fun invoke(priv: DoubleArray, fieldLayout: TypeLayout<DoubleArray> = NativeHandleTypeLayout()): MaxAlignT = MaxAlignT(priv, fieldLayout)
+
+        public fun fromFieldStorage(fieldStorage: MutPtr, fieldLayout: TypeLayout<DoubleArray> = NativeHandleTypeLayout()): MaxAlignT = MaxAlignT(fieldStorage, fieldLayout)
+
+        public fun typeLayout(): TypeLayout<MaxAlignT> = TransparentTypeLayout(AlignedTypeLayout(PrimitiveArrayLayouts.doubleArray(2), 16L), { ptr, layout -> MaxAlignT(ptr, layout) }, { it.priv })
     }
 }

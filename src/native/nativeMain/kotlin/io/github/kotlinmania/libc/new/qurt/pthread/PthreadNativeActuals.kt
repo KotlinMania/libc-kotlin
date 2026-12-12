@@ -1,8 +1,7 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.new.qurt.pthread
 
-import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.new.qurt.ClockidT
 import io.github.kotlinmania.libc.new.qurt.PthreadKeyT
@@ -47,31 +46,34 @@ import io.github.kotlinmania.libc.new.qurt.pthread.cinterop.libcNewQurtPthreadPt
 import io.github.kotlinmania.libc.new.qurt.pthread.cinterop.libcNewQurtPthreadPthreadOnce
 import io.github.kotlinmania.libc.new.qurt.pthread.cinterop.libcNewQurtPthreadPthreadSelf
 import io.github.kotlinmania.libc.new.qurt.pthread.cinterop.libcNewQurtPthreadPthreadSetspecific
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
-public actual fun pthreadCreate(thread: MutPtr, attr: ConstPtr, startRoutine: PthreadCreateStartRoutineCallback, arg: MutPtr): CInt =
-    libcNewQurtPthreadPthreadCreate(thread.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>())
+public actual fun pthreadCreate(thread: MutPtr, attr: ConstPtr, startRoutine: CFnPtr, arg: MutPtr): CInt =
+    libcNewQurtPthreadPthreadCreate(thread.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), startRoutine.rawAddress.toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadJoin(thread: PthreadT, retval: MutPtr): CInt =
-    libcNewQurtPthreadPthreadJoin(thread.toLong().toCPointer<ByteVar>(), retval.rawAddress.toCPointer<ByteVar>())
+    libcNewQurtPthreadPthreadJoin(thread, retval.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadDetach(thread: PthreadT): CInt =
-    libcNewQurtPthreadPthreadDetach(thread.toLong().toCPointer<ByteVar>())
+    libcNewQurtPthreadPthreadDetach(thread)
 
 public actual fun pthreadExit(retval: MutPtr): Nothing {
     libcNewQurtPthreadPthreadExit(retval.rawAddress.toCPointer<ByteVar>())
-    error("Unreachable noreturn C function pthreadExit")
+    kmAbort()
 }
 
 public actual fun pthreadSelf(): PthreadT =
-    (libcNewQurtPthreadPthreadSelf()?.toLong() ?: 0L).toUInt()
+    libcNewQurtPthreadPthreadSelf()
 
 public actual fun pthreadEqual(t1: PthreadT, t2: PthreadT): CInt =
-    libcNewQurtPthreadPthreadEqual(t1.toLong().toCPointer<ByteVar>(), t2.toLong().toCPointer<ByteVar>())
+    libcNewQurtPthreadPthreadEqual(t1, t2)
 
 public actual fun pthreadAttrInit(attr: MutPtr): CInt =
     libcNewQurtPthreadPthreadAttrInit(attr.rawAddress.toCPointer<ByteVar>())
@@ -145,8 +147,8 @@ public actual fun pthreadCondattrDestroy(attr: MutPtr): CInt =
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
     libcNewQurtPthreadPthreadCondattrSetclock(attr.rawAddress.toCPointer<ByteVar>(), clockId)
 
-public actual fun pthreadKeyCreate(key: MutPtr, destructor: PthreadKeyCreateDestructorCallback?): CInt =
-    libcNewQurtPthreadPthreadKeyCreate(key.rawAddress.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>())
+public actual fun pthreadKeyCreate(key: MutPtr, destructor: CFnPtr?): CInt =
+    libcNewQurtPthreadPthreadKeyCreate(key.rawAddress.toCPointer<ByteVar>(), (destructor?.rawAddress ?: 0L).toCPointer<ByteVar>())
 
 public actual fun pthreadKeyDelete(key: PthreadKeyT): CInt =
     libcNewQurtPthreadPthreadKeyDelete(key)
@@ -157,11 +159,11 @@ public actual fun pthreadGetspecific(key: PthreadKeyT): MutPtr =
 public actual fun pthreadSetspecific(key: PthreadKeyT, value: ConstPtr): CInt =
     libcNewQurtPthreadPthreadSetspecific(key, value.rawAddress.toCPointer<ByteVar>())
 
-public actual fun pthreadOnce(onceControl: MutPtr, initRoutine: PthreadOnceInitRoutineCallback): CInt =
-    libcNewQurtPthreadPthreadOnce(onceControl.rawAddress.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>())
+public actual fun pthreadOnce(onceControl: MutPtr, initRoutine: CFnPtr): CInt =
+    libcNewQurtPthreadPthreadOnce(onceControl.rawAddress.toCPointer<ByteVar>(), initRoutine.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadGetnameNp(thread: PthreadT, name: MutPtr, len: SizeT): CInt =
-    libcNewQurtPthreadPthreadGetnameNp(thread.toLong().toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), len)
+    libcNewQurtPthreadPthreadGetnameNp(thread, name.rawAddress.toCPointer<ByteVar>(), len)
 
 public actual fun pthreadAttrSetaffinityNp(attr: MutPtr, cpusetsize: SizeT, cpuset: ConstPtr): CInt =
     libcNewQurtPthreadPthreadAttrSetaffinityNp(attr.rawAddress.toCPointer<ByteVar>(), cpusetsize, cpuset.rawAddress.toCPointer<ByteVar>())

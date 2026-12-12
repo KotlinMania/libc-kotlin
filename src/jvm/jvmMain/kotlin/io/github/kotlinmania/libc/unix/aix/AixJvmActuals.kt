@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.aix
 
@@ -16,8 +16,13 @@ import io.github.kotlinmania.libc.unix.PidT
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.UidT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAlloc
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
+import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
 
 private object UnixAixJniBridge {
     init {
@@ -55,8 +60,25 @@ private object UnixAixJniBridge {
                 return
             }
         }
-        val resourcePath = "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName"
-        val stream = UnixAixJniBridge::class.java.classLoader?.getResourceAsStream(resourcePath)
+        val preferDebug =
+            System.getProperty("kotlinmania.ffi.debug", "").equals("true", ignoreCase = true) ||
+                System.getenv("KOTLINMANIA_FFI_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
+        val resourcePaths =
+            if (preferDebug) {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                )
+            } else {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                )
+            }
+        val stream =
+            resourcePaths.firstNotNullOfOrNull { path ->
+                UnixAixJniBridge::class.java.classLoader?.getResourceAsStream(path)
+            }
         if (stream != null) {
             val suffix = "." + libFileName.substringAfterLast('.')
             val extracted =
@@ -151,7 +173,13 @@ private object UnixAixJniBridge {
     external fun libcUnixAixPthreadBarrierWait(barrier: Long): Int
 
     @JvmStatic
-    external fun libcUnixAixPthreadCancel(thread: Long): Int
+    external fun libcUnixAixPthreadCancel(thread: Int): Int
+
+    @JvmStatic
+    external fun libcUnixAixPthreadCleanupPop(execute: Int)
+
+    @JvmStatic
+    external fun libcUnixAixPthreadCleanupPush(routine: Long, arg: Long)
 
     @JvmStatic
     external fun libcUnixAixPthreadCondattrGetclock(attr: Long, clockId: Long): Int
@@ -172,13 +200,13 @@ private object UnixAixJniBridge {
     external fun libcUnixAixPthreadGetconcurrency(): Int
 
     @JvmStatic
-    external fun libcUnixAixPthreadGetcpuclockid(threadId: Long, clockId: Long): Int
+    external fun libcUnixAixPthreadGetcpuclockid(threadId: Int, clockId: Long): Int
 
     @JvmStatic
-    external fun libcUnixAixPthreadGetschedparam(thread: Long, policy: Long, param: Long): Int
+    external fun libcUnixAixPthreadGetschedparam(thread: Int, policy: Long, param: Long): Int
 
     @JvmStatic
-    external fun libcUnixAixPthreadKill(thread: Long, sig: Int): Int
+    external fun libcUnixAixPthreadKill(thread: Int, sig: Int): Int
 
     @JvmStatic
     external fun libcUnixAixPthreadMutexattrGetprioceiling(attr: Long, prioceiling: Long): Int
@@ -244,10 +272,10 @@ private object UnixAixJniBridge {
     external fun libcUnixAixPthreadSetconcurrency(newLevel: Int): Int
 
     @JvmStatic
-    external fun libcUnixAixPthreadSetschedparam(thread: Long, policy: Int, param: Long): Int
+    external fun libcUnixAixPthreadSetschedparam(thread: Int, policy: Int, param: Long): Int
 
     @JvmStatic
-    external fun libcUnixAixPthreadSetschedprio(thread: Long, prio: Int): Int
+    external fun libcUnixAixPthreadSetschedprio(thread: Int, prio: Int): Int
 
     @JvmStatic
     external fun libcUnixAixPthreadSigmask(how: Int, set: Long, oset: Long): Int
@@ -266,6 +294,9 @@ private object UnixAixJniBridge {
 
     @JvmStatic
     external fun libcUnixAixPthreadSpinUnlock(lock: Long): Int
+
+    @JvmStatic
+    external fun libcUnixAixPthreadTestcancel()
 
     @JvmStatic
     external fun libcUnixAixIconv(cd: Long, inbuf: Long, inbytesleft: Long, outbuf: Long, outbytesleft: Long): Long
@@ -445,10 +476,10 @@ private object UnixAixJniBridge {
     external fun libcUnixAixGetgrent(): Long
 
     @JvmStatic
-    external fun libcUnixAixGetgrgid(gid: Short): Long
+    external fun libcUnixAixGetgrgid(gid: Int): Long
 
     @JvmStatic
-    external fun libcUnixAixGetgrgidR(gid: Short, grp: Long, buf: Long, buflen: Long, result: Long): Int
+    external fun libcUnixAixGetgrgidR(gid: Int, grp: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
     external fun libcUnixAixGetgrnam(name: Long): Long
@@ -484,7 +515,7 @@ private object UnixAixJniBridge {
     external fun libcUnixAixGetpwnamR(name: Long, pwd: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
-    external fun libcUnixAixGetpwuidR(uid: Short, pwd: Long, buf: Long, buflen: Long, result: Long): Int
+    external fun libcUnixAixGetpwuidR(uid: Int, pwd: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
     external fun libcUnixAixGetrlimit(resource: Int, rlim: Long): Int
@@ -532,13 +563,16 @@ private object UnixAixJniBridge {
     external fun libcUnixAixHdestroy()
 
     @JvmStatic
+    external fun libcUnixAixHsearch(entry: Long, action: Int): Long
+
+    @JvmStatic
     external fun libcUnixAixIfFreenameindex(ptr: Long)
 
     @JvmStatic
     external fun libcUnixAixIfNameindex(): Long
 
     @JvmStatic
-    external fun libcUnixAixInitgroups(name: Long, basegid: Short): Int
+    external fun libcUnixAixInitgroups(name: Long, basegid: Int): Int
 
     @JvmStatic
     external fun libcUnixAixIoctl(fildes: Int, request: Int, kmVac: Int, kmVa0: Long, kmVa1: Long, kmVa2: Long, kmVa3: Long): Int
@@ -583,6 +617,9 @@ private object UnixAixJniBridge {
     external fun libcUnixAixMakecontext(ucp: Long, func: Long, argc: Int, kmVac: Int, kmVa0: Long, kmVa1: Long, kmVa2: Long, kmVa3: Long)
 
     @JvmStatic
+    external fun libcUnixAixMallinfo(kmRetAddr: Long)
+
+    @JvmStatic
     external fun libcUnixAixMallopt(param: Int, value: Int): Int
 
     @JvmStatic
@@ -607,31 +644,31 @@ private object UnixAixJniBridge {
     external fun libcUnixAixMprotect(addr: Long, len: Long, prot: Int): Int
 
     @JvmStatic
-    external fun libcUnixAixMqClose(mqd: Long): Int
+    external fun libcUnixAixMqClose(mqd: Int): Int
 
     @JvmStatic
-    external fun libcUnixAixMqGetattr(mqd: Long, attr: Long): Int
+    external fun libcUnixAixMqGetattr(mqd: Int, attr: Long): Int
 
     @JvmStatic
-    external fun libcUnixAixMqNotify(mqd: Long, notification: Long): Int
+    external fun libcUnixAixMqNotify(mqd: Int, notification: Long): Int
 
     @JvmStatic
-    external fun libcUnixAixMqOpen(name: Long, oflag: Int, kmVac: Int, kmVa0: Long, kmVa1: Long, kmVa2: Long, kmVa3: Long): Long
+    external fun libcUnixAixMqOpen(name: Long, oflag: Int, kmVac: Int, kmVa0: Long, kmVa1: Long, kmVa2: Long, kmVa3: Long): Int
 
     @JvmStatic
-    external fun libcUnixAixMqReceive(mqd: Long, msgPtr: Long, msgLen: Long, msgPrio: Long): Long
+    external fun libcUnixAixMqReceive(mqd: Int, msgPtr: Long, msgLen: Long, msgPrio: Long): Long
 
     @JvmStatic
-    external fun libcUnixAixMqSend(mqd: Long, msgPtr: Long, msgLen: Long, msgPrio: Int): Int
+    external fun libcUnixAixMqSend(mqd: Int, msgPtr: Long, msgLen: Long, msgPrio: Int): Int
 
     @JvmStatic
-    external fun libcUnixAixMqSetattr(mqd: Long, newattr: Long, oldattr: Long): Int
+    external fun libcUnixAixMqSetattr(mqd: Int, newattr: Long, oldattr: Long): Int
 
     @JvmStatic
-    external fun libcUnixAixMqTimedreceive(mqd: Long, msgPtr: Long, msgLen: Long, msgPrio: Long, absTimeout: Long): Long
+    external fun libcUnixAixMqTimedreceive(mqd: Int, msgPtr: Long, msgLen: Long, msgPrio: Long, absTimeout: Long): Long
 
     @JvmStatic
-    external fun libcUnixAixMqTimedsend(mqd: Long, msgPtr: Long, msgLen: Long, msgPrio: Int, absTimeout: Long): Int
+    external fun libcUnixAixMqTimedsend(mqd: Int, msgPtr: Long, msgLen: Long, msgPrio: Int, absTimeout: Long): Int
 
     @JvmStatic
     external fun libcUnixAixMqUnlink(name: Long): Int
@@ -1081,8 +1118,8 @@ public actual fun thrKill(id: ThreadT, sig: CInt): CInt =
 public actual fun thrSelf(): ThreadT =
     UnixAixJniBridge.libcUnixAixThrSelf().toUInt()
 
-public actual fun pthreadAtfork(prepare: PthreadAtforkPrepareCallback?, parent: PthreadAtforkPrepareCallback?, child: PthreadAtforkPrepareCallback?): CInt =
-    UnixAixJniBridge.libcUnixAixPthreadAtfork(0L, 0L, 0L)
+public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
+    UnixAixJniBridge.libcUnixAixPthreadAtfork((prepare?.rawAddress ?: 0L), (parent?.rawAddress ?: 0L), (child?.rawAddress ?: 0L))
 
 public actual fun pthreadAttrGetdetachstate(attr: ConstPtr, detachstate: MutPtr): CInt =
     UnixAixJniBridge.libcUnixAixPthreadAttrGetdetachstate(attr.rawAddress, detachstate.rawAddress)
@@ -1151,11 +1188,15 @@ public actual fun pthreadBarrierWait(barrier: MutPtr): CInt =
     UnixAixJniBridge.libcUnixAixPthreadBarrierWait(barrier.rawAddress)
 
 public actual fun pthreadCancel(thread: PthreadT): CInt =
-    UnixAixJniBridge.libcUnixAixPthreadCancel(thread.toLong())
+    UnixAixJniBridge.libcUnixAixPthreadCancel(thread.toInt())
 
-public actual fun pthreadCleanupPop(execute: CInt) {}
+public actual fun pthreadCleanupPop(execute: CInt) {
+    UnixAixJniBridge.libcUnixAixPthreadCleanupPop(execute)
+}
 
-public actual fun pthreadCleanupPush(routine: PthreadCleanupPushRoutineCallback?, arg: MutPtr) {}
+public actual fun pthreadCleanupPush(routine: CFnPtr?, arg: MutPtr) {
+    UnixAixJniBridge.libcUnixAixPthreadCleanupPush((routine?.rawAddress ?: 0L), arg.rawAddress)
+}
 
 public actual fun pthreadCondattrGetclock(attr: ConstPtr, clockId: MutPtr): CInt =
     UnixAixJniBridge.libcUnixAixPthreadCondattrGetclock(attr.rawAddress, clockId.rawAddress)
@@ -1169,20 +1210,20 @@ public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt
 public actual fun pthreadCondattrSetpshared(attr: MutPtr, pshared: CInt): CInt =
     UnixAixJniBridge.libcUnixAixPthreadCondattrSetpshared(attr.rawAddress, pshared)
 
-public actual fun pthreadCreate(thread: MutPtr, attr: ConstPtr, startRoutine: PthreadCreateStartRoutineCallback, arg: MutPtr): CInt =
-    UnixAixJniBridge.libcUnixAixPthreadCreate(thread.rawAddress, attr.rawAddress, 0L, arg.rawAddress)
+public actual fun pthreadCreate(thread: MutPtr, attr: ConstPtr, startRoutine: CFnPtr, arg: MutPtr): CInt =
+    UnixAixJniBridge.libcUnixAixPthreadCreate(thread.rawAddress, attr.rawAddress, startRoutine.rawAddress, arg.rawAddress)
 
 public actual fun pthreadGetconcurrency(): CInt =
     UnixAixJniBridge.libcUnixAixPthreadGetconcurrency()
 
 public actual fun pthreadGetcpuclockid(threadId: PthreadT, clockId: MutPtr): CInt =
-    UnixAixJniBridge.libcUnixAixPthreadGetcpuclockid(threadId.toLong(), clockId.rawAddress)
+    UnixAixJniBridge.libcUnixAixPthreadGetcpuclockid(threadId.toInt(), clockId.rawAddress)
 
 public actual fun pthreadGetschedparam(thread: PthreadT, policy: MutPtr, param: MutPtr): CInt =
-    UnixAixJniBridge.libcUnixAixPthreadGetschedparam(thread.toLong(), policy.rawAddress, param.rawAddress)
+    UnixAixJniBridge.libcUnixAixPthreadGetschedparam(thread.toInt(), policy.rawAddress, param.rawAddress)
 
 public actual fun pthreadKill(thread: PthreadT, sig: CInt): CInt =
-    UnixAixJniBridge.libcUnixAixPthreadKill(thread.toLong(), sig)
+    UnixAixJniBridge.libcUnixAixPthreadKill(thread.toInt(), sig)
 
 public actual fun pthreadMutexattrGetprioceiling(attr: ConstPtr, prioceiling: MutPtr): CInt =
     UnixAixJniBridge.libcUnixAixPthreadMutexattrGetprioceiling(attr.rawAddress, prioceiling.rawAddress)
@@ -1223,8 +1264,8 @@ public actual fun pthreadMutexSetprioceiling(mutex: MutPtr, prioceiling: CInt, o
 public actual fun pthreadMutexTimedlock(mutex: MutPtr, abstime: ConstPtr): CInt =
     UnixAixJniBridge.libcUnixAixPthreadMutexTimedlock(mutex.rawAddress, abstime.rawAddress)
 
-public actual fun pthreadOnce(onceControl: MutPtr, initRoutine: PthreadAtforkPrepareCallback?): CInt =
-    UnixAixJniBridge.libcUnixAixPthreadOnce(onceControl.rawAddress, 0L)
+public actual fun pthreadOnce(onceControl: MutPtr, initRoutine: CFnPtr?): CInt =
+    UnixAixJniBridge.libcUnixAixPthreadOnce(onceControl.rawAddress, (initRoutine?.rawAddress ?: 0L))
 
 public actual fun pthreadRwlockattrGetpshared(attr: ConstPtr, pshared: MutPtr): CInt =
     UnixAixJniBridge.libcUnixAixPthreadRwlockattrGetpshared(attr.rawAddress, pshared.rawAddress)
@@ -1248,10 +1289,10 @@ public actual fun pthreadSetconcurrency(newLevel: CInt): CInt =
     UnixAixJniBridge.libcUnixAixPthreadSetconcurrency(newLevel)
 
 public actual fun pthreadSetschedparam(thread: PthreadT, policy: CInt, param: ConstPtr): CInt =
-    UnixAixJniBridge.libcUnixAixPthreadSetschedparam(thread.toLong(), policy, param.rawAddress)
+    UnixAixJniBridge.libcUnixAixPthreadSetschedparam(thread.toInt(), policy, param.rawAddress)
 
 public actual fun pthreadSetschedprio(thread: PthreadT, prio: CInt): CInt =
-    UnixAixJniBridge.libcUnixAixPthreadSetschedprio(thread.toLong(), prio)
+    UnixAixJniBridge.libcUnixAixPthreadSetschedprio(thread.toInt(), prio)
 
 public actual fun pthreadSigmask(how: CInt, set: ConstPtr, oset: MutPtr): CInt =
     UnixAixJniBridge.libcUnixAixPthreadSigmask(how, set.rawAddress, oset.rawAddress)
@@ -1271,7 +1312,9 @@ public actual fun pthreadSpinTrylock(lock: MutPtr): CInt =
 public actual fun pthreadSpinUnlock(lock: MutPtr): CInt =
     UnixAixJniBridge.libcUnixAixPthreadSpinUnlock(lock.rawAddress)
 
-public actual fun pthreadTestcancel() {}
+public actual fun pthreadTestcancel() {
+    UnixAixJniBridge.libcUnixAixPthreadTestcancel()
+}
 
 public actual fun iconv(cd: IconvT, inbuf: MutPtr, inbytesleft: MutPtr, outbuf: MutPtr, outbytesleft: MutPtr): SizeT =
     UnixAixJniBridge.libcUnixAixIconv(cd.rawAddress, inbuf.rawAddress, inbytesleft.rawAddress, outbuf.rawAddress, outbytesleft.rawAddress).toULong()
@@ -1456,10 +1499,10 @@ public actual fun getgrent(): MutPtr =
     MutPtr(UnixAixJniBridge.libcUnixAixGetgrent())
 
 public actual fun getgrgid(gid: GidT): MutPtr =
-    MutPtr(UnixAixJniBridge.libcUnixAixGetgrgid(gid.toShort()))
+    MutPtr(UnixAixJniBridge.libcUnixAixGetgrgid(gid.toInt()))
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixAixJniBridge.libcUnixAixGetgrgidR(gid.toShort(), grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixAixJniBridge.libcUnixAixGetgrgidR(gid.toInt(), grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun getgrnam(name: ConstPtr): MutPtr =
     MutPtr(UnixAixJniBridge.libcUnixAixGetgrnam(name.rawAddress))
@@ -1495,7 +1538,7 @@ public actual fun getpwnamR(name: ConstPtr, pwd: MutPtr, buf: MutPtr, buflen: Si
     UnixAixJniBridge.libcUnixAixGetpwnamR(name.rawAddress, pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixAixJniBridge.libcUnixAixGetpwuidR(uid.toShort(), pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixAixJniBridge.libcUnixAixGetpwuidR(uid.toInt(), pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun getrlimit(resource: CInt, rlim: MutPtr): CInt =
     UnixAixJniBridge.libcUnixAixGetrlimit(resource, rlim.rawAddress)
@@ -1527,8 +1570,8 @@ public actual fun getutxid(ut: ConstPtr): MutPtr =
 public actual fun getutxline(ut: ConstPtr): MutPtr =
     MutPtr(UnixAixJniBridge.libcUnixAixGetutxline(ut.rawAddress))
 
-public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: GlobErrfuncCallback?, pglob: MutPtr): CInt =
-    UnixAixJniBridge.libcUnixAixGlob(pattern.rawAddress, flags, 0L, pglob.rawAddress)
+public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
+    UnixAixJniBridge.libcUnixAixGlob(pattern.rawAddress, flags, (errfunc?.rawAddress ?: 0L), pglob.rawAddress)
 
 public actual fun globfree(pglob: MutPtr) {
     UnixAixJniBridge.libcUnixAixGlobfree(pglob.rawAddress)
@@ -1544,8 +1587,20 @@ public actual fun hdestroy() {
     UnixAixJniBridge.libcUnixAixHdestroy()
 }
 
-public actual fun hsearch(entry: Entry, action: Action): MutPtr =
-    MutPtr(0L)
+public actual fun hsearch(entry: Entry, action: Action): MutPtr {
+    val entryLayout = Entry.TYPE_LAYOUT
+    val entrySize = maxOf(1L, entryLayout.sizeBytes)
+    val entryAlign = maxOf(1L, entryLayout.alignBytes)
+    var entryAddr = 0L
+    try {
+        entryAddr = kmAlloc(entrySize, entryAlign)
+        entryLayout.writeNative(entryAddr, entry)
+        val kmResult = MutPtr(UnixAixJniBridge.libcUnixAixHsearch(entryAddr, action.toInt()))
+        return kmResult
+    } finally {
+        if (entryAddr != 0L) kmDealloc(entryAddr, entrySize, entryAlign)
+    }
+}
 
 public actual fun ifFreenameindex(ptr: MutPtr) {
     UnixAixJniBridge.libcUnixAixIfFreenameindex(ptr.rawAddress)
@@ -1555,7 +1610,7 @@ public actual fun ifNameindex(): MutPtr =
     MutPtr(UnixAixJniBridge.libcUnixAixIfNameindex())
 
 public actual fun initgroups(name: ConstPtr, basegid: GidT): CInt =
-    UnixAixJniBridge.libcUnixAixInitgroups(name.rawAddress, basegid.toShort())
+    UnixAixJniBridge.libcUnixAixInitgroups(name.rawAddress, basegid.toInt())
 
 public actual fun ioctl(fildes: CInt, request: CInt, vararg variadicArgs: Long): CInt =
     UnixAixJniBridge.libcUnixAixIoctl(fildes, request, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
@@ -1567,8 +1622,8 @@ public actual fun lcong48(p: MutPtr) {
     UnixAixJniBridge.libcUnixAixLcong48(p.rawAddress)
 }
 
-public actual fun lfind(key: ConstPtr, base: ConstPtr, nelp: MutPtr, width: SizeT, compar: LfindComparCallback?): MutPtr =
-    MutPtr(UnixAixJniBridge.libcUnixAixLfind(key.rawAddress, base.rawAddress, nelp.rawAddress, width.toLong(), 0L))
+public actual fun lfind(key: ConstPtr, base: ConstPtr, nelp: MutPtr, width: SizeT, compar: CFnPtr?): MutPtr =
+    MutPtr(UnixAixJniBridge.libcUnixAixLfind(key.rawAddress, base.rawAddress, nelp.rawAddress, width.toLong(), (compar?.rawAddress ?: 0L)))
 
 public actual fun lioListio(mode: CInt, aiocbList: ConstPtr, nent: CInt, sevp: MutPtr): CInt =
     UnixAixJniBridge.libcUnixAixLioListio(mode, aiocbList.rawAddress, nent, sevp.rawAddress)
@@ -1585,8 +1640,8 @@ public actual fun lparSetResources(id: CInt, resource: MutPtr): CInt =
 public actual fun lrand48(): CLong =
     UnixAixJniBridge.libcUnixAixLrand48()
 
-public actual fun lsearch(key: ConstPtr, base: MutPtr, nelp: MutPtr, width: SizeT, compar: LfindComparCallback?): MutPtr =
-    MutPtr(UnixAixJniBridge.libcUnixAixLsearch(key.rawAddress, base.rawAddress, nelp.rawAddress, width.toLong(), 0L))
+public actual fun lsearch(key: ConstPtr, base: MutPtr, nelp: MutPtr, width: SizeT, compar: CFnPtr?): MutPtr =
+    MutPtr(UnixAixJniBridge.libcUnixAixLsearch(key.rawAddress, base.rawAddress, nelp.rawAddress, width.toLong(), (compar?.rawAddress ?: 0L)))
 
 public actual fun lseek64(fd: CInt, offset: Off64T, whence: CInt): Off64T =
     UnixAixJniBridge.libcUnixAixLseek64(fd, offset, whence)
@@ -1597,12 +1652,23 @@ public actual fun lstat64(path: ConstPtr, buf: MutPtr): CInt =
 public actual fun madvise(addr: CaddrT, len: SizeT, advice: CInt): CInt =
     UnixAixJniBridge.libcUnixAixMadvise(addr.rawAddress, len.toLong(), advice)
 
-public actual fun makecontext(ucp: MutPtr, func: PthreadAtforkPrepareCallback, argc: CInt, vararg variadicArgs: Long) {
-    UnixAixJniBridge.libcUnixAixMakecontext(ucp.rawAddress, 0L, argc, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+public actual fun makecontext(ucp: MutPtr, func: CFnPtr, argc: CInt, vararg variadicArgs: Long) {
+    UnixAixJniBridge.libcUnixAixMakecontext(ucp.rawAddress, func.rawAddress, argc, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
 }
 
-public actual fun mallinfo(): Mallinfo =
-    Mallinfo()
+public actual fun mallinfo(): Mallinfo {
+    val kmRetLayout = Mallinfo.TYPE_LAYOUT
+    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
+    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
+    var kmRetAddr = 0L
+    try {
+        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
+        UnixAixJniBridge.libcUnixAixMallinfo(kmRetAddr)
+        return kmRetLayout.readNative(kmRetAddr)
+    } finally {
+        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
+    }
+}
 
 public actual fun mallopt(param: CInt, value: CInt): CInt =
     UnixAixJniBridge.libcUnixAixMallopt(param, value)
@@ -1629,31 +1695,31 @@ public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
     UnixAixJniBridge.libcUnixAixMprotect(addr.rawAddress, len.toLong(), prot)
 
 public actual fun mqClose(mqd: MqdT): CInt =
-    UnixAixJniBridge.libcUnixAixMqClose(mqd.toLong())
+    UnixAixJniBridge.libcUnixAixMqClose(mqd)
 
 public actual fun mqGetattr(mqd: MqdT, attr: MutPtr): CInt =
-    UnixAixJniBridge.libcUnixAixMqGetattr(mqd.toLong(), attr.rawAddress)
+    UnixAixJniBridge.libcUnixAixMqGetattr(mqd, attr.rawAddress)
 
 public actual fun mqNotify(mqd: MqdT, notification: ConstPtr): CInt =
-    UnixAixJniBridge.libcUnixAixMqNotify(mqd.toLong(), notification.rawAddress)
+    UnixAixJniBridge.libcUnixAixMqNotify(mqd, notification.rawAddress)
 
 public actual fun mqOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MqdT =
-    UnixAixJniBridge.libcUnixAixMqOpen(name.rawAddress, oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toInt()
+    UnixAixJniBridge.libcUnixAixMqOpen(name.rawAddress, oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
 
 public actual fun mqReceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr): SsizeT =
-    UnixAixJniBridge.libcUnixAixMqReceive(mqd.toLong(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress)
+    UnixAixJniBridge.libcUnixAixMqReceive(mqd, msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress)
 
 public actual fun mqSend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint): CInt =
-    UnixAixJniBridge.libcUnixAixMqSend(mqd.toLong(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt())
+    UnixAixJniBridge.libcUnixAixMqSend(mqd, msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt())
 
 public actual fun mqSetattr(mqd: MqdT, newattr: ConstPtr, oldattr: MutPtr): CInt =
-    UnixAixJniBridge.libcUnixAixMqSetattr(mqd.toLong(), newattr.rawAddress, oldattr.rawAddress)
+    UnixAixJniBridge.libcUnixAixMqSetattr(mqd, newattr.rawAddress, oldattr.rawAddress)
 
 public actual fun mqTimedreceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr, absTimeout: ConstPtr): SsizeT =
-    UnixAixJniBridge.libcUnixAixMqTimedreceive(mqd.toLong(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress, absTimeout.rawAddress)
+    UnixAixJniBridge.libcUnixAixMqTimedreceive(mqd, msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress, absTimeout.rawAddress)
 
 public actual fun mqTimedsend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint, absTimeout: ConstPtr): CInt =
-    UnixAixJniBridge.libcUnixAixMqTimedsend(mqd.toLong(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt(), absTimeout.rawAddress)
+    UnixAixJniBridge.libcUnixAixMqTimedsend(mqd, msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt(), absTimeout.rawAddress)
 
 public actual fun mqUnlink(name: ConstPtr): CInt =
     UnixAixJniBridge.libcUnixAixMqUnlink(name.rawAddress)

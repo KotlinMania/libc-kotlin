@@ -155,7 +155,7 @@ public typealias WcharT = CInt
 
 public typealias WintT = CUint
 
-public typealias InAddrT = UInt
+public typealias InAddrT = kotlin.UInt
 
 public typealias Float32 = Float
 
@@ -243,7 +243,7 @@ public typealias PriorityWhich = CUint
 
 public typealias SaFamilyT = CUchar
 
-public typealias InPortT = UShort
+public typealias InPortT = kotlin.UShort
 
 public typealias SigvalT = Sigval
 
@@ -271,7 +271,7 @@ public typealias IntFast8T = CSchar
 
 public typealias UintFast8T = CUchar
 
-public typealias TcpSeq = UInt
+public typealias TcpSeq = kotlin.UInt
 
 public typealias TcpCaState = CUint
 
@@ -289,13 +289,13 @@ public typealias IconvT = MutPtr
 
 // structs
 // functions
-public class Fpos64T(
+public open class Fpos64T(
     public val handle: Long = -1L,
 ) {
     public val ptr: Long get() = handle
 }
 
-public class Timezone(
+public open class Timezone(
     public val handle: Long = -1L,
 ) {
     public val ptr: Long get() = handle

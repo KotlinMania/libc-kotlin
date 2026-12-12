@@ -3,3 +3,4 @@ headers = new_qurt_pthread_wrapper.h
 headerFilter = new_qurt_pthread_wrapper.h
 compilerOpts = -Isrc/native/interop/cinterop
 staticLibraries = new_qurt_pthread_wrapper.a
+noStringConversion = libcNewQurtPthreadPthreadGetnameNp

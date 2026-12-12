@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.freebsd12
 
@@ -8,6 +8,7 @@ import io.github.kotlinmania.libc.CLong
 import io.github.kotlinmania.libc.unix.LocaleT
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 private object UnixBsdFreebsdlikeFreebsdFreebsd12JniBridge {
@@ -57,6 +58,6 @@ public actual fun dirname(path: MutPtr): MutPtr =
 public actual fun basename(path: MutPtr): MutPtr =
     MutPtr(UnixBsdFreebsdlikeFreebsdFreebsd12JniBridge.libcUnixBsdFreebsdlikeFreebsdFreebsd12Basename(path.rawAddress))
 
-public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, arg: MutPtr, compar: QsortRComparCallback?) {
-    UnixBsdFreebsdlikeFreebsdFreebsd12JniBridge.libcUnixBsdFreebsdlikeFreebsdFreebsd12QsortR(base.rawAddress, num.toLong(), size.toLong(), arg.rawAddress, 0L)
+public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, arg: MutPtr, compar: CFnPtr?) {
+    UnixBsdFreebsdlikeFreebsdFreebsd12JniBridge.libcUnixBsdFreebsdlikeFreebsdFreebsd12QsortR(base.rawAddress, num.toLong(), size.toLong(), arg.rawAddress, (compar?.rawAddress ?: 0L))
 }

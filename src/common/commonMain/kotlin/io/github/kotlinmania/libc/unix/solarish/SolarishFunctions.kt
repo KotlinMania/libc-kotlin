@@ -15,33 +15,19 @@ import io.github.kotlinmania.libc.unix.UintptrT
 import io.github.kotlinmania.libc.unix.solarish.illumos.LgrpAffinityT
 import io.github.kotlinmania.libc.unix.solarish.illumos.LgrpRsrcT
 import io.github.kotlinmania.libc.unix.sysconf
-import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
 import io.github.kotlinmania.rustlang.core.mem.sizeOfVal
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.ptr.constptr.isNull
+import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
 
-public fun interface PthreadCreateFCallback {
-    public operator fun invoke(arg0: MutPtr): MutPtr
-}
+internal fun cmsgHdrAlign(p: Int): Int = (p + CMSG_HDR_ALIGNMENT - 1) and (CMSG_HDR_ALIGNMENT - 1).inv()
 
-public fun interface GlobErrfuncCallback {
-    public operator fun invoke(epath: ConstPtr, errnum: CInt): CInt
-}
+internal fun cmsgDataAlign(p: Int): Int = (p + CMSG_DATA_ALIGNMENT - 1) and (CMSG_DATA_ALIGNMENT - 1).inv()
 
-public fun interface PthreadAtforkPrepareCallback {
-    public operator fun invoke()
-}
-
-public fun interface DlIteratePhdrCallbackCallback {
-    public operator fun invoke(info: MutPtr, size: ULong, data: MutPtr): CInt
-}
-
-public fun cmsgHdrAlign(p: Int): Int = (p + CMSG_HDR_ALIGNMENT - 1) and (CMSG_HDR_ALIGNMENT - 1).inv()
-
-public fun cmsgDataAlign(p: Int): Int = (p + CMSG_DATA_ALIGNMENT - 1) and (CMSG_DATA_ALIGNMENT - 1).inv()
-
-public fun cmsgData(cmsg: ConstPtr): MutPtr = MutPtr(cmsgDataAlign(ConstPtr((cmsg).rawAddress + ((1).toLong() * (Cmsghdr.typeLayout()).strideBytes)).rawAddress.toInt()).toLong())
+public fun cmsgData(cmsg: ConstPtr): MutPtr = MutPtr(cmsgDataAlign(cmsg.offset(1, Cmsghdr.typeLayout()).rawAddress.toInt()).toLong())
 
 public fun cmsgLen(length: CUint): CUint = cmsgDataAlign(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())).toUInt() + length
 
@@ -49,11 +35,11 @@ public fun cmsgFirsthdr(mhdr: ConstPtr): MutPtr =
     if ((((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControllen).toInt()) < sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())) {
         MutPtr(0L)
     } else {
-        MutPtr(((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControl).rawAddress, ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControl).rawMeta)
+        ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControl).let { ptrSrc -> MutPtr(ptrSrc.rawAddress, ptrSrc.rawMeta) }
     }
 
 public fun cmsgNxthdr(mhdr: ConstPtr, cmsg: ConstPtr): MutPtr {
-    if (((cmsg).rawAddress == 0L)) {
+    if (cmsg.isNull()) {
         return cmsgFirsthdr(mhdr)
     }
     val next = cmsgHdrAlign(cmsg.rawAddress.toInt() + ((Cmsghdr.typeLayout()).readNative((cmsg).rawAddress).cmsgLen).toInt() + sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout()))
@@ -68,35 +54,39 @@ public fun cmsgNxthdr(mhdr: ConstPtr, cmsg: ConstPtr): MutPtr {
 public fun cmsgSpace(length: CUint): CUint = cmsgHdrAlign(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout()) + length.toInt()).toUInt()
 
 public fun fdClr(fd: CInt, set: MutPtr) {
-    val bits = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0], PrimitiveLayouts.I64) * 8
+    val bits = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8
     val fd1 = fd
-    val cur = (FdSet.typeLayout()).readNative((set).rawAddress)
-    cur.fdsBits[fd1 / bits] = cur.fdsBits[fd1 / bits] and (1L shl (fd1 % bits)).inv()
-    (FdSet.typeLayout()).writeNative((set).rawAddress, cur)
+    (set).let { targetPtr ->
+        val targetLayout = FdSet.typeLayout()
+        val currentValue = targetLayout.readNative(targetPtr.rawAddress)
+        currentValue.fdsBits[fd1 / bits] = currentValue.fdsBits[fd1 / bits] and ((1L shl (fd1 % bits)).inv())
+        targetLayout.writeNative(targetPtr.rawAddress, currentValue)
+    }
     return
 }
 
 public fun fdIsset(fd: CInt, set: ConstPtr): Boolean {
-    val bits = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0], PrimitiveLayouts.I64) * 8
+    val bits = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8
     val fd1 = fd
     return ((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[fd1 / bits] and (1L shl (fd1 % bits))) != 0L
 }
 
 public fun fdSet(fd: CInt, set: MutPtr) {
-    val bits = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0], PrimitiveLayouts.I64) * 8
+    val bits = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8
     val fd1 = fd
-    val cur = (FdSet.typeLayout()).readNative((set).rawAddress)
-    cur.fdsBits[fd1 / bits] = cur.fdsBits[fd1 / bits] or (1L shl (fd1 % bits))
-    (FdSet.typeLayout()).writeNative((set).rawAddress, cur)
+    (set).let { targetPtr ->
+        val targetLayout = FdSet.typeLayout()
+        val currentValue = targetLayout.readNative(targetPtr.rawAddress)
+        currentValue.fdsBits[fd1 / bits] = currentValue.fdsBits[fd1 / bits] or (1L shl (fd1 % bits))
+        targetLayout.writeNative(targetPtr.rawAddress, currentValue)
+    }
     return
 }
 
 public fun fdZero(set: MutPtr) {
-    val cur = (FdSet.typeLayout()).readNative((set).rawAddress)
-    for (idx in cur.fdsBits.indices) {
-        cur.fdsBits[idx] = 0L
+    for (idx in ((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits).indices) {
+        ((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits)[idx] = 0L
     }
-    (FdSet.typeLayout()).writeNative((set).rawAddress, cur)
 }
 
 public fun sigrtmax(): CInt = sysconf(SC_SIGRT_MAX).toInt()
@@ -217,7 +207,7 @@ public expect fun ifNameindex(): MutPtr
 
 public expect fun ifFreenameindex(ptr: MutPtr)
 
-public expect fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt
+public expect fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt
 
 public expect fun pthreadAttrGetstack(attr: ConstPtr, stackaddr: MutPtr, stacksize: MutPtr): CInt
 
@@ -237,7 +227,7 @@ public expect fun pthreadSetnameNp(tid: PthreadT, name: ConstPtr): CInt
 
 public expect fun waitid(idtype: IdtypeT, id: IdT, infop: MutPtr, options: CInt): CInt
 
-public expect fun glob(pattern: ConstPtr, flags: CInt, errfunc: GlobErrfuncCallback?, pglob: MutPtr): CInt
+public expect fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt
 
 public expect fun globfree(pglob: MutPtr)
 
@@ -425,7 +415,7 @@ public expect fun nativeGetgrentR(grp: MutPtr, buf: MutPtr, buflen: CInt): MutPt
 
 public expect fun sigwait(set: ConstPtr, sig: MutPtr): CInt
 
-public expect fun pthreadAtfork(prepare: PthreadAtforkPrepareCallback?, parent: PthreadAtforkPrepareCallback?, child: PthreadAtforkPrepareCallback?): CInt
+public expect fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt
 
 public expect fun getgrgid(gid: GidT): MutPtr
 
@@ -562,7 +552,7 @@ public expect fun sysinfo(command: CInt, buf: MutPtr, count: CLong): CInt
 public expect fun faccessat(fd: CInt, path: ConstPtr, amode: CInt, flag: CInt): CInt
 
 // #include <link.h>
-public expect fun dlIteratePhdr(callback: DlIteratePhdrCallbackCallback?, data: MutPtr): CInt
+public expect fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt
 
 public expect fun getpagesize(): CInt
 
@@ -604,11 +594,11 @@ public expect fun aioWrite(aiocbp: MutPtr): CInt
 
 public expect fun lioListio(mode: CInt, aiocbList: ConstPtr, nitems: CInt, sevp: MutPtr): CInt
 
-public expect fun major(version: CInt, devnum: DevT): MajorT
+public expect fun externMajor(version: CInt, devnum: DevT): MajorT
 
-public expect fun minor(version: CInt, devnum: DevT): MinorT
+public expect fun externMinor(version: CInt, devnum: DevT): MinorT
 
-public expect fun makedev(version: CInt, majdev: MajorT, mindev: MinorT): DevT
+public expect fun externMakedev(version: CInt, majdev: MajorT, mindev: MinorT): DevT
 
 public expect fun arc4random(): UInt
 
@@ -650,8 +640,8 @@ public expect fun lgrpResources(cookie: LgrpCookieT, lgrp: LgrpIdT, lgrps: MutPt
 
 public expect fun lgrpRoot(cookie: LgrpCookieT): LgrpIdT
 
-public fun major(device: DevT): MajorT = major(NEWDEV, device)
+public fun major(device: DevT): MajorT = externMajor(NEWDEV, device)
 
-public fun minor(device: DevT): MinorT = minor(NEWDEV, device)
+public fun minor(device: DevT): MinorT = externMinor(NEWDEV, device)
 
-public fun makedev(maj: MajorT, min: MinorT): DevT = makedev(NEWDEV, maj, min)
+public fun makedev(maj: MajorT, min: MinorT): DevT = externMakedev(NEWDEV, maj, min)

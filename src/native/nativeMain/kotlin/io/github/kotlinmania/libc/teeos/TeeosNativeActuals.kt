@@ -1,4 +1,4 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.teeos
 
@@ -23,6 +23,7 @@ import io.github.kotlinmania.libc.teeos.cinterop.libcTeeosCalloc
 import io.github.kotlinmania.libc.teeos.cinterop.libcTeeosCeil
 import io.github.kotlinmania.libc.teeos.cinterop.libcTeeosCeilf
 import io.github.kotlinmania.libc.teeos.cinterop.libcTeeosClockGettime
+import io.github.kotlinmania.libc.teeos.cinterop.libcTeeosDiv
 import io.github.kotlinmania.libc.teeos.cinterop.libcTeeosEcvt
 import io.github.kotlinmania.libc.teeos.cinterop.libcTeeosErrnoLocation
 import io.github.kotlinmania.libc.teeos.cinterop.libcTeeosExp
@@ -153,9 +154,14 @@ import io.github.kotlinmania.libc.teeos.cinterop.libcTeeosWcslen
 import io.github.kotlinmania.libc.teeos.cinterop.libcTeeosWcstod
 import io.github.kotlinmania.libc.teeos.cinterop.libcTeeosWctob
 import io.github.kotlinmania.libc.teeos.cinterop.libcTeeosWmemchr
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
+import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
@@ -197,14 +203,14 @@ public actual fun memset(dest: MutPtr, c: CInt, n: SizeT): MutPtr =
     MutPtr(libcTeeosMemset(dest.rawAddress.toCPointer<ByteVar>(), c, n)?.toLong() ?: 0L)
 
 public actual fun pthreadSelf(): PthreadT =
-    (libcTeeosPthreadSelf()?.toLong() ?: 0L).toULong()
+    libcTeeosPthreadSelf()
 
 public actual fun pthreadJoin(native: PthreadT, value: MutPtr): CInt =
-    libcTeeosPthreadJoin(native.toLong().toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
+    libcTeeosPthreadJoin(native, value.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadExit(value: MutPtr): Nothing {
     libcTeeosPthreadExit(value.rawAddress.toCPointer<ByteVar>())
-    error("Unreachable noreturn C function pthreadExit")
+    kmAbort()
 }
 
 public actual fun pthreadAttrInit(attr: MutPtr): CInt =
@@ -228,8 +234,8 @@ public actual fun pthreadAttrSettee(attr: MutPtr, ca: CInt, taskId: CInt, shadow
 public actual fun schedYield(): CInt =
     libcTeeosSchedYield()
 
-public actual fun pthreadKeyCreate(key: MutPtr, dtor: PthreadKeyCreateDtorCallback?): CInt =
-    libcTeeosPthreadKeyCreate(key.rawAddress.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>())
+public actual fun pthreadKeyCreate(key: MutPtr, dtor: CFnPtr?): CInt =
+    libcTeeosPthreadKeyCreate(key.rawAddress.toCPointer<ByteVar>(), (dtor?.rawAddress ?: 0L).toCPointer<ByteVar>())
 
 public actual fun pthreadKeyDelete(key: PthreadKeyT): CInt =
     libcTeeosPthreadKeyDelete(key)
@@ -288,8 +294,8 @@ public actual fun pthreadCondTimedwait(cond: MutPtr, lock: MutPtr, abstime: Cons
 public actual fun pthreadMutexattrSetrobust(attr: MutPtr, robustness: CInt): CInt =
     libcTeeosPthreadMutexattrSetrobust(attr.rawAddress.toCPointer<ByteVar>(), robustness)
 
-public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt =
-    libcTeeosPthreadCreate(native.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
+public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
+    libcTeeosPthreadCreate(native.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), f.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadSpinInit(lock: MutPtr, pshared: CInt): CInt =
     libcTeeosPthreadSpinInit(lock.rawAddress.toCPointer<ByteVar>(), pshared)
@@ -307,13 +313,13 @@ public actual fun pthreadSpinUnlock(lock: MutPtr): CInt =
     libcTeeosPthreadSpinUnlock(lock.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadSetschedprio(native: PthreadT, priority: CInt): CInt =
-    libcTeeosPthreadSetschedprio(native.toLong().toCPointer<ByteVar>(), priority)
+    libcTeeosPthreadSetschedprio(native, priority)
 
-public actual fun pthreadOnce(pot: MutPtr, f: OnceFn?): CInt =
-    libcTeeosPthreadOnce(pot.rawAddress.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>())
+public actual fun pthreadOnce(pot: MutPtr, f: CFnPtr?): CInt =
+    libcTeeosPthreadOnce(pot.rawAddress.toCPointer<ByteVar>(), (f?.rawAddress ?: 0L).toCPointer<ByteVar>())
 
 public actual fun pthreadEqual(p1: PthreadT, p2: PthreadT): CInt =
-    libcTeeosPthreadEqual(p1.toLong().toCPointer<ByteVar>(), p2.toLong().toCPointer<ByteVar>())
+    libcTeeosPthreadEqual(p1, p2)
 
 public actual fun pthreadMutexattrSetprotocol(a: MutPtr, protocol: CInt): CInt =
     libcTeeosPthreadMutexattrSetprotocol(a.rawAddress.toCPointer<ByteVar>(), protocol)
@@ -322,10 +328,10 @@ public actual fun pthreadAttrSetstack(attr: MutPtr, stack: MutPtr, size: SizeT):
     libcTeeosPthreadAttrSetstack(attr.rawAddress.toCPointer<ByteVar>(), stack.rawAddress.toCPointer<ByteVar>(), size)
 
 public actual fun pthreadSetaffinityNp(td: PthreadT, size: SizeT, set: ConstPtr): CInt =
-    libcTeeosPthreadSetaffinityNp(td.toLong().toCPointer<ByteVar>(), size, set.rawAddress.toCPointer<ByteVar>())
+    libcTeeosPthreadSetaffinityNp(td, size, set.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadGetaffinityNp(td: PthreadT, size: SizeT, set: MutPtr): CInt =
-    libcTeeosPthreadGetaffinityNp(td.toLong().toCPointer<ByteVar>(), size, set.rawAddress.toCPointer<ByteVar>())
+    libcTeeosPthreadGetaffinityNp(td, size, set.rawAddress.toCPointer<ByteVar>())
 
 public actual fun printf(fmt: ConstPtr, vararg variadicArgs: Long): CInt =
     libcTeeosPrintf(fmt.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
@@ -347,7 +353,7 @@ public actual fun vsprintf(s: MutPtr, fmt: ConstPtr, ap: VaList): CInt =
 
 public actual fun abort(): Nothing {
     libcTeeosAbort()
-    error("Unreachable noreturn C function abort")
+    kmAbort()
 }
 
 public actual fun schedGetaffinity(pid: PidT, cpusetsize: SizeT, cpuset: MutPtr): CInt =
@@ -380,8 +386,8 @@ public actual fun getpid(): PidT =
 public actual fun gettimeofday(tv: MutPtr, tz: MutPtr): CInt =
     libcTeeosGettimeofday(tv.rawAddress.toCPointer<ByteVar>(), tz.rawAddress.toCPointer<ByteVar>())
 
-public actual fun strftime(restrict: MutPtr, sz: SizeT, restrict_2: ConstPtr, restrict_3: ConstPtr): SizeT =
-    libcTeeosStrftime(restrict.rawAddress.toCPointer<ByteVar>(), sz, restrict_2.rawAddress.toCPointer<ByteVar>(), restrict_3.rawAddress.toCPointer<ByteVar>())
+public actual fun strftime(restrict: MutPtr, sz: SizeT, restrict1: ConstPtr, restrict2: ConstPtr): SizeT =
+    libcTeeosStrftime(restrict.rawAddress.toCPointer<ByteVar>(), sz, restrict1.rawAddress.toCPointer<ByteVar>(), restrict2.rawAddress.toCPointer<ByteVar>())
 
 public actual fun time(t: MutPtr): TimeT =
     libcTeeosTime(t.rawAddress.toCPointer<ByteVar>())
@@ -570,11 +576,22 @@ public actual fun atol(s: ConstPtr): CLong =
 public actual fun atoll(s: ConstPtr): CLonglong =
     libcTeeosAtoll(s.rawAddress.toCPointer<ByteVar>())
 
-public actual fun bsearch(key: ConstPtr, base: ConstPtr, nel: SizeT, width: SizeT, cmp: Cmpfunc): MutPtr =
-    MutPtr(libcTeeosBsearch(key.rawAddress.toCPointer<ByteVar>(), base.rawAddress.toCPointer<ByteVar>(), nel, width, 0L.toCPointer<ByteVar>())?.toLong() ?: 0L)
+public actual fun bsearch(key: ConstPtr, base: ConstPtr, nel: SizeT, width: SizeT, cmp: CFnPtr): MutPtr =
+    MutPtr(libcTeeosBsearch(key.rawAddress.toCPointer<ByteVar>(), base.rawAddress.toCPointer<ByteVar>(), nel, width, cmp.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
-public actual fun div(num: CInt, den: CInt): DivT =
-    DivT()
+public actual fun div(num: CInt, den: CInt): DivT {
+    val kmRetLayout = DivT.TYPE_LAYOUT
+    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
+    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
+    var kmRetAddr = 0L
+    try {
+        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
+        libcTeeosDiv(num, den, kmRetAddr.toCPointer<ByteVar>())
+        return kmRetLayout.readNative(kmRetAddr)
+    } finally {
+        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
+    }
+}
 
 public actual fun ecvt(x: CDouble, n: CInt, dp: MutPtr, sign: MutPtr): MutPtr =
     MutPtr(libcTeeosEcvt(x, n, dp.rawAddress.toCPointer<ByteVar>(), sign.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
@@ -585,8 +602,8 @@ public actual fun imaxabs(a: IntmaxT): IntmaxT =
 public actual fun llabs(a: CLonglong): CLonglong =
     libcTeeosLlabs(a)
 
-public actual fun qsort(base: MutPtr, nel: SizeT, width: SizeT, cmp: Cmpfunc) {
-    libcTeeosQsort(base.rawAddress.toCPointer<ByteVar>(), nel, width, 0L.toCPointer<ByteVar>())
+public actual fun qsort(base: MutPtr, nel: SizeT, width: SizeT, cmp: CFnPtr) {
+    libcTeeosQsort(base.rawAddress.toCPointer<ByteVar>(), nel, width, cmp.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun strtoul(s: ConstPtr, p: MutPtr, base: CInt): CUlong =

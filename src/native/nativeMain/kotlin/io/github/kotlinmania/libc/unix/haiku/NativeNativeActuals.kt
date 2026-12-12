@@ -1,4 +1,4 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.haiku
 
@@ -26,6 +26,20 @@ import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeDevForP
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeDisableDebugger
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeEstimateMaxSchedulingLatency
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeExitThread
+import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeExternGetAreaInfo
+import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeExternGetImageInfo
+import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeExternGetNextAreaInfo
+import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeExternGetNextImageInfo
+import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeExternGetNextPortInfo
+import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeExternGetNextSemInfo
+import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeExternGetNextTeamInfo
+import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeExternGetNextThreadInfo
+import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeExternGetPortInfo
+import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeExternGetPortMessageInfoEtc
+import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeExternGetSemInfo
+import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeExternGetTeamInfo
+import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeExternGetTeamUsageInfo
+import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeExternGetThreadInfo
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeFindArea
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeFindDirectory
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeFindPath
@@ -63,30 +77,16 @@ import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeFsStatD
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeFsStatIndex
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeFsUnmountVolume
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeFsWriteAttr
-import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeGetAreaInfo
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeGetCpuInfoEtc
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeGetCpuTopologyInfo
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeGetCpuid
-import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeGetImageInfo
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeGetImageSymbol
-import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeGetNextAreaInfo
-import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeGetNextImageInfo
-import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeGetNextPortInfo
-import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeGetNextSemInfo
-import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeGetNextTeamInfo
-import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeGetNextThreadInfo
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeGetNthImageSymbol
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeGetPathForDirent
-import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeGetPortInfo
-import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeGetPortMessageInfoEtc
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeGetPthreadThreadId
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeGetSchedulerMode
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeGetSemCount
-import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeGetSemInfo
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeGetSystemInfo
-import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeGetTeamInfo
-import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeGetTeamUsageInfo
-import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeGetThreadInfo
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeHasData
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeIsComputerOn
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeIsComputerOnFire
@@ -135,9 +135,11 @@ import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeWaitFor
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeWaitForThread
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeWritePort
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeWritePortEtc
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
@@ -162,11 +164,11 @@ public actual fun resizeArea(id: AreaId, newSize: ULong): StatusT =
 public actual fun setAreaProtection(id: AreaId, newProtection: UInt): StatusT =
     libcUnixHaikuNativeSetAreaProtection(id, newProtection)
 
-public actual fun getAreaInfo(id: AreaId, areaInfo: MutPtr, size: ULong): StatusT =
-    libcUnixHaikuNativeGetAreaInfo(id, areaInfo.rawAddress.toCPointer<ByteVar>(), size)
+public actual fun externGetAreaInfo(id: AreaId, areaInfo: MutPtr, size: ULong): StatusT =
+    libcUnixHaikuNativeExternGetAreaInfo(id, areaInfo.rawAddress.toCPointer<ByteVar>(), size)
 
-public actual fun getNextAreaInfo(team: TeamId, cookie: MutPtr, areaInfo: MutPtr, size: ULong): StatusT =
-    libcUnixHaikuNativeGetNextAreaInfo(team, cookie.rawAddress.toCPointer<ByteVar>(), areaInfo.rawAddress.toCPointer<ByteVar>(), size)
+public actual fun externGetNextAreaInfo(team: TeamId, cookie: MutPtr, areaInfo: MutPtr, size: ULong): StatusT =
+    libcUnixHaikuNativeExternGetNextAreaInfo(team, cookie.rawAddress.toCPointer<ByteVar>(), areaInfo.rawAddress.toCPointer<ByteVar>(), size)
 
 public actual fun createPort(capacity: Int, name: ConstPtr): PortId =
     libcUnixHaikuNativeCreatePort(capacity, name.rawAddress.toCPointer<ByteVar>())
@@ -204,14 +206,14 @@ public actual fun portCount(port: PortId): SsizeT =
 public actual fun setPortOwner(port: PortId, team: TeamId): StatusT =
     libcUnixHaikuNativeSetPortOwner(port, team)
 
-public actual fun getPortInfo(port: PortId, buf: MutPtr, portInfoSize: SizeT): StatusT =
-    libcUnixHaikuNativeGetPortInfo(port, buf.rawAddress.toCPointer<ByteVar>(), portInfoSize)
+public actual fun externGetPortInfo(port: PortId, buf: MutPtr, portInfoSize: SizeT): StatusT =
+    libcUnixHaikuNativeExternGetPortInfo(port, buf.rawAddress.toCPointer<ByteVar>(), portInfoSize)
 
-public actual fun getNextPortInfo(port: PortId, cookie: MutPtr, portInfo: MutPtr, portInfoSize: SizeT): StatusT =
-    libcUnixHaikuNativeGetNextPortInfo(port, cookie.rawAddress.toCPointer<ByteVar>(), portInfo.rawAddress.toCPointer<ByteVar>(), portInfoSize)
+public actual fun externGetNextPortInfo(port: PortId, cookie: MutPtr, portInfo: MutPtr, portInfoSize: SizeT): StatusT =
+    libcUnixHaikuNativeExternGetNextPortInfo(port, cookie.rawAddress.toCPointer<ByteVar>(), portInfo.rawAddress.toCPointer<ByteVar>(), portInfoSize)
 
-public actual fun getPortMessageInfoEtc(port: PortId, info: MutPtr, infoSize: SizeT, flags: UInt, timeout: BigtimeT): StatusT =
-    libcUnixHaikuNativeGetPortMessageInfoEtc(port, info.rawAddress.toCPointer<ByteVar>(), infoSize, flags, timeout)
+public actual fun externGetPortMessageInfoEtc(port: PortId, info: MutPtr, infoSize: SizeT, flags: UInt, timeout: BigtimeT): StatusT =
+    libcUnixHaikuNativeExternGetPortMessageInfoEtc(port, info.rawAddress.toCPointer<ByteVar>(), infoSize, flags, timeout)
 
 public actual fun createSem(count: Int, name: ConstPtr): SemId =
     libcUnixHaikuNativeCreateSem(count, name.rawAddress.toCPointer<ByteVar>())
@@ -243,23 +245,23 @@ public actual fun getSemCount(id: SemId, threadCount: MutPtr): StatusT =
 public actual fun setSemOwner(id: SemId, team: TeamId): StatusT =
     libcUnixHaikuNativeSetSemOwner(id, team)
 
-public actual fun getSemInfo(id: SemId, info: MutPtr, infoSize: SizeT): StatusT =
-    libcUnixHaikuNativeGetSemInfo(id, info.rawAddress.toCPointer<ByteVar>(), infoSize)
+public actual fun externGetSemInfo(id: SemId, info: MutPtr, infoSize: SizeT): StatusT =
+    libcUnixHaikuNativeExternGetSemInfo(id, info.rawAddress.toCPointer<ByteVar>(), infoSize)
 
-public actual fun getNextSemInfo(team: TeamId, cookie: MutPtr, info: MutPtr, infoSize: SizeT): StatusT =
-    libcUnixHaikuNativeGetNextSemInfo(team, cookie.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), infoSize)
+public actual fun externGetNextSemInfo(team: TeamId, cookie: MutPtr, info: MutPtr, infoSize: SizeT): StatusT =
+    libcUnixHaikuNativeExternGetNextSemInfo(team, cookie.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), infoSize)
 
 public actual fun killTeam(team: TeamId): StatusT =
     libcUnixHaikuNativeKillTeam(team)
 
-public actual fun getTeamInfo(team: TeamId, info: MutPtr, size: SizeT): StatusT =
-    libcUnixHaikuNativeGetTeamInfo(team, info.rawAddress.toCPointer<ByteVar>(), size)
+public actual fun externGetTeamInfo(team: TeamId, info: MutPtr, size: SizeT): StatusT =
+    libcUnixHaikuNativeExternGetTeamInfo(team, info.rawAddress.toCPointer<ByteVar>(), size)
 
-public actual fun getNextTeamInfo(cookie: MutPtr, info: MutPtr, size: SizeT): StatusT =
-    libcUnixHaikuNativeGetNextTeamInfo(cookie.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), size)
+public actual fun externGetNextTeamInfo(cookie: MutPtr, info: MutPtr, size: SizeT): StatusT =
+    libcUnixHaikuNativeExternGetNextTeamInfo(cookie.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), size)
 
-public actual fun spawnThread(func: ThreadFunc, name: ConstPtr, priority: Int, data: MutPtr): ThreadId =
-    libcUnixHaikuNativeSpawnThread(0L.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), priority, data.rawAddress.toCPointer<ByteVar>())
+public actual fun spawnThread(func: CFnPtr, name: ConstPtr, priority: Int, data: MutPtr): ThreadId =
+    libcUnixHaikuNativeSpawnThread(func.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), priority, data.rawAddress.toCPointer<ByteVar>())
 
 public actual fun killThread(thread: ThreadId): StatusT =
     libcUnixHaikuNativeKillThread(thread)
@@ -289,8 +291,8 @@ public actual fun exitThread(status: StatusT) {
 public actual fun waitForThread(thread: ThreadId, returnValue: MutPtr): StatusT =
     libcUnixHaikuNativeWaitForThread(thread, returnValue.rawAddress.toCPointer<ByteVar>())
 
-public actual fun onExitThread(callback: OnExitThreadCallbackCallback, data: MutPtr): StatusT =
-    libcUnixHaikuNativeOnExitThread(0L.toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>())
+public actual fun onExitThread(callback: CFnPtr, data: MutPtr): StatusT =
+    libcUnixHaikuNativeOnExitThread(callback.rawAddress.toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>())
 
 public actual fun findThread(name: ConstPtr): ThreadId =
     libcUnixHaikuNativeFindThread(name.rawAddress.toCPointer<ByteVar>())
@@ -319,17 +321,17 @@ public actual fun snoozeEtc(amount: BigtimeT, timeBase: CInt, flags: UInt): Stat
 public actual fun snoozeUntil(time: BigtimeT, timeBase: CInt): StatusT =
     libcUnixHaikuNativeSnoozeUntil(time, timeBase)
 
-public actual fun getThreadInfo(id: ThreadId, info: MutPtr, size: SizeT): StatusT =
-    libcUnixHaikuNativeGetThreadInfo(id, info.rawAddress.toCPointer<ByteVar>(), size)
+public actual fun externGetThreadInfo(id: ThreadId, info: MutPtr, size: SizeT): StatusT =
+    libcUnixHaikuNativeExternGetThreadInfo(id, info.rawAddress.toCPointer<ByteVar>(), size)
 
-public actual fun getNextThreadInfo(team: TeamId, cookie: MutPtr, info: MutPtr, size: SizeT): StatusT =
-    libcUnixHaikuNativeGetNextThreadInfo(team, cookie.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), size)
+public actual fun externGetNextThreadInfo(team: TeamId, cookie: MutPtr, info: MutPtr, size: SizeT): StatusT =
+    libcUnixHaikuNativeExternGetNextThreadInfo(team, cookie.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), size)
 
 public actual fun getPthreadThreadId(thread: PthreadT): ThreadId =
-    libcUnixHaikuNativeGetPthreadThreadId(thread.toLong().toCPointer<ByteVar>())
+    libcUnixHaikuNativeGetPthreadThreadId(thread)
 
-public actual fun getTeamUsageInfo(team: TeamId, who: Int, info: MutPtr, size: SizeT): StatusT =
-    libcUnixHaikuNativeGetTeamUsageInfo(team, who, info.rawAddress.toCPointer<ByteVar>(), size)
+public actual fun externGetTeamUsageInfo(team: TeamId, who: Int, info: MutPtr, size: SizeT): StatusT =
+    libcUnixHaikuNativeExternGetTeamUsageInfo(team, who, info.rawAddress.toCPointer<ByteVar>(), size)
 
 public actual fun realTimeClock(): CUlong =
     libcUnixHaikuNativeRealTimeClock()
@@ -496,11 +498,11 @@ public actual fun clearCaches(address: MutPtr, length: SizeT, flags: UInt) {
     libcUnixHaikuNativeClearCaches(address.rawAddress.toCPointer<ByteVar>(), length, flags)
 }
 
-public actual fun getImageInfo(image: ImageId, info: MutPtr, size: SizeT): StatusT =
-    libcUnixHaikuNativeGetImageInfo(image, info.rawAddress.toCPointer<ByteVar>(), size)
+public actual fun externGetImageInfo(image: ImageId, info: MutPtr, size: SizeT): StatusT =
+    libcUnixHaikuNativeExternGetImageInfo(image, info.rawAddress.toCPointer<ByteVar>(), size)
 
-public actual fun getNextImageInfo(team: TeamId, cookie: MutPtr, info: MutPtr, size: SizeT): StatusT =
-    libcUnixHaikuNativeGetNextImageInfo(team, cookie.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), size)
+public actual fun externGetNextImageInfo(team: TeamId, cookie: MutPtr, info: MutPtr, size: SizeT): StatusT =
+    libcUnixHaikuNativeExternGetNextImageInfo(team, cookie.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), size)
 
 public actual fun findPath(codePointer: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, pathBuffer: MutPtr, bufferSize: ULong): StatusT =
     libcUnixHaikuNativeFindPath(codePointer.rawAddress.toCPointer<ByteVar>(), baseDirectory, subPath.rawAddress.toCPointer<ByteVar>(), pathBuffer.rawAddress.toCPointer<ByteVar>(), bufferSize)

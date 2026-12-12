@@ -3,142 +3,151 @@
 
 package io.github.kotlinmania.libc.new.apple.xnu.mach.arm.structs
 
-import io.github.kotlinmania.libc.U128
 import io.github.kotlinmania.libc.Uint128T
+import io.github.kotlinmania.rustlang.core.mem.FieldSpec
+import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
-import io.github.kotlinmania.rustlang.core.mem.TypeLayout
+import io.github.kotlinmania.rustlang.core.mem.ReprKind
+import io.github.kotlinmania.rustlang.core.mem.StructLayout
+import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
+import io.github.kotlinmania.rustlang.core.mem.fixedListTypeLayout
 
 // Header: `arm / _structs.h`
 //
 // <https://github.com/apple-oss-distributions/xnu/blob/main/osfmk/mach/arm/_structs.h>
 
-public data class DarwinArmExceptionState64(
-    public var far: ULong = 0uL,
-    public var esr: UInt = 0u,
-    public var exception: UInt = 0u,
+public open class DarwinArmExceptionState64(
+    public var far: ULong,
+    public var esr: UInt,
+    public var exception: UInt,
 ) {
+    public open fun clone(): DarwinArmExceptionState64 = DarwinArmExceptionState64(far, esr, exception)
+
+    override fun toString(): String = "DarwinArmExceptionState64(far=$far, esr=$esr, exception=$exception)"
+
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<DarwinArmExceptionState64> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<DarwinArmExceptionState64> {
-                override val alignBytes: Long = 8L
-                override val sizeBytes: Long = 16L
-                override fun readNative(addr: Long): DarwinArmExceptionState64 =
+        public val TYPE_LAYOUT: StructTypeLayout<DarwinArmExceptionState64> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "DarwinArmExceptionState64",
+                    fields =
+                        listOf(
+                            FieldSpec("far", 8L, 8L),
+                            FieldSpec("esr", 4L, 4L),
+                            FieldSpec("exception", 4L, 4L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
                     DarwinArmExceptionState64(
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 8L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 12L),
+                        (PrimitiveLayouts.U64).readNative(addr),
+                        (PrimitiveLayouts.U32).readNative(addr + 8L),
+                        (PrimitiveLayouts.U32).readNative(addr + 12L),
                     )
-                override fun writeNative(addr: Long, value: DarwinArmExceptionState64) {
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr, value.far)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 8L, value.esr)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 12L, value.exception)
-                }
-            }
+                },
+                { addr, value ->
+                    (PrimitiveLayouts.U64).writeNative(addr, value.far)
+                    (PrimitiveLayouts.U32).writeNative(addr + 8L, value.esr)
+                    (PrimitiveLayouts.U32).writeNative(addr + 12L, value.exception)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<DarwinArmExceptionState64> = TYPE_LAYOUT
     }
 }
 
-public data class DarwinArmThreadState64(
-    public var x: ULongArray = ULongArray(29),
-    public var fp: ULong = 0uL,
-    public var lr: ULong = 0uL,
-    public var sp: ULong = 0uL,
-    public var pc: ULong = 0uL,
-    public var cpsr: UInt = 0u,
-    public var pad: UInt = 0u,
+public open class DarwinArmThreadState64(
+    public var x: ULongArray,
+    public var fp: ULong,
+    public var lr: ULong,
+    public var sp: ULong,
+    public var pc: ULong,
+    public var cpsr: UInt,
+    public var pad: UInt,
 ) {
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is DarwinArmThreadState64) return false
-        if (!this.x.contentEquals(other.x)) return false
-        if (this.fp != other.fp) return false
-        if (this.lr != other.lr) return false
-        if (this.sp != other.sp) return false
-        if (this.pc != other.pc) return false
-        if (this.cpsr != other.cpsr) return false
-        if (this.pad != other.pad) return false
-        return true
-    }
+    public open fun clone(): DarwinArmThreadState64 = DarwinArmThreadState64(x, fp, lr, sp, pc, cpsr, pad)
 
-    override fun hashCode(): Int {
-        var result = this.x.contentHashCode()
-        result = 31 * result + this.fp.hashCode()
-        result = 31 * result + this.lr.hashCode()
-        result = 31 * result + this.sp.hashCode()
-        result = 31 * result + this.pc.hashCode()
-        result = 31 * result + this.cpsr.hashCode()
-        result = 31 * result + this.pad.hashCode()
-        return result
-    }
+    override fun toString(): String = "DarwinArmThreadState64(x=$x, fp=$fp, lr=$lr, sp=$sp, pc=$pc, cpsr=$cpsr, pad=$pad)"
 
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<DarwinArmThreadState64> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<DarwinArmThreadState64> {
-                override val alignBytes: Long = 8L
-                override val sizeBytes: Long = 272L
-                override fun readNative(addr: Long): DarwinArmThreadState64 =
+        public val TYPE_LAYOUT: StructTypeLayout<DarwinArmThreadState64> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "DarwinArmThreadState64",
+                    fields =
+                        listOf(
+                            FieldSpec("x", 232L, 8L),
+                            FieldSpec("fp", 8L, 8L),
+                            FieldSpec("lr", 8L, 8L),
+                            FieldSpec("sp", 8L, 8L),
+                            FieldSpec("pc", 8L, 8L),
+                            FieldSpec("cpsr", 4L, 4L),
+                            FieldSpec("pad", 4L, 4L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
                     DarwinArmThreadState64(
-                        (
-                            io.github.kotlinmania.rustlang.core.mem
-                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64, (29).toInt())
-                        ).readNative(addr).toULongArray(),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 232L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 240L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 248L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 256L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 264L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 268L),
+                        (PrimitiveArrayLayouts.uLongArray(29)).readNative(addr),
+                        (PrimitiveLayouts.U64).readNative(addr + 232L),
+                        (PrimitiveLayouts.U64).readNative(addr + 240L),
+                        (PrimitiveLayouts.U64).readNative(addr + 248L),
+                        (PrimitiveLayouts.U64).readNative(addr + 256L),
+                        (PrimitiveLayouts.U32).readNative(addr + 264L),
+                        (PrimitiveLayouts.U32).readNative(addr + 268L),
                     )
-                override fun writeNative(addr: Long, value: DarwinArmThreadState64) {
-                    (
-                        io.github.kotlinmania.rustlang.core.mem
-                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64, (29).toInt())
-                    ).writeNative(addr, value.x.toList())
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 232L, value.fp)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 240L, value.lr)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 248L, value.sp)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 256L, value.pc)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 264L, value.cpsr)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 268L, value.pad)
-                }
-            }
+                },
+                { addr, value ->
+                    (PrimitiveArrayLayouts.uLongArray(29)).writeNative(addr, value.x)
+                    (PrimitiveLayouts.U64).writeNative(addr + 232L, value.fp)
+                    (PrimitiveLayouts.U64).writeNative(addr + 240L, value.lr)
+                    (PrimitiveLayouts.U64).writeNative(addr + 248L, value.sp)
+                    (PrimitiveLayouts.U64).writeNative(addr + 256L, value.pc)
+                    (PrimitiveLayouts.U32).writeNative(addr + 264L, value.cpsr)
+                    (PrimitiveLayouts.U32).writeNative(addr + 268L, value.pad)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<DarwinArmThreadState64> = TYPE_LAYOUT
     }
 }
 
-public data class DarwinArmNeonState64(
-    public var v: List<Uint128T> = List(32) { U128() },
-    public var fpsr: UInt = 0u,
-    public var fpcr: UInt = 0u,
+public open class DarwinArmNeonState64(
+    public var v: List<Uint128T>,
+    public var fpsr: UInt,
+    public var fpcr: UInt,
 ) {
+    public open fun clone(): DarwinArmNeonState64 = DarwinArmNeonState64(v, fpsr, fpcr)
+
+    override fun toString(): String = "DarwinArmNeonState64(v=$v, fpsr=$fpsr, fpcr=$fpcr)"
+
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<DarwinArmNeonState64> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<DarwinArmNeonState64> {
-                override val alignBytes: Long = 16L
-                override val sizeBytes: Long = 528L
-                override fun readNative(addr: Long): DarwinArmNeonState64 =
+        public val TYPE_LAYOUT: StructTypeLayout<DarwinArmNeonState64> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "DarwinArmNeonState64",
+                    fields =
+                        listOf(
+                            FieldSpec("v", 512L, 16L),
+                            FieldSpec("fpsr", 4L, 4L),
+                            FieldSpec("fpcr", 4L, 4L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
                     DarwinArmNeonState64(
-                        (
-                            io.github.kotlinmania.rustlang.core.mem
-                                .FixedArrayTypeLayout(
-                                    io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
-                                        .u128Layout(::U128, { it.high }, { it.low }),
-                                    (32).toInt(),
-                                )
-                        ).readNative(addr),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 512L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 516L),
+                        (fixedListTypeLayout(PrimitiveLayouts.U128, 32)).readNative(addr),
+                        (PrimitiveLayouts.U32).readNative(addr + 512L),
+                        (PrimitiveLayouts.U32).readNative(addr + 516L),
                     )
-                override fun writeNative(addr: Long, value: DarwinArmNeonState64) {
-                    (
-                        io.github.kotlinmania.rustlang.core.mem
-                            .FixedArrayTypeLayout(
-                                io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
-                                    .u128Layout(::U128, { it.high }, { it.low }),
-                                (32).toInt(),
-                            )
-                    ).writeNative(addr, value.v)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 512L, value.fpsr)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 516L, value.fpcr)
-                }
-            }
+                },
+                { addr, value ->
+                    (fixedListTypeLayout(PrimitiveLayouts.U128, 32)).writeNative(addr, value.v)
+                    (PrimitiveLayouts.U32).writeNative(addr + 512L, value.fpsr)
+                    (PrimitiveLayouts.U32).writeNative(addr + 516L, value.fpcr)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<DarwinArmNeonState64> = TYPE_LAYOUT
     }
 }

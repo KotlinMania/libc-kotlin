@@ -31,7 +31,7 @@ extern KmNapiRegistrarNode* km_napi_registrar_head;
 
 namespace {
 
-static int64_t km_napi_arg_i64(const Napi::Value& v) {
+[[maybe_unused]] static inline int64_t km_napi_arg_i64(const Napi::Value& v) {
     if (v.IsNull() || v.IsUndefined()) return 0;
     if (v.IsString()) {
         std::string s = v.As<Napi::String>().Utf8Value();
@@ -41,7 +41,7 @@ static int64_t km_napi_arg_i64(const Napi::Value& v) {
     return 0;
 }
 
-static uint64_t km_napi_arg_u64(const Napi::Value& v) {
+[[maybe_unused]] static inline uint64_t km_napi_arg_u64(const Napi::Value& v) {
     if (v.IsNull() || v.IsUndefined()) return 0;
     if (v.IsString()) {
         std::string s = v.As<Napi::String>().Utf8Value();
@@ -293,7 +293,7 @@ static Napi::Value libcUnixHaikuNativeSetAreaProtection_napi(const Napi::Callbac
     return Napi::Number::New(km_env, static_cast<int32_t>(km_res));
 }
 
-static Napi::Value libcUnixHaikuNativeGetAreaInfo_napi(const Napi::CallbackInfo& km_info) {
+static Napi::Value libcUnixHaikuNativeExternGetAreaInfo_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t id = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* areaInfo = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
@@ -326,7 +326,7 @@ static Napi::Value libcUnixHaikuNativeGetAreaInfo_napi(const Napi::CallbackInfo&
     return Napi::Number::New(km_env, static_cast<int32_t>(km_res));
 }
 
-static Napi::Value libcUnixHaikuNativeGetNextAreaInfo_napi(const Napi::CallbackInfo& km_info) {
+static Napi::Value libcUnixHaikuNativeExternGetNextAreaInfo_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t team = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* cookie = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
@@ -776,7 +776,7 @@ static Napi::Value libcUnixHaikuNativeSetPortOwner_napi(const Napi::CallbackInfo
     return Napi::Number::New(km_env, static_cast<int32_t>(km_res));
 }
 
-static Napi::Value libcUnixHaikuNativeGetPortInfo_napi(const Napi::CallbackInfo& km_info) {
+static Napi::Value libcUnixHaikuNativeExternGetPortInfo_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t port = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* buf = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
@@ -809,7 +809,7 @@ static Napi::Value libcUnixHaikuNativeGetPortInfo_napi(const Napi::CallbackInfo&
     return Napi::Number::New(km_env, static_cast<int32_t>(km_res));
 }
 
-static Napi::Value libcUnixHaikuNativeGetNextPortInfo_napi(const Napi::CallbackInfo& km_info) {
+static Napi::Value libcUnixHaikuNativeExternGetNextPortInfo_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t port = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* cookie = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
@@ -843,7 +843,7 @@ static Napi::Value libcUnixHaikuNativeGetNextPortInfo_napi(const Napi::CallbackI
     return Napi::Number::New(km_env, static_cast<int32_t>(km_res));
 }
 
-static Napi::Value libcUnixHaikuNativeGetPortMessageInfoEtc_napi(const Napi::CallbackInfo& km_info) {
+static Napi::Value libcUnixHaikuNativeExternGetPortMessageInfoEtc_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t port = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* info = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
@@ -1221,7 +1221,7 @@ static Napi::Value libcUnixHaikuNativeSetSemOwner_napi(const Napi::CallbackInfo&
     return Napi::Number::New(km_env, static_cast<int32_t>(km_res));
 }
 
-static Napi::Value libcUnixHaikuNativeGetSemInfo_napi(const Napi::CallbackInfo& km_info) {
+static Napi::Value libcUnixHaikuNativeExternGetSemInfo_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t id = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* info = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
@@ -1254,7 +1254,7 @@ static Napi::Value libcUnixHaikuNativeGetSemInfo_napi(const Napi::CallbackInfo& 
     return Napi::Number::New(km_env, static_cast<int32_t>(km_res));
 }
 
-static Napi::Value libcUnixHaikuNativeGetNextSemInfo_napi(const Napi::CallbackInfo& km_info) {
+static Napi::Value libcUnixHaikuNativeExternGetNextSemInfo_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t team = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* cookie = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
@@ -1321,7 +1321,7 @@ static Napi::Value libcUnixHaikuNativeKillTeam_napi(const Napi::CallbackInfo& km
     return Napi::Number::New(km_env, static_cast<int32_t>(km_res));
 }
 
-static Napi::Value libcUnixHaikuNativeGetTeamInfo_napi(const Napi::CallbackInfo& km_info) {
+static Napi::Value libcUnixHaikuNativeExternGetTeamInfo_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t team = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* info = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
@@ -1354,7 +1354,7 @@ static Napi::Value libcUnixHaikuNativeGetTeamInfo_napi(const Napi::CallbackInfo&
     return Napi::Number::New(km_env, static_cast<int32_t>(km_res));
 }
 
-static Napi::Value libcUnixHaikuNativeGetNextTeamInfo_napi(const Napi::CallbackInfo& km_info) {
+static Napi::Value libcUnixHaikuNativeExternGetNextTeamInfo_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     void* cookie = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* info = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
@@ -2062,7 +2062,7 @@ static Napi::Value libcUnixHaikuNativeSnoozeUntil_napi(const Napi::CallbackInfo&
     return Napi::Number::New(km_env, static_cast<int32_t>(km_res));
 }
 
-static Napi::Value libcUnixHaikuNativeGetThreadInfo_napi(const Napi::CallbackInfo& km_info) {
+static Napi::Value libcUnixHaikuNativeExternGetThreadInfo_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t id = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* info = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
@@ -2095,7 +2095,7 @@ static Napi::Value libcUnixHaikuNativeGetThreadInfo_napi(const Napi::CallbackInf
     return Napi::Number::New(km_env, static_cast<int32_t>(km_res));
 }
 
-static Napi::Value libcUnixHaikuNativeGetNextThreadInfo_napi(const Napi::CallbackInfo& km_info) {
+static Napi::Value libcUnixHaikuNativeExternGetNextThreadInfo_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t team = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* cookie = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
@@ -2131,8 +2131,8 @@ static Napi::Value libcUnixHaikuNativeGetNextThreadInfo_napi(const Napi::Callbac
 
 static Napi::Value libcUnixHaikuNativeGetPthreadThreadId_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    void* thread = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
-    typedef int32_t (*km_fn_t)(void*);
+    uint64_t thread = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
+    typedef int32_t (*km_fn_t)(uint64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2162,7 +2162,7 @@ static Napi::Value libcUnixHaikuNativeGetPthreadThreadId_napi(const Napi::Callba
     return Napi::Number::New(km_env, static_cast<int32_t>(km_res));
 }
 
-static Napi::Value libcUnixHaikuNativeGetTeamUsageInfo_napi(const Napi::CallbackInfo& km_info) {
+static Napi::Value libcUnixHaikuNativeExternGetTeamUsageInfo_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t team = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t who = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
@@ -3987,7 +3987,7 @@ static Napi::Value libcUnixHaikuNativeClearCaches_napi(const Napi::CallbackInfo&
     return km_env.Undefined();
 }
 
-static Napi::Value libcUnixHaikuNativeGetImageInfo_napi(const Napi::CallbackInfo& km_info) {
+static Napi::Value libcUnixHaikuNativeExternGetImageInfo_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t image = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* info = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
@@ -4020,7 +4020,7 @@ static Napi::Value libcUnixHaikuNativeGetImageInfo_napi(const Napi::CallbackInfo
     return Napi::Number::New(km_env, static_cast<int32_t>(km_res));
 }
 
-static Napi::Value libcUnixHaikuNativeGetNextImageInfo_napi(const Napi::CallbackInfo& km_info) {
+static Napi::Value libcUnixHaikuNativeExternGetNextImageInfo_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t team = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* cookie = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
@@ -4362,8 +4362,8 @@ static void register_unix_haiku_native_napi(Napi::Env env, Napi::Object exports)
     exports.Set("libcUnixHaikuNativeDeleteArea", Napi::Function::New(env, libcUnixHaikuNativeDeleteArea_napi));
     exports.Set("libcUnixHaikuNativeResizeArea", Napi::Function::New(env, libcUnixHaikuNativeResizeArea_napi));
     exports.Set("libcUnixHaikuNativeSetAreaProtection", Napi::Function::New(env, libcUnixHaikuNativeSetAreaProtection_napi));
-    exports.Set("libcUnixHaikuNativeGetAreaInfo", Napi::Function::New(env, libcUnixHaikuNativeGetAreaInfo_napi));
-    exports.Set("libcUnixHaikuNativeGetNextAreaInfo", Napi::Function::New(env, libcUnixHaikuNativeGetNextAreaInfo_napi));
+    exports.Set("libcUnixHaikuNativeExternGetAreaInfo", Napi::Function::New(env, libcUnixHaikuNativeExternGetAreaInfo_napi));
+    exports.Set("libcUnixHaikuNativeExternGetNextAreaInfo", Napi::Function::New(env, libcUnixHaikuNativeExternGetNextAreaInfo_napi));
     exports.Set("libcUnixHaikuNativeCreatePort", Napi::Function::New(env, libcUnixHaikuNativeCreatePort_napi));
     exports.Set("libcUnixHaikuNativeFindPort", Napi::Function::New(env, libcUnixHaikuNativeFindPort_napi));
     exports.Set("libcUnixHaikuNativeReadPort", Napi::Function::New(env, libcUnixHaikuNativeReadPort_napi));
@@ -4376,9 +4376,9 @@ static void register_unix_haiku_native_napi(Napi::Env env, Napi::Object exports)
     exports.Set("libcUnixHaikuNativePortBufferSizeEtc", Napi::Function::New(env, libcUnixHaikuNativePortBufferSizeEtc_napi));
     exports.Set("libcUnixHaikuNativePortCount", Napi::Function::New(env, libcUnixHaikuNativePortCount_napi));
     exports.Set("libcUnixHaikuNativeSetPortOwner", Napi::Function::New(env, libcUnixHaikuNativeSetPortOwner_napi));
-    exports.Set("libcUnixHaikuNativeGetPortInfo", Napi::Function::New(env, libcUnixHaikuNativeGetPortInfo_napi));
-    exports.Set("libcUnixHaikuNativeGetNextPortInfo", Napi::Function::New(env, libcUnixHaikuNativeGetNextPortInfo_napi));
-    exports.Set("libcUnixHaikuNativeGetPortMessageInfoEtc", Napi::Function::New(env, libcUnixHaikuNativeGetPortMessageInfoEtc_napi));
+    exports.Set("libcUnixHaikuNativeExternGetPortInfo", Napi::Function::New(env, libcUnixHaikuNativeExternGetPortInfo_napi));
+    exports.Set("libcUnixHaikuNativeExternGetNextPortInfo", Napi::Function::New(env, libcUnixHaikuNativeExternGetNextPortInfo_napi));
+    exports.Set("libcUnixHaikuNativeExternGetPortMessageInfoEtc", Napi::Function::New(env, libcUnixHaikuNativeExternGetPortMessageInfoEtc_napi));
     exports.Set("libcUnixHaikuNativeCreateSem", Napi::Function::New(env, libcUnixHaikuNativeCreateSem_napi));
     exports.Set("libcUnixHaikuNativeDeleteSem", Napi::Function::New(env, libcUnixHaikuNativeDeleteSem_napi));
     exports.Set("libcUnixHaikuNativeAcquireSem", Napi::Function::New(env, libcUnixHaikuNativeAcquireSem_napi));
@@ -4389,11 +4389,11 @@ static void register_unix_haiku_native_napi(Napi::Env env, Napi::Object exports)
     exports.Set("libcUnixHaikuNativeSwitchSemEtc", Napi::Function::New(env, libcUnixHaikuNativeSwitchSemEtc_napi));
     exports.Set("libcUnixHaikuNativeGetSemCount", Napi::Function::New(env, libcUnixHaikuNativeGetSemCount_napi));
     exports.Set("libcUnixHaikuNativeSetSemOwner", Napi::Function::New(env, libcUnixHaikuNativeSetSemOwner_napi));
-    exports.Set("libcUnixHaikuNativeGetSemInfo", Napi::Function::New(env, libcUnixHaikuNativeGetSemInfo_napi));
-    exports.Set("libcUnixHaikuNativeGetNextSemInfo", Napi::Function::New(env, libcUnixHaikuNativeGetNextSemInfo_napi));
+    exports.Set("libcUnixHaikuNativeExternGetSemInfo", Napi::Function::New(env, libcUnixHaikuNativeExternGetSemInfo_napi));
+    exports.Set("libcUnixHaikuNativeExternGetNextSemInfo", Napi::Function::New(env, libcUnixHaikuNativeExternGetNextSemInfo_napi));
     exports.Set("libcUnixHaikuNativeKillTeam", Napi::Function::New(env, libcUnixHaikuNativeKillTeam_napi));
-    exports.Set("libcUnixHaikuNativeGetTeamInfo", Napi::Function::New(env, libcUnixHaikuNativeGetTeamInfo_napi));
-    exports.Set("libcUnixHaikuNativeGetNextTeamInfo", Napi::Function::New(env, libcUnixHaikuNativeGetNextTeamInfo_napi));
+    exports.Set("libcUnixHaikuNativeExternGetTeamInfo", Napi::Function::New(env, libcUnixHaikuNativeExternGetTeamInfo_napi));
+    exports.Set("libcUnixHaikuNativeExternGetNextTeamInfo", Napi::Function::New(env, libcUnixHaikuNativeExternGetNextTeamInfo_napi));
     exports.Set("libcUnixHaikuNativeSpawnThread", Napi::Function::New(env, libcUnixHaikuNativeSpawnThread_napi));
     exports.Set("libcUnixHaikuNativeKillThread", Napi::Function::New(env, libcUnixHaikuNativeKillThread_napi));
     exports.Set("libcUnixHaikuNativeResumeThread", Napi::Function::New(env, libcUnixHaikuNativeResumeThread_napi));
@@ -4414,10 +4414,10 @@ static void register_unix_haiku_native_napi(Napi::Env env, Napi::Object exports)
     exports.Set("libcUnixHaikuNativeSnooze", Napi::Function::New(env, libcUnixHaikuNativeSnooze_napi));
     exports.Set("libcUnixHaikuNativeSnoozeEtc", Napi::Function::New(env, libcUnixHaikuNativeSnoozeEtc_napi));
     exports.Set("libcUnixHaikuNativeSnoozeUntil", Napi::Function::New(env, libcUnixHaikuNativeSnoozeUntil_napi));
-    exports.Set("libcUnixHaikuNativeGetThreadInfo", Napi::Function::New(env, libcUnixHaikuNativeGetThreadInfo_napi));
-    exports.Set("libcUnixHaikuNativeGetNextThreadInfo", Napi::Function::New(env, libcUnixHaikuNativeGetNextThreadInfo_napi));
+    exports.Set("libcUnixHaikuNativeExternGetThreadInfo", Napi::Function::New(env, libcUnixHaikuNativeExternGetThreadInfo_napi));
+    exports.Set("libcUnixHaikuNativeExternGetNextThreadInfo", Napi::Function::New(env, libcUnixHaikuNativeExternGetNextThreadInfo_napi));
     exports.Set("libcUnixHaikuNativeGetPthreadThreadId", Napi::Function::New(env, libcUnixHaikuNativeGetPthreadThreadId_napi));
-    exports.Set("libcUnixHaikuNativeGetTeamUsageInfo", Napi::Function::New(env, libcUnixHaikuNativeGetTeamUsageInfo_napi));
+    exports.Set("libcUnixHaikuNativeExternGetTeamUsageInfo", Napi::Function::New(env, libcUnixHaikuNativeExternGetTeamUsageInfo_napi));
     exports.Set("libcUnixHaikuNativeRealTimeClock", Napi::Function::New(env, libcUnixHaikuNativeRealTimeClock_napi));
     exports.Set("libcUnixHaikuNativeSetRealTimeClock", Napi::Function::New(env, libcUnixHaikuNativeSetRealTimeClock_napi));
     exports.Set("libcUnixHaikuNativeRealTimeClockUsecs", Napi::Function::New(env, libcUnixHaikuNativeRealTimeClockUsecs_napi));
@@ -4471,8 +4471,8 @@ static void register_unix_haiku_native_napi(Napi::Env env, Napi::Object exports)
     exports.Set("libcUnixHaikuNativeGetImageSymbol", Napi::Function::New(env, libcUnixHaikuNativeGetImageSymbol_napi));
     exports.Set("libcUnixHaikuNativeGetNthImageSymbol", Napi::Function::New(env, libcUnixHaikuNativeGetNthImageSymbol_napi));
     exports.Set("libcUnixHaikuNativeClearCaches", Napi::Function::New(env, libcUnixHaikuNativeClearCaches_napi));
-    exports.Set("libcUnixHaikuNativeGetImageInfo", Napi::Function::New(env, libcUnixHaikuNativeGetImageInfo_napi));
-    exports.Set("libcUnixHaikuNativeGetNextImageInfo", Napi::Function::New(env, libcUnixHaikuNativeGetNextImageInfo_napi));
+    exports.Set("libcUnixHaikuNativeExternGetImageInfo", Napi::Function::New(env, libcUnixHaikuNativeExternGetImageInfo_napi));
+    exports.Set("libcUnixHaikuNativeExternGetNextImageInfo", Napi::Function::New(env, libcUnixHaikuNativeExternGetNextImageInfo_napi));
     exports.Set("libcUnixHaikuNativeFindPath", Napi::Function::New(env, libcUnixHaikuNativeFindPath_napi));
     exports.Set("libcUnixHaikuNativeFindPathEtc", Napi::Function::New(env, libcUnixHaikuNativeFindPathEtc_napi));
     exports.Set("libcUnixHaikuNativeFindPathForPath", Napi::Function::New(env, libcUnixHaikuNativeFindPathForPath_napi));

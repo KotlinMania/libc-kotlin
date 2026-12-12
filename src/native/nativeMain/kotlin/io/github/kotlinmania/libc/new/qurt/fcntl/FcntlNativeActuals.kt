@@ -1,4 +1,4 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.new.qurt.fcntl
 
@@ -9,6 +9,7 @@ import io.github.kotlinmania.libc.new.qurt.fcntl.cinterop.libcNewQurtFcntlFcntl
 import io.github.kotlinmania.libc.new.qurt.fcntl.cinterop.libcNewQurtFcntlOpen
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import kotlinx.cinterop.ByteVar
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 
 public actual fun open(pathname: ConstPtr, flags: CInt, vararg variadicArgs: Long): CInt =

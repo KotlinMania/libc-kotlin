@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.newlib
 
@@ -10,6 +10,7 @@ import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.unix.GidT
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.UidT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -49,8 +50,25 @@ private object UnixNewlibJniBridge {
                 return
             }
         }
-        val resourcePath = "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName"
-        val stream = UnixNewlibJniBridge::class.java.classLoader?.getResourceAsStream(resourcePath)
+        val preferDebug =
+            System.getProperty("kotlinmania.ffi.debug", "").equals("true", ignoreCase = true) ||
+                System.getenv("KOTLINMANIA_FFI_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
+        val resourcePaths =
+            if (preferDebug) {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                )
+            } else {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                )
+            }
+        val stream =
+            resourcePaths.firstNotNullOfOrNull { path ->
+                UnixNewlibJniBridge::class.java.classLoader?.getResourceAsStream(path)
+            }
         if (stream != null) {
             val suffix = "." + libFileName.substringAfterLast('.')
             val extracted =
@@ -130,7 +148,7 @@ private object UnixNewlibJniBridge {
     external fun libcUnixNewlibGettimeofday(tp: Long, tz: Long): Int
 
     @JvmStatic
-    external fun libcUnixNewlibGetgrgidR(gid: Short, grp: Long, buf: Long, buflen: Long, result: Long): Int
+    external fun libcUnixNewlibGetgrgidR(gid: Int, grp: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
     external fun libcUnixNewlibSigaltstack(ss: Long, oss: Long): Int
@@ -166,7 +184,7 @@ private object UnixNewlibJniBridge {
     external fun libcUnixNewlibGetpwnamR(name: Long, pwd: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
-    external fun libcUnixNewlibGetpwuidR(uid: Short, pwd: Long, buf: Long, buflen: Long, result: Long): Int
+    external fun libcUnixNewlibGetpwuidR(uid: Int, pwd: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
     external fun libcUnixNewlibSigwait(set: Long, sig: Long): Int
@@ -175,7 +193,7 @@ private object UnixNewlibJniBridge {
     external fun libcUnixNewlibPthreadAtfork(prepare: Long, parent: Long, child: Long): Int
 
     @JvmStatic
-    external fun libcUnixNewlibGetgrgid(gid: Short): Long
+    external fun libcUnixNewlibGetgrgid(gid: Int): Long
 
     @JvmStatic
     external fun libcUnixNewlibPopen(command: Long, mode: Long): Long
@@ -246,7 +264,7 @@ public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
     UnixNewlibJniBridge.libcUnixNewlibGettimeofday(tp.rawAddress, tz.rawAddress)
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixNewlibJniBridge.libcUnixNewlibGetgrgidR(gid.toShort(), grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixNewlibJniBridge.libcUnixNewlibGetgrgidR(gid.toInt(), grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun sigaltstack(ss: ConstPtr, oss: MutPtr): CInt =
     UnixNewlibJniBridge.libcUnixNewlibSigaltstack(ss.rawAddress, oss.rawAddress)
@@ -282,16 +300,16 @@ public actual fun getpwnamR(name: ConstPtr, pwd: MutPtr, buf: MutPtr, buflen: Si
     UnixNewlibJniBridge.libcUnixNewlibGetpwnamR(name.rawAddress, pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixNewlibJniBridge.libcUnixNewlibGetpwuidR(uid.toShort(), pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixNewlibJniBridge.libcUnixNewlibGetpwuidR(uid.toInt(), pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
     UnixNewlibJniBridge.libcUnixNewlibSigwait(set.rawAddress, sig.rawAddress)
 
-public actual fun pthreadAtfork(prepare: PthreadAtforkPrepareCallback?, parent: PthreadAtforkPrepareCallback?, child: PthreadAtforkPrepareCallback?): CInt =
-    UnixNewlibJniBridge.libcUnixNewlibPthreadAtfork(0L, 0L, 0L)
+public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
+    UnixNewlibJniBridge.libcUnixNewlibPthreadAtfork((prepare?.rawAddress ?: 0L), (parent?.rawAddress ?: 0L), (child?.rawAddress ?: 0L))
 
 public actual fun getgrgid(gid: GidT): MutPtr =
-    MutPtr(UnixNewlibJniBridge.libcUnixNewlibGetgrgid(gid.toShort()))
+    MutPtr(UnixNewlibJniBridge.libcUnixNewlibGetgrgid(gid.toInt()))
 
 public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
     MutPtr(UnixNewlibJniBridge.libcUnixNewlibPopen(command.rawAddress, mode.rawAddress))

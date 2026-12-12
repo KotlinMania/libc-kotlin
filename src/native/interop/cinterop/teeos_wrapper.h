@@ -9,6 +9,79 @@
 extern "C" {
 #endif
 
+typedef struct km_c_Timespec {
+    int64_t tvSec;
+    int64_t tvNsec;
+} km_c_Timespec_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_Timespec_t) == 16, "km_c_Timespec_t size mismatch");
+_Static_assert(offsetof(km_c_Timespec_t, tvSec) == 0, "km_c_Timespec_t.tvSec offset mismatch");
+_Static_assert(offsetof(km_c_Timespec_t, tvNsec) == 8, "km_c_Timespec_t.tvNsec offset mismatch");
+#endif
+
+typedef struct km_c_Timeval {
+    int64_t tvSec;
+    int64_t tvUsec;
+} km_c_Timeval_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_Timeval_t) == 16, "km_c_Timeval_t size mismatch");
+_Static_assert(offsetof(km_c_Timeval_t, tvSec) == 0, "km_c_Timeval_t.tvSec offset mismatch");
+_Static_assert(offsetof(km_c_Timeval_t, tvUsec) == 8, "km_c_Timeval_t.tvUsec offset mismatch");
+#endif
+
+typedef struct km_c_Tm {
+    int32_t tmSec;
+    int32_t tmMin;
+    int32_t tmHour;
+    int32_t tmMday;
+    int32_t tmMon;
+    int32_t tmYear;
+    int32_t tmWday;
+    int32_t tmYday;
+    int32_t tmIsdst;
+    int64_t tmGmtoff;
+    void* tmZone;
+} km_c_Tm_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_Tm_t) == 56, "km_c_Tm_t size mismatch");
+_Static_assert(offsetof(km_c_Tm_t, tmSec) == 0, "km_c_Tm_t.tmSec offset mismatch");
+_Static_assert(offsetof(km_c_Tm_t, tmMin) == 4, "km_c_Tm_t.tmMin offset mismatch");
+_Static_assert(offsetof(km_c_Tm_t, tmHour) == 8, "km_c_Tm_t.tmHour offset mismatch");
+_Static_assert(offsetof(km_c_Tm_t, tmMday) == 12, "km_c_Tm_t.tmMday offset mismatch");
+_Static_assert(offsetof(km_c_Tm_t, tmMon) == 16, "km_c_Tm_t.tmMon offset mismatch");
+_Static_assert(offsetof(km_c_Tm_t, tmYear) == 20, "km_c_Tm_t.tmYear offset mismatch");
+_Static_assert(offsetof(km_c_Tm_t, tmWday) == 24, "km_c_Tm_t.tmWday offset mismatch");
+_Static_assert(offsetof(km_c_Tm_t, tmYday) == 28, "km_c_Tm_t.tmYday offset mismatch");
+_Static_assert(offsetof(km_c_Tm_t, tmIsdst) == 32, "km_c_Tm_t.tmIsdst offset mismatch");
+_Static_assert(offsetof(km_c_Tm_t, tmGmtoff) == 40, "km_c_Tm_t.tmGmtoff offset mismatch");
+_Static_assert(offsetof(km_c_Tm_t, tmZone) == 48, "km_c_Tm_t.tmZone offset mismatch");
+#endif
+
+typedef struct km_c_MbstateT {
+    uint32_t opaque1;
+    uint32_t opaque2;
+} km_c_MbstateT_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_MbstateT_t) == 8, "km_c_MbstateT_t size mismatch");
+_Static_assert(offsetof(km_c_MbstateT_t, opaque1) == 0, "km_c_MbstateT_t.opaque1 offset mismatch");
+_Static_assert(offsetof(km_c_MbstateT_t, opaque2) == 4, "km_c_MbstateT_t.opaque2 offset mismatch");
+#endif
+
+typedef struct km_c_DivT {
+    int32_t quot;
+    int32_t rem;
+} km_c_DivT_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_DivT_t) == 8, "km_c_DivT_t size mismatch");
+_Static_assert(offsetof(km_c_DivT_t, quot) == 0, "km_c_DivT_t.quot offset mismatch");
+_Static_assert(offsetof(km_c_DivT_t, rem) == 4, "km_c_DivT_t.rem offset mismatch");
+#endif
+
+typedef struct km_v_DivT {
+    int m0;
+    int m1;
+} km_v_DivT_t;
+
 void* libcTeeosCalloc(uint64_t nobj, uint64_t size);
 void* libcTeeosMalloc(uint64_t size);
 void* libcTeeosRealloc(void* p, uint64_t size);
@@ -21,8 +94,8 @@ int32_t libcTeeosMemcmp(void* cx, void* ct, uint64_t n);
 void* libcTeeosMemcpy(void* dest, void* src, uint64_t n);
 void* libcTeeosMemmove(void* dest, void* src, uint64_t n);
 void* libcTeeosMemset(void* dest, int32_t c, uint64_t n);
-void* libcTeeosPthreadSelf(void);
-int32_t libcTeeosPthreadJoin(void* native, void* value);
+uint64_t libcTeeosPthreadSelf(void);
+int32_t libcTeeosPthreadJoin(uint64_t native, void* value);
 void libcTeeosPthreadExit(void* value);
 int32_t libcTeeosPthreadAttrInit(void* attr);
 int32_t libcTeeosPthreadAttrDestroy(void* attr);
@@ -57,13 +130,13 @@ int32_t libcTeeosPthreadSpinDestroy(void* lock);
 int32_t libcTeeosPthreadSpinLock(void* lock);
 int32_t libcTeeosPthreadSpinTrylock(void* lock);
 int32_t libcTeeosPthreadSpinUnlock(void* lock);
-int32_t libcTeeosPthreadSetschedprio(void* native, int32_t priority);
+int32_t libcTeeosPthreadSetschedprio(uint64_t native, int32_t priority);
 int32_t libcTeeosPthreadOnce(void* pot, void* f);
-int32_t libcTeeosPthreadEqual(void* p1, void* p2);
+int32_t libcTeeosPthreadEqual(uint64_t p1, uint64_t p2);
 int32_t libcTeeosPthreadMutexattrSetprotocol(void* a, int32_t protocol);
 int32_t libcTeeosPthreadAttrSetstack(void* attr, void* stack, uint64_t size);
-int32_t libcTeeosPthreadSetaffinityNp(void* td, uint64_t size, void* set);
-int32_t libcTeeosPthreadGetaffinityNp(void* td, uint64_t size, void* set);
+int32_t libcTeeosPthreadSetaffinityNp(uint64_t td, uint64_t size, void* set);
+int32_t libcTeeosPthreadGetaffinityNp(uint64_t td, uint64_t size, void* set);
 int32_t libcTeeosPrintf(const char* fmt, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3);
 int32_t libcTeeosScanf(const char* fmt, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3);
 int32_t libcTeeosSnprintf(char* s, uint64_t n, const char* fmt, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3);
@@ -145,6 +218,7 @@ int32_t libcTeeosAtoi(const char* s);
 int64_t libcTeeosAtol(const char* s);
 int64_t libcTeeosAtoll(const char* s);
 void* libcTeeosBsearch(void* key, void* base, uint64_t nel, uint64_t width, void* cmp);
+void libcTeeosDiv(int32_t num, int32_t den, void* km_ret);
 char* libcTeeosEcvt(double x, int32_t n, void* dp, void* sign);
 int64_t libcTeeosImaxabs(int64_t a);
 int64_t libcTeeosLlabs(int64_t a);

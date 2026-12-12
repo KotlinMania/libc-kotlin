@@ -1,8 +1,9 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.hermit
 
 import io.github.kotlinmania.libc.*
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -165,12 +166,12 @@ public actual fun dealloc(ptr: MutPtr, size: ULong, align: ULong) {
 
 public actual fun exit(status: Int): Nothing {
     HermitJniBridge.libcHermitExit(status)
-    error("Unreachable noreturn C function exit")
+    kmAbort()
 }
 
 public actual fun abort(): Nothing {
     HermitJniBridge.libcHermitAbort()
-    error("Unreachable noreturn C function abort")
+    kmAbort()
 }
 
 public actual fun errno(): Int =

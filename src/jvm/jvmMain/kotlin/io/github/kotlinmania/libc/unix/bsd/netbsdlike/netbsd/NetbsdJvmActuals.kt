@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd
 
@@ -7,9 +7,6 @@ import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.new.netbsd.sys.types.CpuidT
-import io.github.kotlinmania.libc.new.netbsd.sys.types.LwpidT
-import io.github.kotlinmania.libc.new.netbsd.sys.types.MqdT
-import io.github.kotlinmania.libc.new.netbsd.sys.types.TimerT
 import io.github.kotlinmania.libc.unix.FILE
 import io.github.kotlinmania.libc.unix.IntmaxT
 import io.github.kotlinmania.libc.unix.LocaleT
@@ -20,7 +17,11 @@ import io.github.kotlinmania.libc.unix.UintmaxT
 import io.github.kotlinmania.libc.unix.bsd.NfdsT
 import io.github.kotlinmania.libc.unix.bsd.PthreadT
 import io.github.kotlinmania.libc.unix.bsd.SocklenT
+import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.LwpidT
+import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.MqdT
+import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.TimerT
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.ClockidT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -60,8 +61,25 @@ private object UnixBsdNetbsdlikeNetbsdJniBridge {
                 return
             }
         }
-        val resourcePath = "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName"
-        val stream = UnixBsdNetbsdlikeNetbsdJniBridge::class.java.classLoader?.getResourceAsStream(resourcePath)
+        val preferDebug =
+            System.getProperty("kotlinmania.ffi.debug", "").equals("true", ignoreCase = true) ||
+                System.getenv("KOTLINMANIA_FFI_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
+        val resourcePaths =
+            if (preferDebug) {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                )
+            } else {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                )
+            }
+        val stream =
+            resourcePaths.firstNotNullOfOrNull { path ->
+                UnixBsdNetbsdlikeNetbsdJniBridge::class.java.classLoader?.getResourceAsStream(path)
+            }
         if (stream != null) {
             val suffix = "." + libFileName.substringAfterLast('.')
             val extracted =
@@ -426,6 +444,9 @@ private object UnixBsdNetbsdlikeNetbsdJniBridge {
     external fun libcUnixBsdNetbsdlikeNetbsdGetgrentR(grp: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
+    external fun libcUnixBsdNetbsdlikeNetbsdEfopen(p: Long, m: Long): Long
+
+    @JvmStatic
     external fun libcUnixBsdNetbsdlikeNetbsdEmalloc(n: Long): Long
 
     @JvmStatic
@@ -667,31 +688,31 @@ public actual fun mount(src: ConstPtr, target: ConstPtr, flags: CInt, data: MutP
     UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMount(src.rawAddress, target.rawAddress, flags, data.rawAddress, size.toLong())
 
 public actual fun mqOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MqdT =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqOpen(name.rawAddress, oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toInt()
+    MutPtr(UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqOpen(name.rawAddress, oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L))
 
 public actual fun mqClose(mqd: MqdT): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqClose(mqd.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqClose(mqd.rawAddress)
 
 public actual fun mqGetattr(mqd: MqdT, attr: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqGetattr(mqd.toLong(), attr.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqGetattr(mqd.rawAddress, attr.rawAddress)
 
 public actual fun mqNotify(mqd: MqdT, notification: ConstPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqNotify(mqd.toLong(), notification.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqNotify(mqd.rawAddress, notification.rawAddress)
 
 public actual fun mqReceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr): SsizeT =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqReceive(mqd.toLong(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqReceive(mqd.rawAddress, msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress)
 
 public actual fun mqSend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqSend(mqd.toLong(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqSend(mqd.rawAddress, msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt())
 
 public actual fun mqSetattr(mqd: MqdT, newattr: ConstPtr, oldattr: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqSetattr(mqd.toLong(), newattr.rawAddress, oldattr.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqSetattr(mqd.rawAddress, newattr.rawAddress, oldattr.rawAddress)
 
 public actual fun mqTimedreceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr, absTimeout: ConstPtr): SsizeT =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqTimedreceive(mqd.toLong(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress, absTimeout.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqTimedreceive(mqd.rawAddress, msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress, absTimeout.rawAddress)
 
 public actual fun mqTimedsend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint, absTimeout: ConstPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqTimedsend(mqd.toLong(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt(), absTimeout.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqTimedsend(mqd.rawAddress, msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt(), absTimeout.rawAddress)
 
 public actual fun mqUnlink(name: ConstPtr): CInt =
     UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqUnlink(name.rawAddress)
@@ -786,8 +807,8 @@ public actual fun lwpSelf(): LwpidT =
 public actual fun memmem(haystack: ConstPtr, haystacklen: SizeT, needle: ConstPtr, needlelen: SizeT): MutPtr =
     MutPtr(UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMemmem(haystack.rawAddress, haystacklen.toLong(), needle.rawAddress, needlelen.toLong()))
 
-public actual fun dlIteratePhdr(callback: DlIteratePhdrCallbackCallback?, data: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdDlIteratePhdr(0L, data.rawAddress)
+public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdDlIteratePhdr((callback?.rawAddress ?: 0L), data.rawAddress)
 
 public actual fun dlauxinfo(): MutPtr =
     MutPtr(UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdDlauxinfo())
@@ -805,16 +826,16 @@ public actual fun timerCreate(clockid: ClockidT, sevp: MutPtr, timerid: MutPtr):
     UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdTimerCreate(clockid, sevp.rawAddress, timerid.rawAddress)
 
 public actual fun timerDelete(timerid: TimerT): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdTimerDelete(timerid.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdTimerDelete(timerid.rawAddress)
 
 public actual fun timerGetoverrun(timerid: TimerT): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdTimerGetoverrun(timerid.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdTimerGetoverrun(timerid.rawAddress)
 
 public actual fun timerGettime(timerid: TimerT, currValue: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdTimerGettime(timerid.toLong(), currValue.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdTimerGettime(timerid.rawAddress, currValue.rawAddress)
 
 public actual fun timerSettime(timerid: TimerT, flags: CInt, newValue: ConstPtr, oldValue: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdTimerSettime(timerid.toLong(), flags, newValue.rawAddress, oldValue.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdTimerSettime(timerid.rawAddress, flags, newValue.rawAddress, oldValue.rawAddress)
 
 public actual fun dlvsym(handle: MutPtr, symbol: ConstPtr, version: ConstPtr): MutPtr =
     MutPtr(UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdDlvsym(handle.rawAddress, symbol.rawAddress, version.rawAddress))
@@ -890,8 +911,8 @@ public actual fun timerfdGettime(fd: CInt, currValue: MutPtr): CInt =
 public actual fun timerfdSettime(fd: CInt, flags: CInt, newValue: ConstPtr, oldValue: MutPtr): CInt =
     UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdTimerfdSettime(fd, flags, newValue.rawAddress, oldValue.rawAddress)
 
-public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: QsortRComparCallback?, arg: MutPtr) {
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdQsortR(base.rawAddress, num.toLong(), size.toLong(), 0L, arg.rawAddress)
+public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?, arg: MutPtr) {
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdQsortR(base.rawAddress, num.toLong(), size.toLong(), (compar?.rawAddress ?: 0L), arg.rawAddress)
 }
 
 public actual fun aioRead(aiocbp: MutPtr): CInt =
@@ -925,7 +946,7 @@ public actual fun getgrentR(grp: MutPtr, buf: MutPtr, buflen: SizeT, result: Mut
     UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdGetgrentR(grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun efopen(p: ConstPtr, m: ConstPtr): FILE =
-    FILE()
+    FILE(UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdEfopen(p.rawAddress, m.rawAddress))
 
 public actual fun emalloc(n: SizeT): MutPtr =
     MutPtr(UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdEmalloc(n.toLong()))
@@ -964,8 +985,8 @@ public actual fun easprintf(string: MutPtr, fmt: ConstPtr, vararg variadicArgs: 
 public actual fun evasprintf(string: MutPtr, fmt: ConstPtr, vararg variadicArgs: Long): CInt =
     UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdEvasprintf(string.rawAddress, fmt.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
 
-public actual fun esetfunc(cb: EsetfuncCbCallback?): EsetfuncCbCallback? =
-    null
+public actual fun esetfunc(cb: CFnPtr?): CFnPtr? =
+    (UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdEsetfunc((cb?.rawAddress ?: 0L))).let { if (it == 0L) null else CFnPtr.fromRawAddress(it) }
 
 public actual fun securePath(path: ConstPtr): CInt =
     UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSecurePath(path.rawAddress)

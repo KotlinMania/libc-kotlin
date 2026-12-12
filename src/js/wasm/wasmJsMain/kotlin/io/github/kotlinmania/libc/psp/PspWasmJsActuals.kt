@@ -1,4445 +1,5202 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.js.ExperimentalWasmJsInterop::class)
+@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmJsInterop::class)
 
 package io.github.kotlinmania.libc.psp
 
 import io.github.kotlinmania.libc.*
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAlloc
+import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-@JsFun("() => { if (typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc !== null; if (typeof process === 'undefined' || !process.versions || !process.versions.node) { globalThis.__km_napi_libc = null; return false; } var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) { globalThis.__km_napi_libc = null; return false; } try { globalThis.__km_napi_libc = req('@kotlinmania/libc-native-bindings'); return true; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { globalThis.__km_napi_libc = req(c); return true; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } globalThis.__km_napi_libc = null; return false; }")
-private external fun initPspNapiAddon(): Boolean
+@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
+private external fun loadPspNapiAddon(): JsAny?
 
-private val pspNapiAvailable: Boolean = initPspNapiAddon()
+private val pspNapiAddon: JsAny? = loadPspNapiAddon()
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceAudioChRelease(p0)")
-private external fun wasmLibcPspSceAudioChRelease(p0: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceAudioChReserve(p0, p1, p2)")
+private external fun wasmLibcPspSceAudioChReserve(addon: JsAny?, p0: Int, p1: Int, p2: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceAudioOutput(p0, p1, p2)")
-private external fun wasmLibcPspSceAudioOutput(p0: Int, p1: Int, p2: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceAudioChRelease(p0)")
+private external fun wasmLibcPspSceAudioChRelease(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceAudioOutputBlocking(p0, p1, p2)")
-private external fun wasmLibcPspSceAudioOutputBlocking(p0: Int, p1: Int, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceAudioOutput(p0, p1, p2)")
+private external fun wasmLibcPspSceAudioOutput(addon: JsAny?, p0: Int, p1: Int, p2: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceAudioOutputPanned(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceAudioOutputPanned(p0: Int, p1: Int, p2: Int, p3: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceAudioOutputBlocking(p0, p1, p2)")
+private external fun wasmLibcPspSceAudioOutputBlocking(addon: JsAny?, p0: Int, p1: Int, p2: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceAudioOutputPannedBlocking(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceAudioOutputPannedBlocking(p0: Int, p1: Int, p2: Int, p3: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceAudioOutputPanned(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceAudioOutputPanned(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceAudioGetChannelRestLen(p0)")
-private external fun wasmLibcPspSceAudioGetChannelRestLen(p0: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceAudioOutputPannedBlocking(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceAudioOutputPannedBlocking(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceAudioGetChannelRestLength(p0)")
-private external fun wasmLibcPspSceAudioGetChannelRestLength(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceAudioGetChannelRestLen(p0)")
+private external fun wasmLibcPspSceAudioGetChannelRestLen(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceAudioSetChannelDataLen(p0, p1)")
-private external fun wasmLibcPspSceAudioSetChannelDataLen(p0: Int, p1: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceAudioGetChannelRestLength(p0)")
+private external fun wasmLibcPspSceAudioGetChannelRestLength(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceAudioChangeChannelVolume(p0, p1, p2)")
-private external fun wasmLibcPspSceAudioChangeChannelVolume(p0: Int, p1: Int, p2: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceAudioSetChannelDataLen(p0, p1)")
+private external fun wasmLibcPspSceAudioSetChannelDataLen(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceAudioOutput2Reserve(p0)")
-private external fun wasmLibcPspSceAudioOutput2Reserve(p0: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceAudioChangeChannelConfig(p0, p1)")
+private external fun wasmLibcPspSceAudioChangeChannelConfig(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceAudioOutput2Release()")
-private external fun wasmLibcPspSceAudioOutput2Release(): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceAudioChangeChannelVolume(p0, p1, p2)")
+private external fun wasmLibcPspSceAudioChangeChannelVolume(addon: JsAny?, p0: Int, p1: Int, p2: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceAudioOutput2ChangeLength(p0)")
-private external fun wasmLibcPspSceAudioOutput2ChangeLength(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceAudioOutput2Reserve(p0)")
+private external fun wasmLibcPspSceAudioOutput2Reserve(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceAudioOutput2OutputBlocking(p0, p1)")
-private external fun wasmLibcPspSceAudioOutput2OutputBlocking(p0: Int, p1: String): Int
+@JsFun("(addon) => addon.libcPspSceAudioOutput2Release()")
+private external fun wasmLibcPspSceAudioOutput2Release(addon: JsAny?): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceAudioOutput2GetRestSample()")
-private external fun wasmLibcPspSceAudioOutput2GetRestSample(): Int
+@JsFun("(addon, p0) => addon.libcPspSceAudioOutput2ChangeLength(p0)")
+private external fun wasmLibcPspSceAudioOutput2ChangeLength(addon: JsAny?, p0: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceAudioSRCChRelease()")
-private external fun wasmLibcPspSceAudioSRCChRelease(): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceAudioOutput2OutputBlocking(p0, p1)")
+private external fun wasmLibcPspSceAudioOutput2OutputBlocking(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceAudioSRCOutputBlocking(p0, p1)")
-private external fun wasmLibcPspSceAudioSRCOutputBlocking(p0: Int, p1: String): Int
+@JsFun("(addon) => addon.libcPspSceAudioOutput2GetRestSample()")
+private external fun wasmLibcPspSceAudioOutput2GetRestSample(addon: JsAny?): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceAudioInputInit(p0, p1, p2)")
-private external fun wasmLibcPspSceAudioInputInit(p0: Int, p1: Int, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceAudioSRCChReserve(p0, p1, p2)")
+private external fun wasmLibcPspSceAudioSRCChReserve(addon: JsAny?, p0: Int, p1: Int, p2: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceAudioInputInitEx(p0)")
-private external fun wasmLibcPspSceAudioInputInitEx(p0: String): Int
+@JsFun("(addon) => addon.libcPspSceAudioSRCChRelease()")
+private external fun wasmLibcPspSceAudioSRCChRelease(addon: JsAny?): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceAudioGetInputLength()")
-private external fun wasmLibcPspSceAudioGetInputLength(): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceAudioSRCOutputBlocking(p0, p1)")
+private external fun wasmLibcPspSceAudioSRCOutputBlocking(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceAudioWaitInputEnd()")
-private external fun wasmLibcPspSceAudioWaitInputEnd(): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceAudioInputInit(p0, p1, p2)")
+private external fun wasmLibcPspSceAudioInputInit(addon: JsAny?, p0: Int, p1: Int, p2: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceAudioPollInputEnd()")
-private external fun wasmLibcPspSceAudioPollInputEnd(): Int
+@JsFun("(addon, p0) => addon.libcPspSceAudioInputInitEx(p0)")
+private external fun wasmLibcPspSceAudioInputInitEx(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceAtracGetAtracID(p0)")
-private external fun wasmLibcPspSceAtracGetAtracID(p0: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceAudioInputBlocking(p0, p1, p2)")
+private external fun wasmLibcPspSceAudioInputBlocking(addon: JsAny?, p0: Int, p1: Int, p2: String)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceAtracSetDataAndGetID(p0, p1)")
-private external fun wasmLibcPspSceAtracSetDataAndGetID(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceAudioInput(p0, p1, p2)")
+private external fun wasmLibcPspSceAudioInput(addon: JsAny?, p0: Int, p1: Int, p2: String)
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcPspSceAtracDecodeData(p0, p1, p2, p3, p4)")
-private external fun wasmLibcPspSceAtracDecodeData(p0: Int, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(addon) => addon.libcPspSceAudioGetInputLength()")
+private external fun wasmLibcPspSceAudioGetInputLength(addon: JsAny?): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceAtracGetRemainFrame(p0, p1)")
-private external fun wasmLibcPspSceAtracGetRemainFrame(p0: Int, p1: String): Int
+@JsFun("(addon) => addon.libcPspSceAudioWaitInputEnd()")
+private external fun wasmLibcPspSceAudioWaitInputEnd(addon: JsAny?): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceAtracGetStreamDataInfo(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceAtracGetStreamDataInfo(p0: Int, p1: String, p2: String, p3: String): Int
+@JsFun("(addon) => addon.libcPspSceAudioPollInputEnd()")
+private external fun wasmLibcPspSceAudioPollInputEnd(addon: JsAny?): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceAtracAddStreamData(p0, p1)")
-private external fun wasmLibcPspSceAtracAddStreamData(p0: Int, p1: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceAtracGetAtracID(p0)")
+private external fun wasmLibcPspSceAtracGetAtracID(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceAtracGetBitrate(p0, p1)")
-private external fun wasmLibcPspSceAtracGetBitrate(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceAtracSetDataAndGetID(p0, p1)")
+private external fun wasmLibcPspSceAtracSetDataAndGetID(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceAtracSetLoopNum(p0, p1)")
-private external fun wasmLibcPspSceAtracSetLoopNum(p0: Int, p1: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceAtracDecodeData(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceAtracDecodeData(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceAtracReleaseAtracID(p0)")
-private external fun wasmLibcPspSceAtracReleaseAtracID(p0: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceAtracGetRemainFrame(p0, p1)")
+private external fun wasmLibcPspSceAtracGetRemainFrame(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceAtracGetNextSample(p0, p1)")
-private external fun wasmLibcPspSceAtracGetNextSample(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceAtracGetStreamDataInfo(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceAtracGetStreamDataInfo(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceAtracGetMaxSample(p0, p1)")
-private external fun wasmLibcPspSceAtracGetMaxSample(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceAtracAddStreamData(p0, p1)")
+private external fun wasmLibcPspSceAtracAddStreamData(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceAtracGetBufferInfoForReseting(p0, p1, p2)")
-private external fun wasmLibcPspSceAtracGetBufferInfoForReseting(p0: Int, p1: Int, p2: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceAtracGetBitrate(p0, p1)")
+private external fun wasmLibcPspSceAtracGetBitrate(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceAtracGetChannel(p0, p1)")
-private external fun wasmLibcPspSceAtracGetChannel(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceAtracSetLoopNum(p0, p1)")
+private external fun wasmLibcPspSceAtracSetLoopNum(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceAtracGetInternalErrorInfo(p0, p1)")
-private external fun wasmLibcPspSceAtracGetInternalErrorInfo(p0: Int, p1: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceAtracReleaseAtracID(p0)")
+private external fun wasmLibcPspSceAtracReleaseAtracID(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceAtracGetLoopStatus(p0, p1, p2)")
-private external fun wasmLibcPspSceAtracGetLoopStatus(p0: Int, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceAtracGetNextSample(p0, p1)")
+private external fun wasmLibcPspSceAtracGetNextSample(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceAtracGetNextDecodePosition(p0, p1)")
-private external fun wasmLibcPspSceAtracGetNextDecodePosition(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceAtracGetMaxSample(p0, p1)")
+private external fun wasmLibcPspSceAtracGetMaxSample(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceAtracGetSecondBufferInfo(p0, p1, p2)")
-private external fun wasmLibcPspSceAtracGetSecondBufferInfo(p0: Int, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceAtracGetBufferInfoForReseting(p0, p1, p2)")
+private external fun wasmLibcPspSceAtracGetBufferInfoForReseting(addon: JsAny?, p0: Int, p1: Int, p2: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceAtracGetSoundSample(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceAtracGetSoundSample(p0: Int, p1: String, p2: String, p3: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceAtracGetChannel(p0, p1)")
+private external fun wasmLibcPspSceAtracGetChannel(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceAtracResetPlayPosition(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceAtracResetPlayPosition(p0: Int, p1: Int, p2: Int, p3: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceAtracGetInternalErrorInfo(p0, p1)")
+private external fun wasmLibcPspSceAtracGetInternalErrorInfo(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceAtracSetData(p0, p1, p2)")
-private external fun wasmLibcPspSceAtracSetData(p0: Int, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceAtracGetLoopStatus(p0, p1, p2)")
+private external fun wasmLibcPspSceAtracGetLoopStatus(addon: JsAny?, p0: Int, p1: String, p2: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceAtracSetHalfwayBuffer(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceAtracSetHalfwayBuffer(p0: Int, p1: String, p2: Int, p3: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceAtracGetNextDecodePosition(p0, p1)")
+private external fun wasmLibcPspSceAtracGetNextDecodePosition(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceAtracSetHalfwayBufferAndGetID(p0, p1, p2)")
-private external fun wasmLibcPspSceAtracSetHalfwayBufferAndGetID(p0: String, p1: Int, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceAtracGetSecondBufferInfo(p0, p1, p2)")
+private external fun wasmLibcPspSceAtracGetSecondBufferInfo(addon: JsAny?, p0: Int, p1: String, p2: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceAtracSetSecondBuffer(p0, p1, p2)")
-private external fun wasmLibcPspSceAtracSetSecondBuffer(p0: Int, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceAtracGetSoundSample(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceAtracGetSoundSample(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceCtrlSetSamplingCycle(p0)")
-private external fun wasmLibcPspSceCtrlSetSamplingCycle(p0: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceAtracResetPlayPosition(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceAtracResetPlayPosition(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceCtrlGetSamplingCycle(p0)")
-private external fun wasmLibcPspSceCtrlGetSamplingCycle(p0: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceAtracSetData(p0, p1, p2)")
+private external fun wasmLibcPspSceAtracSetData(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceCtrlGetSamplingMode(p0)")
-private external fun wasmLibcPspSceCtrlGetSamplingMode(p0: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceAtracSetHalfwayBuffer(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceAtracSetHalfwayBuffer(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceCtrlPeekBufferPositive(p0, p1)")
-private external fun wasmLibcPspSceCtrlPeekBufferPositive(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceAtracSetHalfwayBufferAndGetID(p0, p1, p2)")
+private external fun wasmLibcPspSceAtracSetHalfwayBufferAndGetID(addon: JsAny?, p0: String, p1: Int, p2: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceCtrlPeekBufferNegative(p0, p1)")
-private external fun wasmLibcPspSceCtrlPeekBufferNegative(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceAtracSetSecondBuffer(p0, p1, p2)")
+private external fun wasmLibcPspSceAtracSetSecondBuffer(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceCtrlReadBufferPositive(p0, p1)")
-private external fun wasmLibcPspSceCtrlReadBufferPositive(p0: String, p1: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceCtrlSetSamplingCycle(p0)")
+private external fun wasmLibcPspSceCtrlSetSamplingCycle(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceCtrlReadBufferNegative(p0, p1)")
-private external fun wasmLibcPspSceCtrlReadBufferNegative(p0: String, p1: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceCtrlGetSamplingCycle(p0)")
+private external fun wasmLibcPspSceCtrlGetSamplingCycle(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceCtrlPeekLatch(p0)")
-private external fun wasmLibcPspSceCtrlPeekLatch(p0: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceCtrlSetSamplingMode(p0)")
+private external fun wasmLibcPspSceCtrlSetSamplingMode(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceCtrlReadLatch(p0)")
-private external fun wasmLibcPspSceCtrlReadLatch(p0: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceCtrlGetSamplingMode(p0)")
+private external fun wasmLibcPspSceCtrlGetSamplingMode(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceCtrlSetIdleCancelThreshold(p0, p1)")
-private external fun wasmLibcPspSceCtrlSetIdleCancelThreshold(p0: Int, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceCtrlPeekBufferPositive(p0, p1)")
+private external fun wasmLibcPspSceCtrlPeekBufferPositive(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceCtrlGetIdleCancelThreshold(p0, p1)")
-private external fun wasmLibcPspSceCtrlGetIdleCancelThreshold(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceCtrlPeekBufferNegative(p0, p1)")
+private external fun wasmLibcPspSceCtrlPeekBufferNegative(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceDisplayGetMode(p0, p1, p2)")
-private external fun wasmLibcPspSceDisplayGetMode(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceCtrlReadBufferPositive(p0, p1)")
+private external fun wasmLibcPspSceCtrlReadBufferPositive(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceDisplayGetVcount()")
-private external fun wasmLibcPspSceDisplayGetVcount(): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceCtrlReadBufferNegative(p0, p1)")
+private external fun wasmLibcPspSceCtrlReadBufferNegative(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceDisplayWaitVblank()")
-private external fun wasmLibcPspSceDisplayWaitVblank(): Int
+@JsFun("(addon, p0) => addon.libcPspSceCtrlPeekLatch(p0)")
+private external fun wasmLibcPspSceCtrlPeekLatch(addon: JsAny?, p0: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceDisplayWaitVblankCB()")
-private external fun wasmLibcPspSceDisplayWaitVblankCB(): Int
+@JsFun("(addon, p0) => addon.libcPspSceCtrlReadLatch(p0)")
+private external fun wasmLibcPspSceCtrlReadLatch(addon: JsAny?, p0: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceDisplayWaitVblankStart()")
-private external fun wasmLibcPspSceDisplayWaitVblankStart(): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceCtrlSetIdleCancelThreshold(p0, p1)")
+private external fun wasmLibcPspSceCtrlSetIdleCancelThreshold(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceDisplayWaitVblankStartCB()")
-private external fun wasmLibcPspSceDisplayWaitVblankStartCB(): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceCtrlGetIdleCancelThreshold(p0, p1)")
+private external fun wasmLibcPspSceCtrlGetIdleCancelThreshold(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceDisplayGetAccumulatedHcount()")
-private external fun wasmLibcPspSceDisplayGetAccumulatedHcount(): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceDisplaySetMode(p0, p1, p2)")
+private external fun wasmLibcPspSceDisplaySetMode(addon: JsAny?, p0: Int, p1: String, p2: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceDisplayGetCurrentHcount()")
-private external fun wasmLibcPspSceDisplayGetCurrentHcount(): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceDisplayGetMode(p0, p1, p2)")
+private external fun wasmLibcPspSceDisplayGetMode(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceDisplayGetFramePerSec()")
-private external fun wasmLibcPspSceDisplayGetFramePerSec(): Double
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceDisplaySetFrameBuf(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceDisplaySetFrameBuf(addon: JsAny?, p0: String, p1: String, p2: Int, p3: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceDisplayIsForeground()")
-private external fun wasmLibcPspSceDisplayIsForeground(): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceDisplayGetFrameBuf(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceDisplayGetFrameBuf(addon: JsAny?, p0: String, p1: String, p2: String, p3: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceDisplayIsVblank()")
-private external fun wasmLibcPspSceDisplayIsVblank(): Int
+@JsFun("(addon) => addon.libcPspSceDisplayGetVcount()")
+private external fun wasmLibcPspSceDisplayGetVcount(addon: JsAny?): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceGeEdramGetSize()")
-private external fun wasmLibcPspSceGeEdramGetSize(): Int
+@JsFun("(addon) => addon.libcPspSceDisplayWaitVblank()")
+private external fun wasmLibcPspSceDisplayWaitVblank(addon: JsAny?): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceGeEdramGetAddr()")
-private external fun wasmLibcPspSceGeEdramGetAddr(): String
+@JsFun("(addon) => addon.libcPspSceDisplayWaitVblankCB()")
+private external fun wasmLibcPspSceDisplayWaitVblankCB(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGeEdramSetAddrTranslation(p0)")
-private external fun wasmLibcPspSceGeEdramSetAddrTranslation(p0: Int): Int
+@JsFun("(addon) => addon.libcPspSceDisplayWaitVblankStart()")
+private external fun wasmLibcPspSceDisplayWaitVblankStart(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGeGetCmd(p0)")
-private external fun wasmLibcPspSceGeGetCmd(p0: Int): Int
+@JsFun("(addon) => addon.libcPspSceDisplayWaitVblankStartCB()")
+private external fun wasmLibcPspSceDisplayWaitVblankStartCB(addon: JsAny?): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceGeGetStack(p0, p1)")
-private external fun wasmLibcPspSceGeGetStack(p0: Int, p1: String): Int
+@JsFun("(addon) => addon.libcPspSceDisplayGetAccumulatedHcount()")
+private external fun wasmLibcPspSceDisplayGetAccumulatedHcount(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGeSaveContext(p0)")
-private external fun wasmLibcPspSceGeSaveContext(p0: String): Int
+@JsFun("(addon) => addon.libcPspSceDisplayGetCurrentHcount()")
+private external fun wasmLibcPspSceDisplayGetCurrentHcount(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGeRestoreContext(p0)")
-private external fun wasmLibcPspSceGeRestoreContext(p0: String): Int
+@JsFun("(addon) => addon.libcPspSceDisplayGetFramePerSec()")
+private external fun wasmLibcPspSceDisplayGetFramePerSec(addon: JsAny?): Double
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceGeListEnQueue(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceGeListEnQueue(p0: String, p1: String, p2: Int, p3: String): Int
+@JsFun("(addon) => addon.libcPspSceDisplayIsForeground()")
+private external fun wasmLibcPspSceDisplayIsForeground(addon: JsAny?): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceGeListEnQueueHead(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceGeListEnQueueHead(p0: String, p1: String, p2: Int, p3: String): Int
+@JsFun("(addon) => addon.libcPspSceDisplayIsVblank()")
+private external fun wasmLibcPspSceDisplayIsVblank(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGeListDeQueue(p0)")
-private external fun wasmLibcPspSceGeListDeQueue(p0: Int): Int
+@JsFun("(addon) => addon.libcPspSceGeEdramGetSize()")
+private external fun wasmLibcPspSceGeEdramGetSize(addon: JsAny?): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceGeListUpdateStallAddr(p0, p1)")
-private external fun wasmLibcPspSceGeListUpdateStallAddr(p0: Int, p1: String): Int
+@JsFun("(addon) => addon.libcPspSceGeEdramGetAddr()")
+private external fun wasmLibcPspSceGeEdramGetAddr(addon: JsAny?): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceGeBreak(p0, p1)")
-private external fun wasmLibcPspSceGeBreak(p0: Int, p1: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceGeEdramSetAddrTranslation(p0)")
+private external fun wasmLibcPspSceGeEdramSetAddrTranslation(addon: JsAny?, p0: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceGeContinue()")
-private external fun wasmLibcPspSceGeContinue(): Int
+@JsFun("(addon, p0) => addon.libcPspSceGeGetCmd(p0)")
+private external fun wasmLibcPspSceGeGetCmd(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGeSetCallback(p0)")
-private external fun wasmLibcPspSceGeSetCallback(p0: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceGeGetMtx(p0, p1)")
+private external fun wasmLibcPspSceGeGetMtx(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGeUnsetCallback(p0)")
-private external fun wasmLibcPspSceGeUnsetCallback(p0: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceGeGetStack(p0, p1)")
+private external fun wasmLibcPspSceGeGetStack(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceKernelExitGame()")
-private external fun wasmLibcPspSceKernelExitGame()
+@JsFun("(addon, p0) => addon.libcPspSceGeSaveContext(p0)")
+private external fun wasmLibcPspSceGeSaveContext(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceKernelLoadExec(p0, p1)")
-private external fun wasmLibcPspSceKernelLoadExec(p0: String, p1: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceGeRestoreContext(p0)")
+private external fun wasmLibcPspSceGeRestoreContext(addon: JsAny?, p0: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceKernelTotalFreeMemSize()")
-private external fun wasmLibcPspSceKernelTotalFreeMemSize(): String
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceGeListEnQueue(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceGeListEnQueue(addon: JsAny?, p0: String, p1: String, p2: Int, p3: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceKernelMaxFreeMemSize()")
-private external fun wasmLibcPspSceKernelMaxFreeMemSize(): String
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceGeListEnQueueHead(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceGeListEnQueueHead(addon: JsAny?, p0: String, p1: String, p2: Int, p3: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceKernelDevkitVersion()")
-private external fun wasmLibcPspSceKernelDevkitVersion(): Int
+@JsFun("(addon, p0) => addon.libcPspSceGeListDeQueue(p0)")
+private external fun wasmLibcPspSceGeListDeQueue(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceKernelSetCompiledSdkVersion(p0)")
-private external fun wasmLibcPspSceKernelSetCompiledSdkVersion(p0: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceGeListUpdateStallAddr(p0, p1)")
+private external fun wasmLibcPspSceGeListUpdateStallAddr(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceKernelGetCompiledSdkVersion()")
-private external fun wasmLibcPspSceKernelGetCompiledSdkVersion(): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceGeListSync(p0, p1)")
+private external fun wasmLibcPspSceGeListSync(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceKernelLibcTime(p0)")
-private external fun wasmLibcPspSceKernelLibcTime(p0: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceGeDrawSync(p0)")
+private external fun wasmLibcPspSceGeDrawSync(addon: JsAny?, p0: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceKernelLibcClock()")
-private external fun wasmLibcPspSceKernelLibcClock(): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceGeBreak(p0, p1)")
+private external fun wasmLibcPspSceGeBreak(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceKernelLibcGettimeofday(p0, p1)")
-private external fun wasmLibcPspSceKernelLibcGettimeofday(p0: String, p1: String): Int
+@JsFun("(addon) => addon.libcPspSceGeContinue()")
+private external fun wasmLibcPspSceGeContinue(addon: JsAny?): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceKernelDcacheWritebackAll()")
-private external fun wasmLibcPspSceKernelDcacheWritebackAll()
+@JsFun("(addon, p0) => addon.libcPspSceGeSetCallback(p0)")
+private external fun wasmLibcPspSceGeSetCallback(addon: JsAny?, p0: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceKernelDcacheWritebackInvalidateAll()")
-private external fun wasmLibcPspSceKernelDcacheWritebackInvalidateAll()
+@JsFun("(addon, p0) => addon.libcPspSceGeUnsetCallback(p0)")
+private external fun wasmLibcPspSceGeUnsetCallback(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceKernelDcacheWritebackRange(p0, p1)")
-private external fun wasmLibcPspSceKernelDcacheWritebackRange(p0: String, p1: Int)
+@JsFun("(addon) => addon.libcPspSceKernelExitGame()")
+private external fun wasmLibcPspSceKernelExitGame(addon: JsAny?)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceKernelDcacheWritebackInvalidateRange(p0, p1)")
-private external fun wasmLibcPspSceKernelDcacheWritebackInvalidateRange(p0: String, p1: Int)
+@JsFun("(addon, p0) => addon.libcPspSceKernelRegisterExitCallback(p0)")
+private external fun wasmLibcPspSceKernelRegisterExitCallback(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceKernelDcacheInvalidateRange(p0, p1)")
-private external fun wasmLibcPspSceKernelDcacheInvalidateRange(p0: String, p1: Int)
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelLoadExec(p0, p1)")
+private external fun wasmLibcPspSceKernelLoadExec(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceKernelIcacheInvalidateAll()")
-private external fun wasmLibcPspSceKernelIcacheInvalidateAll()
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceKernelAllocPartitionMemory(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceKernelAllocPartitionMemory(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: Int, p4: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceKernelIcacheInvalidateRange(p0, p1)")
-private external fun wasmLibcPspSceKernelIcacheInvalidateRange(p0: String, p1: Int)
+@JsFun("(addon, p0) => addon.libcPspSceKernelGetBlockHeadAddr(p0)")
+private external fun wasmLibcPspSceKernelGetBlockHeadAddr(addon: JsAny?, p0: Int): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceKernelUtilsMt19937Init(p0, p1)")
-private external fun wasmLibcPspSceKernelUtilsMt19937Init(p0: String, p1: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelFreePartitionMemory(p0)")
+private external fun wasmLibcPspSceKernelFreePartitionMemory(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceKernelUtilsMt19937UInt(p0)")
-private external fun wasmLibcPspSceKernelUtilsMt19937UInt(p0: String): Int
+@JsFun("(addon) => addon.libcPspSceKernelTotalFreeMemSize()")
+private external fun wasmLibcPspSceKernelTotalFreeMemSize(addon: JsAny?): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceKernelUtilsMd5Digest(p0, p1, p2)")
-private external fun wasmLibcPspSceKernelUtilsMd5Digest(p0: String, p1: Int, p2: String): Int
+@JsFun("(addon) => addon.libcPspSceKernelMaxFreeMemSize()")
+private external fun wasmLibcPspSceKernelMaxFreeMemSize(addon: JsAny?): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceKernelUtilsMd5BlockInit(p0)")
-private external fun wasmLibcPspSceKernelUtilsMd5BlockInit(p0: String): Int
+@JsFun("(addon) => addon.libcPspSceKernelDevkitVersion()")
+private external fun wasmLibcPspSceKernelDevkitVersion(addon: JsAny?): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceKernelUtilsMd5BlockUpdate(p0, p1, p2)")
-private external fun wasmLibcPspSceKernelUtilsMd5BlockUpdate(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelSetCompiledSdkVersion(p0)")
+private external fun wasmLibcPspSceKernelSetCompiledSdkVersion(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceKernelUtilsMd5BlockResult(p0, p1)")
-private external fun wasmLibcPspSceKernelUtilsMd5BlockResult(p0: String, p1: String): Int
+@JsFun("(addon) => addon.libcPspSceKernelGetCompiledSdkVersion()")
+private external fun wasmLibcPspSceKernelGetCompiledSdkVersion(addon: JsAny?): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceKernelUtilsSha1Digest(p0, p1, p2)")
-private external fun wasmLibcPspSceKernelUtilsSha1Digest(p0: String, p1: Int, p2: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelLibcTime(p0)")
+private external fun wasmLibcPspSceKernelLibcTime(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceKernelUtilsSha1BlockInit(p0)")
-private external fun wasmLibcPspSceKernelUtilsSha1BlockInit(p0: String): Int
+@JsFun("(addon) => addon.libcPspSceKernelLibcClock()")
+private external fun wasmLibcPspSceKernelLibcClock(addon: JsAny?): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceKernelUtilsSha1BlockUpdate(p0, p1, p2)")
-private external fun wasmLibcPspSceKernelUtilsSha1BlockUpdate(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelLibcGettimeofday(p0, p1)")
+private external fun wasmLibcPspSceKernelLibcGettimeofday(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceKernelUtilsSha1BlockResult(p0, p1)")
-private external fun wasmLibcPspSceKernelUtilsSha1BlockResult(p0: String, p1: String): Int
+@JsFun("(addon) => addon.libcPspSceKernelDcacheWritebackAll()")
+private external fun wasmLibcPspSceKernelDcacheWritebackAll(addon: JsAny?)
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceKernelRegisterSubIntrHandler(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceKernelRegisterSubIntrHandler(p0: Int, p1: Int, p2: String, p3: String): Int
+@JsFun("(addon) => addon.libcPspSceKernelDcacheWritebackInvalidateAll()")
+private external fun wasmLibcPspSceKernelDcacheWritebackInvalidateAll(addon: JsAny?)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceKernelReleaseSubIntrHandler(p0, p1)")
-private external fun wasmLibcPspSceKernelReleaseSubIntrHandler(p0: Int, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelDcacheWritebackRange(p0, p1)")
+private external fun wasmLibcPspSceKernelDcacheWritebackRange(addon: JsAny?, p0: String, p1: Int)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceKernelEnableSubIntr(p0, p1)")
-private external fun wasmLibcPspSceKernelEnableSubIntr(p0: Int, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelDcacheWritebackInvalidateRange(p0, p1)")
+private external fun wasmLibcPspSceKernelDcacheWritebackInvalidateRange(addon: JsAny?, p0: String, p1: Int)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceKernelDisableSubIntr(p0, p1)")
-private external fun wasmLibcPspSceKernelDisableSubIntr(p0: Int, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelDcacheInvalidateRange(p0, p1)")
+private external fun wasmLibcPspSceKernelDcacheInvalidateRange(addon: JsAny?, p0: String, p1: Int)
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceKernelCpuSuspendIntr()")
-private external fun wasmLibcPspSceKernelCpuSuspendIntr(): Int
+@JsFun("(addon) => addon.libcPspSceKernelIcacheInvalidateAll()")
+private external fun wasmLibcPspSceKernelIcacheInvalidateAll(addon: JsAny?)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceKernelCpuResumeIntr(p0)")
-private external fun wasmLibcPspSceKernelCpuResumeIntr(p0: Int)
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelIcacheInvalidateRange(p0, p1)")
+private external fun wasmLibcPspSceKernelIcacheInvalidateRange(addon: JsAny?, p0: String, p1: Int)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceKernelCpuResumeIntrWithSync(p0)")
-private external fun wasmLibcPspSceKernelCpuResumeIntrWithSync(p0: Int)
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelUtilsMt19937Init(p0, p1)")
+private external fun wasmLibcPspSceKernelUtilsMt19937Init(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceKernelIsCpuIntrSuspended(p0)")
-private external fun wasmLibcPspSceKernelIsCpuIntrSuspended(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelUtilsMt19937UInt(p0)")
+private external fun wasmLibcPspSceKernelUtilsMt19937UInt(addon: JsAny?, p0: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceKernelIsCpuIntrEnable()")
-private external fun wasmLibcPspSceKernelIsCpuIntrEnable(): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceKernelUtilsMd5Digest(p0, p1, p2)")
+private external fun wasmLibcPspSceKernelUtilsMd5Digest(addon: JsAny?, p0: String, p1: Int, p2: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceKernelSelfStopUnloadModule(p0, p1, p2)")
-private external fun wasmLibcPspSceKernelSelfStopUnloadModule(p0: Int, p1: String, p2: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelUtilsMd5BlockInit(p0)")
+private external fun wasmLibcPspSceKernelUtilsMd5BlockInit(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceKernelStopUnloadSelfModule(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceKernelStopUnloadSelfModule(p0: String, p1: String, p2: String, p3: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceKernelUtilsMd5BlockUpdate(p0, p1, p2)")
+private external fun wasmLibcPspSceKernelUtilsMd5BlockUpdate(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceKernelGetModuleIdList(p0, p1, p2)")
-private external fun wasmLibcPspSceKernelGetModuleIdList(p0: String, p1: Int, p2: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelUtilsMd5BlockResult(p0, p1)")
+private external fun wasmLibcPspSceKernelUtilsMd5BlockResult(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceKernelVolatileMemLock(p0, p1, p2)")
-private external fun wasmLibcPspSceKernelVolatileMemLock(p0: Int, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceKernelUtilsSha1Digest(p0, p1, p2)")
+private external fun wasmLibcPspSceKernelUtilsSha1Digest(addon: JsAny?, p0: String, p1: Int, p2: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceKernelVolatileMemTryLock(p0, p1, p2)")
-private external fun wasmLibcPspSceKernelVolatileMemTryLock(p0: Int, p1: String, p2: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelUtilsSha1BlockInit(p0)")
+private external fun wasmLibcPspSceKernelUtilsSha1BlockInit(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceKernelVolatileMemUnlock(p0)")
-private external fun wasmLibcPspSceKernelVolatileMemUnlock(p0: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceKernelUtilsSha1BlockUpdate(p0, p1, p2)")
+private external fun wasmLibcPspSceKernelUtilsSha1BlockUpdate(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceKernelExitThread(p0)")
-private external fun wasmLibcPspSceKernelExitThread(p0: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelUtilsSha1BlockResult(p0, p1)")
+private external fun wasmLibcPspSceKernelUtilsSha1BlockResult(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceKernelExitDeleteThread(p0)")
-private external fun wasmLibcPspSceKernelExitDeleteThread(p0: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceKernelRegisterSubIntrHandler(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceKernelRegisterSubIntrHandler(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceKernelSuspendDispatchThread()")
-private external fun wasmLibcPspSceKernelSuspendDispatchThread(): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelReleaseSubIntrHandler(p0, p1)")
+private external fun wasmLibcPspSceKernelReleaseSubIntrHandler(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceKernelResumeDispatchThread(p0)")
-private external fun wasmLibcPspSceKernelResumeDispatchThread(p0: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelEnableSubIntr(p0, p1)")
+private external fun wasmLibcPspSceKernelEnableSubIntr(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceKernelSleepThread()")
-private external fun wasmLibcPspSceKernelSleepThread(): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelDisableSubIntr(p0, p1)")
+private external fun wasmLibcPspSceKernelDisableSubIntr(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceKernelSleepThreadCB()")
-private external fun wasmLibcPspSceKernelSleepThreadCB(): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspQueryIntrHandlerInfo(p0, p1, p2)")
+private external fun wasmLibcPspQueryIntrHandlerInfo(addon: JsAny?, p0: Int, p1: Int, p2: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceKernelDelayThread(p0)")
-private external fun wasmLibcPspSceKernelDelayThread(p0: Int): Int
+@JsFun("(addon) => addon.libcPspSceKernelCpuSuspendIntr()")
+private external fun wasmLibcPspSceKernelCpuSuspendIntr(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceKernelDelayThreadCB(p0)")
-private external fun wasmLibcPspSceKernelDelayThreadCB(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelCpuResumeIntr(p0)")
+private external fun wasmLibcPspSceKernelCpuResumeIntr(addon: JsAny?, p0: Int)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceKernelDelaySysClockThread(p0)")
-private external fun wasmLibcPspSceKernelDelaySysClockThread(p0: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelCpuResumeIntrWithSync(p0)")
+private external fun wasmLibcPspSceKernelCpuResumeIntrWithSync(addon: JsAny?, p0: Int)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceKernelDelaySysClockThreadCB(p0)")
-private external fun wasmLibcPspSceKernelDelaySysClockThreadCB(p0: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelIsCpuIntrSuspended(p0)")
+private external fun wasmLibcPspSceKernelIsCpuIntrSuspended(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceKernelChangeCurrentThreadAttr(p0, p1)")
-private external fun wasmLibcPspSceKernelChangeCurrentThreadAttr(p0: Int, p1: Int): Int
+@JsFun("(addon) => addon.libcPspSceKernelIsCpuIntrEnable()")
+private external fun wasmLibcPspSceKernelIsCpuIntrEnable(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceKernelRotateThreadReadyQueue(p0)")
-private external fun wasmLibcPspSceKernelRotateThreadReadyQueue(p0: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceKernelLoadModule(p0, p1, p2)")
+private external fun wasmLibcPspSceKernelLoadModule(addon: JsAny?, p0: String, p1: Int, p2: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceKernelGetThreadId()")
-private external fun wasmLibcPspSceKernelGetThreadId(): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceKernelLoadModuleMs(p0, p1, p2)")
+private external fun wasmLibcPspSceKernelLoadModuleMs(addon: JsAny?, p0: String, p1: Int, p2: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceKernelGetThreadCurrentPriority()")
-private external fun wasmLibcPspSceKernelGetThreadCurrentPriority(): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceKernelLoadModuleByID(p0, p1, p2)")
+private external fun wasmLibcPspSceKernelLoadModuleByID(addon: JsAny?, p0: Int, p1: Int, p2: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceKernelCheckThreadStack()")
-private external fun wasmLibcPspSceKernelCheckThreadStack(): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceKernelLoadModuleBufferUsbWlan(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceKernelLoadModuleBufferUsbWlan(addon: JsAny?, p0: String, p1: String, p2: Int, p3: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceKernelCheckCallback()")
-private external fun wasmLibcPspSceKernelCheckCallback(): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceKernelStartModule(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceKernelStartModule(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceKernelReferSystemStatus(p0)")
-private external fun wasmLibcPspSceKernelReferSystemStatus(p0: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceKernelStopModule(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceKernelStopModule(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcPspSceKernelCreateFpl(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcPspSceKernelCreateFpl(p0: String, p1: Int, p2: Int, p3: Int, p4: Int, p5: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelUnloadModule(p0)")
+private external fun wasmLibcPspSceKernelUnloadModule(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceKernelUSec2SysClock(p0, p1)")
-private external fun wasmLibcPspSceKernelUSec2SysClock(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceKernelSelfStopUnloadModule(p0, p1, p2)")
+private external fun wasmLibcPspSceKernelSelfStopUnloadModule(addon: JsAny?, p0: Int, p1: String, p2: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceKernelUSec2SysClockWide(p0)")
-private external fun wasmLibcPspSceKernelUSec2SysClockWide(p0: Int): String
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceKernelStopUnloadSelfModule(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceKernelStopUnloadSelfModule(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceKernelSysClock2USec(p0, p1, p2)")
-private external fun wasmLibcPspSceKernelSysClock2USec(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelQueryModuleInfo(p0, p1)")
+private external fun wasmLibcPspSceKernelQueryModuleInfo(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceKernelSysClock2USecWide(p0, p1, p2)")
-private external fun wasmLibcPspSceKernelSysClock2USecWide(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceKernelGetModuleIdList(p0, p1, p2)")
+private external fun wasmLibcPspSceKernelGetModuleIdList(addon: JsAny?, p0: String, p1: Int, p2: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceKernelGetSystemTime(p0)")
-private external fun wasmLibcPspSceKernelGetSystemTime(p0: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceKernelVolatileMemLock(p0, p1, p2)")
+private external fun wasmLibcPspSceKernelVolatileMemLock(addon: JsAny?, p0: Int, p1: String, p2: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceKernelGetSystemTimeWide()")
-private external fun wasmLibcPspSceKernelGetSystemTimeWide(): String
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceKernelVolatileMemTryLock(p0, p1, p2)")
+private external fun wasmLibcPspSceKernelVolatileMemTryLock(addon: JsAny?, p0: Int, p1: String, p2: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceKernelGetSystemTimeLow()")
-private external fun wasmLibcPspSceKernelGetSystemTimeLow(): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelVolatileMemUnlock(p0)")
+private external fun wasmLibcPspSceKernelVolatileMemUnlock(addon: JsAny?, p0: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceKernelReferThreadProfiler()")
-private external fun wasmLibcPspSceKernelReferThreadProfiler(): String
+@JsFun("(addon) => addon.libcPspSceKernelStdin()")
+private external fun wasmLibcPspSceKernelStdin(addon: JsAny?): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceKernelReferGlobalProfiler()")
-private external fun wasmLibcPspSceKernelReferGlobalProfiler(): String
+@JsFun("(addon) => addon.libcPspSceKernelStdout()")
+private external fun wasmLibcPspSceKernelStdout(addon: JsAny?): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceUsbStart(p0, p1, p2)")
-private external fun wasmLibcPspSceUsbStart(p0: String, p1: Int, p2: String): Int
+@JsFun("(addon) => addon.libcPspSceKernelStderr()")
+private external fun wasmLibcPspSceKernelStderr(addon: JsAny?): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceUsbStop(p0, p1, p2)")
-private external fun wasmLibcPspSceUsbStop(p0: String, p1: Int, p2: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelGetThreadmanIdType(p0)")
+private external fun wasmLibcPspSceKernelGetThreadmanIdType(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUsbActivate(p0)")
-private external fun wasmLibcPspSceUsbActivate(p0: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcPspSceKernelCreateThread(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcPspSceKernelCreateThread(addon: JsAny?, p0: String, p1: String, p2: Int, p3: Int, p4: Int, p5: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUsbDeactivate(p0)")
-private external fun wasmLibcPspSceUsbDeactivate(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelDeleteThread(p0)")
+private external fun wasmLibcPspSceKernelDeleteThread(addon: JsAny?, p0: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUsbGetState()")
-private external fun wasmLibcPspSceUsbGetState(): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceKernelStartThread(p0, p1, p2)")
+private external fun wasmLibcPspSceKernelStartThread(addon: JsAny?, p0: Int, p1: String, p2: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUsbGetDrvState(p0)")
-private external fun wasmLibcPspSceUsbGetDrvState(p0: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelExitThread(p0)")
+private external fun wasmLibcPspSceKernelExitThread(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUsbCamSetupStill(p0)")
-private external fun wasmLibcPspSceUsbCamSetupStill(p0: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelExitDeleteThread(p0)")
+private external fun wasmLibcPspSceKernelExitDeleteThread(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUsbCamSetupStillEx(p0)")
-private external fun wasmLibcPspSceUsbCamSetupStillEx(p0: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelTerminateThread(p0)")
+private external fun wasmLibcPspSceKernelTerminateThread(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceUsbCamStillInputBlocking(p0, p1)")
-private external fun wasmLibcPspSceUsbCamStillInputBlocking(p0: String, p1: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelTerminateDeleteThread(p0)")
+private external fun wasmLibcPspSceKernelTerminateDeleteThread(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceUsbCamStillInput(p0, p1)")
-private external fun wasmLibcPspSceUsbCamStillInput(p0: String, p1: String): Int
+@JsFun("(addon) => addon.libcPspSceKernelSuspendDispatchThread()")
+private external fun wasmLibcPspSceKernelSuspendDispatchThread(addon: JsAny?): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUsbCamStillWaitInputEnd()")
-private external fun wasmLibcPspSceUsbCamStillWaitInputEnd(): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelResumeDispatchThread(p0)")
+private external fun wasmLibcPspSceKernelResumeDispatchThread(addon: JsAny?, p0: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUsbCamStillPollInputEnd()")
-private external fun wasmLibcPspSceUsbCamStillPollInputEnd(): Int
+@JsFun("(addon) => addon.libcPspSceKernelSleepThread()")
+private external fun wasmLibcPspSceKernelSleepThread(addon: JsAny?): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUsbCamStillCancelInput()")
-private external fun wasmLibcPspSceUsbCamStillCancelInput(): Int
+@JsFun("(addon) => addon.libcPspSceKernelSleepThreadCB()")
+private external fun wasmLibcPspSceKernelSleepThreadCB(addon: JsAny?): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUsbCamStillGetInputLength()")
-private external fun wasmLibcPspSceUsbCamStillGetInputLength(): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelWakeupThread(p0)")
+private external fun wasmLibcPspSceKernelWakeupThread(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceUsbCamSetupVideo(p0, p1, p2)")
-private external fun wasmLibcPspSceUsbCamSetupVideo(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelCancelWakeupThread(p0)")
+private external fun wasmLibcPspSceKernelCancelWakeupThread(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceUsbCamSetupVideoEx(p0, p1, p2)")
-private external fun wasmLibcPspSceUsbCamSetupVideoEx(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelSuspendThread(p0)")
+private external fun wasmLibcPspSceKernelSuspendThread(addon: JsAny?, p0: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUsbCamStartVideo()")
-private external fun wasmLibcPspSceUsbCamStartVideo(): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelResumeThread(p0)")
+private external fun wasmLibcPspSceKernelResumeThread(addon: JsAny?, p0: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUsbCamStopVideo()")
-private external fun wasmLibcPspSceUsbCamStopVideo(): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelWaitThreadEnd(p0, p1)")
+private external fun wasmLibcPspSceKernelWaitThreadEnd(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceUsbCamReadVideoFrameBlocking(p0, p1)")
-private external fun wasmLibcPspSceUsbCamReadVideoFrameBlocking(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelWaitThreadEndCB(p0, p1)")
+private external fun wasmLibcPspSceKernelWaitThreadEndCB(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceUsbCamReadVideoFrame(p0, p1)")
-private external fun wasmLibcPspSceUsbCamReadVideoFrame(p0: String, p1: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelDelayThread(p0)")
+private external fun wasmLibcPspSceKernelDelayThread(addon: JsAny?, p0: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUsbCamWaitReadVideoFrameEnd()")
-private external fun wasmLibcPspSceUsbCamWaitReadVideoFrameEnd(): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelDelayThreadCB(p0)")
+private external fun wasmLibcPspSceKernelDelayThreadCB(addon: JsAny?, p0: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUsbCamPollReadVideoFrameEnd()")
-private external fun wasmLibcPspSceUsbCamPollReadVideoFrameEnd(): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelDelaySysClockThread(p0)")
+private external fun wasmLibcPspSceKernelDelaySysClockThread(addon: JsAny?, p0: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUsbCamGetReadVideoFrameSize()")
-private external fun wasmLibcPspSceUsbCamGetReadVideoFrameSize(): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelDelaySysClockThreadCB(p0)")
+private external fun wasmLibcPspSceKernelDelaySysClockThreadCB(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUsbCamSetSaturation(p0)")
-private external fun wasmLibcPspSceUsbCamSetSaturation(p0: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelChangeCurrentThreadAttr(p0, p1)")
+private external fun wasmLibcPspSceKernelChangeCurrentThreadAttr(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUsbCamSetBrightness(p0)")
-private external fun wasmLibcPspSceUsbCamSetBrightness(p0: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelChangeThreadPriority(p0, p1)")
+private external fun wasmLibcPspSceKernelChangeThreadPriority(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUsbCamSetContrast(p0)")
-private external fun wasmLibcPspSceUsbCamSetContrast(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelRotateThreadReadyQueue(p0)")
+private external fun wasmLibcPspSceKernelRotateThreadReadyQueue(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUsbCamSetSharpness(p0)")
-private external fun wasmLibcPspSceUsbCamSetSharpness(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelReleaseWaitThread(p0)")
+private external fun wasmLibcPspSceKernelReleaseWaitThread(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUsbCamSetReverseMode(p0)")
-private external fun wasmLibcPspSceUsbCamSetReverseMode(p0: Int): Int
+@JsFun("(addon) => addon.libcPspSceKernelGetThreadId()")
+private external fun wasmLibcPspSceKernelGetThreadId(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUsbCamSetZoom(p0)")
-private external fun wasmLibcPspSceUsbCamSetZoom(p0: Int): Int
+@JsFun("(addon) => addon.libcPspSceKernelGetThreadCurrentPriority()")
+private external fun wasmLibcPspSceKernelGetThreadCurrentPriority(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUsbCamGetSaturation(p0)")
-private external fun wasmLibcPspSceUsbCamGetSaturation(p0: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelGetThreadExitStatus(p0)")
+private external fun wasmLibcPspSceKernelGetThreadExitStatus(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUsbCamGetBrightness(p0)")
-private external fun wasmLibcPspSceUsbCamGetBrightness(p0: String): Int
+@JsFun("(addon) => addon.libcPspSceKernelCheckThreadStack()")
+private external fun wasmLibcPspSceKernelCheckThreadStack(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUsbCamGetContrast(p0)")
-private external fun wasmLibcPspSceUsbCamGetContrast(p0: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelGetThreadStackFreeSize(p0)")
+private external fun wasmLibcPspSceKernelGetThreadStackFreeSize(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUsbCamGetSharpness(p0)")
-private external fun wasmLibcPspSceUsbCamGetSharpness(p0: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelReferThreadStatus(p0, p1)")
+private external fun wasmLibcPspSceKernelReferThreadStatus(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUsbCamGetImageEffectMode(p0)")
-private external fun wasmLibcPspSceUsbCamGetImageEffectMode(p0: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelReferThreadRunStatus(p0, p1)")
+private external fun wasmLibcPspSceKernelReferThreadRunStatus(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUsbCamGetEvLevel(p0)")
-private external fun wasmLibcPspSceUsbCamGetEvLevel(p0: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceKernelCreateSema(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceKernelCreateSema(addon: JsAny?, p0: String, p1: Int, p2: Int, p3: Int, p4: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUsbCamGetReverseMode(p0)")
-private external fun wasmLibcPspSceUsbCamGetReverseMode(p0: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelDeleteSema(p0)")
+private external fun wasmLibcPspSceKernelDeleteSema(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUsbCamGetZoom(p0)")
-private external fun wasmLibcPspSceUsbCamGetZoom(p0: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelSignalSema(p0, p1)")
+private external fun wasmLibcPspSceKernelSignalSema(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUsbCamAutoImageReverseSW(p0)")
-private external fun wasmLibcPspSceUsbCamAutoImageReverseSW(p0: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceKernelWaitSema(p0, p1, p2)")
+private external fun wasmLibcPspSceKernelWaitSema(addon: JsAny?, p0: Int, p1: Int, p2: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUsbCamGetAutoImageReverseState()")
-private external fun wasmLibcPspSceUsbCamGetAutoImageReverseState(): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceKernelWaitSemaCB(p0, p1, p2)")
+private external fun wasmLibcPspSceKernelWaitSemaCB(addon: JsAny?, p0: Int, p1: Int, p2: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUsbCamGetLensDirection()")
-private external fun wasmLibcPspSceUsbCamGetLensDirection(): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelPollSema(p0, p1)")
+private external fun wasmLibcPspSceKernelPollSema(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUsbstorBootUnregisterNotify(p0)")
-private external fun wasmLibcPspSceUsbstorBootUnregisterNotify(p0: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelReferSemaStatus(p0, p1)")
+private external fun wasmLibcPspSceKernelReferSemaStatus(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUsbstorBootSetCapacity(p0)")
-private external fun wasmLibcPspSceUsbstorBootSetCapacity(p0: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceKernelCreateEventFlag(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceKernelCreateEventFlag(addon: JsAny?, p0: String, p1: Int, p2: Int, p3: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspScePowerUnregisterCallback(p0)")
-private external fun wasmLibcPspScePowerUnregisterCallback(p0: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelSetEventFlag(p0, p1)")
+private external fun wasmLibcPspSceKernelSetEventFlag(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspScePowerIsPowerOnline()")
-private external fun wasmLibcPspScePowerIsPowerOnline(): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelClearEventFlag(p0, p1)")
+private external fun wasmLibcPspSceKernelClearEventFlag(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspScePowerIsBatteryExist()")
-private external fun wasmLibcPspScePowerIsBatteryExist(): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceKernelPollEventFlag(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceKernelPollEventFlag(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspScePowerIsBatteryCharging()")
-private external fun wasmLibcPspScePowerIsBatteryCharging(): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceKernelWaitEventFlag(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceKernelWaitEventFlag(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: String, p4: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspScePowerGetBatteryChargingStatus()")
-private external fun wasmLibcPspScePowerGetBatteryChargingStatus(): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceKernelWaitEventFlagCB(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceKernelWaitEventFlagCB(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: String, p4: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspScePowerIsLowBattery()")
-private external fun wasmLibcPspScePowerIsLowBattery(): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelDeleteEventFlag(p0)")
+private external fun wasmLibcPspSceKernelDeleteEventFlag(addon: JsAny?, p0: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspScePowerGetBatteryLifePercent()")
-private external fun wasmLibcPspScePowerGetBatteryLifePercent(): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelReferEventFlagStatus(p0, p1)")
+private external fun wasmLibcPspSceKernelReferEventFlagStatus(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspScePowerGetBatteryLifeTime()")
-private external fun wasmLibcPspScePowerGetBatteryLifeTime(): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceKernelCreateMbx(p0, p1, p2)")
+private external fun wasmLibcPspSceKernelCreateMbx(addon: JsAny?, p0: String, p1: Int, p2: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspScePowerGetBatteryTemp()")
-private external fun wasmLibcPspScePowerGetBatteryTemp(): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelDeleteMbx(p0)")
+private external fun wasmLibcPspSceKernelDeleteMbx(addon: JsAny?, p0: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspScePowerGetBatteryElec()")
-private external fun wasmLibcPspScePowerGetBatteryElec(): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelSendMbx(p0, p1)")
+private external fun wasmLibcPspSceKernelSendMbx(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspScePowerGetBatteryVolt()")
-private external fun wasmLibcPspScePowerGetBatteryVolt(): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceKernelReceiveMbx(p0, p1, p2)")
+private external fun wasmLibcPspSceKernelReceiveMbx(addon: JsAny?, p0: Int, p1: String, p2: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspScePowerSetCpuClockFrequency(p0)")
-private external fun wasmLibcPspScePowerSetCpuClockFrequency(p0: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceKernelReceiveMbxCB(p0, p1, p2)")
+private external fun wasmLibcPspSceKernelReceiveMbxCB(addon: JsAny?, p0: Int, p1: String, p2: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspScePowerSetBusClockFrequency(p0)")
-private external fun wasmLibcPspScePowerSetBusClockFrequency(p0: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelPollMbx(p0, p1)")
+private external fun wasmLibcPspSceKernelPollMbx(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspScePowerGetCpuClockFrequency()")
-private external fun wasmLibcPspScePowerGetCpuClockFrequency(): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelCancelReceiveMbx(p0, p1)")
+private external fun wasmLibcPspSceKernelCancelReceiveMbx(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspScePowerGetCpuClockFrequencyInt()")
-private external fun wasmLibcPspScePowerGetCpuClockFrequencyInt(): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelReferMbxStatus(p0, p1)")
+private external fun wasmLibcPspSceKernelReferMbxStatus(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspScePowerGetCpuClockFrequencyFloat()")
-private external fun wasmLibcPspScePowerGetCpuClockFrequencyFloat(): Double
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceKernelSetAlarm(p0, p1, p2)")
+private external fun wasmLibcPspSceKernelSetAlarm(addon: JsAny?, p0: Int, p1: String, p2: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspScePowerGetBusClockFrequency()")
-private external fun wasmLibcPspScePowerGetBusClockFrequency(): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceKernelSetSysClockAlarm(p0, p1, p2)")
+private external fun wasmLibcPspSceKernelSetSysClockAlarm(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspScePowerGetBusClockFrequencyInt()")
-private external fun wasmLibcPspScePowerGetBusClockFrequencyInt(): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelCancelAlarm(p0)")
+private external fun wasmLibcPspSceKernelCancelAlarm(addon: JsAny?, p0: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspScePowerGetBusClockFrequencyFloat()")
-private external fun wasmLibcPspScePowerGetBusClockFrequencyFloat(): Double
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelReferAlarmStatus(p0, p1)")
+private external fun wasmLibcPspSceKernelReferAlarmStatus(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspScePowerSetClockFrequency(p0, p1, p2)")
-private external fun wasmLibcPspScePowerSetClockFrequency(p0: Int, p1: Int, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceKernelCreateCallback(p0, p1, p2)")
+private external fun wasmLibcPspSceKernelCreateCallback(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspScePowerLock(p0)")
-private external fun wasmLibcPspScePowerLock(p0: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelReferCallbackStatus(p0, p1)")
+private external fun wasmLibcPspSceKernelReferCallbackStatus(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspScePowerUnlock(p0)")
-private external fun wasmLibcPspScePowerUnlock(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelDeleteCallback(p0)")
+private external fun wasmLibcPspSceKernelDeleteCallback(addon: JsAny?, p0: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspScePowerGetIdleTimer()")
-private external fun wasmLibcPspScePowerGetIdleTimer(): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelNotifyCallback(p0, p1)")
+private external fun wasmLibcPspSceKernelNotifyCallback(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspScePowerIdleTimerEnable(p0)")
-private external fun wasmLibcPspScePowerIdleTimerEnable(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelCancelCallback(p0)")
+private external fun wasmLibcPspSceKernelCancelCallback(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspScePowerIdleTimerDisable(p0)")
-private external fun wasmLibcPspScePowerIdleTimerDisable(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelGetCallbackCount(p0)")
+private external fun wasmLibcPspSceKernelGetCallbackCount(addon: JsAny?, p0: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspScePowerRequestStandby()")
-private external fun wasmLibcPspScePowerRequestStandby(): Int
+@JsFun("(addon) => addon.libcPspSceKernelCheckCallback()")
+private external fun wasmLibcPspSceKernelCheckCallback(addon: JsAny?): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspScePowerRequestSuspend()")
-private external fun wasmLibcPspScePowerRequestSuspend(): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceKernelGetThreadmanIdList(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceKernelGetThreadmanIdList(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceWlanDevIsPowerOn()")
-private external fun wasmLibcPspSceWlanDevIsPowerOn(): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelReferSystemStatus(p0)")
+private external fun wasmLibcPspSceKernelReferSystemStatus(addon: JsAny?, p0: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceWlanGetSwitchState()")
-private external fun wasmLibcPspSceWlanGetSwitchState(): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceKernelCreateMsgPipe(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceKernelCreateMsgPipe(addon: JsAny?, p0: String, p1: Int, p2: Int, p3: String, p4: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceWlanGetEtherAddr(p0)")
-private external fun wasmLibcPspSceWlanGetEtherAddr(p0: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelDeleteMsgPipe(p0)")
+private external fun wasmLibcPspSceKernelDeleteMsgPipe(addon: JsAny?, p0: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceWlanDevAttach()")
-private external fun wasmLibcPspSceWlanDevAttach(): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcPspSceKernelSendMsgPipe(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcPspSceKernelSendMsgPipe(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: Int, p4: String, p5: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceWlanDevDetach()")
-private external fun wasmLibcPspSceWlanDevDetach(): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcPspSceKernelSendMsgPipeCB(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcPspSceKernelSendMsgPipeCB(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: Int, p4: String, p5: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceRtcGetTickResolution()")
-private external fun wasmLibcPspSceRtcGetTickResolution(): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceKernelTrySendMsgPipe(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceKernelTrySendMsgPipe(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: Int, p4: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceRtcGetCurrentTick(p0)")
-private external fun wasmLibcPspSceRtcGetCurrentTick(p0: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcPspSceKernelReceiveMsgPipe(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcPspSceKernelReceiveMsgPipe(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: Int, p4: String, p5: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceRtcGetCurrentClock(p0, p1)")
-private external fun wasmLibcPspSceRtcGetCurrentClock(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcPspSceKernelReceiveMsgPipeCB(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcPspSceKernelReceiveMsgPipeCB(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: Int, p4: String, p5: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceRtcGetCurrentClockLocalTime(p0)")
-private external fun wasmLibcPspSceRtcGetCurrentClockLocalTime(p0: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceKernelTryReceiveMsgPipe(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceKernelTryReceiveMsgPipe(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: Int, p4: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceRtcConvertUtcToLocalTime(p0, p1)")
-private external fun wasmLibcPspSceRtcConvertUtcToLocalTime(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceKernelCancelMsgPipe(p0, p1, p2)")
+private external fun wasmLibcPspSceKernelCancelMsgPipe(addon: JsAny?, p0: Int, p1: String, p2: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceRtcConvertLocalTimeToUTC(p0, p1)")
-private external fun wasmLibcPspSceRtcConvertLocalTimeToUTC(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelReferMsgPipeStatus(p0, p1)")
+private external fun wasmLibcPspSceKernelReferMsgPipeStatus(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceRtcIsLeapYear(p0)")
-private external fun wasmLibcPspSceRtcIsLeapYear(p0: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceKernelCreateVpl(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceKernelCreateVpl(addon: JsAny?, p0: String, p1: Int, p2: Int, p3: Int, p4: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceRtcGetDaysInMonth(p0, p1)")
-private external fun wasmLibcPspSceRtcGetDaysInMonth(p0: Int, p1: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelDeleteVpl(p0)")
+private external fun wasmLibcPspSceKernelDeleteVpl(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceRtcGetDayOfWeek(p0, p1, p2)")
-private external fun wasmLibcPspSceRtcGetDayOfWeek(p0: Int, p1: Int, p2: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceKernelAllocateVpl(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceKernelAllocateVpl(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceRtcCheckValid(p0)")
-private external fun wasmLibcPspSceRtcCheckValid(p0: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceKernelAllocateVplCB(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceKernelAllocateVplCB(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceRtcSetTick(p0, p1)")
-private external fun wasmLibcPspSceRtcSetTick(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceKernelTryAllocateVpl(p0, p1, p2)")
+private external fun wasmLibcPspSceKernelTryAllocateVpl(addon: JsAny?, p0: Int, p1: Int, p2: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceRtcGetTick(p0, p1)")
-private external fun wasmLibcPspSceRtcGetTick(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelFreeVpl(p0, p1)")
+private external fun wasmLibcPspSceKernelFreeVpl(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceRtcCompareTick(p0, p1)")
-private external fun wasmLibcPspSceRtcCompareTick(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelCancelVpl(p0, p1)")
+private external fun wasmLibcPspSceKernelCancelVpl(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceRtcTickAddTicks(p0, p1, p2)")
-private external fun wasmLibcPspSceRtcTickAddTicks(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelReferVplStatus(p0, p1)")
+private external fun wasmLibcPspSceKernelReferVplStatus(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceRtcTickAddMicroseconds(p0, p1, p2)")
-private external fun wasmLibcPspSceRtcTickAddMicroseconds(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcPspSceKernelCreateFpl(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcPspSceKernelCreateFpl(addon: JsAny?, p0: String, p1: Int, p2: Int, p3: Int, p4: Int, p5: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceRtcTickAddSeconds(p0, p1, p2)")
-private external fun wasmLibcPspSceRtcTickAddSeconds(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelDeleteFpl(p0)")
+private external fun wasmLibcPspSceKernelDeleteFpl(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceRtcTickAddMinutes(p0, p1, p2)")
-private external fun wasmLibcPspSceRtcTickAddMinutes(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceKernelAllocateFpl(p0, p1, p2)")
+private external fun wasmLibcPspSceKernelAllocateFpl(addon: JsAny?, p0: Int, p1: String, p2: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceRtcTickAddHours(p0, p1, p2)")
-private external fun wasmLibcPspSceRtcTickAddHours(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceKernelAllocateFplCB(p0, p1, p2)")
+private external fun wasmLibcPspSceKernelAllocateFplCB(addon: JsAny?, p0: Int, p1: String, p2: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceRtcTickAddDays(p0, p1, p2)")
-private external fun wasmLibcPspSceRtcTickAddDays(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelTryAllocateFpl(p0, p1)")
+private external fun wasmLibcPspSceKernelTryAllocateFpl(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceRtcTickAddWeeks(p0, p1, p2)")
-private external fun wasmLibcPspSceRtcTickAddWeeks(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelFreeFpl(p0, p1)")
+private external fun wasmLibcPspSceKernelFreeFpl(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceRtcTickAddMonths(p0, p1, p2)")
-private external fun wasmLibcPspSceRtcTickAddMonths(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelCancelFpl(p0, p1)")
+private external fun wasmLibcPspSceKernelCancelFpl(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceRtcTickAddYears(p0, p1, p2)")
-private external fun wasmLibcPspSceRtcTickAddYears(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelReferFplStatus(p0, p1)")
+private external fun wasmLibcPspSceKernelReferFplStatus(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceRtcSetTimeT(p0, p1)")
-private external fun wasmLibcPspSceRtcSetTimeT(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelUSec2SysClock(p0, p1)")
+private external fun wasmLibcPspSceKernelUSec2SysClock(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceRtcGetTimeT(p0, p1)")
-private external fun wasmLibcPspSceRtcGetTimeT(p0: String, p1: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelUSec2SysClockWide(p0)")
+private external fun wasmLibcPspSceKernelUSec2SysClockWide(addon: JsAny?, p0: Int): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceRtcSetTime64T(p0, p1)")
-private external fun wasmLibcPspSceRtcSetTime64T(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceKernelSysClock2USec(p0, p1, p2)")
+private external fun wasmLibcPspSceKernelSysClock2USec(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceRtcGetTime64T(p0, p1)")
-private external fun wasmLibcPspSceRtcGetTime64T(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceKernelSysClock2USecWide(p0, p1, p2)")
+private external fun wasmLibcPspSceKernelSysClock2USecWide(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceRtcSetDosTime(p0, p1)")
-private external fun wasmLibcPspSceRtcSetDosTime(p0: String, p1: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelGetSystemTime(p0)")
+private external fun wasmLibcPspSceKernelGetSystemTime(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceRtcGetDosTime(p0, p1)")
-private external fun wasmLibcPspSceRtcGetDosTime(p0: String, p1: Int): Int
+@JsFun("(addon) => addon.libcPspSceKernelGetSystemTimeWide()")
+private external fun wasmLibcPspSceKernelGetSystemTimeWide(addon: JsAny?): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceRtcSetWin32FileTime(p0, p1)")
-private external fun wasmLibcPspSceRtcSetWin32FileTime(p0: String, p1: String): Int
+@JsFun("(addon) => addon.libcPspSceKernelGetSystemTimeLow()")
+private external fun wasmLibcPspSceKernelGetSystemTimeLow(addon: JsAny?): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceRtcGetWin32FileTime(p0, p1)")
-private external fun wasmLibcPspSceRtcGetWin32FileTime(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelCreateVTimer(p0, p1)")
+private external fun wasmLibcPspSceKernelCreateVTimer(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceRtcParseDateTime(p0, p1)")
-private external fun wasmLibcPspSceRtcParseDateTime(p0: String, p1: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelDeleteVTimer(p0)")
+private external fun wasmLibcPspSceKernelDeleteVTimer(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceRtcFormatRFC3339(p0, p1, p2)")
-private external fun wasmLibcPspSceRtcFormatRFC3339(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelGetVTimerBase(p0, p1)")
+private external fun wasmLibcPspSceKernelGetVTimerBase(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceRtcFormatRFC3339LocalTime(p0, p1)")
-private external fun wasmLibcPspSceRtcFormatRFC3339LocalTime(p0: String, p1: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelGetVTimerBaseWide(p0)")
+private external fun wasmLibcPspSceKernelGetVTimerBaseWide(addon: JsAny?, p0: Int): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceRtcParseRFC3339(p0, p1)")
-private external fun wasmLibcPspSceRtcParseRFC3339(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelGetVTimerTime(p0, p1)")
+private external fun wasmLibcPspSceKernelGetVTimerTime(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceRtcFormatRFC2822(p0, p1, p2)")
-private external fun wasmLibcPspSceRtcFormatRFC2822(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelGetVTimerTimeWide(p0)")
+private external fun wasmLibcPspSceKernelGetVTimerTimeWide(addon: JsAny?, p0: Int): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceRtcFormatRFC2822LocalTime(p0, p1)")
-private external fun wasmLibcPspSceRtcFormatRFC2822LocalTime(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelSetVTimerTime(p0, p1)")
+private external fun wasmLibcPspSceKernelSetVTimerTime(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceIoRemove(p0)")
-private external fun wasmLibcPspSceIoRemove(p0: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelSetVTimerTimeWide(p0, p1)")
+private external fun wasmLibcPspSceKernelSetVTimerTimeWide(addon: JsAny?, p0: Int, p1: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceIoMkdir(p0, p1)")
-private external fun wasmLibcPspSceIoMkdir(p0: String, p1: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelStartVTimer(p0)")
+private external fun wasmLibcPspSceKernelStartVTimer(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceIoRmdir(p0)")
-private external fun wasmLibcPspSceIoRmdir(p0: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelStopVTimer(p0)")
+private external fun wasmLibcPspSceKernelStopVTimer(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceIoChdir(p0)")
-private external fun wasmLibcPspSceIoChdir(p0: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceKernelSetVTimerHandler(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceKernelSetVTimerHandler(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceIoRename(p0, p1)")
-private external fun wasmLibcPspSceIoRename(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceKernelSetVTimerHandlerWide(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceKernelSetVTimerHandlerWide(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcPspSceIoDevctl(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcPspSceIoDevctl(p0: String, p1: Int, p2: String, p3: Int, p4: String, p5: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelCancelVTimerHandler(p0)")
+private external fun wasmLibcPspSceKernelCancelVTimerHandler(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceIoUnassign(p0)")
-private external fun wasmLibcPspSceIoUnassign(p0: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelReferVTimerStatus(p0, p1)")
+private external fun wasmLibcPspSceKernelReferVTimerStatus(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceIoGetstat(p0, p1)")
-private external fun wasmLibcPspSceIoGetstat(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceKernelRegisterThreadEventHandler(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceKernelRegisterThreadEventHandler(addon: JsAny?, p0: String, p1: Int, p2: Int, p3: String, p4: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceIoChstat(p0, p1, p2)")
-private external fun wasmLibcPspSceIoChstat(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceKernelReleaseThreadEventHandler(p0)")
+private external fun wasmLibcPspSceKernelReleaseThreadEventHandler(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceIoSync(p0, p1)")
-private external fun wasmLibcPspSceIoSync(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceKernelReferThreadEventHandlerStatus(p0, p1)")
+private external fun wasmLibcPspSceKernelReferThreadEventHandlerStatus(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceJpegInitMJpeg()")
-private external fun wasmLibcPspSceJpegInitMJpeg(): Int
+@JsFun("(addon) => addon.libcPspSceKernelReferThreadProfiler()")
+private external fun wasmLibcPspSceKernelReferThreadProfiler(addon: JsAny?): String
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceJpegFinishMJpeg()")
-private external fun wasmLibcPspSceJpegFinishMJpeg(): Int
+@JsFun("(addon) => addon.libcPspSceKernelReferGlobalProfiler()")
+private external fun wasmLibcPspSceKernelReferGlobalProfiler(addon: JsAny?): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceJpegCreateMJpeg(p0, p1)")
-private external fun wasmLibcPspSceJpegCreateMJpeg(p0: Int, p1: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceUsbStart(p0, p1, p2)")
+private external fun wasmLibcPspSceUsbStart(addon: JsAny?, p0: String, p1: Int, p2: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceJpegDeleteMJpeg()")
-private external fun wasmLibcPspSceJpegDeleteMJpeg(): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceUsbStop(p0, p1, p2)")
+private external fun wasmLibcPspSceUsbStop(addon: JsAny?, p0: String, p1: Int, p2: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceJpegDecodeMJpeg(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceJpegDecodeMJpeg(p0: String, p1: String, p2: String, p3: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceUsbActivate(p0)")
+private external fun wasmLibcPspSceUsbActivate(addon: JsAny?, p0: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUmdCheckMedium()")
-private external fun wasmLibcPspSceUmdCheckMedium(): Int
+@JsFun("(addon, p0) => addon.libcPspSceUsbDeactivate(p0)")
+private external fun wasmLibcPspSceUsbDeactivate(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUmdGetDiscInfo(p0)")
-private external fun wasmLibcPspSceUmdGetDiscInfo(p0: String): Int
+@JsFun("(addon) => addon.libcPspSceUsbGetState()")
+private external fun wasmLibcPspSceUsbGetState(addon: JsAny?): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceUmdActivate(p0, p1)")
-private external fun wasmLibcPspSceUmdActivate(p0: Int, p1: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceUsbGetDrvState(p0)")
+private external fun wasmLibcPspSceUsbGetDrvState(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceUmdDeactivate(p0, p1)")
-private external fun wasmLibcPspSceUmdDeactivate(p0: Int, p1: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceUsbCamSetupStill(p0)")
+private external fun wasmLibcPspSceUsbCamSetupStill(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUmdWaitDriveStat(p0)")
-private external fun wasmLibcPspSceUmdWaitDriveStat(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceUsbCamSetupStillEx(p0)")
+private external fun wasmLibcPspSceUsbCamSetupStillEx(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceUmdWaitDriveStatWithTimer(p0, p1)")
-private external fun wasmLibcPspSceUmdWaitDriveStatWithTimer(p0: Int, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceUsbCamStillInputBlocking(p0, p1)")
+private external fun wasmLibcPspSceUsbCamStillInputBlocking(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceUmdWaitDriveStatCB(p0, p1)")
-private external fun wasmLibcPspSceUmdWaitDriveStatCB(p0: Int, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceUsbCamStillInput(p0, p1)")
+private external fun wasmLibcPspSceUsbCamStillInput(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUmdCancelWaitDriveStat()")
-private external fun wasmLibcPspSceUmdCancelWaitDriveStat(): Int
+@JsFun("(addon) => addon.libcPspSceUsbCamStillWaitInputEnd()")
+private external fun wasmLibcPspSceUsbCamStillWaitInputEnd(addon: JsAny?): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUmdGetDriveStat()")
-private external fun wasmLibcPspSceUmdGetDriveStat(): Int
+@JsFun("(addon) => addon.libcPspSceUsbCamStillPollInputEnd()")
+private external fun wasmLibcPspSceUsbCamStillPollInputEnd(addon: JsAny?): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUmdGetErrorStat()")
-private external fun wasmLibcPspSceUmdGetErrorStat(): Int
+@JsFun("(addon) => addon.libcPspSceUsbCamStillCancelInput()")
+private external fun wasmLibcPspSceUsbCamStillCancelInput(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUmdRegisterUMDCallBack(p0)")
-private external fun wasmLibcPspSceUmdRegisterUMDCallBack(p0: Int): Int
+@JsFun("(addon) => addon.libcPspSceUsbCamStillGetInputLength()")
+private external fun wasmLibcPspSceUsbCamStillGetInputLength(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUmdUnRegisterUMDCallBack(p0)")
-private external fun wasmLibcPspSceUmdUnRegisterUMDCallBack(p0: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceUsbCamSetupVideo(p0, p1, p2)")
+private external fun wasmLibcPspSceUsbCamSetupVideo(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUmdReplacePermit()")
-private external fun wasmLibcPspSceUmdReplacePermit(): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceUsbCamSetupVideoEx(p0, p1, p2)")
+private external fun wasmLibcPspSceUsbCamSetupVideoEx(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUmdReplaceProhibit()")
-private external fun wasmLibcPspSceUmdReplaceProhibit(): Int
+@JsFun("(addon) => addon.libcPspSceUsbCamStartVideo()")
+private external fun wasmLibcPspSceUsbCamStartVideo(addon: JsAny?): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceMpegInit()")
-private external fun wasmLibcPspSceMpegInit(): Int
+@JsFun("(addon) => addon.libcPspSceUsbCamStopVideo()")
+private external fun wasmLibcPspSceUsbCamStopVideo(addon: JsAny?): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceMpegFinish()")
-private external fun wasmLibcPspSceMpegFinish()
+@JsFun("(addon, p0, p1) => addon.libcPspSceUsbCamReadVideoFrameBlocking(p0, p1)")
+private external fun wasmLibcPspSceUsbCamReadVideoFrameBlocking(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceMpegRingbufferQueryMemSize(p0)")
-private external fun wasmLibcPspSceMpegRingbufferQueryMemSize(p0: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceUsbCamReadVideoFrame(p0, p1)")
+private external fun wasmLibcPspSceUsbCamReadVideoFrame(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcPspSceMpegRingbufferConstruct(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcPspSceMpegRingbufferConstruct(p0: String, p1: Int, p2: String, p3: Int, p4: String, p5: String): Int
+@JsFun("(addon) => addon.libcPspSceUsbCamWaitReadVideoFrameEnd()")
+private external fun wasmLibcPspSceUsbCamWaitReadVideoFrameEnd(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceMpegRingbufferDestruct(p0)")
-private external fun wasmLibcPspSceMpegRingbufferDestruct(p0: String)
+@JsFun("(addon) => addon.libcPspSceUsbCamPollReadVideoFrameEnd()")
+private external fun wasmLibcPspSceUsbCamPollReadVideoFrameEnd(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceMpegRingbufferAvailableSize(p0)")
-private external fun wasmLibcPspSceMpegRingbufferAvailableSize(p0: String): Int
+@JsFun("(addon) => addon.libcPspSceUsbCamGetReadVideoFrameSize()")
+private external fun wasmLibcPspSceUsbCamGetReadVideoFrameSize(addon: JsAny?): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceMpegRingbufferPut(p0, p1, p2)")
-private external fun wasmLibcPspSceMpegRingbufferPut(p0: String, p1: Int, p2: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceUsbCamSetSaturation(p0)")
+private external fun wasmLibcPspSceUsbCamSetSaturation(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceMpegQueryMemSize(p0)")
-private external fun wasmLibcPspSceMpegQueryMemSize(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceUsbCamSetBrightness(p0)")
+private external fun wasmLibcPspSceUsbCamSetBrightness(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceMpegQueryStreamSize(p0, p1)")
-private external fun wasmLibcPspSceMpegQueryStreamSize(p0: String, p1: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceUsbCamSetContrast(p0)")
+private external fun wasmLibcPspSceUsbCamSetContrast(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceMpegBaseYCrCbCopyVme(p0, p1, p2)")
-private external fun wasmLibcPspSceMpegBaseYCrCbCopyVme(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceUsbCamSetSharpness(p0)")
+private external fun wasmLibcPspSceUsbCamSetSharpness(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceMpegBaseCscInit(p0)")
-private external fun wasmLibcPspSceMpegBaseCscInit(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceUsbCamSetImageEffectMode(p0)")
+private external fun wasmLibcPspSceUsbCamSetImageEffectMode(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceMpegBaseCscVme(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceMpegBaseCscVme(p0: String, p1: String, p2: Int, p3: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceUsbCamSetEvLevel(p0)")
+private external fun wasmLibcPspSceUsbCamSetEvLevel(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceMpegbaseBea18f91(p0)")
-private external fun wasmLibcPspSceMpegbaseBea18f91(p0: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceUsbCamSetReverseMode(p0)")
+private external fun wasmLibcPspSceUsbCamSetReverseMode(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceHprmPeekCurrentKey(p0)")
-private external fun wasmLibcPspSceHprmPeekCurrentKey(p0: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceUsbCamSetZoom(p0)")
+private external fun wasmLibcPspSceUsbCamSetZoom(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceHprmPeekLatch(p0)")
-private external fun wasmLibcPspSceHprmPeekLatch(p0: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceUsbCamGetSaturation(p0)")
+private external fun wasmLibcPspSceUsbCamGetSaturation(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceHprmReadLatch(p0)")
-private external fun wasmLibcPspSceHprmReadLatch(p0: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceUsbCamGetBrightness(p0)")
+private external fun wasmLibcPspSceUsbCamGetBrightness(addon: JsAny?, p0: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceHprmIsHeadphoneExist()")
-private external fun wasmLibcPspSceHprmIsHeadphoneExist(): Int
+@JsFun("(addon, p0) => addon.libcPspSceUsbCamGetContrast(p0)")
+private external fun wasmLibcPspSceUsbCamGetContrast(addon: JsAny?, p0: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceHprmIsRemoteExist()")
-private external fun wasmLibcPspSceHprmIsRemoteExist(): Int
+@JsFun("(addon, p0) => addon.libcPspSceUsbCamGetSharpness(p0)")
+private external fun wasmLibcPspSceUsbCamGetSharpness(addon: JsAny?, p0: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceHprmIsMicrophoneExist()")
-private external fun wasmLibcPspSceHprmIsMicrophoneExist(): Int
+@JsFun("(addon, p0) => addon.libcPspSceUsbCamGetImageEffectMode(p0)")
+private external fun wasmLibcPspSceUsbCamGetImageEffectMode(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceGuDepthBuffer(p0, p1)")
-private external fun wasmLibcPspSceGuDepthBuffer(p0: String, p1: Int)
+@JsFun("(addon, p0) => addon.libcPspSceUsbCamGetEvLevel(p0)")
+private external fun wasmLibcPspSceUsbCamGetEvLevel(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceGuDispBuffer(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceGuDispBuffer(p0: Int, p1: Int, p2: String, p3: Int)
+@JsFun("(addon, p0) => addon.libcPspSceUsbCamGetReverseMode(p0)")
+private external fun wasmLibcPspSceUsbCamGetReverseMode(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGuDisplay(p0)")
-private external fun wasmLibcPspSceGuDisplay(p0: Boolean): Boolean
+@JsFun("(addon, p0) => addon.libcPspSceUsbCamGetZoom(p0)")
+private external fun wasmLibcPspSceUsbCamGetZoom(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGuDepthMask(p0)")
-private external fun wasmLibcPspSceGuDepthMask(p0: Int)
+@JsFun("(addon, p0) => addon.libcPspSceUsbCamAutoImageReverseSW(p0)")
+private external fun wasmLibcPspSceUsbCamAutoImageReverseSW(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGuDepthOffset(p0)")
-private external fun wasmLibcPspSceGuDepthOffset(p0: Int)
+@JsFun("(addon) => addon.libcPspSceUsbCamGetAutoImageReverseState()")
+private external fun wasmLibcPspSceUsbCamGetAutoImageReverseState(addon: JsAny?): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceGuDepthRange(p0, p1)")
-private external fun wasmLibcPspSceGuDepthRange(p0: Int, p1: Int)
+@JsFun("(addon) => addon.libcPspSceUsbCamGetLensDirection()")
+private external fun wasmLibcPspSceUsbCamGetLensDirection(addon: JsAny?): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceGuFog(p0, p1, p2)")
-private external fun wasmLibcPspSceGuFog(p0: Double, p1: Double, p2: Int)
+@JsFun("(addon, p0) => addon.libcPspSceUsbstorBootRegisterNotify(p0)")
+private external fun wasmLibcPspSceUsbstorBootRegisterNotify(addon: JsAny?, p0: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceGuInit()")
-private external fun wasmLibcPspSceGuInit()
+@JsFun("(addon, p0) => addon.libcPspSceUsbstorBootUnregisterNotify(p0)")
+private external fun wasmLibcPspSceUsbstorBootUnregisterNotify(addon: JsAny?, p0: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceGuTerm()")
-private external fun wasmLibcPspSceGuTerm()
+@JsFun("(addon, p0) => addon.libcPspSceUsbstorBootSetCapacity(p0)")
+private external fun wasmLibcPspSceUsbstorBootSetCapacity(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGuBreak(p0)")
-private external fun wasmLibcPspSceGuBreak(p0: Int)
+@JsFun("(addon, p0, p1) => addon.libcPspScePowerRegisterCallback(p0, p1)")
+private external fun wasmLibcPspScePowerRegisterCallback(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceGuContinue()")
-private external fun wasmLibcPspSceGuContinue()
+@JsFun("(addon, p0) => addon.libcPspScePowerUnregisterCallback(p0)")
+private external fun wasmLibcPspScePowerUnregisterCallback(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGuGetMemory(p0)")
-private external fun wasmLibcPspSceGuGetMemory(p0: Int): String
+@JsFun("(addon) => addon.libcPspScePowerIsPowerOnline()")
+private external fun wasmLibcPspScePowerIsPowerOnline(addon: JsAny?): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceGuFinish()")
-private external fun wasmLibcPspSceGuFinish(): Int
+@JsFun("(addon) => addon.libcPspScePowerIsBatteryExist()")
+private external fun wasmLibcPspScePowerIsBatteryExist(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGuFinishId(p0)")
-private external fun wasmLibcPspSceGuFinishId(p0: Int): Int
+@JsFun("(addon) => addon.libcPspScePowerIsBatteryCharging()")
+private external fun wasmLibcPspScePowerIsBatteryCharging(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGuCallList(p0)")
-private external fun wasmLibcPspSceGuCallList(p0: String)
+@JsFun("(addon) => addon.libcPspScePowerGetBatteryChargingStatus()")
+private external fun wasmLibcPspScePowerGetBatteryChargingStatus(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGuCallMode(p0)")
-private external fun wasmLibcPspSceGuCallMode(p0: Int)
+@JsFun("(addon) => addon.libcPspScePowerIsLowBattery()")
+private external fun wasmLibcPspScePowerIsLowBattery(addon: JsAny?): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceGuCheckList()")
-private external fun wasmLibcPspSceGuCheckList(): Int
+@JsFun("(addon) => addon.libcPspScePowerGetBatteryLifePercent()")
+private external fun wasmLibcPspScePowerGetBatteryLifePercent(addon: JsAny?): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceGuSwapBuffers()")
-private external fun wasmLibcPspSceGuSwapBuffers(): String
+@JsFun("(addon) => addon.libcPspScePowerGetBatteryLifeTime()")
+private external fun wasmLibcPspScePowerGetBatteryLifeTime(addon: JsAny?): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceGuBeginObject(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceGuBeginObject(p0: Int, p1: Int, p2: String, p3: String)
+@JsFun("(addon) => addon.libcPspScePowerGetBatteryTemp()")
+private external fun wasmLibcPspScePowerGetBatteryTemp(addon: JsAny?): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceGuEndObject()")
-private external fun wasmLibcPspSceGuEndObject()
+@JsFun("(addon) => addon.libcPspScePowerGetBatteryElec()")
+private external fun wasmLibcPspScePowerGetBatteryElec(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGuSetAllStatus(p0)")
-private external fun wasmLibcPspSceGuSetAllStatus(p0: Int)
+@JsFun("(addon) => addon.libcPspScePowerGetBatteryVolt()")
+private external fun wasmLibcPspScePowerGetBatteryVolt(addon: JsAny?): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceGuGetAllStatus()")
-private external fun wasmLibcPspSceGuGetAllStatus(): Int
+@JsFun("(addon, p0) => addon.libcPspScePowerSetCpuClockFrequency(p0)")
+private external fun wasmLibcPspScePowerSetCpuClockFrequency(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceGuLightAtt(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceGuLightAtt(p0: Int, p1: Double, p2: Double, p3: Double)
+@JsFun("(addon, p0) => addon.libcPspScePowerSetBusClockFrequency(p0)")
+private external fun wasmLibcPspScePowerSetBusClockFrequency(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceGuLightColor(p0, p1, p2)")
-private external fun wasmLibcPspSceGuLightColor(p0: Int, p1: Int, p2: Int)
+@JsFun("(addon) => addon.libcPspScePowerGetCpuClockFrequency()")
+private external fun wasmLibcPspScePowerGetCpuClockFrequency(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGuClear(p0)")
-private external fun wasmLibcPspSceGuClear(p0: Int)
+@JsFun("(addon) => addon.libcPspScePowerGetCpuClockFrequencyInt()")
+private external fun wasmLibcPspScePowerGetCpuClockFrequencyInt(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGuClearColor(p0)")
-private external fun wasmLibcPspSceGuClearColor(p0: Int)
+@JsFun("(addon) => addon.libcPspScePowerGetCpuClockFrequencyFloat()")
+private external fun wasmLibcPspScePowerGetCpuClockFrequencyFloat(addon: JsAny?): Double
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGuClearDepth(p0)")
-private external fun wasmLibcPspSceGuClearDepth(p0: Int)
+@JsFun("(addon) => addon.libcPspScePowerGetBusClockFrequency()")
+private external fun wasmLibcPspScePowerGetBusClockFrequency(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGuClearStencil(p0)")
-private external fun wasmLibcPspSceGuClearStencil(p0: Int)
+@JsFun("(addon) => addon.libcPspScePowerGetBusClockFrequencyInt()")
+private external fun wasmLibcPspScePowerGetBusClockFrequencyInt(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGuPixelMask(p0)")
-private external fun wasmLibcPspSceGuPixelMask(p0: Int)
+@JsFun("(addon) => addon.libcPspScePowerGetBusClockFrequencyFloat()")
+private external fun wasmLibcPspScePowerGetBusClockFrequencyFloat(addon: JsAny?): Double
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGuColor(p0)")
-private external fun wasmLibcPspSceGuColor(p0: Int)
+@JsFun("(addon, p0, p1, p2) => addon.libcPspScePowerSetClockFrequency(p0, p1, p2)")
+private external fun wasmLibcPspScePowerSetClockFrequency(addon: JsAny?, p0: Int, p1: Int, p2: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGuColorMaterial(p0)")
-private external fun wasmLibcPspSceGuColorMaterial(p0: Int)
+@JsFun("(addon, p0) => addon.libcPspScePowerLock(p0)")
+private external fun wasmLibcPspScePowerLock(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGuAmbient(p0)")
-private external fun wasmLibcPspSceGuAmbient(p0: Int)
+@JsFun("(addon, p0) => addon.libcPspScePowerUnlock(p0)")
+private external fun wasmLibcPspScePowerUnlock(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGuAmbientColor(p0)")
-private external fun wasmLibcPspSceGuAmbientColor(p0: Int)
+@JsFun("(addon, p0) => addon.libcPspScePowerTick(p0)")
+private external fun wasmLibcPspScePowerTick(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceGuMaterial(p0, p1)")
-private external fun wasmLibcPspSceGuMaterial(p0: Int, p1: Int)
+@JsFun("(addon) => addon.libcPspScePowerGetIdleTimer()")
+private external fun wasmLibcPspScePowerGetIdleTimer(addon: JsAny?): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceGuModelColor(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceGuModelColor(p0: Int, p1: Int, p2: Int, p3: Int)
+@JsFun("(addon, p0) => addon.libcPspScePowerIdleTimerEnable(p0)")
+private external fun wasmLibcPspScePowerIdleTimerEnable(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGuSpecular(p0)")
-private external fun wasmLibcPspSceGuSpecular(p0: Double)
+@JsFun("(addon, p0) => addon.libcPspScePowerIdleTimerDisable(p0)")
+private external fun wasmLibcPspScePowerIdleTimerDisable(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGuTexEnvColor(p0)")
-private external fun wasmLibcPspSceGuTexEnvColor(p0: Int)
+@JsFun("(addon) => addon.libcPspScePowerRequestStandby()")
+private external fun wasmLibcPspScePowerRequestStandby(addon: JsAny?): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceGuTexFlush()")
-private external fun wasmLibcPspSceGuTexFlush()
+@JsFun("(addon) => addon.libcPspScePowerRequestSuspend()")
+private external fun wasmLibcPspScePowerRequestSuspend(addon: JsAny?): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceGuTexOffset(p0, p1)")
-private external fun wasmLibcPspSceGuTexOffset(p0: Double, p1: Double)
+@JsFun("(addon) => addon.libcPspSceWlanDevIsPowerOn()")
+private external fun wasmLibcPspSceWlanDevIsPowerOn(addon: JsAny?): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceGuTexScale(p0, p1)")
-private external fun wasmLibcPspSceGuTexScale(p0: Double, p1: Double)
+@JsFun("(addon) => addon.libcPspSceWlanGetSwitchState()")
+private external fun wasmLibcPspSceWlanGetSwitchState(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGuTexSlope(p0)")
-private external fun wasmLibcPspSceGuTexSlope(p0: Double)
+@JsFun("(addon, p0) => addon.libcPspSceWlanGetEtherAddr(p0)")
+private external fun wasmLibcPspSceWlanGetEtherAddr(addon: JsAny?, p0: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceGuTexSync()")
-private external fun wasmLibcPspSceGuTexSync()
+@JsFun("(addon) => addon.libcPspSceWlanDevAttach()")
+private external fun wasmLibcPspSceWlanDevAttach(addon: JsAny?): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceGuClutLoad(p0, p1)")
-private external fun wasmLibcPspSceGuClutLoad(p0: Int, p1: String)
+@JsFun("(addon) => addon.libcPspSceWlanDevDetach()")
+private external fun wasmLibcPspSceWlanDevDetach(addon: JsAny?): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceGuOffset(p0, p1)")
-private external fun wasmLibcPspSceGuOffset(p0: Int, p1: Int)
+@JsFun("(addon) => addon.libcPspSceRtcGetTickResolution()")
+private external fun wasmLibcPspSceRtcGetTickResolution(addon: JsAny?): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceGuScissor(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceGuScissor(p0: Int, p1: Int, p2: Int, p3: Int)
+@JsFun("(addon, p0) => addon.libcPspSceRtcGetCurrentTick(p0)")
+private external fun wasmLibcPspSceRtcGetCurrentTick(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceGuViewport(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceGuViewport(p0: Int, p1: Int, p2: Int, p3: Int)
+@JsFun("(addon, p0, p1) => addon.libcPspSceRtcGetCurrentClock(p0, p1)")
+private external fun wasmLibcPspSceRtcGetCurrentClock(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcPspSceGuDrawBezier(p0, p1, p2, p3, p4)")
-private external fun wasmLibcPspSceGuDrawBezier(p0: Int, p1: Int, p2: Int, p3: String, p4: String)
+@JsFun("(addon, p0) => addon.libcPspSceRtcGetCurrentClockLocalTime(p0)")
+private external fun wasmLibcPspSceRtcGetCurrentClockLocalTime(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceGuPatchDivide(p0, p1)")
-private external fun wasmLibcPspSceGuPatchDivide(p0: Int, p1: Int)
+@JsFun("(addon, p0, p1) => addon.libcPspSceRtcConvertUtcToLocalTime(p0, p1)")
+private external fun wasmLibcPspSceRtcConvertUtcToLocalTime(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGuPatchFrontFace(p0)")
-private external fun wasmLibcPspSceGuPatchFrontFace(p0: Int)
+@JsFun("(addon, p0, p1) => addon.libcPspSceRtcConvertLocalTimeToUTC(p0, p1)")
+private external fun wasmLibcPspSceRtcConvertLocalTimeToUTC(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcPspSceGuDrawSpline(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcPspSceGuDrawSpline(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: String, p6: String)
+@JsFun("(addon, p0) => addon.libcPspSceRtcIsLeapYear(p0)")
+private external fun wasmLibcPspSceRtcIsLeapYear(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceGuMorphWeight(p0, p1)")
-private external fun wasmLibcPspSceGuMorphWeight(p0: Int, p1: Double)
+@JsFun("(addon, p0, p1) => addon.libcPspSceRtcGetDaysInMonth(p0, p1)")
+private external fun wasmLibcPspSceRtcGetDaysInMonth(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcPspSceGumDrawBezier(p0, p1, p2, p3, p4)")
-private external fun wasmLibcPspSceGumDrawBezier(p0: Int, p1: Int, p2: Int, p3: String, p4: String)
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceRtcGetDayOfWeek(p0, p1, p2)")
+private external fun wasmLibcPspSceRtcGetDayOfWeek(addon: JsAny?, p0: Int, p1: Int, p2: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcPspSceGumDrawSpline(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcPspSceGumDrawSpline(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: String, p6: String)
+@JsFun("(addon, p0) => addon.libcPspSceRtcCheckValid(p0)")
+private external fun wasmLibcPspSceRtcCheckValid(addon: JsAny?, p0: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceGumFastInverse()")
-private external fun wasmLibcPspSceGumFastInverse()
+@JsFun("(addon, p0, p1) => addon.libcPspSceRtcSetTick(p0, p1)")
+private external fun wasmLibcPspSceRtcSetTick(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceGumFullInverse()")
-private external fun wasmLibcPspSceGumFullInverse()
+@JsFun("(addon, p0, p1) => addon.libcPspSceRtcGetTick(p0, p1)")
+private external fun wasmLibcPspSceRtcGetTick(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceGumLoadIdentity()")
-private external fun wasmLibcPspSceGumLoadIdentity()
+@JsFun("(addon, p0, p1) => addon.libcPspSceRtcCompareTick(p0, p1)")
+private external fun wasmLibcPspSceRtcCompareTick(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcPspSceGumOrtho(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcPspSceGumOrtho(p0: Double, p1: Double, p2: Double, p3: Double, p4: Double, p5: Double)
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceRtcTickAddTicks(p0, p1, p2)")
+private external fun wasmLibcPspSceRtcTickAddTicks(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceGumPerspective(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceGumPerspective(p0: Double, p1: Double, p2: Double, p3: Double)
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceRtcTickAddMicroseconds(p0, p1, p2)")
+private external fun wasmLibcPspSceRtcTickAddMicroseconds(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceGumPopMatrix()")
-private external fun wasmLibcPspSceGumPopMatrix()
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceRtcTickAddSeconds(p0, p1, p2)")
+private external fun wasmLibcPspSceRtcTickAddSeconds(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceGumPushMatrix()")
-private external fun wasmLibcPspSceGumPushMatrix()
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceRtcTickAddMinutes(p0, p1, p2)")
+private external fun wasmLibcPspSceRtcTickAddMinutes(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGumRotateX(p0)")
-private external fun wasmLibcPspSceGumRotateX(p0: Double)
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceRtcTickAddHours(p0, p1, p2)")
+private external fun wasmLibcPspSceRtcTickAddHours(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGumRotateY(p0)")
-private external fun wasmLibcPspSceGumRotateY(p0: Double)
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceRtcTickAddDays(p0, p1, p2)")
+private external fun wasmLibcPspSceRtcTickAddDays(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceGumRotateZ(p0)")
-private external fun wasmLibcPspSceGumRotateZ(p0: Double)
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceRtcTickAddWeeks(p0, p1, p2)")
+private external fun wasmLibcPspSceRtcTickAddWeeks(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceGumUpdateMatrix()")
-private external fun wasmLibcPspSceGumUpdateMatrix()
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceRtcTickAddMonths(p0, p1, p2)")
+private external fun wasmLibcPspSceRtcTickAddMonths(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceMp3ReserveMp3Handle(p0)")
-private external fun wasmLibcPspSceMp3ReserveMp3Handle(p0: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceRtcTickAddYears(p0, p1, p2)")
+private external fun wasmLibcPspSceRtcTickAddYears(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceMp3InitResource()")
-private external fun wasmLibcPspSceMp3InitResource(): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceRtcSetTimeT(p0, p1)")
+private external fun wasmLibcPspSceRtcSetTimeT(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceMp3TermResource()")
-private external fun wasmLibcPspSceMp3TermResource(): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceRtcGetTimeT(p0, p1)")
+private external fun wasmLibcPspSceRtcGetTimeT(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceRegOpenRegistry(p0, p1, p2)")
-private external fun wasmLibcPspSceRegOpenRegistry(p0: String, p1: Int, p2: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceRtcSetTime64T(p0, p1)")
+private external fun wasmLibcPspSceRtcSetTime64T(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceRegRemoveRegistry(p0)")
-private external fun wasmLibcPspSceRegRemoveRegistry(p0: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceRtcGetTime64T(p0, p1)")
+private external fun wasmLibcPspSceRtcGetTime64T(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceOpenPSIDGetOpenPSID(p0)")
-private external fun wasmLibcPspSceOpenPSIDGetOpenPSID(p0: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceRtcSetDosTime(p0, p1)")
+private external fun wasmLibcPspSceRtcSetDosTime(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUtilityMsgDialogInitStart(p0)")
-private external fun wasmLibcPspSceUtilityMsgDialogInitStart(p0: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceRtcGetDosTime(p0, p1)")
+private external fun wasmLibcPspSceRtcGetDosTime(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUtilityMsgDialogShutdownStart()")
-private external fun wasmLibcPspSceUtilityMsgDialogShutdownStart()
+@JsFun("(addon, p0, p1) => addon.libcPspSceRtcSetWin32FileTime(p0, p1)")
+private external fun wasmLibcPspSceRtcSetWin32FileTime(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUtilityMsgDialogGetStatus()")
-private external fun wasmLibcPspSceUtilityMsgDialogGetStatus(): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceRtcGetWin32FileTime(p0, p1)")
+private external fun wasmLibcPspSceRtcGetWin32FileTime(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUtilityMsgDialogUpdate(p0)")
-private external fun wasmLibcPspSceUtilityMsgDialogUpdate(p0: Int)
+@JsFun("(addon, p0, p1) => addon.libcPspSceRtcParseDateTime(p0, p1)")
+private external fun wasmLibcPspSceRtcParseDateTime(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUtilityMsgDialogAbort()")
-private external fun wasmLibcPspSceUtilityMsgDialogAbort(): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceRtcFormatRFC3339(p0, p1, p2)")
+private external fun wasmLibcPspSceRtcFormatRFC3339(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUtilityNetconfInitStart(p0)")
-private external fun wasmLibcPspSceUtilityNetconfInitStart(p0: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceRtcFormatRFC3339LocalTime(p0, p1)")
+private external fun wasmLibcPspSceRtcFormatRFC3339LocalTime(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUtilityNetconfShutdownStart()")
-private external fun wasmLibcPspSceUtilityNetconfShutdownStart(): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceRtcParseRFC3339(p0, p1)")
+private external fun wasmLibcPspSceRtcParseRFC3339(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUtilityNetconfUpdate(p0)")
-private external fun wasmLibcPspSceUtilityNetconfUpdate(p0: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceRtcFormatRFC2822(p0, p1, p2)")
+private external fun wasmLibcPspSceRtcFormatRFC2822(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUtilityNetconfGetStatus()")
-private external fun wasmLibcPspSceUtilityNetconfGetStatus(): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceRtcFormatRFC2822LocalTime(p0, p1)")
+private external fun wasmLibcPspSceRtcFormatRFC2822LocalTime(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUtilityCheckNetParam(p0)")
-private external fun wasmLibcPspSceUtilityCheckNetParam(p0: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceIoOpen(p0, p1, p2)")
+private external fun wasmLibcPspSceIoOpen(addon: JsAny?, p0: String, p1: Int, p2: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUtilitySavedataInitStart(p0)")
-private external fun wasmLibcPspSceUtilitySavedataInitStart(p0: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceIoOpenAsync(p0, p1, p2)")
+private external fun wasmLibcPspSceIoOpenAsync(addon: JsAny?, p0: String, p1: Int, p2: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUtilitySavedataGetStatus()")
-private external fun wasmLibcPspSceUtilitySavedataGetStatus(): Int
+@JsFun("(addon, p0) => addon.libcPspSceIoClose(p0)")
+private external fun wasmLibcPspSceIoClose(addon: JsAny?, p0: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUtilitySavedataShutdownStart()")
-private external fun wasmLibcPspSceUtilitySavedataShutdownStart(): Int
+@JsFun("(addon, p0) => addon.libcPspSceIoCloseAsync(p0)")
+private external fun wasmLibcPspSceIoCloseAsync(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUtilitySavedataUpdate(p0)")
-private external fun wasmLibcPspSceUtilitySavedataUpdate(p0: Int)
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceIoRead(p0, p1, p2)")
+private external fun wasmLibcPspSceIoRead(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUtilityGameSharingInitStart(p0)")
-private external fun wasmLibcPspSceUtilityGameSharingInitStart(p0: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceIoReadAsync(p0, p1, p2)")
+private external fun wasmLibcPspSceIoReadAsync(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUtilityGameSharingShutdownStart()")
-private external fun wasmLibcPspSceUtilityGameSharingShutdownStart()
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceIoWrite(p0, p1, p2)")
+private external fun wasmLibcPspSceIoWrite(addon: JsAny?, p0: Int, p1: String, p2: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUtilityGameSharingGetStatus()")
-private external fun wasmLibcPspSceUtilityGameSharingGetStatus(): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceIoWriteAsync(p0, p1, p2)")
+private external fun wasmLibcPspSceIoWriteAsync(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUtilityGameSharingUpdate(p0)")
-private external fun wasmLibcPspSceUtilityGameSharingUpdate(p0: Int)
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceIoLseek(p0, p1, p2)")
+private external fun wasmLibcPspSceIoLseek(addon: JsAny?, p0: Int, p1: String, p2: Int): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUtilityHtmlViewerInitStart(p0)")
-private external fun wasmLibcPspSceUtilityHtmlViewerInitStart(p0: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceIoLseekAsync(p0, p1, p2)")
+private external fun wasmLibcPspSceIoLseekAsync(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUtilityHtmlViewerShutdownStart()")
-private external fun wasmLibcPspSceUtilityHtmlViewerShutdownStart(): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceIoLseek32(p0, p1, p2)")
+private external fun wasmLibcPspSceIoLseek32(addon: JsAny?, p0: Int, p1: Int, p2: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUtilityHtmlViewerUpdate(p0)")
-private external fun wasmLibcPspSceUtilityHtmlViewerUpdate(p0: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceIoLseek32Async(p0, p1, p2)")
+private external fun wasmLibcPspSceIoLseek32Async(addon: JsAny?, p0: Int, p1: Int, p2: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUtilityHtmlViewerGetStatus()")
-private external fun wasmLibcPspSceUtilityHtmlViewerGetStatus(): Int
+@JsFun("(addon, p0) => addon.libcPspSceIoRemove(p0)")
+private external fun wasmLibcPspSceIoRemove(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUtilityOskInitStart(p0)")
-private external fun wasmLibcPspSceUtilityOskInitStart(p0: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceIoMkdir(p0, p1)")
+private external fun wasmLibcPspSceIoMkdir(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUtilityOskShutdownStart()")
-private external fun wasmLibcPspSceUtilityOskShutdownStart(): Int
+@JsFun("(addon, p0) => addon.libcPspSceIoRmdir(p0)")
+private external fun wasmLibcPspSceIoRmdir(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUtilityOskUpdate(p0)")
-private external fun wasmLibcPspSceUtilityOskUpdate(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceIoChdir(p0)")
+private external fun wasmLibcPspSceIoChdir(addon: JsAny?, p0: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceUtilityOskGetStatus()")
-private external fun wasmLibcPspSceUtilityOskGetStatus(): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceIoRename(p0, p1)")
+private external fun wasmLibcPspSceIoRename(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUtilityCreateNetParam(p0)")
-private external fun wasmLibcPspSceUtilityCreateNetParam(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceIoDopen(p0)")
+private external fun wasmLibcPspSceIoDopen(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceUtilityCopyNetParam(p0, p1)")
-private external fun wasmLibcPspSceUtilityCopyNetParam(p0: Int, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceIoDread(p0, p1)")
+private external fun wasmLibcPspSceIoDread(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceUtilityDeleteNetParam(p0)")
-private external fun wasmLibcPspSceUtilityDeleteNetParam(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceIoDclose(p0)")
+private external fun wasmLibcPspSceIoDclose(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcPspSceNetInit(p0, p1, p2, p3, p4)")
-private external fun wasmLibcPspSceNetInit(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcPspSceIoDevctl(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcPspSceIoDevctl(addon: JsAny?, p0: String, p1: Int, p2: String, p3: Int, p4: String, p5: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceNetTerm()")
-private external fun wasmLibcPspSceNetTerm(): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcPspSceIoAssign(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcPspSceIoAssign(addon: JsAny?, p0: String, p1: String, p2: String, p3: Int, p4: String, p5: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceNetFreeThreadinfo(p0)")
-private external fun wasmLibcPspSceNetFreeThreadinfo(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceIoUnassign(p0)")
+private external fun wasmLibcPspSceIoUnassign(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceNetThreadAbort(p0)")
-private external fun wasmLibcPspSceNetThreadAbort(p0: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceIoGetstat(p0, p1)")
+private external fun wasmLibcPspSceIoGetstat(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceNetEtherStrton(p0, p1)")
-private external fun wasmLibcPspSceNetEtherStrton(p0: String, p1: String)
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceIoChstat(p0, p1, p2)")
+private external fun wasmLibcPspSceIoChstat(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceNetEtherNtostr(p0, p1)")
-private external fun wasmLibcPspSceNetEtherNtostr(p0: String, p1: String)
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcPspSceIoIoctl(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcPspSceIoIoctl(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: Int, p4: String, p5: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceNetGetLocalEtherAddr(p0)")
-private external fun wasmLibcPspSceNetGetLocalEtherAddr(p0: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcPspSceIoIoctlAsync(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcPspSceIoIoctlAsync(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: Int, p4: String, p5: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceNetGetMallocStat(p0)")
-private external fun wasmLibcPspSceNetGetMallocStat(p0: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceIoSync(p0, p1)")
+private external fun wasmLibcPspSceIoSync(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceNetAdhocctlInit(p0, p1, p2)")
-private external fun wasmLibcPspSceNetAdhocctlInit(p0: Int, p1: Int, p2: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceIoWaitAsync(p0, p1)")
+private external fun wasmLibcPspSceIoWaitAsync(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceNetAdhocctlTerm()")
-private external fun wasmLibcPspSceNetAdhocctlTerm(): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceIoWaitAsyncCB(p0, p1)")
+private external fun wasmLibcPspSceIoWaitAsyncCB(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceNetAdhocctlConnect(p0)")
-private external fun wasmLibcPspSceNetAdhocctlConnect(p0: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceIoPollAsync(p0, p1)")
+private external fun wasmLibcPspSceIoPollAsync(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceNetAdhocctlDisconnect()")
-private external fun wasmLibcPspSceNetAdhocctlDisconnect(): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceIoGetAsyncStat(p0, p1, p2)")
+private external fun wasmLibcPspSceIoGetAsyncStat(addon: JsAny?, p0: Int, p1: Int, p2: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceNetAdhocctlGetState(p0)")
-private external fun wasmLibcPspSceNetAdhocctlGetState(p0: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceIoCancel(p0)")
+private external fun wasmLibcPspSceIoCancel(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceNetAdhocctlCreate(p0)")
-private external fun wasmLibcPspSceNetAdhocctlCreate(p0: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceIoGetDevType(p0)")
+private external fun wasmLibcPspSceIoGetDevType(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceNetAdhocctlJoin(p0)")
-private external fun wasmLibcPspSceNetAdhocctlJoin(p0: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceIoChangeAsyncPriority(p0, p1)")
+private external fun wasmLibcPspSceIoChangeAsyncPriority(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceNetAdhocctlGetAdhocId(p0)")
-private external fun wasmLibcPspSceNetAdhocctlGetAdhocId(p0: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceIoSetAsyncCallback(p0, p1, p2)")
+private external fun wasmLibcPspSceIoSetAsyncCallback(addon: JsAny?, p0: Int, p1: Int, p2: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcPspSceNetAdhocctlCreateEnterGameMode(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcPspSceNetAdhocctlCreateEnterGameMode(p0: String, p1: Int, p2: Int, p3: String, p4: Int, p5: Int): Int
+@JsFun("(addon) => addon.libcPspSceJpegInitMJpeg()")
+private external fun wasmLibcPspSceJpegInitMJpeg(addon: JsAny?): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceNetAdhocctlJoinEnterGameMode(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceNetAdhocctlJoinEnterGameMode(p0: String, p1: String, p2: Int, p3: Int): Int
+@JsFun("(addon) => addon.libcPspSceJpegFinishMJpeg()")
+private external fun wasmLibcPspSceJpegFinishMJpeg(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceNetAdhocctlGetGameModeInfo(p0)")
-private external fun wasmLibcPspSceNetAdhocctlGetGameModeInfo(p0: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceJpegCreateMJpeg(p0, p1)")
+private external fun wasmLibcPspSceJpegCreateMJpeg(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceNetAdhocctlExitGameMode()")
-private external fun wasmLibcPspSceNetAdhocctlExitGameMode(): Int
+@JsFun("(addon) => addon.libcPspSceJpegDeleteMJpeg()")
+private external fun wasmLibcPspSceJpegDeleteMJpeg(addon: JsAny?): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceNetAdhocctlGetPeerList(p0, p1)")
-private external fun wasmLibcPspSceNetAdhocctlGetPeerList(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceJpegDecodeMJpeg(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceJpegDecodeMJpeg(addon: JsAny?, p0: String, p1: String, p2: String, p3: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceNetAdhocctlGetPeerInfo(p0, p1, p2)")
-private external fun wasmLibcPspSceNetAdhocctlGetPeerInfo(p0: String, p1: Int, p2: String): Int
+@JsFun("(addon) => addon.libcPspSceUmdCheckMedium()")
+private external fun wasmLibcPspSceUmdCheckMedium(addon: JsAny?): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceNetAdhocctlScan()")
-private external fun wasmLibcPspSceNetAdhocctlScan(): Int
+@JsFun("(addon, p0) => addon.libcPspSceUmdGetDiscInfo(p0)")
+private external fun wasmLibcPspSceUmdGetDiscInfo(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceNetAdhocctlGetScanInfo(p0, p1)")
-private external fun wasmLibcPspSceNetAdhocctlGetScanInfo(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceUmdActivate(p0, p1)")
+private external fun wasmLibcPspSceUmdActivate(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceNetAdhocctlAddHandler(p0, p1)")
-private external fun wasmLibcPspSceNetAdhocctlAddHandler(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceUmdDeactivate(p0, p1)")
+private external fun wasmLibcPspSceUmdDeactivate(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceNetAdhocctlDelHandler(p0)")
-private external fun wasmLibcPspSceNetAdhocctlDelHandler(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceUmdWaitDriveStat(p0)")
+private external fun wasmLibcPspSceUmdWaitDriveStat(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceNetAdhocctlGetNameByAddr(p0, p1)")
-private external fun wasmLibcPspSceNetAdhocctlGetNameByAddr(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceUmdWaitDriveStatWithTimer(p0, p1)")
+private external fun wasmLibcPspSceUmdWaitDriveStatWithTimer(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceNetAdhocctlGetAddrByName(p0, p1, p2)")
-private external fun wasmLibcPspSceNetAdhocctlGetAddrByName(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceUmdWaitDriveStatCB(p0, p1)")
+private external fun wasmLibcPspSceUmdWaitDriveStatCB(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceNetAdhocctlGetParameter(p0)")
-private external fun wasmLibcPspSceNetAdhocctlGetParameter(p0: String): Int
+@JsFun("(addon) => addon.libcPspSceUmdCancelWaitDriveStat()")
+private external fun wasmLibcPspSceUmdCancelWaitDriveStat(addon: JsAny?): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceNetAdhocInit()")
-private external fun wasmLibcPspSceNetAdhocInit(): Int
+@JsFun("(addon) => addon.libcPspSceUmdGetDriveStat()")
+private external fun wasmLibcPspSceUmdGetDriveStat(addon: JsAny?): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceNetAdhocTerm()")
-private external fun wasmLibcPspSceNetAdhocTerm(): Int
+@JsFun("(addon) => addon.libcPspSceUmdGetErrorStat()")
+private external fun wasmLibcPspSceUmdGetErrorStat(addon: JsAny?): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceNetAdhocPdpCreate(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceNetAdhocPdpCreate(p0: String, p1: Int, p2: Int, p3: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceUmdRegisterUMDCallBack(p0)")
+private external fun wasmLibcPspSceUmdRegisterUMDCallBack(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceNetAdhocPdpDelete(p0, p1)")
-private external fun wasmLibcPspSceNetAdhocPdpDelete(p0: Int, p1: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceUmdUnRegisterUMDCallBack(p0)")
+private external fun wasmLibcPspSceUmdUnRegisterUMDCallBack(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcPspSceNetAdhocPdpSend(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcPspSceNetAdhocPdpSend(p0: Int, p1: String, p2: Int, p3: String, p4: Int, p5: Int, p6: Int): Int
+@JsFun("(addon) => addon.libcPspSceUmdReplacePermit()")
+private external fun wasmLibcPspSceUmdReplacePermit(addon: JsAny?): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcPspSceNetAdhocPdpRecv(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcPspSceNetAdhocPdpRecv(p0: Int, p1: String, p2: String, p3: String, p4: String, p5: Int, p6: Int): Int
+@JsFun("(addon) => addon.libcPspSceUmdReplaceProhibit()")
+private external fun wasmLibcPspSceUmdReplaceProhibit(addon: JsAny?): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceNetAdhocGetPdpStat(p0, p1)")
-private external fun wasmLibcPspSceNetAdhocGetPdpStat(p0: String, p1: String): Int
+@JsFun("(addon) => addon.libcPspSceMpegInit()")
+private external fun wasmLibcPspSceMpegInit(addon: JsAny?): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceNetAdhocGameModeCreateMaster(p0, p1)")
-private external fun wasmLibcPspSceNetAdhocGameModeCreateMaster(p0: String, p1: Int): Int
+@JsFun("(addon) => addon.libcPspSceMpegFinish()")
+private external fun wasmLibcPspSceMpegFinish(addon: JsAny?)
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceNetAdhocGameModeCreateReplica(p0, p1, p2)")
-private external fun wasmLibcPspSceNetAdhocGameModeCreateReplica(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceMpegRingbufferQueryMemSize(p0)")
+private external fun wasmLibcPspSceMpegRingbufferQueryMemSize(addon: JsAny?, p0: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceNetAdhocGameModeUpdateMaster()")
-private external fun wasmLibcPspSceNetAdhocGameModeUpdateMaster(): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcPspSceMpegRingbufferConstruct(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcPspSceMpegRingbufferConstruct(addon: JsAny?, p0: String, p1: Int, p2: String, p3: Int, p4: String, p5: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceNetAdhocGameModeUpdateReplica(p0, p1)")
-private external fun wasmLibcPspSceNetAdhocGameModeUpdateReplica(p0: Int, p1: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceMpegRingbufferDestruct(p0)")
+private external fun wasmLibcPspSceMpegRingbufferDestruct(addon: JsAny?, p0: String)
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceNetAdhocGameModeDeleteMaster()")
-private external fun wasmLibcPspSceNetAdhocGameModeDeleteMaster(): Int
+@JsFun("(addon, p0) => addon.libcPspSceMpegRingbufferAvailableSize(p0)")
+private external fun wasmLibcPspSceMpegRingbufferAvailableSize(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceNetAdhocGameModeDeleteReplica(p0)")
-private external fun wasmLibcPspSceNetAdhocGameModeDeleteReplica(p0: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceMpegRingbufferPut(p0, p1, p2)")
+private external fun wasmLibcPspSceMpegRingbufferPut(addon: JsAny?, p0: String, p1: Int, p2: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6, p7) => globalThis.__km_napi_libc.libcPspSceNetAdhocPtpOpen(p0, p1, p2, p3, p4, p5, p6, p7)")
-private external fun wasmLibcPspSceNetAdhocPtpOpen(p0: String, p1: Int, p2: String, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceMpegQueryMemSize(p0)")
+private external fun wasmLibcPspSceMpegQueryMemSize(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceNetAdhocPtpConnect(p0, p1, p2)")
-private external fun wasmLibcPspSceNetAdhocPtpConnect(p0: Int, p1: Int, p2: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcPspSceMpegCreate(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcPspSceMpegCreate(addon: JsAny?, p0: String, p1: String, p2: Int, p3: String, p4: Int, p5: Int, p6: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcPspSceNetAdhocPtpListen(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcPspSceNetAdhocPtpListen(p0: String, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceMpegDelete(p0)")
+private external fun wasmLibcPspSceMpegDelete(addon: JsAny?, p0: String)
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcPspSceNetAdhocPtpAccept(p0, p1, p2, p3, p4)")
-private external fun wasmLibcPspSceNetAdhocPtpAccept(p0: Int, p1: String, p2: String, p3: Int, p4: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceMpegQueryStreamOffset(p0, p1, p2)")
+private external fun wasmLibcPspSceMpegQueryStreamOffset(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcPspSceNetAdhocPtpSend(p0, p1, p2, p3, p4)")
-private external fun wasmLibcPspSceNetAdhocPtpSend(p0: Int, p1: String, p2: String, p3: Int, p4: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceMpegQueryStreamSize(p0, p1)")
+private external fun wasmLibcPspSceMpegQueryStreamSize(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcPspSceNetAdhocPtpRecv(p0, p1, p2, p3, p4)")
-private external fun wasmLibcPspSceNetAdhocPtpRecv(p0: Int, p1: String, p2: String, p3: Int, p4: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceMpegRegistStream(p0, p1, p2)")
+private external fun wasmLibcPspSceMpegRegistStream(addon: JsAny?, p0: String, p1: Int, p2: Int): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceNetAdhocPtpFlush(p0, p1, p2)")
-private external fun wasmLibcPspSceNetAdhocPtpFlush(p0: Int, p1: Int, p2: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceMpegUnRegistStream(p0, p1)")
+private external fun wasmLibcPspSceMpegUnRegistStream(addon: JsAny?, p0: String, p1: String)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceNetAdhocPtpClose(p0, p1)")
-private external fun wasmLibcPspSceNetAdhocPtpClose(p0: Int, p1: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceMpegFlushAllStream(p0)")
+private external fun wasmLibcPspSceMpegFlushAllStream(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceNetAdhocGetPtpStat(p0, p1)")
-private external fun wasmLibcPspSceNetAdhocGetPtpStat(p0: String, p1: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceMpegMallocAvcEsBuf(p0)")
+private external fun wasmLibcPspSceMpegMallocAvcEsBuf(addon: JsAny?, p0: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceNetAdhocMatchingInit(p0)")
-private external fun wasmLibcPspSceNetAdhocMatchingInit(p0: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceMpegFreeAvcEsBuf(p0, p1)")
+private external fun wasmLibcPspSceMpegFreeAvcEsBuf(addon: JsAny?, p0: String, p1: String)
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceNetAdhocMatchingTerm()")
-private external fun wasmLibcPspSceNetAdhocMatchingTerm(): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceMpegQueryAtracEsSize(p0, p1, p2)")
+private external fun wasmLibcPspSceMpegQueryAtracEsSize(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceNetAdhocMatchingDelete(p0)")
-private external fun wasmLibcPspSceNetAdhocMatchingDelete(p0: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceMpegInitAu(p0, p1, p2)")
+private external fun wasmLibcPspSceMpegInitAu(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcPspSceNetAdhocMatchingStart(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcPspSceNetAdhocMatchingStart(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceMpegGetAvcAu(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceMpegGetAvcAu(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceNetAdhocMatchingStop(p0)")
-private external fun wasmLibcPspSceNetAdhocMatchingStop(p0: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceMpegAvcDecodeMode(p0, p1)")
+private external fun wasmLibcPspSceMpegAvcDecodeMode(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceNetAdhocMatchingSelectTarget(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceNetAdhocMatchingSelectTarget(p0: Int, p1: String, p2: Int, p3: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceMpegAvcDecode(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceMpegAvcDecode(addon: JsAny?, p0: String, p1: String, p2: Int, p3: String, p4: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceNetAdhocMatchingCancelTarget(p0, p1)")
-private external fun wasmLibcPspSceNetAdhocMatchingCancelTarget(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceMpegAvcDecodeStop(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceMpegAvcDecodeStop(addon: JsAny?, p0: String, p1: Int, p2: String, p3: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceNetAdhocMatchingCancelTargetWithOpt(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceNetAdhocMatchingCancelTargetWithOpt(p0: Int, p1: String, p2: Int, p3: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceMpegGetAtracAu(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceMpegGetAtracAu(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceNetAdhocMatchingSendData(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceNetAdhocMatchingSendData(p0: Int, p1: String, p2: Int, p3: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceMpegAtracDecode(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceMpegAtracDecode(addon: JsAny?, p0: String, p1: String, p2: String, p3: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceNetAdhocMatchingAbortSendData(p0, p1)")
-private external fun wasmLibcPspSceNetAdhocMatchingAbortSendData(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceMpegBaseYCrCbCopyVme(p0, p1, p2)")
+private external fun wasmLibcPspSceMpegBaseYCrCbCopyVme(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceNetAdhocMatchingSetHelloOpt(p0, p1, p2)")
-private external fun wasmLibcPspSceNetAdhocMatchingSetHelloOpt(p0: Int, p1: Int, p2: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceMpegBaseCscInit(p0)")
+private external fun wasmLibcPspSceMpegBaseCscInit(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceNetAdhocMatchingGetHelloOpt(p0, p1, p2)")
-private external fun wasmLibcPspSceNetAdhocMatchingGetHelloOpt(p0: Int, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceMpegBaseCscVme(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceMpegBaseCscVme(addon: JsAny?, p0: String, p1: String, p2: Int, p3: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceNetAdhocMatchingGetMembers(p0, p1, p2)")
-private external fun wasmLibcPspSceNetAdhocMatchingGetMembers(p0: Int, p1: String, p2: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceMpegbaseBea18f91(p0)")
+private external fun wasmLibcPspSceMpegbaseBea18f91(addon: JsAny?, p0: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceNetAdhocMatchingGetPoolMaxAlloc()")
-private external fun wasmLibcPspSceNetAdhocMatchingGetPoolMaxAlloc(): Int
+@JsFun("(addon, p0) => addon.libcPspSceHprmPeekCurrentKey(p0)")
+private external fun wasmLibcPspSceHprmPeekCurrentKey(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceNetAdhocMatchingGetPoolStat(p0)")
-private external fun wasmLibcPspSceNetAdhocMatchingGetPoolStat(p0: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceHprmPeekLatch(p0)")
+private external fun wasmLibcPspSceHprmPeekLatch(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceNetApctlInit(p0, p1)")
-private external fun wasmLibcPspSceNetApctlInit(p0: Int, p1: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceHprmReadLatch(p0)")
+private external fun wasmLibcPspSceHprmReadLatch(addon: JsAny?, p0: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceNetApctlTerm()")
-private external fun wasmLibcPspSceNetApctlTerm(): Int
+@JsFun("(addon) => addon.libcPspSceHprmIsHeadphoneExist()")
+private external fun wasmLibcPspSceHprmIsHeadphoneExist(addon: JsAny?): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceNetApctlAddHandler(p0, p1)")
-private external fun wasmLibcPspSceNetApctlAddHandler(p0: String, p1: String): Int
+@JsFun("(addon) => addon.libcPspSceHprmIsRemoteExist()")
+private external fun wasmLibcPspSceHprmIsRemoteExist(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceNetApctlDelHandler(p0)")
-private external fun wasmLibcPspSceNetApctlDelHandler(p0: Int): Int
+@JsFun("(addon) => addon.libcPspSceHprmIsMicrophoneExist()")
+private external fun wasmLibcPspSceHprmIsMicrophoneExist(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceNetApctlConnect(p0)")
-private external fun wasmLibcPspSceNetApctlConnect(p0: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceGuDepthBuffer(p0, p1)")
+private external fun wasmLibcPspSceGuDepthBuffer(addon: JsAny?, p0: String, p1: Int)
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceNetApctlDisconnect()")
-private external fun wasmLibcPspSceNetApctlDisconnect(): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceGuDispBuffer(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceGuDispBuffer(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: Int)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceNetApctlGetState(p0)")
-private external fun wasmLibcPspSceNetApctlGetState(p0: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceGuDrawBuffer(p0, p1, p2)")
+private external fun wasmLibcPspSceGuDrawBuffer(addon: JsAny?, p0: Int, p1: String, p2: Int)
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceNetInetInit()")
-private external fun wasmLibcPspSceNetInetInit(): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceGuDrawBufferList(p0, p1, p2)")
+private external fun wasmLibcPspSceGuDrawBufferList(addon: JsAny?, p0: Int, p1: String, p2: Int)
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceNetInetTerm()")
-private external fun wasmLibcPspSceNetInetTerm(): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuDisplay(p0)")
+private external fun wasmLibcPspSceGuDisplay(addon: JsAny?, p0: Boolean): Boolean
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceNetInetAccept(p0, p1, p2)")
-private external fun wasmLibcPspSceNetInetAccept(p0: Int, p1: String, p2: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuDepthFunc(p0)")
+private external fun wasmLibcPspSceGuDepthFunc(addon: JsAny?, p0: Int)
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceNetInetBind(p0, p1, p2)")
-private external fun wasmLibcPspSceNetInetBind(p0: Int, p1: String, p2: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuDepthMask(p0)")
+private external fun wasmLibcPspSceGuDepthMask(addon: JsAny?, p0: Int)
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceNetInetConnect(p0, p1, p2)")
-private external fun wasmLibcPspSceNetInetConnect(p0: Int, p1: String, p2: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuDepthOffset(p0)")
+private external fun wasmLibcPspSceGuDepthOffset(addon: JsAny?, p0: Int)
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcPspSceNetInetGetsockopt(p0, p1, p2, p3, p4)")
-private external fun wasmLibcPspSceNetInetGetsockopt(p0: Int, p1: Int, p2: Int, p3: String, p4: String): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceGuDepthRange(p0, p1)")
+private external fun wasmLibcPspSceGuDepthRange(addon: JsAny?, p0: Int, p1: Int)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceNetInetListen(p0, p1)")
-private external fun wasmLibcPspSceNetInetListen(p0: Int, p1: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceGuFog(p0, p1, p2)")
+private external fun wasmLibcPspSceGuFog(addon: JsAny?, p0: Double, p1: Double, p2: Int)
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceNetInetRecv(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceNetInetRecv(p0: Int, p1: String, p2: String, p3: Int): String
+@JsFun("(addon) => addon.libcPspSceGuInit()")
+private external fun wasmLibcPspSceGuInit(addon: JsAny?)
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcPspSceNetInetRecvfrom(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcPspSceNetInetRecvfrom(p0: Int, p1: String, p2: String, p3: Int, p4: String, p5: String): String
+@JsFun("(addon) => addon.libcPspSceGuTerm()")
+private external fun wasmLibcPspSceGuTerm(addon: JsAny?)
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceNetInetSend(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceNetInetSend(p0: Int, p1: String, p2: String, p3: Int): String
+@JsFun("(addon, p0) => addon.libcPspSceGuBreak(p0)")
+private external fun wasmLibcPspSceGuBreak(addon: JsAny?, p0: Int)
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcPspSceNetInetSendto(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcPspSceNetInetSendto(p0: Int, p1: String, p2: String, p3: Int, p4: String, p5: Int): String
+@JsFun("(addon) => addon.libcPspSceGuContinue()")
+private external fun wasmLibcPspSceGuContinue(addon: JsAny?)
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcPspSceNetInetSetsockopt(p0, p1, p2, p3, p4)")
-private external fun wasmLibcPspSceNetInetSetsockopt(p0: Int, p1: Int, p2: Int, p3: String, p4: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceGuSetCallback(p0, p1)")
+private external fun wasmLibcPspSceGuSetCallback(addon: JsAny?, p0: Int, p1: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceNetInetShutdown(p0, p1)")
-private external fun wasmLibcPspSceNetInetShutdown(p0: Int, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceGuSignal(p0, p1)")
+private external fun wasmLibcPspSceGuSignal(addon: JsAny?, p0: Int, p1: Int)
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceNetInetSocket(p0, p1, p2)")
-private external fun wasmLibcPspSceNetInetSocket(p0: Int, p1: Int, p2: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceGuSendCommandf(p0, p1)")
+private external fun wasmLibcPspSceGuSendCommandf(addon: JsAny?, p0: Int, p1: Double)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceNetInetClose(p0)")
-private external fun wasmLibcPspSceNetInetClose(p0: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceGuSendCommandi(p0, p1)")
+private external fun wasmLibcPspSceGuSendCommandi(addon: JsAny?, p0: Int, p1: Int)
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceNetInetGetErrno()")
-private external fun wasmLibcPspSceNetInetGetErrno(): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuGetMemory(p0)")
+private external fun wasmLibcPspSceGuGetMemory(addon: JsAny?, p0: Int): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceSslInit(p0)")
-private external fun wasmLibcPspSceSslInit(p0: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceGuStart(p0, p1)")
+private external fun wasmLibcPspSceGuStart(addon: JsAny?, p0: Int, p1: String)
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceSslEnd()")
-private external fun wasmLibcPspSceSslEnd(): Int
+@JsFun("(addon) => addon.libcPspSceGuFinish()")
+private external fun wasmLibcPspSceGuFinish(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceSslGetUsedMemoryMax(p0)")
-private external fun wasmLibcPspSceSslGetUsedMemoryMax(p0: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuFinishId(p0)")
+private external fun wasmLibcPspSceGuFinishId(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceSslGetUsedMemoryCurrent(p0)")
-private external fun wasmLibcPspSceSslGetUsedMemoryCurrent(p0: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuCallList(p0)")
+private external fun wasmLibcPspSceGuCallList(addon: JsAny?, p0: String)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceHttpInit(p0)")
-private external fun wasmLibcPspSceHttpInit(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuCallMode(p0)")
+private external fun wasmLibcPspSceGuCallMode(addon: JsAny?, p0: Int)
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceHttpEnd()")
-private external fun wasmLibcPspSceHttpEnd(): Int
+@JsFun("(addon) => addon.libcPspSceGuCheckList()")
+private external fun wasmLibcPspSceGuCheckList(addon: JsAny?): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceHttpCreateTemplate(p0, p1, p2)")
-private external fun wasmLibcPspSceHttpCreateTemplate(p0: String, p1: Int, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceGuSendList(p0, p1, p2)")
+private external fun wasmLibcPspSceGuSendList(addon: JsAny?, p0: Int, p1: String, p2: String)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceHttpDeleteTemplate(p0)")
-private external fun wasmLibcPspSceHttpDeleteTemplate(p0: Int): Int
+@JsFun("(addon) => addon.libcPspSceGuSwapBuffers()")
+private external fun wasmLibcPspSceGuSwapBuffers(addon: JsAny?): String
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcPspSceHttpCreateConnection(p0, p1, p2, p3, p4)")
-private external fun wasmLibcPspSceHttpCreateConnection(p0: Int, p1: String, p2: String, p3: Int, p4: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceGuSync(p0, p1)")
+private external fun wasmLibcPspSceGuSync(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceHttpCreateConnectionWithURL(p0, p1, p2)")
-private external fun wasmLibcPspSceHttpCreateConnectionWithURL(p0: Int, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceGuDrawArray(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceGuDrawArray(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: String, p4: String)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceHttpDeleteConnection(p0)")
-private external fun wasmLibcPspSceHttpDeleteConnection(p0: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceGuBeginObject(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceGuBeginObject(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceHttpDeleteRequest(p0)")
-private external fun wasmLibcPspSceHttpDeleteRequest(p0: Int): Int
+@JsFun("(addon) => addon.libcPspSceGuEndObject()")
+private external fun wasmLibcPspSceGuEndObject(addon: JsAny?)
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceHttpSendRequest(p0, p1, p2)")
-private external fun wasmLibcPspSceHttpSendRequest(p0: Int, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceGuSetStatus(p0, p1)")
+private external fun wasmLibcPspSceGuSetStatus(addon: JsAny?, p0: Int, p1: Int)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceHttpAbortRequest(p0)")
-private external fun wasmLibcPspSceHttpAbortRequest(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuGetStatus(p0)")
+private external fun wasmLibcPspSceGuGetStatus(addon: JsAny?, p0: Int): Boolean
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceHttpReadData(p0, p1, p2)")
-private external fun wasmLibcPspSceHttpReadData(p0: Int, p1: String, p2: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuSetAllStatus(p0)")
+private external fun wasmLibcPspSceGuSetAllStatus(addon: JsAny?, p0: Int)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceHttpGetContentLength(p0, p1)")
-private external fun wasmLibcPspSceHttpGetContentLength(p0: Int, p1: String): Int
+@JsFun("(addon) => addon.libcPspSceGuGetAllStatus()")
+private external fun wasmLibcPspSceGuGetAllStatus(addon: JsAny?): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceHttpGetStatusCode(p0, p1)")
-private external fun wasmLibcPspSceHttpGetStatusCode(p0: Int, p1: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuEnable(p0)")
+private external fun wasmLibcPspSceGuEnable(addon: JsAny?, p0: Int)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceHttpSetResolveTimeOut(p0, p1)")
-private external fun wasmLibcPspSceHttpSetResolveTimeOut(p0: Int, p1: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuDisable(p0)")
+private external fun wasmLibcPspSceGuDisable(addon: JsAny?, p0: Int)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceHttpSetResolveRetry(p0, p1)")
-private external fun wasmLibcPspSceHttpSetResolveRetry(p0: Int, p1: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceGuLight(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceGuLight(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: String)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceHttpSetConnectTimeOut(p0, p1)")
-private external fun wasmLibcPspSceHttpSetConnectTimeOut(p0: Int, p1: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceGuLightAtt(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceGuLightAtt(addon: JsAny?, p0: Int, p1: Double, p2: Double, p3: Double)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceHttpSetSendTimeOut(p0, p1)")
-private external fun wasmLibcPspSceHttpSetSendTimeOut(p0: Int, p1: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceGuLightColor(p0, p1, p2)")
+private external fun wasmLibcPspSceGuLightColor(addon: JsAny?, p0: Int, p1: Int, p2: Int)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceHttpSetRecvTimeOut(p0, p1)")
-private external fun wasmLibcPspSceHttpSetRecvTimeOut(p0: Int, p1: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuLightMode(p0)")
+private external fun wasmLibcPspSceGuLightMode(addon: JsAny?, p0: Int)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceHttpEnableKeepAlive(p0)")
-private external fun wasmLibcPspSceHttpEnableKeepAlive(p0: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceGuLightSpot(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceGuLightSpot(addon: JsAny?, p0: Int, p1: String, p2: Double, p3: Double)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceHttpDisableKeepAlive(p0)")
-private external fun wasmLibcPspSceHttpDisableKeepAlive(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuClear(p0)")
+private external fun wasmLibcPspSceGuClear(addon: JsAny?, p0: Int)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceHttpEnableRedirect(p0)")
-private external fun wasmLibcPspSceHttpEnableRedirect(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuClearColor(p0)")
+private external fun wasmLibcPspSceGuClearColor(addon: JsAny?, p0: Int)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceHttpDisableRedirect(p0)")
-private external fun wasmLibcPspSceHttpDisableRedirect(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuClearDepth(p0)")
+private external fun wasmLibcPspSceGuClearDepth(addon: JsAny?, p0: Int)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceHttpEnableCookie(p0)")
-private external fun wasmLibcPspSceHttpEnableCookie(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuClearStencil(p0)")
+private external fun wasmLibcPspSceGuClearStencil(addon: JsAny?, p0: Int)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceHttpDisableCookie(p0)")
-private external fun wasmLibcPspSceHttpDisableCookie(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuPixelMask(p0)")
+private external fun wasmLibcPspSceGuPixelMask(addon: JsAny?, p0: Int)
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceHttpSaveSystemCookie()")
-private external fun wasmLibcPspSceHttpSaveSystemCookie(): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuColor(p0)")
+private external fun wasmLibcPspSceGuColor(addon: JsAny?, p0: Int)
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceHttpLoadSystemCookie()")
-private external fun wasmLibcPspSceHttpLoadSystemCookie(): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceGuColorFunc(p0, p1, p2)")
+private external fun wasmLibcPspSceGuColorFunc(addon: JsAny?, p0: Int, p1: Int, p2: Int)
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceHttpAddExtraHeader(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceHttpAddExtraHeader(p0: Int, p1: String, p2: String, p3: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuColorMaterial(p0)")
+private external fun wasmLibcPspSceGuColorMaterial(addon: JsAny?, p0: Int)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceHttpDeleteHeader(p0, p1)")
-private external fun wasmLibcPspSceHttpDeleteHeader(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceGuAlphaFunc(p0, p1, p2)")
+private external fun wasmLibcPspSceGuAlphaFunc(addon: JsAny?, p0: Int, p1: Int, p2: Int)
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcPspSceHttpsInit(p0, p1, p2, p3)")
-private external fun wasmLibcPspSceHttpsInit(p0: Int, p1: Int, p2: Int, p3: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuAmbient(p0)")
+private external fun wasmLibcPspSceGuAmbient(addon: JsAny?, p0: Int)
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceHttpsEnd()")
-private external fun wasmLibcPspSceHttpsEnd(): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuAmbientColor(p0)")
+private external fun wasmLibcPspSceGuAmbientColor(addon: JsAny?, p0: Int)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceHttpsLoadDefaultCert(p0, p1)")
-private external fun wasmLibcPspSceHttpsLoadDefaultCert(p0: Int, p1: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceGuBlendFunc(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceGuBlendFunc(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: Int, p4: Int)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceHttpDisableAuth(p0)")
-private external fun wasmLibcPspSceHttpDisableAuth(p0: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceGuMaterial(p0, p1)")
+private external fun wasmLibcPspSceGuMaterial(addon: JsAny?, p0: Int, p1: Int)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceHttpDisableCache(p0)")
-private external fun wasmLibcPspSceHttpDisableCache(p0: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceGuModelColor(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceGuModelColor(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: Int)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceHttpEnableAuth(p0)")
-private external fun wasmLibcPspSceHttpEnableAuth(p0: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceGuStencilFunc(p0, p1, p2)")
+private external fun wasmLibcPspSceGuStencilFunc(addon: JsAny?, p0: Int, p1: Int, p2: Int)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceHttpEnableCache(p0)")
-private external fun wasmLibcPspSceHttpEnableCache(p0: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceGuStencilOp(p0, p1, p2)")
+private external fun wasmLibcPspSceGuStencilOp(addon: JsAny?, p0: Int, p1: Int, p2: Int)
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceHttpEndCache()")
-private external fun wasmLibcPspSceHttpEndCache(): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuSpecular(p0)")
+private external fun wasmLibcPspSceGuSpecular(addon: JsAny?, p0: Double)
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceHttpGetAllHeader(p0, p1, p2)")
-private external fun wasmLibcPspSceHttpGetAllHeader(p0: Int, p1: String, p2: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuFrontFace(p0)")
+private external fun wasmLibcPspSceGuFrontFace(addon: JsAny?, p0: Int)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceHttpGetNetworkErrno(p0, p1)")
-private external fun wasmLibcPspSceHttpGetNetworkErrno(p0: Int, p1: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuLogicalOp(p0)")
+private external fun wasmLibcPspSceGuLogicalOp(addon: JsAny?, p0: Int)
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcPspSceHttpGetProxy(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcPspSceHttpGetProxy(p0: Int, p1: String, p2: String, p3: String, p4: String, p5: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuSetDither(p0)")
+private external fun wasmLibcPspSceGuSetDither(addon: JsAny?, p0: String)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceHttpInitCache(p0)")
-private external fun wasmLibcPspSceHttpInitCache(p0: String): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuShadeModel(p0)")
+private external fun wasmLibcPspSceGuShadeModel(addon: JsAny?, p0: Int)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceHttpSetAuthInfoCB(p0, p1)")
-private external fun wasmLibcPspSceHttpSetAuthInfoCB(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10) => addon.libcPspSceGuCopyImage(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10)")
+private external fun wasmLibcPspSceGuCopyImage(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: String, p7: Int, p8: Int, p9: Int, p10: String)
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcPspSceHttpSetProxy(p0, p1, p2, p3, p4)")
-private external fun wasmLibcPspSceHttpSetProxy(p0: Int, p1: Int, p2: Int, p3: String, p4: Int): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuTexEnvColor(p0)")
+private external fun wasmLibcPspSceGuTexEnvColor(addon: JsAny?, p0: Int)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcPspSceHttpSetResHeaderMaxSize(p0, p1)")
-private external fun wasmLibcPspSceHttpSetResHeaderMaxSize(p0: Int, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceGuTexFilter(p0, p1)")
+private external fun wasmLibcPspSceGuTexFilter(addon: JsAny?, p0: Int, p1: Int)
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceHttpSetMallocFunction(p0, p1, p2)")
-private external fun wasmLibcPspSceHttpSetMallocFunction(p0: String, p1: String, p2: String): Int
+@JsFun("(addon) => addon.libcPspSceGuTexFlush()")
+private external fun wasmLibcPspSceGuTexFlush(addon: JsAny?)
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceNetResolverInit()")
-private external fun wasmLibcPspSceNetResolverInit(): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceGuTexFunc(p0, p1)")
+private external fun wasmLibcPspSceGuTexFunc(addon: JsAny?, p0: Int, p1: Int)
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcPspSceNetResolverCreate(p0, p1, p2)")
-private external fun wasmLibcPspSceNetResolverCreate(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceGuTexImage(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceGuTexImage(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: Int, p4: String)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceNetResolverDelete(p0)")
-private external fun wasmLibcPspSceNetResolverDelete(p0: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceGuTexLevelMode(p0, p1)")
+private external fun wasmLibcPspSceGuTexLevelMode(addon: JsAny?, p0: Int, p1: Double)
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcPspSceNetResolverStartNtoA(p0, p1, p2, p3, p4)")
-private external fun wasmLibcPspSceNetResolverStartNtoA(p0: Int, p1: String, p2: String, p3: Int, p4: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceGuTexMapMode(p0, p1, p2)")
+private external fun wasmLibcPspSceGuTexMapMode(addon: JsAny?, p0: Int, p1: Int, p2: Int)
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcPspSceNetResolverStartAtoN(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcPspSceNetResolverStartAtoN(p0: Int, p1: String, p2: String, p3: Int, p4: Int, p5: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceGuTexMode(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceGuTexMode(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: Int)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcPspSceNetResolverStop(p0)")
-private external fun wasmLibcPspSceNetResolverStop(p0: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcPspSceGuTexOffset(p0, p1)")
+private external fun wasmLibcPspSceGuTexOffset(addon: JsAny?, p0: Double, p1: Double)
 
-@JsFun("() => globalThis.__km_napi_libc.libcPspSceNetResolverTerm()")
-private external fun wasmLibcPspSceNetResolverTerm(): Int
+@JsFun("(addon, p0) => addon.libcPspSceGuTexProjMapMode(p0)")
+private external fun wasmLibcPspSceGuTexProjMapMode(addon: JsAny?, p0: Int)
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceGuTexScale(p0, p1)")
+private external fun wasmLibcPspSceGuTexScale(addon: JsAny?, p0: Double, p1: Double)
+
+@JsFun("(addon, p0) => addon.libcPspSceGuTexSlope(p0)")
+private external fun wasmLibcPspSceGuTexSlope(addon: JsAny?, p0: Double)
+
+@JsFun("(addon) => addon.libcPspSceGuTexSync()")
+private external fun wasmLibcPspSceGuTexSync(addon: JsAny?)
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceGuTexWrap(p0, p1)")
+private external fun wasmLibcPspSceGuTexWrap(addon: JsAny?, p0: Int, p1: Int)
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceGuClutLoad(p0, p1)")
+private external fun wasmLibcPspSceGuClutLoad(addon: JsAny?, p0: Int, p1: String)
+
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceGuClutMode(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceGuClutMode(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: Int)
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceGuOffset(p0, p1)")
+private external fun wasmLibcPspSceGuOffset(addon: JsAny?, p0: Int, p1: Int)
+
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceGuScissor(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceGuScissor(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: Int)
+
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceGuViewport(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceGuViewport(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: Int)
+
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceGuDrawBezier(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceGuDrawBezier(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: String, p4: String)
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceGuPatchDivide(p0, p1)")
+private external fun wasmLibcPspSceGuPatchDivide(addon: JsAny?, p0: Int, p1: Int)
+
+@JsFun("(addon, p0) => addon.libcPspSceGuPatchFrontFace(p0)")
+private external fun wasmLibcPspSceGuPatchFrontFace(addon: JsAny?, p0: Int)
+
+@JsFun("(addon, p0) => addon.libcPspSceGuPatchPrim(p0)")
+private external fun wasmLibcPspSceGuPatchPrim(addon: JsAny?, p0: Int)
+
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcPspSceGuDrawSpline(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcPspSceGuDrawSpline(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: String, p6: String)
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceGuSetMatrix(p0, p1)")
+private external fun wasmLibcPspSceGuSetMatrix(addon: JsAny?, p0: Int, p1: String)
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceGuBoneMatrix(p0, p1)")
+private external fun wasmLibcPspSceGuBoneMatrix(addon: JsAny?, p0: Int, p1: String)
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceGuMorphWeight(p0, p1)")
+private external fun wasmLibcPspSceGuMorphWeight(addon: JsAny?, p0: Int, p1: Double)
+
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcPspSceGuDrawArrayN(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcPspSceGuDrawArrayN(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: Int, p4: String, p5: String)
+
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceGumDrawArray(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceGumDrawArray(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: String, p4: String)
+
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcPspSceGumDrawArrayN(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcPspSceGumDrawArrayN(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: Int, p4: String, p5: String)
+
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceGumDrawBezier(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceGumDrawBezier(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: String, p4: String)
+
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcPspSceGumDrawSpline(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcPspSceGumDrawSpline(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: String, p6: String)
+
+@JsFun("(addon) => addon.libcPspSceGumFastInverse()")
+private external fun wasmLibcPspSceGumFastInverse(addon: JsAny?)
+
+@JsFun("(addon) => addon.libcPspSceGumFullInverse()")
+private external fun wasmLibcPspSceGumFullInverse(addon: JsAny?)
+
+@JsFun("(addon) => addon.libcPspSceGumLoadIdentity()")
+private external fun wasmLibcPspSceGumLoadIdentity(addon: JsAny?)
+
+@JsFun("(addon, p0) => addon.libcPspSceGumLoadMatrix(p0)")
+private external fun wasmLibcPspSceGumLoadMatrix(addon: JsAny?, p0: String)
+
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceGumLookAt(p0, p1, p2)")
+private external fun wasmLibcPspSceGumLookAt(addon: JsAny?, p0: String, p1: String, p2: String)
+
+@JsFun("(addon, p0) => addon.libcPspSceGumMatrixMode(p0)")
+private external fun wasmLibcPspSceGumMatrixMode(addon: JsAny?, p0: Int)
+
+@JsFun("(addon, p0) => addon.libcPspSceGumMultMatrix(p0)")
+private external fun wasmLibcPspSceGumMultMatrix(addon: JsAny?, p0: String)
+
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcPspSceGumOrtho(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcPspSceGumOrtho(addon: JsAny?, p0: Double, p1: Double, p2: Double, p3: Double, p4: Double, p5: Double)
+
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceGumPerspective(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceGumPerspective(addon: JsAny?, p0: Double, p1: Double, p2: Double, p3: Double)
+
+@JsFun("(addon) => addon.libcPspSceGumPopMatrix()")
+private external fun wasmLibcPspSceGumPopMatrix(addon: JsAny?)
+
+@JsFun("(addon) => addon.libcPspSceGumPushMatrix()")
+private external fun wasmLibcPspSceGumPushMatrix(addon: JsAny?)
+
+@JsFun("(addon, p0) => addon.libcPspSceGumRotateX(p0)")
+private external fun wasmLibcPspSceGumRotateX(addon: JsAny?, p0: Double)
+
+@JsFun("(addon, p0) => addon.libcPspSceGumRotateY(p0)")
+private external fun wasmLibcPspSceGumRotateY(addon: JsAny?, p0: Double)
+
+@JsFun("(addon, p0) => addon.libcPspSceGumRotateZ(p0)")
+private external fun wasmLibcPspSceGumRotateZ(addon: JsAny?, p0: Double)
+
+@JsFun("(addon, p0) => addon.libcPspSceGumRotateXYZ(p0)")
+private external fun wasmLibcPspSceGumRotateXYZ(addon: JsAny?, p0: String)
+
+@JsFun("(addon, p0) => addon.libcPspSceGumRotateZYX(p0)")
+private external fun wasmLibcPspSceGumRotateZYX(addon: JsAny?, p0: String)
+
+@JsFun("(addon, p0) => addon.libcPspSceGumScale(p0)")
+private external fun wasmLibcPspSceGumScale(addon: JsAny?, p0: String)
+
+@JsFun("(addon, p0) => addon.libcPspSceGumStoreMatrix(p0)")
+private external fun wasmLibcPspSceGumStoreMatrix(addon: JsAny?, p0: String)
+
+@JsFun("(addon, p0) => addon.libcPspSceGumTranslate(p0)")
+private external fun wasmLibcPspSceGumTranslate(addon: JsAny?, p0: String)
+
+@JsFun("(addon) => addon.libcPspSceGumUpdateMatrix()")
+private external fun wasmLibcPspSceGumUpdateMatrix(addon: JsAny?)
+
+@JsFun("(addon, p0) => addon.libcPspSceMp3ReserveMp3Handle(p0)")
+private external fun wasmLibcPspSceMp3ReserveMp3Handle(addon: JsAny?, p0: String): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceMp3ReleaseMp3Handle(p0)")
+private external fun wasmLibcPspSceMp3ReleaseMp3Handle(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon) => addon.libcPspSceMp3InitResource()")
+private external fun wasmLibcPspSceMp3InitResource(addon: JsAny?): Int
+
+@JsFun("(addon) => addon.libcPspSceMp3TermResource()")
+private external fun wasmLibcPspSceMp3TermResource(addon: JsAny?): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceMp3Init(p0)")
+private external fun wasmLibcPspSceMp3Init(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceMp3Decode(p0, p1)")
+private external fun wasmLibcPspSceMp3Decode(addon: JsAny?, p0: Int, p1: String): Int
+
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceMp3GetInfoToAddStreamData(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceMp3GetInfoToAddStreamData(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceMp3NotifyAddStreamData(p0, p1)")
+private external fun wasmLibcPspSceMp3NotifyAddStreamData(addon: JsAny?, p0: Int, p1: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceMp3CheckStreamDataNeeded(p0)")
+private external fun wasmLibcPspSceMp3CheckStreamDataNeeded(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceMp3SetLoopNum(p0, p1)")
+private external fun wasmLibcPspSceMp3SetLoopNum(addon: JsAny?, p0: Int, p1: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceMp3GetLoopNum(p0)")
+private external fun wasmLibcPspSceMp3GetLoopNum(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceMp3GetSumDecodedSample(p0)")
+private external fun wasmLibcPspSceMp3GetSumDecodedSample(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceMp3GetMaxOutputSample(p0)")
+private external fun wasmLibcPspSceMp3GetMaxOutputSample(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceMp3GetSamplingRate(p0)")
+private external fun wasmLibcPspSceMp3GetSamplingRate(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceMp3GetBitRate(p0)")
+private external fun wasmLibcPspSceMp3GetBitRate(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceMp3GetMp3ChannelNum(p0)")
+private external fun wasmLibcPspSceMp3GetMp3ChannelNum(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceMp3ResetPlayPosition(p0)")
+private external fun wasmLibcPspSceMp3ResetPlayPosition(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceRegOpenRegistry(p0, p1, p2)")
+private external fun wasmLibcPspSceRegOpenRegistry(addon: JsAny?, p0: String, p1: Int, p2: String): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceRegFlushRegistry(p0)")
+private external fun wasmLibcPspSceRegFlushRegistry(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceRegCloseRegistry(p0)")
+private external fun wasmLibcPspSceRegCloseRegistry(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceRegOpenCategory(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceRegOpenCategory(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceRegRemoveCategory(p0, p1)")
+private external fun wasmLibcPspSceRegRemoveCategory(addon: JsAny?, p0: Int, p1: String): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceRegCloseCategory(p0)")
+private external fun wasmLibcPspSceRegCloseCategory(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceRegFlushCategory(p0)")
+private external fun wasmLibcPspSceRegFlushCategory(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceRegGetKeyInfo(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceRegGetKeyInfo(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: String): Int
+
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceRegGetKeyInfoByName(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceRegGetKeyInfoByName(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String): Int
+
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceRegGetKeyValue(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceRegGetKeyValue(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String): Int
+
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceRegGetKeyValueByName(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceRegGetKeyValueByName(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String): Int
+
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceRegSetKeyValue(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceRegSetKeyValue(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceRegGetKeysNum(p0, p1)")
+private external fun wasmLibcPspSceRegGetKeysNum(addon: JsAny?, p0: Int, p1: String): Int
+
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceRegGetKeys(p0, p1, p2)")
+private external fun wasmLibcPspSceRegGetKeys(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
+
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceRegCreateKey(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceRegCreateKey(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceRegRemoveRegistry(p0)")
+private external fun wasmLibcPspSceRegRemoveRegistry(addon: JsAny?, p0: String): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceOpenPSIDGetOpenPSID(p0)")
+private external fun wasmLibcPspSceOpenPSIDGetOpenPSID(addon: JsAny?, p0: String): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceUtilityMsgDialogInitStart(p0)")
+private external fun wasmLibcPspSceUtilityMsgDialogInitStart(addon: JsAny?, p0: String): Int
+
+@JsFun("(addon) => addon.libcPspSceUtilityMsgDialogShutdownStart()")
+private external fun wasmLibcPspSceUtilityMsgDialogShutdownStart(addon: JsAny?)
+
+@JsFun("(addon) => addon.libcPspSceUtilityMsgDialogGetStatus()")
+private external fun wasmLibcPspSceUtilityMsgDialogGetStatus(addon: JsAny?): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceUtilityMsgDialogUpdate(p0)")
+private external fun wasmLibcPspSceUtilityMsgDialogUpdate(addon: JsAny?, p0: Int)
+
+@JsFun("(addon) => addon.libcPspSceUtilityMsgDialogAbort()")
+private external fun wasmLibcPspSceUtilityMsgDialogAbort(addon: JsAny?): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceUtilityNetconfInitStart(p0)")
+private external fun wasmLibcPspSceUtilityNetconfInitStart(addon: JsAny?, p0: String): Int
+
+@JsFun("(addon) => addon.libcPspSceUtilityNetconfShutdownStart()")
+private external fun wasmLibcPspSceUtilityNetconfShutdownStart(addon: JsAny?): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceUtilityNetconfUpdate(p0)")
+private external fun wasmLibcPspSceUtilityNetconfUpdate(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon) => addon.libcPspSceUtilityNetconfGetStatus()")
+private external fun wasmLibcPspSceUtilityNetconfGetStatus(addon: JsAny?): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceUtilityCheckNetParam(p0)")
+private external fun wasmLibcPspSceUtilityCheckNetParam(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceUtilityGetNetParam(p0, p1, p2)")
+private external fun wasmLibcPspSceUtilityGetNetParam(addon: JsAny?, p0: Int, p1: Int, p2: String): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceUtilitySavedataInitStart(p0)")
+private external fun wasmLibcPspSceUtilitySavedataInitStart(addon: JsAny?, p0: String): Int
+
+@JsFun("(addon) => addon.libcPspSceUtilitySavedataGetStatus()")
+private external fun wasmLibcPspSceUtilitySavedataGetStatus(addon: JsAny?): Int
+
+@JsFun("(addon) => addon.libcPspSceUtilitySavedataShutdownStart()")
+private external fun wasmLibcPspSceUtilitySavedataShutdownStart(addon: JsAny?): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceUtilitySavedataUpdate(p0)")
+private external fun wasmLibcPspSceUtilitySavedataUpdate(addon: JsAny?, p0: Int)
+
+@JsFun("(addon, p0) => addon.libcPspSceUtilityGameSharingInitStart(p0)")
+private external fun wasmLibcPspSceUtilityGameSharingInitStart(addon: JsAny?, p0: String): Int
+
+@JsFun("(addon) => addon.libcPspSceUtilityGameSharingShutdownStart()")
+private external fun wasmLibcPspSceUtilityGameSharingShutdownStart(addon: JsAny?)
+
+@JsFun("(addon) => addon.libcPspSceUtilityGameSharingGetStatus()")
+private external fun wasmLibcPspSceUtilityGameSharingGetStatus(addon: JsAny?): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceUtilityGameSharingUpdate(p0)")
+private external fun wasmLibcPspSceUtilityGameSharingUpdate(addon: JsAny?, p0: Int)
+
+@JsFun("(addon, p0) => addon.libcPspSceUtilityHtmlViewerInitStart(p0)")
+private external fun wasmLibcPspSceUtilityHtmlViewerInitStart(addon: JsAny?, p0: String): Int
+
+@JsFun("(addon) => addon.libcPspSceUtilityHtmlViewerShutdownStart()")
+private external fun wasmLibcPspSceUtilityHtmlViewerShutdownStart(addon: JsAny?): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceUtilityHtmlViewerUpdate(p0)")
+private external fun wasmLibcPspSceUtilityHtmlViewerUpdate(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon) => addon.libcPspSceUtilityHtmlViewerGetStatus()")
+private external fun wasmLibcPspSceUtilityHtmlViewerGetStatus(addon: JsAny?): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceUtilitySetSystemParamInt(p0, p1)")
+private external fun wasmLibcPspSceUtilitySetSystemParamInt(addon: JsAny?, p0: Int, p1: Int): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceUtilitySetSystemParamString(p0, p1)")
+private external fun wasmLibcPspSceUtilitySetSystemParamString(addon: JsAny?, p0: Int, p1: String): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceUtilityGetSystemParamInt(p0, p1)")
+private external fun wasmLibcPspSceUtilityGetSystemParamInt(addon: JsAny?, p0: Int, p1: String): Int
+
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceUtilityGetSystemParamString(p0, p1, p2)")
+private external fun wasmLibcPspSceUtilityGetSystemParamString(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceUtilityOskInitStart(p0)")
+private external fun wasmLibcPspSceUtilityOskInitStart(addon: JsAny?, p0: String): Int
+
+@JsFun("(addon) => addon.libcPspSceUtilityOskShutdownStart()")
+private external fun wasmLibcPspSceUtilityOskShutdownStart(addon: JsAny?): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceUtilityOskUpdate(p0)")
+private external fun wasmLibcPspSceUtilityOskUpdate(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon) => addon.libcPspSceUtilityOskGetStatus()")
+private external fun wasmLibcPspSceUtilityOskGetStatus(addon: JsAny?): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceUtilityLoadNetModule(p0)")
+private external fun wasmLibcPspSceUtilityLoadNetModule(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceUtilityUnloadNetModule(p0)")
+private external fun wasmLibcPspSceUtilityUnloadNetModule(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceUtilityLoadAvModule(p0)")
+private external fun wasmLibcPspSceUtilityLoadAvModule(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceUtilityUnloadAvModule(p0)")
+private external fun wasmLibcPspSceUtilityUnloadAvModule(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceUtilityLoadUsbModule(p0)")
+private external fun wasmLibcPspSceUtilityLoadUsbModule(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceUtilityUnloadUsbModule(p0)")
+private external fun wasmLibcPspSceUtilityUnloadUsbModule(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceUtilityLoadModule(p0)")
+private external fun wasmLibcPspSceUtilityLoadModule(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceUtilityUnloadModule(p0)")
+private external fun wasmLibcPspSceUtilityUnloadModule(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceUtilityCreateNetParam(p0)")
+private external fun wasmLibcPspSceUtilityCreateNetParam(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceUtilitySetNetParam(p0, p1)")
+private external fun wasmLibcPspSceUtilitySetNetParam(addon: JsAny?, p0: Int, p1: String): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceUtilityCopyNetParam(p0, p1)")
+private external fun wasmLibcPspSceUtilityCopyNetParam(addon: JsAny?, p0: Int, p1: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceUtilityDeleteNetParam(p0)")
+private external fun wasmLibcPspSceUtilityDeleteNetParam(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceNetInit(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceNetInit(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: Int, p4: Int): Int
+
+@JsFun("(addon) => addon.libcPspSceNetTerm()")
+private external fun wasmLibcPspSceNetTerm(addon: JsAny?): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceNetFreeThreadinfo(p0)")
+private external fun wasmLibcPspSceNetFreeThreadinfo(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceNetThreadAbort(p0)")
+private external fun wasmLibcPspSceNetThreadAbort(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceNetEtherStrton(p0, p1)")
+private external fun wasmLibcPspSceNetEtherStrton(addon: JsAny?, p0: String, p1: String)
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceNetEtherNtostr(p0, p1)")
+private external fun wasmLibcPspSceNetEtherNtostr(addon: JsAny?, p0: String, p1: String)
+
+@JsFun("(addon, p0) => addon.libcPspSceNetGetLocalEtherAddr(p0)")
+private external fun wasmLibcPspSceNetGetLocalEtherAddr(addon: JsAny?, p0: String): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceNetGetMallocStat(p0)")
+private external fun wasmLibcPspSceNetGetMallocStat(addon: JsAny?, p0: String): Int
+
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceNetAdhocctlInit(p0, p1, p2)")
+private external fun wasmLibcPspSceNetAdhocctlInit(addon: JsAny?, p0: Int, p1: Int, p2: String): Int
+
+@JsFun("(addon) => addon.libcPspSceNetAdhocctlTerm()")
+private external fun wasmLibcPspSceNetAdhocctlTerm(addon: JsAny?): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceNetAdhocctlConnect(p0)")
+private external fun wasmLibcPspSceNetAdhocctlConnect(addon: JsAny?, p0: String): Int
+
+@JsFun("(addon) => addon.libcPspSceNetAdhocctlDisconnect()")
+private external fun wasmLibcPspSceNetAdhocctlDisconnect(addon: JsAny?): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceNetAdhocctlGetState(p0)")
+private external fun wasmLibcPspSceNetAdhocctlGetState(addon: JsAny?, p0: String): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceNetAdhocctlCreate(p0)")
+private external fun wasmLibcPspSceNetAdhocctlCreate(addon: JsAny?, p0: String): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceNetAdhocctlJoin(p0)")
+private external fun wasmLibcPspSceNetAdhocctlJoin(addon: JsAny?, p0: String): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceNetAdhocctlGetAdhocId(p0)")
+private external fun wasmLibcPspSceNetAdhocctlGetAdhocId(addon: JsAny?, p0: String): Int
+
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcPspSceNetAdhocctlCreateEnterGameMode(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcPspSceNetAdhocctlCreateEnterGameMode(addon: JsAny?, p0: String, p1: Int, p2: Int, p3: String, p4: Int, p5: Int): Int
+
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceNetAdhocctlJoinEnterGameMode(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceNetAdhocctlJoinEnterGameMode(addon: JsAny?, p0: String, p1: String, p2: Int, p3: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceNetAdhocctlGetGameModeInfo(p0)")
+private external fun wasmLibcPspSceNetAdhocctlGetGameModeInfo(addon: JsAny?, p0: String): Int
+
+@JsFun("(addon) => addon.libcPspSceNetAdhocctlExitGameMode()")
+private external fun wasmLibcPspSceNetAdhocctlExitGameMode(addon: JsAny?): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceNetAdhocctlGetPeerList(p0, p1)")
+private external fun wasmLibcPspSceNetAdhocctlGetPeerList(addon: JsAny?, p0: String, p1: String): Int
+
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceNetAdhocctlGetPeerInfo(p0, p1, p2)")
+private external fun wasmLibcPspSceNetAdhocctlGetPeerInfo(addon: JsAny?, p0: String, p1: Int, p2: String): Int
+
+@JsFun("(addon) => addon.libcPspSceNetAdhocctlScan()")
+private external fun wasmLibcPspSceNetAdhocctlScan(addon: JsAny?): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceNetAdhocctlGetScanInfo(p0, p1)")
+private external fun wasmLibcPspSceNetAdhocctlGetScanInfo(addon: JsAny?, p0: String, p1: String): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceNetAdhocctlAddHandler(p0, p1)")
+private external fun wasmLibcPspSceNetAdhocctlAddHandler(addon: JsAny?, p0: String, p1: String): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceNetAdhocctlDelHandler(p0)")
+private external fun wasmLibcPspSceNetAdhocctlDelHandler(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceNetAdhocctlGetNameByAddr(p0, p1)")
+private external fun wasmLibcPspSceNetAdhocctlGetNameByAddr(addon: JsAny?, p0: String, p1: String): Int
+
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceNetAdhocctlGetAddrByName(p0, p1, p2)")
+private external fun wasmLibcPspSceNetAdhocctlGetAddrByName(addon: JsAny?, p0: String, p1: String, p2: String): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceNetAdhocctlGetParameter(p0)")
+private external fun wasmLibcPspSceNetAdhocctlGetParameter(addon: JsAny?, p0: String): Int
+
+@JsFun("(addon) => addon.libcPspSceNetAdhocInit()")
+private external fun wasmLibcPspSceNetAdhocInit(addon: JsAny?): Int
+
+@JsFun("(addon) => addon.libcPspSceNetAdhocTerm()")
+private external fun wasmLibcPspSceNetAdhocTerm(addon: JsAny?): Int
+
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceNetAdhocPdpCreate(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceNetAdhocPdpCreate(addon: JsAny?, p0: String, p1: Int, p2: Int, p3: Int): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceNetAdhocPdpDelete(p0, p1)")
+private external fun wasmLibcPspSceNetAdhocPdpDelete(addon: JsAny?, p0: Int, p1: Int): Int
+
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcPspSceNetAdhocPdpSend(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcPspSceNetAdhocPdpSend(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String, p4: Int, p5: Int, p6: Int): Int
+
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcPspSceNetAdhocPdpRecv(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcPspSceNetAdhocPdpRecv(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: String, p5: Int, p6: Int): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceNetAdhocGetPdpStat(p0, p1)")
+private external fun wasmLibcPspSceNetAdhocGetPdpStat(addon: JsAny?, p0: String, p1: String): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceNetAdhocGameModeCreateMaster(p0, p1)")
+private external fun wasmLibcPspSceNetAdhocGameModeCreateMaster(addon: JsAny?, p0: String, p1: Int): Int
+
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceNetAdhocGameModeCreateReplica(p0, p1, p2)")
+private external fun wasmLibcPspSceNetAdhocGameModeCreateReplica(addon: JsAny?, p0: String, p1: String, p2: Int): Int
+
+@JsFun("(addon) => addon.libcPspSceNetAdhocGameModeUpdateMaster()")
+private external fun wasmLibcPspSceNetAdhocGameModeUpdateMaster(addon: JsAny?): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceNetAdhocGameModeUpdateReplica(p0, p1)")
+private external fun wasmLibcPspSceNetAdhocGameModeUpdateReplica(addon: JsAny?, p0: Int, p1: Int): Int
+
+@JsFun("(addon) => addon.libcPspSceNetAdhocGameModeDeleteMaster()")
+private external fun wasmLibcPspSceNetAdhocGameModeDeleteMaster(addon: JsAny?): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceNetAdhocGameModeDeleteReplica(p0)")
+private external fun wasmLibcPspSceNetAdhocGameModeDeleteReplica(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6, p7) => addon.libcPspSceNetAdhocPtpOpen(p0, p1, p2, p3, p4, p5, p6, p7)")
+private external fun wasmLibcPspSceNetAdhocPtpOpen(addon: JsAny?, p0: String, p1: Int, p2: String, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int): Int
+
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceNetAdhocPtpConnect(p0, p1, p2)")
+private external fun wasmLibcPspSceNetAdhocPtpConnect(addon: JsAny?, p0: Int, p1: Int, p2: Int): Int
+
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcPspSceNetAdhocPtpListen(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcPspSceNetAdhocPtpListen(addon: JsAny?, p0: String, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int): Int
+
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceNetAdhocPtpAccept(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceNetAdhocPtpAccept(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int, p4: Int): Int
+
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceNetAdhocPtpSend(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceNetAdhocPtpSend(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int, p4: Int): Int
+
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceNetAdhocPtpRecv(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceNetAdhocPtpRecv(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int, p4: Int): Int
+
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceNetAdhocPtpFlush(p0, p1, p2)")
+private external fun wasmLibcPspSceNetAdhocPtpFlush(addon: JsAny?, p0: Int, p1: Int, p2: Int): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceNetAdhocPtpClose(p0, p1)")
+private external fun wasmLibcPspSceNetAdhocPtpClose(addon: JsAny?, p0: Int, p1: Int): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceNetAdhocGetPtpStat(p0, p1)")
+private external fun wasmLibcPspSceNetAdhocGetPtpStat(addon: JsAny?, p0: String, p1: String): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceNetAdhocMatchingInit(p0)")
+private external fun wasmLibcPspSceNetAdhocMatchingInit(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon) => addon.libcPspSceNetAdhocMatchingTerm()")
+private external fun wasmLibcPspSceNetAdhocMatchingTerm(addon: JsAny?): Int
+
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6, p7, p8) => addon.libcPspSceNetAdhocMatchingCreate(p0, p1, p2, p3, p4, p5, p6, p7, p8)")
+private external fun wasmLibcPspSceNetAdhocMatchingCreate(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: String): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceNetAdhocMatchingDelete(p0)")
+private external fun wasmLibcPspSceNetAdhocMatchingDelete(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcPspSceNetAdhocMatchingStart(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcPspSceNetAdhocMatchingStart(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: String): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceNetAdhocMatchingStop(p0)")
+private external fun wasmLibcPspSceNetAdhocMatchingStop(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceNetAdhocMatchingSelectTarget(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceNetAdhocMatchingSelectTarget(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceNetAdhocMatchingCancelTarget(p0, p1)")
+private external fun wasmLibcPspSceNetAdhocMatchingCancelTarget(addon: JsAny?, p0: Int, p1: String): Int
+
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceNetAdhocMatchingCancelTargetWithOpt(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceNetAdhocMatchingCancelTargetWithOpt(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String): Int
+
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceNetAdhocMatchingSendData(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceNetAdhocMatchingSendData(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceNetAdhocMatchingAbortSendData(p0, p1)")
+private external fun wasmLibcPspSceNetAdhocMatchingAbortSendData(addon: JsAny?, p0: Int, p1: String): Int
+
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceNetAdhocMatchingSetHelloOpt(p0, p1, p2)")
+private external fun wasmLibcPspSceNetAdhocMatchingSetHelloOpt(addon: JsAny?, p0: Int, p1: Int, p2: String): Int
+
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceNetAdhocMatchingGetHelloOpt(p0, p1, p2)")
+private external fun wasmLibcPspSceNetAdhocMatchingGetHelloOpt(addon: JsAny?, p0: Int, p1: String, p2: String): Int
+
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceNetAdhocMatchingGetMembers(p0, p1, p2)")
+private external fun wasmLibcPspSceNetAdhocMatchingGetMembers(addon: JsAny?, p0: Int, p1: String, p2: String): Int
+
+@JsFun("(addon) => addon.libcPspSceNetAdhocMatchingGetPoolMaxAlloc()")
+private external fun wasmLibcPspSceNetAdhocMatchingGetPoolMaxAlloc(addon: JsAny?): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceNetAdhocMatchingGetPoolStat(p0)")
+private external fun wasmLibcPspSceNetAdhocMatchingGetPoolStat(addon: JsAny?, p0: String): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceNetApctlInit(p0, p1)")
+private external fun wasmLibcPspSceNetApctlInit(addon: JsAny?, p0: Int, p1: Int): Int
+
+@JsFun("(addon) => addon.libcPspSceNetApctlTerm()")
+private external fun wasmLibcPspSceNetApctlTerm(addon: JsAny?): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceNetApctlGetInfo(p0, p1)")
+private external fun wasmLibcPspSceNetApctlGetInfo(addon: JsAny?, p0: Int, p1: String): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceNetApctlAddHandler(p0, p1)")
+private external fun wasmLibcPspSceNetApctlAddHandler(addon: JsAny?, p0: String, p1: String): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceNetApctlDelHandler(p0)")
+private external fun wasmLibcPspSceNetApctlDelHandler(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceNetApctlConnect(p0)")
+private external fun wasmLibcPspSceNetApctlConnect(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon) => addon.libcPspSceNetApctlDisconnect()")
+private external fun wasmLibcPspSceNetApctlDisconnect(addon: JsAny?): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceNetApctlGetState(p0)")
+private external fun wasmLibcPspSceNetApctlGetState(addon: JsAny?, p0: String): Int
+
+@JsFun("(addon) => addon.libcPspSceNetInetInit()")
+private external fun wasmLibcPspSceNetInetInit(addon: JsAny?): Int
+
+@JsFun("(addon) => addon.libcPspSceNetInetTerm()")
+private external fun wasmLibcPspSceNetInetTerm(addon: JsAny?): Int
+
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceNetInetAccept(p0, p1, p2)")
+private external fun wasmLibcPspSceNetInetAccept(addon: JsAny?, p0: Int, p1: String, p2: String): Int
+
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceNetInetBind(p0, p1, p2)")
+private external fun wasmLibcPspSceNetInetBind(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
+
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceNetInetConnect(p0, p1, p2)")
+private external fun wasmLibcPspSceNetInetConnect(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
+
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceNetInetGetsockopt(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceNetInetGetsockopt(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: String, p4: String): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceNetInetListen(p0, p1)")
+private external fun wasmLibcPspSceNetInetListen(addon: JsAny?, p0: Int, p1: Int): Int
+
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceNetInetRecv(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceNetInetRecv(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int): String
+
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcPspSceNetInetRecvfrom(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcPspSceNetInetRecvfrom(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int, p4: String, p5: String): String
+
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceNetInetSend(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceNetInetSend(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int): String
+
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcPspSceNetInetSendto(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcPspSceNetInetSendto(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int, p4: String, p5: Int): String
+
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceNetInetSetsockopt(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceNetInetSetsockopt(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: String, p4: Int): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceNetInetShutdown(p0, p1)")
+private external fun wasmLibcPspSceNetInetShutdown(addon: JsAny?, p0: Int, p1: Int): Int
+
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceNetInetSocket(p0, p1, p2)")
+private external fun wasmLibcPspSceNetInetSocket(addon: JsAny?, p0: Int, p1: Int, p2: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceNetInetClose(p0)")
+private external fun wasmLibcPspSceNetInetClose(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon) => addon.libcPspSceNetInetGetErrno()")
+private external fun wasmLibcPspSceNetInetGetErrno(addon: JsAny?): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceSslInit(p0)")
+private external fun wasmLibcPspSceSslInit(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon) => addon.libcPspSceSslEnd()")
+private external fun wasmLibcPspSceSslEnd(addon: JsAny?): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceSslGetUsedMemoryMax(p0)")
+private external fun wasmLibcPspSceSslGetUsedMemoryMax(addon: JsAny?, p0: String): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceSslGetUsedMemoryCurrent(p0)")
+private external fun wasmLibcPspSceSslGetUsedMemoryCurrent(addon: JsAny?, p0: String): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceHttpInit(p0)")
+private external fun wasmLibcPspSceHttpInit(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon) => addon.libcPspSceHttpEnd()")
+private external fun wasmLibcPspSceHttpEnd(addon: JsAny?): Int
+
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceHttpCreateTemplate(p0, p1, p2)")
+private external fun wasmLibcPspSceHttpCreateTemplate(addon: JsAny?, p0: String, p1: Int, p2: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceHttpDeleteTemplate(p0)")
+private external fun wasmLibcPspSceHttpDeleteTemplate(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceHttpCreateConnection(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceHttpCreateConnection(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int, p4: Int): Int
+
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceHttpCreateConnectionWithURL(p0, p1, p2)")
+private external fun wasmLibcPspSceHttpCreateConnectionWithURL(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceHttpDeleteConnection(p0)")
+private external fun wasmLibcPspSceHttpDeleteConnection(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceHttpCreateRequest(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceHttpCreateRequest(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String): Int
+
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceHttpCreateRequestWithURL(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceHttpCreateRequestWithURL(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceHttpDeleteRequest(p0)")
+private external fun wasmLibcPspSceHttpDeleteRequest(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceHttpSendRequest(p0, p1, p2)")
+private external fun wasmLibcPspSceHttpSendRequest(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceHttpAbortRequest(p0)")
+private external fun wasmLibcPspSceHttpAbortRequest(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceHttpReadData(p0, p1, p2)")
+private external fun wasmLibcPspSceHttpReadData(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceHttpGetContentLength(p0, p1)")
+private external fun wasmLibcPspSceHttpGetContentLength(addon: JsAny?, p0: Int, p1: String): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceHttpGetStatusCode(p0, p1)")
+private external fun wasmLibcPspSceHttpGetStatusCode(addon: JsAny?, p0: Int, p1: String): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceHttpSetResolveTimeOut(p0, p1)")
+private external fun wasmLibcPspSceHttpSetResolveTimeOut(addon: JsAny?, p0: Int, p1: Int): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceHttpSetResolveRetry(p0, p1)")
+private external fun wasmLibcPspSceHttpSetResolveRetry(addon: JsAny?, p0: Int, p1: Int): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceHttpSetConnectTimeOut(p0, p1)")
+private external fun wasmLibcPspSceHttpSetConnectTimeOut(addon: JsAny?, p0: Int, p1: Int): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceHttpSetSendTimeOut(p0, p1)")
+private external fun wasmLibcPspSceHttpSetSendTimeOut(addon: JsAny?, p0: Int, p1: Int): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceHttpSetRecvTimeOut(p0, p1)")
+private external fun wasmLibcPspSceHttpSetRecvTimeOut(addon: JsAny?, p0: Int, p1: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceHttpEnableKeepAlive(p0)")
+private external fun wasmLibcPspSceHttpEnableKeepAlive(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceHttpDisableKeepAlive(p0)")
+private external fun wasmLibcPspSceHttpDisableKeepAlive(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceHttpEnableRedirect(p0)")
+private external fun wasmLibcPspSceHttpEnableRedirect(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceHttpDisableRedirect(p0)")
+private external fun wasmLibcPspSceHttpDisableRedirect(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceHttpEnableCookie(p0)")
+private external fun wasmLibcPspSceHttpEnableCookie(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceHttpDisableCookie(p0)")
+private external fun wasmLibcPspSceHttpDisableCookie(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon) => addon.libcPspSceHttpSaveSystemCookie()")
+private external fun wasmLibcPspSceHttpSaveSystemCookie(addon: JsAny?): Int
+
+@JsFun("(addon) => addon.libcPspSceHttpLoadSystemCookie()")
+private external fun wasmLibcPspSceHttpLoadSystemCookie(addon: JsAny?): Int
+
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceHttpAddExtraHeader(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceHttpAddExtraHeader(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceHttpDeleteHeader(p0, p1)")
+private external fun wasmLibcPspSceHttpDeleteHeader(addon: JsAny?, p0: Int, p1: String): Int
+
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcPspSceHttpsInit(p0, p1, p2, p3)")
+private external fun wasmLibcPspSceHttpsInit(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: Int): Int
+
+@JsFun("(addon) => addon.libcPspSceHttpsEnd()")
+private external fun wasmLibcPspSceHttpsEnd(addon: JsAny?): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceHttpsLoadDefaultCert(p0, p1)")
+private external fun wasmLibcPspSceHttpsLoadDefaultCert(addon: JsAny?, p0: Int, p1: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceHttpDisableAuth(p0)")
+private external fun wasmLibcPspSceHttpDisableAuth(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceHttpDisableCache(p0)")
+private external fun wasmLibcPspSceHttpDisableCache(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceHttpEnableAuth(p0)")
+private external fun wasmLibcPspSceHttpEnableAuth(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceHttpEnableCache(p0)")
+private external fun wasmLibcPspSceHttpEnableCache(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon) => addon.libcPspSceHttpEndCache()")
+private external fun wasmLibcPspSceHttpEndCache(addon: JsAny?): Int
+
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceHttpGetAllHeader(p0, p1, p2)")
+private external fun wasmLibcPspSceHttpGetAllHeader(addon: JsAny?, p0: Int, p1: String, p2: String): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceHttpGetNetworkErrno(p0, p1)")
+private external fun wasmLibcPspSceHttpGetNetworkErrno(addon: JsAny?, p0: Int, p1: String): Int
+
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcPspSceHttpGetProxy(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcPspSceHttpGetProxy(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: String, p5: String): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceHttpInitCache(p0)")
+private external fun wasmLibcPspSceHttpInitCache(addon: JsAny?, p0: String): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceHttpSetAuthInfoCB(p0, p1)")
+private external fun wasmLibcPspSceHttpSetAuthInfoCB(addon: JsAny?, p0: Int, p1: String): Int
+
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceHttpSetProxy(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceHttpSetProxy(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: String, p4: Int): Int
+
+@JsFun("(addon, p0, p1) => addon.libcPspSceHttpSetResHeaderMaxSize(p0, p1)")
+private external fun wasmLibcPspSceHttpSetResHeaderMaxSize(addon: JsAny?, p0: Int, p1: Int): Int
+
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceHttpSetMallocFunction(p0, p1, p2)")
+private external fun wasmLibcPspSceHttpSetMallocFunction(addon: JsAny?, p0: String, p1: String, p2: String): Int
+
+@JsFun("(addon) => addon.libcPspSceNetResolverInit()")
+private external fun wasmLibcPspSceNetResolverInit(addon: JsAny?): Int
+
+@JsFun("(addon, p0, p1, p2) => addon.libcPspSceNetResolverCreate(p0, p1, p2)")
+private external fun wasmLibcPspSceNetResolverCreate(addon: JsAny?, p0: String, p1: String, p2: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceNetResolverDelete(p0)")
+private external fun wasmLibcPspSceNetResolverDelete(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcPspSceNetResolverStartNtoA(p0, p1, p2, p3, p4)")
+private external fun wasmLibcPspSceNetResolverStartNtoA(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int, p4: Int): Int
+
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcPspSceNetResolverStartAtoN(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcPspSceNetResolverStartAtoN(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int, p4: Int, p5: Int): Int
+
+@JsFun("(addon, p0) => addon.libcPspSceNetResolverStop(p0)")
+private external fun wasmLibcPspSceNetResolverStop(addon: JsAny?, p0: Int): Int
+
+@JsFun("(addon) => addon.libcPspSceNetResolverTerm()")
+private external fun wasmLibcPspSceNetResolverTerm(addon: JsAny?): Int
 
 public actual fun sceAudioChReserve(channel: Int, sampleCount: Int, format: AudioFormat): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAudioChReserve(pspNapiAddon, channel, sampleCount, format.toInt())
 
 public actual fun sceAudioChRelease(channel: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAudioChRelease(channel) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAudioChRelease(pspNapiAddon, channel)
 
 public actual fun sceAudioOutput(channel: Int, vol: Int, buf: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAudioOutput(channel, vol, buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAudioOutput(pspNapiAddon, channel, vol, buf.rawAddress.toString())
 
 public actual fun sceAudioOutputBlocking(channel: Int, vol: Int, buf: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAudioOutputBlocking(channel, vol, buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAudioOutputBlocking(pspNapiAddon, channel, vol, buf.rawAddress.toString())
 
 public actual fun sceAudioOutputPanned(channel: Int, leftVol: Int, rightVol: Int, buf: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAudioOutputPanned(channel, leftVol, rightVol, buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAudioOutputPanned(pspNapiAddon, channel, leftVol, rightVol, buf.rawAddress.toString())
 
 public actual fun sceAudioOutputPannedBlocking(channel: Int, leftVol: Int, rightVol: Int, buf: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAudioOutputPannedBlocking(channel, leftVol, rightVol, buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAudioOutputPannedBlocking(pspNapiAddon, channel, leftVol, rightVol, buf.rawAddress.toString())
 
 public actual fun sceAudioGetChannelRestLen(channel: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAudioGetChannelRestLen(channel) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAudioGetChannelRestLen(pspNapiAddon, channel)
 
 public actual fun sceAudioGetChannelRestLength(channel: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAudioGetChannelRestLength(channel) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAudioGetChannelRestLength(pspNapiAddon, channel)
 
 public actual fun sceAudioSetChannelDataLen(channel: Int, sampleCount: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAudioSetChannelDataLen(channel, sampleCount) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAudioSetChannelDataLen(pspNapiAddon, channel, sampleCount)
 
 public actual fun sceAudioChangeChannelConfig(channel: Int, format: AudioFormat): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAudioChangeChannelConfig(pspNapiAddon, channel, format.toInt())
 
 public actual fun sceAudioChangeChannelVolume(channel: Int, leftVol: Int, rightVol: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAudioChangeChannelVolume(channel, leftVol, rightVol) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAudioChangeChannelVolume(pspNapiAddon, channel, leftVol, rightVol)
 
 public actual fun sceAudioOutput2Reserve(sampleCount: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAudioOutput2Reserve(sampleCount) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAudioOutput2Reserve(pspNapiAddon, sampleCount)
 
 public actual fun sceAudioOutput2Release(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAudioOutput2Release() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAudioOutput2Release(pspNapiAddon)
 
 public actual fun sceAudioOutput2ChangeLength(sampleCount: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAudioOutput2ChangeLength(sampleCount) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAudioOutput2ChangeLength(pspNapiAddon, sampleCount)
 
 public actual fun sceAudioOutput2OutputBlocking(vol: Int, buf: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAudioOutput2OutputBlocking(vol, buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAudioOutput2OutputBlocking(pspNapiAddon, vol, buf.rawAddress.toString())
 
 public actual fun sceAudioOutput2GetRestSample(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAudioOutput2GetRestSample() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAudioOutput2GetRestSample(pspNapiAddon)
 
 public actual fun sceAudioSRCChReserve(sampleCount: Int, freq: AudioOutputFrequency, channels: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAudioSRCChReserve(pspNapiAddon, sampleCount, freq.toInt(), channels)
 
 public actual fun sceAudioSRCChRelease(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAudioSRCChRelease() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAudioSRCChRelease(pspNapiAddon)
 
 public actual fun sceAudioSRCOutputBlocking(vol: Int, buf: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAudioSRCOutputBlocking(vol, buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAudioSRCOutputBlocking(pspNapiAddon, vol, buf.rawAddress.toString())
 
 public actual fun sceAudioInputInit(unknown1: Int, gain: Int, unknown2: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAudioInputInit(unknown1, gain, unknown2) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAudioInputInit(pspNapiAddon, unknown1, gain, unknown2)
 
 public actual fun sceAudioInputInitEx(params: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAudioInputInitEx(params.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAudioInputInitEx(pspNapiAddon, params.rawAddress.toString())
 
-public actual fun sceAudioInputBlocking(sampleCount: Int, freq: AudioInputFrequency, buf: MutPtr): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceAudioInputBlocking(sampleCount: Int, freq: AudioInputFrequency, buf: MutPtr) {
+    wasmLibcPspSceAudioInputBlocking(pspNapiAddon, sampleCount, freq.toInt(), buf.rawAddress.toString())
+}
 
-public actual fun sceAudioInput(sampleCount: Int, freq: AudioInputFrequency, buf: MutPtr): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceAudioInput(sampleCount: Int, freq: AudioInputFrequency, buf: MutPtr) {
+    wasmLibcPspSceAudioInput(pspNapiAddon, sampleCount, freq.toInt(), buf.rawAddress.toString())
+}
 
 public actual fun sceAudioGetInputLength(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAudioGetInputLength() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAudioGetInputLength(pspNapiAddon)
 
 public actual fun sceAudioWaitInputEnd(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAudioWaitInputEnd() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAudioWaitInputEnd(pspNapiAddon)
 
 public actual fun sceAudioPollInputEnd(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAudioPollInputEnd() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAudioPollInputEnd(pspNapiAddon)
 
 public actual fun sceAtracGetAtracID(uiCodecType: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAtracGetAtracID(uiCodecType.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAtracGetAtracID(pspNapiAddon, uiCodecType.toInt())
 
 public actual fun sceAtracSetDataAndGetID(buf: MutPtr, bufsize: ULong): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAtracSetDataAndGetID(buf.rawAddress.toString(), bufsize.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAtracSetDataAndGetID(pspNapiAddon, buf.rawAddress.toString(), bufsize.toLong().toString())
 
 public actual fun sceAtracDecodeData(atracId: Int, outSamples: MutPtr, outN: MutPtr, outEnd: MutPtr, outRemainFrame: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAtracDecodeData(atracId, outSamples.rawAddress.toString(), outN.rawAddress.toString(), outEnd.rawAddress.toString(), outRemainFrame.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAtracDecodeData(pspNapiAddon, atracId, outSamples.rawAddress.toString(), outN.rawAddress.toString(), outEnd.rawAddress.toString(), outRemainFrame.rawAddress.toString())
 
 public actual fun sceAtracGetRemainFrame(atracId: Int, outRemainFrame: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAtracGetRemainFrame(atracId, outRemainFrame.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAtracGetRemainFrame(pspNapiAddon, atracId, outRemainFrame.rawAddress.toString())
 
 public actual fun sceAtracGetStreamDataInfo(atracId: Int, writePointer: MutPtr, availableBytes: MutPtr, readOffset: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAtracGetStreamDataInfo(atracId, writePointer.rawAddress.toString(), availableBytes.rawAddress.toString(), readOffset.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAtracGetStreamDataInfo(pspNapiAddon, atracId, writePointer.rawAddress.toString(), availableBytes.rawAddress.toString(), readOffset.rawAddress.toString())
 
 public actual fun sceAtracAddStreamData(atracId: Int, bytesToAdd: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAtracAddStreamData(atracId, bytesToAdd.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAtracAddStreamData(pspNapiAddon, atracId, bytesToAdd.toInt())
 
 public actual fun sceAtracGetBitrate(atracId: Int, outBitrate: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAtracGetBitrate(atracId, outBitrate.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAtracGetBitrate(pspNapiAddon, atracId, outBitrate.rawAddress.toString())
 
 public actual fun sceAtracSetLoopNum(atracId: Int, nloops: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAtracSetLoopNum(atracId, nloops) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAtracSetLoopNum(pspNapiAddon, atracId, nloops)
 
 public actual fun sceAtracReleaseAtracID(atracId: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAtracReleaseAtracID(atracId) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAtracReleaseAtracID(pspNapiAddon, atracId)
 
 public actual fun sceAtracGetNextSample(atracId: Int, outN: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAtracGetNextSample(atracId, outN.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAtracGetNextSample(pspNapiAddon, atracId, outN.rawAddress.toString())
 
 public actual fun sceAtracGetMaxSample(atracId: Int, outMax: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAtracGetMaxSample(atracId, outMax.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAtracGetMaxSample(pspNapiAddon, atracId, outMax.rawAddress.toString())
 
 public actual fun sceAtracGetBufferInfoForReseting(atracId: Int, uiSample: UInt, pbufferInfo: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAtracGetBufferInfoForReseting(atracId, uiSample.toInt(), pbufferInfo.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAtracGetBufferInfoForReseting(pspNapiAddon, atracId, uiSample.toInt(), pbufferInfo.rawAddress.toString())
 
 public actual fun sceAtracGetChannel(atracId: Int, puiChannel: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAtracGetChannel(atracId, puiChannel.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAtracGetChannel(pspNapiAddon, atracId, puiChannel.rawAddress.toString())
 
 public actual fun sceAtracGetInternalErrorInfo(atracId: Int, piResult: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAtracGetInternalErrorInfo(atracId, piResult.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAtracGetInternalErrorInfo(pspNapiAddon, atracId, piResult.rawAddress.toString())
 
 public actual fun sceAtracGetLoopStatus(atracId: Int, piLoopNum: MutPtr, puiLoopStatus: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAtracGetLoopStatus(atracId, piLoopNum.rawAddress.toString(), puiLoopStatus.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAtracGetLoopStatus(pspNapiAddon, atracId, piLoopNum.rawAddress.toString(), puiLoopStatus.rawAddress.toString())
 
 public actual fun sceAtracGetNextDecodePosition(atracId: Int, puiSamplePosition: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAtracGetNextDecodePosition(atracId, puiSamplePosition.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAtracGetNextDecodePosition(pspNapiAddon, atracId, puiSamplePosition.rawAddress.toString())
 
 public actual fun sceAtracGetSecondBufferInfo(atracId: Int, puiPosition: MutPtr, puiDataByte: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAtracGetSecondBufferInfo(atracId, puiPosition.rawAddress.toString(), puiDataByte.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAtracGetSecondBufferInfo(pspNapiAddon, atracId, puiPosition.rawAddress.toString(), puiDataByte.rawAddress.toString())
 
 public actual fun sceAtracGetSoundSample(atracId: Int, piEndSample: MutPtr, piLoopStartSample: MutPtr, piLoopEndSample: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAtracGetSoundSample(atracId, piEndSample.rawAddress.toString(), piLoopStartSample.rawAddress.toString(), piLoopEndSample.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAtracGetSoundSample(pspNapiAddon, atracId, piEndSample.rawAddress.toString(), piLoopStartSample.rawAddress.toString(), piLoopEndSample.rawAddress.toString())
 
 public actual fun sceAtracResetPlayPosition(atracId: Int, uiSample: UInt, uiWriteByteFirstBuf: UInt, uiWriteByteSecondBuf: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAtracResetPlayPosition(atracId, uiSample.toInt(), uiWriteByteFirstBuf.toInt(), uiWriteByteSecondBuf.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAtracResetPlayPosition(pspNapiAddon, atracId, uiSample.toInt(), uiWriteByteFirstBuf.toInt(), uiWriteByteSecondBuf.toInt())
 
 public actual fun sceAtracSetData(atracId: Int, pucBufferAddr: MutPtr, uiBufferByte: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAtracSetData(atracId, pucBufferAddr.rawAddress.toString(), uiBufferByte.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAtracSetData(pspNapiAddon, atracId, pucBufferAddr.rawAddress.toString(), uiBufferByte.toInt())
 
 public actual fun sceAtracSetHalfwayBuffer(atracId: Int, pucBufferAddr: MutPtr, uiReadByte: UInt, uiBufferByte: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAtracSetHalfwayBuffer(atracId, pucBufferAddr.rawAddress.toString(), uiReadByte.toInt(), uiBufferByte.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAtracSetHalfwayBuffer(pspNapiAddon, atracId, pucBufferAddr.rawAddress.toString(), uiReadByte.toInt(), uiBufferByte.toInt())
 
 public actual fun sceAtracSetHalfwayBufferAndGetID(pucBufferAddr: MutPtr, uiReadByte: UInt, uiBufferByte: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAtracSetHalfwayBufferAndGetID(pucBufferAddr.rawAddress.toString(), uiReadByte.toInt(), uiBufferByte.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAtracSetHalfwayBufferAndGetID(pspNapiAddon, pucBufferAddr.rawAddress.toString(), uiReadByte.toInt(), uiBufferByte.toInt())
 
 public actual fun sceAtracSetSecondBuffer(atracId: Int, pucSecondBufferAddr: MutPtr, uiSecondBufferByte: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceAtracSetSecondBuffer(atracId, pucSecondBufferAddr.rawAddress.toString(), uiSecondBufferByte.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceAtracSetSecondBuffer(pspNapiAddon, atracId, pucSecondBufferAddr.rawAddress.toString(), uiSecondBufferByte.toInt())
 
 public actual fun sceCtrlSetSamplingCycle(cycle: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceCtrlSetSamplingCycle(cycle) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceCtrlSetSamplingCycle(pspNapiAddon, cycle)
 
 public actual fun sceCtrlGetSamplingCycle(pcycle: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceCtrlGetSamplingCycle(pcycle.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceCtrlGetSamplingCycle(pspNapiAddon, pcycle.rawAddress.toString())
 
 public actual fun sceCtrlSetSamplingMode(mode: CtrlMode): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceCtrlSetSamplingMode(pspNapiAddon, mode.toInt())
 
 public actual fun sceCtrlGetSamplingMode(pmode: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceCtrlGetSamplingMode(pmode.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceCtrlGetSamplingMode(pspNapiAddon, pmode.rawAddress.toString())
 
 public actual fun sceCtrlPeekBufferPositive(padData: MutPtr, count: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceCtrlPeekBufferPositive(padData.rawAddress.toString(), count) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceCtrlPeekBufferPositive(pspNapiAddon, padData.rawAddress.toString(), count)
 
 public actual fun sceCtrlPeekBufferNegative(padData: MutPtr, count: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceCtrlPeekBufferNegative(padData.rawAddress.toString(), count) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceCtrlPeekBufferNegative(pspNapiAddon, padData.rawAddress.toString(), count)
 
 public actual fun sceCtrlReadBufferPositive(padData: MutPtr, count: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceCtrlReadBufferPositive(padData.rawAddress.toString(), count) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceCtrlReadBufferPositive(pspNapiAddon, padData.rawAddress.toString(), count)
 
 public actual fun sceCtrlReadBufferNegative(padData: MutPtr, count: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceCtrlReadBufferNegative(padData.rawAddress.toString(), count) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceCtrlReadBufferNegative(pspNapiAddon, padData.rawAddress.toString(), count)
 
 public actual fun sceCtrlPeekLatch(latchData: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceCtrlPeekLatch(latchData.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceCtrlPeekLatch(pspNapiAddon, latchData.rawAddress.toString())
 
 public actual fun sceCtrlReadLatch(latchData: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceCtrlReadLatch(latchData.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceCtrlReadLatch(pspNapiAddon, latchData.rawAddress.toString())
 
 public actual fun sceCtrlSetIdleCancelThreshold(idlereset: Int, idleback: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceCtrlSetIdleCancelThreshold(idlereset, idleback) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceCtrlSetIdleCancelThreshold(pspNapiAddon, idlereset, idleback)
 
 public actual fun sceCtrlGetIdleCancelThreshold(idlereset: MutPtr, idleback: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceCtrlGetIdleCancelThreshold(idlereset.rawAddress.toString(), idleback.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceCtrlGetIdleCancelThreshold(pspNapiAddon, idlereset.rawAddress.toString(), idleback.rawAddress.toString())
 
 public actual fun sceDisplaySetMode(mode: DisplayMode, width: ULong, height: ULong): UInt =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceDisplaySetMode(pspNapiAddon, mode.toInt(), width.toLong().toString(), height.toLong().toString()).toUInt()
 
 public actual fun sceDisplayGetMode(pmode: MutPtr, pwidth: MutPtr, pheight: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceDisplayGetMode(pmode.rawAddress.toString(), pwidth.rawAddress.toString(), pheight.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceDisplayGetMode(pspNapiAddon, pmode.rawAddress.toString(), pwidth.rawAddress.toString(), pheight.rawAddress.toString())
 
 public actual fun sceDisplaySetFrameBuf(topAddr: ConstPtr, bufferWidth: ULong, pixelFormat: DisplayPixelFormat, sync: DisplaySetBufSync): UInt =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceDisplaySetFrameBuf(pspNapiAddon, topAddr.rawAddress.toString(), bufferWidth.toLong().toString(), pixelFormat.toInt(), sync.toInt()).toUInt()
 
 public actual fun sceDisplayGetFrameBuf(topAddr: MutPtr, bufferWidth: MutPtr, pixelFormat: MutPtr, sync: DisplaySetBufSync): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceDisplayGetFrameBuf(pspNapiAddon, topAddr.rawAddress.toString(), bufferWidth.rawAddress.toString(), pixelFormat.rawAddress.toString(), sync.toInt())
 
 public actual fun sceDisplayGetVcount(): UInt =
-    if (pspNapiAvailable) wasmLibcPspSceDisplayGetVcount().toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceDisplayGetVcount(pspNapiAddon).toUInt()
 
 public actual fun sceDisplayWaitVblank(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceDisplayWaitVblank() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceDisplayWaitVblank(pspNapiAddon)
 
 public actual fun sceDisplayWaitVblankCB(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceDisplayWaitVblankCB() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceDisplayWaitVblankCB(pspNapiAddon)
 
 public actual fun sceDisplayWaitVblankStart(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceDisplayWaitVblankStart() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceDisplayWaitVblankStart(pspNapiAddon)
 
 public actual fun sceDisplayWaitVblankStartCB(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceDisplayWaitVblankStartCB() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceDisplayWaitVblankStartCB(pspNapiAddon)
 
 public actual fun sceDisplayGetAccumulatedHcount(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceDisplayGetAccumulatedHcount() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceDisplayGetAccumulatedHcount(pspNapiAddon)
 
 public actual fun sceDisplayGetCurrentHcount(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceDisplayGetCurrentHcount() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceDisplayGetCurrentHcount(pspNapiAddon)
 
 public actual fun sceDisplayGetFramePerSec(): Float =
-    if (pspNapiAvailable) wasmLibcPspSceDisplayGetFramePerSec().toFloat() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceDisplayGetFramePerSec(pspNapiAddon).toFloat()
 
 public actual fun sceDisplayIsForeground(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceDisplayIsForeground() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceDisplayIsForeground(pspNapiAddon)
 
 public actual fun sceDisplayIsVblank(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceDisplayIsVblank() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceDisplayIsVblank(pspNapiAddon)
 
 public actual fun sceGeEdramGetSize(): UInt =
-    if (pspNapiAvailable) wasmLibcPspSceGeEdramGetSize().toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceGeEdramGetSize(pspNapiAddon).toUInt()
 
 public actual fun sceGeEdramGetAddr(): MutPtr =
-    if (pspNapiAvailable) MutPtr(wasmLibcPspSceGeEdramGetAddr().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcPspSceGeEdramGetAddr(pspNapiAddon).toLong())
 
 public actual fun sceGeEdramSetAddrTranslation(width: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceGeEdramSetAddrTranslation(width) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceGeEdramSetAddrTranslation(pspNapiAddon, width)
 
 public actual fun sceGeGetCmd(cmd: Int): UInt =
-    if (pspNapiAvailable) wasmLibcPspSceGeGetCmd(cmd).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceGeGetCmd(pspNapiAddon, cmd).toUInt()
 
 public actual fun sceGeGetMtx(type: GeMatrixType, matrix: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceGeGetMtx(pspNapiAddon, type.toInt(), matrix.rawAddress.toString())
 
 public actual fun sceGeGetStack(stackId: Int, stack: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceGeGetStack(stackId, stack.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceGeGetStack(pspNapiAddon, stackId, stack.rawAddress.toString())
 
 public actual fun sceGeSaveContext(context: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceGeSaveContext(context.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceGeSaveContext(pspNapiAddon, context.rawAddress.toString())
 
 public actual fun sceGeRestoreContext(context: ConstPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceGeRestoreContext(context.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceGeRestoreContext(pspNapiAddon, context.rawAddress.toString())
 
 public actual fun sceGeListEnQueue(list: ConstPtr, stall: MutPtr, cbid: Int, arg: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceGeListEnQueue(list.rawAddress.toString(), stall.rawAddress.toString(), cbid, arg.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceGeListEnQueue(pspNapiAddon, list.rawAddress.toString(), stall.rawAddress.toString(), cbid, arg.rawAddress.toString())
 
 public actual fun sceGeListEnQueueHead(list: ConstPtr, stall: MutPtr, cbid: Int, arg: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceGeListEnQueueHead(list.rawAddress.toString(), stall.rawAddress.toString(), cbid, arg.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceGeListEnQueueHead(pspNapiAddon, list.rawAddress.toString(), stall.rawAddress.toString(), cbid, arg.rawAddress.toString())
 
 public actual fun sceGeListDeQueue(qid: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceGeListDeQueue(qid) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceGeListDeQueue(pspNapiAddon, qid)
 
 public actual fun sceGeListUpdateStallAddr(qid: Int, stall: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceGeListUpdateStallAddr(qid, stall.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceGeListUpdateStallAddr(pspNapiAddon, qid, stall.rawAddress.toString())
 
 public actual fun sceGeListSync(qid: Int, syncType: Int): GeListState =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    GeListState.fromValue(wasmLibcPspSceGeListSync(pspNapiAddon, qid, syncType))
 
 public actual fun sceGeDrawSync(syncType: Int): GeListState =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    GeListState.fromValue(wasmLibcPspSceGeDrawSync(pspNapiAddon, syncType))
 
 public actual fun sceGeBreak(mode: Int, pParam: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceGeBreak(mode, pParam.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceGeBreak(pspNapiAddon, mode, pParam.rawAddress.toString())
 
 public actual fun sceGeContinue(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceGeContinue() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceGeContinue(pspNapiAddon)
 
 public actual fun sceGeSetCallback(cb: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceGeSetCallback(cb.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceGeSetCallback(pspNapiAddon, cb.rawAddress.toString())
 
 public actual fun sceGeUnsetCallback(cbid: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceGeUnsetCallback(cbid) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceGeUnsetCallback(pspNapiAddon, cbid)
 
 public actual fun sceKernelExitGame() {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceKernelExitGame()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceKernelExitGame(pspNapiAddon)
 }
 
 public actual fun sceKernelRegisterExitCallback(id: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelRegisterExitCallback(pspNapiAddon, id.value)
 
 public actual fun sceKernelLoadExec(file: ConstPtr, param: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelLoadExec(file.rawAddress.toString(), param.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelLoadExec(pspNapiAddon, file.rawAddress.toString(), param.rawAddress.toString())
 
 public actual fun sceKernelAllocPartitionMemory(partition: SceSysMemPartitionId, name: ConstPtr, type: SceSysMemBlockTypes, size: UInt, addr: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid(wasmLibcPspSceKernelAllocPartitionMemory(pspNapiAddon, partition.toInt(), name.rawAddress.toString(), type.toInt(), size.toInt(), addr.rawAddress.toString()))
 
 public actual fun sceKernelGetBlockHeadAddr(blockid: SceUid): MutPtr =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcPspSceKernelGetBlockHeadAddr(pspNapiAddon, blockid.value).toLong())
 
 public actual fun sceKernelFreePartitionMemory(blockid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelFreePartitionMemory(pspNapiAddon, blockid.value)
 
 public actual fun sceKernelTotalFreeMemSize(): ULong =
-    if (pspNapiAvailable) wasmLibcPspSceKernelTotalFreeMemSize().toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelTotalFreeMemSize(pspNapiAddon).toULong()
 
 public actual fun sceKernelMaxFreeMemSize(): ULong =
-    if (pspNapiAvailable) wasmLibcPspSceKernelMaxFreeMemSize().toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelMaxFreeMemSize(pspNapiAddon).toULong()
 
 public actual fun sceKernelDevkitVersion(): UInt =
-    if (pspNapiAvailable) wasmLibcPspSceKernelDevkitVersion().toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelDevkitVersion(pspNapiAddon).toUInt()
 
 public actual fun sceKernelSetCompiledSdkVersion(version: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelSetCompiledSdkVersion(version.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelSetCompiledSdkVersion(pspNapiAddon, version.toInt())
 
 public actual fun sceKernelGetCompiledSdkVersion(): UInt =
-    if (pspNapiAvailable) wasmLibcPspSceKernelGetCompiledSdkVersion().toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelGetCompiledSdkVersion(pspNapiAddon).toUInt()
 
 public actual fun sceKernelLibcTime(t: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelLibcTime(t.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelLibcTime(pspNapiAddon, t.rawAddress.toString())
 
 public actual fun sceKernelLibcClock(): UInt =
-    if (pspNapiAvailable) wasmLibcPspSceKernelLibcClock().toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelLibcClock(pspNapiAddon).toUInt()
 
 public actual fun sceKernelLibcGettimeofday(tp: MutPtr, tzp: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelLibcGettimeofday(tp.rawAddress.toString(), tzp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelLibcGettimeofday(pspNapiAddon, tp.rawAddress.toString(), tzp.rawAddress.toString())
 
 public actual fun sceKernelDcacheWritebackAll() {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceKernelDcacheWritebackAll()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceKernelDcacheWritebackAll(pspNapiAddon)
 }
 
 public actual fun sceKernelDcacheWritebackInvalidateAll() {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceKernelDcacheWritebackInvalidateAll()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceKernelDcacheWritebackInvalidateAll(pspNapiAddon)
 }
 
 public actual fun sceKernelDcacheWritebackRange(p: ConstPtr, size: UInt) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceKernelDcacheWritebackRange(p.rawAddress.toString(), size.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceKernelDcacheWritebackRange(pspNapiAddon, p.rawAddress.toString(), size.toInt())
 }
 
 public actual fun sceKernelDcacheWritebackInvalidateRange(p: ConstPtr, size: UInt) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceKernelDcacheWritebackInvalidateRange(p.rawAddress.toString(), size.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceKernelDcacheWritebackInvalidateRange(pspNapiAddon, p.rawAddress.toString(), size.toInt())
 }
 
 public actual fun sceKernelDcacheInvalidateRange(p: ConstPtr, size: UInt) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceKernelDcacheInvalidateRange(p.rawAddress.toString(), size.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceKernelDcacheInvalidateRange(pspNapiAddon, p.rawAddress.toString(), size.toInt())
 }
 
 public actual fun sceKernelIcacheInvalidateAll() {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceKernelIcacheInvalidateAll()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceKernelIcacheInvalidateAll(pspNapiAddon)
 }
 
 public actual fun sceKernelIcacheInvalidateRange(p: ConstPtr, size: UInt) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceKernelIcacheInvalidateRange(p.rawAddress.toString(), size.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceKernelIcacheInvalidateRange(pspNapiAddon, p.rawAddress.toString(), size.toInt())
 }
 
 public actual fun sceKernelUtilsMt19937Init(ctx: MutPtr, seed: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelUtilsMt19937Init(ctx.rawAddress.toString(), seed.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelUtilsMt19937Init(pspNapiAddon, ctx.rawAddress.toString(), seed.toInt())
 
 public actual fun sceKernelUtilsMt19937UInt(ctx: MutPtr): UInt =
-    if (pspNapiAvailable) wasmLibcPspSceKernelUtilsMt19937UInt(ctx.rawAddress.toString()).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelUtilsMt19937UInt(pspNapiAddon, ctx.rawAddress.toString()).toUInt()
 
 public actual fun sceKernelUtilsMd5Digest(data: MutPtr, size: UInt, digest: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelUtilsMd5Digest(data.rawAddress.toString(), size.toInt(), digest.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelUtilsMd5Digest(pspNapiAddon, data.rawAddress.toString(), size.toInt(), digest.rawAddress.toString())
 
 public actual fun sceKernelUtilsMd5BlockInit(ctx: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelUtilsMd5BlockInit(ctx.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelUtilsMd5BlockInit(pspNapiAddon, ctx.rawAddress.toString())
 
 public actual fun sceKernelUtilsMd5BlockUpdate(ctx: MutPtr, data: MutPtr, size: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelUtilsMd5BlockUpdate(ctx.rawAddress.toString(), data.rawAddress.toString(), size.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelUtilsMd5BlockUpdate(pspNapiAddon, ctx.rawAddress.toString(), data.rawAddress.toString(), size.toInt())
 
 public actual fun sceKernelUtilsMd5BlockResult(ctx: MutPtr, digest: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelUtilsMd5BlockResult(ctx.rawAddress.toString(), digest.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelUtilsMd5BlockResult(pspNapiAddon, ctx.rawAddress.toString(), digest.rawAddress.toString())
 
 public actual fun sceKernelUtilsSha1Digest(data: MutPtr, size: UInt, digest: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelUtilsSha1Digest(data.rawAddress.toString(), size.toInt(), digest.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelUtilsSha1Digest(pspNapiAddon, data.rawAddress.toString(), size.toInt(), digest.rawAddress.toString())
 
 public actual fun sceKernelUtilsSha1BlockInit(ctx: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelUtilsSha1BlockInit(ctx.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelUtilsSha1BlockInit(pspNapiAddon, ctx.rawAddress.toString())
 
 public actual fun sceKernelUtilsSha1BlockUpdate(ctx: MutPtr, data: MutPtr, size: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelUtilsSha1BlockUpdate(ctx.rawAddress.toString(), data.rawAddress.toString(), size.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelUtilsSha1BlockUpdate(pspNapiAddon, ctx.rawAddress.toString(), data.rawAddress.toString(), size.toInt())
 
 public actual fun sceKernelUtilsSha1BlockResult(ctx: MutPtr, digest: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelUtilsSha1BlockResult(ctx.rawAddress.toString(), digest.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelUtilsSha1BlockResult(pspNapiAddon, ctx.rawAddress.toString(), digest.rawAddress.toString())
 
 public actual fun sceKernelRegisterSubIntrHandler(intNo: Int, no: Int, handler: MutPtr, arg: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelRegisterSubIntrHandler(intNo, no, handler.rawAddress.toString(), arg.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelRegisterSubIntrHandler(pspNapiAddon, intNo, no, handler.rawAddress.toString(), arg.rawAddress.toString())
 
 public actual fun sceKernelReleaseSubIntrHandler(intNo: Int, no: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelReleaseSubIntrHandler(intNo, no) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelReleaseSubIntrHandler(pspNapiAddon, intNo, no)
 
 public actual fun sceKernelEnableSubIntr(intNo: Int, no: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelEnableSubIntr(intNo, no) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelEnableSubIntr(pspNapiAddon, intNo, no)
 
 public actual fun sceKernelDisableSubIntr(intNo: Int, no: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelDisableSubIntr(intNo, no) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelDisableSubIntr(pspNapiAddon, intNo, no)
 
 public actual fun queryIntrHandlerInfo(intrCode: SceUid, subIntrCode: SceUid, data: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspQueryIntrHandlerInfo(pspNapiAddon, intrCode.value, subIntrCode.value, data.rawAddress.toString())
 
 public actual fun sceKernelCpuSuspendIntr(): UInt =
-    if (pspNapiAvailable) wasmLibcPspSceKernelCpuSuspendIntr().toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelCpuSuspendIntr(pspNapiAddon).toUInt()
 
 public actual fun sceKernelCpuResumeIntr(flags: UInt) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceKernelCpuResumeIntr(flags.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceKernelCpuResumeIntr(pspNapiAddon, flags.toInt())
 }
 
 public actual fun sceKernelCpuResumeIntrWithSync(flags: UInt) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceKernelCpuResumeIntrWithSync(flags.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceKernelCpuResumeIntrWithSync(pspNapiAddon, flags.toInt())
 }
 
 public actual fun sceKernelIsCpuIntrSuspended(flags: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelIsCpuIntrSuspended(flags.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelIsCpuIntrSuspended(pspNapiAddon, flags.toInt())
 
 public actual fun sceKernelIsCpuIntrEnable(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelIsCpuIntrEnable() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelIsCpuIntrEnable(pspNapiAddon)
 
 public actual fun sceKernelLoadModule(path: ConstPtr, flags: Int, option: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid(wasmLibcPspSceKernelLoadModule(pspNapiAddon, path.rawAddress.toString(), flags, option.rawAddress.toString()))
 
 public actual fun sceKernelLoadModuleMs(path: ConstPtr, flags: Int, option: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid(wasmLibcPspSceKernelLoadModuleMs(pspNapiAddon, path.rawAddress.toString(), flags, option.rawAddress.toString()))
 
 public actual fun sceKernelLoadModuleByID(fid: SceUid, flags: Int, option: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid(wasmLibcPspSceKernelLoadModuleByID(pspNapiAddon, fid.value, flags, option.rawAddress.toString()))
 
 public actual fun sceKernelLoadModuleBufferUsbWlan(bufSize: ULong, buf: MutPtr, flags: Int, option: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid(wasmLibcPspSceKernelLoadModuleBufferUsbWlan(pspNapiAddon, bufSize.toLong().toString(), buf.rawAddress.toString(), flags, option.rawAddress.toString()))
 
 public actual fun sceKernelStartModule(modId: SceUid, argSize: ULong, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelStartModule(pspNapiAddon, modId.value, argSize.toLong().toString(), argp.rawAddress.toString(), status.rawAddress.toString(), option.rawAddress.toString())
 
 public actual fun sceKernelStopModule(modId: SceUid, argSize: ULong, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelStopModule(pspNapiAddon, modId.value, argSize.toLong().toString(), argp.rawAddress.toString(), status.rawAddress.toString(), option.rawAddress.toString())
 
 public actual fun sceKernelUnloadModule(modId: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelUnloadModule(pspNapiAddon, modId.value)
 
 public actual fun sceKernelSelfStopUnloadModule(unknown: Int, argSize: ULong, argp: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelSelfStopUnloadModule(unknown, argSize.toString(), argp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelSelfStopUnloadModule(pspNapiAddon, unknown, argSize.toLong().toString(), argp.rawAddress.toString())
 
 public actual fun sceKernelStopUnloadSelfModule(argSize: ULong, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelStopUnloadSelfModule(argSize.toString(), argp.rawAddress.toString(), status.rawAddress.toString(), option.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelStopUnloadSelfModule(pspNapiAddon, argSize.toLong().toString(), argp.rawAddress.toString(), status.rawAddress.toString(), option.rawAddress.toString())
 
 public actual fun sceKernelQueryModuleInfo(modId: SceUid, info: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelQueryModuleInfo(pspNapiAddon, modId.value, info.rawAddress.toString())
 
 public actual fun sceKernelGetModuleIdList(readBuf: MutPtr, readBufSize: Int, idCount: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelGetModuleIdList(readBuf.rawAddress.toString(), readBufSize, idCount.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelGetModuleIdList(pspNapiAddon, readBuf.rawAddress.toString(), readBufSize, idCount.rawAddress.toString())
 
 public actual fun sceKernelVolatileMemLock(unk: Int, ptr: MutPtr, size: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelVolatileMemLock(unk, ptr.rawAddress.toString(), size.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelVolatileMemLock(pspNapiAddon, unk, ptr.rawAddress.toString(), size.rawAddress.toString())
 
 public actual fun sceKernelVolatileMemTryLock(unk: Int, ptr: MutPtr, size: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelVolatileMemTryLock(unk, ptr.rawAddress.toString(), size.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelVolatileMemTryLock(pspNapiAddon, unk, ptr.rawAddress.toString(), size.rawAddress.toString())
 
 public actual fun sceKernelVolatileMemUnlock(unk: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelVolatileMemUnlock(unk) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelVolatileMemUnlock(pspNapiAddon, unk)
 
 public actual fun sceKernelStdin(): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid(wasmLibcPspSceKernelStdin(pspNapiAddon))
 
 public actual fun sceKernelStdout(): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid(wasmLibcPspSceKernelStdout(pspNapiAddon))
 
 public actual fun sceKernelStderr(): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid(wasmLibcPspSceKernelStderr(pspNapiAddon))
 
 public actual fun sceKernelGetThreadmanIdType(uid: SceUid): SceKernelIdListType =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceKernelIdListType.fromValue(wasmLibcPspSceKernelGetThreadmanIdType(pspNapiAddon, uid.value).toUInt())
 
-public actual fun sceKernelCreateThread(name: ConstPtr, entry: SceKernelThreadEntry, initPriority: Int, stackSize: Int, attr: Int, option: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceKernelCreateThread(name: ConstPtr, entry: CFnPtr, initPriority: Int, stackSize: Int, attr: Int, option: MutPtr): SceUid =
+    SceUid(wasmLibcPspSceKernelCreateThread(pspNapiAddon, name.rawAddress.toString(), entry.rawAddress.toString(), initPriority, stackSize, attr, option.rawAddress.toString()))
 
 public actual fun sceKernelDeleteThread(thid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelDeleteThread(pspNapiAddon, thid.value)
 
 public actual fun sceKernelStartThread(id: SceUid, argLen: ULong, argP: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelStartThread(pspNapiAddon, id.value, argLen.toLong().toString(), argP.rawAddress.toString())
 
 public actual fun sceKernelExitThread(status: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelExitThread(status) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelExitThread(pspNapiAddon, status)
 
 public actual fun sceKernelExitDeleteThread(status: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelExitDeleteThread(status) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelExitDeleteThread(pspNapiAddon, status)
 
 public actual fun sceKernelTerminateThread(thid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelTerminateThread(pspNapiAddon, thid.value)
 
 public actual fun sceKernelTerminateDeleteThread(thid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelTerminateDeleteThread(pspNapiAddon, thid.value)
 
 public actual fun sceKernelSuspendDispatchThread(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelSuspendDispatchThread() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelSuspendDispatchThread(pspNapiAddon)
 
 public actual fun sceKernelResumeDispatchThread(state: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelResumeDispatchThread(state) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelResumeDispatchThread(pspNapiAddon, state)
 
 public actual fun sceKernelSleepThread(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelSleepThread() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelSleepThread(pspNapiAddon)
 
 public actual fun sceKernelSleepThreadCB(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelSleepThreadCB() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelSleepThreadCB(pspNapiAddon)
 
 public actual fun sceKernelWakeupThread(thid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelWakeupThread(pspNapiAddon, thid.value)
 
 public actual fun sceKernelCancelWakeupThread(thid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelCancelWakeupThread(pspNapiAddon, thid.value)
 
 public actual fun sceKernelSuspendThread(thid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelSuspendThread(pspNapiAddon, thid.value)
 
 public actual fun sceKernelResumeThread(thid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelResumeThread(pspNapiAddon, thid.value)
 
 public actual fun sceKernelWaitThreadEnd(thid: SceUid, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelWaitThreadEnd(pspNapiAddon, thid.value, timeout.rawAddress.toString())
 
 public actual fun sceKernelWaitThreadEndCB(thid: SceUid, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelWaitThreadEndCB(pspNapiAddon, thid.value, timeout.rawAddress.toString())
 
 public actual fun sceKernelDelayThread(delay: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelDelayThread(delay.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelDelayThread(pspNapiAddon, delay.toInt())
 
 public actual fun sceKernelDelayThreadCB(delay: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelDelayThreadCB(delay.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelDelayThreadCB(pspNapiAddon, delay.toInt())
 
 public actual fun sceKernelDelaySysClockThread(delay: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelDelaySysClockThread(delay.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelDelaySysClockThread(pspNapiAddon, delay.rawAddress.toString())
 
 public actual fun sceKernelDelaySysClockThreadCB(delay: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelDelaySysClockThreadCB(delay.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelDelaySysClockThreadCB(pspNapiAddon, delay.rawAddress.toString())
 
 public actual fun sceKernelChangeCurrentThreadAttr(unknown: Int, attr: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelChangeCurrentThreadAttr(unknown, attr) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelChangeCurrentThreadAttr(pspNapiAddon, unknown, attr)
 
 public actual fun sceKernelChangeThreadPriority(thid: SceUid, priority: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelChangeThreadPriority(pspNapiAddon, thid.value, priority)
 
 public actual fun sceKernelRotateThreadReadyQueue(priority: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelRotateThreadReadyQueue(priority) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelRotateThreadReadyQueue(pspNapiAddon, priority)
 
 public actual fun sceKernelReleaseWaitThread(thid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelReleaseWaitThread(pspNapiAddon, thid.value)
 
 public actual fun sceKernelGetThreadId(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelGetThreadId() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelGetThreadId(pspNapiAddon)
 
 public actual fun sceKernelGetThreadCurrentPriority(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelGetThreadCurrentPriority() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelGetThreadCurrentPriority(pspNapiAddon)
 
 public actual fun sceKernelGetThreadExitStatus(thid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelGetThreadExitStatus(pspNapiAddon, thid.value)
 
 public actual fun sceKernelCheckThreadStack(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelCheckThreadStack() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelCheckThreadStack(pspNapiAddon)
 
 public actual fun sceKernelGetThreadStackFreeSize(thid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelGetThreadStackFreeSize(pspNapiAddon, thid.value)
 
 public actual fun sceKernelReferThreadStatus(thid: SceUid, info: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelReferThreadStatus(pspNapiAddon, thid.value, info.rawAddress.toString())
 
 public actual fun sceKernelReferThreadRunStatus(thid: SceUid, status: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelReferThreadRunStatus(pspNapiAddon, thid.value, status.rawAddress.toString())
 
 public actual fun sceKernelCreateSema(name: ConstPtr, attr: UInt, initVal: Int, maxVal: Int, option: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid(wasmLibcPspSceKernelCreateSema(pspNapiAddon, name.rawAddress.toString(), attr.toInt(), initVal, maxVal, option.rawAddress.toString()))
 
 public actual fun sceKernelDeleteSema(semaId: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelDeleteSema(pspNapiAddon, semaId.value)
 
 public actual fun sceKernelSignalSema(semaId: SceUid, signal: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelSignalSema(pspNapiAddon, semaId.value, signal)
 
 public actual fun sceKernelWaitSema(semaId: SceUid, signal: Int, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelWaitSema(pspNapiAddon, semaId.value, signal, timeout.rawAddress.toString())
 
 public actual fun sceKernelWaitSemaCB(semaId: SceUid, signal: Int, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelWaitSemaCB(pspNapiAddon, semaId.value, signal, timeout.rawAddress.toString())
 
 public actual fun sceKernelPollSema(semaId: SceUid, signal: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelPollSema(pspNapiAddon, semaId.value, signal)
 
 public actual fun sceKernelReferSemaStatus(semaId: SceUid, info: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelReferSemaStatus(pspNapiAddon, semaId.value, info.rawAddress.toString())
 
 public actual fun sceKernelCreateEventFlag(name: ConstPtr, attr: Int, bits: Int, opt: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid(wasmLibcPspSceKernelCreateEventFlag(pspNapiAddon, name.rawAddress.toString(), attr, bits, opt.rawAddress.toString()))
 
 public actual fun sceKernelSetEventFlag(evId: SceUid, bits: UInt): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelSetEventFlag(pspNapiAddon, evId.value, bits.toInt())
 
 public actual fun sceKernelClearEventFlag(evId: SceUid, bits: UInt): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelClearEventFlag(pspNapiAddon, evId.value, bits.toInt())
 
 public actual fun sceKernelPollEventFlag(evId: SceUid, bits: UInt, wait: Int, outBits: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelPollEventFlag(pspNapiAddon, evId.value, bits.toInt(), wait, outBits.rawAddress.toString())
 
 public actual fun sceKernelWaitEventFlag(evId: SceUid, bits: UInt, wait: Int, outBits: MutPtr, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelWaitEventFlag(pspNapiAddon, evId.value, bits.toInt(), wait, outBits.rawAddress.toString(), timeout.rawAddress.toString())
 
 public actual fun sceKernelWaitEventFlagCB(evId: SceUid, bits: UInt, wait: Int, outBits: MutPtr, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelWaitEventFlagCB(pspNapiAddon, evId.value, bits.toInt(), wait, outBits.rawAddress.toString(), timeout.rawAddress.toString())
 
 public actual fun sceKernelDeleteEventFlag(evId: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelDeleteEventFlag(pspNapiAddon, evId.value)
 
 public actual fun sceKernelReferEventFlagStatus(event: SceUid, status: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelReferEventFlagStatus(pspNapiAddon, event.value, status.rawAddress.toString())
 
 public actual fun sceKernelCreateMbx(name: ConstPtr, attr: UInt, option: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid(wasmLibcPspSceKernelCreateMbx(pspNapiAddon, name.rawAddress.toString(), attr.toInt(), option.rawAddress.toString()))
 
 public actual fun sceKernelDeleteMbx(mbxId: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelDeleteMbx(pspNapiAddon, mbxId.value)
 
 public actual fun sceKernelSendMbx(mbxId: SceUid, message: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelSendMbx(pspNapiAddon, mbxId.value, message.rawAddress.toString())
 
 public actual fun sceKernelReceiveMbx(mbxId: SceUid, message: MutPtr, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelReceiveMbx(pspNapiAddon, mbxId.value, message.rawAddress.toString(), timeout.rawAddress.toString())
 
 public actual fun sceKernelReceiveMbxCB(mbxId: SceUid, message: MutPtr, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelReceiveMbxCB(pspNapiAddon, mbxId.value, message.rawAddress.toString(), timeout.rawAddress.toString())
 
 public actual fun sceKernelPollMbx(mbxId: SceUid, pmessage: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelPollMbx(pspNapiAddon, mbxId.value, pmessage.rawAddress.toString())
 
 public actual fun sceKernelCancelReceiveMbx(mbxId: SceUid, num: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelCancelReceiveMbx(pspNapiAddon, mbxId.value, num.rawAddress.toString())
 
 public actual fun sceKernelReferMbxStatus(mbxId: SceUid, info: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelReferMbxStatus(pspNapiAddon, mbxId.value, info.rawAddress.toString())
 
-public actual fun sceKernelSetAlarm(clock: UInt, handler: SceKernelAlarmHandler, common: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceKernelSetAlarm(clock: UInt, handler: CFnPtr, common: MutPtr): SceUid =
+    SceUid(wasmLibcPspSceKernelSetAlarm(pspNapiAddon, clock.toInt(), handler.rawAddress.toString(), common.rawAddress.toString()))
 
 public actual fun sceKernelSetSysClockAlarm(clock: MutPtr, handler: MutPtr, common: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid(wasmLibcPspSceKernelSetSysClockAlarm(pspNapiAddon, clock.rawAddress.toString(), handler.rawAddress.toString(), common.rawAddress.toString()))
 
 public actual fun sceKernelCancelAlarm(alarmId: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelCancelAlarm(pspNapiAddon, alarmId.value)
 
 public actual fun sceKernelReferAlarmStatus(alarmId: SceUid, info: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelReferAlarmStatus(pspNapiAddon, alarmId.value, info.rawAddress.toString())
 
-public actual fun sceKernelCreateCallback(name: ConstPtr, func: SceKernelCallbackFunction, arg: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceKernelCreateCallback(name: ConstPtr, func: CFnPtr, arg: MutPtr): SceUid =
+    SceUid(wasmLibcPspSceKernelCreateCallback(pspNapiAddon, name.rawAddress.toString(), func.rawAddress.toString(), arg.rawAddress.toString()))
 
 public actual fun sceKernelReferCallbackStatus(cb: SceUid, status: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelReferCallbackStatus(pspNapiAddon, cb.value, status.rawAddress.toString())
 
 public actual fun sceKernelDeleteCallback(cb: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelDeleteCallback(pspNapiAddon, cb.value)
 
 public actual fun sceKernelNotifyCallback(cb: SceUid, arg2: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelNotifyCallback(pspNapiAddon, cb.value, arg2)
 
 public actual fun sceKernelCancelCallback(cb: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelCancelCallback(pspNapiAddon, cb.value)
 
 public actual fun sceKernelGetCallbackCount(cb: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelGetCallbackCount(pspNapiAddon, cb.value)
 
 public actual fun sceKernelCheckCallback(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelCheckCallback() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelCheckCallback(pspNapiAddon)
 
 public actual fun sceKernelGetThreadmanIdList(type: SceKernelIdListType, readBuf: MutPtr, readBufSize: Int, idCount: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelGetThreadmanIdList(pspNapiAddon, type.toInt(), readBuf.rawAddress.toString(), readBufSize, idCount.rawAddress.toString())
 
 public actual fun sceKernelReferSystemStatus(status: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelReferSystemStatus(status.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelReferSystemStatus(pspNapiAddon, status.rawAddress.toString())
 
 public actual fun sceKernelCreateMsgPipe(name: ConstPtr, part: Int, attr: Int, unk1: MutPtr, opt: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid(wasmLibcPspSceKernelCreateMsgPipe(pspNapiAddon, name.rawAddress.toString(), part, attr, unk1.rawAddress.toString(), opt.rawAddress.toString()))
 
 public actual fun sceKernelDeleteMsgPipe(uid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelDeleteMsgPipe(pspNapiAddon, uid.value)
 
 public actual fun sceKernelSendMsgPipe(uid: SceUid, message: MutPtr, size: UInt, unk1: Int, unk2: MutPtr, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelSendMsgPipe(pspNapiAddon, uid.value, message.rawAddress.toString(), size.toInt(), unk1, unk2.rawAddress.toString(), timeout.rawAddress.toString())
 
 public actual fun sceKernelSendMsgPipeCB(uid: SceUid, message: MutPtr, size: UInt, unk1: Int, unk2: MutPtr, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelSendMsgPipeCB(pspNapiAddon, uid.value, message.rawAddress.toString(), size.toInt(), unk1, unk2.rawAddress.toString(), timeout.rawAddress.toString())
 
 public actual fun sceKernelTrySendMsgPipe(uid: SceUid, message: MutPtr, size: UInt, unk1: Int, unk2: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelTrySendMsgPipe(pspNapiAddon, uid.value, message.rawAddress.toString(), size.toInt(), unk1, unk2.rawAddress.toString())
 
 public actual fun sceKernelReceiveMsgPipe(uid: SceUid, message: MutPtr, size: UInt, unk1: Int, unk2: MutPtr, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelReceiveMsgPipe(pspNapiAddon, uid.value, message.rawAddress.toString(), size.toInt(), unk1, unk2.rawAddress.toString(), timeout.rawAddress.toString())
 
 public actual fun sceKernelReceiveMsgPipeCB(uid: SceUid, message: MutPtr, size: UInt, unk1: Int, unk2: MutPtr, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelReceiveMsgPipeCB(pspNapiAddon, uid.value, message.rawAddress.toString(), size.toInt(), unk1, unk2.rawAddress.toString(), timeout.rawAddress.toString())
 
 public actual fun sceKernelTryReceiveMsgPipe(uid: SceUid, message: MutPtr, size: UInt, unk1: Int, unk2: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelTryReceiveMsgPipe(pspNapiAddon, uid.value, message.rawAddress.toString(), size.toInt(), unk1, unk2.rawAddress.toString())
 
 public actual fun sceKernelCancelMsgPipe(uid: SceUid, send: MutPtr, recv: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelCancelMsgPipe(pspNapiAddon, uid.value, send.rawAddress.toString(), recv.rawAddress.toString())
 
 public actual fun sceKernelReferMsgPipeStatus(uid: SceUid, info: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelReferMsgPipeStatus(pspNapiAddon, uid.value, info.rawAddress.toString())
 
 public actual fun sceKernelCreateVpl(name: ConstPtr, part: Int, attr: Int, size: UInt, opt: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid(wasmLibcPspSceKernelCreateVpl(pspNapiAddon, name.rawAddress.toString(), part, attr, size.toInt(), opt.rawAddress.toString()))
 
 public actual fun sceKernelDeleteVpl(uid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelDeleteVpl(pspNapiAddon, uid.value)
 
 public actual fun sceKernelAllocateVpl(uid: SceUid, size: UInt, data: MutPtr, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelAllocateVpl(pspNapiAddon, uid.value, size.toInt(), data.rawAddress.toString(), timeout.rawAddress.toString())
 
 public actual fun sceKernelAllocateVplCB(uid: SceUid, size: UInt, data: MutPtr, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelAllocateVplCB(pspNapiAddon, uid.value, size.toInt(), data.rawAddress.toString(), timeout.rawAddress.toString())
 
 public actual fun sceKernelTryAllocateVpl(uid: SceUid, size: UInt, data: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelTryAllocateVpl(pspNapiAddon, uid.value, size.toInt(), data.rawAddress.toString())
 
 public actual fun sceKernelFreeVpl(uid: SceUid, data: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelFreeVpl(pspNapiAddon, uid.value, data.rawAddress.toString())
 
 public actual fun sceKernelCancelVpl(uid: SceUid, num: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelCancelVpl(pspNapiAddon, uid.value, num.rawAddress.toString())
 
 public actual fun sceKernelReferVplStatus(uid: SceUid, info: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelReferVplStatus(pspNapiAddon, uid.value, info.rawAddress.toString())
 
 public actual fun sceKernelCreateFpl(name: ConstPtr, part: Int, attr: Int, size: UInt, blocks: UInt, opt: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelCreateFpl(name.rawAddress.toString(), part, attr, size.toInt(), blocks.toInt(), opt.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelCreateFpl(pspNapiAddon, name.rawAddress.toString(), part, attr, size.toInt(), blocks.toInt(), opt.rawAddress.toString())
 
 public actual fun sceKernelDeleteFpl(uid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelDeleteFpl(pspNapiAddon, uid.value)
 
 public actual fun sceKernelAllocateFpl(uid: SceUid, data: MutPtr, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelAllocateFpl(pspNapiAddon, uid.value, data.rawAddress.toString(), timeout.rawAddress.toString())
 
 public actual fun sceKernelAllocateFplCB(uid: SceUid, data: MutPtr, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelAllocateFplCB(pspNapiAddon, uid.value, data.rawAddress.toString(), timeout.rawAddress.toString())
 
 public actual fun sceKernelTryAllocateFpl(uid: SceUid, data: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelTryAllocateFpl(pspNapiAddon, uid.value, data.rawAddress.toString())
 
 public actual fun sceKernelFreeFpl(uid: SceUid, data: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelFreeFpl(pspNapiAddon, uid.value, data.rawAddress.toString())
 
 public actual fun sceKernelCancelFpl(uid: SceUid, pnum: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelCancelFpl(pspNapiAddon, uid.value, pnum.rawAddress.toString())
 
 public actual fun sceKernelReferFplStatus(uid: SceUid, info: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelReferFplStatus(pspNapiAddon, uid.value, info.rawAddress.toString())
 
 public actual fun sceKernelUSec2SysClock(usec: UInt, clock: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelUSec2SysClock(usec.toInt(), clock.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelUSec2SysClock(pspNapiAddon, usec.toInt(), clock.rawAddress.toString())
 
 public actual fun sceKernelUSec2SysClockWide(usec: UInt): Long =
-    if (pspNapiAvailable) wasmLibcPspSceKernelUSec2SysClockWide(usec.toInt()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelUSec2SysClockWide(pspNapiAddon, usec.toInt()).toLong()
 
 public actual fun sceKernelSysClock2USec(clock: MutPtr, low: MutPtr, high: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelSysClock2USec(clock.rawAddress.toString(), low.rawAddress.toString(), high.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelSysClock2USec(pspNapiAddon, clock.rawAddress.toString(), low.rawAddress.toString(), high.rawAddress.toString())
 
 public actual fun sceKernelSysClock2USecWide(clock: Long, low: MutPtr, high: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelSysClock2USecWide(clock.toString(), low.rawAddress.toString(), high.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelSysClock2USecWide(pspNapiAddon, clock.toString(), low.rawAddress.toString(), high.rawAddress.toString())
 
 public actual fun sceKernelGetSystemTime(time: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceKernelGetSystemTime(time.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelGetSystemTime(pspNapiAddon, time.rawAddress.toString())
 
 public actual fun sceKernelGetSystemTimeWide(): Long =
-    if (pspNapiAvailable) wasmLibcPspSceKernelGetSystemTimeWide().toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelGetSystemTimeWide(pspNapiAddon).toLong()
 
 public actual fun sceKernelGetSystemTimeLow(): UInt =
-    if (pspNapiAvailable) wasmLibcPspSceKernelGetSystemTimeLow().toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelGetSystemTimeLow(pspNapiAddon).toUInt()
 
 public actual fun sceKernelCreateVTimer(name: ConstPtr, opt: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid(wasmLibcPspSceKernelCreateVTimer(pspNapiAddon, name.rawAddress.toString(), opt.rawAddress.toString()))
 
 public actual fun sceKernelDeleteVTimer(uid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelDeleteVTimer(pspNapiAddon, uid.value)
 
 public actual fun sceKernelGetVTimerBase(uid: SceUid, base: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelGetVTimerBase(pspNapiAddon, uid.value, base.rawAddress.toString())
 
 public actual fun sceKernelGetVTimerBaseWide(uid: SceUid): Long =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelGetVTimerBaseWide(pspNapiAddon, uid.value).toLong()
 
 public actual fun sceKernelGetVTimerTime(uid: SceUid, time: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelGetVTimerTime(pspNapiAddon, uid.value, time.rawAddress.toString())
 
 public actual fun sceKernelGetVTimerTimeWide(uid: SceUid): Long =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelGetVTimerTimeWide(pspNapiAddon, uid.value).toLong()
 
 public actual fun sceKernelSetVTimerTime(uid: SceUid, time: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelSetVTimerTime(pspNapiAddon, uid.value, time.rawAddress.toString())
 
 public actual fun sceKernelSetVTimerTimeWide(uid: SceUid, time: Long): Long =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelSetVTimerTimeWide(pspNapiAddon, uid.value, time.toString()).toLong()
 
 public actual fun sceKernelStartVTimer(uid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelStartVTimer(pspNapiAddon, uid.value)
 
 public actual fun sceKernelStopVTimer(uid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelStopVTimer(pspNapiAddon, uid.value)
 
-public actual fun sceKernelSetVTimerHandler(uid: SceUid, time: MutPtr, handler: SceKernelVTimerHandler, common: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceKernelSetVTimerHandler(uid: SceUid, time: MutPtr, handler: CFnPtr, common: MutPtr): Int =
+    wasmLibcPspSceKernelSetVTimerHandler(pspNapiAddon, uid.value, time.rawAddress.toString(), handler.rawAddress.toString(), common.rawAddress.toString())
 
-public actual fun sceKernelSetVTimerHandlerWide(uid: SceUid, time: Long, handler: SceKernelVTimerHandlerWide, common: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceKernelSetVTimerHandlerWide(uid: SceUid, time: Long, handler: CFnPtr, common: MutPtr): Int =
+    wasmLibcPspSceKernelSetVTimerHandlerWide(pspNapiAddon, uid.value, time.toString(), handler.rawAddress.toString(), common.rawAddress.toString())
 
 public actual fun sceKernelCancelVTimerHandler(uid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelCancelVTimerHandler(pspNapiAddon, uid.value)
 
 public actual fun sceKernelReferVTimerStatus(uid: SceUid, info: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelReferVTimerStatus(pspNapiAddon, uid.value, info.rawAddress.toString())
 
-public actual fun sceKernelRegisterThreadEventHandler(name: ConstPtr, threadId: SceUid, mask: Int, handler: SceKernelThreadEventHandler, common: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceKernelRegisterThreadEventHandler(name: ConstPtr, threadId: SceUid, mask: Int, handler: CFnPtr, common: MutPtr): SceUid =
+    SceUid(wasmLibcPspSceKernelRegisterThreadEventHandler(pspNapiAddon, name.rawAddress.toString(), threadId.value, mask, handler.rawAddress.toString(), common.rawAddress.toString()))
 
 public actual fun sceKernelReleaseThreadEventHandler(uid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelReleaseThreadEventHandler(pspNapiAddon, uid.value)
 
 public actual fun sceKernelReferThreadEventHandlerStatus(uid: SceUid, info: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceKernelReferThreadEventHandlerStatus(pspNapiAddon, uid.value, info.rawAddress.toString())
 
 public actual fun sceKernelReferThreadProfiler(): MutPtr =
-    if (pspNapiAvailable) MutPtr(wasmLibcPspSceKernelReferThreadProfiler().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcPspSceKernelReferThreadProfiler(pspNapiAddon).toLong())
 
 public actual fun sceKernelReferGlobalProfiler(): MutPtr =
-    if (pspNapiAvailable) MutPtr(wasmLibcPspSceKernelReferGlobalProfiler().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcPspSceKernelReferGlobalProfiler(pspNapiAddon).toLong())
 
 public actual fun sceUsbStart(driverName: ConstPtr, size: Int, args: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbStart(driverName.rawAddress.toString(), size, args.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbStart(pspNapiAddon, driverName.rawAddress.toString(), size, args.rawAddress.toString())
 
 public actual fun sceUsbStop(driverName: ConstPtr, size: Int, args: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbStop(driverName.rawAddress.toString(), size, args.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbStop(pspNapiAddon, driverName.rawAddress.toString(), size, args.rawAddress.toString())
 
 public actual fun sceUsbActivate(pid: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbActivate(pid.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbActivate(pspNapiAddon, pid.toInt())
 
 public actual fun sceUsbDeactivate(pid: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbDeactivate(pid.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbDeactivate(pspNapiAddon, pid.toInt())
 
 public actual fun sceUsbGetState(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbGetState() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbGetState(pspNapiAddon)
 
 public actual fun sceUsbGetDrvState(driverName: ConstPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbGetDrvState(driverName.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbGetDrvState(pspNapiAddon, driverName.rawAddress.toString())
 
 public actual fun sceUsbCamSetupStill(param: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamSetupStill(param.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamSetupStill(pspNapiAddon, param.rawAddress.toString())
 
 public actual fun sceUsbCamSetupStillEx(param: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamSetupStillEx(param.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamSetupStillEx(pspNapiAddon, param.rawAddress.toString())
 
 public actual fun sceUsbCamStillInputBlocking(buf: MutPtr, size: ULong): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamStillInputBlocking(buf.rawAddress.toString(), size.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamStillInputBlocking(pspNapiAddon, buf.rawAddress.toString(), size.toLong().toString())
 
 public actual fun sceUsbCamStillInput(buf: MutPtr, size: ULong): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamStillInput(buf.rawAddress.toString(), size.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamStillInput(pspNapiAddon, buf.rawAddress.toString(), size.toLong().toString())
 
 public actual fun sceUsbCamStillWaitInputEnd(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamStillWaitInputEnd() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamStillWaitInputEnd(pspNapiAddon)
 
 public actual fun sceUsbCamStillPollInputEnd(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamStillPollInputEnd() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamStillPollInputEnd(pspNapiAddon)
 
 public actual fun sceUsbCamStillCancelInput(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamStillCancelInput() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamStillCancelInput(pspNapiAddon)
 
 public actual fun sceUsbCamStillGetInputLength(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamStillGetInputLength() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamStillGetInputLength(pspNapiAddon)
 
 public actual fun sceUsbCamSetupVideo(param: MutPtr, workArea: MutPtr, workAreaSize: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamSetupVideo(param.rawAddress.toString(), workArea.rawAddress.toString(), workAreaSize) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamSetupVideo(pspNapiAddon, param.rawAddress.toString(), workArea.rawAddress.toString(), workAreaSize)
 
 public actual fun sceUsbCamSetupVideoEx(param: MutPtr, workArea: MutPtr, workAreaSize: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamSetupVideoEx(param.rawAddress.toString(), workArea.rawAddress.toString(), workAreaSize) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamSetupVideoEx(pspNapiAddon, param.rawAddress.toString(), workArea.rawAddress.toString(), workAreaSize)
 
 public actual fun sceUsbCamStartVideo(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamStartVideo() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamStartVideo(pspNapiAddon)
 
 public actual fun sceUsbCamStopVideo(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamStopVideo() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamStopVideo(pspNapiAddon)
 
 public actual fun sceUsbCamReadVideoFrameBlocking(buf: MutPtr, size: ULong): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamReadVideoFrameBlocking(buf.rawAddress.toString(), size.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamReadVideoFrameBlocking(pspNapiAddon, buf.rawAddress.toString(), size.toLong().toString())
 
 public actual fun sceUsbCamReadVideoFrame(buf: MutPtr, size: ULong): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamReadVideoFrame(buf.rawAddress.toString(), size.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamReadVideoFrame(pspNapiAddon, buf.rawAddress.toString(), size.toLong().toString())
 
 public actual fun sceUsbCamWaitReadVideoFrameEnd(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamWaitReadVideoFrameEnd() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamWaitReadVideoFrameEnd(pspNapiAddon)
 
 public actual fun sceUsbCamPollReadVideoFrameEnd(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamPollReadVideoFrameEnd() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamPollReadVideoFrameEnd(pspNapiAddon)
 
 public actual fun sceUsbCamGetReadVideoFrameSize(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamGetReadVideoFrameSize() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamGetReadVideoFrameSize(pspNapiAddon)
 
 public actual fun sceUsbCamSetSaturation(saturation: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamSetSaturation(saturation) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamSetSaturation(pspNapiAddon, saturation)
 
 public actual fun sceUsbCamSetBrightness(brightness: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamSetBrightness(brightness) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamSetBrightness(pspNapiAddon, brightness)
 
 public actual fun sceUsbCamSetContrast(contrast: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamSetContrast(contrast) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamSetContrast(pspNapiAddon, contrast)
 
 public actual fun sceUsbCamSetSharpness(sharpness: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamSetSharpness(sharpness) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamSetSharpness(pspNapiAddon, sharpness)
 
 public actual fun sceUsbCamSetImageEffectMode(effectMode: UsbCamEffectMode): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamSetImageEffectMode(pspNapiAddon, effectMode.toInt())
 
 public actual fun sceUsbCamSetEvLevel(exposureLevel: UsbCamEvLevel): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamSetEvLevel(pspNapiAddon, exposureLevel.toInt())
 
 public actual fun sceUsbCamSetReverseMode(reverseFlags: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamSetReverseMode(reverseFlags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamSetReverseMode(pspNapiAddon, reverseFlags)
 
 public actual fun sceUsbCamSetZoom(zoom: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamSetZoom(zoom) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamSetZoom(pspNapiAddon, zoom)
 
 public actual fun sceUsbCamGetSaturation(saturation: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamGetSaturation(saturation.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamGetSaturation(pspNapiAddon, saturation.rawAddress.toString())
 
 public actual fun sceUsbCamGetBrightness(brightness: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamGetBrightness(brightness.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamGetBrightness(pspNapiAddon, brightness.rawAddress.toString())
 
 public actual fun sceUsbCamGetContrast(contrast: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamGetContrast(contrast.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamGetContrast(pspNapiAddon, contrast.rawAddress.toString())
 
 public actual fun sceUsbCamGetSharpness(sharpness: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamGetSharpness(sharpness.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamGetSharpness(pspNapiAddon, sharpness.rawAddress.toString())
 
 public actual fun sceUsbCamGetImageEffectMode(effectMode: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamGetImageEffectMode(effectMode.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamGetImageEffectMode(pspNapiAddon, effectMode.rawAddress.toString())
 
 public actual fun sceUsbCamGetEvLevel(exposureLevel: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamGetEvLevel(exposureLevel.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamGetEvLevel(pspNapiAddon, exposureLevel.rawAddress.toString())
 
 public actual fun sceUsbCamGetReverseMode(reverseFlags: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamGetReverseMode(reverseFlags.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamGetReverseMode(pspNapiAddon, reverseFlags.rawAddress.toString())
 
 public actual fun sceUsbCamGetZoom(zoom: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamGetZoom(zoom.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamGetZoom(pspNapiAddon, zoom.rawAddress.toString())
 
 public actual fun sceUsbCamAutoImageReverseSW(on: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamAutoImageReverseSW(on) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamAutoImageReverseSW(pspNapiAddon, on)
 
 public actual fun sceUsbCamGetAutoImageReverseState(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamGetAutoImageReverseState() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamGetAutoImageReverseState(pspNapiAddon)
 
 public actual fun sceUsbCamGetLensDirection(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbCamGetLensDirection() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbCamGetLensDirection(pspNapiAddon)
 
 public actual fun sceUsbstorBootRegisterNotify(eventFlag: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbstorBootRegisterNotify(pspNapiAddon, eventFlag.value)
 
 public actual fun sceUsbstorBootUnregisterNotify(eventFlag: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbstorBootUnregisterNotify(eventFlag.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbstorBootUnregisterNotify(pspNapiAddon, eventFlag.toInt())
 
 public actual fun sceUsbstorBootSetCapacity(size: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUsbstorBootSetCapacity(size.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUsbstorBootSetCapacity(pspNapiAddon, size.toInt())
 
 public actual fun scePowerRegisterCallback(slot: Int, cbid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerRegisterCallback(pspNapiAddon, slot, cbid.value)
 
 public actual fun scePowerUnregisterCallback(slot: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspScePowerUnregisterCallback(slot) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerUnregisterCallback(pspNapiAddon, slot)
 
 public actual fun scePowerIsPowerOnline(): Int =
-    if (pspNapiAvailable) wasmLibcPspScePowerIsPowerOnline() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerIsPowerOnline(pspNapiAddon)
 
 public actual fun scePowerIsBatteryExist(): Int =
-    if (pspNapiAvailable) wasmLibcPspScePowerIsBatteryExist() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerIsBatteryExist(pspNapiAddon)
 
 public actual fun scePowerIsBatteryCharging(): Int =
-    if (pspNapiAvailable) wasmLibcPspScePowerIsBatteryCharging() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerIsBatteryCharging(pspNapiAddon)
 
 public actual fun scePowerGetBatteryChargingStatus(): Int =
-    if (pspNapiAvailable) wasmLibcPspScePowerGetBatteryChargingStatus() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerGetBatteryChargingStatus(pspNapiAddon)
 
 public actual fun scePowerIsLowBattery(): Int =
-    if (pspNapiAvailable) wasmLibcPspScePowerIsLowBattery() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerIsLowBattery(pspNapiAddon)
 
 public actual fun scePowerGetBatteryLifePercent(): Int =
-    if (pspNapiAvailable) wasmLibcPspScePowerGetBatteryLifePercent() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerGetBatteryLifePercent(pspNapiAddon)
 
 public actual fun scePowerGetBatteryLifeTime(): Int =
-    if (pspNapiAvailable) wasmLibcPspScePowerGetBatteryLifeTime() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerGetBatteryLifeTime(pspNapiAddon)
 
 public actual fun scePowerGetBatteryTemp(): Int =
-    if (pspNapiAvailable) wasmLibcPspScePowerGetBatteryTemp() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerGetBatteryTemp(pspNapiAddon)
 
 public actual fun scePowerGetBatteryElec(): Int =
-    if (pspNapiAvailable) wasmLibcPspScePowerGetBatteryElec() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerGetBatteryElec(pspNapiAddon)
 
 public actual fun scePowerGetBatteryVolt(): Int =
-    if (pspNapiAvailable) wasmLibcPspScePowerGetBatteryVolt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerGetBatteryVolt(pspNapiAddon)
 
 public actual fun scePowerSetCpuClockFrequency(cpufreq: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspScePowerSetCpuClockFrequency(cpufreq) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerSetCpuClockFrequency(pspNapiAddon, cpufreq)
 
 public actual fun scePowerSetBusClockFrequency(busfreq: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspScePowerSetBusClockFrequency(busfreq) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerSetBusClockFrequency(pspNapiAddon, busfreq)
 
 public actual fun scePowerGetCpuClockFrequency(): Int =
-    if (pspNapiAvailable) wasmLibcPspScePowerGetCpuClockFrequency() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerGetCpuClockFrequency(pspNapiAddon)
 
 public actual fun scePowerGetCpuClockFrequencyInt(): Int =
-    if (pspNapiAvailable) wasmLibcPspScePowerGetCpuClockFrequencyInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerGetCpuClockFrequencyInt(pspNapiAddon)
 
 public actual fun scePowerGetCpuClockFrequencyFloat(): Float =
-    if (pspNapiAvailable) wasmLibcPspScePowerGetCpuClockFrequencyFloat().toFloat() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerGetCpuClockFrequencyFloat(pspNapiAddon).toFloat()
 
 public actual fun scePowerGetBusClockFrequency(): Int =
-    if (pspNapiAvailable) wasmLibcPspScePowerGetBusClockFrequency() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerGetBusClockFrequency(pspNapiAddon)
 
 public actual fun scePowerGetBusClockFrequencyInt(): Int =
-    if (pspNapiAvailable) wasmLibcPspScePowerGetBusClockFrequencyInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerGetBusClockFrequencyInt(pspNapiAddon)
 
 public actual fun scePowerGetBusClockFrequencyFloat(): Float =
-    if (pspNapiAvailable) wasmLibcPspScePowerGetBusClockFrequencyFloat().toFloat() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerGetBusClockFrequencyFloat(pspNapiAddon).toFloat()
 
 public actual fun scePowerSetClockFrequency(pllfreq: Int, cpufreq: Int, busfreq: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspScePowerSetClockFrequency(pllfreq, cpufreq, busfreq) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerSetClockFrequency(pspNapiAddon, pllfreq, cpufreq, busfreq)
 
 public actual fun scePowerLock(unknown: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspScePowerLock(unknown) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerLock(pspNapiAddon, unknown)
 
 public actual fun scePowerUnlock(unknown: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspScePowerUnlock(unknown) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerUnlock(pspNapiAddon, unknown)
 
 public actual fun scePowerTick(t: PowerTick): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerTick(pspNapiAddon, t.toInt())
 
 public actual fun scePowerGetIdleTimer(): Int =
-    if (pspNapiAvailable) wasmLibcPspScePowerGetIdleTimer() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerGetIdleTimer(pspNapiAddon)
 
 public actual fun scePowerIdleTimerEnable(unknown: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspScePowerIdleTimerEnable(unknown) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerIdleTimerEnable(pspNapiAddon, unknown)
 
 public actual fun scePowerIdleTimerDisable(unknown: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspScePowerIdleTimerDisable(unknown) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerIdleTimerDisable(pspNapiAddon, unknown)
 
 public actual fun scePowerRequestStandby(): Int =
-    if (pspNapiAvailable) wasmLibcPspScePowerRequestStandby() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerRequestStandby(pspNapiAddon)
 
 public actual fun scePowerRequestSuspend(): Int =
-    if (pspNapiAvailable) wasmLibcPspScePowerRequestSuspend() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspScePowerRequestSuspend(pspNapiAddon)
 
 public actual fun sceWlanDevIsPowerOn(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceWlanDevIsPowerOn() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceWlanDevIsPowerOn(pspNapiAddon)
 
 public actual fun sceWlanGetSwitchState(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceWlanGetSwitchState() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceWlanGetSwitchState(pspNapiAddon)
 
 public actual fun sceWlanGetEtherAddr(etherAddr: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceWlanGetEtherAddr(etherAddr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceWlanGetEtherAddr(pspNapiAddon, etherAddr.rawAddress.toString())
 
 public actual fun sceWlanDevAttach(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceWlanDevAttach() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceWlanDevAttach(pspNapiAddon)
 
 public actual fun sceWlanDevDetach(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceWlanDevDetach() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceWlanDevDetach(pspNapiAddon)
 
 public actual fun sceRtcGetTickResolution(): UInt =
-    if (pspNapiAvailable) wasmLibcPspSceRtcGetTickResolution().toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcGetTickResolution(pspNapiAddon).toUInt()
 
 public actual fun sceRtcGetCurrentTick(tick: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcGetCurrentTick(tick.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcGetCurrentTick(pspNapiAddon, tick.rawAddress.toString())
 
 public actual fun sceRtcGetCurrentClock(tm: MutPtr, tz: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcGetCurrentClock(tm.rawAddress.toString(), tz) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcGetCurrentClock(pspNapiAddon, tm.rawAddress.toString(), tz)
 
 public actual fun sceRtcGetCurrentClockLocalTime(tm: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcGetCurrentClockLocalTime(tm.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcGetCurrentClockLocalTime(pspNapiAddon, tm.rawAddress.toString())
 
 public actual fun sceRtcConvertUtcToLocalTime(tickUtc: ConstPtr, tickLocal: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcConvertUtcToLocalTime(tickUtc.rawAddress.toString(), tickLocal.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcConvertUtcToLocalTime(pspNapiAddon, tickUtc.rawAddress.toString(), tickLocal.rawAddress.toString())
 
 public actual fun sceRtcConvertLocalTimeToUTC(tickLocal: ConstPtr, tickUtc: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcConvertLocalTimeToUTC(tickLocal.rawAddress.toString(), tickUtc.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcConvertLocalTimeToUTC(pspNapiAddon, tickLocal.rawAddress.toString(), tickUtc.rawAddress.toString())
 
 public actual fun sceRtcIsLeapYear(year: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcIsLeapYear(year) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcIsLeapYear(pspNapiAddon, year)
 
 public actual fun sceRtcGetDaysInMonth(year: Int, month: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcGetDaysInMonth(year, month) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcGetDaysInMonth(pspNapiAddon, year, month)
 
 public actual fun sceRtcGetDayOfWeek(year: Int, month: Int, day: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcGetDayOfWeek(year, month, day) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcGetDayOfWeek(pspNapiAddon, year, month, day)
 
 public actual fun sceRtcCheckValid(date: ConstPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcCheckValid(date.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcCheckValid(pspNapiAddon, date.rawAddress.toString())
 
 public actual fun sceRtcSetTick(date: MutPtr, tick: ConstPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcSetTick(date.rawAddress.toString(), tick.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcSetTick(pspNapiAddon, date.rawAddress.toString(), tick.rawAddress.toString())
 
 public actual fun sceRtcGetTick(date: ConstPtr, tick: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcGetTick(date.rawAddress.toString(), tick.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcGetTick(pspNapiAddon, date.rawAddress.toString(), tick.rawAddress.toString())
 
 public actual fun sceRtcCompareTick(tick1: ConstPtr, tick2: ConstPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcCompareTick(tick1.rawAddress.toString(), tick2.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcCompareTick(pspNapiAddon, tick1.rawAddress.toString(), tick2.rawAddress.toString())
 
 public actual fun sceRtcTickAddTicks(destTick: MutPtr, srcTick: ConstPtr, numTicks: ULong): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcTickAddTicks(destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numTicks.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcTickAddTicks(pspNapiAddon, destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numTicks.toLong().toString())
 
 public actual fun sceRtcTickAddMicroseconds(destTick: MutPtr, srcTick: ConstPtr, numMs: ULong): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcTickAddMicroseconds(destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numMs.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcTickAddMicroseconds(pspNapiAddon, destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numMs.toLong().toString())
 
 public actual fun sceRtcTickAddSeconds(destTick: MutPtr, srcTick: ConstPtr, numSeconds: ULong): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcTickAddSeconds(destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numSeconds.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcTickAddSeconds(pspNapiAddon, destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numSeconds.toLong().toString())
 
 public actual fun sceRtcTickAddMinutes(destTick: MutPtr, srcTick: ConstPtr, numMinutes: ULong): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcTickAddMinutes(destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numMinutes.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcTickAddMinutes(pspNapiAddon, destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numMinutes.toLong().toString())
 
 public actual fun sceRtcTickAddHours(destTick: MutPtr, srcTick: ConstPtr, numHours: ULong): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcTickAddHours(destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numHours.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcTickAddHours(pspNapiAddon, destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numHours.toLong().toString())
 
 public actual fun sceRtcTickAddDays(destTick: MutPtr, srcTick: ConstPtr, numDays: ULong): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcTickAddDays(destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numDays.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcTickAddDays(pspNapiAddon, destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numDays.toLong().toString())
 
 public actual fun sceRtcTickAddWeeks(destTick: MutPtr, srcTick: ConstPtr, numWeeks: ULong): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcTickAddWeeks(destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numWeeks.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcTickAddWeeks(pspNapiAddon, destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numWeeks.toLong().toString())
 
 public actual fun sceRtcTickAddMonths(destTick: MutPtr, srcTick: ConstPtr, numMonths: ULong): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcTickAddMonths(destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numMonths.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcTickAddMonths(pspNapiAddon, destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numMonths.toLong().toString())
 
 public actual fun sceRtcTickAddYears(destTick: MutPtr, srcTick: ConstPtr, numYears: ULong): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcTickAddYears(destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numYears.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcTickAddYears(pspNapiAddon, destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numYears.toLong().toString())
 
 public actual fun sceRtcSetTimeT(date: MutPtr, time: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcSetTimeT(date.rawAddress.toString(), time.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcSetTimeT(pspNapiAddon, date.rawAddress.toString(), time.toInt())
 
 public actual fun sceRtcGetTimeT(date: ConstPtr, time: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcGetTimeT(date.rawAddress.toString(), time.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcGetTimeT(pspNapiAddon, date.rawAddress.toString(), time.rawAddress.toString())
 
 public actual fun sceRtcSetTime64T(date: MutPtr, time: ULong): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcSetTime64T(date.rawAddress.toString(), time.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcSetTime64T(pspNapiAddon, date.rawAddress.toString(), time.toLong().toString())
 
 public actual fun sceRtcGetTime64T(date: ConstPtr, time: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcGetTime64T(date.rawAddress.toString(), time.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcGetTime64T(pspNapiAddon, date.rawAddress.toString(), time.rawAddress.toString())
 
 public actual fun sceRtcSetDosTime(date: MutPtr, dosTime: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcSetDosTime(date.rawAddress.toString(), dosTime.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcSetDosTime(pspNapiAddon, date.rawAddress.toString(), dosTime.toInt())
 
 public actual fun sceRtcGetDosTime(date: MutPtr, dosTime: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcGetDosTime(date.rawAddress.toString(), dosTime.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcGetDosTime(pspNapiAddon, date.rawAddress.toString(), dosTime.toInt())
 
 public actual fun sceRtcSetWin32FileTime(date: MutPtr, time: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcSetWin32FileTime(date.rawAddress.toString(), time.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcSetWin32FileTime(pspNapiAddon, date.rawAddress.toString(), time.rawAddress.toString())
 
 public actual fun sceRtcGetWin32FileTime(date: MutPtr, time: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcGetWin32FileTime(date.rawAddress.toString(), time.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcGetWin32FileTime(pspNapiAddon, date.rawAddress.toString(), time.rawAddress.toString())
 
 public actual fun sceRtcParseDateTime(destTick: MutPtr, dateString: ConstPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcParseDateTime(destTick.rawAddress.toString(), dateString.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcParseDateTime(pspNapiAddon, destTick.rawAddress.toString(), dateString.rawAddress.toString())
 
 public actual fun sceRtcFormatRFC3339(pszDateTime: MutPtr, pUtc: ConstPtr, timeZoneMinutes: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcFormatRFC3339(pszDateTime.rawAddress.toString(), pUtc.rawAddress.toString(), timeZoneMinutes) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcFormatRFC3339(pspNapiAddon, pszDateTime.rawAddress.toString(), pUtc.rawAddress.toString(), timeZoneMinutes)
 
 public actual fun sceRtcFormatRFC3339LocalTime(pszDateTime: MutPtr, pUtc: ConstPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcFormatRFC3339LocalTime(pszDateTime.rawAddress.toString(), pUtc.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcFormatRFC3339LocalTime(pspNapiAddon, pszDateTime.rawAddress.toString(), pUtc.rawAddress.toString())
 
 public actual fun sceRtcParseRFC3339(pUtc: MutPtr, pszDateTime: ConstPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcParseRFC3339(pUtc.rawAddress.toString(), pszDateTime.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcParseRFC3339(pspNapiAddon, pUtc.rawAddress.toString(), pszDateTime.rawAddress.toString())
 
 public actual fun sceRtcFormatRFC2822(pszDateTime: MutPtr, pUtc: ConstPtr, timeZoneMinutes: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcFormatRFC2822(pszDateTime.rawAddress.toString(), pUtc.rawAddress.toString(), timeZoneMinutes) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcFormatRFC2822(pspNapiAddon, pszDateTime.rawAddress.toString(), pUtc.rawAddress.toString(), timeZoneMinutes)
 
 public actual fun sceRtcFormatRFC2822LocalTime(pszDateTime: MutPtr, pUtc: ConstPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRtcFormatRFC2822LocalTime(pszDateTime.rawAddress.toString(), pUtc.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRtcFormatRFC2822LocalTime(pspNapiAddon, pszDateTime.rawAddress.toString(), pUtc.rawAddress.toString())
 
 public actual fun sceIoOpen(file: ConstPtr, flags: Int, permissions: IoPermissions): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid(wasmLibcPspSceIoOpen(pspNapiAddon, file.rawAddress.toString(), flags, permissions))
 
 public actual fun sceIoOpenAsync(file: ConstPtr, flags: Int, permissions: IoPermissions): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid(wasmLibcPspSceIoOpenAsync(pspNapiAddon, file.rawAddress.toString(), flags, permissions))
 
 public actual fun sceIoClose(fd: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoClose(pspNapiAddon, fd.value)
 
 public actual fun sceIoCloseAsync(fd: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoCloseAsync(pspNapiAddon, fd.value)
 
 public actual fun sceIoRead(fd: SceUid, data: MutPtr, size: UInt): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoRead(pspNapiAddon, fd.value, data.rawAddress.toString(), size.toInt())
 
 public actual fun sceIoReadAsync(fd: SceUid, data: MutPtr, size: UInt): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoReadAsync(pspNapiAddon, fd.value, data.rawAddress.toString(), size.toInt())
 
 public actual fun sceIoWrite(fd: SceUid, data: ConstPtr, size: ULong): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoWrite(pspNapiAddon, fd.value, data.rawAddress.toString(), size.toLong().toString())
 
 public actual fun sceIoWriteAsync(fd: SceUid, data: ConstPtr, size: UInt): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoWriteAsync(pspNapiAddon, fd.value, data.rawAddress.toString(), size.toInt())
 
 public actual fun sceIoLseek(fd: SceUid, offset: Long, whence: IoWhence): Long =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoLseek(pspNapiAddon, fd.value, offset.toString(), whence.toInt()).toLong()
 
 public actual fun sceIoLseekAsync(fd: SceUid, offset: Long, whence: IoWhence): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoLseekAsync(pspNapiAddon, fd.value, offset.toString(), whence.toInt())
 
 public actual fun sceIoLseek32(fd: SceUid, offset: Int, whence: IoWhence): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoLseek32(pspNapiAddon, fd.value, offset, whence.toInt())
 
 public actual fun sceIoLseek32Async(fd: SceUid, offset: Int, whence: IoWhence): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoLseek32Async(pspNapiAddon, fd.value, offset, whence.toInt())
 
 public actual fun sceIoRemove(file: ConstPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceIoRemove(file.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoRemove(pspNapiAddon, file.rawAddress.toString())
 
 public actual fun sceIoMkdir(dir: ConstPtr, mode: IoPermissions): Int =
-    if (pspNapiAvailable) wasmLibcPspSceIoMkdir(dir.rawAddress.toString(), mode) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoMkdir(pspNapiAddon, dir.rawAddress.toString(), mode)
 
 public actual fun sceIoRmdir(path: ConstPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceIoRmdir(path.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoRmdir(pspNapiAddon, path.rawAddress.toString())
 
 public actual fun sceIoChdir(path: ConstPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceIoChdir(path.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoChdir(pspNapiAddon, path.rawAddress.toString())
 
 public actual fun sceIoRename(oldname: ConstPtr, newname: ConstPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceIoRename(oldname.rawAddress.toString(), newname.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoRename(pspNapiAddon, oldname.rawAddress.toString(), newname.rawAddress.toString())
 
 public actual fun sceIoDopen(dirname: ConstPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid(wasmLibcPspSceIoDopen(pspNapiAddon, dirname.rawAddress.toString()))
 
 public actual fun sceIoDread(fd: SceUid, dir: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoDread(pspNapiAddon, fd.value, dir.rawAddress.toString())
 
 public actual fun sceIoDclose(fd: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoDclose(pspNapiAddon, fd.value)
 
 public actual fun sceIoDevctl(dev: ConstPtr, cmd: UInt, indata: MutPtr, inlen: Int, outdata: MutPtr, outlen: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceIoDevctl(dev.rawAddress.toString(), cmd.toInt(), indata.rawAddress.toString(), inlen, outdata.rawAddress.toString(), outlen) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoDevctl(pspNapiAddon, dev.rawAddress.toString(), cmd.toInt(), indata.rawAddress.toString(), inlen, outdata.rawAddress.toString(), outlen)
 
 public actual fun sceIoAssign(dev1: ConstPtr, dev2: ConstPtr, dev3: ConstPtr, mode: IoAssignPerms, unk1: MutPtr, unk2: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoAssign(pspNapiAddon, dev1.rawAddress.toString(), dev2.rawAddress.toString(), dev3.rawAddress.toString(), mode.toInt(), unk1.rawAddress.toString(), unk2)
 
 public actual fun sceIoUnassign(dev: ConstPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceIoUnassign(dev.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoUnassign(pspNapiAddon, dev.rawAddress.toString())
 
 public actual fun sceIoGetstat(file: ConstPtr, stat: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceIoGetstat(file.rawAddress.toString(), stat.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoGetstat(pspNapiAddon, file.rawAddress.toString(), stat.rawAddress.toString())
 
 public actual fun sceIoChstat(file: ConstPtr, stat: MutPtr, bits: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceIoChstat(file.rawAddress.toString(), stat.rawAddress.toString(), bits) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoChstat(pspNapiAddon, file.rawAddress.toString(), stat.rawAddress.toString(), bits)
 
 public actual fun sceIoIoctl(fd: SceUid, cmd: UInt, indata: MutPtr, inlen: Int, outdata: MutPtr, outlen: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoIoctl(pspNapiAddon, fd.value, cmd.toInt(), indata.rawAddress.toString(), inlen, outdata.rawAddress.toString(), outlen)
 
 public actual fun sceIoIoctlAsync(fd: SceUid, cmd: UInt, indata: MutPtr, inlen: Int, outdata: MutPtr, outlen: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoIoctlAsync(pspNapiAddon, fd.value, cmd.toInt(), indata.rawAddress.toString(), inlen, outdata.rawAddress.toString(), outlen)
 
 public actual fun sceIoSync(device: ConstPtr, unk: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceIoSync(device.rawAddress.toString(), unk.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoSync(pspNapiAddon, device.rawAddress.toString(), unk.toInt())
 
 public actual fun sceIoWaitAsync(fd: SceUid, res: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoWaitAsync(pspNapiAddon, fd.value, res.rawAddress.toString())
 
 public actual fun sceIoWaitAsyncCB(fd: SceUid, res: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoWaitAsyncCB(pspNapiAddon, fd.value, res.rawAddress.toString())
 
 public actual fun sceIoPollAsync(fd: SceUid, res: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoPollAsync(pspNapiAddon, fd.value, res.rawAddress.toString())
 
 public actual fun sceIoGetAsyncStat(fd: SceUid, poll: Int, res: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoGetAsyncStat(pspNapiAddon, fd.value, poll, res.rawAddress.toString())
 
 public actual fun sceIoCancel(fd: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoCancel(pspNapiAddon, fd.value)
 
 public actual fun sceIoGetDevType(fd: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoGetDevType(pspNapiAddon, fd.value)
 
 public actual fun sceIoChangeAsyncPriority(fd: SceUid, pri: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoChangeAsyncPriority(pspNapiAddon, fd.value, pri)
 
 public actual fun sceIoSetAsyncCallback(fd: SceUid, cb: SceUid, argp: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceIoSetAsyncCallback(pspNapiAddon, fd.value, cb.value, argp.rawAddress.toString())
 
 public actual fun sceJpegInitMJpeg(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceJpegInitMJpeg() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceJpegInitMJpeg(pspNapiAddon)
 
 public actual fun sceJpegFinishMJpeg(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceJpegFinishMJpeg() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceJpegFinishMJpeg(pspNapiAddon)
 
 public actual fun sceJpegCreateMJpeg(width: Int, height: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceJpegCreateMJpeg(width, height) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceJpegCreateMJpeg(pspNapiAddon, width, height)
 
 public actual fun sceJpegDeleteMJpeg(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceJpegDeleteMJpeg() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceJpegDeleteMJpeg(pspNapiAddon)
 
 public actual fun sceJpegDecodeMJpeg(jpegBuf: MutPtr, size: ULong, rgba: MutPtr, unk: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceJpegDecodeMJpeg(jpegBuf.rawAddress.toString(), size.toString(), rgba.rawAddress.toString(), unk.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceJpegDecodeMJpeg(pspNapiAddon, jpegBuf.rawAddress.toString(), size.toLong().toString(), rgba.rawAddress.toString(), unk.toInt())
 
 public actual fun sceUmdCheckMedium(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUmdCheckMedium() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUmdCheckMedium(pspNapiAddon)
 
 public actual fun sceUmdGetDiscInfo(info: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUmdGetDiscInfo(info.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUmdGetDiscInfo(pspNapiAddon, info.rawAddress.toString())
 
 public actual fun sceUmdActivate(unit: Int, drive: ConstPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUmdActivate(unit, drive.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUmdActivate(pspNapiAddon, unit, drive.rawAddress.toString())
 
 public actual fun sceUmdDeactivate(unit: Int, drive: ConstPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUmdDeactivate(unit, drive.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUmdDeactivate(pspNapiAddon, unit, drive.rawAddress.toString())
 
 public actual fun sceUmdWaitDriveStat(state: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUmdWaitDriveStat(state) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUmdWaitDriveStat(pspNapiAddon, state)
 
 public actual fun sceUmdWaitDriveStatWithTimer(state: Int, timeout: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUmdWaitDriveStatWithTimer(state, timeout.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUmdWaitDriveStatWithTimer(pspNapiAddon, state, timeout.toInt())
 
 public actual fun sceUmdWaitDriveStatCB(state: Int, timeout: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUmdWaitDriveStatCB(state, timeout.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUmdWaitDriveStatCB(pspNapiAddon, state, timeout.toInt())
 
 public actual fun sceUmdCancelWaitDriveStat(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUmdCancelWaitDriveStat() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUmdCancelWaitDriveStat(pspNapiAddon)
 
 public actual fun sceUmdGetDriveStat(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUmdGetDriveStat() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUmdGetDriveStat(pspNapiAddon)
 
 public actual fun sceUmdGetErrorStat(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUmdGetErrorStat() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUmdGetErrorStat(pspNapiAddon)
 
 public actual fun sceUmdRegisterUMDCallBack(cbid: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUmdRegisterUMDCallBack(cbid) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUmdRegisterUMDCallBack(pspNapiAddon, cbid)
 
 public actual fun sceUmdUnRegisterUMDCallBack(cbid: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUmdUnRegisterUMDCallBack(cbid) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUmdUnRegisterUMDCallBack(pspNapiAddon, cbid)
 
 public actual fun sceUmdReplacePermit(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUmdReplacePermit() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUmdReplacePermit(pspNapiAddon)
 
 public actual fun sceUmdReplaceProhibit(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUmdReplaceProhibit() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUmdReplaceProhibit(pspNapiAddon)
 
 public actual fun sceMpegInit(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceMpegInit() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMpegInit(pspNapiAddon)
 
 public actual fun sceMpegFinish() {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceMpegFinish()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceMpegFinish(pspNapiAddon)
 }
 
 public actual fun sceMpegRingbufferQueryMemSize(packets: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceMpegRingbufferQueryMemSize(packets) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMpegRingbufferQueryMemSize(pspNapiAddon, packets)
 
-public actual fun sceMpegRingbufferConstruct(ringbuffer: MutPtr, packets: Int, data: MutPtr, size: Int, callback: SceMpegRingbufferCb, cbParam: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceMpegRingbufferConstruct(ringbuffer.rawAddress.toString(), packets, data.rawAddress.toString(), size, 0L.toString(), cbParam.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceMpegRingbufferConstruct(ringbuffer: MutPtr, packets: Int, data: MutPtr, size: Int, callback: CFnPtr?, cbParam: MutPtr): Int =
+    wasmLibcPspSceMpegRingbufferConstruct(pspNapiAddon, ringbuffer.rawAddress.toString(), packets, data.rawAddress.toString(), size, (callback?.rawAddress ?: 0L).toString(), cbParam.rawAddress.toString())
 
 public actual fun sceMpegRingbufferDestruct(ringbuffer: MutPtr) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceMpegRingbufferDestruct(ringbuffer.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceMpegRingbufferDestruct(pspNapiAddon, ringbuffer.rawAddress.toString())
 }
 
 public actual fun sceMpegRingbufferAvailableSize(ringbuffer: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceMpegRingbufferAvailableSize(ringbuffer.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMpegRingbufferAvailableSize(pspNapiAddon, ringbuffer.rawAddress.toString())
 
 public actual fun sceMpegRingbufferPut(ringbuffer: MutPtr, numPackets: Int, available: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceMpegRingbufferPut(ringbuffer.rawAddress.toString(), numPackets, available) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMpegRingbufferPut(pspNapiAddon, ringbuffer.rawAddress.toString(), numPackets, available)
 
 public actual fun sceMpegQueryMemSize(unk: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceMpegQueryMemSize(unk) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMpegQueryMemSize(pspNapiAddon, unk)
 
 public actual fun sceMpegCreate(handle: SceMpeg, data: MutPtr, size: Int, ringbuffer: MutPtr, frameWidth: Int, unk1: Int, unk2: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMpegCreate(pspNapiAddon, handle.value.rawAddress.toString(), data.rawAddress.toString(), size, ringbuffer.rawAddress.toString(), frameWidth, unk1, unk2)
 
-public actual fun sceMpegDelete(handle: SceMpeg): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceMpegDelete(handle: SceMpeg) {
+    wasmLibcPspSceMpegDelete(pspNapiAddon, handle.value.rawAddress.toString())
+}
 
 public actual fun sceMpegQueryStreamOffset(handle: SceMpeg, buffer: MutPtr, offset: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMpegQueryStreamOffset(pspNapiAddon, handle.value.rawAddress.toString(), buffer.rawAddress.toString(), offset.rawAddress.toString())
 
 public actual fun sceMpegQueryStreamSize(buffer: MutPtr, size: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceMpegQueryStreamSize(buffer.rawAddress.toString(), size.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMpegQueryStreamSize(pspNapiAddon, buffer.rawAddress.toString(), size.rawAddress.toString())
 
 public actual fun sceMpegRegistStream(handle: SceMpeg, streamId: Int, unk: Int): SceMpegStream =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceMpegStream(MutPtr(wasmLibcPspSceMpegRegistStream(pspNapiAddon, handle.value.rawAddress.toString(), streamId, unk).toLong()))
 
-public actual fun sceMpegUnRegistStream(handle: SceMpeg, stream: SceMpegStream): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceMpegUnRegistStream(handle: SceMpeg, stream: SceMpegStream) {
+    wasmLibcPspSceMpegUnRegistStream(pspNapiAddon, handle.value.rawAddress.toString(), stream.value.rawAddress.toString())
+}
 
 public actual fun sceMpegFlushAllStream(handle: SceMpeg): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMpegFlushAllStream(pspNapiAddon, handle.value.rawAddress.toString())
 
 public actual fun sceMpegMallocAvcEsBuf(handle: SceMpeg): MutPtr =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcPspSceMpegMallocAvcEsBuf(pspNapiAddon, handle.value.rawAddress.toString()).toLong())
 
-public actual fun sceMpegFreeAvcEsBuf(handle: SceMpeg, buf: MutPtr): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceMpegFreeAvcEsBuf(handle: SceMpeg, buf: MutPtr) {
+    wasmLibcPspSceMpegFreeAvcEsBuf(pspNapiAddon, handle.value.rawAddress.toString(), buf.rawAddress.toString())
+}
 
 public actual fun sceMpegQueryAtracEsSize(handle: SceMpeg, esSize: MutPtr, outSize: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMpegQueryAtracEsSize(pspNapiAddon, handle.value.rawAddress.toString(), esSize.rawAddress.toString(), outSize.rawAddress.toString())
 
 public actual fun sceMpegInitAu(handle: SceMpeg, esBuffer: MutPtr, au: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMpegInitAu(pspNapiAddon, handle.value.rawAddress.toString(), esBuffer.rawAddress.toString(), au.rawAddress.toString())
 
 public actual fun sceMpegGetAvcAu(handle: SceMpeg, stream: SceMpegStream, au: MutPtr, unk: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMpegGetAvcAu(pspNapiAddon, handle.value.rawAddress.toString(), stream.value.rawAddress.toString(), au.rawAddress.toString(), unk.rawAddress.toString())
 
 public actual fun sceMpegAvcDecodeMode(handle: SceMpeg, mode: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMpegAvcDecodeMode(pspNapiAddon, handle.value.rawAddress.toString(), mode.rawAddress.toString())
 
 public actual fun sceMpegAvcDecode(handle: SceMpeg, au: MutPtr, iframeWidth: Int, buffer: MutPtr, init: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMpegAvcDecode(pspNapiAddon, handle.value.rawAddress.toString(), au.rawAddress.toString(), iframeWidth, buffer.rawAddress.toString(), init.rawAddress.toString())
 
 public actual fun sceMpegAvcDecodeStop(handle: SceMpeg, frameWidth: Int, buffer: MutPtr, status: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMpegAvcDecodeStop(pspNapiAddon, handle.value.rawAddress.toString(), frameWidth, buffer.rawAddress.toString(), status.rawAddress.toString())
 
 public actual fun sceMpegGetAtracAu(handle: SceMpeg, stream: SceMpegStream, au: MutPtr, unk: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMpegGetAtracAu(pspNapiAddon, handle.value.rawAddress.toString(), stream.value.rawAddress.toString(), au.rawAddress.toString(), unk.rawAddress.toString())
 
 public actual fun sceMpegAtracDecode(handle: SceMpeg, au: MutPtr, buffer: MutPtr, init: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMpegAtracDecode(pspNapiAddon, handle.value.rawAddress.toString(), au.rawAddress.toString(), buffer.rawAddress.toString(), init)
 
 public actual fun sceMpegBaseYCrCbCopyVme(yuvBuffer: MutPtr, buffer: MutPtr, type: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceMpegBaseYCrCbCopyVme(yuvBuffer.rawAddress.toString(), buffer.rawAddress.toString(), type) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMpegBaseYCrCbCopyVme(pspNapiAddon, yuvBuffer.rawAddress.toString(), buffer.rawAddress.toString(), type)
 
 public actual fun sceMpegBaseCscInit(width: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceMpegBaseCscInit(width) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMpegBaseCscInit(pspNapiAddon, width)
 
 public actual fun sceMpegBaseCscVme(rgbBuffer: MutPtr, rgbBuffer2: MutPtr, width: Int, yCrCbBuffer: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceMpegBaseCscVme(rgbBuffer.rawAddress.toString(), rgbBuffer2.rawAddress.toString(), width, yCrCbBuffer.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMpegBaseCscVme(pspNapiAddon, rgbBuffer.rawAddress.toString(), rgbBuffer2.rawAddress.toString(), width, yCrCbBuffer.rawAddress.toString())
 
 public actual fun sceMpegbaseBea18f91(lli: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceMpegbaseBea18f91(lli.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMpegbaseBea18f91(pspNapiAddon, lli.rawAddress.toString())
 
 public actual fun sceHprmPeekCurrentKey(key: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHprmPeekCurrentKey(key.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHprmPeekCurrentKey(pspNapiAddon, key.rawAddress.toString())
 
 public actual fun sceHprmPeekLatch(latch: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHprmPeekLatch(latch.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHprmPeekLatch(pspNapiAddon, latch.rawAddress.toString())
 
 public actual fun sceHprmReadLatch(latch: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHprmReadLatch(latch.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHprmReadLatch(pspNapiAddon, latch.rawAddress.toString())
 
 public actual fun sceHprmIsHeadphoneExist(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHprmIsHeadphoneExist() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHprmIsHeadphoneExist(pspNapiAddon)
 
 public actual fun sceHprmIsRemoteExist(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHprmIsRemoteExist() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHprmIsRemoteExist(pspNapiAddon)
 
 public actual fun sceHprmIsMicrophoneExist(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHprmIsMicrophoneExist() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHprmIsMicrophoneExist(pspNapiAddon)
 
 public actual fun sceGuDepthBuffer(zbp: MutPtr, zbw: Int) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuDepthBuffer(zbp.rawAddress.toString(), zbw)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuDepthBuffer(pspNapiAddon, zbp.rawAddress.toString(), zbw)
 }
 
 public actual fun sceGuDispBuffer(width: Int, height: Int, dispbp: MutPtr, dispbw: Int) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuDispBuffer(width, height, dispbp.rawAddress.toString(), dispbw)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuDispBuffer(pspNapiAddon, width, height, dispbp.rawAddress.toString(), dispbw)
 }
 
-public actual fun sceGuDrawBuffer(psm: DisplayPixelFormat, fbp: MutPtr, fbw: Int): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuDrawBuffer(psm: DisplayPixelFormat, fbp: MutPtr, fbw: Int) {
+    wasmLibcPspSceGuDrawBuffer(pspNapiAddon, psm.toInt(), fbp.rawAddress.toString(), fbw)
+}
 
-public actual fun sceGuDrawBufferList(psm: DisplayPixelFormat, fbp: MutPtr, fbw: Int): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuDrawBufferList(psm: DisplayPixelFormat, fbp: MutPtr, fbw: Int) {
+    wasmLibcPspSceGuDrawBufferList(pspNapiAddon, psm.toInt(), fbp.rawAddress.toString(), fbw)
+}
 
 public actual fun sceGuDisplay(state: Boolean): Boolean =
-    if (pspNapiAvailable) wasmLibcPspSceGuDisplay(state) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceGuDisplay(pspNapiAddon, state)
 
-public actual fun sceGuDepthFunc(function: DepthFunc): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuDepthFunc(function: DepthFunc) {
+    wasmLibcPspSceGuDepthFunc(pspNapiAddon, function.toInt())
+}
 
 public actual fun sceGuDepthMask(mask: Int) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuDepthMask(mask)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuDepthMask(pspNapiAddon, mask)
 }
 
 public actual fun sceGuDepthOffset(offset: Int) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuDepthOffset(offset)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuDepthOffset(pspNapiAddon, offset)
 }
 
 public actual fun sceGuDepthRange(near: Int, far: Int) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuDepthRange(near, far)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuDepthRange(pspNapiAddon, near, far)
 }
 
 public actual fun sceGuFog(near: Float, far: Float, color: UInt) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuFog(near.toDouble(), far.toDouble(), color.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuFog(pspNapiAddon, near.toDouble(), far.toDouble(), color.toInt())
 }
 
 public actual fun sceGuInit() {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuInit()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuInit(pspNapiAddon)
 }
 
 public actual fun sceGuTerm() {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuTerm()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuTerm(pspNapiAddon)
 }
 
 public actual fun sceGuBreak(mode: Int) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuBreak(mode)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuBreak(pspNapiAddon, mode)
 }
 
 public actual fun sceGuContinue() {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuContinue()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuContinue(pspNapiAddon)
 }
 
-public actual fun sceGuSetCallback(signal: GuCallbackId, callback: GuCallback): GuCallback =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuSetCallback(signal: GuCallbackId, callback: CFnPtr?): CFnPtr? =
+    (wasmLibcPspSceGuSetCallback(pspNapiAddon, signal.toInt(), (callback?.rawAddress ?: 0L).toString()).toLong()).let { if (it == 0L) null else CFnPtr.fromRawAddress(it) }
 
-public actual fun sceGuSignal(behavior: SignalBehavior, signal: Int): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuSignal(behavior: SignalBehavior, signal: Int) {
+    wasmLibcPspSceGuSignal(pspNapiAddon, behavior.toInt(), signal)
+}
 
-public actual fun sceGuSendCommandf(cmd: GeCommand, argument: Float): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuSendCommandf(cmd: GeCommand, argument: Float) {
+    wasmLibcPspSceGuSendCommandf(pspNapiAddon, cmd.toInt(), argument.toDouble())
+}
 
-public actual fun sceGuSendCommandi(cmd: GeCommand, argument: Int): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuSendCommandi(cmd: GeCommand, argument: Int) {
+    wasmLibcPspSceGuSendCommandi(pspNapiAddon, cmd.toInt(), argument)
+}
 
 public actual fun sceGuGetMemory(size: Int): MutPtr =
-    if (pspNapiAvailable) MutPtr(wasmLibcPspSceGuGetMemory(size).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcPspSceGuGetMemory(pspNapiAddon, size).toLong())
 
-public actual fun sceGuStart(contextType: GuContextType, list: MutPtr): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuStart(contextType: GuContextType, list: MutPtr) {
+    wasmLibcPspSceGuStart(pspNapiAddon, contextType.toInt(), list.rawAddress.toString())
+}
 
 public actual fun sceGuFinish(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceGuFinish() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceGuFinish(pspNapiAddon)
 
 public actual fun sceGuFinishId(id: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceGuFinishId(id.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceGuFinishId(pspNapiAddon, id.toInt())
 
 public actual fun sceGuCallList(list: ConstPtr) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuCallList(list.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuCallList(pspNapiAddon, list.rawAddress.toString())
 }
 
 public actual fun sceGuCallMode(mode: Int) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuCallMode(mode)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuCallMode(pspNapiAddon, mode)
 }
 
 public actual fun sceGuCheckList(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceGuCheckList() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceGuCheckList(pspNapiAddon)
 
-public actual fun sceGuSendList(mode: GuQueueMode, list: ConstPtr, context: MutPtr): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuSendList(mode: GuQueueMode, list: ConstPtr, context: MutPtr) {
+    wasmLibcPspSceGuSendList(pspNapiAddon, mode.toInt(), list.rawAddress.toString(), context.rawAddress.toString())
+}
 
 public actual fun sceGuSwapBuffers(): MutPtr =
-    if (pspNapiAvailable) MutPtr(wasmLibcPspSceGuSwapBuffers().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcPspSceGuSwapBuffers(pspNapiAddon).toLong())
 
 public actual fun sceGuSync(mode: GuSyncMode, behavior: GuSyncBehavior): GeListState =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    GeListState.fromValue(wasmLibcPspSceGuSync(pspNapiAddon, mode.toInt(), behavior.toInt()))
 
-public actual fun sceGuDrawArray(prim: GuPrimitive, vtype: Int, count: Int, indices: ConstPtr, vertices: ConstPtr): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuDrawArray(prim: GuPrimitive, vtype: Int, count: Int, indices: ConstPtr, vertices: ConstPtr) {
+    wasmLibcPspSceGuDrawArray(pspNapiAddon, prim.toInt(), vtype, count, indices.rawAddress.toString(), vertices.rawAddress.toString())
+}
 
 public actual fun sceGuBeginObject(vtype: Int, count: Int, indices: ConstPtr, vertices: ConstPtr) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuBeginObject(vtype, count, indices.rawAddress.toString(), vertices.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuBeginObject(pspNapiAddon, vtype, count, indices.rawAddress.toString(), vertices.rawAddress.toString())
 }
 
 public actual fun sceGuEndObject() {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuEndObject()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuEndObject(pspNapiAddon)
 }
 
-public actual fun sceGuSetStatus(state: GuState, status: Int): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuSetStatus(state: GuState, status: Int) {
+    wasmLibcPspSceGuSetStatus(pspNapiAddon, state.toInt(), status)
+}
 
 public actual fun sceGuGetStatus(state: GuState): Boolean =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceGuGetStatus(pspNapiAddon, state.toInt())
 
 public actual fun sceGuSetAllStatus(status: Int) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuSetAllStatus(status)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuSetAllStatus(pspNapiAddon, status)
 }
 
 public actual fun sceGuGetAllStatus(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceGuGetAllStatus() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceGuGetAllStatus(pspNapiAddon)
 
-public actual fun sceGuEnable(state: GuState): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuEnable(state: GuState) {
+    wasmLibcPspSceGuEnable(pspNapiAddon, state.toInt())
+}
 
-public actual fun sceGuDisable(state: GuState): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuDisable(state: GuState) {
+    wasmLibcPspSceGuDisable(pspNapiAddon, state.toInt())
+}
 
-public actual fun sceGuLight(light: Int, type: LightType, components: Int, position: ScePspFVector3): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuLight(light: Int, type: LightType, components: Int, position: ScePspFVector3) {
+    val positionLayout = ScePspFVector3.TYPE_LAYOUT
+    val positionSize = maxOf(1L, positionLayout.sizeBytes)
+    val positionAlign = maxOf(1L, positionLayout.alignBytes)
+    var positionAddr = 0L
+    try {
+        positionAddr = kmAlloc(positionSize, positionAlign)
+        positionLayout.writeNative(positionAddr, position)
+        wasmLibcPspSceGuLight(pspNapiAddon, light, type.toInt(), components, positionAddr.toString())
+    } finally {
+        if (positionAddr != 0L) kmDealloc(positionAddr, positionSize, positionAlign)
+    }
+}
 
 public actual fun sceGuLightAtt(light: Int, atten0: Float, atten1: Float, atten2: Float) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuLightAtt(light, atten0.toDouble(), atten1.toDouble(), atten2.toDouble())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuLightAtt(pspNapiAddon, light, atten0.toDouble(), atten1.toDouble(), atten2.toDouble())
 }
 
 public actual fun sceGuLightColor(light: Int, component: Int, color: UInt) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuLightColor(light, component, color.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceGuLightColor(pspNapiAddon, light, component, color.toInt())
+}
+
+public actual fun sceGuLightMode(mode: LightMode) {
+    wasmLibcPspSceGuLightMode(pspNapiAddon, mode.toInt())
+}
+
+public actual fun sceGuLightSpot(light: Int, direction: ScePspFVector3, exponent: Float, cutoff: Float) {
+    val directionLayout = ScePspFVector3.TYPE_LAYOUT
+    val directionSize = maxOf(1L, directionLayout.sizeBytes)
+    val directionAlign = maxOf(1L, directionLayout.alignBytes)
+    var directionAddr = 0L
+    try {
+        directionAddr = kmAlloc(directionSize, directionAlign)
+        directionLayout.writeNative(directionAddr, direction)
+        wasmLibcPspSceGuLightSpot(pspNapiAddon, light, directionAddr.toString(), exponent.toDouble(), cutoff.toDouble())
+    } finally {
+        if (directionAddr != 0L) kmDealloc(directionAddr, directionSize, directionAlign)
     }
 }
 
-public actual fun sceGuLightMode(mode: LightMode): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
-
-public actual fun sceGuLightSpot(light: Int, direction: ScePspFVector3, exponent: Float, cutoff: Float): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
-
 public actual fun sceGuClear(flags: Int) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuClear(flags)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuClear(pspNapiAddon, flags)
 }
 
 public actual fun sceGuClearColor(color: UInt) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuClearColor(color.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuClearColor(pspNapiAddon, color.toInt())
 }
 
 public actual fun sceGuClearDepth(depth: UInt) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuClearDepth(depth.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuClearDepth(pspNapiAddon, depth.toInt())
 }
 
 public actual fun sceGuClearStencil(stencil: UInt) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuClearStencil(stencil.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuClearStencil(pspNapiAddon, stencil.toInt())
 }
 
 public actual fun sceGuPixelMask(mask: UInt) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuPixelMask(mask.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuPixelMask(pspNapiAddon, mask.toInt())
 }
 
 public actual fun sceGuColor(color: UInt) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuColor(color.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuColor(pspNapiAddon, color.toInt())
 }
 
-public actual fun sceGuColorFunc(func: ColorFunc, color: UInt, mask: UInt): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuColorFunc(func: ColorFunc, color: UInt, mask: UInt) {
+    wasmLibcPspSceGuColorFunc(pspNapiAddon, func.toInt(), color.toInt(), mask.toInt())
+}
 
 public actual fun sceGuColorMaterial(components: Int) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuColorMaterial(components)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuColorMaterial(pspNapiAddon, components)
 }
 
-public actual fun sceGuAlphaFunc(func: AlphaFunc, value: Int, mask: Int): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuAlphaFunc(func: AlphaFunc, value: Int, mask: Int) {
+    wasmLibcPspSceGuAlphaFunc(pspNapiAddon, func.toInt(), value, mask)
+}
 
 public actual fun sceGuAmbient(color: UInt) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuAmbient(color.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuAmbient(pspNapiAddon, color.toInt())
 }
 
 public actual fun sceGuAmbientColor(color: UInt) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuAmbientColor(color.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuAmbientColor(pspNapiAddon, color.toInt())
 }
 
-public actual fun sceGuBlendFunc(op: BlendOp, src: BlendSrc, dest: BlendDst, srcFix: UInt, destFix: UInt): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuBlendFunc(op: BlendOp, src: BlendSrc, dest: BlendDst, srcFix: UInt, destFix: UInt) {
+    wasmLibcPspSceGuBlendFunc(pspNapiAddon, op.toInt(), src.toInt(), dest.toInt(), srcFix.toInt(), destFix.toInt())
+}
 
 public actual fun sceGuMaterial(components: Int, color: UInt) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuMaterial(components, color.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuMaterial(pspNapiAddon, components, color.toInt())
 }
 
 public actual fun sceGuModelColor(emissive: UInt, ambient: UInt, diffuse: UInt, specular: UInt) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuModelColor(emissive.toInt(), ambient.toInt(), diffuse.toInt(), specular.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuModelColor(pspNapiAddon, emissive.toInt(), ambient.toInt(), diffuse.toInt(), specular.toInt())
 }
 
-public actual fun sceGuStencilFunc(func: StencilFunc, ref: Int, mask: Int): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuStencilFunc(func: StencilFunc, ref: Int, mask: Int) {
+    wasmLibcPspSceGuStencilFunc(pspNapiAddon, func.toInt(), ref, mask)
+}
 
-public actual fun sceGuStencilOp(fail: StencilOperation, zfail: StencilOperation, zpass: StencilOperation): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuStencilOp(fail: StencilOperation, zfail: StencilOperation, zpass: StencilOperation) {
+    wasmLibcPspSceGuStencilOp(pspNapiAddon, fail.toInt(), zfail.toInt(), zpass.toInt())
+}
 
 public actual fun sceGuSpecular(power: Float) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuSpecular(power.toDouble())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceGuSpecular(pspNapiAddon, power.toDouble())
+}
+
+public actual fun sceGuFrontFace(order: FrontFaceDirection) {
+    wasmLibcPspSceGuFrontFace(pspNapiAddon, order.toInt())
+}
+
+public actual fun sceGuLogicalOp(op: LogicalOperation) {
+    wasmLibcPspSceGuLogicalOp(pspNapiAddon, op.toInt())
+}
+
+public actual fun sceGuSetDither(matrix: ScePspIMatrix4) {
+    val matrixLayout = ScePspIMatrix4.TYPE_LAYOUT
+    val matrixSize = maxOf(1L, matrixLayout.sizeBytes)
+    val matrixAlign = maxOf(1L, matrixLayout.alignBytes)
+    var matrixAddr = 0L
+    try {
+        matrixAddr = kmAlloc(matrixSize, matrixAlign)
+        matrixLayout.writeNative(matrixAddr, matrix)
+        wasmLibcPspSceGuSetDither(pspNapiAddon, matrixAddr.toString())
+    } finally {
+        if (matrixAddr != 0L) kmDealloc(matrixAddr, matrixSize, matrixAlign)
     }
 }
 
-public actual fun sceGuFrontFace(order: FrontFaceDirection): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuShadeModel(mode: ShadingModel) {
+    wasmLibcPspSceGuShadeModel(pspNapiAddon, mode.toInt())
+}
 
-public actual fun sceGuLogicalOp(op: LogicalOperation): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
-
-public actual fun sceGuSetDither(matrix: ScePspIMatrix4): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
-
-public actual fun sceGuShadeModel(mode: ShadingModel): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
-
-public actual fun sceGuCopyImage(psm: DisplayPixelFormat, sx: Int, sy: Int, width: Int, height: Int, srcw: Int, src: MutPtr, dx: Int, dy: Int, destw: Int, dest: MutPtr): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuCopyImage(psm: DisplayPixelFormat, sx: Int, sy: Int, width: Int, height: Int, srcw: Int, src: MutPtr, dx: Int, dy: Int, destw: Int, dest: MutPtr) {
+    wasmLibcPspSceGuCopyImage(pspNapiAddon, psm.toInt(), sx, sy, width, height, srcw, src.rawAddress.toString(), dx, dy, destw, dest.rawAddress.toString())
+}
 
 public actual fun sceGuTexEnvColor(color: UInt) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuTexEnvColor(color.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuTexEnvColor(pspNapiAddon, color.toInt())
 }
 
-public actual fun sceGuTexFilter(min: TextureFilter, mag: TextureFilter): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuTexFilter(min: TextureFilter, mag: TextureFilter) {
+    wasmLibcPspSceGuTexFilter(pspNapiAddon, min.toInt(), mag.toInt())
+}
 
 public actual fun sceGuTexFlush() {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuTexFlush()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuTexFlush(pspNapiAddon)
 }
 
-public actual fun sceGuTexFunc(tfx: TextureEffect, tcc: TextureColorComponent): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuTexFunc(tfx: TextureEffect, tcc: TextureColorComponent) {
+    wasmLibcPspSceGuTexFunc(pspNapiAddon, tfx.toInt(), tcc.toInt())
+}
 
-public actual fun sceGuTexImage(mipmap: MipmapLevel, width: Int, height: Int, tbw: Int, tbp: ConstPtr): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuTexImage(mipmap: MipmapLevel, width: Int, height: Int, tbw: Int, tbp: ConstPtr) {
+    wasmLibcPspSceGuTexImage(pspNapiAddon, mipmap.toInt(), width, height, tbw, tbp.rawAddress.toString())
+}
 
-public actual fun sceGuTexLevelMode(mode: TextureLevelMode, bias: Float): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuTexLevelMode(mode: TextureLevelMode, bias: Float) {
+    wasmLibcPspSceGuTexLevelMode(pspNapiAddon, mode.toInt(), bias.toDouble())
+}
 
-public actual fun sceGuTexMapMode(mode: TextureMapMode, a1: UInt, a2: UInt): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuTexMapMode(mode: TextureMapMode, a1: UInt, a2: UInt) {
+    wasmLibcPspSceGuTexMapMode(pspNapiAddon, mode.toInt(), a1.toInt(), a2.toInt())
+}
 
-public actual fun sceGuTexMode(tpsm: TexturePixelFormat, maxmips: Int, a2: Int, swizzle: Int): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuTexMode(tpsm: TexturePixelFormat, maxmips: Int, a2: Int, swizzle: Int) {
+    wasmLibcPspSceGuTexMode(pspNapiAddon, tpsm.toInt(), maxmips, a2, swizzle)
+}
 
 public actual fun sceGuTexOffset(u: Float, v: Float) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuTexOffset(u.toDouble(), v.toDouble())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuTexOffset(pspNapiAddon, u.toDouble(), v.toDouble())
 }
 
-public actual fun sceGuTexProjMapMode(mode: TextureProjectionMapMode): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuTexProjMapMode(mode: TextureProjectionMapMode) {
+    wasmLibcPspSceGuTexProjMapMode(pspNapiAddon, mode.toInt())
+}
 
 public actual fun sceGuTexScale(u: Float, v: Float) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuTexScale(u.toDouble(), v.toDouble())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuTexScale(pspNapiAddon, u.toDouble(), v.toDouble())
 }
 
 public actual fun sceGuTexSlope(slope: Float) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuTexSlope(slope.toDouble())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuTexSlope(pspNapiAddon, slope.toDouble())
 }
 
 public actual fun sceGuTexSync() {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuTexSync()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuTexSync(pspNapiAddon)
 }
 
-public actual fun sceGuTexWrap(u: GuTexWrapMode, v: GuTexWrapMode): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuTexWrap(u: GuTexWrapMode, v: GuTexWrapMode) {
+    wasmLibcPspSceGuTexWrap(pspNapiAddon, u.toInt(), v.toInt())
+}
 
 public actual fun sceGuClutLoad(numBlocks: Int, cbp: ConstPtr) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuClutLoad(numBlocks, cbp.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuClutLoad(pspNapiAddon, numBlocks, cbp.rawAddress.toString())
 }
 
-public actual fun sceGuClutMode(cpsm: ClutPixelFormat, shift: UInt, mask: UInt, a3: UInt): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuClutMode(cpsm: ClutPixelFormat, shift: UInt, mask: UInt, a3: UInt) {
+    wasmLibcPspSceGuClutMode(pspNapiAddon, cpsm.toInt(), shift.toInt(), mask.toInt(), a3.toInt())
+}
 
 public actual fun sceGuOffset(x: UInt, y: UInt) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuOffset(x.toInt(), y.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuOffset(pspNapiAddon, x.toInt(), y.toInt())
 }
 
 public actual fun sceGuScissor(x: Int, y: Int, w: Int, h: Int) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuScissor(x, y, w, h)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuScissor(pspNapiAddon, x, y, w, h)
 }
 
 public actual fun sceGuViewport(cx: Int, cy: Int, width: Int, height: Int) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuViewport(cx, cy, width, height)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuViewport(pspNapiAddon, cx, cy, width, height)
 }
 
 public actual fun sceGuDrawBezier(vType: Int, uCount: Int, vCount: Int, indices: ConstPtr, vertices: ConstPtr) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuDrawBezier(vType, uCount, vCount, indices.rawAddress.toString(), vertices.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuDrawBezier(pspNapiAddon, vType, uCount, vCount, indices.rawAddress.toString(), vertices.rawAddress.toString())
 }
 
 public actual fun sceGuPatchDivide(ulevel: UInt, vlevel: UInt) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuPatchDivide(ulevel.toInt(), vlevel.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuPatchDivide(pspNapiAddon, ulevel.toInt(), vlevel.toInt())
 }
 
 public actual fun sceGuPatchFrontFace(a0: UInt) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuPatchFrontFace(a0.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuPatchFrontFace(pspNapiAddon, a0.toInt())
 }
 
-public actual fun sceGuPatchPrim(prim: PatchPrimitive): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuPatchPrim(prim: PatchPrimitive) {
+    wasmLibcPspSceGuPatchPrim(pspNapiAddon, prim.toInt())
+}
 
 public actual fun sceGuDrawSpline(vType: Int, uCount: Int, vCount: Int, uEdge: Int, vEdge: Int, indices: ConstPtr, vertices: ConstPtr) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuDrawSpline(vType, uCount, vCount, uEdge, vEdge, indices.rawAddress.toString(), vertices.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceGuDrawSpline(pspNapiAddon, vType, uCount, vCount, uEdge, vEdge, indices.rawAddress.toString(), vertices.rawAddress.toString())
+}
+
+public actual fun sceGuSetMatrix(type: MatrixMode, matrix: ScePspFMatrix4) {
+    val matrixLayout = ScePspFMatrix4.TYPE_LAYOUT
+    val matrixSize = maxOf(1L, matrixLayout.sizeBytes)
+    val matrixAlign = maxOf(1L, matrixLayout.alignBytes)
+    var matrixAddr = 0L
+    try {
+        matrixAddr = kmAlloc(matrixSize, matrixAlign)
+        matrixLayout.writeNative(matrixAddr, matrix)
+        wasmLibcPspSceGuSetMatrix(pspNapiAddon, type.toInt(), matrixAddr.toString())
+    } finally {
+        if (matrixAddr != 0L) kmDealloc(matrixAddr, matrixSize, matrixAlign)
     }
 }
 
-public actual fun sceGuSetMatrix(type: MatrixMode, matrix: ScePspFMatrix4): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
-
-public actual fun sceGuBoneMatrix(index: UInt, matrix: ScePspFMatrix4): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuBoneMatrix(index: UInt, matrix: ScePspFMatrix4) {
+    val matrixLayout = ScePspFMatrix4.TYPE_LAYOUT
+    val matrixSize = maxOf(1L, matrixLayout.sizeBytes)
+    val matrixAlign = maxOf(1L, matrixLayout.alignBytes)
+    var matrixAddr = 0L
+    try {
+        matrixAddr = kmAlloc(matrixSize, matrixAlign)
+        matrixLayout.writeNative(matrixAddr, matrix)
+        wasmLibcPspSceGuBoneMatrix(pspNapiAddon, index.toInt(), matrixAddr.toString())
+    } finally {
+        if (matrixAddr != 0L) kmDealloc(matrixAddr, matrixSize, matrixAlign)
+    }
+}
 
 public actual fun sceGuMorphWeight(index: Int, weight: Float) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGuMorphWeight(index, weight.toDouble())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGuMorphWeight(pspNapiAddon, index, weight.toDouble())
 }
 
-public actual fun sceGuDrawArrayN(primitiveType: GuPrimitive, vType: Int, count: Int, a3: Int, indices: ConstPtr, vertices: ConstPtr): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuDrawArrayN(primitiveType: GuPrimitive, vType: Int, count: Int, a3: Int, indices: ConstPtr, vertices: ConstPtr) {
+    wasmLibcPspSceGuDrawArrayN(pspNapiAddon, primitiveType.toInt(), vType, count, a3, indices.rawAddress.toString(), vertices.rawAddress.toString())
+}
 
-public actual fun sceGumDrawArray(prim: GuPrimitive, vType: Int, count: Int, indices: ConstPtr, vertices: ConstPtr): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGumDrawArray(prim: GuPrimitive, vType: Int, count: Int, indices: ConstPtr, vertices: ConstPtr) {
+    wasmLibcPspSceGumDrawArray(pspNapiAddon, prim.toInt(), vType, count, indices.rawAddress.toString(), vertices.rawAddress.toString())
+}
 
-public actual fun sceGumDrawArrayN(prim: GuPrimitive, vType: Int, count: Int, a3: Int, indices: ConstPtr, vertices: ConstPtr): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGumDrawArrayN(prim: GuPrimitive, vType: Int, count: Int, a3: Int, indices: ConstPtr, vertices: ConstPtr) {
+    wasmLibcPspSceGumDrawArrayN(pspNapiAddon, prim.toInt(), vType, count, a3, indices.rawAddress.toString(), vertices.rawAddress.toString())
+}
 
 public actual fun sceGumDrawBezier(vType: Int, uCount: Int, vCount: Int, indices: ConstPtr, vertices: ConstPtr) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGumDrawBezier(vType, uCount, vCount, indices.rawAddress.toString(), vertices.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGumDrawBezier(pspNapiAddon, vType, uCount, vCount, indices.rawAddress.toString(), vertices.rawAddress.toString())
 }
 
 public actual fun sceGumDrawSpline(vType: Int, uCount: Int, vCount: Int, uEdge: Int, vEdge: Int, indices: ConstPtr, vertices: ConstPtr) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGumDrawSpline(vType, uCount, vCount, uEdge, vEdge, indices.rawAddress.toString(), vertices.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGumDrawSpline(pspNapiAddon, vType, uCount, vCount, uEdge, vEdge, indices.rawAddress.toString(), vertices.rawAddress.toString())
 }
 
 public actual fun sceGumFastInverse() {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGumFastInverse()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGumFastInverse(pspNapiAddon)
 }
 
 public actual fun sceGumFullInverse() {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGumFullInverse()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGumFullInverse(pspNapiAddon)
 }
 
 public actual fun sceGumLoadIdentity() {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGumLoadIdentity()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceGumLoadIdentity(pspNapiAddon)
+}
+
+public actual fun sceGumLoadMatrix(m: ScePspFMatrix4) {
+    val mLayout = ScePspFMatrix4.TYPE_LAYOUT
+    val mSize = maxOf(1L, mLayout.sizeBytes)
+    val mAlign = maxOf(1L, mLayout.alignBytes)
+    var mAddr = 0L
+    try {
+        mAddr = kmAlloc(mSize, mAlign)
+        mLayout.writeNative(mAddr, m)
+        wasmLibcPspSceGumLoadMatrix(pspNapiAddon, mAddr.toString())
+    } finally {
+        if (mAddr != 0L) kmDealloc(mAddr, mSize, mAlign)
     }
 }
 
-public actual fun sceGumLoadMatrix(m: ScePspFMatrix4): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGumLookAt(eye: ScePspFVector3, center: ScePspFVector3, up: ScePspFVector3) {
+    val eyeLayout = ScePspFVector3.TYPE_LAYOUT
+    val eyeSize = maxOf(1L, eyeLayout.sizeBytes)
+    val eyeAlign = maxOf(1L, eyeLayout.alignBytes)
+    var eyeAddr = 0L
+    val centerLayout = ScePspFVector3.TYPE_LAYOUT
+    val centerSize = maxOf(1L, centerLayout.sizeBytes)
+    val centerAlign = maxOf(1L, centerLayout.alignBytes)
+    var centerAddr = 0L
+    val upLayout = ScePspFVector3.TYPE_LAYOUT
+    val upSize = maxOf(1L, upLayout.sizeBytes)
+    val upAlign = maxOf(1L, upLayout.alignBytes)
+    var upAddr = 0L
+    try {
+        eyeAddr = kmAlloc(eyeSize, eyeAlign)
+        eyeLayout.writeNative(eyeAddr, eye)
+        centerAddr = kmAlloc(centerSize, centerAlign)
+        centerLayout.writeNative(centerAddr, center)
+        upAddr = kmAlloc(upSize, upAlign)
+        upLayout.writeNative(upAddr, up)
+        wasmLibcPspSceGumLookAt(pspNapiAddon, eyeAddr.toString(), centerAddr.toString(), upAddr.toString())
+    } finally {
+        if (upAddr != 0L) kmDealloc(upAddr, upSize, upAlign)
+        if (centerAddr != 0L) kmDealloc(centerAddr, centerSize, centerAlign)
+        if (eyeAddr != 0L) kmDealloc(eyeAddr, eyeSize, eyeAlign)
+    }
+}
 
-public actual fun sceGumLookAt(eye: ScePspFVector3, center: ScePspFVector3, up: ScePspFVector3): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGumMatrixMode(mode: MatrixMode) {
+    wasmLibcPspSceGumMatrixMode(pspNapiAddon, mode.toInt())
+}
 
-public actual fun sceGumMatrixMode(mode: MatrixMode): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
-
-public actual fun sceGumMultMatrix(m: ScePspFMatrix4): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGumMultMatrix(m: ScePspFMatrix4) {
+    val mLayout = ScePspFMatrix4.TYPE_LAYOUT
+    val mSize = maxOf(1L, mLayout.sizeBytes)
+    val mAlign = maxOf(1L, mLayout.alignBytes)
+    var mAddr = 0L
+    try {
+        mAddr = kmAlloc(mSize, mAlign)
+        mLayout.writeNative(mAddr, m)
+        wasmLibcPspSceGumMultMatrix(pspNapiAddon, mAddr.toString())
+    } finally {
+        if (mAddr != 0L) kmDealloc(mAddr, mSize, mAlign)
+    }
+}
 
 public actual fun sceGumOrtho(left: Float, right: Float, bottom: Float, top: Float, near: Float, far: Float) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGumOrtho(left.toDouble(), right.toDouble(), bottom.toDouble(), top.toDouble(), near.toDouble(), far.toDouble())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGumOrtho(pspNapiAddon, left.toDouble(), right.toDouble(), bottom.toDouble(), top.toDouble(), near.toDouble(), far.toDouble())
 }
 
 public actual fun sceGumPerspective(fovy: Float, aspect: Float, near: Float, far: Float) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGumPerspective(fovy.toDouble(), aspect.toDouble(), near.toDouble(), far.toDouble())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGumPerspective(pspNapiAddon, fovy.toDouble(), aspect.toDouble(), near.toDouble(), far.toDouble())
 }
 
 public actual fun sceGumPopMatrix() {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGumPopMatrix()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGumPopMatrix(pspNapiAddon)
 }
 
 public actual fun sceGumPushMatrix() {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGumPushMatrix()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGumPushMatrix(pspNapiAddon)
 }
 
 public actual fun sceGumRotateX(angle: Float) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGumRotateX(angle.toDouble())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGumRotateX(pspNapiAddon, angle.toDouble())
 }
 
 public actual fun sceGumRotateY(angle: Float) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGumRotateY(angle.toDouble())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGumRotateY(pspNapiAddon, angle.toDouble())
 }
 
 public actual fun sceGumRotateZ(angle: Float) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGumRotateZ(angle.toDouble())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceGumRotateZ(pspNapiAddon, angle.toDouble())
+}
+
+public actual fun sceGumRotateXYZ(v: ScePspFVector3) {
+    val vLayout = ScePspFVector3.TYPE_LAYOUT
+    val vSize = maxOf(1L, vLayout.sizeBytes)
+    val vAlign = maxOf(1L, vLayout.alignBytes)
+    var vAddr = 0L
+    try {
+        vAddr = kmAlloc(vSize, vAlign)
+        vLayout.writeNative(vAddr, v)
+        wasmLibcPspSceGumRotateXYZ(pspNapiAddon, vAddr.toString())
+    } finally {
+        if (vAddr != 0L) kmDealloc(vAddr, vSize, vAlign)
     }
 }
 
-public actual fun sceGumRotateXYZ(v: ScePspFVector3): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGumRotateZYX(v: ScePspFVector3) {
+    val vLayout = ScePspFVector3.TYPE_LAYOUT
+    val vSize = maxOf(1L, vLayout.sizeBytes)
+    val vAlign = maxOf(1L, vLayout.alignBytes)
+    var vAddr = 0L
+    try {
+        vAddr = kmAlloc(vSize, vAlign)
+        vLayout.writeNative(vAddr, v)
+        wasmLibcPspSceGumRotateZYX(pspNapiAddon, vAddr.toString())
+    } finally {
+        if (vAddr != 0L) kmDealloc(vAddr, vSize, vAlign)
+    }
+}
 
-public actual fun sceGumRotateZYX(v: ScePspFVector3): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGumScale(v: ScePspFVector3) {
+    val vLayout = ScePspFVector3.TYPE_LAYOUT
+    val vSize = maxOf(1L, vLayout.sizeBytes)
+    val vAlign = maxOf(1L, vLayout.alignBytes)
+    var vAddr = 0L
+    try {
+        vAddr = kmAlloc(vSize, vAlign)
+        vLayout.writeNative(vAddr, v)
+        wasmLibcPspSceGumScale(pspNapiAddon, vAddr.toString())
+    } finally {
+        if (vAddr != 0L) kmDealloc(vAddr, vSize, vAlign)
+    }
+}
 
-public actual fun sceGumScale(v: ScePspFVector3): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGumStoreMatrix(m: ScePspFMatrix4) {
+    val mLayout = ScePspFMatrix4.TYPE_LAYOUT
+    val mSize = maxOf(1L, mLayout.sizeBytes)
+    val mAlign = maxOf(1L, mLayout.alignBytes)
+    var mAddr = 0L
+    try {
+        mAddr = kmAlloc(mSize, mAlign)
+        mLayout.writeNative(mAddr, m)
+        wasmLibcPspSceGumStoreMatrix(pspNapiAddon, mAddr.toString())
+        val mAfter = mLayout.readNative(mAddr)
+        m.x = mAfter.x
+        m.y = mAfter.y
+        m.z = mAfter.z
+        m.w = mAfter.w
+    } finally {
+        if (mAddr != 0L) kmDealloc(mAddr, mSize, mAlign)
+    }
+}
 
-public actual fun sceGumStoreMatrix(m: ScePspFMatrix4): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
-
-public actual fun sceGumTranslate(v: ScePspFVector3): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGumTranslate(v: ScePspFVector3) {
+    val vLayout = ScePspFVector3.TYPE_LAYOUT
+    val vSize = maxOf(1L, vLayout.sizeBytes)
+    val vAlign = maxOf(1L, vLayout.alignBytes)
+    var vAddr = 0L
+    try {
+        vAddr = kmAlloc(vSize, vAlign)
+        vLayout.writeNative(vAddr, v)
+        wasmLibcPspSceGumTranslate(pspNapiAddon, vAddr.toString())
+    } finally {
+        if (vAddr != 0L) kmDealloc(vAddr, vSize, vAlign)
+    }
+}
 
 public actual fun sceGumUpdateMatrix() {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceGumUpdateMatrix()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceGumUpdateMatrix(pspNapiAddon)
 }
 
 public actual fun sceMp3ReserveMp3Handle(args: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceMp3ReserveMp3Handle(args.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMp3ReserveMp3Handle(pspNapiAddon, args.rawAddress.toString())
 
 public actual fun sceMp3ReleaseMp3Handle(handle: Mp3Handle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMp3ReleaseMp3Handle(pspNapiAddon, handle.value)
 
 public actual fun sceMp3InitResource(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceMp3InitResource() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMp3InitResource(pspNapiAddon)
 
 public actual fun sceMp3TermResource(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceMp3TermResource() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMp3TermResource(pspNapiAddon)
 
 public actual fun sceMp3Init(handle: Mp3Handle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMp3Init(pspNapiAddon, handle.value)
 
 public actual fun sceMp3Decode(handle: Mp3Handle, dst: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMp3Decode(pspNapiAddon, handle.value, dst.rawAddress.toString())
 
 public actual fun sceMp3GetInfoToAddStreamData(handle: Mp3Handle, dst: MutPtr, toWrite: MutPtr, srcPos: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMp3GetInfoToAddStreamData(pspNapiAddon, handle.value, dst.rawAddress.toString(), toWrite.rawAddress.toString(), srcPos.rawAddress.toString())
 
 public actual fun sceMp3NotifyAddStreamData(handle: Mp3Handle, size: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMp3NotifyAddStreamData(pspNapiAddon, handle.value, size)
 
 public actual fun sceMp3CheckStreamDataNeeded(handle: Mp3Handle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMp3CheckStreamDataNeeded(pspNapiAddon, handle.value)
 
 public actual fun sceMp3SetLoopNum(handle: Mp3Handle, loop: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMp3SetLoopNum(pspNapiAddon, handle.value, loop)
 
 public actual fun sceMp3GetLoopNum(handle: Mp3Handle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMp3GetLoopNum(pspNapiAddon, handle.value)
 
 public actual fun sceMp3GetSumDecodedSample(handle: Mp3Handle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMp3GetSumDecodedSample(pspNapiAddon, handle.value)
 
 public actual fun sceMp3GetMaxOutputSample(handle: Mp3Handle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMp3GetMaxOutputSample(pspNapiAddon, handle.value)
 
 public actual fun sceMp3GetSamplingRate(handle: Mp3Handle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMp3GetSamplingRate(pspNapiAddon, handle.value)
 
 public actual fun sceMp3GetBitRate(handle: Mp3Handle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMp3GetBitRate(pspNapiAddon, handle.value)
 
 public actual fun sceMp3GetMp3ChannelNum(handle: Mp3Handle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMp3GetMp3ChannelNum(pspNapiAddon, handle.value)
 
 public actual fun sceMp3ResetPlayPosition(handle: Mp3Handle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceMp3ResetPlayPosition(pspNapiAddon, handle.value)
 
 public actual fun sceRegOpenRegistry(reg: MutPtr, mode: Int, handle: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRegOpenRegistry(reg.rawAddress.toString(), mode, handle.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRegOpenRegistry(pspNapiAddon, reg.rawAddress.toString(), mode, handle.rawAddress.toString())
 
 public actual fun sceRegFlushRegistry(handle: RegHandle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRegFlushRegistry(pspNapiAddon, handle.value.toInt())
 
 public actual fun sceRegCloseRegistry(handle: RegHandle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRegCloseRegistry(pspNapiAddon, handle.value.toInt())
 
 public actual fun sceRegOpenCategory(handle: RegHandle, name: ConstPtr, mode: Int, dirHandle: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRegOpenCategory(pspNapiAddon, handle.value.toInt(), name.rawAddress.toString(), mode, dirHandle.rawAddress.toString())
 
 public actual fun sceRegRemoveCategory(handle: RegHandle, name: ConstPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRegRemoveCategory(pspNapiAddon, handle.value.toInt(), name.rawAddress.toString())
 
 public actual fun sceRegCloseCategory(dirHandle: RegHandle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRegCloseCategory(pspNapiAddon, dirHandle.value.toInt())
 
 public actual fun sceRegFlushCategory(dirHandle: RegHandle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRegFlushCategory(pspNapiAddon, dirHandle.value.toInt())
 
 public actual fun sceRegGetKeyInfo(dirHandle: RegHandle, name: ConstPtr, keyHandle: MutPtr, type: MutPtr, size: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRegGetKeyInfo(pspNapiAddon, dirHandle.value.toInt(), name.rawAddress.toString(), keyHandle.rawAddress.toString(), type.rawAddress.toString(), size.rawAddress.toString())
 
 public actual fun sceRegGetKeyInfoByName(dirHandle: RegHandle, name: ConstPtr, type: MutPtr, size: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRegGetKeyInfoByName(pspNapiAddon, dirHandle.value.toInt(), name.rawAddress.toString(), type.rawAddress.toString(), size.rawAddress.toString())
 
 public actual fun sceRegGetKeyValue(dirHandle: RegHandle, keyHandle: RegHandle, buf: MutPtr, size: ULong): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRegGetKeyValue(pspNapiAddon, dirHandle.value.toInt(), keyHandle.value.toInt(), buf.rawAddress.toString(), size.toLong().toString())
 
 public actual fun sceRegGetKeyValueByName(dirHandle: RegHandle, name: ConstPtr, buf: MutPtr, size: ULong): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRegGetKeyValueByName(pspNapiAddon, dirHandle.value.toInt(), name.rawAddress.toString(), buf.rawAddress.toString(), size.toLong().toString())
 
 public actual fun sceRegSetKeyValue(dirHandle: RegHandle, name: ConstPtr, buf: ConstPtr, size: ULong): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRegSetKeyValue(pspNapiAddon, dirHandle.value.toInt(), name.rawAddress.toString(), buf.rawAddress.toString(), size.toLong().toString())
 
 public actual fun sceRegGetKeysNum(dirHandle: RegHandle, num: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRegGetKeysNum(pspNapiAddon, dirHandle.value.toInt(), num.rawAddress.toString())
 
 public actual fun sceRegGetKeys(dirHandle: RegHandle, buf: MutPtr, num: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRegGetKeys(pspNapiAddon, dirHandle.value.toInt(), buf.rawAddress.toString(), num)
 
 public actual fun sceRegCreateKey(dirHandle: RegHandle, name: ConstPtr, type: Int, size: ULong): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRegCreateKey(pspNapiAddon, dirHandle.value.toInt(), name.rawAddress.toString(), type, size.toLong().toString())
 
 public actual fun sceRegRemoveRegistry(key: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceRegRemoveRegistry(key.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceRegRemoveRegistry(pspNapiAddon, key.rawAddress.toString())
 
 public actual fun sceOpenPSIDGetOpenPSID(openpsid: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceOpenPSIDGetOpenPSID(openpsid.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceOpenPSIDGetOpenPSID(pspNapiAddon, openpsid.rawAddress.toString())
 
 public actual fun sceUtilityMsgDialogInitStart(params: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUtilityMsgDialogInitStart(params.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityMsgDialogInitStart(pspNapiAddon, params.rawAddress.toString())
 
 public actual fun sceUtilityMsgDialogShutdownStart() {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceUtilityMsgDialogShutdownStart()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceUtilityMsgDialogShutdownStart(pspNapiAddon)
 }
 
 public actual fun sceUtilityMsgDialogGetStatus(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUtilityMsgDialogGetStatus() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityMsgDialogGetStatus(pspNapiAddon)
 
 public actual fun sceUtilityMsgDialogUpdate(n: Int) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceUtilityMsgDialogUpdate(n)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceUtilityMsgDialogUpdate(pspNapiAddon, n)
 }
 
 public actual fun sceUtilityMsgDialogAbort(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUtilityMsgDialogAbort() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityMsgDialogAbort(pspNapiAddon)
 
 public actual fun sceUtilityNetconfInitStart(data: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUtilityNetconfInitStart(data.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityNetconfInitStart(pspNapiAddon, data.rawAddress.toString())
 
 public actual fun sceUtilityNetconfShutdownStart(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUtilityNetconfShutdownStart() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityNetconfShutdownStart(pspNapiAddon)
 
 public actual fun sceUtilityNetconfUpdate(unknown: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUtilityNetconfUpdate(unknown) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityNetconfUpdate(pspNapiAddon, unknown)
 
 public actual fun sceUtilityNetconfGetStatus(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUtilityNetconfGetStatus() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityNetconfGetStatus(pspNapiAddon)
 
 public actual fun sceUtilityCheckNetParam(id: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUtilityCheckNetParam(id) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityCheckNetParam(pspNapiAddon, id)
 
 public actual fun sceUtilityGetNetParam(conf: Int, param: NetParam, data: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityGetNetParam(pspNapiAddon, conf, param.toInt(), data.rawAddress.toString())
 
 public actual fun sceUtilitySavedataInitStart(params: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUtilitySavedataInitStart(params.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilitySavedataInitStart(pspNapiAddon, params.rawAddress.toString())
 
 public actual fun sceUtilitySavedataGetStatus(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUtilitySavedataGetStatus() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilitySavedataGetStatus(pspNapiAddon)
 
 public actual fun sceUtilitySavedataShutdownStart(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUtilitySavedataShutdownStart() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilitySavedataShutdownStart(pspNapiAddon)
 
 public actual fun sceUtilitySavedataUpdate(unknown: Int) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceUtilitySavedataUpdate(unknown)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceUtilitySavedataUpdate(pspNapiAddon, unknown)
 }
 
 public actual fun sceUtilityGameSharingInitStart(params: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUtilityGameSharingInitStart(params.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityGameSharingInitStart(pspNapiAddon, params.rawAddress.toString())
 
 public actual fun sceUtilityGameSharingShutdownStart() {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceUtilityGameSharingShutdownStart()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceUtilityGameSharingShutdownStart(pspNapiAddon)
 }
 
 public actual fun sceUtilityGameSharingGetStatus(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUtilityGameSharingGetStatus() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityGameSharingGetStatus(pspNapiAddon)
 
 public actual fun sceUtilityGameSharingUpdate(n: Int) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceUtilityGameSharingUpdate(n)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceUtilityGameSharingUpdate(pspNapiAddon, n)
 }
 
 public actual fun sceUtilityHtmlViewerInitStart(params: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUtilityHtmlViewerInitStart(params.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityHtmlViewerInitStart(pspNapiAddon, params.rawAddress.toString())
 
 public actual fun sceUtilityHtmlViewerShutdownStart(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUtilityHtmlViewerShutdownStart() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityHtmlViewerShutdownStart(pspNapiAddon)
 
 public actual fun sceUtilityHtmlViewerUpdate(n: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUtilityHtmlViewerUpdate(n) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityHtmlViewerUpdate(pspNapiAddon, n)
 
 public actual fun sceUtilityHtmlViewerGetStatus(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUtilityHtmlViewerGetStatus() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityHtmlViewerGetStatus(pspNapiAddon)
 
 public actual fun sceUtilitySetSystemParamInt(id: SystemParamId, value: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilitySetSystemParamInt(pspNapiAddon, id.toInt(), value)
 
 public actual fun sceUtilitySetSystemParamString(id: SystemParamId, str: ConstPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilitySetSystemParamString(pspNapiAddon, id.toInt(), str.rawAddress.toString())
 
 public actual fun sceUtilityGetSystemParamInt(id: SystemParamId, value: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityGetSystemParamInt(pspNapiAddon, id.toInt(), value.rawAddress.toString())
 
 public actual fun sceUtilityGetSystemParamString(id: SystemParamId, str: MutPtr, len: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityGetSystemParamString(pspNapiAddon, id.toInt(), str.rawAddress.toString(), len)
 
 public actual fun sceUtilityOskInitStart(params: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUtilityOskInitStart(params.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityOskInitStart(pspNapiAddon, params.rawAddress.toString())
 
 public actual fun sceUtilityOskShutdownStart(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUtilityOskShutdownStart() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityOskShutdownStart(pspNapiAddon)
 
 public actual fun sceUtilityOskUpdate(n: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUtilityOskUpdate(n) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityOskUpdate(pspNapiAddon, n)
 
 public actual fun sceUtilityOskGetStatus(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUtilityOskGetStatus() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityOskGetStatus(pspNapiAddon)
 
 public actual fun sceUtilityLoadNetModule(module: NetModule): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityLoadNetModule(pspNapiAddon, module.toInt())
 
 public actual fun sceUtilityUnloadNetModule(module: NetModule): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityUnloadNetModule(pspNapiAddon, module.toInt())
 
 public actual fun sceUtilityLoadAvModule(module: AvModule): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityLoadAvModule(pspNapiAddon, module.toInt())
 
 public actual fun sceUtilityUnloadAvModule(module: AvModule): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityUnloadAvModule(pspNapiAddon, module.toInt())
 
 public actual fun sceUtilityLoadUsbModule(module: UsbModule): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityLoadUsbModule(pspNapiAddon, module.toInt())
 
 public actual fun sceUtilityUnloadUsbModule(module: UsbModule): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityUnloadUsbModule(pspNapiAddon, module.toInt())
 
 public actual fun sceUtilityLoadModule(module: Module): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityLoadModule(pspNapiAddon, module.toInt())
 
 public actual fun sceUtilityUnloadModule(module: Module): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityUnloadModule(pspNapiAddon, module.toInt())
 
 public actual fun sceUtilityCreateNetParam(conf: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUtilityCreateNetParam(conf) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityCreateNetParam(pspNapiAddon, conf)
 
 public actual fun sceUtilitySetNetParam(param: NetParam, value: ConstPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilitySetNetParam(pspNapiAddon, param.toInt(), value.rawAddress.toString())
 
 public actual fun sceUtilityCopyNetParam(src: Int, dest: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUtilityCopyNetParam(src, dest) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityCopyNetParam(pspNapiAddon, src, dest)
 
 public actual fun sceUtilityDeleteNetParam(conf: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceUtilityDeleteNetParam(conf) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceUtilityDeleteNetParam(pspNapiAddon, conf)
 
 public actual fun sceNetInit(poolsize: Int, calloutprio: Int, calloutstack: Int, netintrprio: Int, netintrstack: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetInit(poolsize, calloutprio, calloutstack, netintrprio, netintrstack) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetInit(pspNapiAddon, poolsize, calloutprio, calloutstack, netintrprio, netintrstack)
 
 public actual fun sceNetTerm(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetTerm() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetTerm(pspNapiAddon)
 
 public actual fun sceNetFreeThreadinfo(thid: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetFreeThreadinfo(thid) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetFreeThreadinfo(pspNapiAddon, thid)
 
 public actual fun sceNetThreadAbort(thid: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetThreadAbort(thid) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetThreadAbort(pspNapiAddon, thid)
 
 public actual fun sceNetEtherStrton(name: MutPtr, mac: MutPtr) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceNetEtherStrton(name.rawAddress.toString(), mac.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceNetEtherStrton(pspNapiAddon, name.rawAddress.toString(), mac.rawAddress.toString())
 }
 
 public actual fun sceNetEtherNtostr(mac: MutPtr, name: MutPtr) {
-    if (pspNapiAvailable) {
-        wasmLibcPspSceNetEtherNtostr(mac.rawAddress.toString(), name.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcPspSceNetEtherNtostr(pspNapiAddon, mac.rawAddress.toString(), name.rawAddress.toString())
 }
 
 public actual fun sceNetGetLocalEtherAddr(mac: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetGetLocalEtherAddr(mac.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetGetLocalEtherAddr(pspNapiAddon, mac.rawAddress.toString())
 
 public actual fun sceNetGetMallocStat(stat: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetGetMallocStat(stat.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetGetMallocStat(pspNapiAddon, stat.rawAddress.toString())
 
 public actual fun sceNetAdhocctlInit(stacksize: Int, priority: Int, adhocId: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocctlInit(stacksize, priority, adhocId.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocctlInit(pspNapiAddon, stacksize, priority, adhocId.rawAddress.toString())
 
 public actual fun sceNetAdhocctlTerm(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocctlTerm() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocctlTerm(pspNapiAddon)
 
 public actual fun sceNetAdhocctlConnect(name: ConstPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocctlConnect(name.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocctlConnect(pspNapiAddon, name.rawAddress.toString())
 
 public actual fun sceNetAdhocctlDisconnect(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocctlDisconnect() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocctlDisconnect(pspNapiAddon)
 
 public actual fun sceNetAdhocctlGetState(event: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocctlGetState(event.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocctlGetState(pspNapiAddon, event.rawAddress.toString())
 
 public actual fun sceNetAdhocctlCreate(name: ConstPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocctlCreate(name.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocctlCreate(pspNapiAddon, name.rawAddress.toString())
 
 public actual fun sceNetAdhocctlJoin(scaninfo: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocctlJoin(scaninfo.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocctlJoin(pspNapiAddon, scaninfo.rawAddress.toString())
 
 public actual fun sceNetAdhocctlGetAdhocId(id: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocctlGetAdhocId(id.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocctlGetAdhocId(pspNapiAddon, id.rawAddress.toString())
 
 public actual fun sceNetAdhocctlCreateEnterGameMode(name: ConstPtr, unknown: Int, num: Int, macs: MutPtr, timeout: UInt, unknown2: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocctlCreateEnterGameMode(name.rawAddress.toString(), unknown, num, macs.rawAddress.toString(), timeout.toInt(), unknown2) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocctlCreateEnterGameMode(pspNapiAddon, name.rawAddress.toString(), unknown, num, macs.rawAddress.toString(), timeout.toInt(), unknown2)
 
 public actual fun sceNetAdhocctlJoinEnterGameMode(name: ConstPtr, hostmac: MutPtr, timeout: UInt, unknown: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocctlJoinEnterGameMode(name.rawAddress.toString(), hostmac.rawAddress.toString(), timeout.toInt(), unknown) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocctlJoinEnterGameMode(pspNapiAddon, name.rawAddress.toString(), hostmac.rawAddress.toString(), timeout.toInt(), unknown)
 
 public actual fun sceNetAdhocctlGetGameModeInfo(gamemodeinfo: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocctlGetGameModeInfo(gamemodeinfo.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocctlGetGameModeInfo(pspNapiAddon, gamemodeinfo.rawAddress.toString())
 
 public actual fun sceNetAdhocctlExitGameMode(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocctlExitGameMode() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocctlExitGameMode(pspNapiAddon)
 
 public actual fun sceNetAdhocctlGetPeerList(length: MutPtr, buf: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocctlGetPeerList(length.rawAddress.toString(), buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocctlGetPeerList(pspNapiAddon, length.rawAddress.toString(), buf.rawAddress.toString())
 
 public actual fun sceNetAdhocctlGetPeerInfo(mac: MutPtr, size: Int, peerinfo: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocctlGetPeerInfo(mac.rawAddress.toString(), size, peerinfo.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocctlGetPeerInfo(pspNapiAddon, mac.rawAddress.toString(), size, peerinfo.rawAddress.toString())
 
 public actual fun sceNetAdhocctlScan(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocctlScan() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocctlScan(pspNapiAddon)
 
 public actual fun sceNetAdhocctlGetScanInfo(length: MutPtr, buf: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocctlGetScanInfo(length.rawAddress.toString(), buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocctlGetScanInfo(pspNapiAddon, length.rawAddress.toString(), buf.rawAddress.toString())
 
-public actual fun sceNetAdhocctlAddHandler(handler: SceNetAdhocctlHandler, unknown: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocctlAddHandler(0L.toString(), unknown.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceNetAdhocctlAddHandler(handler: CFnPtr?, unknown: MutPtr): Int =
+    wasmLibcPspSceNetAdhocctlAddHandler(pspNapiAddon, (handler?.rawAddress ?: 0L).toString(), unknown.rawAddress.toString())
 
 public actual fun sceNetAdhocctlDelHandler(id: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocctlDelHandler(id) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocctlDelHandler(pspNapiAddon, id)
 
 public actual fun sceNetAdhocctlGetNameByAddr(mac: MutPtr, nickname: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocctlGetNameByAddr(mac.rawAddress.toString(), nickname.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocctlGetNameByAddr(pspNapiAddon, mac.rawAddress.toString(), nickname.rawAddress.toString())
 
 public actual fun sceNetAdhocctlGetAddrByName(nickname: MutPtr, length: MutPtr, buf: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocctlGetAddrByName(nickname.rawAddress.toString(), length.rawAddress.toString(), buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocctlGetAddrByName(pspNapiAddon, nickname.rawAddress.toString(), length.rawAddress.toString(), buf.rawAddress.toString())
 
 public actual fun sceNetAdhocctlGetParameter(params: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocctlGetParameter(params.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocctlGetParameter(pspNapiAddon, params.rawAddress.toString())
 
 public actual fun sceNetAdhocInit(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocInit() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocInit(pspNapiAddon)
 
 public actual fun sceNetAdhocTerm(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocTerm() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocTerm(pspNapiAddon)
 
 public actual fun sceNetAdhocPdpCreate(mac: MutPtr, port: UShort, bufSize: UInt, unk1: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocPdpCreate(mac.rawAddress.toString(), port.toInt(), bufSize.toInt(), unk1) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocPdpCreate(pspNapiAddon, mac.rawAddress.toString(), port.toInt(), bufSize.toInt(), unk1)
 
 public actual fun sceNetAdhocPdpDelete(id: Int, unk1: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocPdpDelete(id, unk1) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocPdpDelete(pspNapiAddon, id, unk1)
 
 public actual fun sceNetAdhocPdpSend(id: Int, destMacAddr: MutPtr, port: UShort, data: MutPtr, len: UInt, timeout: UInt, nonblock: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocPdpSend(id, destMacAddr.rawAddress.toString(), port.toInt(), data.rawAddress.toString(), len.toInt(), timeout.toInt(), nonblock) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocPdpSend(pspNapiAddon, id, destMacAddr.rawAddress.toString(), port.toInt(), data.rawAddress.toString(), len.toInt(), timeout.toInt(), nonblock)
 
 public actual fun sceNetAdhocPdpRecv(id: Int, srcMacAddr: MutPtr, port: MutPtr, data: MutPtr, dataLength: MutPtr, timeout: UInt, nonblock: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocPdpRecv(id, srcMacAddr.rawAddress.toString(), port.rawAddress.toString(), data.rawAddress.toString(), dataLength.rawAddress.toString(), timeout.toInt(), nonblock) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocPdpRecv(pspNapiAddon, id, srcMacAddr.rawAddress.toString(), port.rawAddress.toString(), data.rawAddress.toString(), dataLength.rawAddress.toString(), timeout.toInt(), nonblock)
 
 public actual fun sceNetAdhocGetPdpStat(size: MutPtr, stat: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocGetPdpStat(size.rawAddress.toString(), stat.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocGetPdpStat(pspNapiAddon, size.rawAddress.toString(), stat.rawAddress.toString())
 
 public actual fun sceNetAdhocGameModeCreateMaster(data: MutPtr, size: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocGameModeCreateMaster(data.rawAddress.toString(), size) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocGameModeCreateMaster(pspNapiAddon, data.rawAddress.toString(), size)
 
 public actual fun sceNetAdhocGameModeCreateReplica(mac: MutPtr, data: MutPtr, size: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocGameModeCreateReplica(mac.rawAddress.toString(), data.rawAddress.toString(), size) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocGameModeCreateReplica(pspNapiAddon, mac.rawAddress.toString(), data.rawAddress.toString(), size)
 
 public actual fun sceNetAdhocGameModeUpdateMaster(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocGameModeUpdateMaster() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocGameModeUpdateMaster(pspNapiAddon)
 
 public actual fun sceNetAdhocGameModeUpdateReplica(id: Int, unk1: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocGameModeUpdateReplica(id, unk1) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocGameModeUpdateReplica(pspNapiAddon, id, unk1)
 
 public actual fun sceNetAdhocGameModeDeleteMaster(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocGameModeDeleteMaster() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocGameModeDeleteMaster(pspNapiAddon)
 
 public actual fun sceNetAdhocGameModeDeleteReplica(id: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocGameModeDeleteReplica(id) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocGameModeDeleteReplica(pspNapiAddon, id)
 
 public actual fun sceNetAdhocPtpOpen(srcmac: MutPtr, srcport: UShort, destmac: MutPtr, destport: UShort, bufSize: UInt, delay: UInt, count: Int, unk1: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocPtpOpen(srcmac.rawAddress.toString(), srcport.toInt(), destmac.rawAddress.toString(), destport.toInt(), bufSize.toInt(), delay.toInt(), count, unk1) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocPtpOpen(pspNapiAddon, srcmac.rawAddress.toString(), srcport.toInt(), destmac.rawAddress.toString(), destport.toInt(), bufSize.toInt(), delay.toInt(), count, unk1)
 
 public actual fun sceNetAdhocPtpConnect(id: Int, timeout: UInt, nonblock: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocPtpConnect(id, timeout.toInt(), nonblock) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocPtpConnect(pspNapiAddon, id, timeout.toInt(), nonblock)
 
 public actual fun sceNetAdhocPtpListen(srcmac: MutPtr, srcport: UShort, bufSize: UInt, delay: UInt, count: Int, queue: Int, unk1: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocPtpListen(srcmac.rawAddress.toString(), srcport.toInt(), bufSize.toInt(), delay.toInt(), count, queue, unk1) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocPtpListen(pspNapiAddon, srcmac.rawAddress.toString(), srcport.toInt(), bufSize.toInt(), delay.toInt(), count, queue, unk1)
 
 public actual fun sceNetAdhocPtpAccept(id: Int, mac: MutPtr, port: MutPtr, timeout: UInt, nonblock: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocPtpAccept(id, mac.rawAddress.toString(), port.rawAddress.toString(), timeout.toInt(), nonblock) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocPtpAccept(pspNapiAddon, id, mac.rawAddress.toString(), port.rawAddress.toString(), timeout.toInt(), nonblock)
 
 public actual fun sceNetAdhocPtpSend(id: Int, data: MutPtr, dataSize: MutPtr, timeout: UInt, nonblock: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocPtpSend(id, data.rawAddress.toString(), dataSize.rawAddress.toString(), timeout.toInt(), nonblock) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocPtpSend(pspNapiAddon, id, data.rawAddress.toString(), dataSize.rawAddress.toString(), timeout.toInt(), nonblock)
 
 public actual fun sceNetAdhocPtpRecv(id: Int, data: MutPtr, dataSize: MutPtr, timeout: UInt, nonblock: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocPtpRecv(id, data.rawAddress.toString(), dataSize.rawAddress.toString(), timeout.toInt(), nonblock) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocPtpRecv(pspNapiAddon, id, data.rawAddress.toString(), dataSize.rawAddress.toString(), timeout.toInt(), nonblock)
 
 public actual fun sceNetAdhocPtpFlush(id: Int, timeout: UInt, nonblock: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocPtpFlush(id, timeout.toInt(), nonblock) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocPtpFlush(pspNapiAddon, id, timeout.toInt(), nonblock)
 
 public actual fun sceNetAdhocPtpClose(id: Int, unk1: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocPtpClose(id, unk1) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocPtpClose(pspNapiAddon, id, unk1)
 
 public actual fun sceNetAdhocGetPtpStat(size: MutPtr, stat: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocGetPtpStat(size.rawAddress.toString(), stat.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocGetPtpStat(pspNapiAddon, size.rawAddress.toString(), stat.rawAddress.toString())
 
 public actual fun sceNetAdhocMatchingInit(memsize: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocMatchingInit(memsize) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocMatchingInit(pspNapiAddon, memsize)
 
 public actual fun sceNetAdhocMatchingTerm(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocMatchingTerm() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocMatchingTerm(pspNapiAddon)
 
-public actual fun sceNetAdhocMatchingCreate(mode: AdhocMatchingMode, maxPeers: Int, port: UShort, bufSize: Int, helloDelay: UInt, pingDelay: UInt, initCount: Int, msgDelay: UInt, callback: AdhocMatchingCallback): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceNetAdhocMatchingCreate(mode: AdhocMatchingMode, maxPeers: Int, port: UShort, bufSize: Int, helloDelay: UInt, pingDelay: UInt, initCount: Int, msgDelay: UInt, callback: CFnPtr?): Int =
+    wasmLibcPspSceNetAdhocMatchingCreate(pspNapiAddon, mode.toInt(), maxPeers, port.toInt(), bufSize, helloDelay.toInt(), pingDelay.toInt(), initCount, msgDelay.toInt(), (callback?.rawAddress ?: 0L).toString())
 
 public actual fun sceNetAdhocMatchingDelete(matchingId: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocMatchingDelete(matchingId) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocMatchingDelete(pspNapiAddon, matchingId)
 
 public actual fun sceNetAdhocMatchingStart(matchingId: Int, evthPri: Int, evthStack: Int, inthPri: Int, inthStack: Int, optLen: Int, optData: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocMatchingStart(matchingId, evthPri, evthStack, inthPri, inthStack, optLen, optData.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocMatchingStart(pspNapiAddon, matchingId, evthPri, evthStack, inthPri, inthStack, optLen, optData.rawAddress.toString())
 
 public actual fun sceNetAdhocMatchingStop(matchingId: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocMatchingStop(matchingId) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocMatchingStop(pspNapiAddon, matchingId)
 
 public actual fun sceNetAdhocMatchingSelectTarget(matchingId: Int, mac: MutPtr, optLen: Int, optData: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocMatchingSelectTarget(matchingId, mac.rawAddress.toString(), optLen, optData.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocMatchingSelectTarget(pspNapiAddon, matchingId, mac.rawAddress.toString(), optLen, optData.rawAddress.toString())
 
 public actual fun sceNetAdhocMatchingCancelTarget(matchingId: Int, mac: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocMatchingCancelTarget(matchingId, mac.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocMatchingCancelTarget(pspNapiAddon, matchingId, mac.rawAddress.toString())
 
 public actual fun sceNetAdhocMatchingCancelTargetWithOpt(matchingId: Int, mac: MutPtr, optLen: Int, optData: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocMatchingCancelTargetWithOpt(matchingId, mac.rawAddress.toString(), optLen, optData.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocMatchingCancelTargetWithOpt(pspNapiAddon, matchingId, mac.rawAddress.toString(), optLen, optData.rawAddress.toString())
 
 public actual fun sceNetAdhocMatchingSendData(matchingId: Int, mac: MutPtr, dataLen: Int, data: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocMatchingSendData(matchingId, mac.rawAddress.toString(), dataLen, data.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocMatchingSendData(pspNapiAddon, matchingId, mac.rawAddress.toString(), dataLen, data.rawAddress.toString())
 
 public actual fun sceNetAdhocMatchingAbortSendData(matchingId: Int, mac: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocMatchingAbortSendData(matchingId, mac.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocMatchingAbortSendData(pspNapiAddon, matchingId, mac.rawAddress.toString())
 
 public actual fun sceNetAdhocMatchingSetHelloOpt(matchingId: Int, optLen: Int, optData: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocMatchingSetHelloOpt(matchingId, optLen, optData.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocMatchingSetHelloOpt(pspNapiAddon, matchingId, optLen, optData.rawAddress.toString())
 
 public actual fun sceNetAdhocMatchingGetHelloOpt(matchingId: Int, optLen: MutPtr, optData: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocMatchingGetHelloOpt(matchingId, optLen.rawAddress.toString(), optData.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocMatchingGetHelloOpt(pspNapiAddon, matchingId, optLen.rawAddress.toString(), optData.rawAddress.toString())
 
 public actual fun sceNetAdhocMatchingGetMembers(matchingId: Int, length: MutPtr, buf: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocMatchingGetMembers(matchingId, length.rawAddress.toString(), buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocMatchingGetMembers(pspNapiAddon, matchingId, length.rawAddress.toString(), buf.rawAddress.toString())
 
 public actual fun sceNetAdhocMatchingGetPoolMaxAlloc(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocMatchingGetPoolMaxAlloc() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocMatchingGetPoolMaxAlloc(pspNapiAddon)
 
 public actual fun sceNetAdhocMatchingGetPoolStat(poolstat: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetAdhocMatchingGetPoolStat(poolstat.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetAdhocMatchingGetPoolStat(pspNapiAddon, poolstat.rawAddress.toString())
 
 public actual fun sceNetApctlInit(stackSize: Int, initPriority: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetApctlInit(stackSize, initPriority) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetApctlInit(pspNapiAddon, stackSize, initPriority)
 
 public actual fun sceNetApctlTerm(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetApctlTerm() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetApctlTerm(pspNapiAddon)
 
 public actual fun sceNetApctlGetInfo(code: ApctlInfo, pinfo: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetApctlGetInfo(pspNapiAddon, code.toInt(), pinfo.rawAddress.toString())
 
-public actual fun sceNetApctlAddHandler(handler: SceNetApctlHandler, parg: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetApctlAddHandler(0L.toString(), parg.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceNetApctlAddHandler(handler: CFnPtr?, parg: MutPtr): Int =
+    wasmLibcPspSceNetApctlAddHandler(pspNapiAddon, (handler?.rawAddress ?: 0L).toString(), parg.rawAddress.toString())
 
 public actual fun sceNetApctlDelHandler(handlerId: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetApctlDelHandler(handlerId) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetApctlDelHandler(pspNapiAddon, handlerId)
 
 public actual fun sceNetApctlConnect(connIndex: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetApctlConnect(connIndex) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetApctlConnect(pspNapiAddon, connIndex)
 
 public actual fun sceNetApctlDisconnect(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetApctlDisconnect() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetApctlDisconnect(pspNapiAddon)
 
 public actual fun sceNetApctlGetState(pstate: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetApctlGetState(pstate.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetApctlGetState(pspNapiAddon, pstate.rawAddress.toString())
 
 public actual fun sceNetInetInit(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetInetInit() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetInetInit(pspNapiAddon)
 
 public actual fun sceNetInetTerm(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetInetTerm() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetInetTerm(pspNapiAddon)
 
 public actual fun sceNetInetAccept(s: Int, addr: MutPtr, addrLen: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetInetAccept(s, addr.rawAddress.toString(), addrLen.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetInetAccept(pspNapiAddon, s, addr.rawAddress.toString(), addrLen.rawAddress.toString())
 
 public actual fun sceNetInetBind(s: Int, myAddr: ConstPtr, addrLen: SocklenT): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetInetBind(s, myAddr.rawAddress.toString(), addrLen.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetInetBind(pspNapiAddon, s, myAddr.rawAddress.toString(), addrLen.toInt())
 
 public actual fun sceNetInetConnect(s: Int, servAddr: ConstPtr, addrLen: SocklenT): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetInetConnect(s, servAddr.rawAddress.toString(), addrLen.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetInetConnect(pspNapiAddon, s, servAddr.rawAddress.toString(), addrLen.toInt())
 
 public actual fun sceNetInetGetsockopt(s: Int, level: Int, optName: Int, optVal: MutPtr, optlEn: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetInetGetsockopt(s, level, optName, optVal.rawAddress.toString(), optlEn.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetInetGetsockopt(pspNapiAddon, s, level, optName, optVal.rawAddress.toString(), optlEn.rawAddress.toString())
 
 public actual fun sceNetInetListen(s: Int, backlog: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetInetListen(s, backlog) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetInetListen(pspNapiAddon, s, backlog)
 
 public actual fun sceNetInetRecv(s: Int, buf: MutPtr, len: ULong, flags: Int): ULong =
-    if (pspNapiAvailable) wasmLibcPspSceNetInetRecv(s, buf.rawAddress.toString(), len.toString(), flags).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetInetRecv(pspNapiAddon, s, buf.rawAddress.toString(), len.toLong().toString(), flags).toULong()
 
 public actual fun sceNetInetRecvfrom(s: Int, buf: MutPtr, flags: ULong, arg1: Int, from: MutPtr, fromLen: MutPtr): ULong =
-    if (pspNapiAvailable) wasmLibcPspSceNetInetRecvfrom(s, buf.rawAddress.toString(), flags.toString(), arg1, from.rawAddress.toString(), fromLen.rawAddress.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetInetRecvfrom(pspNapiAddon, s, buf.rawAddress.toString(), flags.toLong().toString(), arg1, from.rawAddress.toString(), fromLen.rawAddress.toString()).toULong()
 
 public actual fun sceNetInetSend(s: Int, buf: ConstPtr, len: ULong, flags: Int): ULong =
-    if (pspNapiAvailable) wasmLibcPspSceNetInetSend(s, buf.rawAddress.toString(), len.toString(), flags).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetInetSend(pspNapiAddon, s, buf.rawAddress.toString(), len.toLong().toString(), flags).toULong()
 
 public actual fun sceNetInetSendto(s: Int, buf: ConstPtr, len: ULong, flags: Int, to: ConstPtr, toLen: SocklenT): ULong =
-    if (pspNapiAvailable) wasmLibcPspSceNetInetSendto(s, buf.rawAddress.toString(), len.toString(), flags, to.rawAddress.toString(), toLen.toInt()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetInetSendto(pspNapiAddon, s, buf.rawAddress.toString(), len.toLong().toString(), flags, to.rawAddress.toString(), toLen.toInt()).toULong()
 
 public actual fun sceNetInetSetsockopt(s: Int, level: Int, optName: Int, optVal: ConstPtr, optLen: SocklenT): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetInetSetsockopt(s, level, optName, optVal.rawAddress.toString(), optLen.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetInetSetsockopt(pspNapiAddon, s, level, optName, optVal.rawAddress.toString(), optLen.toInt())
 
 public actual fun sceNetInetShutdown(s: Int, how: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetInetShutdown(s, how) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetInetShutdown(pspNapiAddon, s, how)
 
 public actual fun sceNetInetSocket(domain: Int, type: Int, protocol: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetInetSocket(domain, type, protocol) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetInetSocket(pspNapiAddon, domain, type, protocol)
 
 public actual fun sceNetInetClose(s: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetInetClose(s) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetInetClose(pspNapiAddon, s)
 
 public actual fun sceNetInetGetErrno(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetInetGetErrno() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetInetGetErrno(pspNapiAddon)
 
 public actual fun sceSslInit(unknown1: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceSslInit(unknown1) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceSslInit(pspNapiAddon, unknown1)
 
 public actual fun sceSslEnd(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceSslEnd() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceSslEnd(pspNapiAddon)
 
 public actual fun sceSslGetUsedMemoryMax(memory: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceSslGetUsedMemoryMax(memory.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceSslGetUsedMemoryMax(pspNapiAddon, memory.rawAddress.toString())
 
 public actual fun sceSslGetUsedMemoryCurrent(memory: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceSslGetUsedMemoryCurrent(memory.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceSslGetUsedMemoryCurrent(pspNapiAddon, memory.rawAddress.toString())
 
 public actual fun sceHttpInit(unknown1: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpInit(unknown1.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpInit(pspNapiAddon, unknown1.toInt())
 
 public actual fun sceHttpEnd(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpEnd() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpEnd(pspNapiAddon)
 
 public actual fun sceHttpCreateTemplate(agent: MutPtr, unknown1: Int, unknown2: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpCreateTemplate(agent.rawAddress.toString(), unknown1, unknown2) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpCreateTemplate(pspNapiAddon, agent.rawAddress.toString(), unknown1, unknown2)
 
 public actual fun sceHttpDeleteTemplate(templateid: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpDeleteTemplate(templateid) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpDeleteTemplate(pspNapiAddon, templateid)
 
 public actual fun sceHttpCreateConnection(templateid: Int, host: MutPtr, unknown1: MutPtr, port: UShort, unknown2: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpCreateConnection(templateid, host.rawAddress.toString(), unknown1.rawAddress.toString(), port.toInt(), unknown2) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpCreateConnection(pspNapiAddon, templateid, host.rawAddress.toString(), unknown1.rawAddress.toString(), port.toInt(), unknown2)
 
 public actual fun sceHttpCreateConnectionWithURL(templateid: Int, url: ConstPtr, unknown1: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpCreateConnectionWithURL(templateid, url.rawAddress.toString(), unknown1) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpCreateConnectionWithURL(pspNapiAddon, templateid, url.rawAddress.toString(), unknown1)
 
 public actual fun sceHttpDeleteConnection(connectionId: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpDeleteConnection(connectionId) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpDeleteConnection(pspNapiAddon, connectionId)
 
 public actual fun sceHttpCreateRequest(connectionId: Int, method: HttpMethod, path: MutPtr, contentLength: ULong): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpCreateRequest(pspNapiAddon, connectionId, method.toInt(), path.rawAddress.toString(), contentLength.toLong().toString())
 
 public actual fun sceHttpCreateRequestWithURL(connectionId: Int, method: HttpMethod, url: MutPtr, contentLength: ULong): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpCreateRequestWithURL(pspNapiAddon, connectionId, method.toInt(), url.rawAddress.toString(), contentLength.toLong().toString())
 
 public actual fun sceHttpDeleteRequest(requestId: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpDeleteRequest(requestId) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpDeleteRequest(pspNapiAddon, requestId)
 
 public actual fun sceHttpSendRequest(requestId: Int, data: MutPtr, dataSize: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpSendRequest(requestId, data.rawAddress.toString(), dataSize.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpSendRequest(pspNapiAddon, requestId, data.rawAddress.toString(), dataSize.toInt())
 
 public actual fun sceHttpAbortRequest(requestId: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpAbortRequest(requestId) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpAbortRequest(pspNapiAddon, requestId)
 
 public actual fun sceHttpReadData(requestId: Int, data: MutPtr, dataSize: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpReadData(requestId, data.rawAddress.toString(), dataSize.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpReadData(pspNapiAddon, requestId, data.rawAddress.toString(), dataSize.toInt())
 
 public actual fun sceHttpGetContentLength(requestId: Int, contentLength: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpGetContentLength(requestId, contentLength.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpGetContentLength(pspNapiAddon, requestId, contentLength.rawAddress.toString())
 
 public actual fun sceHttpGetStatusCode(requestId: Int, statusCode: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpGetStatusCode(requestId, statusCode.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpGetStatusCode(pspNapiAddon, requestId, statusCode.rawAddress.toString())
 
 public actual fun sceHttpSetResolveTimeOut(id: Int, timeout: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpSetResolveTimeOut(id, timeout.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpSetResolveTimeOut(pspNapiAddon, id, timeout.toInt())
 
 public actual fun sceHttpSetResolveRetry(id: Int, count: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpSetResolveRetry(id, count) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpSetResolveRetry(pspNapiAddon, id, count)
 
 public actual fun sceHttpSetConnectTimeOut(id: Int, timeout: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpSetConnectTimeOut(id, timeout.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpSetConnectTimeOut(pspNapiAddon, id, timeout.toInt())
 
 public actual fun sceHttpSetSendTimeOut(id: Int, timeout: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpSetSendTimeOut(id, timeout.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpSetSendTimeOut(pspNapiAddon, id, timeout.toInt())
 
 public actual fun sceHttpSetRecvTimeOut(id: Int, timeout: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpSetRecvTimeOut(id, timeout.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpSetRecvTimeOut(pspNapiAddon, id, timeout.toInt())
 
 public actual fun sceHttpEnableKeepAlive(id: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpEnableKeepAlive(id) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpEnableKeepAlive(pspNapiAddon, id)
 
 public actual fun sceHttpDisableKeepAlive(id: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpDisableKeepAlive(id) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpDisableKeepAlive(pspNapiAddon, id)
 
 public actual fun sceHttpEnableRedirect(id: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpEnableRedirect(id) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpEnableRedirect(pspNapiAddon, id)
 
 public actual fun sceHttpDisableRedirect(id: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpDisableRedirect(id) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpDisableRedirect(pspNapiAddon, id)
 
 public actual fun sceHttpEnableCookie(id: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpEnableCookie(id) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpEnableCookie(pspNapiAddon, id)
 
 public actual fun sceHttpDisableCookie(id: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpDisableCookie(id) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpDisableCookie(pspNapiAddon, id)
 
 public actual fun sceHttpSaveSystemCookie(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpSaveSystemCookie() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpSaveSystemCookie(pspNapiAddon)
 
 public actual fun sceHttpLoadSystemCookie(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpLoadSystemCookie() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpLoadSystemCookie(pspNapiAddon)
 
 public actual fun sceHttpAddExtraHeader(id: Int, name: MutPtr, value: MutPtr, unknown1: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpAddExtraHeader(id, name.rawAddress.toString(), value.rawAddress.toString(), unknown1) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpAddExtraHeader(pspNapiAddon, id, name.rawAddress.toString(), value.rawAddress.toString(), unknown1)
 
 public actual fun sceHttpDeleteHeader(id: Int, name: ConstPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpDeleteHeader(id, name.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpDeleteHeader(pspNapiAddon, id, name.rawAddress.toString())
 
 public actual fun sceHttpsInit(unknown1: Int, unknown2: Int, unknown3: Int, unknown4: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpsInit(unknown1, unknown2, unknown3, unknown4) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpsInit(pspNapiAddon, unknown1, unknown2, unknown3, unknown4)
 
 public actual fun sceHttpsEnd(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpsEnd() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpsEnd(pspNapiAddon)
 
 public actual fun sceHttpsLoadDefaultCert(unknown1: Int, unknown2: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpsLoadDefaultCert(unknown1, unknown2) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpsLoadDefaultCert(pspNapiAddon, unknown1, unknown2)
 
 public actual fun sceHttpDisableAuth(id: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpDisableAuth(id) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpDisableAuth(pspNapiAddon, id)
 
 public actual fun sceHttpDisableCache(id: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpDisableCache(id) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpDisableCache(pspNapiAddon, id)
 
 public actual fun sceHttpEnableAuth(id: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpEnableAuth(id) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpEnableAuth(pspNapiAddon, id)
 
 public actual fun sceHttpEnableCache(id: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpEnableCache(id) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpEnableCache(pspNapiAddon, id)
 
 public actual fun sceHttpEndCache(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpEndCache() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpEndCache(pspNapiAddon)
 
 public actual fun sceHttpGetAllHeader(request: Int, header: MutPtr, headerSize: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpGetAllHeader(request, header.rawAddress.toString(), headerSize.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpGetAllHeader(pspNapiAddon, request, header.rawAddress.toString(), headerSize.rawAddress.toString())
 
 public actual fun sceHttpGetNetworkErrno(request: Int, errNum: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpGetNetworkErrno(request, errNum.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpGetNetworkErrno(pspNapiAddon, request, errNum.rawAddress.toString())
 
 public actual fun sceHttpGetProxy(id: Int, activateFlag: MutPtr, mode: MutPtr, proxyHost: MutPtr, len: ULong, proxyPort: MutPtr): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpGetProxy(id, activateFlag.rawAddress.toString(), mode.rawAddress.toString(), proxyHost.rawAddress.toString(), len.toString(), proxyPort.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpGetProxy(pspNapiAddon, id, activateFlag.rawAddress.toString(), mode.rawAddress.toString(), proxyHost.rawAddress.toString(), len.toLong().toString(), proxyPort.rawAddress.toString())
 
 public actual fun sceHttpInitCache(maxSize: ULong): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpInitCache(maxSize.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpInitCache(pspNapiAddon, maxSize.toLong().toString())
 
-public actual fun sceHttpSetAuthInfoCB(id: Int, cbfunc: HttpPasswordCB): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpSetAuthInfoCB(id, 0L.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceHttpSetAuthInfoCB(id: Int, cbfunc: CFnPtr?): Int =
+    wasmLibcPspSceHttpSetAuthInfoCB(pspNapiAddon, id, (cbfunc?.rawAddress ?: 0L).toString())
 
 public actual fun sceHttpSetProxy(id: Int, activateFlag: Int, mode: Int, newProxyHost: ConstPtr, newProxyPort: UShort): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpSetProxy(id, activateFlag, mode, newProxyHost.rawAddress.toString(), newProxyPort.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpSetProxy(pspNapiAddon, id, activateFlag, mode, newProxyHost.rawAddress.toString(), newProxyPort.toInt())
 
 public actual fun sceHttpSetResHeaderMaxSize(id: Int, headerSize: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpSetResHeaderMaxSize(id, headerSize.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceHttpSetResHeaderMaxSize(pspNapiAddon, id, headerSize.toInt())
 
-public actual fun sceHttpSetMallocFunction(mallocFunc: HttpMallocFunction, freeFunc: HttpFreeFunction, reallocFunc: HttpReallocFunction): Int =
-    if (pspNapiAvailable) wasmLibcPspSceHttpSetMallocFunction(0L.toString(), 0L.toString(), 0L.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceHttpSetMallocFunction(mallocFunc: CFnPtr?, freeFunc: CFnPtr?, reallocFunc: CFnPtr?): Int =
+    wasmLibcPspSceHttpSetMallocFunction(pspNapiAddon, (mallocFunc?.rawAddress ?: 0L).toString(), (freeFunc?.rawAddress ?: 0L).toString(), (reallocFunc?.rawAddress ?: 0L).toString())
 
 public actual fun sceNetResolverInit(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetResolverInit() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetResolverInit(pspNapiAddon)
 
 public actual fun sceNetResolverCreate(rid: MutPtr, buf: MutPtr, bufLength: UInt): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetResolverCreate(rid.rawAddress.toString(), buf.rawAddress.toString(), bufLength.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetResolverCreate(pspNapiAddon, rid.rawAddress.toString(), buf.rawAddress.toString(), bufLength.toInt())
 
 public actual fun sceNetResolverDelete(rid: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetResolverDelete(rid) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetResolverDelete(pspNapiAddon, rid)
 
 public actual fun sceNetResolverStartNtoA(rid: Int, hostname: ConstPtr, addr: MutPtr, timeout: UInt, retry: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetResolverStartNtoA(rid, hostname.rawAddress.toString(), addr.rawAddress.toString(), timeout.toInt(), retry) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetResolverStartNtoA(pspNapiAddon, rid, hostname.rawAddress.toString(), addr.rawAddress.toString(), timeout.toInt(), retry)
 
 public actual fun sceNetResolverStartAtoN(rid: Int, addr: ConstPtr, hostname: MutPtr, hostnameLen: UInt, timeout: UInt, retry: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetResolverStartAtoN(rid, addr.rawAddress.toString(), hostname.rawAddress.toString(), hostnameLen.toInt(), timeout.toInt(), retry) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetResolverStartAtoN(pspNapiAddon, rid, addr.rawAddress.toString(), hostname.rawAddress.toString(), hostnameLen.toInt(), timeout.toInt(), retry)
 
 public actual fun sceNetResolverStop(rid: Int): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetResolverStop(rid) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetResolverStop(pspNapiAddon, rid)
 
 public actual fun sceNetResolverTerm(): Int =
-    if (pspNapiAvailable) wasmLibcPspSceNetResolverTerm() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcPspSceNetResolverTerm(pspNapiAddon)

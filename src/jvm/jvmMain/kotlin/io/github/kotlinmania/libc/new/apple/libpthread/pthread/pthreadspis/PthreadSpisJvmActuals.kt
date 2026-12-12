@@ -1,13 +1,14 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.new.apple.libpthread.pthread.pthreadspis
 
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-private object NewAppleLibpthreadPthreadPthreadspisPthreadSpisJniBridge {
+private object NewAppleLibpthreadPthreadPthreadSpisJniBridge {
     init {
         loadNativeLibrary()
     }
@@ -43,8 +44,25 @@ private object NewAppleLibpthreadPthreadPthreadspisPthreadSpisJniBridge {
                 return
             }
         }
-        val resourcePath = "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName"
-        val stream = NewAppleLibpthreadPthreadPthreadspisPthreadSpisJniBridge::class.java.classLoader?.getResourceAsStream(resourcePath)
+        val preferDebug =
+            System.getProperty("kotlinmania.ffi.debug", "").equals("true", ignoreCase = true) ||
+                System.getenv("KOTLINMANIA_FFI_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
+        val resourcePaths =
+            if (preferDebug) {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                )
+            } else {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                )
+            }
+        val stream =
+            resourcePaths.firstNotNullOfOrNull { path ->
+                NewAppleLibpthreadPthreadPthreadSpisJniBridge::class.java.classLoader?.getResourceAsStream(path)
+            }
         if (stream != null) {
             val suffix = "." + libFileName.substringAfterLast('.')
             val extracted =
@@ -64,8 +82,8 @@ private object NewAppleLibpthreadPthreadPthreadspisPthreadSpisJniBridge {
     }
 
     @JvmStatic
-    external fun libcNewAppleLibpthreadPthreadPthreadspisPthreadSpisPthreadCreateFromMachThread(thread: Long, attr: Long, f: Long, value: Long): Int
+    external fun libcNewAppleLibpthreadPthreadPthreadSpisPthreadCreateFromMachThread(thread: Long, attr: Long, f: Long, value: Long): Int
 }
 
-public actual fun pthreadCreateFromMachThread(thread: MutPtr, attr: ConstPtr, f: PthreadCreateFromMachThreadFCallback, value: MutPtr): CInt =
-    NewAppleLibpthreadPthreadPthreadspisPthreadSpisJniBridge.libcNewAppleLibpthreadPthreadPthreadspisPthreadSpisPthreadCreateFromMachThread(thread.rawAddress, attr.rawAddress, 0L, value.rawAddress)
+public actual fun pthreadCreateFromMachThread(thread: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
+    NewAppleLibpthreadPthreadPthreadSpisJniBridge.libcNewAppleLibpthreadPthreadPthreadSpisPthreadCreateFromMachThread(thread.rawAddress, attr.rawAddress, f.rawAddress, value.rawAddress)

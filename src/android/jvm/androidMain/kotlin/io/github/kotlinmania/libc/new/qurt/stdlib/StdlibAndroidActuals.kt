@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.new.qurt.stdlib
 
@@ -15,6 +15,10 @@ import io.github.kotlinmania.libc.new.qurt.DivT
 import io.github.kotlinmania.libc.new.qurt.LdivT
 import io.github.kotlinmania.libc.new.qurt.LldivT
 import io.github.kotlinmania.libc.new.qurt.SizeT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
+import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -100,6 +104,15 @@ private object NewQurtStdlibJniBridge {
 
     @JvmStatic
     external fun libcNewQurtStdlibLlabs(j: Long): Long
+
+    @JvmStatic
+    external fun libcNewQurtStdlibDiv(numer: Int, denom: Int, kmRetAddr: Long)
+
+    @JvmStatic
+    external fun libcNewQurtStdlibLdiv(numer: Long, denom: Long, kmRetAddr: Long)
+
+    @JvmStatic
+    external fun libcNewQurtStdlibLldiv(numer: Long, denom: Long, kmRetAddr: Long)
 }
 
 public actual fun malloc(size: SizeT): MutPtr =
@@ -117,16 +130,16 @@ public actual fun free(ptr: MutPtr) {
 
 public actual fun abort(): Nothing {
     NewQurtStdlibJniBridge.libcNewQurtStdlibAbort()
-    error("Unreachable noreturn C function abort")
+    kmAbort()
 }
 
 public actual fun exit(status: CInt): Nothing {
     NewQurtStdlibJniBridge.libcNewQurtStdlibExit(status)
-    error("Unreachable noreturn C function exit")
+    kmAbort()
 }
 
-public actual fun atexit(function: AtexitFunctionCallback): CInt =
-    NewQurtStdlibJniBridge.libcNewQurtStdlibAtexit(0L)
+public actual fun atexit(function: CFnPtr): CInt =
+    NewQurtStdlibJniBridge.libcNewQurtStdlibAtexit(function.rawAddress)
 
 public actual fun getenv(name: ConstPtr): MutPtr =
     MutPtr(NewQurtStdlibJniBridge.libcNewQurtStdlibGetenv(name.rawAddress))
@@ -171,12 +184,12 @@ public actual fun srand(seed: CUint) {
     NewQurtStdlibJniBridge.libcNewQurtStdlibSrand(seed.toInt())
 }
 
-public actual fun qsort(base: MutPtr, nmemb: SizeT, size: SizeT, compar: QsortComparCallback) {
-    NewQurtStdlibJniBridge.libcNewQurtStdlibQsort(base.rawAddress, nmemb.toLong(), size.toLong(), 0L)
+public actual fun qsort(base: MutPtr, nmemb: SizeT, size: SizeT, compar: CFnPtr) {
+    NewQurtStdlibJniBridge.libcNewQurtStdlibQsort(base.rawAddress, nmemb.toLong(), size.toLong(), compar.rawAddress)
 }
 
-public actual fun bsearch(key: ConstPtr, base: ConstPtr, nmemb: SizeT, size: SizeT, compar: QsortComparCallback): MutPtr =
-    MutPtr(NewQurtStdlibJniBridge.libcNewQurtStdlibBsearch(key.rawAddress, base.rawAddress, nmemb.toLong(), size.toLong(), 0L))
+public actual fun bsearch(key: ConstPtr, base: ConstPtr, nmemb: SizeT, size: SizeT, compar: CFnPtr): MutPtr =
+    MutPtr(NewQurtStdlibJniBridge.libcNewQurtStdlibBsearch(key.rawAddress, base.rawAddress, nmemb.toLong(), size.toLong(), compar.rawAddress))
 
 public actual fun abs(j: CInt): CInt =
     NewQurtStdlibJniBridge.libcNewQurtStdlibAbs(j)
@@ -187,11 +200,44 @@ public actual fun labs(j: CLong): CLong =
 public actual fun llabs(j: CLonglong): CLonglong =
     NewQurtStdlibJniBridge.libcNewQurtStdlibLlabs(j)
 
-public actual fun div(numer: CInt, denom: CInt): DivT =
-    DivT()
+public actual fun div(numer: CInt, denom: CInt): DivT {
+    val kmRetLayout = DivT.typeLayout()
+    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
+    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
+    var kmRetAddr = 0L
+    try {
+        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
+        NewQurtStdlibJniBridge.libcNewQurtStdlibDiv(numer, denom, kmRetAddr)
+        return kmRetLayout.readNative(kmRetAddr)
+    } finally {
+        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
+    }
+}
 
-public actual fun ldiv(numer: CLong, denom: CLong): LdivT =
-    LdivT()
+public actual fun ldiv(numer: CLong, denom: CLong): LdivT {
+    val kmRetLayout = LdivT.typeLayout()
+    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
+    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
+    var kmRetAddr = 0L
+    try {
+        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
+        NewQurtStdlibJniBridge.libcNewQurtStdlibLdiv(numer, denom, kmRetAddr)
+        return kmRetLayout.readNative(kmRetAddr)
+    } finally {
+        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
+    }
+}
 
-public actual fun lldiv(numer: CLonglong, denom: CLonglong): LldivT =
-    LldivT()
+public actual fun lldiv(numer: CLonglong, denom: CLonglong): LldivT {
+    val kmRetLayout = LldivT.typeLayout()
+    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
+    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
+    var kmRetAddr = 0L
+    try {
+        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
+        NewQurtStdlibJniBridge.libcNewQurtStdlibLldiv(numer, denom, kmRetAddr)
+        return kmRetLayout.readNative(kmRetAddr)
+    } finally {
+        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
+    }
+}

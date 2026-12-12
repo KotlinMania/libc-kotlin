@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.js.ExperimentalWasmJsInterop::class)
+@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmJsInterop::class)
 
 package io.github.kotlinmania.libc.unix.bsd.apple
 
@@ -18,1702 +18,1630 @@ import io.github.kotlinmania.libc.unix.bsd.OffT
 import io.github.kotlinmania.libc.unix.bsd.PthreadT
 import io.github.kotlinmania.libc.unix.bsd.SocklenT
 import io.github.kotlinmania.libc.unix.bsd.apple.b64.aarch64.BooleanT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
+import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-@JsFun("() => { if (typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc !== null; if (typeof process === 'undefined' || !process.versions || !process.versions.node) { globalThis.__km_napi_libc = null; return false; } var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) { globalThis.__km_napi_libc = null; return false; } try { globalThis.__km_napi_libc = req('@kotlinmania/libc-native-bindings'); return true; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { globalThis.__km_napi_libc = req(c); return true; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } globalThis.__km_napi_libc = null; return false; }")
-private external fun initUnixBsdAppleNapiAddon(): Boolean
+@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
+private external fun loadUnixBsdAppleNapiAddon(): JsAny?
 
-private val unixBsdAppleNapiAvailable: Boolean = initUnixBsdAppleNapiAddon()
+private val unixBsdAppleNapiAddon: JsAny? = loadUnixBsdAppleNapiAddon()
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdAppleGetMACHTASKSELF()")
-private external fun wasmLibcUnixBsdAppleGetMACHTASKSELF(): Int
+@JsFun("(addon) => addon.libcUnixBsdAppleGetMACHTASKSELF()")
+private external fun wasmLibcUnixBsdAppleGetMACHTASKSELF(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleSetMACHTASKSELF(p0)")
-private external fun wasmLibcUnixBsdAppleSetMACHTASKSELF(p0: Int)
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleSetMACHTASKSELF(p0)")
+private external fun wasmLibcUnixBsdAppleSetMACHTASKSELF(addon: JsAny?, p0: Int)
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdAppleGetVMPAGESIZE()")
-private external fun wasmLibcUnixBsdAppleGetVMPAGESIZE(): String
+@JsFun("(addon) => addon.libcUnixBsdAppleGetVMPAGESIZE()")
+private external fun wasmLibcUnixBsdAppleGetVMPAGESIZE(addon: JsAny?): String
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdAppleSetgrent()")
-private external fun wasmLibcUnixBsdAppleSetgrent()
+@JsFun("(addon) => addon.libcUnixBsdAppleSetgrent()")
+private external fun wasmLibcUnixBsdAppleSetgrent(addon: JsAny?)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleDaemon(p0, p1)")
-private external fun wasmLibcUnixBsdAppleDaemon(p0: Int, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleDaemon(p0, p1)")
+private external fun wasmLibcUnixBsdAppleDaemon(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleSemDestroy(p0)")
-private external fun wasmLibcUnixBsdAppleSemDestroy(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleSemDestroy(p0)")
+private external fun wasmLibcUnixBsdAppleSemDestroy(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleSemInit(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleSemInit(p0: String, p1: Int, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleSemInit(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleSemInit(addon: JsAny?, p0: String, p1: Int, p2: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleAioRead(p0)")
-private external fun wasmLibcUnixBsdAppleAioRead(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleAioRead(p0)")
+private external fun wasmLibcUnixBsdAppleAioRead(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleAioWrite(p0)")
-private external fun wasmLibcUnixBsdAppleAioWrite(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleAioWrite(p0)")
+private external fun wasmLibcUnixBsdAppleAioWrite(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleAioFsync(p0, p1)")
-private external fun wasmLibcUnixBsdAppleAioFsync(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleAioFsync(p0, p1)")
+private external fun wasmLibcUnixBsdAppleAioFsync(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleAioError(p0)")
-private external fun wasmLibcUnixBsdAppleAioError(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleAioError(p0)")
+private external fun wasmLibcUnixBsdAppleAioError(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleAioReturn(p0)")
-private external fun wasmLibcUnixBsdAppleAioReturn(p0: String): String
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleAioReturn(p0)")
+private external fun wasmLibcUnixBsdAppleAioReturn(addon: JsAny?, p0: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleAioSuspend(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleAioSuspend(p0: String, p1: Int, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleAioSuspend(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleAioSuspend(addon: JsAny?, p0: String, p1: Int, p2: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleAioCancel(p0, p1)")
-private external fun wasmLibcUnixBsdAppleAioCancel(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleAioCancel(p0, p1)")
+private external fun wasmLibcUnixBsdAppleAioCancel(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleChflags(p0, p1)")
-private external fun wasmLibcUnixBsdAppleChflags(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleChflags(p0, p1)")
+private external fun wasmLibcUnixBsdAppleChflags(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleFchflags(p0, p1)")
-private external fun wasmLibcUnixBsdAppleFchflags(p0: Int, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleFchflags(p0, p1)")
+private external fun wasmLibcUnixBsdAppleFchflags(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleClockGetres(p0, p1)")
-private external fun wasmLibcUnixBsdAppleClockGetres(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleClockGetres(p0, p1)")
+private external fun wasmLibcUnixBsdAppleClockGetres(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleClockGettime(p0, p1)")
-private external fun wasmLibcUnixBsdAppleClockGettime(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleClockGettime(p0, p1)")
+private external fun wasmLibcUnixBsdAppleClockGettime(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdAppleLioListio(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdAppleLioListio(p0: Int, p1: String, p2: Int, p3: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdAppleLioListio(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdAppleLioListio(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleDirfd(p0)")
-private external fun wasmLibcUnixBsdAppleDirfd(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleDirfd(p0)")
+private external fun wasmLibcUnixBsdAppleDirfd(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleLutimes(p0, p1)")
-private external fun wasmLibcUnixBsdAppleLutimes(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleLutimes(p0, p1)")
+private external fun wasmLibcUnixBsdAppleLutimes(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleGettimeofday(p0, p1)")
-private external fun wasmLibcUnixBsdAppleGettimeofday(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleGettimeofday(p0, p1)")
+private external fun wasmLibcUnixBsdAppleGettimeofday(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdAppleGetutxent()")
-private external fun wasmLibcUnixBsdAppleGetutxent(): String
+@JsFun("(addon) => addon.libcUnixBsdAppleGetutxent()")
+private external fun wasmLibcUnixBsdAppleGetutxent(addon: JsAny?): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleGetutxid(p0)")
-private external fun wasmLibcUnixBsdAppleGetutxid(p0: String): String
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleGetutxid(p0)")
+private external fun wasmLibcUnixBsdAppleGetutxid(addon: JsAny?, p0: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleGetutxline(p0)")
-private external fun wasmLibcUnixBsdAppleGetutxline(p0: String): String
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleGetutxline(p0)")
+private external fun wasmLibcUnixBsdAppleGetutxline(addon: JsAny?, p0: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdApplePututxline(p0)")
-private external fun wasmLibcUnixBsdApplePututxline(p0: String): String
+@JsFun("(addon, p0) => addon.libcUnixBsdApplePututxline(p0)")
+private external fun wasmLibcUnixBsdApplePututxline(addon: JsAny?, p0: String): String
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdAppleSetutxent()")
-private external fun wasmLibcUnixBsdAppleSetutxent()
+@JsFun("(addon) => addon.libcUnixBsdAppleSetutxent()")
+private external fun wasmLibcUnixBsdAppleSetutxent(addon: JsAny?)
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdAppleEndutxent()")
-private external fun wasmLibcUnixBsdAppleEndutxent()
+@JsFun("(addon) => addon.libcUnixBsdAppleEndutxent()")
+private external fun wasmLibcUnixBsdAppleEndutxent(addon: JsAny?)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleUtmpxname(p0)")
-private external fun wasmLibcUnixBsdAppleUtmpxname(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleUtmpxname(p0)")
+private external fun wasmLibcUnixBsdAppleUtmpxname(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleAsctime(p0)")
-private external fun wasmLibcUnixBsdAppleAsctime(p0: String): String
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleAsctime(p0)")
+private external fun wasmLibcUnixBsdAppleAsctime(addon: JsAny?, p0: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleCtime(p0)")
-private external fun wasmLibcUnixBsdAppleCtime(p0: String): String
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleCtime(p0)")
+private external fun wasmLibcUnixBsdAppleCtime(addon: JsAny?, p0: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleGetdate(p0)")
-private external fun wasmLibcUnixBsdAppleGetdate(p0: String): String
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleGetdate(p0)")
+private external fun wasmLibcUnixBsdAppleGetdate(addon: JsAny?, p0: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleStrptime(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleStrptime(p0: String, p1: String, p2: String): String
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleStrptime(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleStrptime(addon: JsAny?, p0: String, p1: String, p2: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleAsctimeR(p0, p1)")
-private external fun wasmLibcUnixBsdAppleAsctimeR(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleAsctimeR(p0, p1)")
+private external fun wasmLibcUnixBsdAppleAsctimeR(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleCtimeR(p0, p1)")
-private external fun wasmLibcUnixBsdAppleCtimeR(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleCtimeR(p0, p1)")
+private external fun wasmLibcUnixBsdAppleCtimeR(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcUnixBsdAppleGetnameinfo(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcUnixBsdAppleGetnameinfo(p0: String, p1: Int, p2: String, p3: Int, p4: String, p5: Int, p6: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcUnixBsdAppleGetnameinfo(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcUnixBsdAppleGetnameinfo(addon: JsAny?, p0: String, p1: Int, p2: String, p3: Int, p4: String, p5: Int, p6: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleMincore(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleMincore(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleMincore(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleMincore(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleSysctlnametomib(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleSysctlnametomib(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleSysctlnametomib(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleSysctlnametomib(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleMprotect(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleMprotect(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleMprotect(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleMprotect(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleSemget(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleSemget(p0: Int, p1: Int, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleSemget(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleSemget(addon: JsAny?, p0: Int, p1: Int, p2: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6, p7) => globalThis.__km_napi_libc.libcUnixBsdAppleSemctl(p0, p1, p2, p3, p4, p5, p6, p7)")
-private external fun wasmLibcUnixBsdAppleSemctl(p0: Int, p1: Int, p2: Int, p3: Int, p4: String, p5: String, p6: String, p7: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6, p7) => addon.libcUnixBsdAppleSemctl(p0, p1, p2, p3, p4, p5, p6, p7)")
+private external fun wasmLibcUnixBsdAppleSemctl(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: Int, p4: String, p5: String, p6: String, p7: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleSemop(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleSemop(p0: Int, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleSemop(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleSemop(addon: JsAny?, p0: Int, p1: String, p2: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcUnixBsdAppleShmOpen(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcUnixBsdAppleShmOpen(p0: String, p1: Int, p2: Int, p3: String, p4: String, p5: String, p6: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcUnixBsdAppleShmOpen(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcUnixBsdAppleShmOpen(addon: JsAny?, p0: String, p1: Int, p2: Int, p3: String, p4: String, p5: String, p6: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleFtok(p0, p1)")
-private external fun wasmLibcUnixBsdAppleFtok(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleFtok(p0, p1)")
+private external fun wasmLibcUnixBsdAppleFtok(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleShmat(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleShmat(p0: Int, p1: String, p2: Int): String
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleShmat(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleShmat(addon: JsAny?, p0: Int, p1: String, p2: Int): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleShmdt(p0)")
-private external fun wasmLibcUnixBsdAppleShmdt(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleShmdt(p0)")
+private external fun wasmLibcUnixBsdAppleShmdt(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleShmctl(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleShmctl(p0: Int, p1: Int, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleShmctl(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleShmctl(addon: JsAny?, p0: Int, p1: Int, p2: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleShmget(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleShmget(p0: Int, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleShmget(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleShmget(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixBsdAppleSysctl(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixBsdAppleSysctl(p0: String, p1: Int, p2: String, p3: String, p4: String, p5: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixBsdAppleSysctl(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixBsdAppleSysctl(addon: JsAny?, p0: String, p1: Int, p2: String, p3: String, p4: String, p5: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdAppleSysctlbyname(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdAppleSysctlbyname(p0: String, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdAppleSysctlbyname(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdAppleSysctlbyname(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdAppleMachAbsoluteTime()")
-private external fun wasmLibcUnixBsdAppleMachAbsoluteTime(): String
+@JsFun("(addon) => addon.libcUnixBsdAppleMachAbsoluteTime()")
+private external fun wasmLibcUnixBsdAppleMachAbsoluteTime(addon: JsAny?): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleMachTimebaseInfo(p0)")
-private external fun wasmLibcUnixBsdAppleMachTimebaseInfo(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleMachTimebaseInfo(p0)")
+private external fun wasmLibcUnixBsdAppleMachTimebaseInfo(addon: JsAny?, p0: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdAppleMachHostSelf()")
-private external fun wasmLibcUnixBsdAppleMachHostSelf(): Int
+@JsFun("(addon) => addon.libcUnixBsdAppleMachHostSelf()")
+private external fun wasmLibcUnixBsdAppleMachHostSelf(addon: JsAny?): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdAppleMachThreadSelf()")
-private external fun wasmLibcUnixBsdAppleMachThreadSelf(): Int
+@JsFun("(addon) => addon.libcUnixBsdAppleMachThreadSelf()")
+private external fun wasmLibcUnixBsdAppleMachThreadSelf(addon: JsAny?): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdApplePthreadCondTimedwaitRelativeNp(p0, p1, p2)")
-private external fun wasmLibcUnixBsdApplePthreadCondTimedwaitRelativeNp(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdApplePthreadCondTimedwaitRelativeNp(p0, p1, p2)")
+private external fun wasmLibcUnixBsdApplePthreadCondTimedwaitRelativeNp(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdApplePthreadAttrGetscope(p0, p1)")
-private external fun wasmLibcUnixBsdApplePthreadAttrGetscope(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdApplePthreadAttrGetscope(p0, p1)")
+private external fun wasmLibcUnixBsdApplePthreadAttrGetscope(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdApplePthreadAttrGetstackaddr(p0, p1)")
-private external fun wasmLibcUnixBsdApplePthreadAttrGetstackaddr(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdApplePthreadAttrGetstackaddr(p0, p1)")
+private external fun wasmLibcUnixBsdApplePthreadAttrGetstackaddr(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdApplePthreadAttrGetdetachstate(p0, p1)")
-private external fun wasmLibcUnixBsdApplePthreadAttrGetdetachstate(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdApplePthreadAttrGetdetachstate(p0, p1)")
+private external fun wasmLibcUnixBsdApplePthreadAttrGetdetachstate(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdApplePthreadAttrSetscope(p0, p1)")
-private external fun wasmLibcUnixBsdApplePthreadAttrSetscope(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdApplePthreadAttrSetscope(p0, p1)")
+private external fun wasmLibcUnixBsdApplePthreadAttrSetscope(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdApplePthreadAttrSetstackaddr(p0, p1)")
-private external fun wasmLibcUnixBsdApplePthreadAttrSetstackaddr(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdApplePthreadAttrSetstackaddr(p0, p1)")
+private external fun wasmLibcUnixBsdApplePthreadAttrSetstackaddr(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdApplePthreadSetnameNp(p0)")
-private external fun wasmLibcUnixBsdApplePthreadSetnameNp(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixBsdApplePthreadSetnameNp(p0)")
+private external fun wasmLibcUnixBsdApplePthreadSetnameNp(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdApplePthreadGetnameNp(p0, p1, p2)")
-private external fun wasmLibcUnixBsdApplePthreadGetnameNp(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdApplePthreadGetnameNp(p0, p1, p2)")
+private external fun wasmLibcUnixBsdApplePthreadGetnameNp(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdApplePthreadMachThreadNp(p0)")
-private external fun wasmLibcUnixBsdApplePthreadMachThreadNp(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixBsdApplePthreadMachThreadNp(p0)")
+private external fun wasmLibcUnixBsdApplePthreadMachThreadNp(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdApplePthreadFromMachThreadNp(p0)")
-private external fun wasmLibcUnixBsdApplePthreadFromMachThreadNp(p0: Int): String
+@JsFun("(addon, p0) => addon.libcUnixBsdApplePthreadFromMachThreadNp(p0)")
+private external fun wasmLibcUnixBsdApplePthreadFromMachThreadNp(addon: JsAny?, p0: Int): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdApplePthreadGetStackaddrNp(p0)")
-private external fun wasmLibcUnixBsdApplePthreadGetStackaddrNp(p0: String): String
+@JsFun("(addon, p0) => addon.libcUnixBsdApplePthreadGetStackaddrNp(p0)")
+private external fun wasmLibcUnixBsdApplePthreadGetStackaddrNp(addon: JsAny?, p0: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdApplePthreadGetStacksizeNp(p0)")
-private external fun wasmLibcUnixBsdApplePthreadGetStacksizeNp(p0: String): String
+@JsFun("(addon, p0) => addon.libcUnixBsdApplePthreadGetStacksizeNp(p0)")
+private external fun wasmLibcUnixBsdApplePthreadGetStacksizeNp(addon: JsAny?, p0: String): String
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdApplePthreadMainNp()")
-private external fun wasmLibcUnixBsdApplePthreadMainNp(): Int
+@JsFun("(addon) => addon.libcUnixBsdApplePthreadMainNp()")
+private external fun wasmLibcUnixBsdApplePthreadMainNp(addon: JsAny?): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdApplePthreadThreadidNp(p0, p1)")
-private external fun wasmLibcUnixBsdApplePthreadThreadidNp(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdApplePthreadThreadidNp(p0, p1)")
+private external fun wasmLibcUnixBsdApplePthreadThreadidNp(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdApplePthreadJitWriteProtectNp(p0)")
-private external fun wasmLibcUnixBsdApplePthreadJitWriteProtectNp(p0: Int)
+@JsFun("(addon, p0) => addon.libcUnixBsdApplePthreadJitWriteProtectNp(p0)")
+private external fun wasmLibcUnixBsdApplePthreadJitWriteProtectNp(addon: JsAny?, p0: Int)
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdApplePthreadJitWriteProtectSupportedNp()")
-private external fun wasmLibcUnixBsdApplePthreadJitWriteProtectSupportedNp(): Int
+@JsFun("(addon) => addon.libcUnixBsdApplePthreadJitWriteProtectSupportedNp()")
+private external fun wasmLibcUnixBsdApplePthreadJitWriteProtectSupportedNp(addon: JsAny?): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdApplePthreadJitWriteWithCallbackNp(p0, p1)")
-private external fun wasmLibcUnixBsdApplePthreadJitWriteWithCallbackNp(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdApplePthreadJitWriteWithCallbackNp(p0, p1)")
+private external fun wasmLibcUnixBsdApplePthreadJitWriteWithCallbackNp(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdApplePthreadJitWriteFreezeCallbacksNp()")
-private external fun wasmLibcUnixBsdApplePthreadJitWriteFreezeCallbacksNp()
+@JsFun("(addon) => addon.libcUnixBsdApplePthreadJitWriteFreezeCallbacksNp()")
+private external fun wasmLibcUnixBsdApplePthreadJitWriteFreezeCallbacksNp(addon: JsAny?)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdApplePthreadCpuNumberNp(p0)")
-private external fun wasmLibcUnixBsdApplePthreadCpuNumberNp(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixBsdApplePthreadCpuNumberNp(p0)")
+private external fun wasmLibcUnixBsdApplePthreadCpuNumberNp(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdAppleOsSyncWaitOnAddress(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdAppleOsSyncWaitOnAddress(p0: String, p1: String, p2: String, p3: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdAppleOsSyncWaitOnAddress(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdAppleOsSyncWaitOnAddress(addon: JsAny?, p0: String, p1: String, p2: String, p3: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixBsdAppleOsSyncWaitOnAddressWithDeadline(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixBsdAppleOsSyncWaitOnAddressWithDeadline(p0: String, p1: String, p2: String, p3: Int, p4: Int, p5: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixBsdAppleOsSyncWaitOnAddressWithDeadline(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixBsdAppleOsSyncWaitOnAddressWithDeadline(addon: JsAny?, p0: String, p1: String, p2: String, p3: Int, p4: Int, p5: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixBsdAppleOsSyncWaitOnAddressWithTimeout(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixBsdAppleOsSyncWaitOnAddressWithTimeout(p0: String, p1: String, p2: String, p3: Int, p4: Int, p5: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixBsdAppleOsSyncWaitOnAddressWithTimeout(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixBsdAppleOsSyncWaitOnAddressWithTimeout(addon: JsAny?, p0: String, p1: String, p2: String, p3: Int, p4: Int, p5: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleOsSyncWakeByAddressAny(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleOsSyncWakeByAddressAny(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleOsSyncWakeByAddressAny(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleOsSyncWakeByAddressAny(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleOsSyncWakeByAddressAll(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleOsSyncWakeByAddressAll(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleOsSyncWakeByAddressAll(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleOsSyncWakeByAddressAll(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleOsUnfairLockLock(p0)")
-private external fun wasmLibcUnixBsdAppleOsUnfairLockLock(p0: String)
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleOsUnfairLockLock(p0)")
+private external fun wasmLibcUnixBsdAppleOsUnfairLockLock(addon: JsAny?, p0: String)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleOsUnfairLockTrylock(p0)")
-private external fun wasmLibcUnixBsdAppleOsUnfairLockTrylock(p0: String): Boolean
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleOsUnfairLockTrylock(p0)")
+private external fun wasmLibcUnixBsdAppleOsUnfairLockTrylock(addon: JsAny?, p0: String): Boolean
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleOsUnfairLockUnlock(p0)")
-private external fun wasmLibcUnixBsdAppleOsUnfairLockUnlock(p0: String)
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleOsUnfairLockUnlock(p0)")
+private external fun wasmLibcUnixBsdAppleOsUnfairLockUnlock(addon: JsAny?, p0: String)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleOsUnfairLockAssertOwner(p0)")
-private external fun wasmLibcUnixBsdAppleOsUnfairLockAssertOwner(p0: String)
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleOsUnfairLockAssertOwner(p0)")
+private external fun wasmLibcUnixBsdAppleOsUnfairLockAssertOwner(addon: JsAny?, p0: String)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleOsUnfairLockAssertNotOwner(p0)")
-private external fun wasmLibcUnixBsdAppleOsUnfairLockAssertNotOwner(p0: String)
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleOsUnfairLockAssertNotOwner(p0)")
+private external fun wasmLibcUnixBsdAppleOsUnfairLockAssertNotOwner(addon: JsAny?, p0: String)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleOsLogCreate(p0, p1)")
-private external fun wasmLibcUnixBsdAppleOsLogCreate(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleOsLogCreate(p0, p1)")
+private external fun wasmLibcUnixBsdAppleOsLogCreate(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleOsLogTypeEnabled(p0, p1)")
-private external fun wasmLibcUnixBsdAppleOsLogTypeEnabled(p0: String, p1: Int): Boolean
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleOsLogTypeEnabled(p0, p1)")
+private external fun wasmLibcUnixBsdAppleOsLogTypeEnabled(addon: JsAny?, p0: String, p1: Int): Boolean
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleOsSignpostIdMakeWithPointer(p0, p1)")
-private external fun wasmLibcUnixBsdAppleOsSignpostIdMakeWithPointer(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleOsSignpostIdMakeWithPointer(p0, p1)")
+private external fun wasmLibcUnixBsdAppleOsSignpostIdMakeWithPointer(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleOsSignpostIdGenerate(p0)")
-private external fun wasmLibcUnixBsdAppleOsSignpostIdGenerate(p0: String): String
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleOsSignpostIdGenerate(p0)")
+private external fun wasmLibcUnixBsdAppleOsSignpostIdGenerate(addon: JsAny?, p0: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleOsSignpostEnabled(p0)")
-private external fun wasmLibcUnixBsdAppleOsSignpostEnabled(p0: String): Boolean
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleOsSignpostEnabled(p0)")
+private external fun wasmLibcUnixBsdAppleOsSignpostEnabled(addon: JsAny?, p0: String): Boolean
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdAppleThreadPolicySet(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdAppleThreadPolicySet(p0: String, p1: Int, p2: String, p3: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdAppleThreadPolicySet(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdAppleThreadPolicySet(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdAppleThreadPolicyGet(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdAppleThreadPolicyGet(p0: String, p1: Int, p2: String, p3: String, p4: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdAppleThreadPolicyGet(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdAppleThreadPolicyGet(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String, p4: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdAppleThreadInfo(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdAppleThreadInfo(p0: Int, p1: Int, p2: String, p3: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdAppleThreadInfo(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdAppleThreadInfo(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdAppleError()")
-private external fun wasmLibcUnixBsdAppleError(): String
+@JsFun("(addon) => addon.libcUnixBsdAppleError()")
+private external fun wasmLibcUnixBsdAppleError(addon: JsAny?): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleBacktrace(p0, p1)")
-private external fun wasmLibcUnixBsdAppleBacktrace(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleBacktrace(p0, p1)")
+private external fun wasmLibcUnixBsdAppleBacktrace(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleBacktraceSymbols(p0, p1)")
-private external fun wasmLibcUnixBsdAppleBacktraceSymbols(p0: String, p1: Int): String
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleBacktraceSymbols(p0, p1)")
+private external fun wasmLibcUnixBsdAppleBacktraceSymbols(addon: JsAny?, p0: String, p1: Int): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleBacktraceSymbolsFd(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleBacktraceSymbolsFd(p0: String, p1: Int, p2: Int)
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleBacktraceSymbolsFd(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleBacktraceSymbolsFd(addon: JsAny?, p0: String, p1: Int, p2: Int)
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleBacktraceFromFp(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleBacktraceFromFp(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleBacktraceFromFp(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleBacktraceFromFp(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleBacktraceImageOffsets(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleBacktraceImageOffsets(p0: String, p1: String, p2: Int)
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleBacktraceImageOffsets(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleBacktraceImageOffsets(addon: JsAny?, p0: String, p1: String, p2: Int)
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleBacktraceAsync(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleBacktraceAsync(p0: String, p1: String, p2: String): String
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleBacktraceAsync(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleBacktraceAsync(addon: JsAny?, p0: String, p1: String, p2: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleStatfs(p0, p1)")
-private external fun wasmLibcUnixBsdAppleStatfs(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleStatfs(p0, p1)")
+private external fun wasmLibcUnixBsdAppleStatfs(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleFstatfs(p0, p1)")
-private external fun wasmLibcUnixBsdAppleFstatfs(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleFstatfs(p0, p1)")
+private external fun wasmLibcUnixBsdAppleFstatfs(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixBsdAppleKevent(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixBsdAppleKevent(p0: Int, p1: String, p2: Int, p3: String, p4: Int, p5: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixBsdAppleKevent(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixBsdAppleKevent(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String, p4: Int, p5: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcUnixBsdAppleKevent64(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcUnixBsdAppleKevent64(p0: Int, p1: String, p2: Int, p3: String, p4: Int, p5: Int, p6: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcUnixBsdAppleKevent64(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcUnixBsdAppleKevent64(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String, p4: Int, p5: Int, p6: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdAppleMount(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdAppleMount(p0: String, p1: String, p2: Int, p3: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdAppleMount(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdAppleMount(addon: JsAny?, p0: String, p1: String, p2: Int, p3: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdAppleFmount(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdAppleFmount(p0: String, p1: Int, p2: Int, p3: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdAppleFmount(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdAppleFmount(addon: JsAny?, p0: String, p1: Int, p2: Int, p3: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdApplePtrace(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdApplePtrace(p0: Int, p1: Int, p2: String, p3: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdApplePtrace(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdApplePtrace(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: Int): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdAppleQuotactl(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdAppleQuotactl(p0: String, p1: Int, p2: Int, p3: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdAppleQuotactl(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdAppleQuotactl(addon: JsAny?, p0: String, p1: Int, p2: Int, p3: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleSethostname(p0, p1)")
-private external fun wasmLibcUnixBsdAppleSethostname(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleSethostname(p0, p1)")
+private external fun wasmLibcUnixBsdAppleSethostname(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixBsdAppleSendfile(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixBsdAppleSendfile(p0: Int, p1: Int, p2: String, p3: String, p4: String, p5: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixBsdAppleSendfile(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixBsdAppleSendfile(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String, p4: String, p5: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleFutimens(p0, p1)")
-private external fun wasmLibcUnixBsdAppleFutimens(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleFutimens(p0, p1)")
+private external fun wasmLibcUnixBsdAppleFutimens(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdAppleUtimensat(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdAppleUtimensat(p0: Int, p1: String, p2: String, p3: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdAppleUtimensat(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdAppleUtimensat(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdAppleOpenpty(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdAppleOpenpty(p0: String, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdAppleOpenpty(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdAppleOpenpty(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdAppleForkpty(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdAppleForkpty(p0: String, p1: String, p2: String, p3: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdAppleForkpty(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdAppleForkpty(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleLoginTty(p0)")
-private external fun wasmLibcUnixBsdAppleLoginTty(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleLoginTty(p0)")
+private external fun wasmLibcUnixBsdAppleLoginTty(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleDuplocale(p0)")
-private external fun wasmLibcUnixBsdAppleDuplocale(p0: String): String
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleDuplocale(p0)")
+private external fun wasmLibcUnixBsdAppleDuplocale(addon: JsAny?, p0: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleFreelocale(p0)")
-private external fun wasmLibcUnixBsdAppleFreelocale(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleFreelocale(p0)")
+private external fun wasmLibcUnixBsdAppleFreelocale(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleLocaleconvL(p0)")
-private external fun wasmLibcUnixBsdAppleLocaleconvL(p0: String): String
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleLocaleconvL(p0)")
+private external fun wasmLibcUnixBsdAppleLocaleconvL(addon: JsAny?, p0: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleNewlocale(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleNewlocale(p0: Int, p1: String, p2: String): String
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleNewlocale(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleNewlocale(addon: JsAny?, p0: Int, p1: String, p2: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleUselocale(p0)")
-private external fun wasmLibcUnixBsdAppleUselocale(p0: String): String
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleUselocale(p0)")
+private external fun wasmLibcUnixBsdAppleUselocale(addon: JsAny?, p0: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleQuerylocale(p0, p1)")
-private external fun wasmLibcUnixBsdAppleQuerylocale(p0: Int, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleQuerylocale(p0, p1)")
+private external fun wasmLibcUnixBsdAppleQuerylocale(addon: JsAny?, p0: Int, p1: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleGetpriority(p0, p1)")
-private external fun wasmLibcUnixBsdAppleGetpriority(p0: Int, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleGetpriority(p0, p1)")
+private external fun wasmLibcUnixBsdAppleGetpriority(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleSetpriority(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleSetpriority(p0: Int, p1: Int, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleSetpriority(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleSetpriority(addon: JsAny?, p0: Int, p1: Int, p2: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleGetdomainname(p0, p1)")
-private external fun wasmLibcUnixBsdAppleGetdomainname(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleGetdomainname(p0, p1)")
+private external fun wasmLibcUnixBsdAppleGetdomainname(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleSetdomainname(p0, p1)")
-private external fun wasmLibcUnixBsdAppleSetdomainname(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleSetdomainname(p0, p1)")
+private external fun wasmLibcUnixBsdAppleSetdomainname(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdApplePreadv(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdApplePreadv(p0: Int, p1: String, p2: Int, p3: String): String
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdApplePreadv(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdApplePreadv(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String): String
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdApplePwritev(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdApplePwritev(p0: Int, p1: String, p2: Int, p3: String): String
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdApplePwritev(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdApplePwritev(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String): String
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixBsdAppleGetxattr(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixBsdAppleGetxattr(p0: String, p1: String, p2: String, p3: String, p4: Int, p5: Int): String
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixBsdAppleGetxattr(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixBsdAppleGetxattr(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: Int, p5: Int): String
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixBsdAppleFgetxattr(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixBsdAppleFgetxattr(p0: Int, p1: String, p2: String, p3: String, p4: Int, p5: Int): String
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixBsdAppleFgetxattr(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixBsdAppleFgetxattr(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: Int, p5: Int): String
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixBsdAppleSetxattr(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixBsdAppleSetxattr(p0: String, p1: String, p2: String, p3: String, p4: Int, p5: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixBsdAppleSetxattr(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixBsdAppleSetxattr(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: Int, p5: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixBsdAppleFsetxattr(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixBsdAppleFsetxattr(p0: Int, p1: String, p2: String, p3: String, p4: Int, p5: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixBsdAppleFsetxattr(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixBsdAppleFsetxattr(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: Int, p5: Int): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdAppleListxattr(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdAppleListxattr(p0: String, p1: String, p2: String, p3: Int): String
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdAppleListxattr(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdAppleListxattr(addon: JsAny?, p0: String, p1: String, p2: String, p3: Int): String
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdAppleFlistxattr(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdAppleFlistxattr(p0: Int, p1: String, p2: String, p3: Int): String
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdAppleFlistxattr(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdAppleFlistxattr(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleRemovexattr(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleRemovexattr(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleRemovexattr(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleRemovexattr(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleRenamexNp(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleRenamexNp(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleRenamexNp(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleRenamexNp(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdAppleRenameatxNp(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdAppleRenameatxNp(p0: Int, p1: String, p2: Int, p3: String, p4: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdAppleRenameatxNp(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdAppleRenameatxNp(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String, p4: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleFremovexattr(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleFremovexattr(p0: Int, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleFremovexattr(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleFremovexattr(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdAppleGetgrouplist(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdAppleGetgrouplist(p0: String, p1: Int, p2: String, p3: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdAppleGetgrouplist(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdAppleGetgrouplist(addon: JsAny?, p0: String, p1: Int, p2: String, p3: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleInitgroups(p0, p1)")
-private external fun wasmLibcUnixBsdAppleInitgroups(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleInitgroups(p0, p1)")
+private external fun wasmLibcUnixBsdAppleInitgroups(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdAppleWaitid(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdAppleWaitid(p0: Int, p1: Int, p2: String, p3: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdAppleWaitid(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdAppleWaitid(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleBrk(p0)")
-private external fun wasmLibcUnixBsdAppleBrk(p0: String): String
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleBrk(p0)")
+private external fun wasmLibcUnixBsdAppleBrk(addon: JsAny?, p0: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleSbrk(p0)")
-private external fun wasmLibcUnixBsdAppleSbrk(p0: Int): String
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleSbrk(p0)")
+private external fun wasmLibcUnixBsdAppleSbrk(addon: JsAny?, p0: Int): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleSettimeofday(p0, p1)")
-private external fun wasmLibcUnixBsdAppleSettimeofday(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleSettimeofday(p0, p1)")
+private external fun wasmLibcUnixBsdAppleSettimeofday(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdAppleDyldImageCount()")
-private external fun wasmLibcUnixBsdAppleDyldImageCount(): Int
+@JsFun("(addon) => addon.libcUnixBsdAppleDyldImageCount()")
+private external fun wasmLibcUnixBsdAppleDyldImageCount(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleDyldGetImageHeader(p0)")
-private external fun wasmLibcUnixBsdAppleDyldGetImageHeader(p0: Int): String
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleDyldGetImageHeader(p0)")
+private external fun wasmLibcUnixBsdAppleDyldGetImageHeader(addon: JsAny?, p0: Int): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleDyldGetImageVmaddrSlide(p0)")
-private external fun wasmLibcUnixBsdAppleDyldGetImageVmaddrSlide(p0: Int): String
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleDyldGetImageVmaddrSlide(p0)")
+private external fun wasmLibcUnixBsdAppleDyldGetImageVmaddrSlide(addon: JsAny?, p0: Int): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleDyldGetImageName(p0)")
-private external fun wasmLibcUnixBsdAppleDyldGetImageName(p0: Int): String
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleDyldGetImageName(p0)")
+private external fun wasmLibcUnixBsdAppleDyldGetImageName(addon: JsAny?, p0: Int): String
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixBsdApplePosixSpawn(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixBsdApplePosixSpawn(p0: String, p1: String, p2: String, p3: String, p4: String, p5: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixBsdApplePosixSpawn(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixBsdApplePosixSpawn(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String, p5: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixBsdApplePosixSpawnp(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixBsdApplePosixSpawnp(p0: String, p1: String, p2: String, p3: String, p4: String, p5: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixBsdApplePosixSpawnp(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixBsdApplePosixSpawnp(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String, p5: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdApplePosixSpawnattrInit(p0)")
-private external fun wasmLibcUnixBsdApplePosixSpawnattrInit(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixBsdApplePosixSpawnattrInit(p0)")
+private external fun wasmLibcUnixBsdApplePosixSpawnattrInit(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdApplePosixSpawnattrDestroy(p0)")
-private external fun wasmLibcUnixBsdApplePosixSpawnattrDestroy(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixBsdApplePosixSpawnattrDestroy(p0)")
+private external fun wasmLibcUnixBsdApplePosixSpawnattrDestroy(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdApplePosixSpawnattrGetsigdefault(p0, p1)")
-private external fun wasmLibcUnixBsdApplePosixSpawnattrGetsigdefault(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdApplePosixSpawnattrGetsigdefault(p0, p1)")
+private external fun wasmLibcUnixBsdApplePosixSpawnattrGetsigdefault(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdApplePosixSpawnattrSetsigdefault(p0, p1)")
-private external fun wasmLibcUnixBsdApplePosixSpawnattrSetsigdefault(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdApplePosixSpawnattrSetsigdefault(p0, p1)")
+private external fun wasmLibcUnixBsdApplePosixSpawnattrSetsigdefault(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdApplePosixSpawnattrGetsigmask(p0, p1)")
-private external fun wasmLibcUnixBsdApplePosixSpawnattrGetsigmask(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdApplePosixSpawnattrGetsigmask(p0, p1)")
+private external fun wasmLibcUnixBsdApplePosixSpawnattrGetsigmask(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdApplePosixSpawnattrSetsigmask(p0, p1)")
-private external fun wasmLibcUnixBsdApplePosixSpawnattrSetsigmask(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdApplePosixSpawnattrSetsigmask(p0, p1)")
+private external fun wasmLibcUnixBsdApplePosixSpawnattrSetsigmask(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdApplePosixSpawnattrGetflags(p0, p1)")
-private external fun wasmLibcUnixBsdApplePosixSpawnattrGetflags(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdApplePosixSpawnattrGetflags(p0, p1)")
+private external fun wasmLibcUnixBsdApplePosixSpawnattrGetflags(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdApplePosixSpawnattrSetflags(p0, p1)")
-private external fun wasmLibcUnixBsdApplePosixSpawnattrSetflags(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdApplePosixSpawnattrSetflags(p0, p1)")
+private external fun wasmLibcUnixBsdApplePosixSpawnattrSetflags(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdApplePosixSpawnattrGetpgroup(p0, p1)")
-private external fun wasmLibcUnixBsdApplePosixSpawnattrGetpgroup(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdApplePosixSpawnattrGetpgroup(p0, p1)")
+private external fun wasmLibcUnixBsdApplePosixSpawnattrGetpgroup(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdApplePosixSpawnattrSetpgroup(p0, p1)")
-private external fun wasmLibcUnixBsdApplePosixSpawnattrSetpgroup(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdApplePosixSpawnattrSetpgroup(p0, p1)")
+private external fun wasmLibcUnixBsdApplePosixSpawnattrSetpgroup(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdApplePosixSpawnattrSetarchprefNp(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdApplePosixSpawnattrSetarchprefNp(p0: String, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdApplePosixSpawnattrSetarchprefNp(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdApplePosixSpawnattrSetarchprefNp(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdApplePosixSpawnattrGetarchprefNp(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdApplePosixSpawnattrGetarchprefNp(p0: String, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdApplePosixSpawnattrGetarchprefNp(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdApplePosixSpawnattrGetarchprefNp(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdApplePosixSpawnattrGetbinprefNp(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdApplePosixSpawnattrGetbinprefNp(p0: String, p1: String, p2: String, p3: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdApplePosixSpawnattrGetbinprefNp(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdApplePosixSpawnattrGetbinprefNp(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdApplePosixSpawnattrSetbinprefNp(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdApplePosixSpawnattrSetbinprefNp(p0: String, p1: String, p2: String, p3: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdApplePosixSpawnattrSetbinprefNp(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdApplePosixSpawnattrSetbinprefNp(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdApplePosixSpawnFileActionsInit(p0)")
-private external fun wasmLibcUnixBsdApplePosixSpawnFileActionsInit(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixBsdApplePosixSpawnFileActionsInit(p0)")
+private external fun wasmLibcUnixBsdApplePosixSpawnFileActionsInit(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdApplePosixSpawnFileActionsDestroy(p0)")
-private external fun wasmLibcUnixBsdApplePosixSpawnFileActionsDestroy(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixBsdApplePosixSpawnFileActionsDestroy(p0)")
+private external fun wasmLibcUnixBsdApplePosixSpawnFileActionsDestroy(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdApplePosixSpawnFileActionsAddopen(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdApplePosixSpawnFileActionsAddopen(p0: String, p1: Int, p2: String, p3: Int, p4: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdApplePosixSpawnFileActionsAddopen(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdApplePosixSpawnFileActionsAddopen(addon: JsAny?, p0: String, p1: Int, p2: String, p3: Int, p4: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdApplePosixSpawnFileActionsAddclose(p0, p1)")
-private external fun wasmLibcUnixBsdApplePosixSpawnFileActionsAddclose(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdApplePosixSpawnFileActionsAddclose(p0, p1)")
+private external fun wasmLibcUnixBsdApplePosixSpawnFileActionsAddclose(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdApplePosixSpawnFileActionsAdddup2(p0, p1, p2)")
-private external fun wasmLibcUnixBsdApplePosixSpawnFileActionsAdddup2(p0: String, p1: Int, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdApplePosixSpawnFileActionsAdddup2(p0, p1, p2)")
+private external fun wasmLibcUnixBsdApplePosixSpawnFileActionsAdddup2(addon: JsAny?, p0: String, p1: Int, p2: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleUname(p0)")
-private external fun wasmLibcUnixBsdAppleUname(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleUname(p0)")
+private external fun wasmLibcUnixBsdAppleUname(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6, p7) => globalThis.__km_napi_libc.libcUnixBsdAppleConnectx(p0, p1, p2, p3, p4, p5, p6, p7)")
-private external fun wasmLibcUnixBsdAppleConnectx(p0: Int, p1: String, p2: Int, p3: Int, p4: String, p5: Int, p6: String, p7: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6, p7) => addon.libcUnixBsdAppleConnectx(p0, p1, p2, p3, p4, p5, p6, p7)")
+private external fun wasmLibcUnixBsdAppleConnectx(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: Int, p4: String, p5: Int, p6: String, p7: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleDisconnectx(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleDisconnectx(p0: Int, p1: Int, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleDisconnectx(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleDisconnectx(addon: JsAny?, p0: Int, p1: Int, p2: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleNtpAdjtime(p0)")
-private external fun wasmLibcUnixBsdAppleNtpAdjtime(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleNtpAdjtime(p0)")
+private external fun wasmLibcUnixBsdAppleNtpAdjtime(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleNtpGettime(p0)")
-private external fun wasmLibcUnixBsdAppleNtpGettime(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleNtpGettime(p0)")
+private external fun wasmLibcUnixBsdAppleNtpGettime(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleGetmntinfo(p0, p1)")
-private external fun wasmLibcUnixBsdAppleGetmntinfo(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleGetmntinfo(p0, p1)")
+private external fun wasmLibcUnixBsdAppleGetmntinfo(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleGetfsstat(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleGetfsstat(p0: String, p1: Int, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleGetfsstat(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleGetfsstat(addon: JsAny?, p0: String, p1: Int, p2: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleClonefile(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleClonefile(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleClonefile(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleClonefile(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdAppleClonefileat(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdAppleClonefileat(p0: Int, p1: String, p2: Int, p3: String, p4: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdAppleClonefileat(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdAppleClonefileat(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String, p4: Int): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdAppleFclonefileat(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdAppleFclonefileat(p0: Int, p1: Int, p2: String, p3: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdAppleFclonefileat(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdAppleFclonefileat(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: Int): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdAppleCopyfile(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdAppleCopyfile(p0: String, p1: String, p2: String, p3: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdAppleCopyfile(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdAppleCopyfile(addon: JsAny?, p0: String, p1: String, p2: String, p3: Int): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdAppleFcopyfile(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdAppleFcopyfile(p0: Int, p1: Int, p2: String, p3: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdAppleFcopyfile(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdAppleFcopyfile(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleCopyfileStateFree(p0)")
-private external fun wasmLibcUnixBsdAppleCopyfileStateFree(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleCopyfileStateFree(p0)")
+private external fun wasmLibcUnixBsdAppleCopyfileStateFree(addon: JsAny?, p0: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdAppleCopyfileStateAlloc()")
-private external fun wasmLibcUnixBsdAppleCopyfileStateAlloc(): String
+@JsFun("(addon) => addon.libcUnixBsdAppleCopyfileStateAlloc()")
+private external fun wasmLibcUnixBsdAppleCopyfileStateAlloc(addon: JsAny?): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleCopyfileStateGet(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleCopyfileStateGet(p0: String, p1: Int, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleCopyfileStateGet(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleCopyfileStateGet(addon: JsAny?, p0: String, p1: Int, p2: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleCopyfileStateSet(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleCopyfileStateSet(p0: String, p1: Int, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleCopyfileStateSet(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleCopyfileStateSet(addon: JsAny?, p0: String, p1: Int, p2: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleMachErrorString(p0)")
-private external fun wasmLibcUnixBsdAppleMachErrorString(p0: Int): String
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleMachErrorString(p0)")
+private external fun wasmLibcUnixBsdAppleMachErrorString(addon: JsAny?, p0: Int): String
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdAppleMemsetS(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdAppleMemsetS(p0: String, p1: String, p2: Int, p3: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdAppleMemsetS(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdAppleMemsetS(addon: JsAny?, p0: String, p1: String, p2: Int, p3: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleMemsetPattern4(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleMemsetPattern4(p0: String, p1: String, p2: String)
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleMemsetPattern4(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleMemsetPattern4(addon: JsAny?, p0: String, p1: String, p2: String)
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleMemsetPattern8(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleMemsetPattern8(p0: String, p1: String, p2: String)
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleMemsetPattern8(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleMemsetPattern8(addon: JsAny?, p0: String, p1: String, p2: String)
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleMemsetPattern16(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleMemsetPattern16(p0: String, p1: String, p2: String)
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleMemsetPattern16(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleMemsetPattern16(addon: JsAny?, p0: String, p1: String, p2: String)
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdAppleStrtonum(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdAppleStrtonum(p0: String, p1: String, p2: String, p3: String): String
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdAppleStrtonum(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdAppleStrtonum(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): String
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixBsdAppleMallocPrintf(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixBsdAppleMallocPrintf(p0: String, p1: Int, p2: String, p3: String, p4: String, p5: String)
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleMstats(p0)")
+private external fun wasmLibcUnixBsdAppleMstats(addon: JsAny?, p0: String)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleMallocZoneCheck(p0)")
-private external fun wasmLibcUnixBsdAppleMallocZoneCheck(p0: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixBsdAppleMallocPrintf(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixBsdAppleMallocPrintf(addon: JsAny?, p0: String, p1: Int, p2: String, p3: String, p4: String, p5: String)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleMallocZonePrint(p0, p1)")
-private external fun wasmLibcUnixBsdAppleMallocZonePrint(p0: String, p1: Int)
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleMallocZoneCheck(p0)")
+private external fun wasmLibcUnixBsdAppleMallocZoneCheck(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleMallocZoneStatistics(p0, p1)")
-private external fun wasmLibcUnixBsdAppleMallocZoneStatistics(p0: String, p1: String)
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleMallocZonePrint(p0, p1)")
+private external fun wasmLibcUnixBsdAppleMallocZonePrint(addon: JsAny?, p0: String, p1: Int)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleMallocZoneLog(p0, p1)")
-private external fun wasmLibcUnixBsdAppleMallocZoneLog(p0: String, p1: String)
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleMallocZoneStatistics(p0, p1)")
+private external fun wasmLibcUnixBsdAppleMallocZoneStatistics(addon: JsAny?, p0: String, p1: String)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleMallocZonePrintPtrInfo(p0)")
-private external fun wasmLibcUnixBsdAppleMallocZonePrintPtrInfo(p0: String)
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleMallocZoneLog(p0, p1)")
+private external fun wasmLibcUnixBsdAppleMallocZoneLog(addon: JsAny?, p0: String, p1: String)
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdAppleMallocDefaultZone()")
-private external fun wasmLibcUnixBsdAppleMallocDefaultZone(): String
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleMallocZonePrintPtrInfo(p0)")
+private external fun wasmLibcUnixBsdAppleMallocZonePrintPtrInfo(addon: JsAny?, p0: String)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleMallocZoneFromPtr(p0)")
-private external fun wasmLibcUnixBsdAppleMallocZoneFromPtr(p0: String): String
+@JsFun("(addon) => addon.libcUnixBsdAppleMallocDefaultZone()")
+private external fun wasmLibcUnixBsdAppleMallocDefaultZone(addon: JsAny?): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleMallocZoneMalloc(p0, p1)")
-private external fun wasmLibcUnixBsdAppleMallocZoneMalloc(p0: String, p1: String): String
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleMallocZoneFromPtr(p0)")
+private external fun wasmLibcUnixBsdAppleMallocZoneFromPtr(addon: JsAny?, p0: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleMallocZoneValloc(p0, p1)")
-private external fun wasmLibcUnixBsdAppleMallocZoneValloc(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleMallocZoneMalloc(p0, p1)")
+private external fun wasmLibcUnixBsdAppleMallocZoneMalloc(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleMallocZoneCalloc(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleMallocZoneCalloc(p0: String, p1: String, p2: String): String
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleMallocZoneValloc(p0, p1)")
+private external fun wasmLibcUnixBsdAppleMallocZoneValloc(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleMallocZoneRealloc(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleMallocZoneRealloc(p0: String, p1: String, p2: String): String
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleMallocZoneCalloc(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleMallocZoneCalloc(addon: JsAny?, p0: String, p1: String, p2: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleMallocZoneFree(p0, p1)")
-private external fun wasmLibcUnixBsdAppleMallocZoneFree(p0: String, p1: String)
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleMallocZoneRealloc(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleMallocZoneRealloc(addon: JsAny?, p0: String, p1: String, p2: String): String
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdAppleProcListpids(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdAppleProcListpids(p0: Int, p1: Int, p2: String, p3: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleMallocZoneFree(p0, p1)")
+private external fun wasmLibcUnixBsdAppleMallocZoneFree(addon: JsAny?, p0: String, p1: String)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleProcListallpids(p0, p1)")
-private external fun wasmLibcUnixBsdAppleProcListallpids(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdAppleProcListpids(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdAppleProcListpids(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleProcListpgrppids(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleProcListpgrppids(p0: Int, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleProcListallpids(p0, p1)")
+private external fun wasmLibcUnixBsdAppleProcListallpids(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleProcListchildpids(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleProcListchildpids(p0: Int, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleProcListpgrppids(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleProcListpgrppids(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdAppleProcPidinfo(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdAppleProcPidinfo(p0: Int, p1: Int, p2: String, p3: String, p4: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleProcListchildpids(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleProcListchildpids(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdAppleProcPidfdinfo(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdAppleProcPidfdinfo(p0: Int, p1: Int, p2: Int, p3: String, p4: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdAppleProcPidinfo(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdAppleProcPidinfo(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String, p4: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdAppleProcPidfileportinfo(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdAppleProcPidfileportinfo(p0: Int, p1: Int, p2: Int, p3: String, p4: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdAppleProcPidfdinfo(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdAppleProcPidfdinfo(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: String, p4: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleProcPidpath(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleProcPidpath(p0: Int, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdAppleProcPidfileportinfo(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdAppleProcPidfileportinfo(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: String, p4: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleProcName(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleProcName(p0: Int, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleProcPidpath(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleProcPidpath(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdAppleProcRegionfilename(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdAppleProcRegionfilename(p0: Int, p1: String, p2: String, p3: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleProcName(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleProcName(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleProcKmsgbuf(p0, p1)")
-private external fun wasmLibcUnixBsdAppleProcKmsgbuf(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdAppleProcRegionfilename(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdAppleProcRegionfilename(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleProcLibversion(p0, p1)")
-private external fun wasmLibcUnixBsdAppleProcLibversion(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleProcKmsgbuf(p0, p1)")
+private external fun wasmLibcUnixBsdAppleProcKmsgbuf(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleProcPidRusage(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleProcPidRusage(p0: Int, p1: Int, p2: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleProcLibversion(p0, p1)")
+private external fun wasmLibcUnixBsdAppleProcLibversion(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdAppleProcSetNoSmt()")
-private external fun wasmLibcUnixBsdAppleProcSetNoSmt(): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleProcPidRusage(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleProcPidRusage(addon: JsAny?, p0: Int, p1: Int, p2: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdAppleProcSetthreadNoSmt()")
-private external fun wasmLibcUnixBsdAppleProcSetthreadNoSmt(): Int
+@JsFun("(addon) => addon.libcUnixBsdAppleProcSetNoSmt()")
+private external fun wasmLibcUnixBsdAppleProcSetNoSmt(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleProcSetCsm(p0)")
-private external fun wasmLibcUnixBsdAppleProcSetCsm(p0: Int): Int
+@JsFun("(addon) => addon.libcUnixBsdAppleProcSetthreadNoSmt()")
+private external fun wasmLibcUnixBsdAppleProcSetthreadNoSmt(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleProcSetthreadCsm(p0)")
-private external fun wasmLibcUnixBsdAppleProcSetthreadCsm(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleProcSetCsm(p0)")
+private external fun wasmLibcUnixBsdAppleProcSetCsm(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleGethostuuid(p0, p1)")
-private external fun wasmLibcUnixBsdAppleGethostuuid(p0: String, p1: String): Int
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleProcSetthreadCsm(p0)")
+private external fun wasmLibcUnixBsdAppleProcSetthreadCsm(addon: JsAny?, p0: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdAppleGethostid()")
-private external fun wasmLibcUnixBsdAppleGethostid(): String
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleGethostuuid(p0, p1)")
+private external fun wasmLibcUnixBsdAppleGethostuuid(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleSethostid(p0)")
-private external fun wasmLibcUnixBsdAppleSethostid(p0: String)
+@JsFun("(addon) => addon.libcUnixBsdAppleGethostid()")
+private external fun wasmLibcUnixBsdAppleGethostid(addon: JsAny?): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleCCRandomGenerateBytes(p0, p1)")
-private external fun wasmLibcUnixBsdAppleCCRandomGenerateBytes(p0: String, p1: String): Int
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleSethostid(p0)")
+private external fun wasmLibcUnixBsdAppleSethostid(addon: JsAny?, p0: String)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleGetentropy(p0, p1)")
-private external fun wasmLibcUnixBsdAppleGetentropy(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleCCRandomGenerateBytes(p0, p1)")
+private external fun wasmLibcUnixBsdAppleCCRandomGenerateBytes(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleNsgetExecutablePath(p0, p1)")
-private external fun wasmLibcUnixBsdAppleNsgetExecutablePath(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleGetentropy(p0, p1)")
+private external fun wasmLibcUnixBsdAppleGetentropy(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdAppleNsgetArgv()")
-private external fun wasmLibcUnixBsdAppleNsgetArgv(): String
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleNsgetExecutablePath(p0, p1)")
+private external fun wasmLibcUnixBsdAppleNsgetExecutablePath(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdAppleNsgetArgc()")
-private external fun wasmLibcUnixBsdAppleNsgetArgc(): String
+@JsFun("(addon) => addon.libcUnixBsdAppleNsgetArgv()")
+private external fun wasmLibcUnixBsdAppleNsgetArgv(addon: JsAny?): String
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdAppleNsgetEnviron()")
-private external fun wasmLibcUnixBsdAppleNsgetEnviron(): String
+@JsFun("(addon) => addon.libcUnixBsdAppleNsgetArgc()")
+private external fun wasmLibcUnixBsdAppleNsgetArgc(addon: JsAny?): String
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdAppleNsgetProgname()")
-private external fun wasmLibcUnixBsdAppleNsgetProgname(): String
+@JsFun("(addon) => addon.libcUnixBsdAppleNsgetEnviron()")
+private external fun wasmLibcUnixBsdAppleNsgetEnviron(addon: JsAny?): String
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10) => globalThis.__km_napi_libc.libcUnixBsdAppleMachVmMap(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10)")
-private external fun wasmLibcUnixBsdAppleMachVmMap(p0: String, p1: String, p2: String, p3: String, p4: Int, p5: Int, p6: String, p7: Int, p8: Int, p9: Int, p10: Int): Int
+@JsFun("(addon) => addon.libcUnixBsdAppleNsgetProgname()")
+private external fun wasmLibcUnixBsdAppleNsgetProgname(addon: JsAny?): String
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdAppleVmAllocate(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdAppleVmAllocate(p0: String, p1: String, p2: String, p3: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10) => addon.libcUnixBsdAppleMachVmMap(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10)")
+private external fun wasmLibcUnixBsdAppleMachVmMap(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: Int, p5: Int, p6: String, p7: Int, p8: Int, p9: Int, p10: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleVmDeallocate(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleVmDeallocate(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdAppleVmAllocate(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdAppleVmAllocate(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdAppleHostStatistics64(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdAppleHostStatistics64(p0: Int, p1: Int, p2: String, p3: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleVmDeallocate(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleVmDeallocate(addon: JsAny?, p0: Int, p1: String, p2: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdAppleHostProcessorInfo(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdAppleHostProcessorInfo(p0: Int, p1: Int, p2: String, p3: String, p4: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdAppleHostStatistics64(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdAppleHostStatistics64(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleTaskForPid(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleTaskForPid(p0: Int, p1: Int, p2: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdAppleHostProcessorInfo(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdAppleHostProcessorInfo(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String, p4: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdAppleTaskInfo(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdAppleTaskInfo(p0: Int, p1: Int, p2: String, p3: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleTaskForPid(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleTaskForPid(addon: JsAny?, p0: Int, p1: Int, p2: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdAppleTaskCreate(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdAppleTaskCreate(p0: Int, p1: String, p2: Int, p3: Int, p4: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdAppleTaskInfo(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdAppleTaskInfo(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleTaskTerminate(p0)")
-private external fun wasmLibcUnixBsdAppleTaskTerminate(p0: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdAppleTaskCreate(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdAppleTaskCreate(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: Int, p4: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleTaskThreads(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleTaskThreads(p0: Int, p1: String, p2: String): Int
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleTaskTerminate(p0)")
+private external fun wasmLibcUnixBsdAppleTaskTerminate(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdAppleHostStatistics(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdAppleHostStatistics(p0: Int, p1: Int, p2: String, p3: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleTaskThreads(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleTaskThreads(addon: JsAny?, p0: Int, p1: String, p2: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleSysdirGetNextSearchPathEnumeration(p0, p1)")
-private external fun wasmLibcUnixBsdAppleSysdirGetNextSearchPathEnumeration(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdAppleHostStatistics(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdAppleHostStatistics(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdAppleGetattrlist(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdAppleGetattrlist(p0: String, p1: String, p2: String, p3: String, p4: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleSysdirStartSearchPathEnumeration(p0, p1)")
+private external fun wasmLibcUnixBsdAppleSysdirStartSearchPathEnumeration(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdAppleFgetattrlist(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdAppleFgetattrlist(p0: Int, p1: String, p2: String, p3: String, p4: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleSysdirGetNextSearchPathEnumeration(p0, p1)")
+private external fun wasmLibcUnixBsdAppleSysdirGetNextSearchPathEnumeration(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixBsdAppleGetattrlistat(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixBsdAppleGetattrlistat(p0: Int, p1: String, p2: String, p3: String, p4: String, p5: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdAppleGetattrlist(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdAppleGetattrlist(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdAppleSetattrlist(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdAppleSetattrlist(p0: String, p1: String, p2: String, p3: String, p4: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdAppleFgetattrlist(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdAppleFgetattrlist(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdAppleFsetattrlist(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdAppleFsetattrlist(p0: Int, p1: String, p2: String, p3: String, p4: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixBsdAppleGetattrlistat(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixBsdAppleGetattrlistat(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: String, p5: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixBsdAppleSetattrlistat(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixBsdAppleSetattrlistat(p0: Int, p1: String, p2: String, p3: String, p4: String, p5: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdAppleSetattrlist(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdAppleSetattrlist(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdAppleGetattrlistbulk(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdAppleGetattrlistbulk(p0: Int, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdAppleFsetattrlist(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdAppleFsetattrlist(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleMallocSize(p0)")
-private external fun wasmLibcUnixBsdAppleMallocSize(p0: String): String
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixBsdAppleSetattrlistat(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixBsdAppleSetattrlistat(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: String, p5: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleMallocGoodSize(p0)")
-private external fun wasmLibcUnixBsdAppleMallocGoodSize(p0: String): String
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdAppleGetattrlistbulk(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdAppleGetattrlistbulk(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleDirname(p0)")
-private external fun wasmLibcUnixBsdAppleDirname(p0: String): String
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleMallocSize(p0)")
+private external fun wasmLibcUnixBsdAppleMallocSize(addon: JsAny?, p0: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleBasename(p0)")
-private external fun wasmLibcUnixBsdAppleBasename(p0: String): String
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleMallocGoodSize(p0)")
+private external fun wasmLibcUnixBsdAppleMallocGoodSize(addon: JsAny?, p0: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleMkfifoat(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleMkfifoat(p0: Int, p1: String, p2: Int): Int
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleDirname(p0)")
+private external fun wasmLibcUnixBsdAppleDirname(addon: JsAny?, p0: String): String
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdAppleMknodat(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdAppleMknodat(p0: Int, p1: String, p2: Int, p3: Int): Int
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleBasename(p0)")
+private external fun wasmLibcUnixBsdAppleBasename(addon: JsAny?, p0: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleFreadlink(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleFreadlink(p0: Int, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleMkfifoat(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleMkfifoat(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdAppleExecvP(p0, p1, p2)")
-private external fun wasmLibcUnixBsdAppleExecvP(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdAppleMknodat(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdAppleMknodat(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdAppleQsortR(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdAppleQsortR(p0: String, p1: String, p2: String, p3: String, p4: String)
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleFreadlink(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleFreadlink(addon: JsAny?, p0: Int, p1: String, p2: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleClockSettime(p0, p1)")
-private external fun wasmLibcUnixBsdAppleClockSettime(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdAppleExecvP(p0, p1, p2)")
+private external fun wasmLibcUnixBsdAppleExecvP(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdAppleMemmem(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdAppleMemmem(p0: String, p1: String, p2: String, p3: String): String
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdAppleQsortR(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdAppleQsortR(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String)
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdAppleTaskSetInfo(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdAppleTaskSetInfo(p0: Int, p1: Int, p2: String, p3: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleClockSettime(p0, p1)")
+private external fun wasmLibcUnixBsdAppleClockSettime(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdAppleIconvOpen(p0, p1)")
-private external fun wasmLibcUnixBsdAppleIconvOpen(p0: String, p1: String): String
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdAppleMemmem(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdAppleMemmem(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): String
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdAppleIconv(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdAppleIconv(p0: String, p1: String, p2: String, p3: String, p4: String): String
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdAppleTaskSetInfo(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdAppleTaskSetInfo(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdAppleIconvClose(p0)")
-private external fun wasmLibcUnixBsdAppleIconvClose(p0: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixBsdAppleIconvOpen(p0, p1)")
+private external fun wasmLibcUnixBsdAppleIconvOpen(addon: JsAny?, p0: String, p1: String): String
+
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdAppleIconv(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdAppleIconv(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String): String
+
+@JsFun("(addon, p0) => addon.libcUnixBsdAppleIconvClose(p0)")
+private external fun wasmLibcUnixBsdAppleIconvClose(addon: JsAny?, p0: String): Int
 
 public actual var MACH_TASK_SELF: MachPortT
-    get() = if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleGetMACHTASKSELF().toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    get() = wasmLibcUnixBsdAppleGetMACHTASKSELF(unixBsdAppleNapiAddon).toUInt()
     set(value) {
-        if (unixBsdAppleNapiAvailable) {
-            wasmLibcUnixBsdAppleSetMACHTASKSELF(value.toInt())
-        } else {
-            throw UnsupportedOperationException("Native FFI addon is not available")
-        }
+        wasmLibcUnixBsdAppleSetMACHTASKSELF(unixBsdAppleNapiAddon, value.toInt())
     }
 
 public actual val VM_PAGE_SIZE: VmSizeT
-    get() = if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleGetVMPAGESIZE().toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    get() = wasmLibcUnixBsdAppleGetVMPAGESIZE(unixBsdAppleNapiAddon).toULong()
 
 public actual fun setgrent() {
-    if (unixBsdAppleNapiAvailable) {
-        wasmLibcUnixBsdAppleSetgrent()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixBsdAppleSetgrent(unixBsdAppleNapiAddon)
 }
 
 public actual fun daemon(nochdir: CInt, noclose: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleDaemon(nochdir, noclose) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleDaemon(unixBsdAppleNapiAddon, nochdir, noclose)
 
 public actual fun semDestroy(sem: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleSemDestroy(sem.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleSemDestroy(unixBsdAppleNapiAddon, sem.rawAddress.toString())
 
 public actual fun semInit(sem: MutPtr, pshared: CInt, value: CUint): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleSemInit(sem.rawAddress.toString(), pshared, value.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleSemInit(unixBsdAppleNapiAddon, sem.rawAddress.toString(), pshared, value.toInt())
 
 public actual fun aioRead(aiocbp: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleAioRead(aiocbp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleAioRead(unixBsdAppleNapiAddon, aiocbp.rawAddress.toString())
 
 public actual fun aioWrite(aiocbp: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleAioWrite(aiocbp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleAioWrite(unixBsdAppleNapiAddon, aiocbp.rawAddress.toString())
 
 public actual fun aioFsync(op: CInt, aiocbp: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleAioFsync(op, aiocbp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleAioFsync(unixBsdAppleNapiAddon, op, aiocbp.rawAddress.toString())
 
 public actual fun aioError(aiocbp: ConstPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleAioError(aiocbp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleAioError(unixBsdAppleNapiAddon, aiocbp.rawAddress.toString())
 
 public actual fun aioReturn(aiocbp: MutPtr): SsizeT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleAioReturn(aiocbp.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleAioReturn(unixBsdAppleNapiAddon, aiocbp.rawAddress.toString()).toLong()
 
 public actual fun aioSuspend(aiocbList: ConstPtr, nitems: CInt, timeout: ConstPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleAioSuspend(aiocbList.rawAddress.toString(), nitems, timeout.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleAioSuspend(unixBsdAppleNapiAddon, aiocbList.rawAddress.toString(), nitems, timeout.rawAddress.toString())
 
 public actual fun aioCancel(fd: CInt, aiocbp: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleAioCancel(fd, aiocbp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleAioCancel(unixBsdAppleNapiAddon, fd, aiocbp.rawAddress.toString())
 
 public actual fun chflags(path: ConstPtr, flags: CUint): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleChflags(path.rawAddress.toString(), flags.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleChflags(unixBsdAppleNapiAddon, path.rawAddress.toString(), flags.toInt())
 
 public actual fun fchflags(fd: CInt, flags: CUint): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleFchflags(fd, flags.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleFchflags(unixBsdAppleNapiAddon, fd, flags.toInt())
 
 public actual fun clockGetres(clkId: ClockidT, tp: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleClockGetres(clkId.toInt(), tp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleClockGetres(unixBsdAppleNapiAddon, clkId.toInt(), tp.rawAddress.toString())
 
 public actual fun clockGettime(clkId: ClockidT, tp: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleClockGettime(clkId.toInt(), tp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleClockGettime(unixBsdAppleNapiAddon, clkId.toInt(), tp.rawAddress.toString())
 
 public actual fun lioListio(mode: CInt, aiocbList: ConstPtr, nitems: CInt, sevp: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleLioListio(mode, aiocbList.rawAddress.toString(), nitems, sevp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleLioListio(unixBsdAppleNapiAddon, mode, aiocbList.rawAddress.toString(), nitems, sevp.rawAddress.toString())
 
 public actual fun dirfd(dirp: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleDirfd(dirp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleDirfd(unixBsdAppleNapiAddon, dirp.rawAddress.toString())
 
 public actual fun lutimes(file: ConstPtr, times: ConstPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleLutimes(file.rawAddress.toString(), times.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleLutimes(unixBsdAppleNapiAddon, file.rawAddress.toString(), times.rawAddress.toString())
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleGettimeofday(tp.rawAddress.toString(), tz.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleGettimeofday(unixBsdAppleNapiAddon, tp.rawAddress.toString(), tz.rawAddress.toString())
 
 public actual fun getutxent(): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleGetutxent().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleGetutxent(unixBsdAppleNapiAddon).toLong())
 
 public actual fun getutxid(ut: ConstPtr): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleGetutxid(ut.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleGetutxid(unixBsdAppleNapiAddon, ut.rawAddress.toString()).toLong())
 
 public actual fun getutxline(ut: ConstPtr): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleGetutxline(ut.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleGetutxline(unixBsdAppleNapiAddon, ut.rawAddress.toString()).toLong())
 
 public actual fun pututxline(ut: ConstPtr): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdApplePututxline(ut.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdApplePututxline(unixBsdAppleNapiAddon, ut.rawAddress.toString()).toLong())
 
 public actual fun setutxent() {
-    if (unixBsdAppleNapiAvailable) {
-        wasmLibcUnixBsdAppleSetutxent()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixBsdAppleSetutxent(unixBsdAppleNapiAddon)
 }
 
 public actual fun endutxent() {
-    if (unixBsdAppleNapiAvailable) {
-        wasmLibcUnixBsdAppleEndutxent()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixBsdAppleEndutxent(unixBsdAppleNapiAddon)
 }
 
 public actual fun utmpxname(file: ConstPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleUtmpxname(file.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleUtmpxname(unixBsdAppleNapiAddon, file.rawAddress.toString())
 
 public actual fun asctime(tm: ConstPtr): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleAsctime(tm.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleAsctime(unixBsdAppleNapiAddon, tm.rawAddress.toString()).toLong())
 
 public actual fun ctime(clock: ConstPtr): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleCtime(clock.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleCtime(unixBsdAppleNapiAddon, clock.rawAddress.toString()).toLong())
 
 public actual fun getdate(datestr: ConstPtr): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleGetdate(datestr.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleGetdate(unixBsdAppleNapiAddon, datestr.rawAddress.toString()).toLong())
 
 public actual fun strptime(buf: ConstPtr, format: ConstPtr, timeptr: MutPtr): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleStrptime(buf.rawAddress.toString(), format.rawAddress.toString(), timeptr.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleStrptime(unixBsdAppleNapiAddon, buf.rawAddress.toString(), format.rawAddress.toString(), timeptr.rawAddress.toString()).toLong())
 
 public actual fun asctimeR(tm: ConstPtr, result: MutPtr): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleAsctimeR(tm.rawAddress.toString(), result.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleAsctimeR(unixBsdAppleNapiAddon, tm.rawAddress.toString(), result.rawAddress.toString()).toLong())
 
 public actual fun ctimeR(clock: ConstPtr, result: MutPtr): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleCtimeR(clock.rawAddress.toString(), result.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleCtimeR(unixBsdAppleNapiAddon, clock.rawAddress.toString(), result.rawAddress.toString()).toLong())
 
 public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostlen: SocklenT, serv: MutPtr, servlen: SocklenT, flags: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleGetnameinfo(sa.rawAddress.toString(), salen.toInt(), host.rawAddress.toString(), hostlen.toInt(), serv.rawAddress.toString(), servlen.toInt(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleGetnameinfo(unixBsdAppleNapiAddon, sa.rawAddress.toString(), salen.toInt(), host.rawAddress.toString(), hostlen.toInt(), serv.rawAddress.toString(), servlen.toInt(), flags)
 
 public actual fun mincore(addr: ConstPtr, len: SizeT, vec: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleMincore(addr.rawAddress.toString(), len.toString(), vec.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleMincore(unixBsdAppleNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), vec.rawAddress.toString())
 
 public actual fun sysctlnametomib(name: ConstPtr, mibp: MutPtr, sizep: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleSysctlnametomib(name.rawAddress.toString(), mibp.rawAddress.toString(), sizep.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleSysctlnametomib(unixBsdAppleNapiAddon, name.rawAddress.toString(), mibp.rawAddress.toString(), sizep.rawAddress.toString())
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleMprotect(addr.rawAddress.toString(), len.toString(), prot) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleMprotect(unixBsdAppleNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot)
 
 public actual fun semget(key: KeyT, nsems: CInt, semflg: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleSemget(key, nsems, semflg) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleSemget(unixBsdAppleNapiAddon, key, nsems, semflg)
 
 public actual fun semctl(semid: CInt, semnum: CInt, cmd: CInt, vararg variadicArgs: Long): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleSemctl(semid, semnum, cmd, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleSemctl(unixBsdAppleNapiAddon, semid, semnum, cmd, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
 
 public actual fun semop(semid: CInt, sops: MutPtr, nsops: SizeT): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleSemop(semid, sops.rawAddress.toString(), nsops.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleSemop(unixBsdAppleNapiAddon, semid, sops.rawAddress.toString(), nsops.toLong().toString())
 
 public actual fun shmOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleShmOpen(name.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleShmOpen(unixBsdAppleNapiAddon, name.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
 
 public actual fun ftok(pathname: ConstPtr, projId: CInt): KeyT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleFtok(pathname.rawAddress.toString(), projId) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleFtok(unixBsdAppleNapiAddon, pathname.rawAddress.toString(), projId)
 
 public actual fun shmat(shmid: CInt, shmaddr: ConstPtr, shmflg: CInt): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleShmat(shmid, shmaddr.rawAddress.toString(), shmflg).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleShmat(unixBsdAppleNapiAddon, shmid, shmaddr.rawAddress.toString(), shmflg).toLong())
 
 public actual fun shmdt(shmaddr: ConstPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleShmdt(shmaddr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleShmdt(unixBsdAppleNapiAddon, shmaddr.rawAddress.toString())
 
 public actual fun shmctl(shmid: CInt, cmd: CInt, buf: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleShmctl(shmid, cmd, buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleShmctl(unixBsdAppleNapiAddon, shmid, cmd, buf.rawAddress.toString())
 
 public actual fun shmget(key: KeyT, size: SizeT, shmflg: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleShmget(key, size.toString(), shmflg) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleShmget(unixBsdAppleNapiAddon, key, size.toLong().toString(), shmflg)
 
 public actual fun sysctl(name: MutPtr, namelen: CUint, oldp: MutPtr, oldlenp: MutPtr, newp: MutPtr, newlen: SizeT): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleSysctl(name.rawAddress.toString(), namelen.toInt(), oldp.rawAddress.toString(), oldlenp.rawAddress.toString(), newp.rawAddress.toString(), newlen.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleSysctl(unixBsdAppleNapiAddon, name.rawAddress.toString(), namelen.toInt(), oldp.rawAddress.toString(), oldlenp.rawAddress.toString(), newp.rawAddress.toString(), newlen.toLong().toString())
 
 public actual fun sysctlbyname(name: ConstPtr, oldp: MutPtr, oldlenp: MutPtr, newp: MutPtr, newlen: SizeT): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleSysctlbyname(name.rawAddress.toString(), oldp.rawAddress.toString(), oldlenp.rawAddress.toString(), newp.rawAddress.toString(), newlen.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleSysctlbyname(unixBsdAppleNapiAddon, name.rawAddress.toString(), oldp.rawAddress.toString(), oldlenp.rawAddress.toString(), newp.rawAddress.toString(), newlen.toLong().toString())
 
 public actual fun machAbsoluteTime(): ULong =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleMachAbsoluteTime().toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleMachAbsoluteTime(unixBsdAppleNapiAddon).toULong()
 
 public actual fun machTimebaseInfo(info: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleMachTimebaseInfo(info.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleMachTimebaseInfo(unixBsdAppleNapiAddon, info.rawAddress.toString())
 
 public actual fun machHostSelf(): MachPortT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleMachHostSelf().toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleMachHostSelf(unixBsdAppleNapiAddon).toUInt()
 
 public actual fun machThreadSelf(): MachPortT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleMachThreadSelf().toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleMachThreadSelf(unixBsdAppleNapiAddon).toUInt()
 
 public actual fun pthreadCondTimedwaitRelativeNp(cond: MutPtr, lock: MutPtr, timeout: ConstPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePthreadCondTimedwaitRelativeNp(cond.rawAddress.toString(), lock.rawAddress.toString(), timeout.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePthreadCondTimedwaitRelativeNp(unixBsdAppleNapiAddon, cond.rawAddress.toString(), lock.rawAddress.toString(), timeout.rawAddress.toString())
 
 public actual fun pthreadAttrGetscope(attr: ConstPtr, contentionscope: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePthreadAttrGetscope(attr.rawAddress.toString(), contentionscope.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePthreadAttrGetscope(unixBsdAppleNapiAddon, attr.rawAddress.toString(), contentionscope.rawAddress.toString())
 
 public actual fun pthreadAttrGetstackaddr(attr: ConstPtr, stackaddr: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePthreadAttrGetstackaddr(attr.rawAddress.toString(), stackaddr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePthreadAttrGetstackaddr(unixBsdAppleNapiAddon, attr.rawAddress.toString(), stackaddr.rawAddress.toString())
 
 public actual fun pthreadAttrGetdetachstate(attr: ConstPtr, detachstate: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePthreadAttrGetdetachstate(attr.rawAddress.toString(), detachstate.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePthreadAttrGetdetachstate(unixBsdAppleNapiAddon, attr.rawAddress.toString(), detachstate.rawAddress.toString())
 
 public actual fun pthreadAttrSetscope(attr: MutPtr, contentionscope: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePthreadAttrSetscope(attr.rawAddress.toString(), contentionscope) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePthreadAttrSetscope(unixBsdAppleNapiAddon, attr.rawAddress.toString(), contentionscope)
 
 public actual fun pthreadAttrSetstackaddr(attr: MutPtr, stackaddr: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePthreadAttrSetstackaddr(attr.rawAddress.toString(), stackaddr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePthreadAttrSetstackaddr(unixBsdAppleNapiAddon, attr.rawAddress.toString(), stackaddr.rawAddress.toString())
 
 public actual fun pthreadSetnameNp(name: ConstPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePthreadSetnameNp(name.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePthreadSetnameNp(unixBsdAppleNapiAddon, name.rawAddress.toString())
 
 public actual fun pthreadGetnameNp(thread: PthreadT, name: MutPtr, len: SizeT): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePthreadGetnameNp(thread.toLong().toString(), name.rawAddress.toString(), len.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePthreadGetnameNp(unixBsdAppleNapiAddon, thread.toLong().toString(), name.rawAddress.toString(), len.toLong().toString())
 
 public actual fun pthreadMachThreadNp(thread: PthreadT): MachPortT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePthreadMachThreadNp(thread.toLong().toString()).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePthreadMachThreadNp(unixBsdAppleNapiAddon, thread.toLong().toString()).toUInt()
 
 public actual fun pthreadFromMachThreadNp(port: MachPortT): PthreadT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePthreadFromMachThreadNp(port.toInt()).toLong().toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePthreadFromMachThreadNp(unixBsdAppleNapiAddon, port.toInt()).toULong()
 
 public actual fun pthreadGetStackaddrNp(thread: PthreadT): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdApplePthreadGetStackaddrNp(thread.toLong().toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdApplePthreadGetStackaddrNp(unixBsdAppleNapiAddon, thread.toLong().toString()).toLong())
 
 public actual fun pthreadGetStacksizeNp(thread: PthreadT): SizeT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePthreadGetStacksizeNp(thread.toLong().toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePthreadGetStacksizeNp(unixBsdAppleNapiAddon, thread.toLong().toString()).toULong()
 
 public actual fun pthreadMainNp(): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePthreadMainNp() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePthreadMainNp(unixBsdAppleNapiAddon)
 
 public actual fun pthreadThreadidNp(thread: PthreadT, threadId: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePthreadThreadidNp(thread.toLong().toString(), threadId.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePthreadThreadidNp(unixBsdAppleNapiAddon, thread.toLong().toString(), threadId.rawAddress.toString())
 
 public actual fun pthreadJitWriteProtectNp(enabled: CInt) {
-    if (unixBsdAppleNapiAvailable) {
-        wasmLibcUnixBsdApplePthreadJitWriteProtectNp(enabled)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixBsdApplePthreadJitWriteProtectNp(unixBsdAppleNapiAddon, enabled)
 }
 
 public actual fun pthreadJitWriteProtectSupportedNp(): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePthreadJitWriteProtectSupportedNp() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePthreadJitWriteProtectSupportedNp(unixBsdAppleNapiAddon)
 
-public actual fun pthreadJitWriteWithCallbackNp(callback: PthreadJitWriteCallbackT, ctx: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePthreadJitWriteWithCallbackNp(0L.toString(), ctx.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun pthreadJitWriteWithCallbackNp(callback: CFnPtr?, ctx: MutPtr): CInt =
+    wasmLibcUnixBsdApplePthreadJitWriteWithCallbackNp(unixBsdAppleNapiAddon, (callback?.rawAddress ?: 0L).toString(), ctx.rawAddress.toString())
 
 public actual fun pthreadJitWriteFreezeCallbacksNp() {
-    if (unixBsdAppleNapiAvailable) {
-        wasmLibcUnixBsdApplePthreadJitWriteFreezeCallbacksNp()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixBsdApplePthreadJitWriteFreezeCallbacksNp(unixBsdAppleNapiAddon)
 }
 
 public actual fun pthreadCpuNumberNp(cpuNumberOut: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePthreadCpuNumberNp(cpuNumberOut.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePthreadCpuNumberNp(unixBsdAppleNapiAddon, cpuNumberOut.rawAddress.toString())
 
 public actual fun osSyncWaitOnAddress(addr: MutPtr, value: ULong, size: SizeT, flags: OsSyncWaitOnAddressFlagsT): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleOsSyncWaitOnAddress(addr.rawAddress.toString(), value.toString(), size.toString(), flags.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleOsSyncWaitOnAddress(unixBsdAppleNapiAddon, addr.rawAddress.toString(), value.toLong().toString(), size.toLong().toString(), flags.toInt())
 
 public actual fun osSyncWaitOnAddressWithDeadline(addr: MutPtr, value: ULong, size: SizeT, flags: OsSyncWaitOnAddressFlagsT, clockid: OsClockidT, deadline: ULong): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleOsSyncWaitOnAddressWithDeadline(addr.rawAddress.toString(), value.toString(), size.toString(), flags.toInt(), clockid.toInt(), deadline.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleOsSyncWaitOnAddressWithDeadline(unixBsdAppleNapiAddon, addr.rawAddress.toString(), value.toLong().toString(), size.toLong().toString(), flags.toInt(), clockid.toInt(), deadline.toLong().toString())
 
 public actual fun osSyncWaitOnAddressWithTimeout(addr: MutPtr, value: ULong, size: SizeT, flags: OsSyncWaitOnAddressFlagsT, clockid: OsClockidT, timeoutNs: ULong): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleOsSyncWaitOnAddressWithTimeout(addr.rawAddress.toString(), value.toString(), size.toString(), flags.toInt(), clockid.toInt(), timeoutNs.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleOsSyncWaitOnAddressWithTimeout(unixBsdAppleNapiAddon, addr.rawAddress.toString(), value.toLong().toString(), size.toLong().toString(), flags.toInt(), clockid.toInt(), timeoutNs.toLong().toString())
 
 public actual fun osSyncWakeByAddressAny(addr: MutPtr, size: SizeT, flags: OsSyncWakeByAddressFlagsT): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleOsSyncWakeByAddressAny(addr.rawAddress.toString(), size.toString(), flags.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleOsSyncWakeByAddressAny(unixBsdAppleNapiAddon, addr.rawAddress.toString(), size.toLong().toString(), flags.toInt())
 
 public actual fun osSyncWakeByAddressAll(addr: MutPtr, size: SizeT, flags: OsSyncWakeByAddressFlagsT): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleOsSyncWakeByAddressAll(addr.rawAddress.toString(), size.toString(), flags.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleOsSyncWakeByAddressAll(unixBsdAppleNapiAddon, addr.rawAddress.toString(), size.toLong().toString(), flags.toInt())
 
 public actual fun osUnfairLockLock(lock: OsUnfairLockT) {
-    if (unixBsdAppleNapiAvailable) {
-        wasmLibcUnixBsdAppleOsUnfairLockLock(lock.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixBsdAppleOsUnfairLockLock(unixBsdAppleNapiAddon, lock.rawAddress.toString())
 }
 
 public actual fun osUnfairLockTrylock(lock: OsUnfairLockT): Boolean =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleOsUnfairLockTrylock(lock.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleOsUnfairLockTrylock(unixBsdAppleNapiAddon, lock.rawAddress.toString())
 
 public actual fun osUnfairLockUnlock(lock: OsUnfairLockT) {
-    if (unixBsdAppleNapiAvailable) {
-        wasmLibcUnixBsdAppleOsUnfairLockUnlock(lock.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixBsdAppleOsUnfairLockUnlock(unixBsdAppleNapiAddon, lock.rawAddress.toString())
 }
 
 public actual fun osUnfairLockAssertOwner(lock: OsUnfairLockT) {
-    if (unixBsdAppleNapiAvailable) {
-        wasmLibcUnixBsdAppleOsUnfairLockAssertOwner(lock.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixBsdAppleOsUnfairLockAssertOwner(unixBsdAppleNapiAddon, lock.rawAddress.toString())
 }
 
 public actual fun osUnfairLockAssertNotOwner(lock: OsUnfairLockT) {
-    if (unixBsdAppleNapiAvailable) {
-        wasmLibcUnixBsdAppleOsUnfairLockAssertNotOwner(lock.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixBsdAppleOsUnfairLockAssertNotOwner(unixBsdAppleNapiAddon, lock.rawAddress.toString())
 }
 
 public actual fun osLogCreate(subsystem: ConstPtr, category: ConstPtr): OsLogT =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleOsLogCreate(subsystem.rawAddress.toString(), category.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleOsLogCreate(unixBsdAppleNapiAddon, subsystem.rawAddress.toString(), category.rawAddress.toString()).toLong())
 
 public actual fun osLogTypeEnabled(oslog: OsLogT, tpe: OsLogTypeT): Boolean =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleOsLogTypeEnabled(oslog.rawAddress.toString(), tpe.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleOsLogTypeEnabled(unixBsdAppleNapiAddon, oslog.rawAddress.toString(), tpe.toInt())
 
 public actual fun osSignpostIdMakeWithPointer(log: OsLogT, ptr: ConstPtr): OsSignpostIdT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleOsSignpostIdMakeWithPointer(log.rawAddress.toString(), ptr.rawAddress.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleOsSignpostIdMakeWithPointer(unixBsdAppleNapiAddon, log.rawAddress.toString(), ptr.rawAddress.toString()).toULong()
 
 public actual fun osSignpostIdGenerate(log: OsLogT): OsSignpostIdT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleOsSignpostIdGenerate(log.rawAddress.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleOsSignpostIdGenerate(unixBsdAppleNapiAddon, log.rawAddress.toString()).toULong()
 
 public actual fun osSignpostEnabled(log: OsLogT): Boolean =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleOsSignpostEnabled(log.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleOsSignpostEnabled(unixBsdAppleNapiAddon, log.rawAddress.toString())
 
 public actual fun threadPolicySet(thread: ThreadT, flavor: ThreadPolicyFlavorT, policyInfo: ThreadPolicyT, count: MachMsgTypeNumberT): KernReturnT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleThreadPolicySet(thread.toLong().toString(), flavor.toInt(), policyInfo.rawAddress.toString(), count.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleThreadPolicySet(unixBsdAppleNapiAddon, thread.toInt(), flavor.toInt(), policyInfo.rawAddress.toString(), count.toInt())
 
 public actual fun threadPolicyGet(thread: ThreadT, flavor: ThreadPolicyFlavorT, policyInfo: ThreadPolicyT, count: MutPtr, getDefault: MutPtr): KernReturnT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleThreadPolicyGet(thread.toLong().toString(), flavor.toInt(), policyInfo.rawAddress.toString(), count.rawAddress.toString(), getDefault.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleThreadPolicyGet(unixBsdAppleNapiAddon, thread.toInt(), flavor.toInt(), policyInfo.rawAddress.toString(), count.rawAddress.toString(), getDefault.rawAddress.toString())
 
 public actual fun threadInfo(targetAct: ThreadInspectT, flavor: ThreadFlavorT, threadInfoOut: ThreadInfoT, threadInfoOutCnt: MutPtr): KernReturnT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleThreadInfo(targetAct.toInt(), flavor.toInt(), threadInfoOut.rawAddress.toString(), threadInfoOutCnt.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleThreadInfo(unixBsdAppleNapiAddon, targetAct.toInt(), flavor.toInt(), threadInfoOut.rawAddress.toString(), threadInfoOutCnt.rawAddress.toString())
 
 public actual fun error(): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleError().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleError(unixBsdAppleNapiAddon).toLong())
 
 public actual fun backtrace(buf: MutPtr, sz: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleBacktrace(buf.rawAddress.toString(), sz) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleBacktrace(unixBsdAppleNapiAddon, buf.rawAddress.toString(), sz)
 
 public actual fun backtraceSymbols(addrs: ConstPtr, sz: CInt): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleBacktraceSymbols(addrs.rawAddress.toString(), sz).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleBacktraceSymbols(unixBsdAppleNapiAddon, addrs.rawAddress.toString(), sz).toLong())
 
 public actual fun backtraceSymbolsFd(addrs: ConstPtr, sz: CInt, fd: CInt) {
-    if (unixBsdAppleNapiAvailable) {
-        wasmLibcUnixBsdAppleBacktraceSymbolsFd(addrs.rawAddress.toString(), sz, fd)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixBsdAppleBacktraceSymbolsFd(unixBsdAppleNapiAddon, addrs.rawAddress.toString(), sz, fd)
 }
 
 public actual fun backtraceFromFp(startfp: MutPtr, array: MutPtr, size: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleBacktraceFromFp(startfp.rawAddress.toString(), array.rawAddress.toString(), size) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleBacktraceFromFp(unixBsdAppleNapiAddon, startfp.rawAddress.toString(), array.rawAddress.toString(), size)
 
 public actual fun backtraceImageOffsets(array: ConstPtr, imageOffsets: MutPtr, size: CInt) {
-    if (unixBsdAppleNapiAvailable) {
-        wasmLibcUnixBsdAppleBacktraceImageOffsets(array.rawAddress.toString(), imageOffsets.rawAddress.toString(), size)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixBsdAppleBacktraceImageOffsets(unixBsdAppleNapiAddon, array.rawAddress.toString(), imageOffsets.rawAddress.toString(), size)
 }
 
 public actual fun backtraceAsync(array: MutPtr, length: SizeT, taskId: MutPtr): SizeT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleBacktraceAsync(array.rawAddress.toString(), length.toString(), taskId.rawAddress.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleBacktraceAsync(unixBsdAppleNapiAddon, array.rawAddress.toString(), length.toLong().toString(), taskId.rawAddress.toString()).toULong()
 
 public actual fun statfs(path: ConstPtr, buf: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleStatfs(path.rawAddress.toString(), buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleStatfs(unixBsdAppleNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString())
 
 public actual fun fstatfs(fd: CInt, buf: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleFstatfs(fd, buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleFstatfs(unixBsdAppleNapiAddon, fd, buf.rawAddress.toString())
 
 public actual fun kevent(kq: CInt, changelist: ConstPtr, nchanges: CInt, eventlist: MutPtr, nevents: CInt, timeout: ConstPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleKevent(kq, changelist.rawAddress.toString(), nchanges, eventlist.rawAddress.toString(), nevents, timeout.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleKevent(unixBsdAppleNapiAddon, kq, changelist.rawAddress.toString(), nchanges, eventlist.rawAddress.toString(), nevents, timeout.rawAddress.toString())
 
 public actual fun kevent64(kq: CInt, changelist: ConstPtr, nchanges: CInt, eventlist: MutPtr, nevents: CInt, flags: CUint, timeout: ConstPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleKevent64(kq, changelist.rawAddress.toString(), nchanges, eventlist.rawAddress.toString(), nevents, flags.toInt(), timeout.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleKevent64(unixBsdAppleNapiAddon, kq, changelist.rawAddress.toString(), nchanges, eventlist.rawAddress.toString(), nevents, flags.toInt(), timeout.rawAddress.toString())
 
 public actual fun mount(src: ConstPtr, target: ConstPtr, flags: CInt, data: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleMount(src.rawAddress.toString(), target.rawAddress.toString(), flags, data.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleMount(unixBsdAppleNapiAddon, src.rawAddress.toString(), target.rawAddress.toString(), flags, data.rawAddress.toString())
 
 public actual fun fmount(src: ConstPtr, fd: CInt, flags: CInt, data: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleFmount(src.rawAddress.toString(), fd, flags, data.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleFmount(unixBsdAppleNapiAddon, src.rawAddress.toString(), fd, flags, data.rawAddress.toString())
 
 public actual fun ptrace(request: CInt, pid: PidT, addr: MutPtr, data: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePtrace(request, pid, addr.rawAddress.toString(), data) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePtrace(unixBsdAppleNapiAddon, request, pid, addr.rawAddress.toString(), data)
 
 public actual fun quotactl(special: ConstPtr, cmd: CInt, id: CInt, data: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleQuotactl(special.rawAddress.toString(), cmd, id, data.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleQuotactl(unixBsdAppleNapiAddon, special.rawAddress.toString(), cmd, id, data.rawAddress.toString())
 
 public actual fun sethostname(name: ConstPtr, len: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleSethostname(name.rawAddress.toString(), len) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleSethostname(unixBsdAppleNapiAddon, name.rawAddress.toString(), len)
 
 public actual fun sendfile(fd: CInt, s: CInt, offset: OffT, len: MutPtr, hdtr: MutPtr, flags: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleSendfile(fd, s, offset.toString(), len.rawAddress.toString(), hdtr.rawAddress.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleSendfile(unixBsdAppleNapiAddon, fd, s, offset.toString(), len.rawAddress.toString(), hdtr.rawAddress.toString(), flags)
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleFutimens(fd, times.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleFutimens(unixBsdAppleNapiAddon, fd, times.rawAddress.toString())
 
 public actual fun utimensat(dirfd: CInt, path: ConstPtr, times: ConstPtr, flag: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleUtimensat(dirfd, path.rawAddress.toString(), times.rawAddress.toString(), flag) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleUtimensat(unixBsdAppleNapiAddon, dirfd, path.rawAddress.toString(), times.rawAddress.toString(), flag)
 
 public actual fun openpty(amaster: MutPtr, aslave: MutPtr, name: MutPtr, termp: MutPtr, winp: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleOpenpty(amaster.rawAddress.toString(), aslave.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleOpenpty(unixBsdAppleNapiAddon, amaster.rawAddress.toString(), aslave.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString())
 
 public actual fun forkpty(amaster: MutPtr, name: MutPtr, termp: MutPtr, winp: MutPtr): PidT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleForkpty(amaster.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleForkpty(unixBsdAppleNapiAddon, amaster.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString())
 
 public actual fun loginTty(fd: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleLoginTty(fd) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleLoginTty(unixBsdAppleNapiAddon, fd)
 
 public actual fun duplocale(base: LocaleT): LocaleT =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleDuplocale(base.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleDuplocale(unixBsdAppleNapiAddon, base.rawAddress.toString()).toLong())
 
 public actual fun freelocale(loc: LocaleT): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleFreelocale(loc.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleFreelocale(unixBsdAppleNapiAddon, loc.rawAddress.toString())
 
 public actual fun localeconvL(loc: LocaleT): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleLocaleconvL(loc.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleLocaleconvL(unixBsdAppleNapiAddon, loc.rawAddress.toString()).toLong())
 
 public actual fun newlocale(mask: CInt, locale: ConstPtr, base: LocaleT): LocaleT =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleNewlocale(mask, locale.rawAddress.toString(), base.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleNewlocale(unixBsdAppleNapiAddon, mask, locale.rawAddress.toString(), base.rawAddress.toString()).toLong())
 
 public actual fun uselocale(loc: LocaleT): LocaleT =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleUselocale(loc.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleUselocale(unixBsdAppleNapiAddon, loc.rawAddress.toString()).toLong())
 
 public actual fun querylocale(mask: CInt, loc: LocaleT): ConstPtr =
-    if (unixBsdAppleNapiAvailable) ConstPtr(wasmLibcUnixBsdAppleQuerylocale(mask, loc.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    ConstPtr(wasmLibcUnixBsdAppleQuerylocale(unixBsdAppleNapiAddon, mask, loc.rawAddress.toString()).toLong())
 
 public actual fun getpriority(which: CInt, who: IdT): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleGetpriority(which, who.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleGetpriority(unixBsdAppleNapiAddon, which, who.toInt())
 
 public actual fun setpriority(which: CInt, who: IdT, prio: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleSetpriority(which, who.toInt(), prio) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleSetpriority(unixBsdAppleNapiAddon, which, who.toInt(), prio)
 
 public actual fun getdomainname(name: MutPtr, len: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleGetdomainname(name.rawAddress.toString(), len) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleGetdomainname(unixBsdAppleNapiAddon, name.rawAddress.toString(), len)
 
 public actual fun setdomainname(name: ConstPtr, len: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleSetdomainname(name.rawAddress.toString(), len) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleSetdomainname(unixBsdAppleNapiAddon, name.rawAddress.toString(), len)
 
 public actual fun preadv(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePreadv(fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePreadv(unixBsdAppleNapiAddon, fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong()
 
 public actual fun pwritev(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePwritev(fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePwritev(unixBsdAppleNapiAddon, fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong()
 
 public actual fun getxattr(path: ConstPtr, name: ConstPtr, value: MutPtr, size: SizeT, position: UInt, flags: CInt): SsizeT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleGetxattr(path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toString(), position.toInt(), flags).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleGetxattr(unixBsdAppleNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString(), position.toInt(), flags).toLong()
 
 public actual fun fgetxattr(filedes: CInt, name: ConstPtr, value: MutPtr, size: SizeT, position: UInt, flags: CInt): SsizeT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleFgetxattr(filedes, name.rawAddress.toString(), value.rawAddress.toString(), size.toString(), position.toInt(), flags).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleFgetxattr(unixBsdAppleNapiAddon, filedes, name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString(), position.toInt(), flags).toLong()
 
 public actual fun setxattr(path: ConstPtr, name: ConstPtr, value: ConstPtr, size: SizeT, position: UInt, flags: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleSetxattr(path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toString(), position.toInt(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleSetxattr(unixBsdAppleNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString(), position.toInt(), flags)
 
 public actual fun fsetxattr(filedes: CInt, name: ConstPtr, value: ConstPtr, size: SizeT, position: UInt, flags: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleFsetxattr(filedes, name.rawAddress.toString(), value.rawAddress.toString(), size.toString(), position.toInt(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleFsetxattr(unixBsdAppleNapiAddon, filedes, name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString(), position.toInt(), flags)
 
 public actual fun listxattr(path: ConstPtr, list: MutPtr, size: SizeT, flags: CInt): SsizeT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleListxattr(path.rawAddress.toString(), list.rawAddress.toString(), size.toString(), flags).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleListxattr(unixBsdAppleNapiAddon, path.rawAddress.toString(), list.rawAddress.toString(), size.toLong().toString(), flags).toLong()
 
 public actual fun flistxattr(filedes: CInt, list: MutPtr, size: SizeT, flags: CInt): SsizeT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleFlistxattr(filedes, list.rawAddress.toString(), size.toString(), flags).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleFlistxattr(unixBsdAppleNapiAddon, filedes, list.rawAddress.toString(), size.toLong().toString(), flags).toLong()
 
 public actual fun removexattr(path: ConstPtr, name: ConstPtr, flags: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleRemovexattr(path.rawAddress.toString(), name.rawAddress.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleRemovexattr(unixBsdAppleNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), flags)
 
 public actual fun renamexNp(from: ConstPtr, to: ConstPtr, flags: CUint): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleRenamexNp(from.rawAddress.toString(), to.rawAddress.toString(), flags.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleRenamexNp(unixBsdAppleNapiAddon, from.rawAddress.toString(), to.rawAddress.toString(), flags.toInt())
 
 public actual fun renameatxNp(fromfd: CInt, from: ConstPtr, tofd: CInt, to: ConstPtr, flags: CUint): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleRenameatxNp(fromfd, from.rawAddress.toString(), tofd, to.rawAddress.toString(), flags.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleRenameatxNp(unixBsdAppleNapiAddon, fromfd, from.rawAddress.toString(), tofd, to.rawAddress.toString(), flags.toInt())
 
 public actual fun fremovexattr(filedes: CInt, name: ConstPtr, flags: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleFremovexattr(filedes, name.rawAddress.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleFremovexattr(unixBsdAppleNapiAddon, filedes, name.rawAddress.toString(), flags)
 
 public actual fun getgrouplist(name: ConstPtr, basegid: CInt, groups: MutPtr, ngroups: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleGetgrouplist(name.rawAddress.toString(), basegid, groups.rawAddress.toString(), ngroups.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleGetgrouplist(unixBsdAppleNapiAddon, name.rawAddress.toString(), basegid, groups.rawAddress.toString(), ngroups.rawAddress.toString())
 
 public actual fun initgroups(user: ConstPtr, basegroup: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleInitgroups(user.rawAddress.toString(), basegroup) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleInitgroups(unixBsdAppleNapiAddon, user.rawAddress.toString(), basegroup)
 
 public actual fun waitid(idtype: IdtypeT, id: IdT, infop: MutPtr, options: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleWaitid(idtype.toInt(), id.toInt(), infop.rawAddress.toString(), options) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleWaitid(unixBsdAppleNapiAddon, idtype.toInt(), id.toInt(), infop.rawAddress.toString(), options)
 
 public actual fun brk(addr: ConstPtr): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleBrk(addr.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleBrk(unixBsdAppleNapiAddon, addr.rawAddress.toString()).toLong())
 
 public actual fun sbrk(increment: CInt): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleSbrk(increment).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleSbrk(unixBsdAppleNapiAddon, increment).toLong())
 
 public actual fun settimeofday(tv: ConstPtr, tz: ConstPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleSettimeofday(tv.rawAddress.toString(), tz.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleSettimeofday(unixBsdAppleNapiAddon, tv.rawAddress.toString(), tz.rawAddress.toString())
 
 public actual fun dyldImageCount(): UInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleDyldImageCount().toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleDyldImageCount(unixBsdAppleNapiAddon).toUInt()
 
 public actual fun dyldGetImageHeader(imageIndex: UInt): ConstPtr =
-    if (unixBsdAppleNapiAvailable) ConstPtr(wasmLibcUnixBsdAppleDyldGetImageHeader(imageIndex.toInt()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    ConstPtr(wasmLibcUnixBsdAppleDyldGetImageHeader(unixBsdAppleNapiAddon, imageIndex.toInt()).toLong())
 
 public actual fun dyldGetImageVmaddrSlide(imageIndex: UInt): IntptrT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleDyldGetImageVmaddrSlide(imageIndex.toInt()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleDyldGetImageVmaddrSlide(unixBsdAppleNapiAddon, imageIndex.toInt()).toLong()
 
 public actual fun dyldGetImageName(imageIndex: UInt): ConstPtr =
-    if (unixBsdAppleNapiAvailable) ConstPtr(wasmLibcUnixBsdAppleDyldGetImageName(imageIndex.toInt()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    ConstPtr(wasmLibcUnixBsdAppleDyldGetImageName(unixBsdAppleNapiAddon, imageIndex.toInt()).toLong())
 
 public actual fun posixSpawn(pid: MutPtr, path: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePosixSpawn(pid.rawAddress.toString(), path.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePosixSpawn(unixBsdAppleNapiAddon, pid.rawAddress.toString(), path.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString())
 
 public actual fun posixSpawnp(pid: MutPtr, file: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePosixSpawnp(pid.rawAddress.toString(), file.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePosixSpawnp(unixBsdAppleNapiAddon, pid.rawAddress.toString(), file.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString())
 
 public actual fun posixSpawnattrInit(attr: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePosixSpawnattrInit(attr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePosixSpawnattrInit(unixBsdAppleNapiAddon, attr.rawAddress.toString())
 
 public actual fun posixSpawnattrDestroy(attr: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePosixSpawnattrDestroy(attr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePosixSpawnattrDestroy(unixBsdAppleNapiAddon, attr.rawAddress.toString())
 
 public actual fun posixSpawnattrGetsigdefault(attr: ConstPtr, default: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePosixSpawnattrGetsigdefault(attr.rawAddress.toString(), default.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePosixSpawnattrGetsigdefault(unixBsdAppleNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString())
 
 public actual fun posixSpawnattrSetsigdefault(attr: MutPtr, default: ConstPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePosixSpawnattrSetsigdefault(attr.rawAddress.toString(), default.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePosixSpawnattrSetsigdefault(unixBsdAppleNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString())
 
 public actual fun posixSpawnattrGetsigmask(attr: ConstPtr, default: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePosixSpawnattrGetsigmask(attr.rawAddress.toString(), default.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePosixSpawnattrGetsigmask(unixBsdAppleNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString())
 
 public actual fun posixSpawnattrSetsigmask(attr: MutPtr, default: ConstPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePosixSpawnattrSetsigmask(attr.rawAddress.toString(), default.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePosixSpawnattrSetsigmask(unixBsdAppleNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString())
 
 public actual fun posixSpawnattrGetflags(attr: ConstPtr, flags: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePosixSpawnattrGetflags(attr.rawAddress.toString(), flags.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePosixSpawnattrGetflags(unixBsdAppleNapiAddon, attr.rawAddress.toString(), flags.rawAddress.toString())
 
 public actual fun posixSpawnattrSetflags(attr: MutPtr, flags: CShort): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePosixSpawnattrSetflags(attr.rawAddress.toString(), flags.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePosixSpawnattrSetflags(unixBsdAppleNapiAddon, attr.rawAddress.toString(), flags.toInt())
 
 public actual fun posixSpawnattrGetpgroup(attr: ConstPtr, flags: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePosixSpawnattrGetpgroup(attr.rawAddress.toString(), flags.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePosixSpawnattrGetpgroup(unixBsdAppleNapiAddon, attr.rawAddress.toString(), flags.rawAddress.toString())
 
 public actual fun posixSpawnattrSetpgroup(attr: MutPtr, flags: PidT): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePosixSpawnattrSetpgroup(attr.rawAddress.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePosixSpawnattrSetpgroup(unixBsdAppleNapiAddon, attr.rawAddress.toString(), flags)
 
 public actual fun posixSpawnattrSetarchprefNp(attr: MutPtr, count: SizeT, pref: MutPtr, subpref: MutPtr, ocount: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePosixSpawnattrSetarchprefNp(attr.rawAddress.toString(), count.toString(), pref.rawAddress.toString(), subpref.rawAddress.toString(), ocount.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePosixSpawnattrSetarchprefNp(unixBsdAppleNapiAddon, attr.rawAddress.toString(), count.toLong().toString(), pref.rawAddress.toString(), subpref.rawAddress.toString(), ocount.rawAddress.toString())
 
 public actual fun posixSpawnattrGetarchprefNp(attr: ConstPtr, count: SizeT, pref: MutPtr, subpref: MutPtr, ocount: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePosixSpawnattrGetarchprefNp(attr.rawAddress.toString(), count.toString(), pref.rawAddress.toString(), subpref.rawAddress.toString(), ocount.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePosixSpawnattrGetarchprefNp(unixBsdAppleNapiAddon, attr.rawAddress.toString(), count.toLong().toString(), pref.rawAddress.toString(), subpref.rawAddress.toString(), ocount.rawAddress.toString())
 
 public actual fun posixSpawnattrGetbinprefNp(attr: ConstPtr, count: SizeT, pref: MutPtr, ocount: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePosixSpawnattrGetbinprefNp(attr.rawAddress.toString(), count.toString(), pref.rawAddress.toString(), ocount.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePosixSpawnattrGetbinprefNp(unixBsdAppleNapiAddon, attr.rawAddress.toString(), count.toLong().toString(), pref.rawAddress.toString(), ocount.rawAddress.toString())
 
 public actual fun posixSpawnattrSetbinprefNp(attr: MutPtr, count: SizeT, pref: MutPtr, ocount: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePosixSpawnattrSetbinprefNp(attr.rawAddress.toString(), count.toString(), pref.rawAddress.toString(), ocount.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePosixSpawnattrSetbinprefNp(unixBsdAppleNapiAddon, attr.rawAddress.toString(), count.toLong().toString(), pref.rawAddress.toString(), ocount.rawAddress.toString())
 
 public actual fun posixSpawnFileActionsInit(actions: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePosixSpawnFileActionsInit(actions.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePosixSpawnFileActionsInit(unixBsdAppleNapiAddon, actions.rawAddress.toString())
 
 public actual fun posixSpawnFileActionsDestroy(actions: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePosixSpawnFileActionsDestroy(actions.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePosixSpawnFileActionsDestroy(unixBsdAppleNapiAddon, actions.rawAddress.toString())
 
 public actual fun posixSpawnFileActionsAddopen(actions: MutPtr, fd: CInt, path: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePosixSpawnFileActionsAddopen(actions.rawAddress.toString(), fd, path.rawAddress.toString(), oflag, mode.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePosixSpawnFileActionsAddopen(unixBsdAppleNapiAddon, actions.rawAddress.toString(), fd, path.rawAddress.toString(), oflag, mode.toInt())
 
 public actual fun posixSpawnFileActionsAddclose(actions: MutPtr, fd: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePosixSpawnFileActionsAddclose(actions.rawAddress.toString(), fd) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePosixSpawnFileActionsAddclose(unixBsdAppleNapiAddon, actions.rawAddress.toString(), fd)
 
 public actual fun posixSpawnFileActionsAdddup2(actions: MutPtr, fd: CInt, newfd: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdApplePosixSpawnFileActionsAdddup2(actions.rawAddress.toString(), fd, newfd) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdApplePosixSpawnFileActionsAdddup2(unixBsdAppleNapiAddon, actions.rawAddress.toString(), fd, newfd)
 
 public actual fun uname(buf: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleUname(buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleUname(unixBsdAppleNapiAddon, buf.rawAddress.toString())
 
 public actual fun connectx(socket: CInt, endpoints: ConstPtr, associd: SaeAssocidT, flags: CUint, iov: ConstPtr, iovcnt: CUint, len: MutPtr, connid: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleConnectx(socket, endpoints.rawAddress.toString(), associd.toInt(), flags.toInt(), iov.rawAddress.toString(), iovcnt.toInt(), len.rawAddress.toString(), connid.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleConnectx(unixBsdAppleNapiAddon, socket, endpoints.rawAddress.toString(), associd.toInt(), flags.toInt(), iov.rawAddress.toString(), iovcnt.toInt(), len.rawAddress.toString(), connid.rawAddress.toString())
 
 public actual fun disconnectx(socket: CInt, associd: SaeAssocidT, connid: SaeConnidT): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleDisconnectx(socket, associd.toInt(), connid.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleDisconnectx(unixBsdAppleNapiAddon, socket, associd.toInt(), connid.toInt())
 
 public actual fun ntpAdjtime(buf: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleNtpAdjtime(buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleNtpAdjtime(unixBsdAppleNapiAddon, buf.rawAddress.toString())
 
 public actual fun ntpGettime(buf: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleNtpGettime(buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleNtpGettime(unixBsdAppleNapiAddon, buf.rawAddress.toString())
 
 public actual fun getmntinfo(mntbufp: MutPtr, flags: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleGetmntinfo(mntbufp.rawAddress.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleGetmntinfo(unixBsdAppleNapiAddon, mntbufp.rawAddress.toString(), flags)
 
 public actual fun getfsstat(mntbufp: MutPtr, bufsize: CInt, flags: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleGetfsstat(mntbufp.rawAddress.toString(), bufsize, flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleGetfsstat(unixBsdAppleNapiAddon, mntbufp.rawAddress.toString(), bufsize, flags)
 
 public actual fun clonefile(src: ConstPtr, dst: ConstPtr, flags: UInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleClonefile(src.rawAddress.toString(), dst.rawAddress.toString(), flags.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleClonefile(unixBsdAppleNapiAddon, src.rawAddress.toString(), dst.rawAddress.toString(), flags.toInt())
 
 public actual fun clonefileat(srcDirfd: CInt, src: ConstPtr, dstDirfd: CInt, dst: ConstPtr, flags: UInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleClonefileat(srcDirfd, src.rawAddress.toString(), dstDirfd, dst.rawAddress.toString(), flags.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleClonefileat(unixBsdAppleNapiAddon, srcDirfd, src.rawAddress.toString(), dstDirfd, dst.rawAddress.toString(), flags.toInt())
 
 public actual fun fclonefileat(srcfd: CInt, dstDirfd: CInt, dst: ConstPtr, flags: UInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleFclonefileat(srcfd, dstDirfd, dst.rawAddress.toString(), flags.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleFclonefileat(unixBsdAppleNapiAddon, srcfd, dstDirfd, dst.rawAddress.toString(), flags.toInt())
 
 public actual fun copyfile(from: ConstPtr, to: ConstPtr, state: CopyfileStateT, flags: CopyfileFlagsT): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleCopyfile(from.rawAddress.toString(), to.rawAddress.toString(), state.rawAddress.toString(), flags.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleCopyfile(unixBsdAppleNapiAddon, from.rawAddress.toString(), to.rawAddress.toString(), state.rawAddress.toString(), flags.toInt())
 
 public actual fun fcopyfile(from: CInt, to: CInt, state: CopyfileStateT, flags: CopyfileFlagsT): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleFcopyfile(from, to, state.rawAddress.toString(), flags.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleFcopyfile(unixBsdAppleNapiAddon, from, to, state.rawAddress.toString(), flags.toInt())
 
 public actual fun copyfileStateFree(s: CopyfileStateT): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleCopyfileStateFree(s.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleCopyfileStateFree(unixBsdAppleNapiAddon, s.rawAddress.toString())
 
 public actual fun copyfileStateAlloc(): CopyfileStateT =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleCopyfileStateAlloc().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleCopyfileStateAlloc(unixBsdAppleNapiAddon).toLong())
 
 public actual fun copyfileStateGet(s: CopyfileStateT, flags: UInt, dst: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleCopyfileStateGet(s.rawAddress.toString(), flags.toInt(), dst.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleCopyfileStateGet(unixBsdAppleNapiAddon, s.rawAddress.toString(), flags.toInt(), dst.rawAddress.toString())
 
 public actual fun copyfileStateSet(s: CopyfileStateT, flags: UInt, src: ConstPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleCopyfileStateSet(s.rawAddress.toString(), flags.toInt(), src.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleCopyfileStateSet(unixBsdAppleNapiAddon, s.rawAddress.toString(), flags.toInt(), src.rawAddress.toString())
 
 public actual fun machErrorString(errorValue: MachErrorT): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleMachErrorString(errorValue).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleMachErrorString(unixBsdAppleNapiAddon, errorValue).toLong())
 
 public actual fun memsetS(s: MutPtr, smax: SizeT, c: CInt, n: SizeT): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleMemsetS(s.rawAddress.toString(), smax.toString(), c, n.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleMemsetS(unixBsdAppleNapiAddon, s.rawAddress.toString(), smax.toLong().toString(), c, n.toLong().toString())
 
 public actual fun memsetPattern4(b: MutPtr, pattern4: ConstPtr, len: SizeT) {
-    if (unixBsdAppleNapiAvailable) {
-        wasmLibcUnixBsdAppleMemsetPattern4(b.rawAddress.toString(), pattern4.rawAddress.toString(), len.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixBsdAppleMemsetPattern4(unixBsdAppleNapiAddon, b.rawAddress.toString(), pattern4.rawAddress.toString(), len.toLong().toString())
 }
 
 public actual fun memsetPattern8(b: MutPtr, pattern8: ConstPtr, len: SizeT) {
-    if (unixBsdAppleNapiAvailable) {
-        wasmLibcUnixBsdAppleMemsetPattern8(b.rawAddress.toString(), pattern8.rawAddress.toString(), len.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixBsdAppleMemsetPattern8(unixBsdAppleNapiAddon, b.rawAddress.toString(), pattern8.rawAddress.toString(), len.toLong().toString())
 }
 
 public actual fun memsetPattern16(b: MutPtr, pattern16: ConstPtr, len: SizeT) {
-    if (unixBsdAppleNapiAvailable) {
-        wasmLibcUnixBsdAppleMemsetPattern16(b.rawAddress.toString(), pattern16.rawAddress.toString(), len.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixBsdAppleMemsetPattern16(unixBsdAppleNapiAddon, b.rawAddress.toString(), pattern16.rawAddress.toString(), len.toLong().toString())
 }
 
 public actual fun strtonum(numstr: ConstPtr, minval: CLonglong, maxval: CLonglong, errstrp: MutPtr): CLonglong =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleStrtonum(numstr.rawAddress.toString(), minval.toString(), maxval.toString(), errstrp.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleStrtonum(unixBsdAppleNapiAddon, numstr.rawAddress.toString(), minval.toString(), maxval.toString(), errstrp.rawAddress.toString()).toLong()
 
-public actual fun mstats(): Mstats =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun mstats(): Mstats {
+    val kmRetLayout = Mstats.TYPE_LAYOUT
+    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
+    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
+    var kmRetAddr = 0L
+    try {
+        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
+        wasmLibcUnixBsdAppleMstats(unixBsdAppleNapiAddon, kmRetAddr.toString())
+        return kmRetLayout.readNative(kmRetAddr)
+    } finally {
+        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
+    }
+}
 
 public actual fun mallocPrintf(format: ConstPtr, vararg variadicArgs: Long) {
-    if (unixBsdAppleNapiAvailable) {
-        wasmLibcUnixBsdAppleMallocPrintf(format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixBsdAppleMallocPrintf(unixBsdAppleNapiAddon, format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
 }
 
 public actual fun mallocZoneCheck(zone: MutPtr): BooleanT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleMallocZoneCheck(zone.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleMallocZoneCheck(unixBsdAppleNapiAddon, zone.rawAddress.toString())
 
 public actual fun mallocZonePrint(zone: MutPtr, verbose: BooleanT) {
-    if (unixBsdAppleNapiAvailable) {
-        wasmLibcUnixBsdAppleMallocZonePrint(zone.rawAddress.toString(), verbose)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixBsdAppleMallocZonePrint(unixBsdAppleNapiAddon, zone.rawAddress.toString(), verbose)
 }
 
 public actual fun mallocZoneStatistics(zone: MutPtr, stats: MutPtr) {
-    if (unixBsdAppleNapiAvailable) {
-        wasmLibcUnixBsdAppleMallocZoneStatistics(zone.rawAddress.toString(), stats.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixBsdAppleMallocZoneStatistics(unixBsdAppleNapiAddon, zone.rawAddress.toString(), stats.rawAddress.toString())
 }
 
 public actual fun mallocZoneLog(zone: MutPtr, address: MutPtr) {
-    if (unixBsdAppleNapiAvailable) {
-        wasmLibcUnixBsdAppleMallocZoneLog(zone.rawAddress.toString(), address.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixBsdAppleMallocZoneLog(unixBsdAppleNapiAddon, zone.rawAddress.toString(), address.rawAddress.toString())
 }
 
 public actual fun mallocZonePrintPtrInfo(ptr: MutPtr) {
-    if (unixBsdAppleNapiAvailable) {
-        wasmLibcUnixBsdAppleMallocZonePrintPtrInfo(ptr.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixBsdAppleMallocZonePrintPtrInfo(unixBsdAppleNapiAddon, ptr.rawAddress.toString())
 }
 
 public actual fun mallocDefaultZone(): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleMallocDefaultZone().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleMallocDefaultZone(unixBsdAppleNapiAddon).toLong())
 
 public actual fun mallocZoneFromPtr(ptr: ConstPtr): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleMallocZoneFromPtr(ptr.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleMallocZoneFromPtr(unixBsdAppleNapiAddon, ptr.rawAddress.toString()).toLong())
 
 public actual fun mallocZoneMalloc(zone: MutPtr, size: SizeT): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleMallocZoneMalloc(zone.rawAddress.toString(), size.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleMallocZoneMalloc(unixBsdAppleNapiAddon, zone.rawAddress.toString(), size.toLong().toString()).toLong())
 
 public actual fun mallocZoneValloc(zone: MutPtr, size: SizeT): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleMallocZoneValloc(zone.rawAddress.toString(), size.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleMallocZoneValloc(unixBsdAppleNapiAddon, zone.rawAddress.toString(), size.toLong().toString()).toLong())
 
 public actual fun mallocZoneCalloc(zone: MutPtr, numItems: SizeT, size: SizeT): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleMallocZoneCalloc(zone.rawAddress.toString(), numItems.toString(), size.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleMallocZoneCalloc(unixBsdAppleNapiAddon, zone.rawAddress.toString(), numItems.toLong().toString(), size.toLong().toString()).toLong())
 
 public actual fun mallocZoneRealloc(zone: MutPtr, ptr: MutPtr, size: SizeT): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleMallocZoneRealloc(zone.rawAddress.toString(), ptr.rawAddress.toString(), size.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleMallocZoneRealloc(unixBsdAppleNapiAddon, zone.rawAddress.toString(), ptr.rawAddress.toString(), size.toLong().toString()).toLong())
 
 public actual fun mallocZoneFree(zone: MutPtr, ptr: MutPtr) {
-    if (unixBsdAppleNapiAvailable) {
-        wasmLibcUnixBsdAppleMallocZoneFree(zone.rawAddress.toString(), ptr.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixBsdAppleMallocZoneFree(unixBsdAppleNapiAddon, zone.rawAddress.toString(), ptr.rawAddress.toString())
 }
 
 public actual fun procListpids(t: UInt, typeinfo: UInt, buffer: MutPtr, buffersize: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleProcListpids(t.toInt(), typeinfo.toInt(), buffer.rawAddress.toString(), buffersize) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleProcListpids(unixBsdAppleNapiAddon, t.toInt(), typeinfo.toInt(), buffer.rawAddress.toString(), buffersize)
 
 public actual fun procListallpids(buffer: MutPtr, buffersize: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleProcListallpids(buffer.rawAddress.toString(), buffersize) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleProcListallpids(unixBsdAppleNapiAddon, buffer.rawAddress.toString(), buffersize)
 
 public actual fun procListpgrppids(pgrpid: PidT, buffer: MutPtr, buffersize: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleProcListpgrppids(pgrpid, buffer.rawAddress.toString(), buffersize) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleProcListpgrppids(unixBsdAppleNapiAddon, pgrpid, buffer.rawAddress.toString(), buffersize)
 
 public actual fun procListchildpids(ppid: PidT, buffer: MutPtr, buffersize: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleProcListchildpids(ppid, buffer.rawAddress.toString(), buffersize) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleProcListchildpids(unixBsdAppleNapiAddon, ppid, buffer.rawAddress.toString(), buffersize)
 
 public actual fun procPidinfo(pid: CInt, flavor: CInt, arg: ULong, buffer: MutPtr, buffersize: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleProcPidinfo(pid, flavor, arg.toString(), buffer.rawAddress.toString(), buffersize) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleProcPidinfo(unixBsdAppleNapiAddon, pid, flavor, arg.toLong().toString(), buffer.rawAddress.toString(), buffersize)
 
 public actual fun procPidfdinfo(pid: CInt, fd: CInt, flavor: CInt, buffer: MutPtr, buffersize: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleProcPidfdinfo(pid, fd, flavor, buffer.rawAddress.toString(), buffersize) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleProcPidfdinfo(unixBsdAppleNapiAddon, pid, fd, flavor, buffer.rawAddress.toString(), buffersize)
 
 public actual fun procPidfileportinfo(pid: CInt, fileport: UInt, flavor: CInt, buffer: MutPtr, buffersize: CInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleProcPidfileportinfo(pid, fileport.toInt(), flavor, buffer.rawAddress.toString(), buffersize) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleProcPidfileportinfo(unixBsdAppleNapiAddon, pid, fileport.toInt(), flavor, buffer.rawAddress.toString(), buffersize)
 
 public actual fun procPidpath(pid: CInt, buffer: MutPtr, buffersize: UInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleProcPidpath(pid, buffer.rawAddress.toString(), buffersize.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleProcPidpath(unixBsdAppleNapiAddon, pid, buffer.rawAddress.toString(), buffersize.toInt())
 
 public actual fun procName(pid: CInt, buffer: MutPtr, buffersize: UInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleProcName(pid, buffer.rawAddress.toString(), buffersize.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleProcName(unixBsdAppleNapiAddon, pid, buffer.rawAddress.toString(), buffersize.toInt())
 
 public actual fun procRegionfilename(pid: CInt, address: ULong, buffer: MutPtr, buffersize: UInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleProcRegionfilename(pid, address.toString(), buffer.rawAddress.toString(), buffersize.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleProcRegionfilename(unixBsdAppleNapiAddon, pid, address.toLong().toString(), buffer.rawAddress.toString(), buffersize.toInt())
 
 public actual fun procKmsgbuf(buffer: MutPtr, buffersize: UInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleProcKmsgbuf(buffer.rawAddress.toString(), buffersize.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleProcKmsgbuf(unixBsdAppleNapiAddon, buffer.rawAddress.toString(), buffersize.toInt())
 
 public actual fun procLibversion(major: MutPtr, minor: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleProcLibversion(major.rawAddress.toString(), minor.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleProcLibversion(unixBsdAppleNapiAddon, major.rawAddress.toString(), minor.rawAddress.toString())
 
 public actual fun procPidRusage(pid: CInt, flavor: CInt, buffer: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleProcPidRusage(pid, flavor, buffer.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleProcPidRusage(unixBsdAppleNapiAddon, pid, flavor, buffer.rawAddress.toString())
 
 public actual fun procSetNoSmt(): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleProcSetNoSmt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleProcSetNoSmt(unixBsdAppleNapiAddon)
 
 public actual fun procSetthreadNoSmt(): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleProcSetthreadNoSmt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleProcSetthreadNoSmt(unixBsdAppleNapiAddon)
 
 public actual fun procSetCsm(flags: UInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleProcSetCsm(flags.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleProcSetCsm(unixBsdAppleNapiAddon, flags.toInt())
 
 public actual fun procSetthreadCsm(flags: UInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleProcSetthreadCsm(flags.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleProcSetthreadCsm(unixBsdAppleNapiAddon, flags.toInt())
 
 public actual fun gethostuuid(id: MutPtr, timeout: ConstPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleGethostuuid(id.rawAddress.toString(), timeout.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleGethostuuid(unixBsdAppleNapiAddon, id.rawAddress.toString(), timeout.rawAddress.toString())
 
 public actual fun gethostid(): CLong =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleGethostid().toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleGethostid(unixBsdAppleNapiAddon).toLong()
 
 public actual fun sethostid(hostid: CLong) {
-    if (unixBsdAppleNapiAvailable) {
-        wasmLibcUnixBsdAppleSethostid(hostid.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixBsdAppleSethostid(unixBsdAppleNapiAddon, hostid.toString())
 }
 
 public actual fun cCRandomGenerateBytes(bytes: MutPtr, size: SizeT): CCRNGStatus =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleCCRandomGenerateBytes(bytes.rawAddress.toString(), size.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleCCRandomGenerateBytes(unixBsdAppleNapiAddon, bytes.rawAddress.toString(), size.toLong().toString())
 
 public actual fun getentropy(buf: MutPtr, buflen: SizeT): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleGetentropy(buf.rawAddress.toString(), buflen.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleGetentropy(unixBsdAppleNapiAddon, buf.rawAddress.toString(), buflen.toLong().toString())
 
 public actual fun nsgetExecutablePath(buf: MutPtr, bufsize: MutPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleNsgetExecutablePath(buf.rawAddress.toString(), bufsize.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleNsgetExecutablePath(unixBsdAppleNapiAddon, buf.rawAddress.toString(), bufsize.rawAddress.toString())
 
 public actual fun nsgetArgv(): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleNsgetArgv().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleNsgetArgv(unixBsdAppleNapiAddon).toLong())
 
 public actual fun nsgetArgc(): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleNsgetArgc().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleNsgetArgc(unixBsdAppleNapiAddon).toLong())
 
 public actual fun nsgetEnviron(): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleNsgetEnviron().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleNsgetEnviron(unixBsdAppleNapiAddon).toLong())
 
 public actual fun nsgetProgname(): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleNsgetProgname().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleNsgetProgname(unixBsdAppleNapiAddon).toLong())
 
 public actual fun machVmMap(targetTask: VmMapT, address: MutPtr, size: MachVmSizeT, mask: MachVmOffsetT, flags: CInt, obj: MemEntryNamePortT, offset: MemoryObjectOffsetT, copy: BooleanT, curProtection: VmProtT, maxProtection: VmProtT, inheritance: VmInheritT): KernReturnT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleMachVmMap(targetTask.toLong().toString(), address.rawAddress.toString(), size.toString(), mask.toString(), flags, obj.toInt(), offset.toString(), copy, curProtection, maxProtection, inheritance.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleMachVmMap(unixBsdAppleNapiAddon, targetTask.toInt(), address.rawAddress.toString(), size.toLong().toString(), mask.toLong().toString(), flags, obj.toInt(), offset.toLong().toString(), copy, curProtection, maxProtection, inheritance.toInt())
 
 public actual fun vmAllocate(targetTask: VmMapT, address: MutPtr, size: VmSizeT, flags: CInt): KernReturnT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleVmAllocate(targetTask.toLong().toString(), address.rawAddress.toString(), size.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleVmAllocate(unixBsdAppleNapiAddon, targetTask.toInt(), address.rawAddress.toString(), size.toLong().toString(), flags)
 
 public actual fun vmDeallocate(targetTask: VmMapT, address: VmAddressT, size: VmSizeT): KernReturnT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleVmDeallocate(targetTask.toLong().toString(), address.toString(), size.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleVmDeallocate(unixBsdAppleNapiAddon, targetTask.toInt(), address.toLong().toString(), size.toLong().toString())
 
 public actual fun hostStatistics64(hostPriv: HostT, flavor: HostFlavorT, hostInfo64Out: HostInfo64T, hostInfo64OutCnt: MutPtr): KernReturnT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleHostStatistics64(hostPriv.toInt(), flavor, hostInfo64Out.rawAddress.toString(), hostInfo64OutCnt.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleHostStatistics64(unixBsdAppleNapiAddon, hostPriv.toInt(), flavor, hostInfo64Out.rawAddress.toString(), hostInfo64OutCnt.rawAddress.toString())
 
 public actual fun hostProcessorInfo(host: HostT, flavor: ProcessorFlavorT, outProcessorCount: MutPtr, outProcessorInfo: MutPtr, outProcessorInfoCnt: MutPtr): KernReturnT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleHostProcessorInfo(host.toInt(), flavor, outProcessorCount.rawAddress.toString(), outProcessorInfo.rawAddress.toString(), outProcessorInfoCnt.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleHostProcessorInfo(unixBsdAppleNapiAddon, host.toInt(), flavor, outProcessorCount.rawAddress.toString(), outProcessorInfo.rawAddress.toString(), outProcessorInfoCnt.rawAddress.toString())
 
 public actual fun taskForPid(host: MachPortT, pid: PidT, task: MutPtr): KernReturnT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleTaskForPid(host.toInt(), pid, task.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleTaskForPid(unixBsdAppleNapiAddon, host.toInt(), pid, task.rawAddress.toString())
 
 public actual fun taskInfo(host: MachPortT, flavor: TaskFlavorT, taskInfoOut: TaskInfoT, taskInfoCount: MutPtr): KernReturnT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleTaskInfo(host.toInt(), flavor.toInt(), taskInfoOut.rawAddress.toString(), taskInfoCount.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleTaskInfo(unixBsdAppleNapiAddon, host.toInt(), flavor.toInt(), taskInfoOut.rawAddress.toString(), taskInfoCount.rawAddress.toString())
 
 public actual fun taskCreate(targetTask: TaskT, ledgers: LedgerArrayT, ledgersCnt: MachMsgTypeNumberT, inheritMemory: BooleanT, childTask: MutPtr): KernReturnT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleTaskCreate(targetTask.toInt(), ledgers.rawAddress.toString(), ledgersCnt.toInt(), inheritMemory, childTask.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleTaskCreate(unixBsdAppleNapiAddon, targetTask.toInt(), ledgers.rawAddress.toString(), ledgersCnt.toInt(), inheritMemory, childTask.rawAddress.toString())
 
 public actual fun taskTerminate(targetTask: TaskT): KernReturnT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleTaskTerminate(targetTask.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleTaskTerminate(unixBsdAppleNapiAddon, targetTask.toInt())
 
 public actual fun taskThreads(targetTask: TaskInspectT, actList: MutPtr, actListCnt: MutPtr): KernReturnT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleTaskThreads(targetTask.toInt(), actList.rawAddress.toString(), actListCnt.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleTaskThreads(unixBsdAppleNapiAddon, targetTask.toInt(), actList.rawAddress.toString(), actListCnt.rawAddress.toString())
 
 public actual fun hostStatistics(hostPriv: HostT, flavor: HostFlavorT, hostInfoOut: HostInfoT, hostInfoOutCnt: MutPtr): KernReturnT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleHostStatistics(hostPriv.toInt(), flavor, hostInfoOut.rawAddress.toString(), hostInfoOutCnt.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleHostStatistics(unixBsdAppleNapiAddon, hostPriv.toInt(), flavor, hostInfoOut.rawAddress.toString(), hostInfoOutCnt.rawAddress.toString())
 
 public actual fun sysdirStartSearchPathEnumeration(dir: SysdirSearchPathDirectoryT, domainMask: SysdirSearchPathDomainMaskT): SysdirSearchPathEnumerationState =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleSysdirStartSearchPathEnumeration(unixBsdAppleNapiAddon, dir.toInt(), domainMask.toInt()).toUInt()
 
 public actual fun sysdirGetNextSearchPathEnumeration(state: SysdirSearchPathEnumerationState, path: MutPtr): SysdirSearchPathEnumerationState =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleSysdirGetNextSearchPathEnumeration(state.toInt(), path.rawAddress.toString()).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleSysdirGetNextSearchPathEnumeration(unixBsdAppleNapiAddon, state.toInt(), path.rawAddress.toString()).toUInt()
 
 public actual fun getattrlist(path: ConstPtr, attrList: MutPtr, attrBuf: MutPtr, attrBufSize: SizeT, options: UInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleGetattrlist(path.rawAddress.toString(), attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toString(), options.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleGetattrlist(unixBsdAppleNapiAddon, path.rawAddress.toString(), attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toLong().toString(), options.toInt())
 
 public actual fun fgetattrlist(fd: CInt, attrList: MutPtr, attrBuf: MutPtr, attrBufSize: SizeT, options: UInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleFgetattrlist(fd, attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toString(), options.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleFgetattrlist(unixBsdAppleNapiAddon, fd, attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toLong().toString(), options.toInt())
 
 public actual fun getattrlistat(fd: CInt, path: ConstPtr, attrList: MutPtr, attrBuf: MutPtr, attrBufSize: SizeT, options: CUlong): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleGetattrlistat(fd, path.rawAddress.toString(), attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toString(), options.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleGetattrlistat(unixBsdAppleNapiAddon, fd, path.rawAddress.toString(), attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toLong().toString(), options.toLong().toString())
 
 public actual fun setattrlist(path: ConstPtr, attrList: MutPtr, attrBuf: MutPtr, attrBufSize: SizeT, options: UInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleSetattrlist(path.rawAddress.toString(), attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toString(), options.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleSetattrlist(unixBsdAppleNapiAddon, path.rawAddress.toString(), attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toLong().toString(), options.toInt())
 
 public actual fun fsetattrlist(fd: CInt, attrList: MutPtr, attrBuf: MutPtr, attrBufSize: SizeT, options: UInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleFsetattrlist(fd, attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toString(), options.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleFsetattrlist(unixBsdAppleNapiAddon, fd, attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toLong().toString(), options.toInt())
 
 public actual fun setattrlistat(dirFd: CInt, path: ConstPtr, attrList: MutPtr, attrBuf: MutPtr, attrBufSize: SizeT, options: UInt): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleSetattrlistat(dirFd, path.rawAddress.toString(), attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toString(), options.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleSetattrlistat(unixBsdAppleNapiAddon, dirFd, path.rawAddress.toString(), attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toLong().toString(), options.toInt())
 
 public actual fun getattrlistbulk(dirfd: CInt, attrList: MutPtr, attrBuf: MutPtr, attrBufSize: SizeT, options: ULong): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleGetattrlistbulk(dirfd, attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toString(), options.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleGetattrlistbulk(unixBsdAppleNapiAddon, dirfd, attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toLong().toString(), options.toLong().toString())
 
 public actual fun mallocSize(ptr: ConstPtr): SizeT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleMallocSize(ptr.rawAddress.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleMallocSize(unixBsdAppleNapiAddon, ptr.rawAddress.toString()).toULong()
 
 public actual fun mallocGoodSize(size: SizeT): SizeT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleMallocGoodSize(size.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleMallocGoodSize(unixBsdAppleNapiAddon, size.toLong().toString()).toULong()
 
 public actual fun dirname(path: MutPtr): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleDirname(path.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleDirname(unixBsdAppleNapiAddon, path.rawAddress.toString()).toLong())
 
 public actual fun basename(path: MutPtr): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleBasename(path.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleBasename(unixBsdAppleNapiAddon, path.rawAddress.toString()).toLong())
 
 public actual fun mkfifoat(dirfd: CInt, pathname: ConstPtr, mode: ModeT): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleMkfifoat(dirfd, pathname.rawAddress.toString(), mode.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleMkfifoat(unixBsdAppleNapiAddon, dirfd, pathname.rawAddress.toString(), mode.toInt())
 
 public actual fun mknodat(dirfd: CInt, pathname: ConstPtr, mode: ModeT, dev: DevT): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleMknodat(dirfd, pathname.rawAddress.toString(), mode.toInt(), dev) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleMknodat(unixBsdAppleNapiAddon, dirfd, pathname.rawAddress.toString(), mode.toInt(), dev)
 
 public actual fun freadlink(fd: CInt, buf: MutPtr, size: SizeT): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleFreadlink(fd, buf.rawAddress.toString(), size.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleFreadlink(unixBsdAppleNapiAddon, fd, buf.rawAddress.toString(), size.toLong().toString())
 
 public actual fun execvP(file: ConstPtr, searchPath: ConstPtr, argv: ConstPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleExecvP(file.rawAddress.toString(), searchPath.rawAddress.toString(), argv.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleExecvP(unixBsdAppleNapiAddon, file.rawAddress.toString(), searchPath.rawAddress.toString(), argv.rawAddress.toString())
 
-public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, arg: MutPtr, compar: QsortRComparCallback?) {
-    if (unixBsdAppleNapiAvailable) {
-        wasmLibcUnixBsdAppleQsortR(base.rawAddress.toString(), num.toString(), size.toString(), arg.rawAddress.toString(), 0L.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, arg: MutPtr, compar: CFnPtr?) {
+    wasmLibcUnixBsdAppleQsortR(unixBsdAppleNapiAddon, base.rawAddress.toString(), num.toLong().toString(), size.toLong().toString(), arg.rawAddress.toString(), (compar?.rawAddress ?: 0L).toString())
 }
 
 public actual fun clockSettime(clockId: ClockidT, tp: ConstPtr): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleClockSettime(clockId.toInt(), tp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleClockSettime(unixBsdAppleNapiAddon, clockId.toInt(), tp.rawAddress.toString())
 
 public actual fun memmem(haystack: ConstPtr, haystacklen: SizeT, needle: ConstPtr, needlelen: SizeT): MutPtr =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleMemmem(haystack.rawAddress.toString(), haystacklen.toString(), needle.rawAddress.toString(), needlelen.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleMemmem(unixBsdAppleNapiAddon, haystack.rawAddress.toString(), haystacklen.toLong().toString(), needle.rawAddress.toString(), needlelen.toLong().toString()).toLong())
 
 public actual fun taskSetInfo(targetTask: TaskT, flavor: TaskFlavorT, taskInfoIn: TaskInfoT, taskInfoInCnt: MachMsgTypeNumberT): KernReturnT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleTaskSetInfo(targetTask.toInt(), flavor.toInt(), taskInfoIn.rawAddress.toString(), taskInfoInCnt.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleTaskSetInfo(unixBsdAppleNapiAddon, targetTask.toInt(), flavor.toInt(), taskInfoIn.rawAddress.toString(), taskInfoInCnt.toInt())
 
 public actual fun iconvOpen(tocode: ConstPtr, fromcode: ConstPtr): IconvT =
-    if (unixBsdAppleNapiAvailable) MutPtr(wasmLibcUnixBsdAppleIconvOpen(tocode.rawAddress.toString(), fromcode.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixBsdAppleIconvOpen(unixBsdAppleNapiAddon, tocode.rawAddress.toString(), fromcode.rawAddress.toString()).toLong())
 
 public actual fun iconv(cd: IconvT, inbuf: MutPtr, inbytesleft: MutPtr, outbuf: MutPtr, outbytesleft: MutPtr): SizeT =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleIconv(cd.rawAddress.toString(), inbuf.rawAddress.toString(), inbytesleft.rawAddress.toString(), outbuf.rawAddress.toString(), outbytesleft.rawAddress.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleIconv(unixBsdAppleNapiAddon, cd.rawAddress.toString(), inbuf.rawAddress.toString(), inbytesleft.rawAddress.toString(), outbuf.rawAddress.toString(), outbytesleft.rawAddress.toString()).toULong()
 
 public actual fun iconvClose(cd: IconvT): CInt =
-    if (unixBsdAppleNapiAvailable) wasmLibcUnixBsdAppleIconvClose(cd.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixBsdAppleIconvClose(unixBsdAppleNapiAddon, cd.rawAddress.toString())

@@ -438,13 +438,13 @@ public val SOL_TCP: CInt = 6
 
 public val SOL_UDP: CInt = 17
 
-public val IPTOS_LOWDELAY: UByte = 0x10u
+public val IPTOS_LOWDELAY: UByte = 0x10u.toUByte()
 
-public val IPTOS_THROUGHPUT: UByte = 0x08u
+public val IPTOS_THROUGHPUT: UByte = 0x08u.toUByte()
 
-public val IPTOS_RELIABILITY: UByte = 0x04u
+public val IPTOS_RELIABILITY: UByte = 0x04u.toUByte()
 
-public val IPTOS_LOWCOST: UByte = 0x02u
+public val IPTOS_LOWCOST: UByte = 0x02u.toUByte()
 
 public val IPTOS_MINCOST: UByte = IPTOS_LOWCOST
 
@@ -2055,7 +2055,7 @@ public val MOUNT_USER_TEMP: CUint = 0x200000u
 
 public val MOUNT_DONT_USE: CUint = 0x80000000u
 
-public val POSIX_VDISABLE: CcT = 0u
+public val POSIX_VDISABLE: CcT = 0u.toUByte()
 
 public val GRND_NONBLOCK: CUint = 0x1u
 

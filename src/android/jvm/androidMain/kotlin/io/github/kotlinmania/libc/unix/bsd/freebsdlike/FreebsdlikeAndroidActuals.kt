@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.bsd.freebsdlike
 
@@ -21,6 +21,7 @@ import io.github.kotlinmania.libc.unix.bsd.SocklenT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.ClockidT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.MqdT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.freebsd11.DevT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -96,7 +97,7 @@ private object UnixBsdFreebsdlikeJniBridge {
     external fun libcUnixBsdFreebsdlikeGetpwentR(pwd: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
-    external fun libcUnixBsdFreebsdlikeGetgrouplist(name: Long, basegid: Short, groups: Long, ngroups: Long): Int
+    external fun libcUnixBsdFreebsdlikeGetgrouplist(name: Long, basegid: Int, groups: Long, ngroups: Long): Int
 
     @JvmStatic
     external fun libcUnixBsdFreebsdlikeGetnameinfo(sa: Long, salen: Int, host: Long, hostlen: Long, serv: Long, servlen: Long, flags: Int): Int
@@ -120,7 +121,7 @@ private object UnixBsdFreebsdlikeJniBridge {
     external fun libcUnixBsdFreebsdlikeGetutxline(ut: Long): Long
 
     @JvmStatic
-    external fun libcUnixBsdFreebsdlikeInitgroups(name: Long, basegid: Short): Int
+    external fun libcUnixBsdFreebsdlikeInitgroups(name: Long, basegid: Int): Int
 
     @JvmStatic
     external fun libcUnixBsdFreebsdlikeKevent(kq: Int, changelist: Long, nchanges: Int, eventlist: Long, nevents: Int, timeout: Long): Int
@@ -300,10 +301,10 @@ private object UnixBsdFreebsdlikeJniBridge {
     external fun libcUnixBsdFreebsdlikeSetpriority(which: Int, who: Int, prio: Int): Int
 
     @JvmStatic
-    external fun libcUnixBsdFreebsdlikeSetresgid(rgid: Short, egid: Short, sgid: Short): Int
+    external fun libcUnixBsdFreebsdlikeSetresgid(rgid: Int, egid: Int, sgid: Int): Int
 
     @JvmStatic
-    external fun libcUnixBsdFreebsdlikeSetresuid(ruid: Short, euid: Short, suid: Short): Int
+    external fun libcUnixBsdFreebsdlikeSetresuid(ruid: Int, euid: Int, suid: Int): Int
 
     @JvmStatic
     external fun libcUnixBsdFreebsdlikeSettimeofday(tv: Long, tz: Long): Int
@@ -608,7 +609,7 @@ public actual fun getpwentR(pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: Mut
     UnixBsdFreebsdlikeJniBridge.libcUnixBsdFreebsdlikeGetpwentR(pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun getgrouplist(name: ConstPtr, basegid: GidT, groups: MutPtr, ngroups: MutPtr): CInt =
-    UnixBsdFreebsdlikeJniBridge.libcUnixBsdFreebsdlikeGetgrouplist(name.rawAddress, basegid.toShort(), groups.rawAddress, ngroups.rawAddress)
+    UnixBsdFreebsdlikeJniBridge.libcUnixBsdFreebsdlikeGetgrouplist(name.rawAddress, basegid.toInt(), groups.rawAddress, ngroups.rawAddress)
 
 public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostlen: SizeT, serv: MutPtr, servlen: SizeT, flags: CInt): CInt =
     UnixBsdFreebsdlikeJniBridge.libcUnixBsdFreebsdlikeGetnameinfo(sa.rawAddress, salen.toInt(), host.rawAddress, hostlen.toLong(), serv.rawAddress, servlen.toLong(), flags)
@@ -632,7 +633,7 @@ public actual fun getutxline(ut: ConstPtr): MutPtr =
     MutPtr(UnixBsdFreebsdlikeJniBridge.libcUnixBsdFreebsdlikeGetutxline(ut.rawAddress))
 
 public actual fun initgroups(name: ConstPtr, basegid: GidT): CInt =
-    UnixBsdFreebsdlikeJniBridge.libcUnixBsdFreebsdlikeInitgroups(name.rawAddress, basegid.toShort())
+    UnixBsdFreebsdlikeJniBridge.libcUnixBsdFreebsdlikeInitgroups(name.rawAddress, basegid.toInt())
 
 public actual fun kevent(kq: CInt, changelist: ConstPtr, nchanges: CInt, eventlist: MutPtr, nevents: CInt, timeout: ConstPtr): CInt =
     UnixBsdFreebsdlikeJniBridge.libcUnixBsdFreebsdlikeKevent(kq, changelist.rawAddress, nchanges, eventlist.rawAddress, nevents, timeout.rawAddress)
@@ -814,10 +815,10 @@ public actual fun setpriority(which: CInt, who: CInt, prio: CInt): CInt =
     UnixBsdFreebsdlikeJniBridge.libcUnixBsdFreebsdlikeSetpriority(which, who, prio)
 
 public actual fun setresgid(rgid: GidT, egid: GidT, sgid: GidT): CInt =
-    UnixBsdFreebsdlikeJniBridge.libcUnixBsdFreebsdlikeSetresgid(rgid.toShort(), egid.toShort(), sgid.toShort())
+    UnixBsdFreebsdlikeJniBridge.libcUnixBsdFreebsdlikeSetresgid(rgid.toInt(), egid.toInt(), sgid.toInt())
 
 public actual fun setresuid(ruid: UidT, euid: UidT, suid: UidT): CInt =
-    UnixBsdFreebsdlikeJniBridge.libcUnixBsdFreebsdlikeSetresuid(ruid.toShort(), euid.toShort(), suid.toShort())
+    UnixBsdFreebsdlikeJniBridge.libcUnixBsdFreebsdlikeSetresuid(ruid.toInt(), euid.toInt(), suid.toInt())
 
 public actual fun settimeofday(tv: ConstPtr, tz: ConstPtr): CInt =
     UnixBsdFreebsdlikeJniBridge.libcUnixBsdFreebsdlikeSettimeofday(tv.rawAddress, tz.rawAddress)
@@ -856,8 +857,8 @@ public actual fun ntpAdjtime(buf: MutPtr): CInt =
 public actual fun ntpGettime(buf: MutPtr): CInt =
     UnixBsdFreebsdlikeJniBridge.libcUnixBsdFreebsdlikeNtpGettime(buf.rawAddress)
 
-public actual fun dlIteratePhdr(callback: DlIteratePhdrCallbackCallback?, data: MutPtr): CInt =
-    UnixBsdFreebsdlikeJniBridge.libcUnixBsdFreebsdlikeDlIteratePhdr(0L, data.rawAddress)
+public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
+    UnixBsdFreebsdlikeJniBridge.libcUnixBsdFreebsdlikeDlIteratePhdr((callback?.rawAddress ?: 0L), data.rawAddress)
 
 public actual fun iconvOpen(tocode: ConstPtr, fromcode: ConstPtr): IconvT =
     MutPtr(UnixBsdFreebsdlikeJniBridge.libcUnixBsdFreebsdlikeIconvOpen(tocode.rawAddress, fromcode.rawAddress))

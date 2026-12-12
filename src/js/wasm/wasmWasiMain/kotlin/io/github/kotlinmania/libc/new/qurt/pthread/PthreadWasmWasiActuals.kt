@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
+@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.new.qurt.pthread
 
@@ -8,126 +8,244 @@ import io.github.kotlinmania.libc.new.qurt.ClockidT
 import io.github.kotlinmania.libc.new.qurt.PthreadKeyT
 import io.github.kotlinmania.libc.new.qurt.PthreadT
 import io.github.kotlinmania.libc.new.qurt.SizeT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-// The host must provide the C companion wrapper exports in import module libc.
-public actual fun pthreadCreate(thread: MutPtr, attr: ConstPtr, startRoutine: PthreadCreateStartRoutineCallback, arg: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadCreate")
+// The host provides the C wrapper as import module libc, over this module's linear memory.
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadCreate")
+private external fun wasiLibcNewQurtPthreadPthreadCreate(p0: Int, p1: Int, p2: Int, p3: Int): Int
+
+public actual fun pthreadCreate(thread: MutPtr, attr: ConstPtr, startRoutine: CFnPtr, arg: MutPtr): CInt =
+    wasiLibcNewQurtPthreadPthreadCreate(thread.rawAddress.toInt(), attr.rawAddress.toInt(), startRoutine.rawAddress.toInt(), arg.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadJoin")
+private external fun wasiLibcNewQurtPthreadPthreadJoin(p0: Int, p1: Int): Int
 
 public actual fun pthreadJoin(thread: PthreadT, retval: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadJoin")
+    wasiLibcNewQurtPthreadPthreadJoin(thread.toInt(), retval.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadDetach")
+private external fun wasiLibcNewQurtPthreadPthreadDetach(p0: Int): Int
 
 public actual fun pthreadDetach(thread: PthreadT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadDetach")
+    wasiLibcNewQurtPthreadPthreadDetach(thread.toInt())
 
-public actual fun pthreadExit(retval: MutPtr): Nothing =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadExit")
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadExit")
+private external fun wasiLibcNewQurtPthreadPthreadExit(p0: Int)
+
+public actual fun pthreadExit(retval: MutPtr): Nothing {
+    wasiLibcNewQurtPthreadPthreadExit(retval.rawAddress.toInt())
+    kmAbort()
+}
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadSelf")
+private external fun wasiLibcNewQurtPthreadPthreadSelf(): Int
 
 public actual fun pthreadSelf(): PthreadT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadSelf")
+    wasiLibcNewQurtPthreadPthreadSelf().toUInt()
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadEqual")
+private external fun wasiLibcNewQurtPthreadPthreadEqual(p0: Int, p1: Int): Int
 
 public actual fun pthreadEqual(t1: PthreadT, t2: PthreadT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadEqual")
+    wasiLibcNewQurtPthreadPthreadEqual(t1.toInt(), t2.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadAttrInit")
+private external fun wasiLibcNewQurtPthreadPthreadAttrInit(p0: Int): Int
 
 public actual fun pthreadAttrInit(attr: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadAttrInit")
+    wasiLibcNewQurtPthreadPthreadAttrInit(attr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadAttrDestroy")
+private external fun wasiLibcNewQurtPthreadPthreadAttrDestroy(p0: Int): Int
 
 public actual fun pthreadAttrDestroy(attr: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadAttrDestroy")
+    wasiLibcNewQurtPthreadPthreadAttrDestroy(attr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadAttrSetstacksize")
+private external fun wasiLibcNewQurtPthreadPthreadAttrSetstacksize(p0: Int, p1: Long): Int
 
 public actual fun pthreadAttrSetstacksize(attr: MutPtr, stacksize: SizeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadAttrSetstacksize")
+    wasiLibcNewQurtPthreadPthreadAttrSetstacksize(attr.rawAddress.toInt(), stacksize.toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadAttrGetstacksize")
+private external fun wasiLibcNewQurtPthreadPthreadAttrGetstacksize(p0: Int, p1: Int): Int
 
 public actual fun pthreadAttrGetstacksize(attr: ConstPtr, stacksize: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadAttrGetstacksize")
+    wasiLibcNewQurtPthreadPthreadAttrGetstacksize(attr.rawAddress.toInt(), stacksize.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadAttrSetdetachstate")
+private external fun wasiLibcNewQurtPthreadPthreadAttrSetdetachstate(p0: Int, p1: Int): Int
 
 public actual fun pthreadAttrSetdetachstate(attr: MutPtr, detachstate: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadAttrSetdetachstate")
+    wasiLibcNewQurtPthreadPthreadAttrSetdetachstate(attr.rawAddress.toInt(), detachstate)
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadAttrGetdetachstate")
+private external fun wasiLibcNewQurtPthreadPthreadAttrGetdetachstate(p0: Int, p1: Int): Int
 
 public actual fun pthreadAttrGetdetachstate(attr: ConstPtr, detachstate: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadAttrGetdetachstate")
+    wasiLibcNewQurtPthreadPthreadAttrGetdetachstate(attr.rawAddress.toInt(), detachstate.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadMutexInit")
+private external fun wasiLibcNewQurtPthreadPthreadMutexInit(p0: Int, p1: Int): Int
 
 public actual fun pthreadMutexInit(mutex: MutPtr, attr: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadMutexInit")
+    wasiLibcNewQurtPthreadPthreadMutexInit(mutex.rawAddress.toInt(), attr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadMutexDestroy")
+private external fun wasiLibcNewQurtPthreadPthreadMutexDestroy(p0: Int): Int
 
 public actual fun pthreadMutexDestroy(mutex: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadMutexDestroy")
+    wasiLibcNewQurtPthreadPthreadMutexDestroy(mutex.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadMutexLock")
+private external fun wasiLibcNewQurtPthreadPthreadMutexLock(p0: Int): Int
 
 public actual fun pthreadMutexLock(mutex: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadMutexLock")
+    wasiLibcNewQurtPthreadPthreadMutexLock(mutex.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadMutexTrylock")
+private external fun wasiLibcNewQurtPthreadPthreadMutexTrylock(p0: Int): Int
 
 public actual fun pthreadMutexTrylock(mutex: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadMutexTrylock")
+    wasiLibcNewQurtPthreadPthreadMutexTrylock(mutex.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadMutexUnlock")
+private external fun wasiLibcNewQurtPthreadPthreadMutexUnlock(p0: Int): Int
 
 public actual fun pthreadMutexUnlock(mutex: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadMutexUnlock")
+    wasiLibcNewQurtPthreadPthreadMutexUnlock(mutex.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadMutexattrInit")
+private external fun wasiLibcNewQurtPthreadPthreadMutexattrInit(p0: Int): Int
 
 public actual fun pthreadMutexattrInit(attr: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadMutexattrInit")
+    wasiLibcNewQurtPthreadPthreadMutexattrInit(attr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadMutexattrDestroy")
+private external fun wasiLibcNewQurtPthreadPthreadMutexattrDestroy(p0: Int): Int
 
 public actual fun pthreadMutexattrDestroy(attr: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadMutexattrDestroy")
+    wasiLibcNewQurtPthreadPthreadMutexattrDestroy(attr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadMutexattrSettype")
+private external fun wasiLibcNewQurtPthreadPthreadMutexattrSettype(p0: Int, p1: Int): Int
 
 public actual fun pthreadMutexattrSettype(attr: MutPtr, kind: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadMutexattrSettype")
+    wasiLibcNewQurtPthreadPthreadMutexattrSettype(attr.rawAddress.toInt(), kind)
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadMutexattrGettype")
+private external fun wasiLibcNewQurtPthreadPthreadMutexattrGettype(p0: Int, p1: Int): Int
 
 public actual fun pthreadMutexattrGettype(attr: ConstPtr, kind: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadMutexattrGettype")
+    wasiLibcNewQurtPthreadPthreadMutexattrGettype(attr.rawAddress.toInt(), kind.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadCondInit")
+private external fun wasiLibcNewQurtPthreadPthreadCondInit(p0: Int, p1: Int): Int
 
 public actual fun pthreadCondInit(cond: MutPtr, attr: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadCondInit")
+    wasiLibcNewQurtPthreadPthreadCondInit(cond.rawAddress.toInt(), attr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadCondDestroy")
+private external fun wasiLibcNewQurtPthreadPthreadCondDestroy(p0: Int): Int
 
 public actual fun pthreadCondDestroy(cond: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadCondDestroy")
+    wasiLibcNewQurtPthreadPthreadCondDestroy(cond.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadCondWait")
+private external fun wasiLibcNewQurtPthreadPthreadCondWait(p0: Int, p1: Int): Int
 
 public actual fun pthreadCondWait(cond: MutPtr, mutex: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadCondWait")
+    wasiLibcNewQurtPthreadPthreadCondWait(cond.rawAddress.toInt(), mutex.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadCondTimedwait")
+private external fun wasiLibcNewQurtPthreadPthreadCondTimedwait(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun pthreadCondTimedwait(cond: MutPtr, mutex: MutPtr, abstime: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadCondTimedwait")
+    wasiLibcNewQurtPthreadPthreadCondTimedwait(cond.rawAddress.toInt(), mutex.rawAddress.toInt(), abstime.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadCondSignal")
+private external fun wasiLibcNewQurtPthreadPthreadCondSignal(p0: Int): Int
 
 public actual fun pthreadCondSignal(cond: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadCondSignal")
+    wasiLibcNewQurtPthreadPthreadCondSignal(cond.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadCondBroadcast")
+private external fun wasiLibcNewQurtPthreadPthreadCondBroadcast(p0: Int): Int
 
 public actual fun pthreadCondBroadcast(cond: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadCondBroadcast")
+    wasiLibcNewQurtPthreadPthreadCondBroadcast(cond.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadCondattrInit")
+private external fun wasiLibcNewQurtPthreadPthreadCondattrInit(p0: Int): Int
 
 public actual fun pthreadCondattrInit(attr: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadCondattrInit")
+    wasiLibcNewQurtPthreadPthreadCondattrInit(attr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadCondattrDestroy")
+private external fun wasiLibcNewQurtPthreadPthreadCondattrDestroy(p0: Int): Int
 
 public actual fun pthreadCondattrDestroy(attr: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadCondattrDestroy")
+    wasiLibcNewQurtPthreadPthreadCondattrDestroy(attr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadCondattrSetclock")
+private external fun wasiLibcNewQurtPthreadPthreadCondattrSetclock(p0: Int, p1: Int): Int
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadCondattrSetclock")
+    wasiLibcNewQurtPthreadPthreadCondattrSetclock(attr.rawAddress.toInt(), clockId)
 
-public actual fun pthreadKeyCreate(key: MutPtr, destructor: PthreadKeyCreateDestructorCallback?): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadKeyCreate")
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadKeyCreate")
+private external fun wasiLibcNewQurtPthreadPthreadKeyCreate(p0: Int, p1: Int): Int
+
+public actual fun pthreadKeyCreate(key: MutPtr, destructor: CFnPtr?): CInt =
+    wasiLibcNewQurtPthreadPthreadKeyCreate(key.rawAddress.toInt(), (destructor?.rawAddress ?: 0L).toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadKeyDelete")
-private external fun wasiLibcNewQurtPthreadPthreadKeyDelete(key: Int): Int
+private external fun wasiLibcNewQurtPthreadPthreadKeyDelete(p0: Int): Int
 
 public actual fun pthreadKeyDelete(key: PthreadKeyT): CInt =
     wasiLibcNewQurtPthreadPthreadKeyDelete(key)
 
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadGetspecific")
+private external fun wasiLibcNewQurtPthreadPthreadGetspecific(p0: Int): Int
+
 public actual fun pthreadGetspecific(key: PthreadKeyT): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadGetspecific")
+    MutPtr(wasiLibcNewQurtPthreadPthreadGetspecific(key).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadSetspecific")
+private external fun wasiLibcNewQurtPthreadPthreadSetspecific(p0: Int, p1: Int): Int
 
 public actual fun pthreadSetspecific(key: PthreadKeyT, value: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadSetspecific")
+    wasiLibcNewQurtPthreadPthreadSetspecific(key, value.rawAddress.toInt())
 
-public actual fun pthreadOnce(onceControl: MutPtr, initRoutine: PthreadOnceInitRoutineCallback): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadOnce")
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadOnce")
+private external fun wasiLibcNewQurtPthreadPthreadOnce(p0: Int, p1: Int): Int
+
+public actual fun pthreadOnce(onceControl: MutPtr, initRoutine: CFnPtr): CInt =
+    wasiLibcNewQurtPthreadPthreadOnce(onceControl.rawAddress.toInt(), initRoutine.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadGetnameNp")
+private external fun wasiLibcNewQurtPthreadPthreadGetnameNp(p0: Int, p1: Int, p2: Long): Int
 
 public actual fun pthreadGetnameNp(thread: PthreadT, name: MutPtr, len: SizeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadGetnameNp")
+    wasiLibcNewQurtPthreadPthreadGetnameNp(thread.toInt(), name.rawAddress.toInt(), len.toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadAttrSetaffinityNp")
+private external fun wasiLibcNewQurtPthreadPthreadAttrSetaffinityNp(p0: Int, p1: Long, p2: Int): Int
 
 public actual fun pthreadAttrSetaffinityNp(attr: MutPtr, cpusetsize: SizeT, cpuset: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadAttrSetaffinityNp")
+    wasiLibcNewQurtPthreadPthreadAttrSetaffinityNp(attr.rawAddress.toInt(), cpusetsize.toLong(), cpuset.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPthreadAttrGetaffinityNp")
+private external fun wasiLibcNewQurtPthreadPthreadAttrGetaffinityNp(p0: Int, p1: Long, p2: Int): Int
 
 public actual fun pthreadAttrGetaffinityNp(attr: MutPtr, cpusetsize: SizeT, cpuset: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPthreadAttrGetaffinityNp")
+    wasiLibcNewQurtPthreadPthreadAttrGetaffinityNp(attr.rawAddress.toInt(), cpusetsize.toLong(), cpuset.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewQurtPthreadPosixMemalign")
+private external fun wasiLibcNewQurtPthreadPosixMemalign(p0: Int, p1: Long, p2: Long): Int
 
 public actual fun posixMemalign(memptr: MutPtr, alignment: SizeT, size: SizeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtPthreadPosixMemalign")
+    wasiLibcNewQurtPthreadPosixMemalign(memptr.rawAddress.toInt(), alignment.toLong(), size.toLong())

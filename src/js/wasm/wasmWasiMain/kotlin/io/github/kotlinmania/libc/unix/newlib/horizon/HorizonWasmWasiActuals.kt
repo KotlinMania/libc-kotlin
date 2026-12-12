@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
+@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.unix.newlib.horizon
 
@@ -10,36 +10,64 @@ import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.newlib.ClockidT
 import io.github.kotlinmania.libc.unix.newlib.PthreadT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-// The host must provide the C companion wrapper exports in import module libc.
-public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixNewlibHorizonPthreadCreate")
+// The host provides the C wrapper as import module libc, over this module's linear memory.
+@kotlin.wasm.WasmImport("libc", "libcUnixNewlibHorizonPthreadCreate")
+private external fun wasiLibcUnixNewlibHorizonPthreadCreate(p0: Int, p1: Int, p2: Int, p3: Int): Int
+
+public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
+    wasiLibcUnixNewlibHorizonPthreadCreate(native.rawAddress.toInt(), attr.rawAddress.toInt(), f.rawAddress.toInt(), value.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixNewlibHorizonPthreadAttrGetschedparam")
+private external fun wasiLibcUnixNewlibHorizonPthreadAttrGetschedparam(p0: Int, p1: Int): Int
 
 public actual fun pthreadAttrGetschedparam(attr: ConstPtr, param: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixNewlibHorizonPthreadAttrGetschedparam")
+    wasiLibcUnixNewlibHorizonPthreadAttrGetschedparam(attr.rawAddress.toInt(), param.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixNewlibHorizonPthreadAttrSetschedparam")
+private external fun wasiLibcUnixNewlibHorizonPthreadAttrSetschedparam(p0: Int, p1: Int): Int
 
 public actual fun pthreadAttrSetschedparam(attr: MutPtr, param: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixNewlibHorizonPthreadAttrSetschedparam")
+    wasiLibcUnixNewlibHorizonPthreadAttrSetschedparam(attr.rawAddress.toInt(), param.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixNewlibHorizonPthreadAttrGetprocessoridNp")
+private external fun wasiLibcUnixNewlibHorizonPthreadAttrGetprocessoridNp(p0: Int, p1: Int): Int
 
 public actual fun pthreadAttrGetprocessoridNp(attr: ConstPtr, processorId: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixNewlibHorizonPthreadAttrGetprocessoridNp")
+    wasiLibcUnixNewlibHorizonPthreadAttrGetprocessoridNp(attr.rawAddress.toInt(), processorId.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixNewlibHorizonPthreadAttrSetprocessoridNp")
+private external fun wasiLibcUnixNewlibHorizonPthreadAttrSetprocessoridNp(p0: Int, p1: Int): Int
 
 public actual fun pthreadAttrSetprocessoridNp(attr: MutPtr, processorId: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixNewlibHorizonPthreadAttrSetprocessoridNp")
+    wasiLibcUnixNewlibHorizonPthreadAttrSetprocessoridNp(attr.rawAddress.toInt(), processorId)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixNewlibHorizonPthreadGetschedparam")
+private external fun wasiLibcUnixNewlibHorizonPthreadGetschedparam(p0: Long, p1: Int, p2: Int): Int
 
 public actual fun pthreadGetschedparam(native: PthreadT, policy: MutPtr, param: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixNewlibHorizonPthreadGetschedparam")
+    wasiLibcUnixNewlibHorizonPthreadGetschedparam(native.toLong(), policy.rawAddress.toInt(), param.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixNewlibHorizonPthreadSetschedparam")
+private external fun wasiLibcUnixNewlibHorizonPthreadSetschedparam(p0: Long, p1: Int, p2: Int): Int
 
 public actual fun pthreadSetschedparam(native: PthreadT, policy: CInt, param: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixNewlibHorizonPthreadSetschedparam")
+    wasiLibcUnixNewlibHorizonPthreadSetschedparam(native.toLong(), policy, param.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixNewlibHorizonPthreadCondattrGetclock")
+private external fun wasiLibcUnixNewlibHorizonPthreadCondattrGetclock(p0: Int, p1: Int): Int
 
 public actual fun pthreadCondattrGetclock(attr: ConstPtr, clockId: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixNewlibHorizonPthreadCondattrGetclock")
+    wasiLibcUnixNewlibHorizonPthreadCondattrGetclock(attr.rawAddress.toInt(), clockId.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixNewlibHorizonPthreadCondattrSetclock")
+private external fun wasiLibcUnixNewlibHorizonPthreadCondattrSetclock(p0: Int, p1: Long): Int
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixNewlibHorizonPthreadCondattrSetclock")
+    wasiLibcUnixNewlibHorizonPthreadCondattrSetclock(attr.rawAddress.toInt(), clockId.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixNewlibHorizonPthreadGetprocessoridNp")
 private external fun wasiLibcUnixNewlibHorizonPthreadGetprocessoridNp(): Int
@@ -47,8 +75,11 @@ private external fun wasiLibcUnixNewlibHorizonPthreadGetprocessoridNp(): Int
 public actual fun pthreadGetprocessoridNp(): CInt =
     wasiLibcUnixNewlibHorizonPthreadGetprocessoridNp()
 
+@kotlin.wasm.WasmImport("libc", "libcUnixNewlibHorizonGetrandom")
+private external fun wasiLibcUnixNewlibHorizonGetrandom(p0: Int, p1: Long, p2: Int): Long
+
 public actual fun getrandom(buf: MutPtr, buflen: SizeT, flags: CUint): SsizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixNewlibHorizonGetrandom")
+    wasiLibcUnixNewlibHorizonGetrandom(buf.rawAddress.toInt(), buflen.toLong(), flags.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixNewlibHorizonGethostid")
 private external fun wasiLibcUnixNewlibHorizonGethostid(): Long

@@ -5,32 +5,36 @@ package io.github.kotlinmania.libc.unix.newlib
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CUlong
+import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 
 // supports multicast
-public val PTHREAD_INITIALIZER_BYTE: UByte = 0xffu
+public val PTHREAD_INITIALIZER_BYTE: UByte = 0u.toUByte()
 
-public val SIZEOF_PTHREAD_MUTEX_T: Int = 4
+public val SIZEOF_PTHREAD_MUTEX_T: Int = 40
 
 // unverified constants
-public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT = PthreadMutexT(size = UByteArray(SIZEOF_PTHREAD_MUTEX_T) { PTHREAD_INITIALIZER_BYTE })
+public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT
+    get() = PthreadMutexT(size = UByteArray(SIZEOF_PTHREAD_MUTEX_T) { PTHREAD_INITIALIZER_BYTE })
 
-public val SIZEOF_PTHREAD_COND_T: Int = 4
+public val SIZEOF_PTHREAD_COND_T: Int = 48
 
-public val PTHREAD_COND_INITIALIZER: PthreadCondT = PthreadCondT(size = UByteArray(SIZEOF_PTHREAD_COND_T) { PTHREAD_INITIALIZER_BYTE })
+public val PTHREAD_COND_INITIALIZER: PthreadCondT
+    get() = PthreadCondT(size = UByteArray(SIZEOF_PTHREAD_COND_T) { PTHREAD_INITIALIZER_BYTE }, fieldLayout = PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_COND_T))
 
-public val SIZEOF_PTHREAD_RWLOCK_T: Int = 4
+public val SIZEOF_PTHREAD_RWLOCK_T: Int = 56
 
-public val PTHREAD_RWLOCK_INITIALIZER: PthreadRwlockT = PthreadRwlockT(size = UByteArray(SIZEOF_PTHREAD_RWLOCK_T) { PTHREAD_INITIALIZER_BYTE })
+public val PTHREAD_RWLOCK_INITIALIZER: PthreadRwlockT
+    get() = PthreadRwlockT(size = UByteArray(SIZEOF_PTHREAD_RWLOCK_T) { PTHREAD_INITIALIZER_BYTE })
 
-public val NCCS: Int = 11
+public val NCCS: Int = 32
 
-public val SIZEOF_PTHREAD_ATTR_T: Int = 32
+public val SIZEOF_PTHREAD_ATTR_T: Int = 56
 
-public val SIZEOF_PTHREAD_MUTEXATTR_T: Int = 12
+public val SIZEOF_PTHREAD_MUTEXATTR_T: Int = 4
 
-public val SIZEOF_PTHREAD_CONDATTR_T: Int = 8
+public val SIZEOF_PTHREAD_CONDATTR_T: Int = 4
 
-public val SIZEOF_PTHREAD_RWLOCKATTR_T: Int = 12
+public val SIZEOF_PTHREAD_RWLOCKATTR_T: Int = 8
 
 public val SIZEOF_PTHREAD_BARRIER_T: Int = 32
 
@@ -46,7 +50,7 @@ public val PTHREAD_MUTEX_RECURSIVE: CInt = 1
 
 public val PTHREAD_MUTEX_ERRORCHECK: CInt = 2
 
-public val FD_SETSIZE: Int = 64
+public val FD_SETSIZE: Int = 1024
 
 // intentionally not public, only used for fdSet
 public val ULONG_SIZE: Int = 32
@@ -272,7 +276,7 @@ public val O_NONBLOCK: CInt = 16384
 
 public val O_ACCMODE: CInt = 3
 
-public val O_CLOEXEC: CInt = 0x40000
+public val O_CLOEXEC: CInt = 0x80000
 
 public val RTLD_LAZY: CInt = 0x1
 
@@ -336,7 +340,7 @@ public val PF_UNSPEC: CInt = 0
 
 public val PF_INET: CInt = 2
 
-public val PF_INET6: CInt = 10
+public val PF_INET6: CInt = 23
 
 public val AF_UNSPEC: CInt = 0
 
@@ -424,7 +428,7 @@ public val SO_SNDTIMEO: CInt = 0x1005
 
 public val SO_RCVTIMEO: CInt = 0x1006
 
-public val SO_ERROR: CInt = 0x1009
+public val SO_ERROR: CInt = 0x1007
 
 public val SO_TYPE: CInt = 0x1008
 
@@ -483,41 +487,41 @@ public val IFF_ALTPHYS: CInt = IFF_LINK2
 // use alternate physical connection
 public val IFF_MULTICAST: CInt = 0x8000
 
-public val TCP_NODELAY: CInt = 1
+public val TCP_NODELAY: CInt = 8193
 
-public val TCP_MAXSEG: CInt = 2
+public val TCP_MAXSEG: CInt = 8194
 
 public val TCP_NOPUSH: CInt = 4
 
 public val TCP_NOOPT: CInt = 8
 
-public val TCP_KEEPIDLE: CInt = 3
+public val TCP_KEEPIDLE: CInt = 256
 
-public val TCP_KEEPINTVL: CInt = 4
+public val TCP_KEEPINTVL: CInt = 512
 
-public val TCP_KEEPCNT: CInt = 5
+public val TCP_KEEPCNT: CInt = 1024
 
-public val IP_TOS: CInt = 7
+public val IP_TOS: CInt = 3
 
-public val IP_TTL: CInt = 4
+public val IP_TTL: CInt = 8
 
-public val IP_MULTICAST_IF: CInt = 6
+public val IP_MULTICAST_IF: CInt = 9
 
-public val IP_MULTICAST_TTL: CInt = 5
+public val IP_MULTICAST_TTL: CInt = 10
 
-public val IP_MULTICAST_LOOP: CInt = 7
+public val IP_MULTICAST_LOOP: CInt = 11
 
-public val IP_ADD_MEMBERSHIP: CInt = 12
+public val IP_ADD_MEMBERSHIP: CInt = 11
 
-public val IP_DROP_MEMBERSHIP: CInt = 13
+public val IP_DROP_MEMBERSHIP: CInt = 12
 
 public val IPV6_UNICAST_HOPS: CInt = 4
 
-public val IPV6_MULTICAST_IF: CInt = 768
+public val IPV6_MULTICAST_IF: CInt = 9
 
-public val IPV6_MULTICAST_HOPS: CInt = 769
+public val IPV6_MULTICAST_HOPS: CInt = 10
 
-public val IPV6_MULTICAST_LOOP: CInt = 770
+public val IPV6_MULTICAST_LOOP: CInt = 11
 
 public val IPV6_V6ONLY: CInt = 27
 
@@ -529,13 +533,13 @@ public val IPV6_ADD_MEMBERSHIP: CInt = 12
 
 public val IPV6_DROP_MEMBERSHIP: CInt = 13
 
-public val HOST_NOT_FOUND: CInt = 210
+public val HOST_NOT_FOUND: CInt = 1
 
-public val NO_DATA: CInt = 211
+public val NO_DATA: CInt = 2
 
-public val NO_RECOVERY: CInt = 212
+public val NO_RECOVERY: CInt = 3
 
-public val TRY_AGAIN: CInt = 213
+public val TRY_AGAIN: CInt = 4
 
 public val NO_ADDRESS: CInt = 2
 
@@ -545,9 +549,9 @@ public val AI_CANONNAME: CInt = 2
 
 public val AI_NUMERICHOST: CInt = 4
 
-public val AI_NUMERICSERV: CInt = 8
+public val AI_NUMERICSERV: CInt = 0
 
-public val AI_ADDRCONFIG: CInt = 64
+public val AI_ADDRCONFIG: CInt = 0
 
 public val NI_MAXHOST: CInt = 1025
 
@@ -559,17 +563,17 @@ public val NI_NUMERICHOST: CInt = 2
 
 public val NI_NAMEREQD: CInt = 4
 
-public val NI_NUMERICSERV: CInt = 8
+public val NI_NUMERICSERV: CInt = 0
 
-public val NI_DGRAM: CInt = 16
+public val NI_DGRAM: CInt = 0
 
-public val EAI_FAMILY: CInt = 204
+public val EAI_FAMILY: CInt = -303
 
-public val EAI_MEMORY: CInt = 203
+public val EAI_MEMORY: CInt = -304
 
-public val EAI_NONAME: CInt = 200
+public val EAI_NONAME: CInt = -305
 
-public val EAI_SOCKTYPE: CInt = 10
+public val EAI_SOCKTYPE: CInt = -307
 
 public val EXIT_SUCCESS: CInt = 0
 

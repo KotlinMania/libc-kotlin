@@ -20,6 +20,7 @@ import io.github.kotlinmania.libc.unix.linuxlike.android.prctl
 import io.github.kotlinmania.libc.unix.memcmp
 import io.github.kotlinmania.libc.unix.memset
 import io.github.kotlinmania.libc.unix.open
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.ptr.constptr.cast
@@ -104,7 +105,7 @@ internal fun verifyAndroidBionicFfi() {
         }
         writeInt32Le(errnoPtr, 0L, 0)
         writeInt32Le(expectedInt, 0L, BIONIC_EINVAL)
-        assertEquals(-1, atexit {})
+        assertEquals(-1, atexit(CFnPtr.fromRawAddress(0L)))
         assertEquals(0, memcmp(ConstPtr(errno().rawAddress), expectedInt.castConst(), 4uL))
 
         // 7. POSIX pthread direct error return (ENOSYS = 38 for omitted pthread_cancel; 0 for API 24+ barriers)

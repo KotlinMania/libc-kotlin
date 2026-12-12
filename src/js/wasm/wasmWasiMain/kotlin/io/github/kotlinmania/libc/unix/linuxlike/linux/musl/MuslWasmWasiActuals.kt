@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
+@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.unix.linuxlike.linux.musl
 
@@ -16,125 +16,222 @@ import io.github.kotlinmania.libc.unix.linuxlike.IdT
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-// The host must provide the C companion wrapper exports in import module libc.
+// The host provides the C wrapper as import module libc, over this module's linear memory.
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslGetrlimit")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslGetrlimit(p0: Int, p1: Int): Int
+
 public actual fun getrlimit(resource: CInt, rlim: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslGetrlimit")
+    wasiLibcUnixLinuxlikeLinuxMuslGetrlimit(resource, rlim.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslSetrlimit")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslSetrlimit(p0: Int, p1: Int): Int
 
 public actual fun setrlimit(resource: CInt, rlim: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslSetrlimit")
+    wasiLibcUnixLinuxlikeLinuxMuslSetrlimit(resource, rlim.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslPrlimit")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslPrlimit(p0: Int, p1: Int, p2: Int, p3: Int): Int
 
 public actual fun prlimit(pid: PidT, resource: CInt, newLimit: ConstPtr, oldLimit: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslPrlimit")
+    wasiLibcUnixLinuxlikeLinuxMuslPrlimit(pid, resource, newLimit.rawAddress.toInt(), oldLimit.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslGettimeofday")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslGettimeofday(p0: Int, p1: Int): Int
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslGettimeofday")
+    wasiLibcUnixLinuxlikeLinuxMuslGettimeofday(tp.rawAddress.toInt(), tz.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslPtrace")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslPtrace(p0: Int, p1: Int, p2: Long, p3: Long, p4: Long, p5: Long): Long
 
 public actual fun ptrace(request: CInt, vararg variadicArgs: Long): CLong =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslPtrace")
+    wasiLibcUnixLinuxlikeLinuxMuslPtrace(request, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
 
 @kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslGetpriority")
-private external fun wasiLibcUnixLinuxlikeLinuxMuslGetpriority(which: Int, who: Int): Int
+private external fun wasiLibcUnixLinuxlikeLinuxMuslGetpriority(p0: Int, p1: Int): Int
 
 public actual fun getpriority(which: CInt, who: IdT): CInt =
     wasiLibcUnixLinuxlikeLinuxMuslGetpriority(which, who.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslSetpriority")
-private external fun wasiLibcUnixLinuxlikeLinuxMuslSetpriority(which: Int, who: Int, prio: Int): Int
+private external fun wasiLibcUnixLinuxlikeLinuxMuslSetpriority(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun setpriority(which: CInt, who: IdT, prio: CInt): CInt =
     wasiLibcUnixLinuxlikeLinuxMuslSetpriority(which, who.toInt(), prio)
 
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslFanotifyMark")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslFanotifyMark(p0: Int, p1: Int, p2: Long, p3: Int, p4: Int): Int
+
 public actual fun fanotifyMark(fd: CInt, flags: CUint, mask: CUlonglong, dirfd: CInt, path: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslFanotifyMark")
+    wasiLibcUnixLinuxlikeLinuxMuslFanotifyMark(fd, flags.toInt(), mask.toLong(), dirfd, path.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslPreadv2")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslPreadv2(p0: Int, p1: Int, p2: Int, p3: Long, p4: Int): Long
 
 public actual fun preadv2(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT, flags: CInt): SsizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslPreadv2")
+    wasiLibcUnixLinuxlikeLinuxMuslPreadv2(fd, iov.rawAddress.toInt(), iovcnt, offset, flags)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslPwritev2")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslPwritev2(p0: Int, p1: Int, p2: Int, p3: Long, p4: Int): Long
 
 public actual fun pwritev2(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT, flags: CInt): SsizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslPwritev2")
+    wasiLibcUnixLinuxlikeLinuxMuslPwritev2(fd, iov.rawAddress.toInt(), iovcnt, offset, flags)
 
 @kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslGetauxval")
-private external fun wasiLibcUnixLinuxlikeLinuxMuslGetauxval(type: Long): Long
+private external fun wasiLibcUnixLinuxlikeLinuxMuslGetauxval(p0: Long): Long
 
 public actual fun getauxval(type: CUlong): CUlong =
     wasiLibcUnixLinuxlikeLinuxMuslGetauxval(type.toLong()).toULong()
 
-public actual fun explicitBzero(s: MutPtr, len: SizeT): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslExplicitBzero")
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslExplicitBzero")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslExplicitBzero(p0: Int, p1: Long)
+
+public actual fun explicitBzero(s: MutPtr, len: SizeT) {
+    wasiLibcUnixLinuxlikeLinuxMuslExplicitBzero(s.rawAddress.toInt(), len.toLong())
+}
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslReallocarray")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslReallocarray(p0: Int, p1: Long, p2: Long): Int
 
 public actual fun reallocarray(ptr: MutPtr, nmemb: SizeT, size: SizeT): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslReallocarray")
+    MutPtr(wasiLibcUnixLinuxlikeLinuxMuslReallocarray(ptr.rawAddress.toInt(), nmemb.toLong(), size.toLong()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslAdjtimex")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslAdjtimex(p0: Int): Int
 
 public actual fun adjtimex(buf: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslAdjtimex")
+    wasiLibcUnixLinuxlikeLinuxMuslAdjtimex(buf.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslClockAdjtime")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslClockAdjtime(p0: Int, p1: Int): Int
 
 public actual fun clockAdjtime(clkId: ClockidT, buf: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslClockAdjtime")
+    wasiLibcUnixLinuxlikeLinuxMuslClockAdjtime(clkId, buf.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslCtermid")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslCtermid(p0: Int): Int
 
 public actual fun ctermid(s: MutPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslCtermid")
+    MutPtr(wasiLibcUnixLinuxlikeLinuxMuslCtermid(s.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslMemfdCreate")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslMemfdCreate(p0: Int, p1: Int): Int
 
 public actual fun memfdCreate(name: ConstPtr, flags: CUint): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslMemfdCreate")
+    wasiLibcUnixLinuxlikeLinuxMuslMemfdCreate(name.rawAddress.toInt(), flags.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslMlock2")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslMlock2(p0: Int, p1: Long, p2: Int): Int
 
 public actual fun mlock2(addr: ConstPtr, len: SizeT, flags: CUint): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslMlock2")
+    wasiLibcUnixLinuxlikeLinuxMuslMlock2(addr.rawAddress.toInt(), len.toLong(), flags.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslMallocUsableSize")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslMallocUsableSize(p0: Int): Long
 
 public actual fun mallocUsableSize(ptr: MutPtr): SizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslMallocUsableSize")
+    wasiLibcUnixLinuxlikeLinuxMuslMallocUsableSize(ptr.rawAddress.toInt()).toULong()
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslEuidaccess")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslEuidaccess(p0: Int, p1: Int): Int
 
 public actual fun euidaccess(pathname: ConstPtr, mode: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslEuidaccess")
+    wasiLibcUnixLinuxlikeLinuxMuslEuidaccess(pathname.rawAddress.toInt(), mode)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslEaccess")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslEaccess(p0: Int, p1: Int): Int
 
 public actual fun eaccess(pathname: ConstPtr, mode: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslEaccess")
+    wasiLibcUnixLinuxlikeLinuxMuslEaccess(pathname.rawAddress.toInt(), mode)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslAsctimeR")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslAsctimeR(p0: Int, p1: Int): Int
 
 public actual fun asctimeR(tm: ConstPtr, buf: MutPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslAsctimeR")
+    MutPtr(wasiLibcUnixLinuxlikeLinuxMuslAsctimeR(tm.rawAddress.toInt(), buf.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslDirname")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslDirname(p0: Int): Int
 
 public actual fun dirname(path: MutPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslDirname")
+    MutPtr(wasiLibcUnixLinuxlikeLinuxMuslDirname(path.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslBasename")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslBasename(p0: Int): Int
 
 public actual fun basename(path: MutPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslBasename")
+    MutPtr(wasiLibcUnixLinuxlikeLinuxMuslBasename(path.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslGetrandom")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslGetrandom(p0: Int, p1: Long, p2: Int): Long
 
 public actual fun getrandom(buf: MutPtr, buflen: SizeT, flags: CUint): SsizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslGetrandom")
+    wasiLibcUnixLinuxlikeLinuxMuslGetrandom(buf.rawAddress.toInt(), buflen.toLong(), flags.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslPosixSpawnFileActionsAddchdirNp")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslPosixSpawnFileActionsAddchdirNp(p0: Int, p1: Int): Int
 
 public actual fun posixSpawnFileActionsAddchdirNp(actions: MutPtr, path: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslPosixSpawnFileActionsAddchdirNp")
+    wasiLibcUnixLinuxlikeLinuxMuslPosixSpawnFileActionsAddchdirNp(actions.rawAddress.toInt(), path.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslPosixSpawnFileActionsAddfchdirNp")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslPosixSpawnFileActionsAddfchdirNp(p0: Int, p1: Int): Int
 
 public actual fun posixSpawnFileActionsAddfchdirNp(actions: MutPtr, fd: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslPosixSpawnFileActionsAddfchdirNp")
+    wasiLibcUnixLinuxlikeLinuxMuslPosixSpawnFileActionsAddfchdirNp(actions.rawAddress.toInt(), fd)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslGetutxent")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslGetutxent(): Int
 
 public actual fun getutxent(): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslGetutxent")
+    MutPtr(wasiLibcUnixLinuxlikeLinuxMuslGetutxent().toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslGetutxid")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslGetutxid(p0: Int): Int
 
 public actual fun getutxid(ut: ConstPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslGetutxid")
+    MutPtr(wasiLibcUnixLinuxlikeLinuxMuslGetutxid(ut.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslGetutxline")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslGetutxline(p0: Int): Int
 
 public actual fun getutxline(ut: ConstPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslGetutxline")
+    MutPtr(wasiLibcUnixLinuxlikeLinuxMuslGetutxline(ut.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslPututxline")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslPututxline(p0: Int): Int
 
 public actual fun pututxline(ut: ConstPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslPututxline")
+    MutPtr(wasiLibcUnixLinuxlikeLinuxMuslPututxline(ut.rawAddress.toInt()).toUInt().toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslSetutxent")
-private external fun wasiLibcUnixLinuxlikeLinuxMuslSetutxent(): Unit
+private external fun wasiLibcUnixLinuxlikeLinuxMuslSetutxent()
 
-public actual fun setutxent(): Unit =
+public actual fun setutxent() {
     wasiLibcUnixLinuxlikeLinuxMuslSetutxent()
+}
 
 @kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslEndutxent")
-private external fun wasiLibcUnixLinuxlikeLinuxMuslEndutxent(): Unit
+private external fun wasiLibcUnixLinuxlikeLinuxMuslEndutxent()
 
-public actual fun endutxent(): Unit =
+public actual fun endutxent() {
     wasiLibcUnixLinuxlikeLinuxMuslEndutxent()
+}
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslUtmpxname")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslUtmpxname(p0: Int): Int
 
 public actual fun utmpxname(file: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslUtmpxname")
+    wasiLibcUnixLinuxlikeLinuxMuslUtmpxname(file.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslPthreadTryjoinNp")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslPthreadTryjoinNp(p0: Int, p1: Int): Int
 
 public actual fun pthreadTryjoinNp(thread: PthreadT, retval: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslPthreadTryjoinNp")
+    wasiLibcUnixLinuxlikeLinuxMuslPthreadTryjoinNp(thread.rawAddress.toInt(), retval.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxMuslPthreadTimedjoinNp")
+private external fun wasiLibcUnixLinuxlikeLinuxMuslPthreadTimedjoinNp(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun pthreadTimedjoinNp(thread: PthreadT, retval: MutPtr, abstime: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxMuslPthreadTimedjoinNp")
+    wasiLibcUnixLinuxlikeLinuxMuslPthreadTimedjoinNp(thread.rawAddress.toInt(), retval.rawAddress.toInt(), abstime.rawAddress.toInt())

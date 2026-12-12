@@ -1,4 +1,4 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd
 
@@ -6,9 +6,6 @@ import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.new.netbsd.sys.types.CpuidT
-import io.github.kotlinmania.libc.new.netbsd.sys.types.LwpidT
-import io.github.kotlinmania.libc.new.netbsd.sys.types.MqdT
-import io.github.kotlinmania.libc.new.netbsd.sys.types.TimerT
 import io.github.kotlinmania.libc.unix.FILE
 import io.github.kotlinmania.libc.unix.IntmaxT
 import io.github.kotlinmania.libc.unix.LocaleT
@@ -19,6 +16,9 @@ import io.github.kotlinmania.libc.unix.UintmaxT
 import io.github.kotlinmania.libc.unix.bsd.NfdsT
 import io.github.kotlinmania.libc.unix.bsd.PthreadT
 import io.github.kotlinmania.libc.unix.bsd.SocklenT
+import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.LwpidT
+import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.MqdT
+import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.TimerT
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.ClockidT
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.cinterop.libcUnixBsdNetbsdlikeNetbsdAioCancel
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.cinterop.libcUnixBsdNetbsdlikeNetbsdAioError
@@ -49,9 +49,11 @@ import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.cinterop.libcUnixBs
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.cinterop.libcUnixBsdNetbsdlikeNetbsdDuplocale
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.cinterop.libcUnixBsdNetbsdlikeNetbsdEasprintf
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.cinterop.libcUnixBsdNetbsdlikeNetbsdEcalloc
+import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.cinterop.libcUnixBsdNetbsdlikeNetbsdEfopen
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.cinterop.libcUnixBsdNetbsdlikeNetbsdEmalloc
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.cinterop.libcUnixBsdNetbsdlikeNetbsdErealloc
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.cinterop.libcUnixBsdNetbsdlikeNetbsdEreallocarr
+import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.cinterop.libcUnixBsdNetbsdlikeNetbsdEsetfunc
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.cinterop.libcUnixBsdNetbsdlikeNetbsdEstrdup
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.cinterop.libcUnixBsdNetbsdlikeNetbsdEstrlcat
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.cinterop.libcUnixBsdNetbsdlikeNetbsdEstrlcpy
@@ -183,9 +185,11 @@ import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.cinterop.libcUnixBs
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.cinterop.libcUnixBsdNetbsdlikeNetbsdTimerfdGettime
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.cinterop.libcUnixBsdNetbsdlikeNetbsdTimerfdSettime
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.cinterop.libcUnixBsdNetbsdlikeNetbsdUtrace
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
@@ -283,31 +287,31 @@ public actual fun mount(src: ConstPtr, target: ConstPtr, flags: CInt, data: MutP
     libcUnixBsdNetbsdlikeNetbsdMount(src.rawAddress.toCPointer<ByteVar>(), target.rawAddress.toCPointer<ByteVar>(), flags, data.rawAddress.toCPointer<ByteVar>(), size)
 
 public actual fun mqOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MqdT =
-    (libcUnixBsdNetbsdlikeNetbsdMqOpen(name.rawAddress.toCPointer<ByteVar>(), oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)?.toLong() ?: 0L).toInt()
+    MutPtr(libcUnixBsdNetbsdlikeNetbsdMqOpen(name.rawAddress.toCPointer<ByteVar>(), oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)?.toLong() ?: 0L)
 
 public actual fun mqClose(mqd: MqdT): CInt =
-    libcUnixBsdNetbsdlikeNetbsdMqClose(mqd.toLong().toCPointer<ByteVar>())
+    libcUnixBsdNetbsdlikeNetbsdMqClose(mqd.rawAddress.toCPointer<ByteVar>())
 
 public actual fun mqGetattr(mqd: MqdT, attr: MutPtr): CInt =
-    libcUnixBsdNetbsdlikeNetbsdMqGetattr(mqd.toLong().toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdNetbsdlikeNetbsdMqGetattr(mqd.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>())
 
 public actual fun mqNotify(mqd: MqdT, notification: ConstPtr): CInt =
-    libcUnixBsdNetbsdlikeNetbsdMqNotify(mqd.toLong().toCPointer<ByteVar>(), notification.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdNetbsdlikeNetbsdMqNotify(mqd.rawAddress.toCPointer<ByteVar>(), notification.rawAddress.toCPointer<ByteVar>())
 
 public actual fun mqReceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr): SsizeT =
-    libcUnixBsdNetbsdlikeNetbsdMqReceive(mqd.toLong().toCPointer<ByteVar>(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdNetbsdlikeNetbsdMqReceive(mqd.rawAddress.toCPointer<ByteVar>(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio.rawAddress.toCPointer<ByteVar>())
 
 public actual fun mqSend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint): CInt =
-    libcUnixBsdNetbsdlikeNetbsdMqSend(mqd.toLong().toCPointer<ByteVar>(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio)
+    libcUnixBsdNetbsdlikeNetbsdMqSend(mqd.rawAddress.toCPointer<ByteVar>(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio)
 
 public actual fun mqSetattr(mqd: MqdT, newattr: ConstPtr, oldattr: MutPtr): CInt =
-    libcUnixBsdNetbsdlikeNetbsdMqSetattr(mqd.toLong().toCPointer<ByteVar>(), newattr.rawAddress.toCPointer<ByteVar>(), oldattr.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdNetbsdlikeNetbsdMqSetattr(mqd.rawAddress.toCPointer<ByteVar>(), newattr.rawAddress.toCPointer<ByteVar>(), oldattr.rawAddress.toCPointer<ByteVar>())
 
 public actual fun mqTimedreceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr, absTimeout: ConstPtr): SsizeT =
-    libcUnixBsdNetbsdlikeNetbsdMqTimedreceive(mqd.toLong().toCPointer<ByteVar>(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio.rawAddress.toCPointer<ByteVar>(), absTimeout.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdNetbsdlikeNetbsdMqTimedreceive(mqd.rawAddress.toCPointer<ByteVar>(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio.rawAddress.toCPointer<ByteVar>(), absTimeout.rawAddress.toCPointer<ByteVar>())
 
 public actual fun mqTimedsend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint, absTimeout: ConstPtr): CInt =
-    libcUnixBsdNetbsdlikeNetbsdMqTimedsend(mqd.toLong().toCPointer<ByteVar>(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio, absTimeout.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdNetbsdlikeNetbsdMqTimedsend(mqd.rawAddress.toCPointer<ByteVar>(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio, absTimeout.rawAddress.toCPointer<ByteVar>())
 
 public actual fun mqUnlink(name: ConstPtr): CInt =
     libcUnixBsdNetbsdlikeNetbsdMqUnlink(name.rawAddress.toCPointer<ByteVar>())
@@ -319,16 +323,16 @@ public actual fun utrace(label: ConstPtr, addr: MutPtr, len: SizeT): CInt =
     libcUnixBsdNetbsdlikeNetbsdUtrace(label.rawAddress.toCPointer<ByteVar>(), addr.rawAddress.toCPointer<ByteVar>(), len)
 
 public actual fun pthreadGetnameNp(t: PthreadT, name: MutPtr, len: SizeT): CInt =
-    libcUnixBsdNetbsdlikeNetbsdPthreadGetnameNp(t.toLong().toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), len)
+    libcUnixBsdNetbsdlikeNetbsdPthreadGetnameNp(t, name.rawAddress.toCPointer<ByteVar>(), len)
 
 public actual fun pthreadSetnameNp(t: PthreadT, name: ConstPtr, arg: ConstPtr): CInt =
-    libcUnixBsdNetbsdlikeNetbsdPthreadSetnameNp(t.toLong().toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdNetbsdlikeNetbsdPthreadSetnameNp(t, name.rawAddress.toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadAttrGetNp(thread: PthreadT, attr: MutPtr): CInt =
-    libcUnixBsdNetbsdlikeNetbsdPthreadAttrGetNp(thread.toLong().toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdNetbsdlikeNetbsdPthreadAttrGetNp(thread, attr.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadGetattrNp(native: PthreadT, attr: MutPtr): CInt =
-    libcUnixBsdNetbsdlikeNetbsdPthreadGetattrNp(native.toLong().toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdNetbsdlikeNetbsdPthreadGetattrNp(native, attr.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadAttrGetguardsize(attr: ConstPtr, guardsize: MutPtr): CInt =
     libcUnixBsdNetbsdlikeNetbsdPthreadAttrGetguardsize(attr.rawAddress.toCPointer<ByteVar>(), guardsize.rawAddress.toCPointer<ByteVar>())
@@ -340,10 +344,10 @@ public actual fun pthreadAttrGetstack(attr: ConstPtr, stackaddr: MutPtr, stacksi
     libcUnixBsdNetbsdlikeNetbsdPthreadAttrGetstack(attr.rawAddress.toCPointer<ByteVar>(), stackaddr.rawAddress.toCPointer<ByteVar>(), stacksize.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadGetaffinityNp(thread: PthreadT, size: SizeT, set: MutPtr): CInt =
-    libcUnixBsdNetbsdlikeNetbsdPthreadGetaffinityNp(thread.toLong().toCPointer<ByteVar>(), size, set.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdNetbsdlikeNetbsdPthreadGetaffinityNp(thread, size, set.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadSetaffinityNp(thread: PthreadT, size: SizeT, set: MutPtr): CInt =
-    libcUnixBsdNetbsdlikeNetbsdPthreadSetaffinityNp(thread.toLong().toCPointer<ByteVar>(), size, set.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdNetbsdlikeNetbsdPthreadSetaffinityNp(thread, size, set.rawAddress.toCPointer<ByteVar>())
 
 public actual fun cpusetCreate(): MutPtr =
     MutPtr(libcUnixBsdNetbsdlikeNetbsdCpusetCreate()?.toLong() ?: 0L)
@@ -402,8 +406,8 @@ public actual fun lwpSelf(): LwpidT =
 public actual fun memmem(haystack: ConstPtr, haystacklen: SizeT, needle: ConstPtr, needlelen: SizeT): MutPtr =
     MutPtr(libcUnixBsdNetbsdlikeNetbsdMemmem(haystack.rawAddress.toCPointer<ByteVar>(), haystacklen, needle.rawAddress.toCPointer<ByteVar>(), needlelen)?.toLong() ?: 0L)
 
-public actual fun dlIteratePhdr(callback: DlIteratePhdrCallbackCallback?, data: MutPtr): CInt =
-    libcUnixBsdNetbsdlikeNetbsdDlIteratePhdr(0L.toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>())
+public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
+    libcUnixBsdNetbsdlikeNetbsdDlIteratePhdr((callback?.rawAddress ?: 0L).toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>())
 
 public actual fun dlauxinfo(): MutPtr =
     MutPtr(libcUnixBsdNetbsdlikeNetbsdDlauxinfo()?.toLong() ?: 0L)
@@ -421,16 +425,16 @@ public actual fun timerCreate(clockid: ClockidT, sevp: MutPtr, timerid: MutPtr):
     libcUnixBsdNetbsdlikeNetbsdTimerCreate(clockid, sevp.rawAddress.toCPointer<ByteVar>(), timerid.rawAddress.toCPointer<ByteVar>())
 
 public actual fun timerDelete(timerid: TimerT): CInt =
-    libcUnixBsdNetbsdlikeNetbsdTimerDelete(timerid.toLong().toCPointer<ByteVar>())
+    libcUnixBsdNetbsdlikeNetbsdTimerDelete(timerid.rawAddress.toCPointer<ByteVar>())
 
 public actual fun timerGetoverrun(timerid: TimerT): CInt =
-    libcUnixBsdNetbsdlikeNetbsdTimerGetoverrun(timerid.toLong().toCPointer<ByteVar>())
+    libcUnixBsdNetbsdlikeNetbsdTimerGetoverrun(timerid.rawAddress.toCPointer<ByteVar>())
 
 public actual fun timerGettime(timerid: TimerT, currValue: MutPtr): CInt =
-    libcUnixBsdNetbsdlikeNetbsdTimerGettime(timerid.toLong().toCPointer<ByteVar>(), currValue.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdNetbsdlikeNetbsdTimerGettime(timerid.rawAddress.toCPointer<ByteVar>(), currValue.rawAddress.toCPointer<ByteVar>())
 
 public actual fun timerSettime(timerid: TimerT, flags: CInt, newValue: ConstPtr, oldValue: MutPtr): CInt =
-    libcUnixBsdNetbsdlikeNetbsdTimerSettime(timerid.toLong().toCPointer<ByteVar>(), flags, newValue.rawAddress.toCPointer<ByteVar>(), oldValue.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdNetbsdlikeNetbsdTimerSettime(timerid.rawAddress.toCPointer<ByteVar>(), flags, newValue.rawAddress.toCPointer<ByteVar>(), oldValue.rawAddress.toCPointer<ByteVar>())
 
 public actual fun dlvsym(handle: MutPtr, symbol: ConstPtr, version: ConstPtr): MutPtr =
     MutPtr(libcUnixBsdNetbsdlikeNetbsdDlvsym(handle.rawAddress.toCPointer<ByteVar>(), symbol.rawAddress.toCPointer<ByteVar>(), version.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
@@ -506,8 +510,8 @@ public actual fun timerfdGettime(fd: CInt, currValue: MutPtr): CInt =
 public actual fun timerfdSettime(fd: CInt, flags: CInt, newValue: ConstPtr, oldValue: MutPtr): CInt =
     libcUnixBsdNetbsdlikeNetbsdTimerfdSettime(fd, flags, newValue.rawAddress.toCPointer<ByteVar>(), oldValue.rawAddress.toCPointer<ByteVar>())
 
-public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: QsortRComparCallback?, arg: MutPtr) {
-    libcUnixBsdNetbsdlikeNetbsdQsortR(base.rawAddress.toCPointer<ByteVar>(), num, size, 0L.toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>())
+public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?, arg: MutPtr) {
+    libcUnixBsdNetbsdlikeNetbsdQsortR(base.rawAddress.toCPointer<ByteVar>(), num, size, (compar?.rawAddress ?: 0L).toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun aioRead(aiocbp: MutPtr): CInt =
@@ -541,7 +545,7 @@ public actual fun getgrentR(grp: MutPtr, buf: MutPtr, buflen: SizeT, result: Mut
     libcUnixBsdNetbsdlikeNetbsdGetgrentR(grp.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), buflen, result.rawAddress.toCPointer<ByteVar>())
 
 public actual fun efopen(p: ConstPtr, m: ConstPtr): FILE =
-    FILE()
+    FILE(libcUnixBsdNetbsdlikeNetbsdEfopen(p.rawAddress.toCPointer<ByteVar>(), m.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun emalloc(n: SizeT): MutPtr =
     MutPtr(libcUnixBsdNetbsdlikeNetbsdEmalloc(n)?.toLong() ?: 0L)
@@ -580,8 +584,8 @@ public actual fun easprintf(string: MutPtr, fmt: ConstPtr, vararg variadicArgs: 
 public actual fun evasprintf(string: MutPtr, fmt: ConstPtr, vararg variadicArgs: Long): CInt =
     libcUnixBsdNetbsdlikeNetbsdEvasprintf(string.rawAddress.toCPointer<ByteVar>(), fmt.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
 
-public actual fun esetfunc(cb: EsetfuncCbCallback?): EsetfuncCbCallback? =
-    null
+public actual fun esetfunc(cb: CFnPtr?): CFnPtr? =
+    (libcUnixBsdNetbsdlikeNetbsdEsetfunc((cb?.rawAddress ?: 0L).toCPointer<ByteVar>())?.toLong() ?: 0L).let { if (it == 0L) null else CFnPtr.fromRawAddress(it) }
 
 public actual fun securePath(path: ConstPtr): CInt =
     libcUnixBsdNetbsdlikeNetbsdSecurePath(path.rawAddress.toCPointer<ByteVar>())

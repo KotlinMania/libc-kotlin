@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
+@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.new.apple.libpthread.pthread.spawn
 
@@ -8,9 +8,15 @@ import io.github.kotlinmania.libc.new.apple.libpthread.sys.qos.QosClassT
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-// The host must provide the C companion wrapper exports in import module libc.
+// The host provides the C wrapper as import module libc, over this module's linear memory.
+@kotlin.wasm.WasmImport("libc", "libcNewAppleLibpthreadPthreadSpawnPosixSpawnattrSetQosClassNp")
+private external fun wasiLibcNewAppleLibpthreadPthreadSpawnPosixSpawnattrSetQosClassNp(p0: Int, p1: Int): Int
+
 public actual fun posixSpawnattrSetQosClassNp(attr: MutPtr, qosClass: QosClassT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewAppleLibpthreadPthreadSpawnPosixSpawnattrSetQosClassNp")
+    wasiLibcNewAppleLibpthreadPthreadSpawnPosixSpawnattrSetQosClassNp(attr.rawAddress.toInt(), qosClass.value.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcNewAppleLibpthreadPthreadSpawnPosixSpawnattrGetQosClassNp")
+private external fun wasiLibcNewAppleLibpthreadPthreadSpawnPosixSpawnattrGetQosClassNp(p0: Int, p1: Int): Int
 
 public actual fun posixSpawnattrGetQosClassNp(attr: ConstPtr, qosClass: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewAppleLibpthreadPthreadSpawnPosixSpawnattrGetQosClassNp")
+    wasiLibcNewAppleLibpthreadPthreadSpawnPosixSpawnattrGetQosClassNp(attr.rawAddress.toInt(), qosClass.rawAddress.toInt())

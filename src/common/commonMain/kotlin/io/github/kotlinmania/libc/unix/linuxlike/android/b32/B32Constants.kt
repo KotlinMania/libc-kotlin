@@ -32,9 +32,11 @@ public val PTRACE_GETFPREGS: CInt = 14
 
 public val PTRACE_SETFPREGS: CInt = 15
 
-public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT = PthreadMutexT(value = 0)
+public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT
+    get() = PthreadMutexT(value = 0)
 
-public val PTHREAD_COND_INITIALIZER: PthreadCondT = PthreadCondT(value = 0)
+public val PTHREAD_COND_INITIALIZER: PthreadCondT
+    get() = PthreadCondT(value = 0)
 
 public val PTHREAD_STACK_MIN: SizeT = 4096uL * 2uL
 
@@ -52,4 +54,5 @@ public val SIGSTKSZ: SizeT = 8192uL
 
 public val MINSIGSTKSZ: SizeT = 2048uL
 
-public val PTHREAD_RWLOCK_INITIALIZER: PthreadRwlockT = PthreadRwlockT(lock = PTHREAD_MUTEX_INITIALIZER, cond = PTHREAD_COND_INITIALIZER, numLocks = 0, writerThreadId = 0, pendingReaders = 0, pendingWriters = 0, attr = 0, reserved = UByteArray(0))
+public val PTHREAD_RWLOCK_INITIALIZER: PthreadRwlockT
+    get() = PthreadRwlockT(lock = PTHREAD_MUTEX_INITIALIZER, cond = PTHREAD_COND_INITIALIZER, numLocks = 0, writerThreadId = 0, pendingReaders = 0, pendingWriters = 0, attr = 0, reserved = UByteArray(0))

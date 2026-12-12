@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix
 
@@ -11,18 +11,21 @@ import io.github.kotlinmania.libc.CLonglong
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
-import io.github.kotlinmania.libc.unix.bsd.UsecondsT
 import io.github.kotlinmania.libc.unix.bsd.apple.DevT
-import io.github.kotlinmania.libc.unix.bsd.freebsdlike.PthreadKeyT
-import io.github.kotlinmania.libc.unix.bsd.freebsdlike.SpeedT
-import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.aarch64.ClockT
-import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.aarch64.TimeT
+import io.github.kotlinmania.libc.unix.bsd.apple.SpeedT
 import io.github.kotlinmania.libc.unix.linuxlike.android.b64.ModeT
 import io.github.kotlinmania.libc.unix.linuxlike.android.b64.SocklenT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.NfdsT
+import io.github.kotlinmania.libc.unix.linuxlike.linux.PthreadKeyT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.PthreadT
+import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.ClockT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.OffT
+import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.TimeT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.aarch64.WcharT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAlloc
+import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -30,6 +33,12 @@ private object UnixJniBridge {
     init {
         System.loadLibrary("libc_jni")
     }
+
+    @JvmStatic
+    external fun libcUnixGetIN6ADDRLOOPBACK(): Long
+
+    @JvmStatic
+    external fun libcUnixGetIN6ADDRANY(): Long
 
     @JvmStatic
     external fun libcUnixIsalnum(c: Int): Int
@@ -323,7 +332,7 @@ private object UnixJniBridge {
     external fun libcUnixGetpwnam(name: Long): Long
 
     @JvmStatic
-    external fun libcUnixGetpwuid(uid: Short): Long
+    external fun libcUnixGetpwuid(uid: Int): Long
 
     @JvmStatic
     external fun libcUnixFprintf(stream: Long, format: Long, kmVac: Int, kmVa0: Long, kmVa1: Long, kmVa2: Long, kmVa3: Long): Int
@@ -431,10 +440,10 @@ private object UnixJniBridge {
     external fun libcUnixFchmodat(dirfd: Int, pathname: Long, mode: Int, flags: Int): Int
 
     @JvmStatic
-    external fun libcUnixFchown(fd: Int, owner: Short, group: Short): Int
+    external fun libcUnixFchown(fd: Int, owner: Int, group: Int): Int
 
     @JvmStatic
-    external fun libcUnixFchownat(dirfd: Int, pathname: Long, owner: Short, group: Short, flags: Int): Int
+    external fun libcUnixFchownat(dirfd: Int, pathname: Long, owner: Int, group: Int, flags: Int): Int
 
     @JvmStatic
     external fun libcUnixFstatat(dirfd: Int, pathname: Long, buf: Long, flags: Int): Int
@@ -464,10 +473,10 @@ private object UnixJniBridge {
     external fun libcUnixFchdir(dirfd: Int): Int
 
     @JvmStatic
-    external fun libcUnixChown(path: Long, uid: Short, gid: Short): Int
+    external fun libcUnixChown(path: Long, uid: Int, gid: Int): Int
 
     @JvmStatic
-    external fun libcUnixLchown(path: Long, uid: Short, gid: Short): Int
+    external fun libcUnixLchown(path: Long, uid: Int, gid: Int): Int
 
     @JvmStatic
     external fun libcUnixClose(fd: Int): Int
@@ -506,13 +515,13 @@ private object UnixJniBridge {
     external fun libcUnixGetcwd(buf: Long, size: Long): Long
 
     @JvmStatic
-    external fun libcUnixGetegid(): Short
+    external fun libcUnixGetegid(): Int
 
     @JvmStatic
-    external fun libcUnixGeteuid(): Short
+    external fun libcUnixGeteuid(): Int
 
     @JvmStatic
-    external fun libcUnixGetgid(): Short
+    external fun libcUnixGetgid(): Int
 
     @JvmStatic
     external fun libcUnixGetgroups(ngroupsMax: Int, groups: Long): Int
@@ -536,7 +545,7 @@ private object UnixJniBridge {
     external fun libcUnixGetppid(): Int
 
     @JvmStatic
-    external fun libcUnixGetuid(): Short
+    external fun libcUnixGetuid(): Int
 
     @JvmStatic
     external fun libcUnixIsatty(fd: Int): Int
@@ -566,13 +575,13 @@ private object UnixJniBridge {
     external fun libcUnixRmdir(path: Long): Int
 
     @JvmStatic
-    external fun libcUnixSeteuid(uid: Short): Int
+    external fun libcUnixSeteuid(uid: Int): Int
 
     @JvmStatic
-    external fun libcUnixSetegid(gid: Short): Int
+    external fun libcUnixSetegid(gid: Int): Int
 
     @JvmStatic
-    external fun libcUnixSetgid(gid: Short): Int
+    external fun libcUnixSetgid(gid: Int): Int
 
     @JvmStatic
     external fun libcUnixSetpgid(pid: Int, pgid: Int): Int
@@ -581,13 +590,13 @@ private object UnixJniBridge {
     external fun libcUnixSetsid(): Int
 
     @JvmStatic
-    external fun libcUnixSetuid(uid: Short): Int
+    external fun libcUnixSetuid(uid: Int): Int
 
     @JvmStatic
-    external fun libcUnixSetreuid(ruid: Short, euid: Short): Int
+    external fun libcUnixSetreuid(ruid: Int, euid: Int): Int
 
     @JvmStatic
-    external fun libcUnixSetregid(rgid: Short, egid: Short): Int
+    external fun libcUnixSetregid(rgid: Int, egid: Int): Int
 
     @JvmStatic
     external fun libcUnixSleep(secs: Int): Int
@@ -692,7 +701,7 @@ private object UnixJniBridge {
     external fun libcUnixRealpath(pathname: Long, resolved: Long): Long
 
     @JvmStatic
-    external fun libcUnixTimes(buf: Long): Int
+    external fun libcUnixTimes(buf: Long): Long
 
     @JvmStatic
     external fun libcUnixPthreadSelf(): Long
@@ -980,16 +989,16 @@ private object UnixJniBridge {
     external fun libcUnixTcdrain(fd: Int): Int
 
     @JvmStatic
-    external fun libcUnixCfgetispeed(termios: Long): Int
+    external fun libcUnixCfgetispeed(termios: Long): Long
 
     @JvmStatic
-    external fun libcUnixCfgetospeed(termios: Long): Int
+    external fun libcUnixCfgetospeed(termios: Long): Long
 
     @JvmStatic
-    external fun libcUnixCfsetispeed(termios: Long, speed: Int): Int
+    external fun libcUnixCfsetispeed(termios: Long, speed: Long): Int
 
     @JvmStatic
-    external fun libcUnixCfsetospeed(termios: Long, speed: Int): Int
+    external fun libcUnixCfsetospeed(termios: Long, speed: Long): Int
 
     @JvmStatic
     external fun libcUnixTcgetattr(fd: Int, termios: Long): Int
@@ -1061,6 +1070,9 @@ private object UnixJniBridge {
     external fun libcUnixStpncpy(dst: Long, src: Long, n: Long): Long
 
     @JvmStatic
+    external fun libcUnixSigqueue(pid: Int, sig: Int, value: Long): Int
+
+    @JvmStatic
     external fun libcUnixConfstr(name: Int, buf: Long, len: Long): Long
 
     @JvmStatic
@@ -1091,16 +1103,7 @@ private object UnixJniBridge {
     external fun libcUnixReaddirR(dirp: Long, entry: Long, result: Long): Int
 
     @JvmStatic
-    external fun libcUnixReadlinkat(dirfd: Int, pathname: Long, buf: Long, bufsiz: Long): Int
-
-    @JvmStatic
-    external fun libcUnixReadlink(path: Long, buf: Long, bufsz: Long): Int
-
-    @JvmStatic
-    external fun libcUnixPselect(nfds: Int, readfds: Long, writefds: Long, errorfds: Long, timeout: Long, sigmask: Long): Int
-
-    @JvmStatic
-    external fun libcUnixSigaction(signum: Int, act: Long, oldact: Long): Int
+    external fun libcUnixReadlinkat(dirfd: Int, pathname: Long, buf: Long, bufsiz: Long): Long
 
     @JvmStatic
     external fun libcUnixFmemopen(buf: Long, size: Long, mode: Long): Long
@@ -1112,20 +1115,29 @@ private object UnixJniBridge {
     external fun libcUnixAtexit(cb: Long): Int
 
     @JvmStatic
-    external fun libcUnixCfmakeraw(termios: Long): Int
+    external fun libcUnixSigaction(signum: Int, act: Long, oldact: Long): Int
 
     @JvmStatic
-    external fun libcUnixCfsetspeed(termios: Long, speed: Int): Int
+    external fun libcUnixReadlink(path: Long, buf: Long, bufsz: Long): Long
+
+    @JvmStatic
+    external fun libcUnixPselect(nfds: Int, readfds: Long, writefds: Long, errorfds: Long, timeout: Long, sigmask: Long): Int
+
+    @JvmStatic
+    external fun libcUnixCfmakeraw(termios: Long)
+
+    @JvmStatic
+    external fun libcUnixCfsetspeed(termios: Long, speed: Long): Int
 
     @JvmStatic
     external fun libcUnixFnmatch(pattern: Long, name: Long, flags: Int): Int
 }
 
 public actual val IN6ADDR_LOOPBACK: In6Addr
-    get() = In6Addr()
+    get() = In6Addr.typeLayout().readNative(UnixJniBridge.libcUnixGetIN6ADDRLOOPBACK())
 
 public actual val IN6ADDR_ANY: In6Addr
-    get() = In6Addr()
+    get() = In6Addr.typeLayout().readNative(UnixJniBridge.libcUnixGetIN6ADDRANY())
 
 public actual fun isalnum(c: CInt): CInt =
     UnixJniBridge.libcUnixIsalnum(c)
@@ -1169,12 +1181,12 @@ public actual fun tolower(c: CInt): CInt =
 public actual fun toupper(c: CInt): CInt =
     UnixJniBridge.libcUnixToupper(c)
 
-public actual fun qsort(base: MutPtr, num: SizeT, size: SizeT, compar: QsortComparCallback?) {
-    UnixJniBridge.libcUnixQsort(base.rawAddress, num.toLong(), size.toLong(), 0L)
+public actual fun qsort(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?) {
+    UnixJniBridge.libcUnixQsort(base.rawAddress, num.toLong(), size.toLong(), (compar?.rawAddress ?: 0L))
 }
 
-public actual fun bsearch(key: ConstPtr, base: ConstPtr, num: SizeT, size: SizeT, compar: QsortComparCallback?): MutPtr =
-    MutPtr(UnixJniBridge.libcUnixBsearch(key.rawAddress, base.rawAddress, num.toLong(), size.toLong(), 0L))
+public actual fun bsearch(key: ConstPtr, base: ConstPtr, num: SizeT, size: SizeT, compar: CFnPtr?): MutPtr =
+    MutPtr(UnixJniBridge.libcUnixBsearch(key.rawAddress, base.rawAddress, num.toLong(), size.toLong(), (compar?.rawAddress ?: 0L)))
 
 public actual fun fopen(filename: ConstPtr, mode: ConstPtr): MutPtr =
     MutPtr(UnixJniBridge.libcUnixFopen(filename.rawAddress, mode.rawAddress))
@@ -1309,12 +1321,12 @@ public actual fun free(p: MutPtr) {
 
 public actual fun abort(): Nothing {
     UnixJniBridge.libcUnixAbort()
-    error("Unreachable noreturn C function abort")
+    kmAbort()
 }
 
 public actual fun exit(status: CInt): Nothing {
     UnixJniBridge.libcUnixExit(status)
-    error("Unreachable noreturn C function exit")
+    kmAbort()
 }
 
 public actual fun system(s: ConstPtr): CInt =
@@ -1429,7 +1441,7 @@ public actual fun getpwnam(name: ConstPtr): MutPtr =
     MutPtr(UnixJniBridge.libcUnixGetpwnam(name.rawAddress))
 
 public actual fun getpwuid(uid: UidT): MutPtr =
-    MutPtr(UnixJniBridge.libcUnixGetpwuid(uid.toShort()))
+    MutPtr(UnixJniBridge.libcUnixGetpwuid(uid.toInt()))
 
 public actual fun fprintf(stream: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
     UnixJniBridge.libcUnixFprintf(stream.rawAddress, format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
@@ -1538,10 +1550,10 @@ public actual fun fchmodat(dirfd: CInt, pathname: ConstPtr, mode: ModeT, flags: 
     UnixJniBridge.libcUnixFchmodat(dirfd, pathname.rawAddress, mode.toInt(), flags)
 
 public actual fun fchown(fd: CInt, owner: UidT, group: GidT): CInt =
-    UnixJniBridge.libcUnixFchown(fd, owner.toShort(), group.toShort())
+    UnixJniBridge.libcUnixFchown(fd, owner.toInt(), group.toInt())
 
 public actual fun fchownat(dirfd: CInt, pathname: ConstPtr, owner: UidT, group: GidT, flags: CInt): CInt =
-    UnixJniBridge.libcUnixFchownat(dirfd, pathname.rawAddress, owner.toShort(), group.toShort(), flags)
+    UnixJniBridge.libcUnixFchownat(dirfd, pathname.rawAddress, owner.toInt(), group.toInt(), flags)
 
 public actual fun fstatat(dirfd: CInt, pathname: ConstPtr, buf: MutPtr, flags: CInt): CInt =
     UnixJniBridge.libcUnixFstatat(dirfd, pathname.rawAddress, buf.rawAddress, flags)
@@ -1571,10 +1583,10 @@ public actual fun fchdir(dirfd: CInt): CInt =
     UnixJniBridge.libcUnixFchdir(dirfd)
 
 public actual fun chown(path: ConstPtr, uid: UidT, gid: GidT): CInt =
-    UnixJniBridge.libcUnixChown(path.rawAddress, uid.toShort(), gid.toShort())
+    UnixJniBridge.libcUnixChown(path.rawAddress, uid.toInt(), gid.toInt())
 
 public actual fun lchown(path: ConstPtr, uid: UidT, gid: GidT): CInt =
-    UnixJniBridge.libcUnixLchown(path.rawAddress, uid.toShort(), gid.toShort())
+    UnixJniBridge.libcUnixLchown(path.rawAddress, uid.toInt(), gid.toInt())
 
 public actual fun close(fd: CInt): CInt =
     UnixJniBridge.libcUnixClose(fd)
@@ -1613,13 +1625,13 @@ public actual fun getcwd(buf: MutPtr, size: SizeT): MutPtr =
     MutPtr(UnixJniBridge.libcUnixGetcwd(buf.rawAddress, size.toLong()))
 
 public actual fun getegid(): GidT =
-    UnixJniBridge.libcUnixGetegid().toUShort()
+    UnixJniBridge.libcUnixGetegid().toUInt()
 
 public actual fun geteuid(): UidT =
-    UnixJniBridge.libcUnixGeteuid().toUShort()
+    UnixJniBridge.libcUnixGeteuid().toUInt()
 
 public actual fun getgid(): GidT =
-    UnixJniBridge.libcUnixGetgid().toUShort()
+    UnixJniBridge.libcUnixGetgid().toUInt()
 
 public actual fun getgroups(ngroupsMax: CInt, groups: MutPtr): CInt =
     UnixJniBridge.libcUnixGetgroups(ngroupsMax, groups.rawAddress)
@@ -1643,7 +1655,7 @@ public actual fun getppid(): PidT =
     UnixJniBridge.libcUnixGetppid()
 
 public actual fun getuid(): UidT =
-    UnixJniBridge.libcUnixGetuid().toUShort()
+    UnixJniBridge.libcUnixGetuid().toUInt()
 
 public actual fun isatty(fd: CInt): CInt =
     UnixJniBridge.libcUnixIsatty(fd)
@@ -1673,13 +1685,13 @@ public actual fun rmdir(path: ConstPtr): CInt =
     UnixJniBridge.libcUnixRmdir(path.rawAddress)
 
 public actual fun seteuid(uid: UidT): CInt =
-    UnixJniBridge.libcUnixSeteuid(uid.toShort())
+    UnixJniBridge.libcUnixSeteuid(uid.toInt())
 
 public actual fun setegid(gid: GidT): CInt =
-    UnixJniBridge.libcUnixSetegid(gid.toShort())
+    UnixJniBridge.libcUnixSetegid(gid.toInt())
 
 public actual fun setgid(gid: GidT): CInt =
-    UnixJniBridge.libcUnixSetgid(gid.toShort())
+    UnixJniBridge.libcUnixSetgid(gid.toInt())
 
 public actual fun setpgid(pid: PidT, pgid: PidT): CInt =
     UnixJniBridge.libcUnixSetpgid(pid, pgid)
@@ -1688,13 +1700,13 @@ public actual fun setsid(): PidT =
     UnixJniBridge.libcUnixSetsid()
 
 public actual fun setuid(uid: UidT): CInt =
-    UnixJniBridge.libcUnixSetuid(uid.toShort())
+    UnixJniBridge.libcUnixSetuid(uid.toInt())
 
 public actual fun setreuid(ruid: UidT, euid: UidT): CInt =
-    UnixJniBridge.libcUnixSetreuid(ruid.toShort(), euid.toShort())
+    UnixJniBridge.libcUnixSetreuid(ruid.toInt(), euid.toInt())
 
 public actual fun setregid(rgid: GidT, egid: GidT): CInt =
-    UnixJniBridge.libcUnixSetregid(rgid.toShort(), egid.toShort())
+    UnixJniBridge.libcUnixSetregid(rgid.toInt(), egid.toInt())
 
 public actual fun sleep(secs: CUint): CUint =
     UnixJniBridge.libcUnixSleep(secs.toInt()).toUInt()
@@ -1812,7 +1824,7 @@ public actual fun pthreadJoin(native: PthreadT, value: MutPtr): CInt =
 
 public actual fun pthreadExit(value: MutPtr): Nothing {
     UnixJniBridge.libcUnixPthreadExit(value.rawAddress)
-    error("Unreachable noreturn C function pthreadExit")
+    kmAbort()
 }
 
 public actual fun pthreadAttrInit(attr: MutPtr): CInt =
@@ -1836,17 +1848,17 @@ public actual fun pthreadDetach(thread: PthreadT): CInt =
 public actual fun schedYield(): CInt =
     UnixJniBridge.libcUnixSchedYield()
 
-public actual fun pthreadKeyCreate(key: MutPtr, dtor: PthreadKeyCreateDtorCallback?): CInt =
-    UnixJniBridge.libcUnixPthreadKeyCreate(key.rawAddress, 0L)
+public actual fun pthreadKeyCreate(key: MutPtr, dtor: CFnPtr?): CInt =
+    UnixJniBridge.libcUnixPthreadKeyCreate(key.rawAddress, (dtor?.rawAddress ?: 0L))
 
 public actual fun pthreadKeyDelete(key: PthreadKeyT): CInt =
-    UnixJniBridge.libcUnixPthreadKeyDelete(key)
+    UnixJniBridge.libcUnixPthreadKeyDelete(key.toInt())
 
 public actual fun pthreadGetspecific(key: PthreadKeyT): MutPtr =
-    MutPtr(UnixJniBridge.libcUnixPthreadGetspecific(key))
+    MutPtr(UnixJniBridge.libcUnixPthreadGetspecific(key.toInt()))
 
 public actual fun pthreadSetspecific(key: PthreadKeyT, value: ConstPtr): CInt =
-    UnixJniBridge.libcUnixPthreadSetspecific(key, value.rawAddress)
+    UnixJniBridge.libcUnixPthreadSetspecific(key.toInt(), value.rawAddress)
 
 public actual fun pthreadMutexInit(lock: MutPtr, attr: ConstPtr): CInt =
     UnixJniBridge.libcUnixPthreadMutexInit(lock.rawAddress, attr.rawAddress)
@@ -2016,7 +2028,7 @@ public actual fun getprotobynumber(proto: CInt): MutPtr =
 public actual fun chroot(name: ConstPtr): CInt =
     UnixJniBridge.libcUnixChroot(name.rawAddress)
 
-public actual fun usleep(secs: UsecondsT): CInt =
+public actual fun usleep(secs: CUint): CInt =
     UnixJniBridge.libcUnixUsleep(secs.toInt())
 
 public actual fun send(socket: CInt, buf: ConstPtr, len: SizeT, flags: CInt): SsizeT =
@@ -2092,16 +2104,16 @@ public actual fun tcdrain(fd: CInt): CInt =
     UnixJniBridge.libcUnixTcdrain(fd)
 
 public actual fun cfgetispeed(termios: ConstPtr): SpeedT =
-    UnixJniBridge.libcUnixCfgetispeed(termios.rawAddress).toUInt()
+    UnixJniBridge.libcUnixCfgetispeed(termios.rawAddress).toULong()
 
 public actual fun cfgetospeed(termios: ConstPtr): SpeedT =
-    UnixJniBridge.libcUnixCfgetospeed(termios.rawAddress).toUInt()
+    UnixJniBridge.libcUnixCfgetospeed(termios.rawAddress).toULong()
 
 public actual fun cfsetispeed(termios: MutPtr, speed: SpeedT): CInt =
-    UnixJniBridge.libcUnixCfsetispeed(termios.rawAddress, speed.toInt())
+    UnixJniBridge.libcUnixCfsetispeed(termios.rawAddress, speed.toLong())
 
 public actual fun cfsetospeed(termios: MutPtr, speed: SpeedT): CInt =
-    UnixJniBridge.libcUnixCfsetospeed(termios.rawAddress, speed.toInt())
+    UnixJniBridge.libcUnixCfsetospeed(termios.rawAddress, speed.toLong())
 
 public actual fun tcgetattr(fd: CInt, termios: MutPtr): CInt =
     UnixJniBridge.libcUnixTcgetattr(fd, termios.rawAddress)
@@ -2175,8 +2187,20 @@ public actual fun adjtime(delta: ConstPtr, olddelta: MutPtr): CInt =
 public actual fun stpncpy(dst: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
     MutPtr(UnixJniBridge.libcUnixStpncpy(dst.rawAddress, src.rawAddress, n.toLong()))
 
-public actual fun sigqueue(pid: PidT, sig: CInt, value: Sigval): CInt =
-    0
+public actual fun sigqueue(pid: PidT, sig: CInt, value: Sigval): CInt {
+    val valueLayout = Sigval.TYPE_LAYOUT
+    val valueSize = maxOf(1L, valueLayout.sizeBytes)
+    val valueAlign = maxOf(1L, valueLayout.alignBytes)
+    var valueAddr = 0L
+    try {
+        valueAddr = kmAlloc(valueSize, valueAlign)
+        valueLayout.writeNative(valueAddr, value)
+        val kmResult = UnixJniBridge.libcUnixSigqueue(pid, sig, valueAddr)
+        return kmResult
+    } finally {
+        if (valueAddr != 0L) kmDealloc(valueAddr, valueSize, valueAlign)
+    }
+}
 
 public actual fun confstr(name: CInt, buf: MutPtr, len: SizeT): SizeT =
     UnixJniBridge.libcUnixConfstr(name, buf.rawAddress, len.toLong()).toULong()
@@ -2208,17 +2232,8 @@ public actual fun fdopendir(fd: CInt): MutPtr =
 public actual fun readdirR(dirp: MutPtr, entry: MutPtr, result: MutPtr): CInt =
     UnixJniBridge.libcUnixReaddirR(dirp.rawAddress, entry.rawAddress, result.rawAddress)
 
-public actual fun readlinkat(dirfd: CInt, pathname: ConstPtr, buf: MutPtr, bufsiz: SizeT): CInt =
+public actual fun readlinkat(dirfd: CInt, pathname: ConstPtr, buf: MutPtr, bufsiz: SizeT): SsizeT =
     UnixJniBridge.libcUnixReadlinkat(dirfd, pathname.rawAddress, buf.rawAddress, bufsiz.toLong())
-
-public actual fun readlink(path: ConstPtr, buf: MutPtr, bufsz: SizeT): CInt =
-    UnixJniBridge.libcUnixReadlink(path.rawAddress, buf.rawAddress, bufsz.toLong())
-
-public actual fun pselect(nfds: CInt, readfds: MutPtr, writefds: MutPtr, errorfds: MutPtr, timeout: MutPtr, sigmask: ConstPtr): CInt =
-    UnixJniBridge.libcUnixPselect(nfds, readfds.rawAddress, writefds.rawAddress, errorfds.rawAddress, timeout.rawAddress, sigmask.rawAddress)
-
-public actual fun sigaction(signum: CInt, act: ConstPtr, oldact: MutPtr): CInt =
-    UnixJniBridge.libcUnixSigaction(signum, act.rawAddress, oldact.rawAddress)
 
 public actual fun fmemopen(buf: MutPtr, size: SizeT, mode: ConstPtr): MutPtr =
     MutPtr(UnixJniBridge.libcUnixFmemopen(buf.rawAddress, size.toLong(), mode.rawAddress))
@@ -2226,14 +2241,24 @@ public actual fun fmemopen(buf: MutPtr, size: SizeT, mode: ConstPtr): MutPtr =
 public actual fun openMemstream(ptr: MutPtr, sizeloc: MutPtr): MutPtr =
     MutPtr(UnixJniBridge.libcUnixOpenMemstream(ptr.rawAddress, sizeloc.rawAddress))
 
-public actual fun atexit(cb: AtexitCbCallback): CInt =
-    UnixJniBridge.libcUnixAtexit(0L)
+public actual fun atexit(cb: CFnPtr): CInt =
+    UnixJniBridge.libcUnixAtexit(cb.rawAddress)
 
-public actual fun cfmakeraw(termios: MutPtr): CInt =
+public actual fun sigaction(signum: CInt, act: ConstPtr, oldact: MutPtr): CInt =
+    UnixJniBridge.libcUnixSigaction(signum, act.rawAddress, oldact.rawAddress)
+
+public actual fun readlink(path: ConstPtr, buf: MutPtr, bufsz: SizeT): SsizeT =
+    UnixJniBridge.libcUnixReadlink(path.rawAddress, buf.rawAddress, bufsz.toLong())
+
+public actual fun pselect(nfds: CInt, readfds: MutPtr, writefds: MutPtr, errorfds: MutPtr, timeout: ConstPtr, sigmask: ConstPtr): CInt =
+    UnixJniBridge.libcUnixPselect(nfds, readfds.rawAddress, writefds.rawAddress, errorfds.rawAddress, timeout.rawAddress, sigmask.rawAddress)
+
+public actual fun cfmakeraw(termios: MutPtr) {
     UnixJniBridge.libcUnixCfmakeraw(termios.rawAddress)
+}
 
 public actual fun cfsetspeed(termios: MutPtr, speed: SpeedT): CInt =
-    UnixJniBridge.libcUnixCfsetspeed(termios.rawAddress, speed.toInt())
+    UnixJniBridge.libcUnixCfsetspeed(termios.rawAddress, speed.toLong())
 
 public actual fun fnmatch(pattern: ConstPtr, name: ConstPtr, flags: CInt): CInt =
     UnixJniBridge.libcUnixFnmatch(pattern.rawAddress, name.rawAddress, flags)

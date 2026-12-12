@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.linuxlike.emscripten
 
@@ -11,8 +11,11 @@ import io.github.kotlinmania.libc.unix.LocaleT
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.linuxlike.IdT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
+import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
 
 private object UnixLinuxlikeEmscriptenJniBridge {
     init {
@@ -50,8 +53,25 @@ private object UnixLinuxlikeEmscriptenJniBridge {
                 return
             }
         }
-        val resourcePath = "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName"
-        val stream = UnixLinuxlikeEmscriptenJniBridge::class.java.classLoader?.getResourceAsStream(resourcePath)
+        val preferDebug =
+            System.getProperty("kotlinmania.ffi.debug", "").equals("true", ignoreCase = true) ||
+                System.getenv("KOTLINMANIA_FFI_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
+        val resourcePaths =
+            if (preferDebug) {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                )
+            } else {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                )
+            }
+        val stream =
+            resourcePaths.firstNotNullOfOrNull { path ->
+                UnixLinuxlikeEmscriptenJniBridge::class.java.classLoader?.getResourceAsStream(path)
+            }
         if (stream != null) {
             val suffix = "." + libFileName.substringAfterLast('.')
             val extracted =
@@ -197,7 +217,7 @@ private object UnixLinuxlikeEmscriptenJniBridge {
     external fun libcUnixLinuxlikeEmscriptenGetentropy(buf: Long, buflen: Long): Int
 
     @JvmStatic
-    external fun libcUnixLinuxlikeEmscriptenGetgrgid(gid: Short): Long
+    external fun libcUnixLinuxlikeEmscriptenGetgrgid(gid: Int): Long
 
     @JvmStatic
     external fun libcUnixLinuxlikeEmscriptenGetgrnam(name: Long): Long
@@ -206,7 +226,7 @@ private object UnixLinuxlikeEmscriptenJniBridge {
     external fun libcUnixLinuxlikeEmscriptenGetgrnamR(name: Long, grp: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
-    external fun libcUnixLinuxlikeEmscriptenGetgrgidR(gid: Short, grp: Long, buf: Long, buflen: Long, result: Long): Int
+    external fun libcUnixLinuxlikeEmscriptenGetgrgidR(gid: Int, grp: Long, buf: Long, buflen: Long, result: Long): Int
 }
 
 public actual fun getrlimit(resource: CInt, rlim: MutPtr): CInt =
@@ -284,8 +304,8 @@ public actual fun mkfifoat(dirfd: CInt, pathname: ConstPtr, mode: ModeT): CInt =
 public actual fun mremap(addr: MutPtr, len: SizeT, newLen: SizeT, flags: CInt, vararg variadicArgs: Long): MutPtr =
     MutPtr(UnixLinuxlikeEmscriptenJniBridge.libcUnixLinuxlikeEmscriptenMremap(addr.rawAddress, len.toLong(), newLen.toLong(), flags, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L))
 
-public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: GlobErrfuncCallback?, pglob: MutPtr): CInt =
-    UnixLinuxlikeEmscriptenJniBridge.libcUnixLinuxlikeEmscriptenGlob(pattern.rawAddress, flags, 0L, pglob.rawAddress)
+public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
+    UnixLinuxlikeEmscriptenJniBridge.libcUnixLinuxlikeEmscriptenGlob(pattern.rawAddress, flags, (errfunc?.rawAddress ?: 0L), pglob.rawAddress)
 
 public actual fun globfree(pglob: MutPtr) {
     UnixLinuxlikeEmscriptenJniBridge.libcUnixLinuxlikeEmscriptenGlobfree(pglob.rawAddress)
@@ -342,7 +362,7 @@ public actual fun getentropy(buf: MutPtr, buflen: SizeT): CInt =
     UnixLinuxlikeEmscriptenJniBridge.libcUnixLinuxlikeEmscriptenGetentropy(buf.rawAddress, buflen.toLong())
 
 public actual fun getgrgid(gid: GidT): MutPtr =
-    MutPtr(UnixLinuxlikeEmscriptenJniBridge.libcUnixLinuxlikeEmscriptenGetgrgid(gid.toShort()))
+    MutPtr(UnixLinuxlikeEmscriptenJniBridge.libcUnixLinuxlikeEmscriptenGetgrgid(gid.toInt()))
 
 public actual fun getgrnam(name: ConstPtr): MutPtr =
     MutPtr(UnixLinuxlikeEmscriptenJniBridge.libcUnixLinuxlikeEmscriptenGetgrnam(name.rawAddress))
@@ -351,4 +371,4 @@ public actual fun getgrnamR(name: ConstPtr, grp: MutPtr, buf: MutPtr, buflen: Si
     UnixLinuxlikeEmscriptenJniBridge.libcUnixLinuxlikeEmscriptenGetgrnamR(name.rawAddress, grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixLinuxlikeEmscriptenJniBridge.libcUnixLinuxlikeEmscriptenGetgrgidR(gid.toShort(), grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixLinuxlikeEmscriptenJniBridge.libcUnixLinuxlikeEmscriptenGetgrgidR(gid.toInt(), grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)

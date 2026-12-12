@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
+@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.unix.bsd.netbsdlike
 
@@ -19,240 +19,433 @@ import io.github.kotlinmania.libc.unix.bsd.netbsdlike.openbsd.DevT
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-// The host must provide the C companion wrapper exports in import module libc.
+// The host provides the C wrapper as import module libc, over this module's linear memory.
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeSetgrent")
-private external fun wasiLibcUnixBsdNetbsdlikeSetgrent(): Unit
+private external fun wasiLibcUnixBsdNetbsdlikeSetgrent()
 
-public actual fun setgrent(): Unit =
+public actual fun setgrent() {
     wasiLibcUnixBsdNetbsdlikeSetgrent()
+}
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeSemDestroy")
+private external fun wasiLibcUnixBsdNetbsdlikeSemDestroy(p0: Int): Int
 
 public actual fun semDestroy(sem: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeSemDestroy")
+    wasiLibcUnixBsdNetbsdlikeSemDestroy(sem.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeSemInit")
+private external fun wasiLibcUnixBsdNetbsdlikeSemInit(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun semInit(sem: MutPtr, pshared: CInt, value: CUint): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeSemInit")
+    wasiLibcUnixBsdNetbsdlikeSemInit(sem.rawAddress.toInt(), pshared, value.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeDaemon")
-private external fun wasiLibcUnixBsdNetbsdlikeDaemon(nochdir: Int, noclose: Int): Int
+private external fun wasiLibcUnixBsdNetbsdlikeDaemon(p0: Int, p1: Int): Int
 
 public actual fun daemon(nochdir: CInt, noclose: CInt): CInt =
     wasiLibcUnixBsdNetbsdlikeDaemon(nochdir, noclose)
 
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeAccept4")
+private external fun wasiLibcUnixBsdNetbsdlikeAccept4(p0: Int, p1: Int, p2: Int, p3: Int): Int
+
 public actual fun accept4(s: CInt, addr: MutPtr, addrlen: MutPtr, flags: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeAccept4")
+    wasiLibcUnixBsdNetbsdlikeAccept4(s, addr.rawAddress.toInt(), addrlen.rawAddress.toInt(), flags)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeMincore")
+private external fun wasiLibcUnixBsdNetbsdlikeMincore(p0: Int, p1: Long, p2: Int): Int
 
 public actual fun mincore(addr: MutPtr, len: SizeT, vec: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeMincore")
+    wasiLibcUnixBsdNetbsdlikeMincore(addr.rawAddress.toInt(), len.toLong(), vec.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeClockGetres")
+private external fun wasiLibcUnixBsdNetbsdlikeClockGetres(p0: Int, p1: Int): Int
 
 public actual fun clockGetres(clkId: ClockidT, tp: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeClockGetres")
+    wasiLibcUnixBsdNetbsdlikeClockGetres(clkId, tp.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeClockGettime")
+private external fun wasiLibcUnixBsdNetbsdlikeClockGettime(p0: Int, p1: Int): Int
 
 public actual fun clockGettime(clkId: ClockidT, tp: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeClockGettime")
+    wasiLibcUnixBsdNetbsdlikeClockGettime(clkId, tp.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeClockSettime")
+private external fun wasiLibcUnixBsdNetbsdlikeClockSettime(p0: Int, p1: Int): Int
 
 public actual fun clockSettime(clkId: ClockidT, tp: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeClockSettime")
+    wasiLibcUnixBsdNetbsdlikeClockSettime(clkId, tp.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeErrno")
+private external fun wasiLibcUnixBsdNetbsdlikeErrno(): Int
 
 public actual fun errno(): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeErrno")
+    MutPtr(wasiLibcUnixBsdNetbsdlikeErrno().toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeShmOpen")
+private external fun wasiLibcUnixBsdNetbsdlikeShmOpen(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun shmOpen(name: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeShmOpen")
+    wasiLibcUnixBsdNetbsdlikeShmOpen(name.rawAddress.toInt(), oflag, mode.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeMemrchr")
+private external fun wasiLibcUnixBsdNetbsdlikeMemrchr(p0: Int, p1: Int, p2: Long): Int
 
 public actual fun memrchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeMemrchr")
+    MutPtr(wasiLibcUnixBsdNetbsdlikeMemrchr(cx.rawAddress.toInt(), c, n.toLong()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeMkostemp")
+private external fun wasiLibcUnixBsdNetbsdlikeMkostemp(p0: Int, p1: Int): Int
 
 public actual fun mkostemp(template: MutPtr, flags: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeMkostemp")
+    wasiLibcUnixBsdNetbsdlikeMkostemp(template.rawAddress.toInt(), flags)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeMkostemps")
+private external fun wasiLibcUnixBsdNetbsdlikeMkostemps(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun mkostemps(template: MutPtr, suffixlen: CInt, flags: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeMkostemps")
+    wasiLibcUnixBsdNetbsdlikeMkostemps(template.rawAddress.toInt(), suffixlen, flags)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePwritev")
+private external fun wasiLibcUnixBsdNetbsdlikePwritev(p0: Int, p1: Int, p2: Int, p3: Long): Long
 
 public actual fun pwritev(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePwritev")
+    wasiLibcUnixBsdNetbsdlikePwritev(fd, iov.rawAddress.toInt(), iovcnt, offset)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePreadv")
+private external fun wasiLibcUnixBsdNetbsdlikePreadv(p0: Int, p1: Int, p2: Int, p3: Long): Long
 
 public actual fun preadv(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePreadv")
+    wasiLibcUnixBsdNetbsdlikePreadv(fd, iov.rawAddress.toInt(), iovcnt, offset)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeFutimens")
+private external fun wasiLibcUnixBsdNetbsdlikeFutimens(p0: Int, p1: Int): Int
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeFutimens")
+    wasiLibcUnixBsdNetbsdlikeFutimens(fd, times.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeUtimensat")
+private external fun wasiLibcUnixBsdNetbsdlikeUtimensat(p0: Int, p1: Int, p2: Int, p3: Int): Int
 
 public actual fun utimensat(dirfd: CInt, path: ConstPtr, times: ConstPtr, flag: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeUtimensat")
+    wasiLibcUnixBsdNetbsdlikeUtimensat(dirfd, path.rawAddress.toInt(), times.rawAddress.toInt(), flag)
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeFdatasync")
-private external fun wasiLibcUnixBsdNetbsdlikeFdatasync(fd: Int): Int
+private external fun wasiLibcUnixBsdNetbsdlikeFdatasync(p0: Int): Int
 
 public actual fun fdatasync(fd: CInt): CInt =
     wasiLibcUnixBsdNetbsdlikeFdatasync(fd)
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeLoginTty")
-private external fun wasiLibcUnixBsdNetbsdlikeLoginTty(fd: Int): Int
+private external fun wasiLibcUnixBsdNetbsdlikeLoginTty(p0: Int): Int
 
 public actual fun loginTty(fd: CInt): CInt =
     wasiLibcUnixBsdNetbsdlikeLoginTty(fd)
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeGetpriority")
-private external fun wasiLibcUnixBsdNetbsdlikeGetpriority(which: Int, who: Int): Int
+private external fun wasiLibcUnixBsdNetbsdlikeGetpriority(p0: Int, p1: Int): Int
 
 public actual fun getpriority(which: CInt, who: IdT): CInt =
     wasiLibcUnixBsdNetbsdlikeGetpriority(which, who.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeSetpriority")
-private external fun wasiLibcUnixBsdNetbsdlikeSetpriority(which: Int, who: Int, prio: Int): Int
+private external fun wasiLibcUnixBsdNetbsdlikeSetpriority(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun setpriority(which: CInt, who: IdT, prio: CInt): CInt =
     wasiLibcUnixBsdNetbsdlikeSetpriority(which, who.toInt(), prio)
 
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeMknodat")
+private external fun wasiLibcUnixBsdNetbsdlikeMknodat(p0: Int, p1: Int, p2: Int, p3: Int): Int
+
 public actual fun mknodat(dirfd: CInt, pathname: ConstPtr, mode: ModeT, dev: DevT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeMknodat")
+    wasiLibcUnixBsdNetbsdlikeMknodat(dirfd, pathname.rawAddress.toInt(), mode.toInt(), dev)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeMkfifoat")
+private external fun wasiLibcUnixBsdNetbsdlikeMkfifoat(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun mkfifoat(dirfd: CInt, pathname: ConstPtr, mode: ModeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeMkfifoat")
+    wasiLibcUnixBsdNetbsdlikeMkfifoat(dirfd, pathname.rawAddress.toInt(), mode.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeSemTimedwait")
+private external fun wasiLibcUnixBsdNetbsdlikeSemTimedwait(p0: Int, p1: Int): Int
 
 public actual fun semTimedwait(sem: MutPtr, abstime: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeSemTimedwait")
+    wasiLibcUnixBsdNetbsdlikeSemTimedwait(sem.rawAddress.toInt(), abstime.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeSemGetvalue")
+private external fun wasiLibcUnixBsdNetbsdlikeSemGetvalue(p0: Int, p1: Int): Int
 
 public actual fun semGetvalue(sem: MutPtr, sval: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeSemGetvalue")
+    wasiLibcUnixBsdNetbsdlikeSemGetvalue(sem.rawAddress.toInt(), sval.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePthreadCondattrSetclock")
+private external fun wasiLibcUnixBsdNetbsdlikePthreadCondattrSetclock(p0: Int, p1: Int): Int
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePthreadCondattrSetclock")
+    wasiLibcUnixBsdNetbsdlikePthreadCondattrSetclock(attr.rawAddress.toInt(), clockId)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeSethostname")
+private external fun wasiLibcUnixBsdNetbsdlikeSethostname(p0: Int, p1: Long): Int
 
 public actual fun sethostname(name: ConstPtr, len: SizeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeSethostname")
+    wasiLibcUnixBsdNetbsdlikeSethostname(name.rawAddress.toInt(), len.toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePthreadMutexTimedlock")
+private external fun wasiLibcUnixBsdNetbsdlikePthreadMutexTimedlock(p0: Int, p1: Int): Int
 
 public actual fun pthreadMutexTimedlock(lock: MutPtr, abstime: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePthreadMutexTimedlock")
+    wasiLibcUnixBsdNetbsdlikePthreadMutexTimedlock(lock.rawAddress.toInt(), abstime.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePthreadSpinInit")
+private external fun wasiLibcUnixBsdNetbsdlikePthreadSpinInit(p0: Int, p1: Int): Int
 
 public actual fun pthreadSpinInit(lock: MutPtr, pshared: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePthreadSpinInit")
+    wasiLibcUnixBsdNetbsdlikePthreadSpinInit(lock.rawAddress.toInt(), pshared)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePthreadSpinDestroy")
+private external fun wasiLibcUnixBsdNetbsdlikePthreadSpinDestroy(p0: Int): Int
 
 public actual fun pthreadSpinDestroy(lock: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePthreadSpinDestroy")
+    wasiLibcUnixBsdNetbsdlikePthreadSpinDestroy(lock.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePthreadSpinLock")
+private external fun wasiLibcUnixBsdNetbsdlikePthreadSpinLock(p0: Int): Int
 
 public actual fun pthreadSpinLock(lock: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePthreadSpinLock")
+    wasiLibcUnixBsdNetbsdlikePthreadSpinLock(lock.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePthreadSpinTrylock")
+private external fun wasiLibcUnixBsdNetbsdlikePthreadSpinTrylock(p0: Int): Int
 
 public actual fun pthreadSpinTrylock(lock: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePthreadSpinTrylock")
+    wasiLibcUnixBsdNetbsdlikePthreadSpinTrylock(lock.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePthreadSpinUnlock")
+private external fun wasiLibcUnixBsdNetbsdlikePthreadSpinUnlock(p0: Int): Int
 
 public actual fun pthreadSpinUnlock(lock: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePthreadSpinUnlock")
+    wasiLibcUnixBsdNetbsdlikePthreadSpinUnlock(lock.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePthreadSetschedparam")
+private external fun wasiLibcUnixBsdNetbsdlikePthreadSetschedparam(p0: Long, p1: Int, p2: Int): Int
 
 public actual fun pthreadSetschedparam(native: PthreadT, policy: CInt, param: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePthreadSetschedparam")
+    wasiLibcUnixBsdNetbsdlikePthreadSetschedparam(native.toLong(), policy, param.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePthreadGetschedparam")
+private external fun wasiLibcUnixBsdNetbsdlikePthreadGetschedparam(p0: Long, p1: Int, p2: Int): Int
 
 public actual fun pthreadGetschedparam(native: PthreadT, policy: MutPtr, param: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePthreadGetschedparam")
+    wasiLibcUnixBsdNetbsdlikePthreadGetschedparam(native.toLong(), policy.rawAddress.toInt(), param.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePipe2")
+private external fun wasiLibcUnixBsdNetbsdlikePipe2(p0: Int, p1: Int): Int
 
 public actual fun pipe2(fds: MutPtr, flags: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePipe2")
+    wasiLibcUnixBsdNetbsdlikePipe2(fds.rawAddress.toInt(), flags)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePpoll")
+private external fun wasiLibcUnixBsdNetbsdlikePpoll(p0: Int, p1: Int, p2: Int, p3: Int): Int
 
 public actual fun ppoll(fds: MutPtr, nfds: NfdsT, ts: ConstPtr, sigmask: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePpoll")
+    wasiLibcUnixBsdNetbsdlikePpoll(fds.rawAddress.toInt(), nfds.toInt(), ts.rawAddress.toInt(), sigmask.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeGetgrouplist")
+private external fun wasiLibcUnixBsdNetbsdlikeGetgrouplist(p0: Int, p1: Int, p2: Int, p3: Int): Int
 
 public actual fun getgrouplist(name: ConstPtr, basegid: GidT, groups: MutPtr, ngroups: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeGetgrouplist")
+    wasiLibcUnixBsdNetbsdlikeGetgrouplist(name.rawAddress.toInt(), basegid.toInt(), groups.rawAddress.toInt(), ngroups.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeInitgroups")
+private external fun wasiLibcUnixBsdNetbsdlikeInitgroups(p0: Int, p1: Int): Int
 
 public actual fun initgroups(name: ConstPtr, basegid: GidT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeInitgroups")
+    wasiLibcUnixBsdNetbsdlikeInitgroups(name.rawAddress.toInt(), basegid.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeGetdomainname")
+private external fun wasiLibcUnixBsdNetbsdlikeGetdomainname(p0: Int, p1: Long): Int
 
 public actual fun getdomainname(name: MutPtr, len: SizeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeGetdomainname")
+    wasiLibcUnixBsdNetbsdlikeGetdomainname(name.rawAddress.toInt(), len.toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeSetdomainname")
+private external fun wasiLibcUnixBsdNetbsdlikeSetdomainname(p0: Int, p1: Long): Int
 
 public actual fun setdomainname(name: ConstPtr, len: SizeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeSetdomainname")
+    wasiLibcUnixBsdNetbsdlikeSetdomainname(name.rawAddress.toInt(), len.toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeUname")
+private external fun wasiLibcUnixBsdNetbsdlikeUname(p0: Int): Int
 
 public actual fun uname(buf: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeUname")
+    wasiLibcUnixBsdNetbsdlikeUname(buf.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeShmget")
-private external fun wasiLibcUnixBsdNetbsdlikeShmget(key: Long, size: Long, shmflg: Int): Int
+private external fun wasiLibcUnixBsdNetbsdlikeShmget(p0: Long, p1: Long, p2: Int): Int
 
 public actual fun shmget(key: KeyT, size: SizeT, shmflg: CInt): CInt =
     wasiLibcUnixBsdNetbsdlikeShmget(key, size.toLong(), shmflg)
 
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeShmat")
+private external fun wasiLibcUnixBsdNetbsdlikeShmat(p0: Int, p1: Int, p2: Int): Int
+
 public actual fun shmat(shmid: CInt, shmaddr: ConstPtr, shmflg: CInt): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeShmat")
+    MutPtr(wasiLibcUnixBsdNetbsdlikeShmat(shmid, shmaddr.rawAddress.toInt(), shmflg).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeShmdt")
+private external fun wasiLibcUnixBsdNetbsdlikeShmdt(p0: Int): Int
 
 public actual fun shmdt(shmaddr: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeShmdt")
+    wasiLibcUnixBsdNetbsdlikeShmdt(shmaddr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeShmctl")
+private external fun wasiLibcUnixBsdNetbsdlikeShmctl(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun shmctl(shmid: CInt, cmd: CInt, buf: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeShmctl")
+    wasiLibcUnixBsdNetbsdlikeShmctl(shmid, cmd, buf.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeExecvpe")
+private external fun wasiLibcUnixBsdNetbsdlikeExecvpe(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun execvpe(file: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeExecvpe")
+    wasiLibcUnixBsdNetbsdlikeExecvpe(file.rawAddress.toInt(), argv.rawAddress.toInt(), envp.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeWaitid")
+private external fun wasiLibcUnixBsdNetbsdlikeWaitid(p0: Int, p1: Int, p2: Int, p3: Int): Int
 
 public actual fun waitid(idtype: IdtypeT, id: IdT, infop: MutPtr, options: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeWaitid")
+    wasiLibcUnixBsdNetbsdlikeWaitid(idtype, id.toInt(), infop.rawAddress.toInt(), options)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePosixSpawn")
+private external fun wasiLibcUnixBsdNetbsdlikePosixSpawn(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int): Int
 
 public actual fun posixSpawn(pid: MutPtr, path: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePosixSpawn")
+    wasiLibcUnixBsdNetbsdlikePosixSpawn(pid.rawAddress.toInt(), path.rawAddress.toInt(), fileActions.rawAddress.toInt(), attrp.rawAddress.toInt(), argv.rawAddress.toInt(), envp.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePosixSpawnp")
+private external fun wasiLibcUnixBsdNetbsdlikePosixSpawnp(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int): Int
 
 public actual fun posixSpawnp(pid: MutPtr, file: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePosixSpawnp")
+    wasiLibcUnixBsdNetbsdlikePosixSpawnp(pid.rawAddress.toInt(), file.rawAddress.toInt(), fileActions.rawAddress.toInt(), attrp.rawAddress.toInt(), argv.rawAddress.toInt(), envp.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePosixSpawnattrInit")
+private external fun wasiLibcUnixBsdNetbsdlikePosixSpawnattrInit(p0: Int): Int
 
 public actual fun posixSpawnattrInit(attr: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePosixSpawnattrInit")
+    wasiLibcUnixBsdNetbsdlikePosixSpawnattrInit(attr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePosixSpawnattrDestroy")
+private external fun wasiLibcUnixBsdNetbsdlikePosixSpawnattrDestroy(p0: Int): Int
 
 public actual fun posixSpawnattrDestroy(attr: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePosixSpawnattrDestroy")
+    wasiLibcUnixBsdNetbsdlikePosixSpawnattrDestroy(attr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePosixSpawnattrGetsigdefault")
+private external fun wasiLibcUnixBsdNetbsdlikePosixSpawnattrGetsigdefault(p0: Int, p1: Int): Int
 
 public actual fun posixSpawnattrGetsigdefault(attr: ConstPtr, default: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePosixSpawnattrGetsigdefault")
+    wasiLibcUnixBsdNetbsdlikePosixSpawnattrGetsigdefault(attr.rawAddress.toInt(), default.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePosixSpawnattrSetsigdefault")
+private external fun wasiLibcUnixBsdNetbsdlikePosixSpawnattrSetsigdefault(p0: Int, p1: Int): Int
 
 public actual fun posixSpawnattrSetsigdefault(attr: MutPtr, default: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePosixSpawnattrSetsigdefault")
+    wasiLibcUnixBsdNetbsdlikePosixSpawnattrSetsigdefault(attr.rawAddress.toInt(), default.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePosixSpawnattrGetsigmask")
+private external fun wasiLibcUnixBsdNetbsdlikePosixSpawnattrGetsigmask(p0: Int, p1: Int): Int
 
 public actual fun posixSpawnattrGetsigmask(attr: ConstPtr, default: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePosixSpawnattrGetsigmask")
+    wasiLibcUnixBsdNetbsdlikePosixSpawnattrGetsigmask(attr.rawAddress.toInt(), default.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePosixSpawnattrSetsigmask")
+private external fun wasiLibcUnixBsdNetbsdlikePosixSpawnattrSetsigmask(p0: Int, p1: Int): Int
 
 public actual fun posixSpawnattrSetsigmask(attr: MutPtr, default: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePosixSpawnattrSetsigmask")
+    wasiLibcUnixBsdNetbsdlikePosixSpawnattrSetsigmask(attr.rawAddress.toInt(), default.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePosixSpawnattrGetflags")
+private external fun wasiLibcUnixBsdNetbsdlikePosixSpawnattrGetflags(p0: Int, p1: Int): Int
 
 public actual fun posixSpawnattrGetflags(attr: ConstPtr, flags: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePosixSpawnattrGetflags")
+    wasiLibcUnixBsdNetbsdlikePosixSpawnattrGetflags(attr.rawAddress.toInt(), flags.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePosixSpawnattrSetflags")
+private external fun wasiLibcUnixBsdNetbsdlikePosixSpawnattrSetflags(p0: Int, p1: Int): Int
 
 public actual fun posixSpawnattrSetflags(attr: MutPtr, flags: CShort): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePosixSpawnattrSetflags")
+    wasiLibcUnixBsdNetbsdlikePosixSpawnattrSetflags(attr.rawAddress.toInt(), flags.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePosixSpawnattrGetpgroup")
+private external fun wasiLibcUnixBsdNetbsdlikePosixSpawnattrGetpgroup(p0: Int, p1: Int): Int
 
 public actual fun posixSpawnattrGetpgroup(attr: ConstPtr, flags: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePosixSpawnattrGetpgroup")
+    wasiLibcUnixBsdNetbsdlikePosixSpawnattrGetpgroup(attr.rawAddress.toInt(), flags.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePosixSpawnattrSetpgroup")
+private external fun wasiLibcUnixBsdNetbsdlikePosixSpawnattrSetpgroup(p0: Int, p1: Int): Int
 
 public actual fun posixSpawnattrSetpgroup(attr: MutPtr, flags: PidT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePosixSpawnattrSetpgroup")
+    wasiLibcUnixBsdNetbsdlikePosixSpawnattrSetpgroup(attr.rawAddress.toInt(), flags)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePosixSpawnattrGetschedpolicy")
+private external fun wasiLibcUnixBsdNetbsdlikePosixSpawnattrGetschedpolicy(p0: Int, p1: Int): Int
 
 public actual fun posixSpawnattrGetschedpolicy(attr: ConstPtr, flags: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePosixSpawnattrGetschedpolicy")
+    wasiLibcUnixBsdNetbsdlikePosixSpawnattrGetschedpolicy(attr.rawAddress.toInt(), flags.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePosixSpawnattrSetschedpolicy")
+private external fun wasiLibcUnixBsdNetbsdlikePosixSpawnattrSetschedpolicy(p0: Int, p1: Int): Int
 
 public actual fun posixSpawnattrSetschedpolicy(attr: MutPtr, flags: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePosixSpawnattrSetschedpolicy")
+    wasiLibcUnixBsdNetbsdlikePosixSpawnattrSetschedpolicy(attr.rawAddress.toInt(), flags)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePosixSpawnattrGetschedparam")
+private external fun wasiLibcUnixBsdNetbsdlikePosixSpawnattrGetschedparam(p0: Int, p1: Int): Int
 
 public actual fun posixSpawnattrGetschedparam(attr: ConstPtr, param: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePosixSpawnattrGetschedparam")
+    wasiLibcUnixBsdNetbsdlikePosixSpawnattrGetschedparam(attr.rawAddress.toInt(), param.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePosixSpawnattrSetschedparam")
+private external fun wasiLibcUnixBsdNetbsdlikePosixSpawnattrSetschedparam(p0: Int, p1: Int): Int
 
 public actual fun posixSpawnattrSetschedparam(attr: MutPtr, param: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePosixSpawnattrSetschedparam")
+    wasiLibcUnixBsdNetbsdlikePosixSpawnattrSetschedparam(attr.rawAddress.toInt(), param.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePosixSpawnFileActionsInit")
+private external fun wasiLibcUnixBsdNetbsdlikePosixSpawnFileActionsInit(p0: Int): Int
 
 public actual fun posixSpawnFileActionsInit(actions: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePosixSpawnFileActionsInit")
+    wasiLibcUnixBsdNetbsdlikePosixSpawnFileActionsInit(actions.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePosixSpawnFileActionsDestroy")
+private external fun wasiLibcUnixBsdNetbsdlikePosixSpawnFileActionsDestroy(p0: Int): Int
 
 public actual fun posixSpawnFileActionsDestroy(actions: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePosixSpawnFileActionsDestroy")
+    wasiLibcUnixBsdNetbsdlikePosixSpawnFileActionsDestroy(actions.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePosixSpawnFileActionsAddopen")
+private external fun wasiLibcUnixBsdNetbsdlikePosixSpawnFileActionsAddopen(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int): Int
 
 public actual fun posixSpawnFileActionsAddopen(actions: MutPtr, fd: CInt, path: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePosixSpawnFileActionsAddopen")
+    wasiLibcUnixBsdNetbsdlikePosixSpawnFileActionsAddopen(actions.rawAddress.toInt(), fd, path.rawAddress.toInt(), oflag, mode.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePosixSpawnFileActionsAddclose")
+private external fun wasiLibcUnixBsdNetbsdlikePosixSpawnFileActionsAddclose(p0: Int, p1: Int): Int
 
 public actual fun posixSpawnFileActionsAddclose(actions: MutPtr, fd: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePosixSpawnFileActionsAddclose")
+    wasiLibcUnixBsdNetbsdlikePosixSpawnFileActionsAddclose(actions.rawAddress.toInt(), fd)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikePosixSpawnFileActionsAdddup2")
+private external fun wasiLibcUnixBsdNetbsdlikePosixSpawnFileActionsAdddup2(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun posixSpawnFileActionsAdddup2(actions: MutPtr, fd: CInt, newfd: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikePosixSpawnFileActionsAdddup2")
+    wasiLibcUnixBsdNetbsdlikePosixSpawnFileActionsAdddup2(actions.rawAddress.toInt(), fd, newfd)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeReallocarray")
+private external fun wasiLibcUnixBsdNetbsdlikeReallocarray(p0: Int, p1: Long, p2: Long): Int
 
 public actual fun reallocarray(ptr: MutPtr, nmemb: SizeT, size: SizeT): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeReallocarray")
+    MutPtr(wasiLibcUnixBsdNetbsdlikeReallocarray(ptr.rawAddress.toInt(), nmemb.toLong(), size.toLong()).toUInt().toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeGethostid")
 private external fun wasiLibcUnixBsdNetbsdlikeGethostid(): Long
@@ -261,31 +454,49 @@ public actual fun gethostid(): CLong =
     wasiLibcUnixBsdNetbsdlikeGethostid()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeSethostid")
-private external fun wasiLibcUnixBsdNetbsdlikeSethostid(hostid: Long): Int
+private external fun wasiLibcUnixBsdNetbsdlikeSethostid(p0: Long): Int
 
 public actual fun sethostid(hostid: CLong): CInt =
     wasiLibcUnixBsdNetbsdlikeSethostid(hostid)
 
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeFtok")
+private external fun wasiLibcUnixBsdNetbsdlikeFtok(p0: Int, p1: Int): Long
+
 public actual fun ftok(path: ConstPtr, id: CInt): KeyT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeFtok")
+    wasiLibcUnixBsdNetbsdlikeFtok(path.rawAddress.toInt(), id)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeDirname")
+private external fun wasiLibcUnixBsdNetbsdlikeDirname(p0: Int): Int
 
 public actual fun dirname(path: MutPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeDirname")
+    MutPtr(wasiLibcUnixBsdNetbsdlikeDirname(path.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeBasename")
+private external fun wasiLibcUnixBsdNetbsdlikeBasename(p0: Int): Int
 
 public actual fun basename(path: MutPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeBasename")
+    MutPtr(wasiLibcUnixBsdNetbsdlikeBasename(path.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeGetentropy")
+private external fun wasiLibcUnixBsdNetbsdlikeGetentropy(p0: Int, p1: Long): Int
 
 public actual fun getentropy(buf: MutPtr, buflen: SizeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeGetentropy")
+    wasiLibcUnixBsdNetbsdlikeGetentropy(buf.rawAddress.toInt(), buflen.toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeSendmmsg")
+private external fun wasiLibcUnixBsdNetbsdlikeSendmmsg(p0: Int, p1: Int, p2: Int, p3: Int): Int
 
 public actual fun sendmmsg(sockfd: CInt, mmsg: MutPtr, vlen: CUint, flags: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeSendmmsg")
+    wasiLibcUnixBsdNetbsdlikeSendmmsg(sockfd, mmsg.rawAddress.toInt(), vlen.toInt(), flags)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeRecvmmsg")
+private external fun wasiLibcUnixBsdNetbsdlikeRecvmmsg(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int): Int
 
 public actual fun recvmmsg(sockfd: CInt, mmsg: MutPtr, vlen: CUint, flags: CInt, timeout: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdNetbsdlikeRecvmmsg")
+    wasiLibcUnixBsdNetbsdlikeRecvmmsg(sockfd, mmsg.rawAddress.toInt(), vlen.toInt(), flags, timeout.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdNetbsdlikeClosefrom")
-private external fun wasiLibcUnixBsdNetbsdlikeClosefrom(lowfd: Int): Int
+private external fun wasiLibcUnixBsdNetbsdlikeClosefrom(p0: Int): Int
 
 public actual fun closefrom(lowfd: CInt): CInt =
     wasiLibcUnixBsdNetbsdlikeClosefrom(lowfd)

@@ -36,7 +36,7 @@ import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 // In-sync with ../linux/musl/lfs64.rs except for fallocate64, prlimit64 and sendfile64
 public fun creat64(path: ConstPtr, mode: ModeT): CInt = creat(path, mode)
 
-public fun fgetpos64(stream: MutPtr, pos: MutPtr): CInt = fgetpos(stream, MutPtr(pos.rawAddress, pos.rawMeta))
+public fun fgetpos64(stream: MutPtr, pos: MutPtr): CInt = fgetpos(stream, pos)
 
 public fun fopen64(pathname: ConstPtr, mode: ConstPtr): MutPtr = fopen(pathname, mode)
 
@@ -44,25 +44,25 @@ public fun freopen64(pathname: ConstPtr, mode: ConstPtr, stream: MutPtr): MutPtr
 
 public fun fseeko64(stream: MutPtr, offset: Off64T, whence: CInt): CInt = fseeko(stream, offset, whence)
 
-public fun fsetpos64(stream: MutPtr, pos: ConstPtr): CInt = fsetpos(stream, ConstPtr(pos.rawAddress, pos.rawMeta))
+public fun fsetpos64(stream: MutPtr, pos: ConstPtr): CInt = fsetpos(stream, (MutPtr(pos.rawAddress, pos.rawMeta)).asConstPtr())
 
-public fun fstat64(fildes: CInt, buf: MutPtr): CInt = fstat(fildes, MutPtr(buf.rawAddress, buf.rawMeta))
+public fun fstat64(fildes: CInt, buf: MutPtr): CInt = fstat(fildes, buf)
 
-public fun fstatat64(fd: CInt, path: ConstPtr, buf: MutPtr, flag: CInt): CInt = fstatat(fd, path, MutPtr(buf.rawAddress, buf.rawMeta), flag)
+public fun fstatat64(fd: CInt, path: ConstPtr, buf: MutPtr, flag: CInt): CInt = fstatat(fd, path, buf, flag)
 
-public fun fstatfs64(fd: CInt, buf: MutPtr): CInt = fstatfs(fd, MutPtr(buf.rawAddress, buf.rawMeta))
+public fun fstatfs64(fd: CInt, buf: MutPtr): CInt = fstatfs(fd, buf)
 
-public fun fstatvfs64(fd: CInt, buf: MutPtr): CInt = fstatvfs(fd, MutPtr(buf.rawAddress, buf.rawMeta))
+public fun fstatvfs64(fd: CInt, buf: MutPtr): CInt = fstatvfs(fd, buf)
 
 public fun ftello64(stream: MutPtr): Off64T = ftello(stream)
 
 public fun ftruncate64(fd: CInt, length: Off64T): CInt = ftruncate(fd, length)
 
-public fun getrlimit64(resource: CInt, rlim: MutPtr): CInt = getrlimit(resource, MutPtr(rlim.rawAddress, rlim.rawMeta))
+public fun getrlimit64(resource: CInt, rlim: MutPtr): CInt = getrlimit(resource, rlim)
 
 public fun lseek64(fd: CInt, offset: Off64T, whence: CInt): Off64T = lseek(fd, offset, whence)
 
-public fun lstat64(path: ConstPtr, buf: MutPtr): CInt = lstat(path, MutPtr(buf.rawAddress, buf.rawMeta))
+public fun lstat64(path: ConstPtr, buf: MutPtr): CInt = lstat(path, buf)
 
 public fun mmap64(addr: MutPtr, length: SizeT, prot: CInt, flags: CInt, fd: CInt, offset: Off64T): MutPtr = mmap(addr, length, prot, flags, fd, offset)
 
@@ -78,21 +78,17 @@ public fun pwrite64(fd: CInt, buf: ConstPtr, count: SizeT, offset: Off64T): Ssiz
 
 public fun pwritev64(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: Off64T): SsizeT = pwritev(fd, iov, iovcnt, offset)
 
-public fun readdir64(dirp: MutPtr): MutPtr {
-    val res = readdir(dirp)
-    return MutPtr(res.rawAddress, res.rawMeta)
-}
+public fun readdir64(dirp: MutPtr): MutPtr = (readdir(dirp)).let { ptrSrc -> MutPtr(ptrSrc.rawAddress, ptrSrc.rawMeta) }
 
-public fun readdir64R(dirp: MutPtr, entry: MutPtr, result: MutPtr): CInt =
-    readdirR(dirp, MutPtr(entry.rawAddress, entry.rawMeta), MutPtr(result.rawAddress, result.rawMeta))
+public fun readdir64R(dirp: MutPtr, entry: MutPtr, result: MutPtr): CInt = readdirR(dirp, entry, result)
 
-public fun setrlimit64(resource: CInt, rlim: ConstPtr): CInt = setrlimit(resource, ConstPtr(rlim.rawAddress, rlim.rawMeta))
+public fun setrlimit64(resource: CInt, rlim: ConstPtr): CInt = setrlimit(resource, (MutPtr(rlim.rawAddress, rlim.rawMeta)).asConstPtr())
 
-public fun stat64(pathname: ConstPtr, statbuf: MutPtr): CInt = stat(pathname, MutPtr(statbuf.rawAddress, statbuf.rawMeta))
+public fun stat64(pathname: ConstPtr, statbuf: MutPtr): CInt = stat(pathname, statbuf)
 
-public fun statfs64(pathname: ConstPtr, buf: MutPtr): CInt = statfs(pathname, MutPtr(buf.rawAddress, buf.rawMeta))
+public fun statfs64(pathname: ConstPtr, buf: MutPtr): CInt = statfs(pathname, buf)
 
-public fun statvfs64(path: ConstPtr, buf: MutPtr): CInt = statvfs(path, MutPtr(buf.rawAddress, buf.rawMeta))
+public fun statvfs64(path: ConstPtr, buf: MutPtr): CInt = statvfs(path, buf)
 
 public fun tmpfile64(): MutPtr = tmpfile()
 

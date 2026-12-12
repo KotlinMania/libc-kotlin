@@ -34,13 +34,13 @@ public typealias SemT = MutPtr
 
 public typealias KeyT = CLong
 
-public class Timezone(
+public open class Timezone(
     public val handle: Long = -1L,
 ) {
     public val ptr: Long get() = handle
 }
 
-public class Sem(
+public open class Sem(
     public val handle: Long = -1L,
 ) {
     public val ptr: Long get() = handle

@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.nto
 
@@ -12,703 +12,664 @@ import io.github.kotlinmania.libc.unix.PidT
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.UidT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
+import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
 
 private val unixNtoNapiAddon: dynamic =
-    js("(function() { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; })()")
+    js("(function() { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; })()")
 
 public actual var SYSPAGE_PTR: MutPtr
-    get() = if (unixNtoNapiAddon != null) MutPtr((unixNtoNapiAddon.libcUnixNtoGetSYSPAGEPTR() as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    get() = MutPtr((unixNtoNapiAddon.libcUnixNtoGetSYSPAGEPTR() as String).toLong())
     set(value) {
-        if (unixNtoNapiAddon != null) {
-            unixNtoNapiAddon.libcUnixNtoSetSYSPAGEPTR(value.rawAddress.toString())
-        } else {
-            throw UnsupportedOperationException("Native FFI addon is not available")
-        }
+        unixNtoNapiAddon.libcUnixNtoSetSYSPAGEPTR(value.rawAddress.toString())
     }
+
+internal actual val atexitExternDSO_HANDLE: MutPtr
+    get() = MutPtr((unixNtoNapiAddon.libcUnixNtoGetAtexitExternDSOHANDLE() as String).toLong())
 
 public actual fun sendmmsg(sockfd: CInt, msgvec: MutPtr, vlen: CUint, flags: CUint): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoSendmmsg(sockfd, msgvec.rawAddress.toString(), vlen.toInt(), flags.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoSendmmsg(sockfd, msgvec.rawAddress.toString(), vlen.toInt(), flags.toInt()) as Int)
 
 public actual fun recvmmsg(sockfd: CInt, msgvec: MutPtr, vlen: CUint, flags: CUint, timeout: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoRecvmmsg(sockfd, msgvec.rawAddress.toString(), vlen.toInt(), flags.toInt(), timeout.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoRecvmmsg(sockfd, msgvec.rawAddress.toString(), vlen.toInt(), flags.toInt(), timeout.rawAddress.toString()) as Int)
 
 public actual fun semDestroy(sem: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoSemDestroy(sem.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoSemDestroy(sem.rawAddress.toString()) as Int)
 
 public actual fun semInit(sem: MutPtr, pshared: CInt, value: CUint): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoSemInit(sem.rawAddress.toString(), pshared, value.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoSemInit(sem.rawAddress.toString(), pshared, value.toInt()) as Int)
 
 public actual fun fdatasync(fd: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoFdatasync(fd) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoFdatasync(fd) as Int)
 
 public actual fun getpriority(which: CInt, who: IdT): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoGetpriority(which, who) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoGetpriority(which, who) as Int)
 
 public actual fun setpriority(which: CInt, who: IdT, prio: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoSetpriority(which, who, prio) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoSetpriority(which, who, prio) as Int)
 
 public actual fun mkfifoat(dirfd: CInt, pathname: ConstPtr, mode: ModeT): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoMkfifoat(dirfd, pathname.rawAddress.toString(), mode.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoMkfifoat(dirfd, pathname.rawAddress.toString(), mode.toInt()) as Int)
 
 public actual fun mknodat(fd: CInt, pathname: ConstPtr, mode: ModeT, dev: DevT): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoMknodat(fd, pathname.rawAddress.toString(), mode.toInt(), dev.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoMknodat(fd, pathname.rawAddress.toString(), mode.toInt(), dev.toInt()) as Int)
 
 public actual fun clockGetres(clkId: ClockidT, tp: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoClockGetres(clkId, tp.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoClockGetres(clkId, tp.rawAddress.toString()) as Int)
 
 public actual fun clockGettime(clkId: ClockidT, tp: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoClockGettime(clkId, tp.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoClockGettime(clkId, tp.rawAddress.toString()) as Int)
 
 public actual fun clockSettime(clkId: ClockidT, tp: ConstPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoClockSettime(clkId, tp.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoClockSettime(clkId, tp.rawAddress.toString()) as Int)
 
 public actual fun clockGetcpuclockid(pid: PidT, clkId: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoClockGetcpuclockid(pid, clkId.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoClockGetcpuclockid(pid, clkId.rawAddress.toString()) as Int)
 
 public actual fun pthreadAttrGetstack(attr: ConstPtr, stackaddr: MutPtr, stacksize: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadAttrGetstack(attr.rawAddress.toString(), stackaddr.rawAddress.toString(), stacksize.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadAttrGetstack(attr.rawAddress.toString(), stackaddr.rawAddress.toString(), stacksize.rawAddress.toString()) as Int)
 
 public actual fun memalign(align: SizeT, size: SizeT): MutPtr =
-    if (unixNtoNapiAddon != null) MutPtr((unixNtoNapiAddon.libcUnixNtoMemalign(align.toString(), size.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr((unixNtoNapiAddon.libcUnixNtoMemalign(align.toLong().toString(), size.toLong().toString()) as String).toLong())
 
 public actual fun setgroups(ngroups: CInt, ptr: ConstPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoSetgroups(ngroups, ptr.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoSetgroups(ngroups, ptr.rawAddress.toString()) as Int)
 
 public actual fun posixFadvise(fd: CInt, offset: OffT, len: OffT, advise: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPosixFadvise(fd, offset.toString(), len.toString(), advise) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPosixFadvise(fd, offset.toString(), len.toString(), advise) as Int)
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoFutimens(fd, times.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoFutimens(fd, times.rawAddress.toString()) as Int)
 
 public actual fun nlLanginfo(item: NlItem): MutPtr =
-    if (unixNtoNapiAddon != null) MutPtr((unixNtoNapiAddon.libcUnixNtoNlLanginfo(item) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr((unixNtoNapiAddon.libcUnixNtoNlLanginfo(item) as String).toLong())
 
 public actual fun utimensat(dirfd: CInt, path: ConstPtr, times: ConstPtr, flag: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoUtimensat(dirfd, path.rawAddress.toString(), times.rawAddress.toString(), flag) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoUtimensat(dirfd, path.rawAddress.toString(), times.rawAddress.toString(), flag) as Int)
 
 public actual fun pthreadCondattrGetclock(attr: ConstPtr, clockId: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadCondattrGetclock(attr.rawAddress.toString(), clockId.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadCondattrGetclock(attr.rawAddress.toString(), clockId.rawAddress.toString()) as Int)
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadCondattrSetclock(attr.rawAddress.toString(), clockId) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadCondattrSetclock(attr.rawAddress.toString(), clockId) as Int)
 
 public actual fun pthreadCondattrSetpshared(attr: MutPtr, pshared: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadCondattrSetpshared(attr.rawAddress.toString(), pshared) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadCondattrSetpshared(attr.rawAddress.toString(), pshared) as Int)
 
 public actual fun pthreadMutexattrSetpshared(attr: MutPtr, pshared: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadMutexattrSetpshared(attr.rawAddress.toString(), pshared) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadMutexattrSetpshared(attr.rawAddress.toString(), pshared) as Int)
 
 public actual fun pthreadRwlockattrGetpshared(attr: ConstPtr, value: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadRwlockattrGetpshared(attr.rawAddress.toString(), value.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadRwlockattrGetpshared(attr.rawAddress.toString(), value.rawAddress.toString()) as Int)
 
 public actual fun pthreadRwlockattrSetpshared(attr: MutPtr, value: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadRwlockattrSetpshared(attr.rawAddress.toString(), value) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadRwlockattrSetpshared(attr.rawAddress.toString(), value) as Int)
 
 public actual fun ptsnameR(fd: CInt, buf: MutPtr, buflen: SizeT): MutPtr =
-    if (unixNtoNapiAddon != null) MutPtr((unixNtoNapiAddon.libcUnixNtoPtsnameR(fd, buf.rawAddress.toString(), buflen.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr((unixNtoNapiAddon.libcUnixNtoPtsnameR(fd, buf.rawAddress.toString(), buflen.toLong().toString()) as String).toLong())
 
 public actual fun clearenv(): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoClearenv() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoClearenv() as Int)
 
 public actual fun waitid(idtype: IdtypeT, id: IdT, infop: MutPtr, options: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoWaitid(idtype.toInt(), id, infop.rawAddress.toString(), options) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoWaitid(idtype.toInt(), id, infop.rawAddress.toString(), options) as Int)
 
 public actual fun wait4(pid: PidT, status: MutPtr, options: CInt, rusage: MutPtr): PidT =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoWait4(pid, status.rawAddress.toString(), options, rusage.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoWait4(pid, status.rawAddress.toString(), options, rusage.rawAddress.toString()) as Int)
 
 public actual fun execvpe(file: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoExecvpe(file.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoExecvpe(file.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()) as Int)
 
 public actual fun getifaddrs(ifap: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoGetifaddrs(ifap.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoGetifaddrs(ifap.rawAddress.toString()) as Int)
 
 public actual fun freeifaddrs(ifa: MutPtr) {
-    if (unixNtoNapiAddon != null) {
-        unixNtoNapiAddon.libcUnixNtoFreeifaddrs(ifa.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    unixNtoNapiAddon.libcUnixNtoFreeifaddrs(ifa.rawAddress.toString())
 }
 
 public actual fun bind(socket: CInt, address: ConstPtr, addressLen: SocklenT): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoBind(socket, address.rawAddress.toString(), addressLen.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoBind(socket, address.rawAddress.toString(), addressLen.toInt()) as Int)
 
 public actual fun writev(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoWritev(fd, iov.rawAddress.toString(), iovcnt) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoWritev(fd, iov.rawAddress.toString(), iovcnt) as String).toLong()
 
 public actual fun readv(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoReadv(fd, iov.rawAddress.toString(), iovcnt) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoReadv(fd, iov.rawAddress.toString(), iovcnt) as String).toLong()
 
 public actual fun sendmsg(fd: CInt, msg: ConstPtr, flags: CInt): SsizeT =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoSendmsg(fd, msg.rawAddress.toString(), flags) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoSendmsg(fd, msg.rawAddress.toString(), flags) as String).toLong()
 
 public actual fun recvmsg(fd: CInt, msg: MutPtr, flags: CInt): SsizeT =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoRecvmsg(fd, msg.rawAddress.toString(), flags) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoRecvmsg(fd, msg.rawAddress.toString(), flags) as String).toLong()
 
 public actual fun openpty(amaster: MutPtr, aslave: MutPtr, name: MutPtr, termp: MutPtr, winp: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoOpenpty(amaster.rawAddress.toString(), aslave.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoOpenpty(amaster.rawAddress.toString(), aslave.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString()) as Int)
 
 public actual fun forkpty(amaster: MutPtr, name: MutPtr, termp: MutPtr, winp: MutPtr): PidT =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoForkpty(amaster.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoForkpty(amaster.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString()) as Int)
 
 public actual fun loginTty(fd: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoLoginTty(fd) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoLoginTty(fd) as Int)
 
 public actual fun uname(buf: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoUname(buf.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoUname(buf.rawAddress.toString()) as Int)
 
 public actual fun getpeereid(socket: CInt, euid: MutPtr, egid: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoGetpeereid(socket, euid.rawAddress.toString(), egid.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoGetpeereid(socket, euid.rawAddress.toString(), egid.rawAddress.toString()) as Int)
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoStrerrorR(errnum, buf.rawAddress.toString(), buflen.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoStrerrorR(errnum, buf.rawAddress.toString(), buflen.toLong().toString()) as Int)
 
 public actual fun abs(i: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoAbs(i) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoAbs(i) as Int)
 
 public actual fun labs(i: CLong): CLong =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoLabs(i.toString()) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoLabs(i.toString()) as String).toLong()
 
 public actual fun rand(): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoRand() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoRand() as Int)
 
 public actual fun srand(seed: CUint) {
-    if (unixNtoNapiAddon != null) {
-        unixNtoNapiAddon.libcUnixNtoSrand(seed.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    unixNtoNapiAddon.libcUnixNtoSrand(seed.toInt())
 }
 
 public actual fun setpwent() {
-    if (unixNtoNapiAddon != null) {
-        unixNtoNapiAddon.libcUnixNtoSetpwent()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    unixNtoNapiAddon.libcUnixNtoSetpwent()
 }
 
 public actual fun endpwent() {
-    if (unixNtoNapiAddon != null) {
-        unixNtoNapiAddon.libcUnixNtoEndpwent()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    unixNtoNapiAddon.libcUnixNtoEndpwent()
 }
 
 public actual fun getpwent(): MutPtr =
-    if (unixNtoNapiAddon != null) MutPtr((unixNtoNapiAddon.libcUnixNtoGetpwent() as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr((unixNtoNapiAddon.libcUnixNtoGetpwent() as String).toLong())
 
 public actual fun setgrent() {
-    if (unixNtoNapiAddon != null) {
-        unixNtoNapiAddon.libcUnixNtoSetgrent()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    unixNtoNapiAddon.libcUnixNtoSetgrent()
 }
 
 public actual fun endgrent() {
-    if (unixNtoNapiAddon != null) {
-        unixNtoNapiAddon.libcUnixNtoEndgrent()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    unixNtoNapiAddon.libcUnixNtoEndgrent()
 }
 
 public actual fun getgrent(): MutPtr =
-    if (unixNtoNapiAddon != null) MutPtr((unixNtoNapiAddon.libcUnixNtoGetgrent() as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr((unixNtoNapiAddon.libcUnixNtoGetgrent() as String).toLong())
 
 public actual fun setspent() {
-    if (unixNtoNapiAddon != null) {
-        unixNtoNapiAddon.libcUnixNtoSetspent()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    unixNtoNapiAddon.libcUnixNtoSetspent()
 }
 
 public actual fun endspent() {
-    if (unixNtoNapiAddon != null) {
-        unixNtoNapiAddon.libcUnixNtoEndspent()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    unixNtoNapiAddon.libcUnixNtoEndspent()
 }
 
 public actual fun shmOpen(name: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoShmOpen(name.rawAddress.toString(), oflag, mode.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoShmOpen(name.rawAddress.toString(), oflag, mode.toInt()) as Int)
 
 public actual fun ftok(pathname: ConstPtr, projId: CInt): KeyT =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoFtok(pathname.rawAddress.toString(), projId) as Int).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoFtok(pathname.rawAddress.toString(), projId) as Int).toUInt()
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoMprotect(addr.rawAddress.toString(), len.toString(), prot) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoMprotect(addr.rawAddress.toString(), len.toLong().toString(), prot) as Int)
 
 public actual fun posixFallocate(fd: CInt, offset: OffT, len: OffT): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPosixFallocate(fd, offset.toString(), len.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPosixFallocate(fd, offset.toString(), len.toString()) as Int)
 
 public actual fun mkostemp(template: MutPtr, flags: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoMkostemp(template.rawAddress.toString(), flags) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoMkostemp(template.rawAddress.toString(), flags) as Int)
 
 public actual fun mkostemps(template: MutPtr, suffixlen: CInt, flags: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoMkostemps(template.rawAddress.toString(), suffixlen, flags) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoMkostemps(template.rawAddress.toString(), suffixlen, flags) as Int)
 
 public actual fun sigtimedwait(set: ConstPtr, info: MutPtr, timeout: ConstPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoSigtimedwait(set.rawAddress.toString(), info.rawAddress.toString(), timeout.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoSigtimedwait(set.rawAddress.toString(), info.rawAddress.toString(), timeout.rawAddress.toString()) as Int)
 
 public actual fun sigwaitinfo(set: ConstPtr, info: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoSigwaitinfo(set.rawAddress.toString(), info.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoSigwaitinfo(set.rawAddress.toString(), info.rawAddress.toString()) as Int)
 
 public actual fun pthreadSetschedprio(native: PthreadT, priority: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadSetschedprio(native.toLong().toString(), priority) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadSetschedprio(native, priority) as Int)
 
 public actual fun ifNameindex(): MutPtr =
-    if (unixNtoNapiAddon != null) MutPtr((unixNtoNapiAddon.libcUnixNtoIfNameindex() as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr((unixNtoNapiAddon.libcUnixNtoIfNameindex() as String).toLong())
 
 public actual fun ifFreenameindex(ptr: MutPtr) {
-    if (unixNtoNapiAddon != null) {
-        unixNtoNapiAddon.libcUnixNtoIfFreenameindex(ptr.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    unixNtoNapiAddon.libcUnixNtoIfFreenameindex(ptr.rawAddress.toString())
 }
 
-public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: GlobTGlErrfuncCallback?, pglob: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoGlob(pattern.rawAddress.toString(), flags, 0L.toString(), pglob.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
+    (unixNtoNapiAddon.libcUnixNtoGlob(pattern.rawAddress.toString(), flags, (errfunc?.rawAddress ?: 0L).toString(), pglob.rawAddress.toString()) as Int)
 
 public actual fun globfree(pglob: MutPtr) {
-    if (unixNtoNapiAddon != null) {
-        unixNtoNapiAddon.libcUnixNtoGlobfree(pglob.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    unixNtoNapiAddon.libcUnixNtoGlobfree(pglob.rawAddress.toString())
 }
 
 public actual fun posixMadvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPosixMadvise(addr.rawAddress.toString(), len.toString(), advice) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPosixMadvise(addr.rawAddress.toString(), len.toLong().toString(), advice) as Int)
 
 public actual fun shmUnlink(name: ConstPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoShmUnlink(name.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoShmUnlink(name.rawAddress.toString()) as Int)
 
 public actual fun seekdir(dirp: MutPtr, loc: CLong) {
-    if (unixNtoNapiAddon != null) {
-        unixNtoNapiAddon.libcUnixNtoSeekdir(dirp.rawAddress.toString(), loc.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    unixNtoNapiAddon.libcUnixNtoSeekdir(dirp.rawAddress.toString(), loc.toString())
 }
 
 public actual fun telldir(dirp: MutPtr): CLong =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoTelldir(dirp.rawAddress.toString()) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoTelldir(dirp.rawAddress.toString()) as String).toLong()
 
 public actual fun msync(addr: MutPtr, len: SizeT, flags: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoMsync(addr.rawAddress.toString(), len.toString(), flags) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoMsync(addr.rawAddress.toString(), len.toLong().toString(), flags) as Int)
 
 public actual fun recvfrom(socket: CInt, buf: MutPtr, len: SizeT, flags: CInt, addr: MutPtr, addrlen: MutPtr): SsizeT =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoRecvfrom(socket, buf.rawAddress.toString(), len.toString(), flags, addr.rawAddress.toString(), addrlen.rawAddress.toString()) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoRecvfrom(socket, buf.rawAddress.toString(), len.toLong().toString(), flags, addr.rawAddress.toString(), addrlen.rawAddress.toString()) as String).toLong()
 
 public actual fun mkstemps(template: MutPtr, suffixlen: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoMkstemps(template.rawAddress.toString(), suffixlen) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoMkstemps(template.rawAddress.toString(), suffixlen) as Int)
 
 public actual fun getdomainname(name: MutPtr, len: SizeT): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoGetdomainname(name.rawAddress.toString(), len.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoGetdomainname(name.rawAddress.toString(), len.toLong().toString()) as Int)
 
 public actual fun setdomainname(name: ConstPtr, len: SizeT): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoSetdomainname(name.rawAddress.toString(), len.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoSetdomainname(name.rawAddress.toString(), len.toLong().toString()) as Int)
 
 public actual fun sync() {
-    if (unixNtoNapiAddon != null) {
-        unixNtoNapiAddon.libcUnixNtoSync()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    unixNtoNapiAddon.libcUnixNtoSync()
 }
 
 public actual fun pthreadGetschedparam(native: PthreadT, policy: MutPtr, param: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadGetschedparam(native.toLong().toString(), policy.rawAddress.toString(), param.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadGetschedparam(native, policy.rawAddress.toString(), param.rawAddress.toString()) as Int)
 
 public actual fun umount(target: ConstPtr, flags: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoUmount(target.rawAddress.toString(), flags) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoUmount(target.rawAddress.toString(), flags) as Int)
 
 public actual fun schedGetPriorityMax(policy: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoSchedGetPriorityMax(policy) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoSchedGetPriorityMax(policy) as Int)
 
 public actual fun settimeofday(tv: ConstPtr, tz: ConstPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoSettimeofday(tv.rawAddress.toString(), tz.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoSettimeofday(tv.rawAddress.toString(), tz.rawAddress.toString()) as Int)
 
 public actual fun schedRrGetInterval(pid: PidT, tp: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoSchedRrGetInterval(pid, tp.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoSchedRrGetInterval(pid, tp.rawAddress.toString()) as Int)
 
 public actual fun semTimedwait(sem: MutPtr, abstime: ConstPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoSemTimedwait(sem.rawAddress.toString(), abstime.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoSemTimedwait(sem.rawAddress.toString(), abstime.rawAddress.toString()) as Int)
 
 public actual fun semGetvalue(sem: MutPtr, sval: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoSemGetvalue(sem.rawAddress.toString(), sval.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoSemGetvalue(sem.rawAddress.toString(), sval.rawAddress.toString()) as Int)
 
 public actual fun schedSetparam(pid: PidT, param: ConstPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoSchedSetparam(pid, param.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoSchedSetparam(pid, param.rawAddress.toString()) as Int)
 
 public actual fun mount(specialDevice: ConstPtr, mountDirectory: ConstPtr, flags: CInt, mountType: ConstPtr, mountData: ConstPtr, mountDatalen: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoMount(specialDevice.rawAddress.toString(), mountDirectory.rawAddress.toString(), flags, mountType.rawAddress.toString(), mountData.rawAddress.toString(), mountDatalen) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoMount(specialDevice.rawAddress.toString(), mountDirectory.rawAddress.toString(), flags, mountType.rawAddress.toString(), mountData.rawAddress.toString(), mountDatalen) as Int)
 
 public actual fun schedGetparam(pid: PidT, param: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoSchedGetparam(pid, param.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoSchedGetparam(pid, param.rawAddress.toString()) as Int)
 
 public actual fun pthreadMutexConsistent(mutex: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadMutexConsistent(mutex.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadMutexConsistent(mutex.rawAddress.toString()) as Int)
 
 public actual fun pthreadMutexTimedlock(lock: MutPtr, abstime: ConstPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadMutexTimedlock(lock.rawAddress.toString(), abstime.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadMutexTimedlock(lock.rawAddress.toString(), abstime.rawAddress.toString()) as Int)
 
 public actual fun pthreadSpinInit(lock: MutPtr, pshared: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadSpinInit(lock.rawAddress.toString(), pshared) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadSpinInit(lock.rawAddress.toString(), pshared) as Int)
 
 public actual fun pthreadSpinDestroy(lock: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadSpinDestroy(lock.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadSpinDestroy(lock.rawAddress.toString()) as Int)
 
 public actual fun pthreadSpinLock(lock: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadSpinLock(lock.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadSpinLock(lock.rawAddress.toString()) as Int)
 
 public actual fun pthreadSpinTrylock(lock: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadSpinTrylock(lock.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadSpinTrylock(lock.rawAddress.toString()) as Int)
 
 public actual fun pthreadSpinUnlock(lock: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadSpinUnlock(lock.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadSpinUnlock(lock.rawAddress.toString()) as Int)
 
 public actual fun pthreadBarrierattrInit(attr: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadBarrierattrInit(attr.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadBarrierattrInit(attr.rawAddress.toString()) as Int)
 
 public actual fun pthreadBarrierattrDestroy(attr: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadBarrierattrDestroy(attr.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadBarrierattrDestroy(attr.rawAddress.toString()) as Int)
 
 public actual fun pthreadBarrierattrGetpshared(attr: ConstPtr, pshared: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadBarrierattrGetpshared(attr.rawAddress.toString(), pshared.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadBarrierattrGetpshared(attr.rawAddress.toString(), pshared.rawAddress.toString()) as Int)
 
 public actual fun pthreadBarrierattrSetpshared(attr: MutPtr, pshared: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadBarrierattrSetpshared(attr.rawAddress.toString(), pshared) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadBarrierattrSetpshared(attr.rawAddress.toString(), pshared) as Int)
 
 public actual fun pthreadBarrierInit(barrier: MutPtr, attr: ConstPtr, count: CUint): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadBarrierInit(barrier.rawAddress.toString(), attr.rawAddress.toString(), count.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadBarrierInit(barrier.rawAddress.toString(), attr.rawAddress.toString(), count.toInt()) as Int)
 
 public actual fun pthreadBarrierDestroy(barrier: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadBarrierDestroy(barrier.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadBarrierDestroy(barrier.rawAddress.toString()) as Int)
 
 public actual fun pthreadBarrierWait(barrier: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadBarrierWait(barrier.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadBarrierWait(barrier.rawAddress.toString()) as Int)
 
 public actual fun schedGetscheduler(pid: PidT): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoSchedGetscheduler(pid) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoSchedGetscheduler(pid) as Int)
 
 public actual fun clockNanosleep(clkId: ClockidT, flags: CInt, rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoClockNanosleep(clkId, flags, rqtp.rawAddress.toString(), rmtp.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoClockNanosleep(clkId, flags, rqtp.rawAddress.toString(), rmtp.rawAddress.toString()) as Int)
 
 public actual fun pthreadAttrGetguardsize(attr: ConstPtr, guardsize: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadAttrGetguardsize(attr.rawAddress.toString(), guardsize.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadAttrGetguardsize(attr.rawAddress.toString(), guardsize.rawAddress.toString()) as Int)
 
 public actual fun pthreadAttrSetguardsize(attr: MutPtr, guardsize: SizeT): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadAttrSetguardsize(attr.rawAddress.toString(), guardsize.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadAttrSetguardsize(attr.rawAddress.toString(), guardsize.toLong().toString()) as Int)
 
 public actual fun sethostname(name: ConstPtr, len: SizeT): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoSethostname(name.rawAddress.toString(), len.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoSethostname(name.rawAddress.toString(), len.toLong().toString()) as Int)
 
 public actual fun schedGetPriorityMin(policy: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoSchedGetPriorityMin(policy) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoSchedGetPriorityMin(policy) as Int)
 
 public actual fun pthreadCondattrGetpshared(attr: ConstPtr, pshared: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadCondattrGetpshared(attr.rawAddress.toString(), pshared.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadCondattrGetpshared(attr.rawAddress.toString(), pshared.rawAddress.toString()) as Int)
 
 public actual fun pthreadSetschedparam(native: PthreadT, policy: CInt, param: ConstPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadSetschedparam(native.toLong().toString(), policy, param.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadSetschedparam(native, policy, param.rawAddress.toString()) as Int)
 
 public actual fun schedSetscheduler(pid: PidT, policy: CInt, param: ConstPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoSchedSetscheduler(pid, policy, param.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoSchedSetscheduler(pid, policy, param.rawAddress.toString()) as Int)
 
 public actual fun sigsuspend(mask: ConstPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoSigsuspend(mask.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoSigsuspend(mask.rawAddress.toString()) as Int)
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoGetgrgidR(gid.toInt(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toString(), result.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoGetgrgidR(gid.toInt(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()) as Int)
 
 public actual fun semClose(sem: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoSemClose(sem.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoSemClose(sem.rawAddress.toString()) as Int)
 
 public actual fun getdtablesize(): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoGetdtablesize() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoGetdtablesize() as Int)
 
 public actual fun getgrnamR(name: ConstPtr, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoGetgrnamR(name.rawAddress.toString(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toString(), result.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoGetgrnamR(name.rawAddress.toString(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()) as Int)
 
 public actual fun initgroups(user: ConstPtr, group: GidT): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoInitgroups(user.rawAddress.toString(), group.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoInitgroups(user.rawAddress.toString(), group.toInt()) as Int)
 
 public actual fun pthreadSigmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadSigmask(how, set.rawAddress.toString(), oldset.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadSigmask(how, set.rawAddress.toString(), oldset.rawAddress.toString()) as Int)
 
 public actual fun semOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MutPtr =
-    if (unixNtoNapiAddon != null) MutPtr((unixNtoNapiAddon.libcUnixNtoSemOpen(name.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr((unixNtoNapiAddon.libcUnixNtoSemOpen(name.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) as String).toLong())
 
 public actual fun getgrnam(name: ConstPtr): MutPtr =
-    if (unixNtoNapiAddon != null) MutPtr((unixNtoNapiAddon.libcUnixNtoGetgrnam(name.rawAddress.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr((unixNtoNapiAddon.libcUnixNtoGetgrnam(name.rawAddress.toString()) as String).toLong())
 
 public actual fun pthreadCancel(thread: PthreadT): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadCancel(thread.toLong().toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadCancel(thread) as Int)
 
 public actual fun pthreadKill(thread: PthreadT, sig: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadKill(thread.toLong().toString(), sig) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadKill(thread, sig) as Int)
 
 public actual fun semUnlink(name: ConstPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoSemUnlink(name.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoSemUnlink(name.rawAddress.toString()) as Int)
 
 public actual fun daemon(nochdir: CInt, noclose: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoDaemon(nochdir, noclose) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoDaemon(nochdir, noclose) as Int)
 
 public actual fun getpwnamR(name: ConstPtr, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoGetpwnamR(name.rawAddress.toString(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toString(), result.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoGetpwnamR(name.rawAddress.toString(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()) as Int)
 
 public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoGetpwuidR(uid.toInt(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toString(), result.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoGetpwuidR(uid.toInt(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()) as Int)
 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoSigwait(set.rawAddress.toString(), sig.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoSigwait(set.rawAddress.toString(), sig.rawAddress.toString()) as Int)
 
-public actual fun pthreadAtfork(prepare: PthreadAtforkPrepareCallback?, parent: PthreadAtforkPrepareCallback?, child: PthreadAtforkPrepareCallback?): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadAtfork(0L.toString(), 0L.toString(), 0L.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
+    (unixNtoNapiAddon.libcUnixNtoPthreadAtfork((prepare?.rawAddress ?: 0L).toString(), (parent?.rawAddress ?: 0L).toString(), (child?.rawAddress ?: 0L).toString()) as Int)
 
 public actual fun getgrgid(gid: GidT): MutPtr =
-    if (unixNtoNapiAddon != null) MutPtr((unixNtoNapiAddon.libcUnixNtoGetgrgid(gid.toInt()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr((unixNtoNapiAddon.libcUnixNtoGetgrgid(gid.toInt()) as String).toLong())
 
 public actual fun getgrouplist(user: ConstPtr, group: GidT, groups: MutPtr, ngroups: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoGetgrouplist(user.rawAddress.toString(), group.toInt(), groups.rawAddress.toString(), ngroups.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoGetgrouplist(user.rawAddress.toString(), group.toInt(), groups.rawAddress.toString(), ngroups.rawAddress.toString()) as Int)
 
 public actual fun pthreadMutexattrGetpshared(attr: ConstPtr, pshared: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadMutexattrGetpshared(attr.rawAddress.toString(), pshared.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadMutexattrGetpshared(attr.rawAddress.toString(), pshared.rawAddress.toString()) as Int)
 
 public actual fun pthreadMutexattrGetrobust(attr: ConstPtr, robustness: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadMutexattrGetrobust(attr.rawAddress.toString(), robustness.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadMutexattrGetrobust(attr.rawAddress.toString(), robustness.rawAddress.toString()) as Int)
 
 public actual fun pthreadMutexattrSetrobust(attr: MutPtr, robustness: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadMutexattrSetrobust(attr.rawAddress.toString(), robustness) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadMutexattrSetrobust(attr.rawAddress.toString(), robustness) as Int)
 
-public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadCreate(native.rawAddress.toString(), attr.rawAddress.toString(), 0L.toString(), value.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
+    (unixNtoNapiAddon.libcUnixNtoPthreadCreate(native.rawAddress.toString(), attr.rawAddress.toString(), f.rawAddress.toString(), value.rawAddress.toString()) as Int)
 
 public actual fun getitimer(which: CInt, currValue: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoGetitimer(which, currValue.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoGetitimer(which, currValue.rawAddress.toString()) as Int)
 
 public actual fun setitimer(which: CInt, value: ConstPtr, ovalue: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoSetitimer(which, value.rawAddress.toString(), ovalue.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoSetitimer(which, value.rawAddress.toString(), ovalue.rawAddress.toString()) as Int)
 
 public actual fun posixSpawn(pid: MutPtr, path: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPosixSpawn(pid.rawAddress.toString(), path.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPosixSpawn(pid.rawAddress.toString(), path.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()) as Int)
 
 public actual fun posixSpawnp(pid: MutPtr, file: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPosixSpawnp(pid.rawAddress.toString(), file.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPosixSpawnp(pid.rawAddress.toString(), file.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()) as Int)
 
 public actual fun posixSpawnattrInit(attr: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrInit(attr.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrInit(attr.rawAddress.toString()) as Int)
 
 public actual fun posixSpawnattrDestroy(attr: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrDestroy(attr.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrDestroy(attr.rawAddress.toString()) as Int)
 
 public actual fun posixSpawnattrGetsigdefault(attr: ConstPtr, default: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrGetsigdefault(attr.rawAddress.toString(), default.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrGetsigdefault(attr.rawAddress.toString(), default.rawAddress.toString()) as Int)
 
 public actual fun posixSpawnattrSetsigdefault(attr: MutPtr, default: ConstPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrSetsigdefault(attr.rawAddress.toString(), default.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrSetsigdefault(attr.rawAddress.toString(), default.rawAddress.toString()) as Int)
 
 public actual fun posixSpawnattrGetsigmask(attr: ConstPtr, default: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrGetsigmask(attr.rawAddress.toString(), default.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrGetsigmask(attr.rawAddress.toString(), default.rawAddress.toString()) as Int)
 
 public actual fun posixSpawnattrSetsigmask(attr: MutPtr, default: ConstPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrSetsigmask(attr.rawAddress.toString(), default.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrSetsigmask(attr.rawAddress.toString(), default.rawAddress.toString()) as Int)
 
 public actual fun posixSpawnattrGetflags(attr: ConstPtr, flags: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrGetflags(attr.rawAddress.toString(), flags.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrGetflags(attr.rawAddress.toString(), flags.rawAddress.toString()) as Int)
 
 public actual fun posixSpawnattrSetflags(attr: MutPtr, flags: CShort): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrSetflags(attr.rawAddress.toString(), flags.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrSetflags(attr.rawAddress.toString(), flags.toInt()) as Int)
 
 public actual fun posixSpawnattrGetpgroup(attr: ConstPtr, flags: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrGetpgroup(attr.rawAddress.toString(), flags.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrGetpgroup(attr.rawAddress.toString(), flags.rawAddress.toString()) as Int)
 
 public actual fun posixSpawnattrSetpgroup(attr: MutPtr, flags: PidT): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrSetpgroup(attr.rawAddress.toString(), flags) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrSetpgroup(attr.rawAddress.toString(), flags) as Int)
 
 public actual fun posixSpawnattrGetschedpolicy(attr: ConstPtr, flags: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrGetschedpolicy(attr.rawAddress.toString(), flags.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrGetschedpolicy(attr.rawAddress.toString(), flags.rawAddress.toString()) as Int)
 
 public actual fun posixSpawnattrSetschedpolicy(attr: MutPtr, flags: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrSetschedpolicy(attr.rawAddress.toString(), flags) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrSetschedpolicy(attr.rawAddress.toString(), flags) as Int)
 
 public actual fun posixSpawnattrGetschedparam(attr: ConstPtr, param: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrGetschedparam(attr.rawAddress.toString(), param.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrGetschedparam(attr.rawAddress.toString(), param.rawAddress.toString()) as Int)
 
 public actual fun posixSpawnattrSetschedparam(attr: MutPtr, param: ConstPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrSetschedparam(attr.rawAddress.toString(), param.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPosixSpawnattrSetschedparam(attr.rawAddress.toString(), param.rawAddress.toString()) as Int)
 
 public actual fun posixSpawnFileActionsInit(actions: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPosixSpawnFileActionsInit(actions.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPosixSpawnFileActionsInit(actions.rawAddress.toString()) as Int)
 
 public actual fun posixSpawnFileActionsDestroy(actions: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPosixSpawnFileActionsDestroy(actions.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPosixSpawnFileActionsDestroy(actions.rawAddress.toString()) as Int)
 
 public actual fun posixSpawnFileActionsAddopen(actions: MutPtr, fd: CInt, path: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPosixSpawnFileActionsAddopen(actions.rawAddress.toString(), fd, path.rawAddress.toString(), oflag, mode.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPosixSpawnFileActionsAddopen(actions.rawAddress.toString(), fd, path.rawAddress.toString(), oflag, mode.toInt()) as Int)
 
 public actual fun posixSpawnFileActionsAddclose(actions: MutPtr, fd: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPosixSpawnFileActionsAddclose(actions.rawAddress.toString(), fd) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPosixSpawnFileActionsAddclose(actions.rawAddress.toString(), fd) as Int)
 
 public actual fun posixSpawnFileActionsAdddup2(actions: MutPtr, fd: CInt, newfd: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPosixSpawnFileActionsAdddup2(actions.rawAddress.toString(), fd, newfd) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPosixSpawnFileActionsAdddup2(actions.rawAddress.toString(), fd, newfd) as Int)
 
 public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
-    if (unixNtoNapiAddon != null) MutPtr((unixNtoNapiAddon.libcUnixNtoPopen(command.rawAddress.toString(), mode.rawAddress.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr((unixNtoNapiAddon.libcUnixNtoPopen(command.rawAddress.toString(), mode.rawAddress.toString()) as String).toLong())
 
 public actual fun faccessat(dirfd: CInt, pathname: ConstPtr, mode: CInt, flags: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoFaccessat(dirfd, pathname.rawAddress.toString(), mode, flags) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoFaccessat(dirfd, pathname.rawAddress.toString(), mode, flags) as Int)
 
 public actual fun inotifyRmWatch(fd: CInt, wd: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoInotifyRmWatch(fd, wd) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoInotifyRmWatch(fd, wd) as Int)
 
 public actual fun inotifyInit(): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoInotifyInit() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoInotifyInit() as Int)
 
 public actual fun inotifyAddWatch(fd: CInt, path: ConstPtr, mask: UInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoInotifyAddWatch(fd, path.rawAddress.toString(), mask.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoInotifyAddWatch(fd, path.rawAddress.toString(), mask.toInt()) as Int)
 
 public actual fun gettid(): PidT =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoGettid() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoGettid() as Int)
 
 public actual fun pthreadGetcpuclockid(thread: PthreadT, clkId: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadGetcpuclockid(thread.toLong().toString(), clkId.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadGetcpuclockid(thread, clkId.rawAddress.toString()) as Int)
 
 public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostlen: SocklenT, serv: MutPtr, servlen: SocklenT, flags: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoGetnameinfo(sa.rawAddress.toString(), salen.toInt(), host.rawAddress.toString(), hostlen.toInt(), serv.rawAddress.toString(), servlen.toInt(), flags) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoGetnameinfo(sa.rawAddress.toString(), salen.toInt(), host.rawAddress.toString(), hostlen.toInt(), serv.rawAddress.toString(), servlen.toInt(), flags) as Int)
 
 public actual fun mallopt(param: CInt, value: Long): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoMallopt(param, value.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoMallopt(param, value.toString()) as Int)
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoGettimeofday(tp.rawAddress.toString(), tz.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoGettimeofday(tp.rawAddress.toString(), tz.rawAddress.toString()) as Int)
 
 public actual fun ctermid(s: MutPtr): MutPtr =
-    if (unixNtoNapiAddon != null) MutPtr((unixNtoNapiAddon.libcUnixNtoCtermid(s.rawAddress.toString()) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr((unixNtoNapiAddon.libcUnixNtoCtermid(s.rawAddress.toString()) as String).toLong())
 
 public actual fun ioctl(fd: CInt, request: CInt, vararg variadicArgs: Long): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoIoctl(fd, request, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoIoctl(fd, request, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) as Int)
 
-public actual fun mallinfo(): Mallinfo =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun mallinfo(): Mallinfo {
+    val kmRetLayout = Mallinfo.TYPE_LAYOUT
+    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
+    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
+    var kmRetAddr = 0L
+    try {
+        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
+        unixNtoNapiAddon.libcUnixNtoMallinfo(kmRetAddr.toString())
+        return kmRetLayout.readNative(kmRetAddr)
+    } finally {
+        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
+    }
+}
 
 public actual fun getpwentR(pwd: MutPtr, buf: MutPtr, bufsize: CInt, result: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoGetpwentR(pwd.rawAddress.toString(), buf.rawAddress.toString(), bufsize, result.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoGetpwentR(pwd.rawAddress.toString(), buf.rawAddress.toString(), bufsize, result.rawAddress.toString()) as Int)
 
 public actual fun pthreadGetnameNp(thread: PthreadT, name: MutPtr, len: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadGetnameNp(thread.toLong().toString(), name.rawAddress.toString(), len) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadGetnameNp(thread, name.rawAddress.toString(), len) as Int)
 
 public actual fun pthreadSetnameNp(thread: PthreadT, name: ConstPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoPthreadSetnameNp(thread.toLong().toString(), name.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoPthreadSetnameNp(thread, name.rawAddress.toString()) as Int)
 
 public actual fun sysctl(arg0: ConstPtr, arg1: CUint, arg2: MutPtr, arg3: MutPtr, arg4: ConstPtr, arg5: SizeT): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoSysctl(arg0.rawAddress.toString(), arg1.toInt(), arg2.rawAddress.toString(), arg3.rawAddress.toString(), arg4.rawAddress.toString(), arg5.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoSysctl(arg0.rawAddress.toString(), arg1.toInt(), arg2.rawAddress.toString(), arg3.rawAddress.toString(), arg4.rawAddress.toString(), arg5.toLong().toString()) as Int)
 
 public actual fun getrlimit(resource: CInt, rlim: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoGetrlimit(resource, rlim.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoGetrlimit(resource, rlim.rawAddress.toString()) as Int)
 
 public actual fun setrlimit(resource: CInt, rlp: ConstPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoSetrlimit(resource, rlp.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoSetrlimit(resource, rlp.rawAddress.toString()) as Int)
 
 public actual fun lioListio(mode: CInt, list: ConstPtr, nent: CInt, sig: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoLioListio(mode, list.rawAddress.toString(), nent, sig.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoLioListio(mode, list.rawAddress.toString(), nent, sig.rawAddress.toString()) as Int)
 
-public actual fun dlIteratePhdr(callback: DlIteratePhdrCallbackCallback?, data: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoDlIteratePhdr(0L.toString(), data.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
+    (unixNtoNapiAddon.libcUnixNtoDlIteratePhdr((callback?.rawAddress ?: 0L).toString(), data.rawAddress.toString()) as Int)
 
 public actual fun memsetS(s: MutPtr, smax: SizeT, c: CInt, n: SizeT): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoMemsetS(s.rawAddress.toString(), smax.toString(), c, n.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoMemsetS(s.rawAddress.toString(), smax.toLong().toString(), c, n.toLong().toString()) as Int)
 
 public actual fun regcomp(preg: MutPtr, pattern: ConstPtr, cflags: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoRegcomp(preg.rawAddress.toString(), pattern.rawAddress.toString(), cflags) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoRegcomp(preg.rawAddress.toString(), pattern.rawAddress.toString(), cflags) as Int)
 
 public actual fun regexec(preg: ConstPtr, str: ConstPtr, nmatch: SizeT, pmatch: MutPtr, eflags: CInt): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoRegexec(preg.rawAddress.toString(), str.rawAddress.toString(), nmatch.toString(), pmatch.rawAddress.toString(), eflags) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoRegexec(preg.rawAddress.toString(), str.rawAddress.toString(), nmatch.toLong().toString(), pmatch.rawAddress.toString(), eflags) as Int)
 
 public actual fun regerror(errcode: CInt, preg: ConstPtr, errbuf: MutPtr, errbufSize: SizeT): SizeT =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoRegerror(errcode, preg.rawAddress.toString(), errbuf.rawAddress.toString(), errbufSize.toString()) as String).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoRegerror(errcode, preg.rawAddress.toString(), errbuf.rawAddress.toString(), errbufSize.toLong().toString()) as String).toULong()
 
 public actual fun regfree(preg: MutPtr) {
-    if (unixNtoNapiAddon != null) {
-        unixNtoNapiAddon.libcUnixNtoRegfree(preg.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    unixNtoNapiAddon.libcUnixNtoRegfree(preg.rawAddress.toString())
 }
 
 public actual fun dirfd(dirp: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoDirfd(dirp.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoDirfd(dirp.rawAddress.toString()) as Int)
 
 public actual fun dircntl(dir: MutPtr, cmd: CInt, vararg variadicArgs: Long): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoDircntl(dir.rawAddress.toString(), cmd, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoDircntl(dir.rawAddress.toString(), cmd, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) as Int)
 
 public actual fun aioCancel(fd: CInt, aiocbp: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoAioCancel(fd, aiocbp.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoAioCancel(fd, aiocbp.rawAddress.toString()) as Int)
 
 public actual fun aioError(aiocbp: ConstPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoAioError(aiocbp.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoAioError(aiocbp.rawAddress.toString()) as Int)
 
 public actual fun aioFsync(operation: CInt, aiocbp: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoAioFsync(operation, aiocbp.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoAioFsync(operation, aiocbp.rawAddress.toString()) as Int)
 
 public actual fun aioRead(aiocbp: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoAioRead(aiocbp.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoAioRead(aiocbp.rawAddress.toString()) as Int)
 
 public actual fun aioReturn(aiocpb: MutPtr): SsizeT =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoAioReturn(aiocpb.rawAddress.toString()) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoAioReturn(aiocpb.rawAddress.toString()) as String).toLong()
 
 public actual fun aioSuspend(list: ConstPtr, nent: CInt, timeout: ConstPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoAioSuspend(list.rawAddress.toString(), nent, timeout.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoAioSuspend(list.rawAddress.toString(), nent, timeout.rawAddress.toString()) as Int)
 
 public actual fun aioWrite(aiocpb: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoAioWrite(aiocpb.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoAioWrite(aiocpb.rawAddress.toString()) as Int)
 
 public actual fun mqClose(mqdes: MqdT): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoMqClose(mqdes.toLong().toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoMqClose(mqdes) as Int)
 
 public actual fun mqGetattr(mqdes: MqdT, mqstat: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoMqGetattr(mqdes.toLong().toString(), mqstat.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoMqGetattr(mqdes, mqstat.rawAddress.toString()) as Int)
 
 public actual fun mqNotify(mqdes: MqdT, notification: ConstPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoMqNotify(mqdes.toLong().toString(), notification.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoMqNotify(mqdes, notification.rawAddress.toString()) as Int)
 
 public actual fun mqOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MqdT =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoMqOpen(name.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) as String).toLong().toInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoMqOpen(name.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) as Int)
 
 public actual fun mqReceive(mqdes: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr): SsizeT =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoMqReceive(mqdes.toLong().toString(), msgPtr.rawAddress.toString(), msgLen.toString(), msgPrio.rawAddress.toString()) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoMqReceive(mqdes, msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.rawAddress.toString()) as String).toLong()
 
 public actual fun mqSend(mqdes: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoMqSend(mqdes.toLong().toString(), msgPtr.rawAddress.toString(), msgLen.toString(), msgPrio.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoMqSend(mqdes, msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.toInt()) as Int)
 
 public actual fun mqSetattr(mqdes: MqdT, mqstat: ConstPtr, omqstat: MutPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoMqSetattr(mqdes.toLong().toString(), mqstat.rawAddress.toString(), omqstat.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoMqSetattr(mqdes, mqstat.rawAddress.toString(), omqstat.rawAddress.toString()) as Int)
 
 public actual fun mqTimedreceive(mqdes: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr, absTimeout: ConstPtr): SsizeT =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoMqTimedreceive(mqdes.toLong().toString(), msgPtr.rawAddress.toString(), msgLen.toString(), msgPrio.rawAddress.toString(), absTimeout.rawAddress.toString()) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoMqTimedreceive(mqdes, msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.rawAddress.toString(), absTimeout.rawAddress.toString()) as String).toLong()
 
 public actual fun mqTimedsend(mqdes: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint, absTimeout: ConstPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoMqTimedsend(mqdes.toLong().toString(), msgPtr.rawAddress.toString(), msgLen.toString(), msgPrio.toInt(), absTimeout.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoMqTimedsend(mqdes, msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.toInt(), absTimeout.rawAddress.toString()) as Int)
 
 public actual fun mqUnlink(name: ConstPtr): CInt =
-    if (unixNtoNapiAddon != null) (unixNtoNapiAddon.libcUnixNtoMqUnlink(name.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (unixNtoNapiAddon.libcUnixNtoMqUnlink(name.rawAddress.toString()) as Int)
 
 public actual fun getErrnoPtr(): MutPtr =
-    if (unixNtoNapiAddon != null) MutPtr((unixNtoNapiAddon.libcUnixNtoGetErrnoPtr() as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr((unixNtoNapiAddon.libcUnixNtoGetErrnoPtr() as String).toLong())
 
 public actual fun myThreadExit(valuePtr: MutPtr) {
-    if (unixNtoNapiAddon != null) {
-        unixNtoNapiAddon.libcUnixNtoMyThreadExit(valuePtr.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    unixNtoNapiAddon.libcUnixNtoMyThreadExit(valuePtr.rawAddress.toString())
 }
+
+internal actual fun atexitExternCxaAtexit(cb1: CFnPtr, arg: MutPtr, dso: MutPtr): CInt =
+    (unixNtoNapiAddon.libcUnixNtoAtexitExternCxaAtexit(cb1.rawAddress.toString(), arg.rawAddress.toString(), dso.rawAddress.toString()) as Int)

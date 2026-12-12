@@ -9,6 +9,16 @@
 extern "C" {
 #endif
 
+typedef struct km_c_ExitStatus {
+    uint16_t eTermination;
+    uint16_t eExit;
+} km_c_ExitStatus_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_ExitStatus_t) == 4, "km_c_ExitStatus_t size mismatch");
+_Static_assert(offsetof(km_c_ExitStatus_t, eTermination) == 0, "km_c_ExitStatus_t.eTermination offset mismatch");
+_Static_assert(offsetof(km_c_ExitStatus_t, eExit) == 2, "km_c_ExitStatus_t.eExit offset mismatch");
+#endif
+
 void libcNewNetbsdUtmpxSetutxent(void);
 void libcNewNetbsdUtmpxEndutxent(void);
 void* libcNewNetbsdUtmpxGetutxent(void);

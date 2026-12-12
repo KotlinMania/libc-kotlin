@@ -1,6 +1,9 @@
 // port-lint: source primitives.rs
 package io.github.kotlinmania.libc
 
+import io.github.kotlinmania.rustlang.core.I128
+import io.github.kotlinmania.rustlang.core.U128
+
 // This module contains type aliases for C's platform-specific types
 // and fixed-width integer types.
 //

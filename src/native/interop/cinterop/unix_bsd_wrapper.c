@@ -1117,8 +1117,8 @@ void libcUnixBsdSync(void) {
     errno = ENOSYS;
 }
 
-int32_t libcUnixBsdGetgrgidR(uint16_t gid, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint16_t, void*, char*, uint64_t, void*);
+int32_t libcUnixBsdGetgrgidR(uint32_t gid, void* grp, char* buf, uint64_t buflen, void* result) {
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1375,8 +1375,8 @@ void* libcUnixBsdGetgrnam(const char* name) {
     return NULL;
 }
 
-int32_t libcUnixBsdPthreadCancel(void* thread) {
-    typedef int32_t (*km_fn_t)(void*);
+int32_t libcUnixBsdPthreadCancel(uint64_t thread) {
+    typedef int32_t (*km_fn_t)(uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1403,8 +1403,8 @@ int32_t libcUnixBsdPthreadCancel(void* thread) {
     return ENOSYS;
 }
 
-int32_t libcUnixBsdPthreadKill(void* thread, int32_t sig) {
-    typedef int32_t (*km_fn_t)(void*, int32_t);
+int32_t libcUnixBsdPthreadKill(uint64_t thread, int32_t sig) {
+    typedef int32_t (*km_fn_t)(uint64_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1543,8 +1543,8 @@ int32_t libcUnixBsdGetpwnamR(const char* name, void* pwd, char* buf, uint64_t bu
     return -1;
 }
 
-int32_t libcUnixBsdGetpwuidR(uint16_t uid, void* pwd, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint16_t, void*, char*, uint64_t, void*);
+int32_t libcUnixBsdGetpwuidR(uint32_t uid, void* pwd, char* buf, uint64_t buflen, void* result) {
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1627,8 +1627,8 @@ int32_t libcUnixBsdPthreadAtfork(void* prepare, void* parent, void* child) {
     return ENOSYS;
 }
 
-void* libcUnixBsdGetgrgid(uint16_t gid) {
-    typedef void* (*km_fn_t)(uint16_t);
+void* libcUnixBsdGetgrgid(uint32_t gid) {
+    typedef void* (*km_fn_t)(uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

@@ -1,4 +1,4 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.nto
 
@@ -200,9 +200,11 @@ import io.github.kotlinmania.libc.unix.nto.cinterop.libcUnixNtoNeutrinoTimerSett
 import io.github.kotlinmania.libc.unix.nto.cinterop.libcUnixNtoNeutrinoTimerSettimeR
 import io.github.kotlinmania.libc.unix.nto.cinterop.libcUnixNtoNeutrinoTimerTimeout
 import io.github.kotlinmania.libc.unix.nto.cinterop.libcUnixNtoNeutrinoTimerTimeoutR
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 
 public actual fun channelCreate(flags: CUint): CInt =
@@ -481,11 +483,11 @@ public actual fun signalReturn(info: MutPtr): CInt =
 public actual fun signalFault(sigcode: CUint, regs: MutPtr, refaddr: ULong): CInt =
     libcUnixNtoNeutrinoSignalFault(sigcode, regs.rawAddress.toCPointer<ByteVar>(), refaddr)
 
-public actual fun signalAction(pid: PidT, sigstub: SignalActionSigstubCallback, signo: CInt, act: ConstPtr, oact: MutPtr): CInt =
-    libcUnixNtoNeutrinoSignalAction(pid, 0L.toCPointer<ByteVar>(), signo, act.rawAddress.toCPointer<ByteVar>(), oact.rawAddress.toCPointer<ByteVar>())
+public actual fun signalAction(pid: PidT, sigstub: CFnPtr, signo: CInt, act: ConstPtr, oact: MutPtr): CInt =
+    libcUnixNtoNeutrinoSignalAction(pid, sigstub.rawAddress.toCPointer<ByteVar>(), signo, act.rawAddress.toCPointer<ByteVar>(), oact.rawAddress.toCPointer<ByteVar>())
 
-public actual fun signalActionR(pid: PidT, sigstub: SignalActionSigstubCallback, signo: CInt, act: ConstPtr, oact: MutPtr): CInt =
-    libcUnixNtoNeutrinoSignalActionR(pid, 0L.toCPointer<ByteVar>(), signo, act.rawAddress.toCPointer<ByteVar>(), oact.rawAddress.toCPointer<ByteVar>())
+public actual fun signalActionR(pid: PidT, sigstub: CFnPtr, signo: CInt, act: ConstPtr, oact: MutPtr): CInt =
+    libcUnixNtoNeutrinoSignalActionR(pid, sigstub.rawAddress.toCPointer<ByteVar>(), signo, act.rawAddress.toCPointer<ByteVar>(), oact.rawAddress.toCPointer<ByteVar>())
 
 public actual fun signalProcmask(pid: PidT, tid: CInt, how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
     libcUnixNtoNeutrinoSignalProcmask(pid, tid, how, set.rawAddress.toCPointer<ByteVar>(), oldset.rawAddress.toCPointer<ByteVar>())
@@ -511,11 +513,11 @@ public actual fun signalWaitinfoMask(set: ConstPtr, info: MutPtr, mask: ConstPtr
 public actual fun signalWaitinfoMaskR(set: ConstPtr, info: MutPtr, mask: ConstPtr): CInt =
     libcUnixNtoNeutrinoSignalWaitinfoMaskR(set.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), mask.rawAddress.toCPointer<ByteVar>())
 
-public actual fun threadCreate(pid: PidT, func: ThreadCreateFuncCallback, arg: MutPtr, attr: ConstPtr): CInt =
-    libcUnixNtoNeutrinoThreadCreate(pid, 0L.toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>())
+public actual fun threadCreate(pid: PidT, func: CFnPtr, arg: MutPtr, attr: ConstPtr): CInt =
+    libcUnixNtoNeutrinoThreadCreate(pid, func.rawAddress.toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>())
 
-public actual fun threadCreateR(pid: PidT, func: ThreadCreateFuncCallback, arg: MutPtr, attr: ConstPtr): CInt =
-    libcUnixNtoNeutrinoThreadCreateR(pid, 0L.toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>())
+public actual fun threadCreateR(pid: PidT, func: CFnPtr, arg: MutPtr, attr: ConstPtr): CInt =
+    libcUnixNtoNeutrinoThreadCreateR(pid, func.rawAddress.toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>())
 
 public actual fun threadDestroy(tid: CInt, priority: CInt, status: MutPtr): CInt =
     libcUnixNtoNeutrinoThreadDestroy(tid, priority, status.rawAddress.toCPointer<ByteVar>())
@@ -535,11 +537,11 @@ public actual fun threadJoin(tid: CInt, status: MutPtr): CInt =
 public actual fun threadJoinR(tid: CInt, status: MutPtr): CInt =
     libcUnixNtoNeutrinoThreadJoinR(tid, status.rawAddress.toCPointer<ByteVar>())
 
-public actual fun threadCancel(tid: CInt, canstub: SignalActionSigstubCallback): CInt =
-    libcUnixNtoNeutrinoThreadCancel(tid, 0L.toCPointer<ByteVar>())
+public actual fun threadCancel(tid: CInt, canstub: CFnPtr): CInt =
+    libcUnixNtoNeutrinoThreadCancel(tid, canstub.rawAddress.toCPointer<ByteVar>())
 
-public actual fun threadCancelR(tid: CInt, canstub: SignalActionSigstubCallback): CInt =
-    libcUnixNtoNeutrinoThreadCancelR(tid, 0L.toCPointer<ByteVar>())
+public actual fun threadCancelR(tid: CInt, canstub: CFnPtr): CInt =
+    libcUnixNtoNeutrinoThreadCancelR(tid, canstub.rawAddress.toCPointer<ByteVar>())
 
 public actual fun threadCtl(cmd: CInt, data: MutPtr): CInt =
     libcUnixNtoNeutrinoThreadCtl(cmd, data.rawAddress.toCPointer<ByteVar>())
@@ -553,14 +555,14 @@ public actual fun threadCtlExt(pid: PidT, tid: CInt, cmd: CInt, data: MutPtr): C
 public actual fun threadCtlExtR(pid: PidT, tid: CInt, cmd: CInt, data: MutPtr): CInt =
     libcUnixNtoNeutrinoThreadCtlExtR(pid, tid, cmd, data.rawAddress.toCPointer<ByteVar>())
 
-public actual fun interruptHookTrace(handler: InterruptHookTraceHandlerCallback?, flags: CUint): CInt =
-    libcUnixNtoNeutrinoInterruptHookTrace(0L.toCPointer<ByteVar>(), flags)
+public actual fun interruptHookTrace(handler: CFnPtr?, flags: CUint): CInt =
+    libcUnixNtoNeutrinoInterruptHookTrace((handler?.rawAddress ?: 0L).toCPointer<ByteVar>(), flags)
 
-public actual fun interruptHookIdle(handler: InterruptHookIdleHandlerCallback?, flags: CUint): CInt =
-    libcUnixNtoNeutrinoInterruptHookIdle(0L.toCPointer<ByteVar>(), flags)
+public actual fun interruptHookIdle(handler: CFnPtr?, flags: CUint): CInt =
+    libcUnixNtoNeutrinoInterruptHookIdle((handler?.rawAddress ?: 0L).toCPointer<ByteVar>(), flags)
 
-public actual fun interruptHookIdle2(handler: InterruptHookIdle2HandlerCallback?, flags: CUint): CInt =
-    libcUnixNtoNeutrinoInterruptHookIdle2(0L.toCPointer<ByteVar>(), flags)
+public actual fun interruptHookIdle2(handler: CFnPtr?, flags: CUint): CInt =
+    libcUnixNtoNeutrinoInterruptHookIdle2((handler?.rawAddress ?: 0L).toCPointer<ByteVar>(), flags)
 
 public actual fun interruptHookOverdriveEvent(event: ConstPtr, flags: CUint): CInt =
     libcUnixNtoNeutrinoInterruptHookOverdriveEvent(event.rawAddress.toCPointer<ByteVar>(), flags)
@@ -571,17 +573,17 @@ public actual fun interruptAttachEvent(intr: CInt, event: ConstPtr, flags: CUint
 public actual fun interruptAttachEventR(intr: CInt, event: ConstPtr, flags: CUint): CInt =
     libcUnixNtoNeutrinoInterruptAttachEventR(intr, event.rawAddress.toCPointer<ByteVar>(), flags)
 
-public actual fun interruptAttach(intr: CInt, handler: InterruptAttachHandlerCallback?, area: ConstPtr, size: CInt, flags: CUint): CInt =
-    libcUnixNtoNeutrinoInterruptAttach(intr, 0L.toCPointer<ByteVar>(), area.rawAddress.toCPointer<ByteVar>(), size, flags)
+public actual fun interruptAttach(intr: CInt, handler: CFnPtr?, area: ConstPtr, size: CInt, flags: CUint): CInt =
+    libcUnixNtoNeutrinoInterruptAttach(intr, (handler?.rawAddress ?: 0L).toCPointer<ByteVar>(), area.rawAddress.toCPointer<ByteVar>(), size, flags)
 
-public actual fun interruptAttachR(intr: CInt, handler: InterruptAttachHandlerCallback?, area: ConstPtr, size: CInt, flags: CUint): CInt =
-    libcUnixNtoNeutrinoInterruptAttachR(intr, 0L.toCPointer<ByteVar>(), area.rawAddress.toCPointer<ByteVar>(), size, flags)
+public actual fun interruptAttachR(intr: CInt, handler: CFnPtr?, area: ConstPtr, size: CInt, flags: CUint): CInt =
+    libcUnixNtoNeutrinoInterruptAttachR(intr, (handler?.rawAddress ?: 0L).toCPointer<ByteVar>(), area.rawAddress.toCPointer<ByteVar>(), size, flags)
 
-public actual fun interruptAttachArray(intr: CInt, handler: InterruptAttachArrayHandlerCallback?, area: ConstPtr, size: CInt, flags: CUint): CInt =
-    libcUnixNtoNeutrinoInterruptAttachArray(intr, 0L.toCPointer<ByteVar>(), area.rawAddress.toCPointer<ByteVar>(), size, flags)
+public actual fun interruptAttachArray(intr: CInt, handler: CFnPtr?, area: ConstPtr, size: CInt, flags: CUint): CInt =
+    libcUnixNtoNeutrinoInterruptAttachArray(intr, (handler?.rawAddress ?: 0L).toCPointer<ByteVar>(), area.rawAddress.toCPointer<ByteVar>(), size, flags)
 
-public actual fun interruptAttachArrayR(intr: CInt, handler: InterruptAttachArrayHandlerCallback?, area: ConstPtr, size: CInt, flags: CUint): CInt =
-    libcUnixNtoNeutrinoInterruptAttachArrayR(intr, 0L.toCPointer<ByteVar>(), area.rawAddress.toCPointer<ByteVar>(), size, flags)
+public actual fun interruptAttachArrayR(intr: CInt, handler: CFnPtr?, area: ConstPtr, size: CInt, flags: CUint): CInt =
+    libcUnixNtoNeutrinoInterruptAttachArrayR(intr, (handler?.rawAddress ?: 0L).toCPointer<ByteVar>(), area.rawAddress.toCPointer<ByteVar>(), size, flags)
 
 public actual fun interruptDetach(id: CInt): CInt =
     libcUnixNtoNeutrinoInterruptDetach(id)
@@ -659,22 +661,22 @@ public actual fun timerCreateR(id: ClockidT, notify: ConstPtr): CInt =
     libcUnixNtoNeutrinoTimerCreateR(id, notify.rawAddress.toCPointer<ByteVar>())
 
 public actual fun timerDestroy(id: TimerT): CInt =
-    libcUnixNtoNeutrinoTimerDestroy(id.toLong().toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoTimerDestroy(id)
 
 public actual fun timerDestroyR(id: TimerT): CInt =
-    libcUnixNtoNeutrinoTimerDestroyR(id.toLong().toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoTimerDestroyR(id)
 
 public actual fun timerSettime(id: TimerT, flags: CInt, itime: ConstPtr, oitime: MutPtr): CInt =
-    libcUnixNtoNeutrinoTimerSettime(id.toLong().toCPointer<ByteVar>(), flags, itime.rawAddress.toCPointer<ByteVar>(), oitime.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoTimerSettime(id, flags, itime.rawAddress.toCPointer<ByteVar>(), oitime.rawAddress.toCPointer<ByteVar>())
 
 public actual fun timerSettimeR(id: TimerT, flags: CInt, itime: ConstPtr, oitime: MutPtr): CInt =
-    libcUnixNtoNeutrinoTimerSettimeR(id.toLong().toCPointer<ByteVar>(), flags, itime.rawAddress.toCPointer<ByteVar>(), oitime.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoTimerSettimeR(id, flags, itime.rawAddress.toCPointer<ByteVar>(), oitime.rawAddress.toCPointer<ByteVar>())
 
 public actual fun timerInfo(pid: PidT, id: TimerT, flags: CInt, info: MutPtr): CInt =
-    libcUnixNtoNeutrinoTimerInfo(pid, id.toLong().toCPointer<ByteVar>(), flags, info.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoTimerInfo(pid, id, flags, info.rawAddress.toCPointer<ByteVar>())
 
 public actual fun timerInfoR(pid: PidT, id: TimerT, flags: CInt, info: MutPtr): CInt =
-    libcUnixNtoNeutrinoTimerInfoR(pid, id.toLong().toCPointer<ByteVar>(), flags, info.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoTimerInfoR(pid, id, flags, info.rawAddress.toCPointer<ByteVar>())
 
 public actual fun timerAlarm(id: ClockidT, itime: ConstPtr, otime: MutPtr): CInt =
     libcUnixNtoNeutrinoTimerAlarm(id, itime.rawAddress.toCPointer<ByteVar>(), otime.rawAddress.toCPointer<ByteVar>())

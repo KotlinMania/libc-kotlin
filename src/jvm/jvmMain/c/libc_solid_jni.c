@@ -1,8 +1,44 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include <jni.h>
 #include <stdbool.h>
+#include <stdint.h>
+#if defined(__has_include)
+#  if __has_include(<jni.h>)
+#    include <jni.h>
+#    define KM_HAS_JNI_H 1
+#  endif
+#endif
+#ifndef KM_HAS_JNI_H
+typedef uint8_t jboolean;
+typedef int8_t jbyte;
+typedef uint16_t jchar;
+typedef int16_t jshort;
+typedef int32_t jint;
+typedef int64_t jlong;
+typedef float jfloat;
+typedef double jdouble;
+typedef jint jsize;
+typedef void* jobject;
+typedef jobject jclass;
+typedef jobject jstring;
+typedef jobject jthrowable;
+typedef jobject jarray;
+typedef jarray jbyteArray;
+struct JNINativeInterface_;
+typedef const struct JNINativeInterface_* JNIEnv;
+struct JNINativeInterface_ {
+    const char* (*GetStringUTFChars)(JNIEnv*, jstring, jboolean*);
+    void (*ReleaseStringUTFChars)(JNIEnv*, jstring, const char*);
+};
+#ifdef _WIN32
+#  define JNIEXPORT __declspec(dllexport)
+#  define JNICALL __stdcall
+#else
+#  define JNIEXPORT __attribute__((visibility("default")))
+#  define JNICALL
+#endif
+#endif
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -18,6 +54,26 @@
 #define RTLD_DEFAULT ((void*)0)
 #endif
 #endif
+
+typedef struct km_v_DivT {
+    int m0;
+    int m1;
+} km_v_DivT_t;
+
+typedef struct km_v_LdivT {
+    int64_t m0;
+    int64_t m1;
+} km_v_LdivT_t;
+
+typedef struct km_v_LldivT {
+    int64_t m0;
+    int64_t m1;
+} km_v_LldivT_t;
+
+typedef struct km_v_QdivT {
+    int64_t m0;
+    int64_t m1;
+} km_v_QdivT_t;
 
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidGetOPTARG(JNIEnv* km_env, jclass km_clazz) {
     (void)km_env;
@@ -3568,7 +3624,7 @@ JNIEXPORT jdouble JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_l
 JNIEXPORT jdouble JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidStrtodL(JNIEnv* km_env, jclass km_clazz, jlong arg1, jlong arg2, jlong arg3) {
     (void)km_env;
     (void)km_clazz;
-    typedef double (*km_fn_t)(const char*, void*, void*);
+    typedef double (*km_fn_t)(const char*, void*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3590,7 +3646,7 @@ JNIEXPORT jdouble JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_l
 #endif
     double km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((const char*)(uintptr_t)arg1, (void*)(uintptr_t)arg2, (void*)(uintptr_t)arg3);
+        km_res = km_fn_ptr((const char*)(uintptr_t)arg1, (void*)(uintptr_t)arg2, (uint64_t)arg3);
     } else {
         errno = ENOSYS;
         km_res = 0.0;
@@ -3601,7 +3657,7 @@ JNIEXPORT jdouble JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_l
 JNIEXPORT jfloat JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidStrtofL(JNIEnv* km_env, jclass km_clazz, jlong arg1, jlong arg2, jlong arg3) {
     (void)km_env;
     (void)km_clazz;
-    typedef float (*km_fn_t)(const char*, void*, void*);
+    typedef float (*km_fn_t)(const char*, void*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3623,7 +3679,7 @@ JNIEXPORT jfloat JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_li
 #endif
     float km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((const char*)(uintptr_t)arg1, (void*)(uintptr_t)arg2, (void*)(uintptr_t)arg3);
+        km_res = km_fn_ptr((const char*)(uintptr_t)arg1, (void*)(uintptr_t)arg2, (uint64_t)arg3);
     } else {
         errno = ENOSYS;
         km_res = 0.0f;
@@ -3634,7 +3690,7 @@ JNIEXPORT jfloat JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_li
 JNIEXPORT jdouble JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidStrtoldL(JNIEnv* km_env, jclass km_clazz, jlong arg1, jlong arg2, jlong arg3) {
     (void)km_env;
     (void)km_clazz;
-    typedef double (*km_fn_t)(const char*, void*, void*);
+    typedef double (*km_fn_t)(const char*, void*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3656,7 +3712,7 @@ JNIEXPORT jdouble JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_l
 #endif
     double km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((const char*)(uintptr_t)arg1, (void*)(uintptr_t)arg2, (void*)(uintptr_t)arg3);
+        km_res = km_fn_ptr((const char*)(uintptr_t)arg1, (void*)(uintptr_t)arg2, (uint64_t)arg3);
     } else {
         errno = ENOSYS;
         km_res = 0.0;
@@ -4027,6 +4083,36 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
     return (jlong)(uintptr_t)km_res;
 }
 
+JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidDiv(JNIEnv* km_env, jclass km_clazz, jint arg1, jint arg2, jlong km_ret) {
+    (void)km_env;
+    (void)km_clazz;
+    typedef km_v_DivT_t (*km_fn_t)(int32_t, int32_t);
+    static km_fn_t km_fn_ptr = NULL;
+#ifdef _WIN32
+    if (km_fn_ptr == NULL) {
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "div");
+        if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_div");
+        if (km_fn_ptr == NULL) {
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "div");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_div");
+        }
+    }
+#else
+    if (km_fn_ptr == NULL) {
+        km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "div");
+    }
+#endif
+    if (km_fn_ptr != NULL) {
+        *(km_v_DivT_t*)(void*)(uintptr_t)km_ret = km_fn_ptr((int32_t)arg1, (int32_t)arg2);
+    } else {
+        errno = ENOSYS;
+    }
+}
+
 JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidFree(JNIEnv* km_env, jclass km_clazz, jlong arg1) {
     (void)km_env;
     (void)km_clazz;
@@ -4121,6 +4207,36 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
         km_res = -1;
     }
     return (jlong)km_res;
+}
+
+JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidLdiv(JNIEnv* km_env, jclass km_clazz, jlong arg1, jlong arg2, jlong km_ret) {
+    (void)km_env;
+    (void)km_clazz;
+    typedef km_v_LdivT_t (*km_fn_t)(int64_t, int64_t);
+    static km_fn_t km_fn_ptr = NULL;
+#ifdef _WIN32
+    if (km_fn_ptr == NULL) {
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "ldiv");
+        if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_ldiv");
+        if (km_fn_ptr == NULL) {
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "ldiv");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_ldiv");
+        }
+    }
+#else
+    if (km_fn_ptr == NULL) {
+        km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "ldiv");
+    }
+#endif
+    if (km_fn_ptr != NULL) {
+        *(km_v_LdivT_t*)(void*)(uintptr_t)km_ret = km_fn_ptr((int64_t)arg1, (int64_t)arg2);
+    } else {
+        errno = ENOSYS;
+    }
 }
 
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidMalloc(JNIEnv* km_env, jclass km_clazz, jlong arg1) {
@@ -5230,6 +5346,36 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
     return (jlong)km_res;
 }
 
+JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidLldiv(JNIEnv* km_env, jclass km_clazz, jlong arg1, jlong arg2, jlong km_ret) {
+    (void)km_env;
+    (void)km_clazz;
+    typedef km_v_LldivT_t (*km_fn_t)(int64_t, int64_t);
+    static km_fn_t km_fn_ptr = NULL;
+#ifdef _WIN32
+    if (km_fn_ptr == NULL) {
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lldiv");
+        if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lldiv");
+        if (km_fn_ptr == NULL) {
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lldiv");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lldiv");
+        }
+    }
+#else
+    if (km_fn_ptr == NULL) {
+        km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "lldiv");
+    }
+#endif
+    if (km_fn_ptr != NULL) {
+        *(km_v_LldivT_t*)(void*)(uintptr_t)km_ret = km_fn_ptr((int64_t)arg1, (int64_t)arg2);
+    } else {
+        errno = ENOSYS;
+    }
+}
+
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidStrtoll(JNIEnv* km_env, jclass km_clazz, jlong arg1, jlong arg2, jint arg3) {
     (void)km_env;
     (void)km_clazz;
@@ -5950,10 +6096,40 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libc
     return (jint)km_res;
 }
 
+JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidQdiv(JNIEnv* km_env, jclass km_clazz, jlong arg1, jlong arg2, jlong km_ret) {
+    (void)km_env;
+    (void)km_clazz;
+    typedef km_v_QdivT_t (*km_fn_t)(int64_t, int64_t);
+    static km_fn_t km_fn_ptr = NULL;
+#ifdef _WIN32
+    if (km_fn_ptr == NULL) {
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "qdiv");
+        if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_qdiv");
+        if (km_fn_ptr == NULL) {
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "qdiv");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_qdiv");
+        }
+    }
+#else
+    if (km_fn_ptr == NULL) {
+        km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "qdiv");
+    }
+#endif
+    if (km_fn_ptr != NULL) {
+        *(km_v_QdivT_t*)(void*)(uintptr_t)km_ret = km_fn_ptr((int64_t)arg1, (int64_t)arg2);
+    } else {
+        errno = ENOSYS;
+    }
+}
+
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidStrtolL(JNIEnv* km_env, jclass km_clazz, jlong arg1, jlong arg2, jint arg3, jlong arg4) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(const char*, void*, int32_t, void*);
+    typedef int64_t (*km_fn_t)(const char*, void*, int32_t, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5975,7 +6151,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
 #endif
     int64_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((const char*)(uintptr_t)arg1, (void*)(uintptr_t)arg2, (int32_t)arg3, (void*)(uintptr_t)arg4);
+        km_res = km_fn_ptr((const char*)(uintptr_t)arg1, (void*)(uintptr_t)arg2, (int32_t)arg3, (uint64_t)arg4);
     } else {
         errno = ENOSYS;
         km_res = -1;
@@ -5986,7 +6162,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidStrtoulL(JNIEnv* km_env, jclass km_clazz, jlong arg1, jlong arg2, jint arg3, jlong arg4) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(const char*, void*, int32_t, void*);
+    typedef uint64_t (*km_fn_t)(const char*, void*, int32_t, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6008,7 +6184,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
 #endif
     uint64_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((const char*)(uintptr_t)arg1, (void*)(uintptr_t)arg2, (int32_t)arg3, (void*)(uintptr_t)arg4);
+        km_res = km_fn_ptr((const char*)(uintptr_t)arg1, (void*)(uintptr_t)arg2, (int32_t)arg3, (uint64_t)arg4);
     } else {
         errno = ENOSYS;
         km_res = 0;
@@ -6019,7 +6195,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidStrtollL(JNIEnv* km_env, jclass km_clazz, jlong arg1, jlong arg2, jint arg3, jlong arg4) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(const char*, void*, int32_t, void*);
+    typedef int64_t (*km_fn_t)(const char*, void*, int32_t, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6041,7 +6217,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
 #endif
     int64_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((const char*)(uintptr_t)arg1, (void*)(uintptr_t)arg2, (int32_t)arg3, (void*)(uintptr_t)arg4);
+        km_res = km_fn_ptr((const char*)(uintptr_t)arg1, (void*)(uintptr_t)arg2, (int32_t)arg3, (uint64_t)arg4);
     } else {
         errno = ENOSYS;
         km_res = -1;
@@ -6052,7 +6228,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidStrtoullL(JNIEnv* km_env, jclass km_clazz, jlong arg1, jlong arg2, jint arg3, jlong arg4) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(const char*, void*, int32_t, void*);
+    typedef uint64_t (*km_fn_t)(const char*, void*, int32_t, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6074,7 +6250,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
 #endif
     uint64_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((const char*)(uintptr_t)arg1, (void*)(uintptr_t)arg2, (int32_t)arg3, (void*)(uintptr_t)arg4);
+        km_res = km_fn_ptr((const char*)(uintptr_t)arg1, (void*)(uintptr_t)arg2, (int32_t)arg3, (uint64_t)arg4);
     } else {
         errno = ENOSYS;
         km_res = 0;
@@ -6085,7 +6261,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidStrtoqL(JNIEnv* km_env, jclass km_clazz, jlong arg1, jlong arg2, jint arg3, jlong arg4) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(const char*, void*, int32_t, void*);
+    typedef int64_t (*km_fn_t)(const char*, void*, int32_t, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6107,7 +6283,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
 #endif
     int64_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((const char*)(uintptr_t)arg1, (void*)(uintptr_t)arg2, (int32_t)arg3, (void*)(uintptr_t)arg4);
+        km_res = km_fn_ptr((const char*)(uintptr_t)arg1, (void*)(uintptr_t)arg2, (int32_t)arg3, (uint64_t)arg4);
     } else {
         errno = ENOSYS;
         km_res = -1;
@@ -6118,7 +6294,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidStrtouqL(JNIEnv* km_env, jclass km_clazz, jlong arg1, jlong arg2, jint arg3, jlong arg4) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(const char*, void*, int32_t, void*);
+    typedef uint64_t (*km_fn_t)(const char*, void*, int32_t, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6140,7 +6316,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
 #endif
     uint64_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((const char*)(uintptr_t)arg1, (void*)(uintptr_t)arg2, (int32_t)arg3, (void*)(uintptr_t)arg4);
+        km_res = km_fn_ptr((const char*)(uintptr_t)arg1, (void*)(uintptr_t)arg2, (int32_t)arg3, (uint64_t)arg4);
     } else {
         errno = ENOSYS;
         km_res = 0;
@@ -6151,7 +6327,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidMbCurMaxL(JNIEnv* km_env, jclass km_clazz, jlong arg1) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(void*);
+    typedef uint64_t (*km_fn_t)(uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6171,7 +6347,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
 #endif
     uint64_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((void*)(uintptr_t)arg1);
+        km_res = km_fn_ptr((uint64_t)arg1);
     } else {
         errno = ENOSYS;
         km_res = 0;
@@ -6182,7 +6358,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidMblenL(JNIEnv* km_env, jclass km_clazz, jlong arg1, jlong arg2, jlong arg3) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(const char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, uint64_t, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6204,7 +6380,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libc
 #endif
     int32_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((const char*)(uintptr_t)arg1, (uint64_t)arg2, (void*)(uintptr_t)arg3);
+        km_res = km_fn_ptr((const char*)(uintptr_t)arg1, (uint64_t)arg2, (uint64_t)arg3);
     } else {
         errno = ENOSYS;
         km_res = -1;
@@ -6215,7 +6391,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libc
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidMbstowcsL(JNIEnv* km_env, jclass km_clazz, jlong arg1, jlong arg2, jlong arg3, jlong arg4) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(void*, const char*, uint64_t, void*);
+    typedef uint64_t (*km_fn_t)(void*, const char*, uint64_t, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6237,7 +6413,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
 #endif
     uint64_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((void*)(uintptr_t)arg1, (const char*)(uintptr_t)arg2, (uint64_t)arg3, (void*)(uintptr_t)arg4);
+        km_res = km_fn_ptr((void*)(uintptr_t)arg1, (const char*)(uintptr_t)arg2, (uint64_t)arg3, (uint64_t)arg4);
     } else {
         errno = ENOSYS;
         km_res = 0;
@@ -6248,7 +6424,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidWctombL(JNIEnv* km_env, jclass km_clazz, jlong arg1, jint arg2, jlong arg3) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(char*, uint32_t, void*);
+    typedef int32_t (*km_fn_t)(char*, uint32_t, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6270,7 +6446,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libc
 #endif
     int32_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((char*)(uintptr_t)arg1, (uint32_t)arg2, (void*)(uintptr_t)arg3);
+        km_res = km_fn_ptr((char*)(uintptr_t)arg1, (uint32_t)arg2, (uint64_t)arg3);
     } else {
         errno = ENOSYS;
         km_res = -1;
@@ -6281,7 +6457,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libc
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidMbtowcL(JNIEnv* km_env, jclass km_clazz, jlong arg1, jlong arg2, jlong arg3, jlong arg4) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6303,7 +6479,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libc
 #endif
     int32_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((void*)(uintptr_t)arg1, (const char*)(uintptr_t)arg2, (uint64_t)arg3, (void*)(uintptr_t)arg4);
+        km_res = km_fn_ptr((void*)(uintptr_t)arg1, (const char*)(uintptr_t)arg2, (uint64_t)arg3, (uint64_t)arg4);
     } else {
         errno = ENOSYS;
         km_res = -1;
@@ -6314,7 +6490,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libc
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidWcstombsL(JNIEnv* km_env, jclass km_clazz, jlong arg1, jlong arg2, jlong arg3, jlong arg4) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(char*, void*, uint64_t, void*);
+    typedef uint64_t (*km_fn_t)(char*, void*, uint64_t, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6336,7 +6512,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
 #endif
     uint64_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((char*)(uintptr_t)arg1, (void*)(uintptr_t)arg2, (uint64_t)arg3, (void*)(uintptr_t)arg4);
+        km_res = km_fn_ptr((char*)(uintptr_t)arg1, (void*)(uintptr_t)arg2, (uint64_t)arg3, (uint64_t)arg4);
     } else {
         errno = ENOSYS;
         km_res = 0;
@@ -7634,7 +7810,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libc
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidStrcollL(JNIEnv* km_env, jclass km_clazz, jlong arg1, jlong arg2, jlong arg3) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(const char*, const char*, void*);
+    typedef int32_t (*km_fn_t)(const char*, const char*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7656,7 +7832,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libc
 #endif
     int32_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((const char*)(uintptr_t)arg1, (const char*)(uintptr_t)arg2, (void*)(uintptr_t)arg3);
+        km_res = km_fn_ptr((const char*)(uintptr_t)arg1, (const char*)(uintptr_t)arg2, (uint64_t)arg3);
     } else {
         errno = ENOSYS;
         km_res = -1;
@@ -7667,7 +7843,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libc
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidStrxfrmL(JNIEnv* km_env, jclass km_clazz, jlong arg1, jlong arg2, jlong arg3, jlong arg4) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(char*, const char*, uint64_t, void*);
+    typedef uint64_t (*km_fn_t)(char*, const char*, uint64_t, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7689,7 +7865,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
 #endif
     uint64_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((char*)(uintptr_t)arg1, (const char*)(uintptr_t)arg2, (uint64_t)arg3, (void*)(uintptr_t)arg4);
+        km_res = km_fn_ptr((char*)(uintptr_t)arg1, (const char*)(uintptr_t)arg2, (uint64_t)arg3, (uint64_t)arg4);
     } else {
         errno = ENOSYS;
         km_res = 0;
@@ -7700,7 +7876,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidStrerrorL(JNIEnv* km_env, jclass km_clazz, jint arg1, jlong arg2) {
     (void)km_env;
     (void)km_clazz;
-    typedef char* (*km_fn_t)(int32_t, void*);
+    typedef char* (*km_fn_t)(int32_t, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7722,7 +7898,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
 #endif
     char* km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((int32_t)arg1, (void*)(uintptr_t)arg2);
+        km_res = km_fn_ptr((int32_t)arg1, (uint64_t)arg2);
     } else {
         errno = ENOSYS;
         km_res = NULL;
@@ -9557,7 +9733,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidDuplocale(JNIEnv* km_env, jclass km_clazz, jlong arg1) {
     (void)km_env;
     (void)km_clazz;
-    typedef void* (*km_fn_t)(void*);
+    typedef uint64_t (*km_fn_t)(uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9577,20 +9753,20 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "duplocale");
     }
 #endif
-    void* km_res;
+    uint64_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((void*)(uintptr_t)arg1);
+        km_res = km_fn_ptr((uint64_t)arg1);
     } else {
         errno = ENOSYS;
-        km_res = NULL;
+        km_res = 0;
     }
-    return (jlong)(uintptr_t)km_res;
+    return (jlong)km_res;
 }
 
 JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidFreelocale(JNIEnv* km_env, jclass km_clazz, jlong arg1) {
     (void)km_env;
     (void)km_clazz;
-    typedef void (*km_fn_t)(void*);
+    typedef void (*km_fn_t)(uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9611,7 +9787,7 @@ JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libc
     }
 #endif
     if (km_fn_ptr != NULL) {
-        km_fn_ptr((void*)(uintptr_t)arg1);
+        km_fn_ptr((uint64_t)arg1);
     } else {
         errno = ENOSYS;
     }
@@ -9620,7 +9796,7 @@ JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libc
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidLocaleconvL(JNIEnv* km_env, jclass km_clazz, jlong arg1) {
     (void)km_env;
     (void)km_clazz;
-    typedef void* (*km_fn_t)(void*);
+    typedef void* (*km_fn_t)(uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9642,7 +9818,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
 #endif
     void* km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((void*)(uintptr_t)arg1);
+        km_res = km_fn_ptr((uint64_t)arg1);
     } else {
         errno = ENOSYS;
         km_res = NULL;
@@ -9653,7 +9829,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidNewlocale(JNIEnv* km_env, jclass km_clazz, jint arg1, jlong arg2, jlong arg3) {
     (void)km_env;
     (void)km_clazz;
-    typedef void* (*km_fn_t)(int32_t, const char*, void*);
+    typedef uint64_t (*km_fn_t)(int32_t, const char*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9673,14 +9849,14 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "newlocale");
     }
 #endif
-    void* km_res;
+    uint64_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((int32_t)arg1, (const char*)(uintptr_t)arg2, (void*)(uintptr_t)arg3);
+        km_res = km_fn_ptr((int32_t)arg1, (const char*)(uintptr_t)arg2, (uint64_t)arg3);
     } else {
         errno = ENOSYS;
-        km_res = NULL;
+        km_res = 0;
     }
-    return (jlong)(uintptr_t)km_res;
+    return (jlong)km_res;
 }
 
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidNlLanginfo(JNIEnv* km_env, jclass km_clazz, jlong item) {
@@ -9719,7 +9895,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_libcSolidNlLanginfoL(JNIEnv* km_env, jclass km_clazz, jlong item, jlong locale) {
     (void)km_env;
     (void)km_clazz;
-    typedef char* (*km_fn_t)(int64_t, void*);
+    typedef char* (*km_fn_t)(int64_t, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9741,7 +9917,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
 #endif
     char* km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((int64_t)item, (void*)(uintptr_t)locale);
+        km_res = km_fn_ptr((int64_t)item, (uint64_t)locale);
     } else {
         errno = ENOSYS;
         km_res = NULL;
@@ -9791,13 +9967,11 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_solid_SolidJniBridge_lib
     if (km_fn_ptr == NULL) {
         HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
         if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-        if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lseek");
-        if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lseek");
+        if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lseeki64");
         if (km_fn_ptr == NULL) {
             HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
             if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lseek");
-            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lseek");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lseeki64");
         }
     }
 #else

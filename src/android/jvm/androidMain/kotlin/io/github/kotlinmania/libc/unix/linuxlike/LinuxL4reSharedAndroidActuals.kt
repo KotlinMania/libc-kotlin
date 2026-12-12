@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.linuxlike
 
@@ -18,6 +18,7 @@ import io.github.kotlinmania.libc.unix.linuxlike.android.b64.SocklenT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.NfdsT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.NlItem
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.OffT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -225,7 +226,7 @@ private object UnixLinuxlikeLinuxL4reSharedJniBridge {
     external fun libcUnixLinuxlikeLinuxL4reSharedSigsuspend(mask: Long): Int
 
     @JvmStatic
-    external fun libcUnixLinuxlikeLinuxL4reSharedGetgrgidR(gid: Short, grp: Long, buf: Long, buflen: Long, result: Long): Int
+    external fun libcUnixLinuxlikeLinuxL4reSharedGetgrgidR(gid: Int, grp: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
     external fun libcUnixLinuxlikeLinuxL4reSharedSemClose(sem: Long): Int
@@ -234,7 +235,7 @@ private object UnixLinuxlikeLinuxL4reSharedJniBridge {
     external fun libcUnixLinuxlikeLinuxL4reSharedGetgrnamR(name: Long, grp: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
-    external fun libcUnixLinuxlikeLinuxL4reSharedInitgroups(user: Long, group: Short): Int
+    external fun libcUnixLinuxlikeLinuxL4reSharedInitgroups(user: Long, group: Int): Int
 
     @JvmStatic
     external fun libcUnixLinuxlikeLinuxL4reSharedSemOpen(name: Long, oflag: Int, kmVac: Int, kmVa0: Long, kmVa1: Long, kmVa2: Long, kmVa3: Long): Long
@@ -252,7 +253,7 @@ private object UnixLinuxlikeLinuxL4reSharedJniBridge {
     external fun libcUnixLinuxlikeLinuxL4reSharedSigwait(set: Long, sig: Long): Int
 
     @JvmStatic
-    external fun libcUnixLinuxlikeLinuxL4reSharedGetgrgid(gid: Short): Long
+    external fun libcUnixLinuxlikeLinuxL4reSharedGetgrgid(gid: Int): Long
 
     @JvmStatic
     external fun libcUnixLinuxlikeLinuxL4reSharedPopen(command: Long, mode: Long): Long
@@ -485,8 +486,8 @@ public actual fun errnoLocation(): MutPtr =
 public actual fun mremap(addr: MutPtr, len: SizeT, newLen: SizeT, flags: CInt, vararg variadicArgs: Long): MutPtr =
     MutPtr(UnixLinuxlikeLinuxL4reSharedJniBridge.libcUnixLinuxlikeLinuxL4reSharedMremap(addr.rawAddress, len.toLong(), newLen.toLong(), flags, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L))
 
-public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: GlobErrfuncCallback?, pglob: MutPtr): CInt =
-    UnixLinuxlikeLinuxL4reSharedJniBridge.libcUnixLinuxlikeLinuxL4reSharedGlob(pattern.rawAddress, flags, 0L, pglob.rawAddress)
+public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
+    UnixLinuxlikeLinuxL4reSharedJniBridge.libcUnixLinuxlikeLinuxL4reSharedGlob(pattern.rawAddress, flags, (errfunc?.rawAddress ?: 0L), pglob.rawAddress)
 
 public actual fun globfree(pglob: MutPtr) {
     UnixLinuxlikeLinuxL4reSharedJniBridge.libcUnixLinuxlikeLinuxL4reSharedGlobfree(pglob.rawAddress)
@@ -551,7 +552,7 @@ public actual fun sigsuspend(mask: ConstPtr): CInt =
     UnixLinuxlikeLinuxL4reSharedJniBridge.libcUnixLinuxlikeLinuxL4reSharedSigsuspend(mask.rawAddress)
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixLinuxlikeLinuxL4reSharedJniBridge.libcUnixLinuxlikeLinuxL4reSharedGetgrgidR(gid.toShort(), grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixLinuxlikeLinuxL4reSharedJniBridge.libcUnixLinuxlikeLinuxL4reSharedGetgrgidR(gid.toInt(), grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun semClose(sem: MutPtr): CInt =
     UnixLinuxlikeLinuxL4reSharedJniBridge.libcUnixLinuxlikeLinuxL4reSharedSemClose(sem.rawAddress)
@@ -560,7 +561,7 @@ public actual fun getgrnamR(name: ConstPtr, grp: MutPtr, buf: MutPtr, buflen: Si
     UnixLinuxlikeLinuxL4reSharedJniBridge.libcUnixLinuxlikeLinuxL4reSharedGetgrnamR(name.rawAddress, grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun initgroups(user: ConstPtr, group: GidT): CInt =
-    UnixLinuxlikeLinuxL4reSharedJniBridge.libcUnixLinuxlikeLinuxL4reSharedInitgroups(user.rawAddress, group.toShort())
+    UnixLinuxlikeLinuxL4reSharedJniBridge.libcUnixLinuxlikeLinuxL4reSharedInitgroups(user.rawAddress, group.toInt())
 
 public actual fun semOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MutPtr =
     MutPtr(UnixLinuxlikeLinuxL4reSharedJniBridge.libcUnixLinuxlikeLinuxL4reSharedSemOpen(name.rawAddress, oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L))
@@ -578,7 +579,7 @@ public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
     UnixLinuxlikeLinuxL4reSharedJniBridge.libcUnixLinuxlikeLinuxL4reSharedSigwait(set.rawAddress, sig.rawAddress)
 
 public actual fun getgrgid(gid: GidT): MutPtr =
-    MutPtr(UnixLinuxlikeLinuxL4reSharedJniBridge.libcUnixLinuxlikeLinuxL4reSharedGetgrgid(gid.toShort()))
+    MutPtr(UnixLinuxlikeLinuxL4reSharedJniBridge.libcUnixLinuxlikeLinuxL4reSharedGetgrgid(gid.toInt()))
 
 public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
     MutPtr(UnixLinuxlikeLinuxL4reSharedJniBridge.libcUnixLinuxlikeLinuxL4reSharedPopen(command.rawAddress, mode.rawAddress))
@@ -586,8 +587,8 @@ public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
 public actual fun faccessat(dirfd: CInt, pathname: ConstPtr, mode: CInt, flags: CInt): CInt =
     UnixLinuxlikeLinuxL4reSharedJniBridge.libcUnixLinuxlikeLinuxL4reSharedFaccessat(dirfd, pathname.rawAddress, mode, flags)
 
-public actual fun dlIteratePhdr(callback: DlIteratePhdrCallbackCallback?, data: MutPtr): CInt =
-    UnixLinuxlikeLinuxL4reSharedJniBridge.libcUnixLinuxlikeLinuxL4reSharedDlIteratePhdr(0L, data.rawAddress)
+public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
+    UnixLinuxlikeLinuxL4reSharedJniBridge.libcUnixLinuxlikeLinuxL4reSharedDlIteratePhdr((callback?.rawAddress ?: 0L), data.rawAddress)
 
 public actual fun setmntent(filename: ConstPtr, ty: ConstPtr): MutPtr =
     MutPtr(UnixLinuxlikeLinuxL4reSharedJniBridge.libcUnixLinuxlikeLinuxL4reSharedSetmntent(filename.rawAddress, ty.rawAddress))

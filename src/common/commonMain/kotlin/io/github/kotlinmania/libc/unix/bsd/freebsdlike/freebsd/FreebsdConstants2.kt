@@ -299,9 +299,9 @@ public val RB_PROBE: CInt = 0x10000000
 public val RB_MULTIPLE: CInt = 0x20000000
 
 // netinet/inPcb.h
-public val INC_ISIPV6: CUchar = 0x01u
+public val INC_ISIPV6: CUchar = 0x01u.toUByte()
 
-public val INC_IPV6MINMTU: CUchar = 0x02u
+public val INC_IPV6MINMTU: CUchar = 0x02u.toUByte()
 
 // sys/time.h
 public val CLOCK_BOOTTIME: ClockidT = CLOCK_UPTIME

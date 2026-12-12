@@ -224,51 +224,51 @@ public val O_NOCTTY: CInt = 32768
 
 public val O_DIRECT: CInt = 0x00010000
 
-public val S_IFIFO: ModeT = 4096u
+public val S_IFIFO: ModeT = 4096u.toUShort()
 
-public val S_IFCHR: ModeT = 8192u
+public val S_IFCHR: ModeT = 8192u.toUShort()
 
-public val S_IFBLK: ModeT = 24576u
+public val S_IFBLK: ModeT = 24576u.toUShort()
 
-public val S_IFDIR: ModeT = 16384u
+public val S_IFDIR: ModeT = 16384u.toUShort()
 
-public val S_IFREG: ModeT = 32768u
+public val S_IFREG: ModeT = 32768u.toUShort()
 
-public val S_IFLNK: ModeT = 40960u
+public val S_IFLNK: ModeT = 40960u.toUShort()
 
-public val S_IFSOCK: ModeT = 49152u
+public val S_IFSOCK: ModeT = 49152u.toUShort()
 
-public val S_IFMT: ModeT = 61440u
+public val S_IFMT: ModeT = 61440u.toUShort()
 
-public val S_IEXEC: ModeT = 64u
+public val S_IEXEC: ModeT = 64u.toUShort()
 
-public val S_IWRITE: ModeT = 128u
+public val S_IWRITE: ModeT = 128u.toUShort()
 
-public val S_IREAD: ModeT = 256u
+public val S_IREAD: ModeT = 256u.toUShort()
 
-public val S_IRWXU: ModeT = 448u
+public val S_IRWXU: ModeT = 448u.toUShort()
 
-public val S_IXUSR: ModeT = 64u
+public val S_IXUSR: ModeT = 64u.toUShort()
 
-public val S_IWUSR: ModeT = 128u
+public val S_IWUSR: ModeT = 128u.toUShort()
 
-public val S_IRUSR: ModeT = 256u
+public val S_IRUSR: ModeT = 256u.toUShort()
 
-public val S_IRWXG: ModeT = 56u
+public val S_IRWXG: ModeT = 56u.toUShort()
 
-public val S_IXGRP: ModeT = 8u
+public val S_IXGRP: ModeT = 8u.toUShort()
 
-public val S_IWGRP: ModeT = 16u
+public val S_IWGRP: ModeT = 16u.toUShort()
 
-public val S_IRGRP: ModeT = 32u
+public val S_IRGRP: ModeT = 32u.toUShort()
 
-public val S_IRWXO: ModeT = 7u
+public val S_IRWXO: ModeT = 7u.toUShort()
 
-public val S_IXOTH: ModeT = 1u
+public val S_IXOTH: ModeT = 1u.toUShort()
 
-public val S_IWOTH: ModeT = 2u
+public val S_IWOTH: ModeT = 2u.toUShort()
 
-public val S_IROTH: ModeT = 4u
+public val S_IROTH: ModeT = 4u.toUShort()
 
 public val F_OK: CInt = 0
 
@@ -1651,9 +1651,9 @@ public val SIZEOF_LONG: Int = sizeOf<CLong>(typeLayoutT = PrimitiveLayouts.I64)
 public val BPF_ALIGNMENT: Int = SIZEOF_LONG
 
 // Values for rtprio struct (prio field) and syscall (function argument)
-public val RTP_PRIO_MIN: CUshort = 0u
+public val RTP_PRIO_MIN: CUshort = 0u.toUShort()
 
-public val RTP_PRIO_MAX: CUshort = 31u
+public val RTP_PRIO_MAX: CUshort = 31u.toUShort()
 
 public val RTP_LOOKUP: CInt = 0
 

@@ -1,8 +1,9 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.psp
 
 import io.github.kotlinmania.libc.*
+import io.github.kotlinmania.libc.psp.cinterop.libcPspQueryIntrHandlerInfo
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceAtracAddStreamData
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceAtracDecodeData
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceAtracGetAtracID
@@ -27,10 +28,14 @@ import io.github.kotlinmania.libc.psp.cinterop.libcPspSceAtracSetHalfwayBufferAn
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceAtracSetLoopNum
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceAtracSetSecondBuffer
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceAudioChRelease
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceAudioChReserve
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceAudioChangeChannelConfig
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceAudioChangeChannelVolume
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceAudioGetChannelRestLen
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceAudioGetChannelRestLength
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceAudioGetInputLength
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceAudioInput
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceAudioInputBlocking
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceAudioInputInit
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceAudioInputInitEx
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceAudioOutput
@@ -44,6 +49,7 @@ import io.github.kotlinmania.libc.psp.cinterop.libcPspSceAudioOutputPanned
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceAudioOutputPannedBlocking
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceAudioPollInputEnd
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceAudioSRCChRelease
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceAudioSRCChReserve
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceAudioSRCOutputBlocking
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceAudioSetChannelDataLen
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceAudioWaitInputEnd
@@ -58,35 +64,45 @@ import io.github.kotlinmania.libc.psp.cinterop.libcPspSceCtrlReadBufferPositive
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceCtrlReadLatch
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceCtrlSetIdleCancelThreshold
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceCtrlSetSamplingCycle
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceCtrlSetSamplingMode
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceDisplayGetAccumulatedHcount
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceDisplayGetCurrentHcount
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceDisplayGetFrameBuf
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceDisplayGetFramePerSec
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceDisplayGetMode
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceDisplayGetVcount
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceDisplayIsForeground
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceDisplayIsVblank
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceDisplaySetFrameBuf
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceDisplaySetMode
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceDisplayWaitVblank
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceDisplayWaitVblankCB
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceDisplayWaitVblankStart
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceDisplayWaitVblankStartCB
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGeBreak
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGeContinue
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGeDrawSync
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGeEdramGetAddr
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGeEdramGetSize
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGeEdramSetAddrTranslation
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGeGetCmd
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGeGetMtx
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGeGetStack
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGeListDeQueue
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGeListEnQueue
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGeListEnQueueHead
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGeListSync
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGeListUpdateStallAddr
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGeRestoreContext
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGeSaveContext
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGeSetCallback
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGeUnsetCallback
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuAlphaFunc
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuAmbient
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuAmbientColor
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuBeginObject
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuBlendFunc
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuBoneMatrix
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuBreak
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuCallList
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuCallMode
@@ -96,57 +112,106 @@ import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuClearColor
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuClearDepth
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuClearStencil
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuClutLoad
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuClutMode
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuColor
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuColorFunc
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuColorMaterial
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuContinue
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuCopyImage
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuDepthBuffer
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuDepthFunc
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuDepthMask
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuDepthOffset
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuDepthRange
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuDisable
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuDispBuffer
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuDisplay
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuDrawArray
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuDrawArrayN
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuDrawBezier
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuDrawBuffer
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuDrawBufferList
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuDrawSpline
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuEnable
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuEndObject
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuFinish
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuFinishId
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuFog
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuFrontFace
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuGetAllStatus
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuGetMemory
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuGetStatus
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuInit
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuLight
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuLightAtt
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuLightColor
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuLightMode
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuLightSpot
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuLogicalOp
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuMaterial
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuModelColor
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuMorphWeight
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuOffset
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuPatchDivide
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuPatchFrontFace
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuPatchPrim
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuPixelMask
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuScissor
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuSendCommandf
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuSendCommandi
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuSendList
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuSetAllStatus
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuSetCallback
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuSetDither
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuSetMatrix
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuSetStatus
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuShadeModel
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuSignal
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuSpecular
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuStart
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuStencilFunc
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuStencilOp
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuSwapBuffers
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuSync
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuTerm
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuTexEnvColor
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuTexFilter
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuTexFlush
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuTexFunc
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuTexImage
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuTexLevelMode
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuTexMapMode
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuTexMode
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuTexOffset
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuTexProjMapMode
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuTexScale
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuTexSlope
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuTexSync
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuTexWrap
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGuViewport
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGumDrawArray
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGumDrawArrayN
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGumDrawBezier
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGumDrawSpline
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGumFastInverse
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGumFullInverse
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGumLoadIdentity
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGumLoadMatrix
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGumLookAt
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGumMatrixMode
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGumMultMatrix
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGumOrtho
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGumPerspective
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGumPopMatrix
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGumPushMatrix
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGumRotateX
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGumRotateXYZ
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGumRotateY
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGumRotateZ
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGumRotateZYX
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGumScale
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGumStoreMatrix
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGumTranslate
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceGumUpdateMatrix
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceHprmIsHeadphoneExist
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceHprmIsMicrophoneExist
@@ -158,6 +223,8 @@ import io.github.kotlinmania.libc.psp.cinterop.libcPspSceHttpAbortRequest
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceHttpAddExtraHeader
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceHttpCreateConnection
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceHttpCreateConnectionWithURL
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceHttpCreateRequest
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceHttpCreateRequestWithURL
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceHttpCreateTemplate
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceHttpDeleteConnection
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceHttpDeleteHeader
@@ -198,28 +265,77 @@ import io.github.kotlinmania.libc.psp.cinterop.libcPspSceHttpSetSendTimeOut
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceHttpsEnd
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceHttpsInit
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceHttpsLoadDefaultCert
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoAssign
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoCancel
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoChangeAsyncPriority
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoChdir
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoChstat
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoClose
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoCloseAsync
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoDclose
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoDevctl
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoDopen
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoDread
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoGetAsyncStat
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoGetDevType
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoGetstat
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoIoctl
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoIoctlAsync
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoLseek
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoLseek32
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoLseek32Async
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoLseekAsync
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoMkdir
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoOpen
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoOpenAsync
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoPollAsync
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoRead
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoReadAsync
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoRemove
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoRename
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoRmdir
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoSetAsyncCallback
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoSync
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoUnassign
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoWaitAsync
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoWaitAsyncCB
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoWrite
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceIoWriteAsync
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceJpegCreateMJpeg
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceJpegDecodeMJpeg
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceJpegDeleteMJpeg
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceJpegFinishMJpeg
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceJpegInitMJpeg
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelAllocPartitionMemory
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelAllocateFpl
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelAllocateFplCB
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelAllocateVpl
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelAllocateVplCB
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelCancelAlarm
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelCancelCallback
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelCancelFpl
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelCancelMsgPipe
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelCancelReceiveMbx
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelCancelVTimerHandler
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelCancelVpl
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelCancelWakeupThread
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelChangeCurrentThreadAttr
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelChangeThreadPriority
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelCheckCallback
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelCheckThreadStack
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelClearEventFlag
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelCpuResumeIntr
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelCpuResumeIntrWithSync
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelCpuSuspendIntr
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelCreateCallback
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelCreateEventFlag
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelCreateFpl
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelCreateMbx
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelCreateMsgPipe
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelCreateSema
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelCreateThread
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelCreateVTimer
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelCreateVpl
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelDcacheInvalidateRange
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelDcacheWritebackAll
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelDcacheWritebackInvalidateAll
@@ -229,19 +345,41 @@ import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelDelaySysClockThre
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelDelaySysClockThreadCB
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelDelayThread
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelDelayThreadCB
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelDeleteCallback
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelDeleteEventFlag
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelDeleteFpl
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelDeleteMbx
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelDeleteMsgPipe
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelDeleteSema
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelDeleteThread
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelDeleteVTimer
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelDeleteVpl
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelDevkitVersion
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelDisableSubIntr
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelEnableSubIntr
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelExitDeleteThread
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelExitGame
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelExitThread
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelFreeFpl
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelFreePartitionMemory
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelFreeVpl
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelGetBlockHeadAddr
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelGetCallbackCount
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelGetCompiledSdkVersion
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelGetModuleIdList
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelGetSystemTime
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelGetSystemTimeLow
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelGetSystemTimeWide
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelGetThreadCurrentPriority
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelGetThreadExitStatus
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelGetThreadId
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelGetThreadStackFreeSize
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelGetThreadmanIdList
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelGetThreadmanIdType
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelGetVTimerBase
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelGetVTimerBaseWide
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelGetVTimerTime
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelGetVTimerTimeWide
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelIcacheInvalidateAll
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelIcacheInvalidateRange
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelIsCpuIntrEnable
@@ -250,25 +388,82 @@ import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelLibcClock
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelLibcGettimeofday
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelLibcTime
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelLoadExec
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelLoadModule
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelLoadModuleBufferUsbWlan
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelLoadModuleByID
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelLoadModuleMs
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelMaxFreeMemSize
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelNotifyCallback
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelPollEventFlag
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelPollMbx
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelPollSema
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelQueryModuleInfo
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelReceiveMbx
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelReceiveMbxCB
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelReceiveMsgPipe
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelReceiveMsgPipeCB
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelReferAlarmStatus
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelReferCallbackStatus
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelReferEventFlagStatus
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelReferFplStatus
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelReferGlobalProfiler
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelReferMbxStatus
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelReferMsgPipeStatus
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelReferSemaStatus
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelReferSystemStatus
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelReferThreadEventHandlerStatus
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelReferThreadProfiler
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelReferThreadRunStatus
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelReferThreadStatus
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelReferVTimerStatus
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelReferVplStatus
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelRegisterExitCallback
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelRegisterSubIntrHandler
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelRegisterThreadEventHandler
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelReleaseSubIntrHandler
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelReleaseThreadEventHandler
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelReleaseWaitThread
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelResumeDispatchThread
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelResumeThread
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelRotateThreadReadyQueue
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelSelfStopUnloadModule
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelSendMbx
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelSendMsgPipe
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelSendMsgPipeCB
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelSetAlarm
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelSetCompiledSdkVersion
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelSetEventFlag
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelSetSysClockAlarm
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelSetVTimerHandler
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelSetVTimerHandlerWide
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelSetVTimerTime
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelSetVTimerTimeWide
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelSignalSema
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelSleepThread
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelSleepThreadCB
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelStartModule
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelStartThread
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelStartVTimer
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelStderr
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelStdin
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelStdout
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelStopModule
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelStopUnloadSelfModule
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelStopVTimer
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelSuspendDispatchThread
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelSuspendThread
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelSysClock2USec
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelSysClock2USecWide
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelTerminateDeleteThread
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelTerminateThread
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelTotalFreeMemSize
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelTryAllocateFpl
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelTryAllocateVpl
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelTryReceiveMsgPipe
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelTrySendMsgPipe
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelUSec2SysClock
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelUSec2SysClockWide
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelUnloadModule
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelUtilsMd5BlockInit
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelUtilsMd5BlockResult
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelUtilsMd5BlockUpdate
@@ -282,21 +477,58 @@ import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelUtilsSha1Digest
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelVolatileMemLock
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelVolatileMemTryLock
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelVolatileMemUnlock
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelWaitEventFlag
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelWaitEventFlagCB
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelWaitSema
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelWaitSemaCB
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelWaitThreadEnd
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelWaitThreadEndCB
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceKernelWakeupThread
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMp3CheckStreamDataNeeded
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMp3Decode
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMp3GetBitRate
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMp3GetInfoToAddStreamData
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMp3GetLoopNum
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMp3GetMaxOutputSample
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMp3GetMp3ChannelNum
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMp3GetSamplingRate
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMp3GetSumDecodedSample
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMp3Init
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMp3InitResource
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMp3NotifyAddStreamData
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMp3ReleaseMp3Handle
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMp3ReserveMp3Handle
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMp3ResetPlayPosition
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMp3SetLoopNum
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMp3TermResource
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegAtracDecode
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegAvcDecode
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegAvcDecodeMode
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegAvcDecodeStop
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegBaseCscInit
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegBaseCscVme
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegBaseYCrCbCopyVme
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegCreate
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegDelete
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegFinish
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegFlushAllStream
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegFreeAvcEsBuf
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegGetAtracAu
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegGetAvcAu
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegInit
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegInitAu
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegMallocAvcEsBuf
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegQueryAtracEsSize
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegQueryMemSize
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegQueryStreamOffset
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegQueryStreamSize
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegRegistStream
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegRingbufferAvailableSize
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegRingbufferConstruct
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegRingbufferDestruct
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegRingbufferPut
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegRingbufferQueryMemSize
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegUnRegistStream
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceMpegbaseBea18f91
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceNetAdhocGameModeCreateMaster
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceNetAdhocGameModeCreateReplica
@@ -310,6 +542,7 @@ import io.github.kotlinmania.libc.psp.cinterop.libcPspSceNetAdhocInit
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceNetAdhocMatchingAbortSendData
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceNetAdhocMatchingCancelTarget
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceNetAdhocMatchingCancelTargetWithOpt
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceNetAdhocMatchingCreate
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceNetAdhocMatchingDelete
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceNetAdhocMatchingGetHelloOpt
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceNetAdhocMatchingGetMembers
@@ -360,6 +593,7 @@ import io.github.kotlinmania.libc.psp.cinterop.libcPspSceNetApctlAddHandler
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceNetApctlConnect
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceNetApctlDelHandler
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceNetApctlDisconnect
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceNetApctlGetInfo
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceNetApctlGetState
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceNetApctlInit
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceNetApctlTerm
@@ -415,15 +649,31 @@ import io.github.kotlinmania.libc.psp.cinterop.libcPspScePowerIsBatteryExist
 import io.github.kotlinmania.libc.psp.cinterop.libcPspScePowerIsLowBattery
 import io.github.kotlinmania.libc.psp.cinterop.libcPspScePowerIsPowerOnline
 import io.github.kotlinmania.libc.psp.cinterop.libcPspScePowerLock
+import io.github.kotlinmania.libc.psp.cinterop.libcPspScePowerRegisterCallback
 import io.github.kotlinmania.libc.psp.cinterop.libcPspScePowerRequestStandby
 import io.github.kotlinmania.libc.psp.cinterop.libcPspScePowerRequestSuspend
 import io.github.kotlinmania.libc.psp.cinterop.libcPspScePowerSetBusClockFrequency
 import io.github.kotlinmania.libc.psp.cinterop.libcPspScePowerSetClockFrequency
 import io.github.kotlinmania.libc.psp.cinterop.libcPspScePowerSetCpuClockFrequency
+import io.github.kotlinmania.libc.psp.cinterop.libcPspScePowerTick
 import io.github.kotlinmania.libc.psp.cinterop.libcPspScePowerUnlock
 import io.github.kotlinmania.libc.psp.cinterop.libcPspScePowerUnregisterCallback
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceRegCloseCategory
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceRegCloseRegistry
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceRegCreateKey
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceRegFlushCategory
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceRegFlushRegistry
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceRegGetKeyInfo
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceRegGetKeyInfoByName
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceRegGetKeyValue
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceRegGetKeyValueByName
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceRegGetKeys
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceRegGetKeysNum
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceRegOpenCategory
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceRegOpenRegistry
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceRegRemoveCategory
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceRegRemoveRegistry
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceRegSetKeyValue
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceRtcCheckValid
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceRtcCompareTick
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceRtcConvertLocalTimeToUTC
@@ -496,6 +746,8 @@ import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUsbCamReadVideoFrame
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUsbCamReadVideoFrameBlocking
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUsbCamSetBrightness
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUsbCamSetContrast
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUsbCamSetEvLevel
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUsbCamSetImageEffectMode
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUsbCamSetReverseMode
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUsbCamSetSaturation
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUsbCamSetSharpness
@@ -518,6 +770,7 @@ import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUsbGetDrvState
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUsbGetState
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUsbStart
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUsbStop
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUsbstorBootRegisterNotify
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUsbstorBootSetCapacity
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUsbstorBootUnregisterNotify
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilityCheckNetParam
@@ -528,10 +781,17 @@ import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilityGameSharingGetSt
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilityGameSharingInitStart
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilityGameSharingShutdownStart
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilityGameSharingUpdate
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilityGetNetParam
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilityGetSystemParamInt
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilityGetSystemParamString
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilityHtmlViewerGetStatus
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilityHtmlViewerInitStart
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilityHtmlViewerShutdownStart
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilityHtmlViewerUpdate
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilityLoadAvModule
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilityLoadModule
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilityLoadNetModule
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilityLoadUsbModule
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilityMsgDialogAbort
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilityMsgDialogGetStatus
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilityMsgDialogInitStart
@@ -549,19 +809,30 @@ import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilitySavedataGetStatu
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilitySavedataInitStart
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilitySavedataShutdownStart
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilitySavedataUpdate
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilitySetNetParam
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilitySetSystemParamInt
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilitySetSystemParamString
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilityUnloadAvModule
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilityUnloadModule
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilityUnloadNetModule
+import io.github.kotlinmania.libc.psp.cinterop.libcPspSceUtilityUnloadUsbModule
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceWlanDevAttach
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceWlanDevDetach
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceWlanDevIsPowerOn
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceWlanGetEtherAddr
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceWlanGetSwitchState
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAlloc
+import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
 public actual fun sceAudioChReserve(channel: Int, sampleCount: Int, format: AudioFormat): Int =
-    0
+    libcPspSceAudioChReserve(channel, sampleCount, format.toUInt())
 
 public actual fun sceAudioChRelease(channel: Int): Int =
     libcPspSceAudioChRelease(channel)
@@ -588,7 +859,7 @@ public actual fun sceAudioSetChannelDataLen(channel: Int, sampleCount: Int): Int
     libcPspSceAudioSetChannelDataLen(channel, sampleCount)
 
 public actual fun sceAudioChangeChannelConfig(channel: Int, format: AudioFormat): Int =
-    0
+    libcPspSceAudioChangeChannelConfig(channel, format.toUInt())
 
 public actual fun sceAudioChangeChannelVolume(channel: Int, leftVol: Int, rightVol: Int): Int =
     libcPspSceAudioChangeChannelVolume(channel, leftVol, rightVol)
@@ -609,7 +880,7 @@ public actual fun sceAudioOutput2GetRestSample(): Int =
     libcPspSceAudioOutput2GetRestSample()
 
 public actual fun sceAudioSRCChReserve(sampleCount: Int, freq: AudioOutputFrequency, channels: Int): Int =
-    0
+    libcPspSceAudioSRCChReserve(sampleCount, freq.toInt(), channels)
 
 public actual fun sceAudioSRCChRelease(): Int =
     libcPspSceAudioSRCChRelease()
@@ -624,9 +895,11 @@ public actual fun sceAudioInputInitEx(params: MutPtr): Int =
     libcPspSceAudioInputInitEx(params.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceAudioInputBlocking(sampleCount: Int, freq: AudioInputFrequency, buf: MutPtr) {
+    libcPspSceAudioInputBlocking(sampleCount, freq.toInt(), buf.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun sceAudioInput(sampleCount: Int, freq: AudioInputFrequency, buf: MutPtr) {
+    libcPspSceAudioInput(sampleCount, freq.toInt(), buf.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun sceAudioGetInputLength(): Int =
@@ -714,7 +987,7 @@ public actual fun sceCtrlGetSamplingCycle(pcycle: MutPtr): Int =
     libcPspSceCtrlGetSamplingCycle(pcycle.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceCtrlSetSamplingMode(mode: CtrlMode): Int =
-    0
+    libcPspSceCtrlSetSamplingMode(mode.toUInt())
 
 public actual fun sceCtrlGetSamplingMode(pmode: MutPtr): Int =
     libcPspSceCtrlGetSamplingMode(pmode.rawAddress.toCPointer<ByteVar>())
@@ -744,16 +1017,16 @@ public actual fun sceCtrlGetIdleCancelThreshold(idlereset: MutPtr, idleback: Mut
     libcPspSceCtrlGetIdleCancelThreshold(idlereset.rawAddress.toCPointer<ByteVar>(), idleback.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceDisplaySetMode(mode: DisplayMode, width: ULong, height: ULong): UInt =
-    0u
+    libcPspSceDisplaySetMode(mode.toUInt(), width, height)
 
 public actual fun sceDisplayGetMode(pmode: MutPtr, pwidth: MutPtr, pheight: MutPtr): Int =
     libcPspSceDisplayGetMode(pmode.rawAddress.toCPointer<ByteVar>(), pwidth.rawAddress.toCPointer<ByteVar>(), pheight.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceDisplaySetFrameBuf(topAddr: ConstPtr, bufferWidth: ULong, pixelFormat: DisplayPixelFormat, sync: DisplaySetBufSync): UInt =
-    0u
+    libcPspSceDisplaySetFrameBuf(topAddr.rawAddress.toCPointer<ByteVar>(), bufferWidth, pixelFormat.toUInt(), sync.toUInt())
 
 public actual fun sceDisplayGetFrameBuf(topAddr: MutPtr, bufferWidth: MutPtr, pixelFormat: MutPtr, sync: DisplaySetBufSync): Int =
-    0
+    libcPspSceDisplayGetFrameBuf(topAddr.rawAddress.toCPointer<ByteVar>(), bufferWidth.rawAddress.toCPointer<ByteVar>(), pixelFormat.rawAddress.toCPointer<ByteVar>(), sync.toUInt())
 
 public actual fun sceDisplayGetVcount(): UInt =
     libcPspSceDisplayGetVcount()
@@ -798,7 +1071,7 @@ public actual fun sceGeGetCmd(cmd: Int): UInt =
     libcPspSceGeGetCmd(cmd)
 
 public actual fun sceGeGetMtx(type: GeMatrixType, matrix: MutPtr): Int =
-    0
+    libcPspSceGeGetMtx(type.toInt(), matrix.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceGeGetStack(stackId: Int, stack: MutPtr): Int =
     libcPspSceGeGetStack(stackId, stack.rawAddress.toCPointer<ByteVar>())
@@ -822,10 +1095,10 @@ public actual fun sceGeListUpdateStallAddr(qid: Int, stall: MutPtr): Int =
     libcPspSceGeListUpdateStallAddr(qid, stall.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceGeListSync(qid: Int, syncType: Int): GeListState =
-    GeListState.entries.first()
+    GeListState.fromValue(libcPspSceGeListSync(qid, syncType))
 
 public actual fun sceGeDrawSync(syncType: Int): GeListState =
-    GeListState.entries.first()
+    GeListState.fromValue(libcPspSceGeDrawSync(syncType))
 
 public actual fun sceGeBreak(mode: Int, pParam: MutPtr): Int =
     libcPspSceGeBreak(mode, pParam.rawAddress.toCPointer<ByteVar>())
@@ -844,19 +1117,19 @@ public actual fun sceKernelExitGame() {
 }
 
 public actual fun sceKernelRegisterExitCallback(id: SceUid): Int =
-    0
+    libcPspSceKernelRegisterExitCallback(id.value)
 
 public actual fun sceKernelLoadExec(file: ConstPtr, param: MutPtr): Int =
     libcPspSceKernelLoadExec(file.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelAllocPartitionMemory(partition: SceSysMemPartitionId, name: ConstPtr, type: SceSysMemBlockTypes, size: UInt, addr: MutPtr): SceUid =
-    SceUid()
+    SceUid(libcPspSceKernelAllocPartitionMemory(partition.toInt(), name.rawAddress.toCPointer<ByteVar>(), type.toInt(), size, addr.rawAddress.toCPointer<ByteVar>()))
 
 public actual fun sceKernelGetBlockHeadAddr(blockid: SceUid): MutPtr =
-    MutPtr(0L)
+    MutPtr(libcPspSceKernelGetBlockHeadAddr(blockid.value)?.toLong() ?: 0L)
 
 public actual fun sceKernelFreePartitionMemory(blockid: SceUid): Int =
-    0
+    libcPspSceKernelFreePartitionMemory(blockid.value)
 
 public actual fun sceKernelTotalFreeMemSize(): ULong =
     libcPspSceKernelTotalFreeMemSize()
@@ -953,7 +1226,7 @@ public actual fun sceKernelDisableSubIntr(intNo: Int, no: Int): Int =
     libcPspSceKernelDisableSubIntr(intNo, no)
 
 public actual fun queryIntrHandlerInfo(intrCode: SceUid, subIntrCode: SceUid, data: MutPtr): Int =
-    0
+    libcPspQueryIntrHandlerInfo(intrCode.value, subIntrCode.value, data.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelCpuSuspendIntr(): UInt =
     libcPspSceKernelCpuSuspendIntr()
@@ -973,25 +1246,25 @@ public actual fun sceKernelIsCpuIntrEnable(): Int =
     libcPspSceKernelIsCpuIntrEnable()
 
 public actual fun sceKernelLoadModule(path: ConstPtr, flags: Int, option: MutPtr): SceUid =
-    SceUid()
+    SceUid(libcPspSceKernelLoadModule(path.rawAddress.toCPointer<ByteVar>(), flags, option.rawAddress.toCPointer<ByteVar>()))
 
 public actual fun sceKernelLoadModuleMs(path: ConstPtr, flags: Int, option: MutPtr): SceUid =
-    SceUid()
+    SceUid(libcPspSceKernelLoadModuleMs(path.rawAddress.toCPointer<ByteVar>(), flags, option.rawAddress.toCPointer<ByteVar>()))
 
 public actual fun sceKernelLoadModuleByID(fid: SceUid, flags: Int, option: MutPtr): SceUid =
-    SceUid()
+    SceUid(libcPspSceKernelLoadModuleByID(fid.value, flags, option.rawAddress.toCPointer<ByteVar>()))
 
 public actual fun sceKernelLoadModuleBufferUsbWlan(bufSize: ULong, buf: MutPtr, flags: Int, option: MutPtr): SceUid =
-    SceUid()
+    SceUid(libcPspSceKernelLoadModuleBufferUsbWlan(bufSize, buf.rawAddress.toCPointer<ByteVar>(), flags, option.rawAddress.toCPointer<ByteVar>()))
 
 public actual fun sceKernelStartModule(modId: SceUid, argSize: ULong, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
-    0
+    libcPspSceKernelStartModule(modId.value, argSize, argp.rawAddress.toCPointer<ByteVar>(), status.rawAddress.toCPointer<ByteVar>(), option.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelStopModule(modId: SceUid, argSize: ULong, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
-    0
+    libcPspSceKernelStopModule(modId.value, argSize, argp.rawAddress.toCPointer<ByteVar>(), status.rawAddress.toCPointer<ByteVar>(), option.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelUnloadModule(modId: SceUid): Int =
-    0
+    libcPspSceKernelUnloadModule(modId.value)
 
 public actual fun sceKernelSelfStopUnloadModule(unknown: Int, argSize: ULong, argp: MutPtr): Int =
     libcPspSceKernelSelfStopUnloadModule(unknown, argSize, argp.rawAddress.toCPointer<ByteVar>())
@@ -1000,7 +1273,7 @@ public actual fun sceKernelStopUnloadSelfModule(argSize: ULong, argp: MutPtr, st
     libcPspSceKernelStopUnloadSelfModule(argSize, argp.rawAddress.toCPointer<ByteVar>(), status.rawAddress.toCPointer<ByteVar>(), option.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelQueryModuleInfo(modId: SceUid, info: MutPtr): Int =
-    0
+    libcPspSceKernelQueryModuleInfo(modId.value, info.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelGetModuleIdList(readBuf: MutPtr, readBufSize: Int, idCount: MutPtr): Int =
     libcPspSceKernelGetModuleIdList(readBuf.rawAddress.toCPointer<ByteVar>(), readBufSize, idCount.rawAddress.toCPointer<ByteVar>())
@@ -1015,25 +1288,25 @@ public actual fun sceKernelVolatileMemUnlock(unk: Int): Int =
     libcPspSceKernelVolatileMemUnlock(unk)
 
 public actual fun sceKernelStdin(): SceUid =
-    SceUid()
+    SceUid(libcPspSceKernelStdin())
 
 public actual fun sceKernelStdout(): SceUid =
-    SceUid()
+    SceUid(libcPspSceKernelStdout())
 
 public actual fun sceKernelStderr(): SceUid =
-    SceUid()
+    SceUid(libcPspSceKernelStderr())
 
 public actual fun sceKernelGetThreadmanIdType(uid: SceUid): SceKernelIdListType =
-    SceKernelIdListType.entries.first()
+    SceKernelIdListType.fromValue(libcPspSceKernelGetThreadmanIdType(uid.value))
 
-public actual fun sceKernelCreateThread(name: ConstPtr, entry: SceKernelThreadEntry, initPriority: Int, stackSize: Int, attr: Int, option: MutPtr): SceUid =
-    SceUid()
+public actual fun sceKernelCreateThread(name: ConstPtr, entry: CFnPtr, initPriority: Int, stackSize: Int, attr: Int, option: MutPtr): SceUid =
+    SceUid(libcPspSceKernelCreateThread(name.rawAddress.toCPointer<ByteVar>(), entry.rawAddress.toCPointer<ByteVar>(), initPriority, stackSize, attr, option.rawAddress.toCPointer<ByteVar>()))
 
 public actual fun sceKernelDeleteThread(thid: SceUid): Int =
-    0
+    libcPspSceKernelDeleteThread(thid.value)
 
 public actual fun sceKernelStartThread(id: SceUid, argLen: ULong, argP: MutPtr): Int =
-    0
+    libcPspSceKernelStartThread(id.value, argLen, argP.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelExitThread(status: Int): Int =
     libcPspSceKernelExitThread(status)
@@ -1042,10 +1315,10 @@ public actual fun sceKernelExitDeleteThread(status: Int): Int =
     libcPspSceKernelExitDeleteThread(status)
 
 public actual fun sceKernelTerminateThread(thid: SceUid): Int =
-    0
+    libcPspSceKernelTerminateThread(thid.value)
 
 public actual fun sceKernelTerminateDeleteThread(thid: SceUid): Int =
-    0
+    libcPspSceKernelTerminateDeleteThread(thid.value)
 
 public actual fun sceKernelSuspendDispatchThread(): Int =
     libcPspSceKernelSuspendDispatchThread()
@@ -1060,22 +1333,22 @@ public actual fun sceKernelSleepThreadCB(): Int =
     libcPspSceKernelSleepThreadCB()
 
 public actual fun sceKernelWakeupThread(thid: SceUid): Int =
-    0
+    libcPspSceKernelWakeupThread(thid.value)
 
 public actual fun sceKernelCancelWakeupThread(thid: SceUid): Int =
-    0
+    libcPspSceKernelCancelWakeupThread(thid.value)
 
 public actual fun sceKernelSuspendThread(thid: SceUid): Int =
-    0
+    libcPspSceKernelSuspendThread(thid.value)
 
 public actual fun sceKernelResumeThread(thid: SceUid): Int =
-    0
+    libcPspSceKernelResumeThread(thid.value)
 
 public actual fun sceKernelWaitThreadEnd(thid: SceUid, timeout: MutPtr): Int =
-    0
+    libcPspSceKernelWaitThreadEnd(thid.value, timeout.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelWaitThreadEndCB(thid: SceUid, timeout: MutPtr): Int =
-    0
+    libcPspSceKernelWaitThreadEndCB(thid.value, timeout.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelDelayThread(delay: UInt): Int =
     libcPspSceKernelDelayThread(delay)
@@ -1093,13 +1366,13 @@ public actual fun sceKernelChangeCurrentThreadAttr(unknown: Int, attr: Int): Int
     libcPspSceKernelChangeCurrentThreadAttr(unknown, attr)
 
 public actual fun sceKernelChangeThreadPriority(thid: SceUid, priority: Int): Int =
-    0
+    libcPspSceKernelChangeThreadPriority(thid.value, priority)
 
 public actual fun sceKernelRotateThreadReadyQueue(priority: Int): Int =
     libcPspSceKernelRotateThreadReadyQueue(priority)
 
 public actual fun sceKernelReleaseWaitThread(thid: SceUid): Int =
-    0
+    libcPspSceKernelReleaseWaitThread(thid.value)
 
 public actual fun sceKernelGetThreadId(): Int =
     libcPspSceKernelGetThreadId()
@@ -1108,205 +1381,205 @@ public actual fun sceKernelGetThreadCurrentPriority(): Int =
     libcPspSceKernelGetThreadCurrentPriority()
 
 public actual fun sceKernelGetThreadExitStatus(thid: SceUid): Int =
-    0
+    libcPspSceKernelGetThreadExitStatus(thid.value)
 
 public actual fun sceKernelCheckThreadStack(): Int =
     libcPspSceKernelCheckThreadStack()
 
 public actual fun sceKernelGetThreadStackFreeSize(thid: SceUid): Int =
-    0
+    libcPspSceKernelGetThreadStackFreeSize(thid.value)
 
 public actual fun sceKernelReferThreadStatus(thid: SceUid, info: MutPtr): Int =
-    0
+    libcPspSceKernelReferThreadStatus(thid.value, info.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelReferThreadRunStatus(thid: SceUid, status: MutPtr): Int =
-    0
+    libcPspSceKernelReferThreadRunStatus(thid.value, status.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelCreateSema(name: ConstPtr, attr: UInt, initVal: Int, maxVal: Int, option: MutPtr): SceUid =
-    SceUid()
+    SceUid(libcPspSceKernelCreateSema(name.rawAddress.toCPointer<ByteVar>(), attr, initVal, maxVal, option.rawAddress.toCPointer<ByteVar>()))
 
 public actual fun sceKernelDeleteSema(semaId: SceUid): Int =
-    0
+    libcPspSceKernelDeleteSema(semaId.value)
 
 public actual fun sceKernelSignalSema(semaId: SceUid, signal: Int): Int =
-    0
+    libcPspSceKernelSignalSema(semaId.value, signal)
 
 public actual fun sceKernelWaitSema(semaId: SceUid, signal: Int, timeout: MutPtr): Int =
-    0
+    libcPspSceKernelWaitSema(semaId.value, signal, timeout.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelWaitSemaCB(semaId: SceUid, signal: Int, timeout: MutPtr): Int =
-    0
+    libcPspSceKernelWaitSemaCB(semaId.value, signal, timeout.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelPollSema(semaId: SceUid, signal: Int): Int =
-    0
+    libcPspSceKernelPollSema(semaId.value, signal)
 
 public actual fun sceKernelReferSemaStatus(semaId: SceUid, info: MutPtr): Int =
-    0
+    libcPspSceKernelReferSemaStatus(semaId.value, info.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelCreateEventFlag(name: ConstPtr, attr: Int, bits: Int, opt: MutPtr): SceUid =
-    SceUid()
+    SceUid(libcPspSceKernelCreateEventFlag(name.rawAddress.toCPointer<ByteVar>(), attr, bits, opt.rawAddress.toCPointer<ByteVar>()))
 
 public actual fun sceKernelSetEventFlag(evId: SceUid, bits: UInt): Int =
-    0
+    libcPspSceKernelSetEventFlag(evId.value, bits)
 
 public actual fun sceKernelClearEventFlag(evId: SceUid, bits: UInt): Int =
-    0
+    libcPspSceKernelClearEventFlag(evId.value, bits)
 
 public actual fun sceKernelPollEventFlag(evId: SceUid, bits: UInt, wait: Int, outBits: MutPtr): Int =
-    0
+    libcPspSceKernelPollEventFlag(evId.value, bits, wait, outBits.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelWaitEventFlag(evId: SceUid, bits: UInt, wait: Int, outBits: MutPtr, timeout: MutPtr): Int =
-    0
+    libcPspSceKernelWaitEventFlag(evId.value, bits, wait, outBits.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelWaitEventFlagCB(evId: SceUid, bits: UInt, wait: Int, outBits: MutPtr, timeout: MutPtr): Int =
-    0
+    libcPspSceKernelWaitEventFlagCB(evId.value, bits, wait, outBits.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelDeleteEventFlag(evId: SceUid): Int =
-    0
+    libcPspSceKernelDeleteEventFlag(evId.value)
 
 public actual fun sceKernelReferEventFlagStatus(event: SceUid, status: MutPtr): Int =
-    0
+    libcPspSceKernelReferEventFlagStatus(event.value, status.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelCreateMbx(name: ConstPtr, attr: UInt, option: MutPtr): SceUid =
-    SceUid()
+    SceUid(libcPspSceKernelCreateMbx(name.rawAddress.toCPointer<ByteVar>(), attr, option.rawAddress.toCPointer<ByteVar>()))
 
 public actual fun sceKernelDeleteMbx(mbxId: SceUid): Int =
-    0
+    libcPspSceKernelDeleteMbx(mbxId.value)
 
 public actual fun sceKernelSendMbx(mbxId: SceUid, message: MutPtr): Int =
-    0
+    libcPspSceKernelSendMbx(mbxId.value, message.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelReceiveMbx(mbxId: SceUid, message: MutPtr, timeout: MutPtr): Int =
-    0
+    libcPspSceKernelReceiveMbx(mbxId.value, message.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelReceiveMbxCB(mbxId: SceUid, message: MutPtr, timeout: MutPtr): Int =
-    0
+    libcPspSceKernelReceiveMbxCB(mbxId.value, message.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelPollMbx(mbxId: SceUid, pmessage: MutPtr): Int =
-    0
+    libcPspSceKernelPollMbx(mbxId.value, pmessage.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelCancelReceiveMbx(mbxId: SceUid, num: MutPtr): Int =
-    0
+    libcPspSceKernelCancelReceiveMbx(mbxId.value, num.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelReferMbxStatus(mbxId: SceUid, info: MutPtr): Int =
-    0
+    libcPspSceKernelReferMbxStatus(mbxId.value, info.rawAddress.toCPointer<ByteVar>())
 
-public actual fun sceKernelSetAlarm(clock: UInt, handler: SceKernelAlarmHandler, common: MutPtr): SceUid =
-    SceUid()
+public actual fun sceKernelSetAlarm(clock: UInt, handler: CFnPtr, common: MutPtr): SceUid =
+    SceUid(libcPspSceKernelSetAlarm(clock, handler.rawAddress.toCPointer<ByteVar>(), common.rawAddress.toCPointer<ByteVar>()))
 
 public actual fun sceKernelSetSysClockAlarm(clock: MutPtr, handler: MutPtr, common: MutPtr): SceUid =
-    SceUid()
+    SceUid(libcPspSceKernelSetSysClockAlarm(clock.rawAddress.toCPointer<ByteVar>(), handler.rawAddress.toCPointer<ByteVar>(), common.rawAddress.toCPointer<ByteVar>()))
 
 public actual fun sceKernelCancelAlarm(alarmId: SceUid): Int =
-    0
+    libcPspSceKernelCancelAlarm(alarmId.value)
 
 public actual fun sceKernelReferAlarmStatus(alarmId: SceUid, info: MutPtr): Int =
-    0
+    libcPspSceKernelReferAlarmStatus(alarmId.value, info.rawAddress.toCPointer<ByteVar>())
 
-public actual fun sceKernelCreateCallback(name: ConstPtr, func: SceKernelCallbackFunction, arg: MutPtr): SceUid =
-    SceUid()
+public actual fun sceKernelCreateCallback(name: ConstPtr, func: CFnPtr, arg: MutPtr): SceUid =
+    SceUid(libcPspSceKernelCreateCallback(name.rawAddress.toCPointer<ByteVar>(), func.rawAddress.toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>()))
 
 public actual fun sceKernelReferCallbackStatus(cb: SceUid, status: MutPtr): Int =
-    0
+    libcPspSceKernelReferCallbackStatus(cb.value, status.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelDeleteCallback(cb: SceUid): Int =
-    0
+    libcPspSceKernelDeleteCallback(cb.value)
 
 public actual fun sceKernelNotifyCallback(cb: SceUid, arg2: Int): Int =
-    0
+    libcPspSceKernelNotifyCallback(cb.value, arg2)
 
 public actual fun sceKernelCancelCallback(cb: SceUid): Int =
-    0
+    libcPspSceKernelCancelCallback(cb.value)
 
 public actual fun sceKernelGetCallbackCount(cb: SceUid): Int =
-    0
+    libcPspSceKernelGetCallbackCount(cb.value)
 
 public actual fun sceKernelCheckCallback(): Int =
     libcPspSceKernelCheckCallback()
 
 public actual fun sceKernelGetThreadmanIdList(type: SceKernelIdListType, readBuf: MutPtr, readBufSize: Int, idCount: MutPtr): Int =
-    0
+    libcPspSceKernelGetThreadmanIdList(type.toUInt(), readBuf.rawAddress.toCPointer<ByteVar>(), readBufSize, idCount.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelReferSystemStatus(status: MutPtr): Int =
     libcPspSceKernelReferSystemStatus(status.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelCreateMsgPipe(name: ConstPtr, part: Int, attr: Int, unk1: MutPtr, opt: MutPtr): SceUid =
-    SceUid()
+    SceUid(libcPspSceKernelCreateMsgPipe(name.rawAddress.toCPointer<ByteVar>(), part, attr, unk1.rawAddress.toCPointer<ByteVar>(), opt.rawAddress.toCPointer<ByteVar>()))
 
 public actual fun sceKernelDeleteMsgPipe(uid: SceUid): Int =
-    0
+    libcPspSceKernelDeleteMsgPipe(uid.value)
 
 public actual fun sceKernelSendMsgPipe(uid: SceUid, message: MutPtr, size: UInt, unk1: Int, unk2: MutPtr, timeout: MutPtr): Int =
-    0
+    libcPspSceKernelSendMsgPipe(uid.value, message.rawAddress.toCPointer<ByteVar>(), size, unk1, unk2.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelSendMsgPipeCB(uid: SceUid, message: MutPtr, size: UInt, unk1: Int, unk2: MutPtr, timeout: MutPtr): Int =
-    0
+    libcPspSceKernelSendMsgPipeCB(uid.value, message.rawAddress.toCPointer<ByteVar>(), size, unk1, unk2.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelTrySendMsgPipe(uid: SceUid, message: MutPtr, size: UInt, unk1: Int, unk2: MutPtr): Int =
-    0
+    libcPspSceKernelTrySendMsgPipe(uid.value, message.rawAddress.toCPointer<ByteVar>(), size, unk1, unk2.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelReceiveMsgPipe(uid: SceUid, message: MutPtr, size: UInt, unk1: Int, unk2: MutPtr, timeout: MutPtr): Int =
-    0
+    libcPspSceKernelReceiveMsgPipe(uid.value, message.rawAddress.toCPointer<ByteVar>(), size, unk1, unk2.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelReceiveMsgPipeCB(uid: SceUid, message: MutPtr, size: UInt, unk1: Int, unk2: MutPtr, timeout: MutPtr): Int =
-    0
+    libcPspSceKernelReceiveMsgPipeCB(uid.value, message.rawAddress.toCPointer<ByteVar>(), size, unk1, unk2.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelTryReceiveMsgPipe(uid: SceUid, message: MutPtr, size: UInt, unk1: Int, unk2: MutPtr): Int =
-    0
+    libcPspSceKernelTryReceiveMsgPipe(uid.value, message.rawAddress.toCPointer<ByteVar>(), size, unk1, unk2.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelCancelMsgPipe(uid: SceUid, send: MutPtr, recv: MutPtr): Int =
-    0
+    libcPspSceKernelCancelMsgPipe(uid.value, send.rawAddress.toCPointer<ByteVar>(), recv.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelReferMsgPipeStatus(uid: SceUid, info: MutPtr): Int =
-    0
+    libcPspSceKernelReferMsgPipeStatus(uid.value, info.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelCreateVpl(name: ConstPtr, part: Int, attr: Int, size: UInt, opt: MutPtr): SceUid =
-    SceUid()
+    SceUid(libcPspSceKernelCreateVpl(name.rawAddress.toCPointer<ByteVar>(), part, attr, size, opt.rawAddress.toCPointer<ByteVar>()))
 
 public actual fun sceKernelDeleteVpl(uid: SceUid): Int =
-    0
+    libcPspSceKernelDeleteVpl(uid.value)
 
 public actual fun sceKernelAllocateVpl(uid: SceUid, size: UInt, data: MutPtr, timeout: MutPtr): Int =
-    0
+    libcPspSceKernelAllocateVpl(uid.value, size, data.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelAllocateVplCB(uid: SceUid, size: UInt, data: MutPtr, timeout: MutPtr): Int =
-    0
+    libcPspSceKernelAllocateVplCB(uid.value, size, data.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelTryAllocateVpl(uid: SceUid, size: UInt, data: MutPtr): Int =
-    0
+    libcPspSceKernelTryAllocateVpl(uid.value, size, data.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelFreeVpl(uid: SceUid, data: MutPtr): Int =
-    0
+    libcPspSceKernelFreeVpl(uid.value, data.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelCancelVpl(uid: SceUid, num: MutPtr): Int =
-    0
+    libcPspSceKernelCancelVpl(uid.value, num.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelReferVplStatus(uid: SceUid, info: MutPtr): Int =
-    0
+    libcPspSceKernelReferVplStatus(uid.value, info.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelCreateFpl(name: ConstPtr, part: Int, attr: Int, size: UInt, blocks: UInt, opt: MutPtr): Int =
     libcPspSceKernelCreateFpl(name.rawAddress.toCPointer<ByteVar>(), part, attr, size, blocks, opt.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelDeleteFpl(uid: SceUid): Int =
-    0
+    libcPspSceKernelDeleteFpl(uid.value)
 
 public actual fun sceKernelAllocateFpl(uid: SceUid, data: MutPtr, timeout: MutPtr): Int =
-    0
+    libcPspSceKernelAllocateFpl(uid.value, data.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelAllocateFplCB(uid: SceUid, data: MutPtr, timeout: MutPtr): Int =
-    0
+    libcPspSceKernelAllocateFplCB(uid.value, data.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelTryAllocateFpl(uid: SceUid, data: MutPtr): Int =
-    0
+    libcPspSceKernelTryAllocateFpl(uid.value, data.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelFreeFpl(uid: SceUid, data: MutPtr): Int =
-    0
+    libcPspSceKernelFreeFpl(uid.value, data.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelCancelFpl(uid: SceUid, pnum: MutPtr): Int =
-    0
+    libcPspSceKernelCancelFpl(uid.value, pnum.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelReferFplStatus(uid: SceUid, info: MutPtr): Int =
-    0
+    libcPspSceKernelReferFplStatus(uid.value, info.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelUSec2SysClock(usec: UInt, clock: MutPtr): Int =
     libcPspSceKernelUSec2SysClock(usec, clock.rawAddress.toCPointer<ByteVar>())
@@ -1330,55 +1603,55 @@ public actual fun sceKernelGetSystemTimeLow(): UInt =
     libcPspSceKernelGetSystemTimeLow()
 
 public actual fun sceKernelCreateVTimer(name: ConstPtr, opt: MutPtr): SceUid =
-    SceUid()
+    SceUid(libcPspSceKernelCreateVTimer(name.rawAddress.toCPointer<ByteVar>(), opt.rawAddress.toCPointer<ByteVar>()))
 
 public actual fun sceKernelDeleteVTimer(uid: SceUid): Int =
-    0
+    libcPspSceKernelDeleteVTimer(uid.value)
 
 public actual fun sceKernelGetVTimerBase(uid: SceUid, base: MutPtr): Int =
-    0
+    libcPspSceKernelGetVTimerBase(uid.value, base.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelGetVTimerBaseWide(uid: SceUid): Long =
-    0L
+    libcPspSceKernelGetVTimerBaseWide(uid.value)
 
 public actual fun sceKernelGetVTimerTime(uid: SceUid, time: MutPtr): Int =
-    0
+    libcPspSceKernelGetVTimerTime(uid.value, time.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelGetVTimerTimeWide(uid: SceUid): Long =
-    0L
+    libcPspSceKernelGetVTimerTimeWide(uid.value)
 
 public actual fun sceKernelSetVTimerTime(uid: SceUid, time: MutPtr): Int =
-    0
+    libcPspSceKernelSetVTimerTime(uid.value, time.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelSetVTimerTimeWide(uid: SceUid, time: Long): Long =
-    0L
+    libcPspSceKernelSetVTimerTimeWide(uid.value, time)
 
 public actual fun sceKernelStartVTimer(uid: SceUid): Int =
-    0
+    libcPspSceKernelStartVTimer(uid.value)
 
 public actual fun sceKernelStopVTimer(uid: SceUid): Int =
-    0
+    libcPspSceKernelStopVTimer(uid.value)
 
-public actual fun sceKernelSetVTimerHandler(uid: SceUid, time: MutPtr, handler: SceKernelVTimerHandler, common: MutPtr): Int =
-    0
+public actual fun sceKernelSetVTimerHandler(uid: SceUid, time: MutPtr, handler: CFnPtr, common: MutPtr): Int =
+    libcPspSceKernelSetVTimerHandler(uid.value, time.rawAddress.toCPointer<ByteVar>(), handler.rawAddress.toCPointer<ByteVar>(), common.rawAddress.toCPointer<ByteVar>())
 
-public actual fun sceKernelSetVTimerHandlerWide(uid: SceUid, time: Long, handler: SceKernelVTimerHandlerWide, common: MutPtr): Int =
-    0
+public actual fun sceKernelSetVTimerHandlerWide(uid: SceUid, time: Long, handler: CFnPtr, common: MutPtr): Int =
+    libcPspSceKernelSetVTimerHandlerWide(uid.value, time, handler.rawAddress.toCPointer<ByteVar>(), common.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelCancelVTimerHandler(uid: SceUid): Int =
-    0
+    libcPspSceKernelCancelVTimerHandler(uid.value)
 
 public actual fun sceKernelReferVTimerStatus(uid: SceUid, info: MutPtr): Int =
-    0
+    libcPspSceKernelReferVTimerStatus(uid.value, info.rawAddress.toCPointer<ByteVar>())
 
-public actual fun sceKernelRegisterThreadEventHandler(name: ConstPtr, threadId: SceUid, mask: Int, handler: SceKernelThreadEventHandler, common: MutPtr): SceUid =
-    SceUid()
+public actual fun sceKernelRegisterThreadEventHandler(name: ConstPtr, threadId: SceUid, mask: Int, handler: CFnPtr, common: MutPtr): SceUid =
+    SceUid(libcPspSceKernelRegisterThreadEventHandler(name.rawAddress.toCPointer<ByteVar>(), threadId.value, mask, handler.rawAddress.toCPointer<ByteVar>(), common.rawAddress.toCPointer<ByteVar>()))
 
 public actual fun sceKernelReleaseThreadEventHandler(uid: SceUid): Int =
-    0
+    libcPspSceKernelReleaseThreadEventHandler(uid.value)
 
 public actual fun sceKernelReferThreadEventHandlerStatus(uid: SceUid, info: MutPtr): Int =
-    0
+    libcPspSceKernelReferThreadEventHandlerStatus(uid.value, info.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelReferThreadProfiler(): MutPtr =
     MutPtr(libcPspSceKernelReferThreadProfiler()?.toLong() ?: 0L)
@@ -1468,10 +1741,10 @@ public actual fun sceUsbCamSetSharpness(sharpness: Int): Int =
     libcPspSceUsbCamSetSharpness(sharpness)
 
 public actual fun sceUsbCamSetImageEffectMode(effectMode: UsbCamEffectMode): Int =
-    0
+    libcPspSceUsbCamSetImageEffectMode(effectMode.toInt())
 
 public actual fun sceUsbCamSetEvLevel(exposureLevel: UsbCamEvLevel): Int =
-    0
+    libcPspSceUsbCamSetEvLevel(exposureLevel.toInt())
 
 public actual fun sceUsbCamSetReverseMode(reverseFlags: Int): Int =
     libcPspSceUsbCamSetReverseMode(reverseFlags)
@@ -1513,7 +1786,7 @@ public actual fun sceUsbCamGetLensDirection(): Int =
     libcPspSceUsbCamGetLensDirection()
 
 public actual fun sceUsbstorBootRegisterNotify(eventFlag: SceUid): Int =
-    0
+    libcPspSceUsbstorBootRegisterNotify(eventFlag.value)
 
 public actual fun sceUsbstorBootUnregisterNotify(eventFlag: UInt): Int =
     libcPspSceUsbstorBootUnregisterNotify(eventFlag)
@@ -1522,7 +1795,7 @@ public actual fun sceUsbstorBootSetCapacity(size: UInt): Int =
     libcPspSceUsbstorBootSetCapacity(size)
 
 public actual fun scePowerRegisterCallback(slot: Int, cbid: SceUid): Int =
-    0
+    libcPspScePowerRegisterCallback(slot, cbid.value)
 
 public actual fun scePowerUnregisterCallback(slot: Int): Int =
     libcPspScePowerUnregisterCallback(slot)
@@ -1591,7 +1864,7 @@ public actual fun scePowerUnlock(unknown: Int): Int =
     libcPspScePowerUnlock(unknown)
 
 public actual fun scePowerTick(t: PowerTick): Int =
-    0
+    libcPspScePowerTick(t.toUInt())
 
 public actual fun scePowerGetIdleTimer(): Int =
     libcPspScePowerGetIdleTimer()
@@ -1732,40 +2005,40 @@ public actual fun sceRtcFormatRFC2822LocalTime(pszDateTime: MutPtr, pUtc: ConstP
     libcPspSceRtcFormatRFC2822LocalTime(pszDateTime.rawAddress.toCPointer<ByteVar>(), pUtc.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceIoOpen(file: ConstPtr, flags: Int, permissions: IoPermissions): SceUid =
-    SceUid()
+    SceUid(libcPspSceIoOpen(file.rawAddress.toCPointer<ByteVar>(), flags, permissions))
 
 public actual fun sceIoOpenAsync(file: ConstPtr, flags: Int, permissions: IoPermissions): SceUid =
-    SceUid()
+    SceUid(libcPspSceIoOpenAsync(file.rawAddress.toCPointer<ByteVar>(), flags, permissions))
 
 public actual fun sceIoClose(fd: SceUid): Int =
-    0
+    libcPspSceIoClose(fd.value)
 
 public actual fun sceIoCloseAsync(fd: SceUid): Int =
-    0
+    libcPspSceIoCloseAsync(fd.value)
 
 public actual fun sceIoRead(fd: SceUid, data: MutPtr, size: UInt): Int =
-    0
+    libcPspSceIoRead(fd.value, data.rawAddress.toCPointer<ByteVar>(), size)
 
 public actual fun sceIoReadAsync(fd: SceUid, data: MutPtr, size: UInt): Int =
-    0
+    libcPspSceIoReadAsync(fd.value, data.rawAddress.toCPointer<ByteVar>(), size)
 
 public actual fun sceIoWrite(fd: SceUid, data: ConstPtr, size: ULong): Int =
-    0
+    libcPspSceIoWrite(fd.value, data.rawAddress.toCPointer<ByteVar>(), size)
 
 public actual fun sceIoWriteAsync(fd: SceUid, data: ConstPtr, size: UInt): Int =
-    0
+    libcPspSceIoWriteAsync(fd.value, data.rawAddress.toCPointer<ByteVar>(), size)
 
 public actual fun sceIoLseek(fd: SceUid, offset: Long, whence: IoWhence): Long =
-    0L
+    libcPspSceIoLseek(fd.value, offset, whence.toUInt())
 
 public actual fun sceIoLseekAsync(fd: SceUid, offset: Long, whence: IoWhence): Int =
-    0
+    libcPspSceIoLseekAsync(fd.value, offset, whence.toUInt())
 
 public actual fun sceIoLseek32(fd: SceUid, offset: Int, whence: IoWhence): Int =
-    0
+    libcPspSceIoLseek32(fd.value, offset, whence.toUInt())
 
 public actual fun sceIoLseek32Async(fd: SceUid, offset: Int, whence: IoWhence): Int =
-    0
+    libcPspSceIoLseek32Async(fd.value, offset, whence.toUInt())
 
 public actual fun sceIoRemove(file: ConstPtr): Int =
     libcPspSceIoRemove(file.rawAddress.toCPointer<ByteVar>())
@@ -1783,19 +2056,19 @@ public actual fun sceIoRename(oldname: ConstPtr, newname: ConstPtr): Int =
     libcPspSceIoRename(oldname.rawAddress.toCPointer<ByteVar>(), newname.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceIoDopen(dirname: ConstPtr): SceUid =
-    SceUid()
+    SceUid(libcPspSceIoDopen(dirname.rawAddress.toCPointer<ByteVar>()))
 
 public actual fun sceIoDread(fd: SceUid, dir: MutPtr): Int =
-    0
+    libcPspSceIoDread(fd.value, dir.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceIoDclose(fd: SceUid): Int =
-    0
+    libcPspSceIoDclose(fd.value)
 
 public actual fun sceIoDevctl(dev: ConstPtr, cmd: UInt, indata: MutPtr, inlen: Int, outdata: MutPtr, outlen: Int): Int =
     libcPspSceIoDevctl(dev.rawAddress.toCPointer<ByteVar>(), cmd, indata.rawAddress.toCPointer<ByteVar>(), inlen, outdata.rawAddress.toCPointer<ByteVar>(), outlen)
 
 public actual fun sceIoAssign(dev1: ConstPtr, dev2: ConstPtr, dev3: ConstPtr, mode: IoAssignPerms, unk1: MutPtr, unk2: Int): Int =
-    0
+    libcPspSceIoAssign(dev1.rawAddress.toCPointer<ByteVar>(), dev2.rawAddress.toCPointer<ByteVar>(), dev3.rawAddress.toCPointer<ByteVar>(), mode.toUInt(), unk1.rawAddress.toCPointer<ByteVar>(), unk2)
 
 public actual fun sceIoUnassign(dev: ConstPtr): Int =
     libcPspSceIoUnassign(dev.rawAddress.toCPointer<ByteVar>())
@@ -1807,37 +2080,37 @@ public actual fun sceIoChstat(file: ConstPtr, stat: MutPtr, bits: Int): Int =
     libcPspSceIoChstat(file.rawAddress.toCPointer<ByteVar>(), stat.rawAddress.toCPointer<ByteVar>(), bits)
 
 public actual fun sceIoIoctl(fd: SceUid, cmd: UInt, indata: MutPtr, inlen: Int, outdata: MutPtr, outlen: Int): Int =
-    0
+    libcPspSceIoIoctl(fd.value, cmd, indata.rawAddress.toCPointer<ByteVar>(), inlen, outdata.rawAddress.toCPointer<ByteVar>(), outlen)
 
 public actual fun sceIoIoctlAsync(fd: SceUid, cmd: UInt, indata: MutPtr, inlen: Int, outdata: MutPtr, outlen: Int): Int =
-    0
+    libcPspSceIoIoctlAsync(fd.value, cmd, indata.rawAddress.toCPointer<ByteVar>(), inlen, outdata.rawAddress.toCPointer<ByteVar>(), outlen)
 
 public actual fun sceIoSync(device: ConstPtr, unk: UInt): Int =
     libcPspSceIoSync(device.rawAddress.toCPointer<ByteVar>(), unk)
 
 public actual fun sceIoWaitAsync(fd: SceUid, res: MutPtr): Int =
-    0
+    libcPspSceIoWaitAsync(fd.value, res.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceIoWaitAsyncCB(fd: SceUid, res: MutPtr): Int =
-    0
+    libcPspSceIoWaitAsyncCB(fd.value, res.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceIoPollAsync(fd: SceUid, res: MutPtr): Int =
-    0
+    libcPspSceIoPollAsync(fd.value, res.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceIoGetAsyncStat(fd: SceUid, poll: Int, res: MutPtr): Int =
-    0
+    libcPspSceIoGetAsyncStat(fd.value, poll, res.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceIoCancel(fd: SceUid): Int =
-    0
+    libcPspSceIoCancel(fd.value)
 
 public actual fun sceIoGetDevType(fd: SceUid): Int =
-    0
+    libcPspSceIoGetDevType(fd.value)
 
 public actual fun sceIoChangeAsyncPriority(fd: SceUid, pri: Int): Int =
-    0
+    libcPspSceIoChangeAsyncPriority(fd.value, pri)
 
 public actual fun sceIoSetAsyncCallback(fd: SceUid, cb: SceUid, argp: MutPtr): Int =
-    0
+    libcPspSceIoSetAsyncCallback(fd.value, cb.value, argp.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceJpegInitMJpeg(): Int =
     libcPspSceJpegInitMJpeg()
@@ -1906,8 +2179,8 @@ public actual fun sceMpegFinish() {
 public actual fun sceMpegRingbufferQueryMemSize(packets: Int): Int =
     libcPspSceMpegRingbufferQueryMemSize(packets)
 
-public actual fun sceMpegRingbufferConstruct(ringbuffer: MutPtr, packets: Int, data: MutPtr, size: Int, callback: SceMpegRingbufferCb, cbParam: MutPtr): Int =
-    libcPspSceMpegRingbufferConstruct(ringbuffer.rawAddress.toCPointer<ByteVar>(), packets, data.rawAddress.toCPointer<ByteVar>(), size, 0L.toCPointer<ByteVar>(), cbParam.rawAddress.toCPointer<ByteVar>())
+public actual fun sceMpegRingbufferConstruct(ringbuffer: MutPtr, packets: Int, data: MutPtr, size: Int, callback: CFnPtr?, cbParam: MutPtr): Int =
+    libcPspSceMpegRingbufferConstruct(ringbuffer.rawAddress.toCPointer<ByteVar>(), packets, data.rawAddress.toCPointer<ByteVar>(), size, (callback?.rawAddress ?: 0L).toCPointer<ByteVar>(), cbParam.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceMpegRingbufferDestruct(ringbuffer: MutPtr) {
     libcPspSceMpegRingbufferDestruct(ringbuffer.rawAddress.toCPointer<ByteVar>())
@@ -1923,55 +2196,58 @@ public actual fun sceMpegQueryMemSize(unk: Int): Int =
     libcPspSceMpegQueryMemSize(unk)
 
 public actual fun sceMpegCreate(handle: SceMpeg, data: MutPtr, size: Int, ringbuffer: MutPtr, frameWidth: Int, unk1: Int, unk2: Int): Int =
-    0
+    libcPspSceMpegCreate(handle.value.rawAddress.toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>(), size, ringbuffer.rawAddress.toCPointer<ByteVar>(), frameWidth, unk1, unk2)
 
 public actual fun sceMpegDelete(handle: SceMpeg) {
+    libcPspSceMpegDelete(handle.value.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun sceMpegQueryStreamOffset(handle: SceMpeg, buffer: MutPtr, offset: MutPtr): Int =
-    0
+    libcPspSceMpegQueryStreamOffset(handle.value.rawAddress.toCPointer<ByteVar>(), buffer.rawAddress.toCPointer<ByteVar>(), offset.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceMpegQueryStreamSize(buffer: MutPtr, size: MutPtr): Int =
     libcPspSceMpegQueryStreamSize(buffer.rawAddress.toCPointer<ByteVar>(), size.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceMpegRegistStream(handle: SceMpeg, streamId: Int, unk: Int): SceMpegStream =
-    SceMpegStream()
+    SceMpegStream(MutPtr(libcPspSceMpegRegistStream(handle.value.rawAddress.toCPointer<ByteVar>(), streamId, unk)?.toLong() ?: 0L))
 
 public actual fun sceMpegUnRegistStream(handle: SceMpeg, stream: SceMpegStream) {
+    libcPspSceMpegUnRegistStream(handle.value.rawAddress.toCPointer<ByteVar>(), stream.value.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun sceMpegFlushAllStream(handle: SceMpeg): Int =
-    0
+    libcPspSceMpegFlushAllStream(handle.value.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceMpegMallocAvcEsBuf(handle: SceMpeg): MutPtr =
-    MutPtr(0L)
+    MutPtr(libcPspSceMpegMallocAvcEsBuf(handle.value.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun sceMpegFreeAvcEsBuf(handle: SceMpeg, buf: MutPtr) {
+    libcPspSceMpegFreeAvcEsBuf(handle.value.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun sceMpegQueryAtracEsSize(handle: SceMpeg, esSize: MutPtr, outSize: MutPtr): Int =
-    0
+    libcPspSceMpegQueryAtracEsSize(handle.value.rawAddress.toCPointer<ByteVar>(), esSize.rawAddress.toCPointer<ByteVar>(), outSize.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceMpegInitAu(handle: SceMpeg, esBuffer: MutPtr, au: MutPtr): Int =
-    0
+    libcPspSceMpegInitAu(handle.value.rawAddress.toCPointer<ByteVar>(), esBuffer.rawAddress.toCPointer<ByteVar>(), au.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceMpegGetAvcAu(handle: SceMpeg, stream: SceMpegStream, au: MutPtr, unk: MutPtr): Int =
-    0
+    libcPspSceMpegGetAvcAu(handle.value.rawAddress.toCPointer<ByteVar>(), stream.value.rawAddress.toCPointer<ByteVar>(), au.rawAddress.toCPointer<ByteVar>(), unk.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceMpegAvcDecodeMode(handle: SceMpeg, mode: MutPtr): Int =
-    0
+    libcPspSceMpegAvcDecodeMode(handle.value.rawAddress.toCPointer<ByteVar>(), mode.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceMpegAvcDecode(handle: SceMpeg, au: MutPtr, iframeWidth: Int, buffer: MutPtr, init: MutPtr): Int =
-    0
+    libcPspSceMpegAvcDecode(handle.value.rawAddress.toCPointer<ByteVar>(), au.rawAddress.toCPointer<ByteVar>(), iframeWidth, buffer.rawAddress.toCPointer<ByteVar>(), init.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceMpegAvcDecodeStop(handle: SceMpeg, frameWidth: Int, buffer: MutPtr, status: MutPtr): Int =
-    0
+    libcPspSceMpegAvcDecodeStop(handle.value.rawAddress.toCPointer<ByteVar>(), frameWidth, buffer.rawAddress.toCPointer<ByteVar>(), status.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceMpegGetAtracAu(handle: SceMpeg, stream: SceMpegStream, au: MutPtr, unk: MutPtr): Int =
-    0
+    libcPspSceMpegGetAtracAu(handle.value.rawAddress.toCPointer<ByteVar>(), stream.value.rawAddress.toCPointer<ByteVar>(), au.rawAddress.toCPointer<ByteVar>(), unk.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceMpegAtracDecode(handle: SceMpeg, au: MutPtr, buffer: MutPtr, init: Int): Int =
-    0
+    libcPspSceMpegAtracDecode(handle.value.rawAddress.toCPointer<ByteVar>(), au.rawAddress.toCPointer<ByteVar>(), buffer.rawAddress.toCPointer<ByteVar>(), init)
 
 public actual fun sceMpegBaseYCrCbCopyVme(yuvBuffer: MutPtr, buffer: MutPtr, type: Int): Int =
     libcPspSceMpegBaseYCrCbCopyVme(yuvBuffer.rawAddress.toCPointer<ByteVar>(), buffer.rawAddress.toCPointer<ByteVar>(), type)
@@ -2012,15 +2288,18 @@ public actual fun sceGuDispBuffer(width: Int, height: Int, dispbp: MutPtr, dispb
 }
 
 public actual fun sceGuDrawBuffer(psm: DisplayPixelFormat, fbp: MutPtr, fbw: Int) {
+    libcPspSceGuDrawBuffer(psm.toUInt(), fbp.rawAddress.toCPointer<ByteVar>(), fbw)
 }
 
 public actual fun sceGuDrawBufferList(psm: DisplayPixelFormat, fbp: MutPtr, fbw: Int) {
+    libcPspSceGuDrawBufferList(psm.toUInt(), fbp.rawAddress.toCPointer<ByteVar>(), fbw)
 }
 
 public actual fun sceGuDisplay(state: Boolean): Boolean =
     libcPspSceGuDisplay(state)
 
 public actual fun sceGuDepthFunc(function: DepthFunc) {
+    libcPspSceGuDepthFunc(function.toUInt())
 }
 
 public actual fun sceGuDepthMask(mask: Int) {
@@ -2055,22 +2334,26 @@ public actual fun sceGuContinue() {
     libcPspSceGuContinue()
 }
 
-public actual fun sceGuSetCallback(signal: GuCallbackId, callback: GuCallback): GuCallback =
-    null
+public actual fun sceGuSetCallback(signal: GuCallbackId, callback: CFnPtr?): CFnPtr? =
+    (libcPspSceGuSetCallback(signal.toUInt(), (callback?.rawAddress ?: 0L).toCPointer<ByteVar>())?.toLong() ?: 0L).let { if (it == 0L) null else CFnPtr.fromRawAddress(it) }
 
 public actual fun sceGuSignal(behavior: SignalBehavior, signal: Int) {
+    libcPspSceGuSignal(behavior.toUInt(), signal)
 }
 
 public actual fun sceGuSendCommandf(cmd: GeCommand, argument: Float) {
+    libcPspSceGuSendCommandf(cmd.toUByte(), argument)
 }
 
 public actual fun sceGuSendCommandi(cmd: GeCommand, argument: Int) {
+    libcPspSceGuSendCommandi(cmd.toUByte(), argument)
 }
 
 public actual fun sceGuGetMemory(size: Int): MutPtr =
     MutPtr(libcPspSceGuGetMemory(size)?.toLong() ?: 0L)
 
 public actual fun sceGuStart(contextType: GuContextType, list: MutPtr) {
+    libcPspSceGuStart(contextType.toUInt(), list.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun sceGuFinish(): Int =
@@ -2091,15 +2374,17 @@ public actual fun sceGuCheckList(): Int =
     libcPspSceGuCheckList()
 
 public actual fun sceGuSendList(mode: GuQueueMode, list: ConstPtr, context: MutPtr) {
+    libcPspSceGuSendList(mode.toUInt(), list.rawAddress.toCPointer<ByteVar>(), context.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun sceGuSwapBuffers(): MutPtr =
     MutPtr(libcPspSceGuSwapBuffers()?.toLong() ?: 0L)
 
 public actual fun sceGuSync(mode: GuSyncMode, behavior: GuSyncBehavior): GeListState =
-    GeListState.entries.first()
+    GeListState.fromValue(libcPspSceGuSync(mode.toUInt(), behavior.toUInt()))
 
 public actual fun sceGuDrawArray(prim: GuPrimitive, vtype: Int, count: Int, indices: ConstPtr, vertices: ConstPtr) {
+    libcPspSceGuDrawArray(prim.toUInt(), vtype, count, indices.rawAddress.toCPointer<ByteVar>(), vertices.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun sceGuBeginObject(vtype: Int, count: Int, indices: ConstPtr, vertices: ConstPtr) {
@@ -2111,10 +2396,11 @@ public actual fun sceGuEndObject() {
 }
 
 public actual fun sceGuSetStatus(state: GuState, status: Int) {
+    libcPspSceGuSetStatus(state.toUInt(), status)
 }
 
 public actual fun sceGuGetStatus(state: GuState): Boolean =
-    false
+    libcPspSceGuGetStatus(state.toUInt())
 
 public actual fun sceGuSetAllStatus(status: Int) {
     libcPspSceGuSetAllStatus(status)
@@ -2124,12 +2410,25 @@ public actual fun sceGuGetAllStatus(): Int =
     libcPspSceGuGetAllStatus()
 
 public actual fun sceGuEnable(state: GuState) {
+    libcPspSceGuEnable(state.toUInt())
 }
 
 public actual fun sceGuDisable(state: GuState) {
+    libcPspSceGuDisable(state.toUInt())
 }
 
 public actual fun sceGuLight(light: Int, type: LightType, components: Int, position: ScePspFVector3) {
+    val positionLayout = ScePspFVector3.TYPE_LAYOUT
+    val positionSize = maxOf(1L, positionLayout.sizeBytes)
+    val positionAlign = maxOf(1L, positionLayout.alignBytes)
+    var positionAddr = 0L
+    try {
+        positionAddr = kmAlloc(positionSize, positionAlign)
+        positionLayout.writeNative(positionAddr, position)
+        libcPspSceGuLight(light, type.toUInt(), components, positionAddr.toCPointer<ByteVar>())
+    } finally {
+        if (positionAddr != 0L) kmDealloc(positionAddr, positionSize, positionAlign)
+    }
 }
 
 public actual fun sceGuLightAtt(light: Int, atten0: Float, atten1: Float, atten2: Float) {
@@ -2141,9 +2440,21 @@ public actual fun sceGuLightColor(light: Int, component: Int, color: UInt) {
 }
 
 public actual fun sceGuLightMode(mode: LightMode) {
+    libcPspSceGuLightMode(mode.toUInt())
 }
 
 public actual fun sceGuLightSpot(light: Int, direction: ScePspFVector3, exponent: Float, cutoff: Float) {
+    val directionLayout = ScePspFVector3.TYPE_LAYOUT
+    val directionSize = maxOf(1L, directionLayout.sizeBytes)
+    val directionAlign = maxOf(1L, directionLayout.alignBytes)
+    var directionAddr = 0L
+    try {
+        directionAddr = kmAlloc(directionSize, directionAlign)
+        directionLayout.writeNative(directionAddr, direction)
+        libcPspSceGuLightSpot(light, directionAddr.toCPointer<ByteVar>(), exponent, cutoff)
+    } finally {
+        if (directionAddr != 0L) kmDealloc(directionAddr, directionSize, directionAlign)
+    }
 }
 
 public actual fun sceGuClear(flags: Int) {
@@ -2171,6 +2482,7 @@ public actual fun sceGuColor(color: UInt) {
 }
 
 public actual fun sceGuColorFunc(func: ColorFunc, color: UInt, mask: UInt) {
+    libcPspSceGuColorFunc(func.toUInt(), color, mask)
 }
 
 public actual fun sceGuColorMaterial(components: Int) {
@@ -2178,6 +2490,7 @@ public actual fun sceGuColorMaterial(components: Int) {
 }
 
 public actual fun sceGuAlphaFunc(func: AlphaFunc, value: Int, mask: Int) {
+    libcPspSceGuAlphaFunc(func.toUInt(), value, mask)
 }
 
 public actual fun sceGuAmbient(color: UInt) {
@@ -2189,6 +2502,7 @@ public actual fun sceGuAmbientColor(color: UInt) {
 }
 
 public actual fun sceGuBlendFunc(op: BlendOp, src: BlendSrc, dest: BlendDst, srcFix: UInt, destFix: UInt) {
+    libcPspSceGuBlendFunc(op.toUInt(), src.toUInt(), dest.toUInt(), srcFix, destFix)
 }
 
 public actual fun sceGuMaterial(components: Int, color: UInt) {
@@ -2200,9 +2514,11 @@ public actual fun sceGuModelColor(emissive: UInt, ambient: UInt, diffuse: UInt, 
 }
 
 public actual fun sceGuStencilFunc(func: StencilFunc, ref: Int, mask: Int) {
+    libcPspSceGuStencilFunc(func.toUInt(), ref, mask)
 }
 
 public actual fun sceGuStencilOp(fail: StencilOperation, zfail: StencilOperation, zpass: StencilOperation) {
+    libcPspSceGuStencilOp(fail.toUInt(), zfail.toUInt(), zpass.toUInt())
 }
 
 public actual fun sceGuSpecular(power: Float) {
@@ -2210,18 +2526,33 @@ public actual fun sceGuSpecular(power: Float) {
 }
 
 public actual fun sceGuFrontFace(order: FrontFaceDirection) {
+    libcPspSceGuFrontFace(order.toUInt())
 }
 
 public actual fun sceGuLogicalOp(op: LogicalOperation) {
+    libcPspSceGuLogicalOp(op.toUInt())
 }
 
 public actual fun sceGuSetDither(matrix: ScePspIMatrix4) {
+    val matrixLayout = ScePspIMatrix4.TYPE_LAYOUT
+    val matrixSize = maxOf(1L, matrixLayout.sizeBytes)
+    val matrixAlign = maxOf(1L, matrixLayout.alignBytes)
+    var matrixAddr = 0L
+    try {
+        matrixAddr = kmAlloc(matrixSize, matrixAlign)
+        matrixLayout.writeNative(matrixAddr, matrix)
+        libcPspSceGuSetDither(matrixAddr.toCPointer<ByteVar>())
+    } finally {
+        if (matrixAddr != 0L) kmDealloc(matrixAddr, matrixSize, matrixAlign)
+    }
 }
 
 public actual fun sceGuShadeModel(mode: ShadingModel) {
+    libcPspSceGuShadeModel(mode.toUInt())
 }
 
 public actual fun sceGuCopyImage(psm: DisplayPixelFormat, sx: Int, sy: Int, width: Int, height: Int, srcw: Int, src: MutPtr, dx: Int, dy: Int, destw: Int, dest: MutPtr) {
+    libcPspSceGuCopyImage(psm.toUInt(), sx, sy, width, height, srcw, src.rawAddress.toCPointer<ByteVar>(), dx, dy, destw, dest.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun sceGuTexEnvColor(color: UInt) {
@@ -2229,6 +2560,7 @@ public actual fun sceGuTexEnvColor(color: UInt) {
 }
 
 public actual fun sceGuTexFilter(min: TextureFilter, mag: TextureFilter) {
+    libcPspSceGuTexFilter(min.toUInt(), mag.toUInt())
 }
 
 public actual fun sceGuTexFlush() {
@@ -2236,18 +2568,23 @@ public actual fun sceGuTexFlush() {
 }
 
 public actual fun sceGuTexFunc(tfx: TextureEffect, tcc: TextureColorComponent) {
+    libcPspSceGuTexFunc(tfx.toUInt(), tcc.toUInt())
 }
 
 public actual fun sceGuTexImage(mipmap: MipmapLevel, width: Int, height: Int, tbw: Int, tbp: ConstPtr) {
+    libcPspSceGuTexImage(mipmap.toUInt(), width, height, tbw, tbp.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun sceGuTexLevelMode(mode: TextureLevelMode, bias: Float) {
+    libcPspSceGuTexLevelMode(mode.toUInt(), bias)
 }
 
 public actual fun sceGuTexMapMode(mode: TextureMapMode, a1: UInt, a2: UInt) {
+    libcPspSceGuTexMapMode(mode.toUInt(), a1, a2)
 }
 
 public actual fun sceGuTexMode(tpsm: TexturePixelFormat, maxmips: Int, a2: Int, swizzle: Int) {
+    libcPspSceGuTexMode(tpsm.toUInt(), maxmips, a2, swizzle)
 }
 
 public actual fun sceGuTexOffset(u: Float, v: Float) {
@@ -2255,6 +2592,7 @@ public actual fun sceGuTexOffset(u: Float, v: Float) {
 }
 
 public actual fun sceGuTexProjMapMode(mode: TextureProjectionMapMode) {
+    libcPspSceGuTexProjMapMode(mode.toUInt())
 }
 
 public actual fun sceGuTexScale(u: Float, v: Float) {
@@ -2270,6 +2608,7 @@ public actual fun sceGuTexSync() {
 }
 
 public actual fun sceGuTexWrap(u: GuTexWrapMode, v: GuTexWrapMode) {
+    libcPspSceGuTexWrap(u.toUInt(), v.toUInt())
 }
 
 public actual fun sceGuClutLoad(numBlocks: Int, cbp: ConstPtr) {
@@ -2277,6 +2616,7 @@ public actual fun sceGuClutLoad(numBlocks: Int, cbp: ConstPtr) {
 }
 
 public actual fun sceGuClutMode(cpsm: ClutPixelFormat, shift: UInt, mask: UInt, a3: UInt) {
+    libcPspSceGuClutMode(cpsm.toUInt(), shift, mask, a3)
 }
 
 public actual fun sceGuOffset(x: UInt, y: UInt) {
@@ -2304,6 +2644,7 @@ public actual fun sceGuPatchFrontFace(a0: UInt) {
 }
 
 public actual fun sceGuPatchPrim(prim: PatchPrimitive) {
+    libcPspSceGuPatchPrim(prim.toUInt())
 }
 
 public actual fun sceGuDrawSpline(vType: Int, uCount: Int, vCount: Int, uEdge: Int, vEdge: Int, indices: ConstPtr, vertices: ConstPtr) {
@@ -2311,9 +2652,31 @@ public actual fun sceGuDrawSpline(vType: Int, uCount: Int, vCount: Int, uEdge: I
 }
 
 public actual fun sceGuSetMatrix(type: MatrixMode, matrix: ScePspFMatrix4) {
+    val matrixLayout = ScePspFMatrix4.TYPE_LAYOUT
+    val matrixSize = maxOf(1L, matrixLayout.sizeBytes)
+    val matrixAlign = maxOf(1L, matrixLayout.alignBytes)
+    var matrixAddr = 0L
+    try {
+        matrixAddr = kmAlloc(matrixSize, matrixAlign)
+        matrixLayout.writeNative(matrixAddr, matrix)
+        libcPspSceGuSetMatrix(type.toUInt(), matrixAddr.toCPointer<ByteVar>())
+    } finally {
+        if (matrixAddr != 0L) kmDealloc(matrixAddr, matrixSize, matrixAlign)
+    }
 }
 
 public actual fun sceGuBoneMatrix(index: UInt, matrix: ScePspFMatrix4) {
+    val matrixLayout = ScePspFMatrix4.TYPE_LAYOUT
+    val matrixSize = maxOf(1L, matrixLayout.sizeBytes)
+    val matrixAlign = maxOf(1L, matrixLayout.alignBytes)
+    var matrixAddr = 0L
+    try {
+        matrixAddr = kmAlloc(matrixSize, matrixAlign)
+        matrixLayout.writeNative(matrixAddr, matrix)
+        libcPspSceGuBoneMatrix(index, matrixAddr.toCPointer<ByteVar>())
+    } finally {
+        if (matrixAddr != 0L) kmDealloc(matrixAddr, matrixSize, matrixAlign)
+    }
 }
 
 public actual fun sceGuMorphWeight(index: Int, weight: Float) {
@@ -2321,12 +2684,15 @@ public actual fun sceGuMorphWeight(index: Int, weight: Float) {
 }
 
 public actual fun sceGuDrawArrayN(primitiveType: GuPrimitive, vType: Int, count: Int, a3: Int, indices: ConstPtr, vertices: ConstPtr) {
+    libcPspSceGuDrawArrayN(primitiveType.toUInt(), vType, count, a3, indices.rawAddress.toCPointer<ByteVar>(), vertices.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun sceGumDrawArray(prim: GuPrimitive, vType: Int, count: Int, indices: ConstPtr, vertices: ConstPtr) {
+    libcPspSceGumDrawArray(prim.toUInt(), vType, count, indices.rawAddress.toCPointer<ByteVar>(), vertices.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun sceGumDrawArrayN(prim: GuPrimitive, vType: Int, count: Int, a3: Int, indices: ConstPtr, vertices: ConstPtr) {
+    libcPspSceGumDrawArrayN(prim.toUInt(), vType, count, a3, indices.rawAddress.toCPointer<ByteVar>(), vertices.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun sceGumDrawBezier(vType: Int, uCount: Int, vCount: Int, indices: ConstPtr, vertices: ConstPtr) {
@@ -2350,15 +2716,63 @@ public actual fun sceGumLoadIdentity() {
 }
 
 public actual fun sceGumLoadMatrix(m: ScePspFMatrix4) {
+    val mLayout = ScePspFMatrix4.TYPE_LAYOUT
+    val mSize = maxOf(1L, mLayout.sizeBytes)
+    val mAlign = maxOf(1L, mLayout.alignBytes)
+    var mAddr = 0L
+    try {
+        mAddr = kmAlloc(mSize, mAlign)
+        mLayout.writeNative(mAddr, m)
+        libcPspSceGumLoadMatrix(mAddr.toCPointer<ByteVar>())
+    } finally {
+        if (mAddr != 0L) kmDealloc(mAddr, mSize, mAlign)
+    }
 }
 
 public actual fun sceGumLookAt(eye: ScePspFVector3, center: ScePspFVector3, up: ScePspFVector3) {
+    val eyeLayout = ScePspFVector3.TYPE_LAYOUT
+    val eyeSize = maxOf(1L, eyeLayout.sizeBytes)
+    val eyeAlign = maxOf(1L, eyeLayout.alignBytes)
+    var eyeAddr = 0L
+    val centerLayout = ScePspFVector3.TYPE_LAYOUT
+    val centerSize = maxOf(1L, centerLayout.sizeBytes)
+    val centerAlign = maxOf(1L, centerLayout.alignBytes)
+    var centerAddr = 0L
+    val upLayout = ScePspFVector3.TYPE_LAYOUT
+    val upSize = maxOf(1L, upLayout.sizeBytes)
+    val upAlign = maxOf(1L, upLayout.alignBytes)
+    var upAddr = 0L
+    try {
+        eyeAddr = kmAlloc(eyeSize, eyeAlign)
+        eyeLayout.writeNative(eyeAddr, eye)
+        centerAddr = kmAlloc(centerSize, centerAlign)
+        centerLayout.writeNative(centerAddr, center)
+        upAddr = kmAlloc(upSize, upAlign)
+        upLayout.writeNative(upAddr, up)
+        libcPspSceGumLookAt(eyeAddr.toCPointer<ByteVar>(), centerAddr.toCPointer<ByteVar>(), upAddr.toCPointer<ByteVar>())
+    } finally {
+        if (upAddr != 0L) kmDealloc(upAddr, upSize, upAlign)
+        if (centerAddr != 0L) kmDealloc(centerAddr, centerSize, centerAlign)
+        if (eyeAddr != 0L) kmDealloc(eyeAddr, eyeSize, eyeAlign)
+    }
 }
 
 public actual fun sceGumMatrixMode(mode: MatrixMode) {
+    libcPspSceGumMatrixMode(mode.toUInt())
 }
 
 public actual fun sceGumMultMatrix(m: ScePspFMatrix4) {
+    val mLayout = ScePspFMatrix4.TYPE_LAYOUT
+    val mSize = maxOf(1L, mLayout.sizeBytes)
+    val mAlign = maxOf(1L, mLayout.alignBytes)
+    var mAddr = 0L
+    try {
+        mAddr = kmAlloc(mSize, mAlign)
+        mLayout.writeNative(mAddr, m)
+        libcPspSceGumMultMatrix(mAddr.toCPointer<ByteVar>())
+    } finally {
+        if (mAddr != 0L) kmDealloc(mAddr, mSize, mAlign)
+    }
 }
 
 public actual fun sceGumOrtho(left: Float, right: Float, bottom: Float, top: Float, near: Float, far: Float) {
@@ -2390,18 +2804,78 @@ public actual fun sceGumRotateZ(angle: Float) {
 }
 
 public actual fun sceGumRotateXYZ(v: ScePspFVector3) {
+    val vLayout = ScePspFVector3.TYPE_LAYOUT
+    val vSize = maxOf(1L, vLayout.sizeBytes)
+    val vAlign = maxOf(1L, vLayout.alignBytes)
+    var vAddr = 0L
+    try {
+        vAddr = kmAlloc(vSize, vAlign)
+        vLayout.writeNative(vAddr, v)
+        libcPspSceGumRotateXYZ(vAddr.toCPointer<ByteVar>())
+    } finally {
+        if (vAddr != 0L) kmDealloc(vAddr, vSize, vAlign)
+    }
 }
 
 public actual fun sceGumRotateZYX(v: ScePspFVector3) {
+    val vLayout = ScePspFVector3.TYPE_LAYOUT
+    val vSize = maxOf(1L, vLayout.sizeBytes)
+    val vAlign = maxOf(1L, vLayout.alignBytes)
+    var vAddr = 0L
+    try {
+        vAddr = kmAlloc(vSize, vAlign)
+        vLayout.writeNative(vAddr, v)
+        libcPspSceGumRotateZYX(vAddr.toCPointer<ByteVar>())
+    } finally {
+        if (vAddr != 0L) kmDealloc(vAddr, vSize, vAlign)
+    }
 }
 
 public actual fun sceGumScale(v: ScePspFVector3) {
+    val vLayout = ScePspFVector3.TYPE_LAYOUT
+    val vSize = maxOf(1L, vLayout.sizeBytes)
+    val vAlign = maxOf(1L, vLayout.alignBytes)
+    var vAddr = 0L
+    try {
+        vAddr = kmAlloc(vSize, vAlign)
+        vLayout.writeNative(vAddr, v)
+        libcPspSceGumScale(vAddr.toCPointer<ByteVar>())
+    } finally {
+        if (vAddr != 0L) kmDealloc(vAddr, vSize, vAlign)
+    }
 }
 
 public actual fun sceGumStoreMatrix(m: ScePspFMatrix4) {
+    val mLayout = ScePspFMatrix4.TYPE_LAYOUT
+    val mSize = maxOf(1L, mLayout.sizeBytes)
+    val mAlign = maxOf(1L, mLayout.alignBytes)
+    var mAddr = 0L
+    try {
+        mAddr = kmAlloc(mSize, mAlign)
+        mLayout.writeNative(mAddr, m)
+        libcPspSceGumStoreMatrix(mAddr.toCPointer<ByteVar>())
+        val mAfter = mLayout.readNative(mAddr)
+        m.x = mAfter.x
+        m.y = mAfter.y
+        m.z = mAfter.z
+        m.w = mAfter.w
+    } finally {
+        if (mAddr != 0L) kmDealloc(mAddr, mSize, mAlign)
+    }
 }
 
 public actual fun sceGumTranslate(v: ScePspFVector3) {
+    val vLayout = ScePspFVector3.TYPE_LAYOUT
+    val vSize = maxOf(1L, vLayout.sizeBytes)
+    val vAlign = maxOf(1L, vLayout.alignBytes)
+    var vAddr = 0L
+    try {
+        vAddr = kmAlloc(vSize, vAlign)
+        vLayout.writeNative(vAddr, v)
+        libcPspSceGumTranslate(vAddr.toCPointer<ByteVar>())
+    } finally {
+        if (vAddr != 0L) kmDealloc(vAddr, vSize, vAlign)
+    }
 }
 
 public actual fun sceGumUpdateMatrix() {
@@ -2412,7 +2886,7 @@ public actual fun sceMp3ReserveMp3Handle(args: MutPtr): Int =
     libcPspSceMp3ReserveMp3Handle(args.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceMp3ReleaseMp3Handle(handle: Mp3Handle): Int =
-    0
+    libcPspSceMp3ReleaseMp3Handle(handle.value)
 
 public actual fun sceMp3InitResource(): Int =
     libcPspSceMp3InitResource()
@@ -2421,88 +2895,88 @@ public actual fun sceMp3TermResource(): Int =
     libcPspSceMp3TermResource()
 
 public actual fun sceMp3Init(handle: Mp3Handle): Int =
-    0
+    libcPspSceMp3Init(handle.value)
 
 public actual fun sceMp3Decode(handle: Mp3Handle, dst: MutPtr): Int =
-    0
+    libcPspSceMp3Decode(handle.value, dst.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceMp3GetInfoToAddStreamData(handle: Mp3Handle, dst: MutPtr, toWrite: MutPtr, srcPos: MutPtr): Int =
-    0
+    libcPspSceMp3GetInfoToAddStreamData(handle.value, dst.rawAddress.toCPointer<ByteVar>(), toWrite.rawAddress.toCPointer<ByteVar>(), srcPos.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceMp3NotifyAddStreamData(handle: Mp3Handle, size: Int): Int =
-    0
+    libcPspSceMp3NotifyAddStreamData(handle.value, size)
 
 public actual fun sceMp3CheckStreamDataNeeded(handle: Mp3Handle): Int =
-    0
+    libcPspSceMp3CheckStreamDataNeeded(handle.value)
 
 public actual fun sceMp3SetLoopNum(handle: Mp3Handle, loop: Int): Int =
-    0
+    libcPspSceMp3SetLoopNum(handle.value, loop)
 
 public actual fun sceMp3GetLoopNum(handle: Mp3Handle): Int =
-    0
+    libcPspSceMp3GetLoopNum(handle.value)
 
 public actual fun sceMp3GetSumDecodedSample(handle: Mp3Handle): Int =
-    0
+    libcPspSceMp3GetSumDecodedSample(handle.value)
 
 public actual fun sceMp3GetMaxOutputSample(handle: Mp3Handle): Int =
-    0
+    libcPspSceMp3GetMaxOutputSample(handle.value)
 
 public actual fun sceMp3GetSamplingRate(handle: Mp3Handle): Int =
-    0
+    libcPspSceMp3GetSamplingRate(handle.value)
 
 public actual fun sceMp3GetBitRate(handle: Mp3Handle): Int =
-    0
+    libcPspSceMp3GetBitRate(handle.value)
 
 public actual fun sceMp3GetMp3ChannelNum(handle: Mp3Handle): Int =
-    0
+    libcPspSceMp3GetMp3ChannelNum(handle.value)
 
 public actual fun sceMp3ResetPlayPosition(handle: Mp3Handle): Int =
-    0
+    libcPspSceMp3ResetPlayPosition(handle.value)
 
 public actual fun sceRegOpenRegistry(reg: MutPtr, mode: Int, handle: MutPtr): Int =
     libcPspSceRegOpenRegistry(reg.rawAddress.toCPointer<ByteVar>(), mode, handle.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceRegFlushRegistry(handle: RegHandle): Int =
-    0
+    libcPspSceRegFlushRegistry(handle.value)
 
 public actual fun sceRegCloseRegistry(handle: RegHandle): Int =
-    0
+    libcPspSceRegCloseRegistry(handle.value)
 
 public actual fun sceRegOpenCategory(handle: RegHandle, name: ConstPtr, mode: Int, dirHandle: MutPtr): Int =
-    0
+    libcPspSceRegOpenCategory(handle.value, name.rawAddress.toCPointer<ByteVar>(), mode, dirHandle.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceRegRemoveCategory(handle: RegHandle, name: ConstPtr): Int =
-    0
+    libcPspSceRegRemoveCategory(handle.value, name.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceRegCloseCategory(dirHandle: RegHandle): Int =
-    0
+    libcPspSceRegCloseCategory(dirHandle.value)
 
 public actual fun sceRegFlushCategory(dirHandle: RegHandle): Int =
-    0
+    libcPspSceRegFlushCategory(dirHandle.value)
 
 public actual fun sceRegGetKeyInfo(dirHandle: RegHandle, name: ConstPtr, keyHandle: MutPtr, type: MutPtr, size: MutPtr): Int =
-    0
+    libcPspSceRegGetKeyInfo(dirHandle.value, name.rawAddress.toCPointer<ByteVar>(), keyHandle.rawAddress.toCPointer<ByteVar>(), type.rawAddress.toCPointer<ByteVar>(), size.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceRegGetKeyInfoByName(dirHandle: RegHandle, name: ConstPtr, type: MutPtr, size: MutPtr): Int =
-    0
+    libcPspSceRegGetKeyInfoByName(dirHandle.value, name.rawAddress.toCPointer<ByteVar>(), type.rawAddress.toCPointer<ByteVar>(), size.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceRegGetKeyValue(dirHandle: RegHandle, keyHandle: RegHandle, buf: MutPtr, size: ULong): Int =
-    0
+    libcPspSceRegGetKeyValue(dirHandle.value, keyHandle.value, buf.rawAddress.toCPointer<ByteVar>(), size)
 
 public actual fun sceRegGetKeyValueByName(dirHandle: RegHandle, name: ConstPtr, buf: MutPtr, size: ULong): Int =
-    0
+    libcPspSceRegGetKeyValueByName(dirHandle.value, name.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), size)
 
 public actual fun sceRegSetKeyValue(dirHandle: RegHandle, name: ConstPtr, buf: ConstPtr, size: ULong): Int =
-    0
+    libcPspSceRegSetKeyValue(dirHandle.value, name.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), size)
 
 public actual fun sceRegGetKeysNum(dirHandle: RegHandle, num: MutPtr): Int =
-    0
+    libcPspSceRegGetKeysNum(dirHandle.value, num.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceRegGetKeys(dirHandle: RegHandle, buf: MutPtr, num: Int): Int =
-    0
+    libcPspSceRegGetKeys(dirHandle.value, buf.rawAddress.toCPointer<ByteVar>(), num)
 
 public actual fun sceRegCreateKey(dirHandle: RegHandle, name: ConstPtr, type: Int, size: ULong): Int =
-    0
+    libcPspSceRegCreateKey(dirHandle.value, name.rawAddress.toCPointer<ByteVar>(), type, size)
 
 public actual fun sceRegRemoveRegistry(key: MutPtr): Int =
     libcPspSceRegRemoveRegistry(key.rawAddress.toCPointer<ByteVar>())
@@ -2543,7 +3017,7 @@ public actual fun sceUtilityCheckNetParam(id: Int): Int =
     libcPspSceUtilityCheckNetParam(id)
 
 public actual fun sceUtilityGetNetParam(conf: Int, param: NetParam, data: MutPtr): Int =
-    0
+    libcPspSceUtilityGetNetParam(conf, param.toUInt(), data.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceUtilitySavedataInitStart(params: MutPtr): Int =
     libcPspSceUtilitySavedataInitStart(params.rawAddress.toCPointer<ByteVar>())
@@ -2585,16 +3059,16 @@ public actual fun sceUtilityHtmlViewerGetStatus(): Int =
     libcPspSceUtilityHtmlViewerGetStatus()
 
 public actual fun sceUtilitySetSystemParamInt(id: SystemParamId, value: Int): Int =
-    0
+    libcPspSceUtilitySetSystemParamInt(id.toUInt(), value)
 
 public actual fun sceUtilitySetSystemParamString(id: SystemParamId, str: ConstPtr): Int =
-    0
+    libcPspSceUtilitySetSystemParamString(id.toUInt(), str.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceUtilityGetSystemParamInt(id: SystemParamId, value: MutPtr): Int =
-    0
+    libcPspSceUtilityGetSystemParamInt(id.toUInt(), value.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceUtilityGetSystemParamString(id: SystemParamId, str: MutPtr, len: Int): Int =
-    0
+    libcPspSceUtilityGetSystemParamString(id.toUInt(), str.rawAddress.toCPointer<ByteVar>(), len)
 
 public actual fun sceUtilityOskInitStart(params: MutPtr): Int =
     libcPspSceUtilityOskInitStart(params.rawAddress.toCPointer<ByteVar>())
@@ -2609,34 +3083,34 @@ public actual fun sceUtilityOskGetStatus(): Int =
     libcPspSceUtilityOskGetStatus()
 
 public actual fun sceUtilityLoadNetModule(module: NetModule): Int =
-    0
+    libcPspSceUtilityLoadNetModule(module.toUInt())
 
 public actual fun sceUtilityUnloadNetModule(module: NetModule): Int =
-    0
+    libcPspSceUtilityUnloadNetModule(module.toUInt())
 
 public actual fun sceUtilityLoadAvModule(module: AvModule): Int =
-    0
+    libcPspSceUtilityLoadAvModule(module.toUInt())
 
 public actual fun sceUtilityUnloadAvModule(module: AvModule): Int =
-    0
+    libcPspSceUtilityUnloadAvModule(module.toUInt())
 
 public actual fun sceUtilityLoadUsbModule(module: UsbModule): Int =
-    0
+    libcPspSceUtilityLoadUsbModule(module.toUInt())
 
 public actual fun sceUtilityUnloadUsbModule(module: UsbModule): Int =
-    0
+    libcPspSceUtilityUnloadUsbModule(module.toUInt())
 
 public actual fun sceUtilityLoadModule(module: Module): Int =
-    0
+    libcPspSceUtilityLoadModule(module.toUInt())
 
 public actual fun sceUtilityUnloadModule(module: Module): Int =
-    0
+    libcPspSceUtilityUnloadModule(module.toUInt())
 
 public actual fun sceUtilityCreateNetParam(conf: Int): Int =
     libcPspSceUtilityCreateNetParam(conf)
 
 public actual fun sceUtilitySetNetParam(param: NetParam, value: ConstPtr): Int =
-    0
+    libcPspSceUtilitySetNetParam(param.toUInt(), value.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceUtilityCopyNetParam(src: Int, dest: Int): Int =
     libcPspSceUtilityCopyNetParam(src, dest)
@@ -2718,8 +3192,8 @@ public actual fun sceNetAdhocctlScan(): Int =
 public actual fun sceNetAdhocctlGetScanInfo(length: MutPtr, buf: MutPtr): Int =
     libcPspSceNetAdhocctlGetScanInfo(length.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>())
 
-public actual fun sceNetAdhocctlAddHandler(handler: SceNetAdhocctlHandler, unknown: MutPtr): Int =
-    libcPspSceNetAdhocctlAddHandler(0L.toCPointer<ByteVar>(), unknown.rawAddress.toCPointer<ByteVar>())
+public actual fun sceNetAdhocctlAddHandler(handler: CFnPtr?, unknown: MutPtr): Int =
+    libcPspSceNetAdhocctlAddHandler((handler?.rawAddress ?: 0L).toCPointer<ByteVar>(), unknown.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceNetAdhocctlDelHandler(id: Int): Int =
     libcPspSceNetAdhocctlDelHandler(id)
@@ -2805,8 +3279,8 @@ public actual fun sceNetAdhocMatchingInit(memsize: Int): Int =
 public actual fun sceNetAdhocMatchingTerm(): Int =
     libcPspSceNetAdhocMatchingTerm()
 
-public actual fun sceNetAdhocMatchingCreate(mode: AdhocMatchingMode, maxPeers: Int, port: UShort, bufSize: Int, helloDelay: UInt, pingDelay: UInt, initCount: Int, msgDelay: UInt, callback: AdhocMatchingCallback): Int =
-    0
+public actual fun sceNetAdhocMatchingCreate(mode: AdhocMatchingMode, maxPeers: Int, port: UShort, bufSize: Int, helloDelay: UInt, pingDelay: UInt, initCount: Int, msgDelay: UInt, callback: CFnPtr?): Int =
+    libcPspSceNetAdhocMatchingCreate(mode.toUInt(), maxPeers, port, bufSize, helloDelay, pingDelay, initCount, msgDelay, (callback?.rawAddress ?: 0L).toCPointer<ByteVar>())
 
 public actual fun sceNetAdhocMatchingDelete(matchingId: Int): Int =
     libcPspSceNetAdhocMatchingDelete(matchingId)
@@ -2854,10 +3328,10 @@ public actual fun sceNetApctlTerm(): Int =
     libcPspSceNetApctlTerm()
 
 public actual fun sceNetApctlGetInfo(code: ApctlInfo, pinfo: MutPtr): Int =
-    0
+    libcPspSceNetApctlGetInfo(code.toUInt(), pinfo.rawAddress.toCPointer<ByteVar>())
 
-public actual fun sceNetApctlAddHandler(handler: SceNetApctlHandler, parg: MutPtr): Int =
-    libcPspSceNetApctlAddHandler(0L.toCPointer<ByteVar>(), parg.rawAddress.toCPointer<ByteVar>())
+public actual fun sceNetApctlAddHandler(handler: CFnPtr?, parg: MutPtr): Int =
+    libcPspSceNetApctlAddHandler((handler?.rawAddress ?: 0L).toCPointer<ByteVar>(), parg.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceNetApctlDelHandler(handlerId: Int): Int =
     libcPspSceNetApctlDelHandler(handlerId)
@@ -2953,10 +3427,10 @@ public actual fun sceHttpDeleteConnection(connectionId: Int): Int =
     libcPspSceHttpDeleteConnection(connectionId)
 
 public actual fun sceHttpCreateRequest(connectionId: Int, method: HttpMethod, path: MutPtr, contentLength: ULong): Int =
-    0
+    libcPspSceHttpCreateRequest(connectionId, method.toUInt(), path.rawAddress.toCPointer<ByteVar>(), contentLength)
 
 public actual fun sceHttpCreateRequestWithURL(connectionId: Int, method: HttpMethod, url: MutPtr, contentLength: ULong): Int =
-    0
+    libcPspSceHttpCreateRequestWithURL(connectionId, method.toUInt(), url.rawAddress.toCPointer<ByteVar>(), contentLength)
 
 public actual fun sceHttpDeleteRequest(requestId: Int): Int =
     libcPspSceHttpDeleteRequest(requestId)
@@ -3057,8 +3531,8 @@ public actual fun sceHttpGetProxy(id: Int, activateFlag: MutPtr, mode: MutPtr, p
 public actual fun sceHttpInitCache(maxSize: ULong): Int =
     libcPspSceHttpInitCache(maxSize)
 
-public actual fun sceHttpSetAuthInfoCB(id: Int, cbfunc: HttpPasswordCB): Int =
-    libcPspSceHttpSetAuthInfoCB(id, 0L.toCPointer<ByteVar>())
+public actual fun sceHttpSetAuthInfoCB(id: Int, cbfunc: CFnPtr?): Int =
+    libcPspSceHttpSetAuthInfoCB(id, (cbfunc?.rawAddress ?: 0L).toCPointer<ByteVar>())
 
 public actual fun sceHttpSetProxy(id: Int, activateFlag: Int, mode: Int, newProxyHost: ConstPtr, newProxyPort: UShort): Int =
     libcPspSceHttpSetProxy(id, activateFlag, mode, newProxyHost.rawAddress.toCPointer<ByteVar>(), newProxyPort)
@@ -3066,8 +3540,8 @@ public actual fun sceHttpSetProxy(id: Int, activateFlag: Int, mode: Int, newProx
 public actual fun sceHttpSetResHeaderMaxSize(id: Int, headerSize: UInt): Int =
     libcPspSceHttpSetResHeaderMaxSize(id, headerSize)
 
-public actual fun sceHttpSetMallocFunction(mallocFunc: HttpMallocFunction, freeFunc: HttpFreeFunction, reallocFunc: HttpReallocFunction): Int =
-    libcPspSceHttpSetMallocFunction(0L.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>())
+public actual fun sceHttpSetMallocFunction(mallocFunc: CFnPtr?, freeFunc: CFnPtr?, reallocFunc: CFnPtr?): Int =
+    libcPspSceHttpSetMallocFunction((mallocFunc?.rawAddress ?: 0L).toCPointer<ByteVar>(), (freeFunc?.rawAddress ?: 0L).toCPointer<ByteVar>(), (reallocFunc?.rawAddress ?: 0L).toCPointer<ByteVar>())
 
 public actual fun sceNetResolverInit(): Int =
     libcPspSceNetResolverInit()

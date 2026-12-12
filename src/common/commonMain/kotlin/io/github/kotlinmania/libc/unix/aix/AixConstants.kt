@@ -984,7 +984,7 @@ public val PTHREAD_CREATE_DETACHED: CInt = 1
 
 public val PTHREAD_PROCESS_SHARED: CInt = 0
 
-public val PTHREAD_PROCESS_PRIVATE: CUshort = 1u
+public val PTHREAD_PROCESS_PRIVATE: CUshort = 1u.toUShort()
 
 public val PAGESIZE: CInt = 4096
 
@@ -1844,13 +1844,13 @@ public val POLLRDBAND: CShort = 0x0020
 public val POLLWRBAND: CShort = 0x0040
 
 // sys/pollset.h
-public val PS_ADD: CUchar = 0u
+public val PS_ADD: CUchar = 0u.toUByte()
 
-public val PS_MOD: CUchar = 1u
+public val PS_MOD: CUchar = 1u.toUByte()
 
-public val PS_DELETE: CUchar = 2u
+public val PS_DELETE: CUchar = 2u.toUByte()
 
-public val PS_REPLACE: CUchar = 3u
+public val PS_REPLACE: CUchar = 3u.toUByte()
 
 // sys/ptrace.h
 public val PT_TRACE_ME: CInt = 0

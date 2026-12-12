@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.js.ExperimentalWasmJsInterop::class)
+@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmJsInterop::class)
 
 package io.github.kotlinmania.libc.unix.linuxlike
 
@@ -18,695 +18,652 @@ import io.github.kotlinmania.libc.unix.linuxlike.android.b64.SocklenT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.NfdsT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.NlItem
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.OffT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-@JsFun("() => { if (typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc !== null; if (typeof process === 'undefined' || !process.versions || !process.versions.node) { globalThis.__km_napi_libc = null; return false; } var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) { globalThis.__km_napi_libc = null; return false; } try { globalThis.__km_napi_libc = req('@kotlinmania/libc-native-bindings'); return true; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { globalThis.__km_napi_libc = req(c); return true; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } globalThis.__km_napi_libc = null; return false; }")
-private external fun initUnixLinuxlikeLinuxL4reSharedNapiAddon(): Boolean
+@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
+private external fun loadUnixLinuxlikeLinuxL4reSharedNapiAddon(): JsAny?
 
-private val unixLinuxlikeLinuxL4reSharedNapiAvailable: Boolean = initUnixLinuxlikeLinuxL4reSharedNapiAddon()
+private val unixLinuxlikeLinuxL4reSharedNapiAddon: JsAny? = loadUnixLinuxlikeLinuxL4reSharedNapiAddon()
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedIopl(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedIopl(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedIopl(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedIopl(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedIoperm(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedIoperm(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeLinuxL4reSharedIoperm(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedIoperm(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedAioRead(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedAioRead(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedAioRead(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedAioRead(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedAioWrite(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedAioWrite(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedAioWrite(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedAioWrite(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedAioFsync(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedAioFsync(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeLinuxL4reSharedAioFsync(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedAioFsync(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedAioError(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedAioError(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedAioError(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedAioError(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedAioReturn(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedAioReturn(p0: String): String
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedAioReturn(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedAioReturn(addon: JsAny?, p0: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedAioSuspend(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedAioSuspend(p0: String, p1: Int, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeLinuxL4reSharedAioSuspend(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedAioSuspend(addon: JsAny?, p0: String, p1: Int, p2: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedAioCancel(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedAioCancel(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeLinuxL4reSharedAioCancel(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedAioCancel(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedLioListio(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedLioListio(p0: Int, p1: String, p2: Int, p3: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeLinuxL4reSharedLioListio(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedLioListio(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedPwritev(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedPwritev(p0: Int, p1: String, p2: Int, p3: String): String
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeLinuxL4reSharedPwritev(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedPwritev(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String): String
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedPreadv(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedPreadv(p0: Int, p1: String, p2: Int, p3: String): String
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeLinuxL4reSharedPreadv(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedPreadv(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String): String
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedGetnameinfo(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGetnameinfo(p0: String, p1: Int, p2: String, p3: Int, p4: String, p5: Int, p6: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcUnixLinuxlikeLinuxL4reSharedGetnameinfo(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGetnameinfo(addon: JsAny?, p0: String, p1: Int, p2: String, p3: Int, p4: String, p5: Int, p6: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedGetloadavg(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGetloadavg(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeLinuxL4reSharedGetloadavg(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGetloadavg(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedProcessVmReadv(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedProcessVmReadv(p0: Int, p1: String, p2: String, p3: String, p4: String, p5: String): String
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixLinuxlikeLinuxL4reSharedProcessVmReadv(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedProcessVmReadv(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: String, p5: String): String
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedProcessVmWritev(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedProcessVmWritev(p0: Int, p1: String, p2: String, p3: String, p4: String, p5: String): String
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixLinuxlikeLinuxL4reSharedProcessVmWritev(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedProcessVmWritev(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: String, p5: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedFutimes(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedFutimes(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeLinuxL4reSharedFutimes(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedFutimes(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedStrerrorR(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedStrerrorR(p0: Int, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeLinuxL4reSharedStrerrorR(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedStrerrorR(addon: JsAny?, p0: Int, p1: String, p2: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedAbs(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedAbs(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedAbs(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedAbs(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedLabs(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedLabs(p0: String): String
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedLabs(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedLabs(addon: JsAny?, p0: String): String
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedRand()")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedRand(): Int
+@JsFun("(addon) => addon.libcUnixLinuxlikeLinuxL4reSharedRand()")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedRand(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedSrand(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSrand(p0: Int)
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedSrand(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSrand(addon: JsAny?, p0: Int)
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedDrand48()")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedDrand48(): Double
+@JsFun("(addon) => addon.libcUnixLinuxlikeLinuxL4reSharedDrand48()")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedDrand48(addon: JsAny?): Double
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedErand48(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedErand48(p0: String): Double
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedErand48(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedErand48(addon: JsAny?, p0: String): Double
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedLrand48()")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedLrand48(): String
+@JsFun("(addon) => addon.libcUnixLinuxlikeLinuxL4reSharedLrand48()")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedLrand48(addon: JsAny?): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedNrand48(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedNrand48(p0: String): String
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedNrand48(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedNrand48(addon: JsAny?, p0: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedJrand48(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedJrand48(p0: String): String
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedJrand48(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedJrand48(addon: JsAny?, p0: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedSrand48(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSrand48(p0: String)
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedSrand48(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSrand48(addon: JsAny?, p0: String)
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedSetpwent()")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSetpwent()
+@JsFun("(addon) => addon.libcUnixLinuxlikeLinuxL4reSharedSetpwent()")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSetpwent(addon: JsAny?)
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedEndpwent()")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedEndpwent()
+@JsFun("(addon) => addon.libcUnixLinuxlikeLinuxL4reSharedEndpwent()")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedEndpwent(addon: JsAny?)
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedGetpwent()")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGetpwent(): String
+@JsFun("(addon) => addon.libcUnixLinuxlikeLinuxL4reSharedGetpwent()")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGetpwent(addon: JsAny?): String
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedSetgrent()")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSetgrent()
+@JsFun("(addon) => addon.libcUnixLinuxlikeLinuxL4reSharedSetgrent()")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSetgrent(addon: JsAny?)
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedEndgrent()")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedEndgrent()
+@JsFun("(addon) => addon.libcUnixLinuxlikeLinuxL4reSharedEndgrent()")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedEndgrent(addon: JsAny?)
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedGetgrent()")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGetgrent(): String
+@JsFun("(addon) => addon.libcUnixLinuxlikeLinuxL4reSharedGetgrent()")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGetgrent(addon: JsAny?): String
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedSetspent()")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSetspent()
+@JsFun("(addon) => addon.libcUnixLinuxlikeLinuxL4reSharedSetspent()")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSetspent(addon: JsAny?)
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedEndspent()")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedEndspent()
+@JsFun("(addon) => addon.libcUnixLinuxlikeLinuxL4reSharedEndspent()")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedEndspent(addon: JsAny?)
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedGetspent()")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGetspent(): String
+@JsFun("(addon) => addon.libcUnixLinuxlikeLinuxL4reSharedGetspent()")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGetspent(addon: JsAny?): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedGetspnam(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGetspnam(p0: String): String
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedGetspnam(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGetspnam(addon: JsAny?, p0: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedShmget(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedShmget(p0: Int, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeLinuxL4reSharedShmget(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedShmget(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedShmat(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedShmat(p0: Int, p1: String, p2: Int): String
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeLinuxL4reSharedShmat(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedShmat(addon: JsAny?, p0: Int, p1: String, p2: Int): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedShmdt(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedShmdt(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedShmdt(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedShmdt(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedShmctl(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedShmctl(p0: Int, p1: Int, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeLinuxL4reSharedShmctl(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedShmctl(addon: JsAny?, p0: Int, p1: Int, p2: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedMprotect(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedMprotect(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeLinuxL4reSharedMprotect(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedMprotect(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedErrnoLocation()")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedErrnoLocation(): String
+@JsFun("(addon) => addon.libcUnixLinuxlikeLinuxL4reSharedErrnoLocation()")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedErrnoLocation(addon: JsAny?): String
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6, p7, p8) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedMremap(p0, p1, p2, p3, p4, p5, p6, p7, p8)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedMremap(p0: String, p1: String, p2: String, p3: Int, p4: Int, p5: String, p6: String, p7: String, p8: String): String
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6, p7, p8) => addon.libcUnixLinuxlikeLinuxL4reSharedMremap(p0, p1, p2, p3, p4, p5, p6, p7, p8)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedMremap(addon: JsAny?, p0: String, p1: String, p2: String, p3: Int, p4: Int, p5: String, p6: String, p7: String, p8: String): String
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedGlob(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGlob(p0: String, p1: Int, p2: String, p3: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeLinuxL4reSharedGlob(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGlob(addon: JsAny?, p0: String, p1: Int, p2: String, p3: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedGlobfree(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGlobfree(p0: String)
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedGlobfree(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGlobfree(addon: JsAny?, p0: String)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedSeekdir(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSeekdir(p0: String, p1: String)
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeLinuxL4reSharedSeekdir(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSeekdir(addon: JsAny?, p0: String, p1: String)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedTelldir(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedTelldir(p0: String): String
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedTelldir(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedTelldir(addon: JsAny?, p0: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedMadvise(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedMadvise(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeLinuxL4reSharedMadvise(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedMadvise(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedMsync(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedMsync(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeLinuxL4reSharedMsync(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedMsync(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedRecvfrom(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedRecvfrom(p0: Int, p1: String, p2: String, p3: Int, p4: String, p5: String): String
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixLinuxlikeLinuxL4reSharedRecvfrom(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedRecvfrom(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int, p4: String, p5: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedNlLanginfo(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedNlLanginfo(p0: Int): String
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedNlLanginfo(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedNlLanginfo(addon: JsAny?, p0: Int): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedNlLanginfoL(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedNlLanginfoL(p0: Int, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeLinuxL4reSharedNlLanginfoL(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedNlLanginfoL(addon: JsAny?, p0: Int, p1: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedSchedGetaffinity(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSchedGetaffinity(p0: Int, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeLinuxL4reSharedSchedGetaffinity(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSchedGetaffinity(addon: JsAny?, p0: Int, p1: String, p2: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedSchedGetPriorityMax(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSchedGetPriorityMax(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedSchedGetPriorityMax(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSchedGetPriorityMax(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedSettimeofday(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSettimeofday(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeLinuxL4reSharedSettimeofday(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSettimeofday(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedSemTimedwait(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSemTimedwait(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeLinuxL4reSharedSemTimedwait(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSemTimedwait(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedSemGetvalue(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSemGetvalue(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeLinuxL4reSharedSemGetvalue(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSemGetvalue(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedMount(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedMount(p0: String, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixLinuxlikeLinuxL4reSharedMount(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedMount(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedPrctl(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedPrctl(p0: Int, p1: Int, p2: String, p3: String, p4: String, p5: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixLinuxlikeLinuxL4reSharedPrctl(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedPrctl(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String, p4: String, p5: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedPpoll(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedPpoll(p0: String, p1: String, p2: String, p3: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeLinuxL4reSharedPpoll(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedPpoll(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedSethostname(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSethostname(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeLinuxL4reSharedSethostname(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSethostname(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedSchedGetPriorityMin(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSchedGetPriorityMin(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedSchedGetPriorityMin(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSchedGetPriorityMin(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedSysinfo(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSysinfo(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedSysinfo(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSysinfo(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedSigsuspend(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSigsuspend(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedSigsuspend(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSigsuspend(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedGetgrgidR(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGetgrgidR(p0: Int, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixLinuxlikeLinuxL4reSharedGetgrgidR(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGetgrgidR(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedSemClose(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSemClose(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedSemClose(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSemClose(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedGetgrnamR(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGetgrnamR(p0: String, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixLinuxlikeLinuxL4reSharedGetgrnamR(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGetgrnamR(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedInitgroups(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedInitgroups(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeLinuxL4reSharedInitgroups(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedInitgroups(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedSemOpen(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSemOpen(p0: String, p1: Int, p2: Int, p3: String, p4: String, p5: String, p6: String): String
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcUnixLinuxlikeLinuxL4reSharedSemOpen(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSemOpen(addon: JsAny?, p0: String, p1: Int, p2: Int, p3: String, p4: String, p5: String, p6: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedGetgrnam(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGetgrnam(p0: String): String
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedGetgrnam(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGetgrnam(addon: JsAny?, p0: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedSemUnlink(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSemUnlink(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedSemUnlink(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSemUnlink(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedDaemon(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedDaemon(p0: Int, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeLinuxL4reSharedDaemon(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedDaemon(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedSigwait(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSigwait(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeLinuxL4reSharedSigwait(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSigwait(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedGetgrgid(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGetgrgid(p0: Int): String
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedGetgrgid(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGetgrgid(addon: JsAny?, p0: Int): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedPopen(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedPopen(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeLinuxL4reSharedPopen(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedPopen(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedFaccessat(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedFaccessat(p0: Int, p1: String, p2: Int, p3: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeLinuxL4reSharedFaccessat(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedFaccessat(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedDlIteratePhdr(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedDlIteratePhdr(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeLinuxL4reSharedDlIteratePhdr(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedDlIteratePhdr(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedSetmntent(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSetmntent(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeLinuxL4reSharedSetmntent(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSetmntent(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedGetmntent(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGetmntent(p0: String): String
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedGetmntent(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGetmntent(addon: JsAny?, p0: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedAddmntent(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedAddmntent(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeLinuxL4reSharedAddmntent(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedAddmntent(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedEndmntent(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedEndmntent(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedEndmntent(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedEndmntent(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedHasmntopt(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedHasmntopt(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeLinuxL4reSharedHasmntopt(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedHasmntopt(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedRegcomp(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedRegcomp(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeLinuxL4reSharedRegcomp(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedRegcomp(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedRegexec(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedRegexec(p0: String, p1: String, p2: String, p3: String, p4: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixLinuxlikeLinuxL4reSharedRegexec(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedRegexec(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: Int): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedRegerror(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedRegerror(p0: Int, p1: String, p2: String, p3: String): String
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeLinuxL4reSharedRegerror(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedRegerror(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedRegfree(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedRegfree(p0: String)
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedRegfree(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedRegfree(addon: JsAny?, p0: String)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedIconvOpen(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedIconvOpen(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeLinuxL4reSharedIconvOpen(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedIconvOpen(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedIconv(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedIconv(p0: String, p1: String, p2: String, p3: String, p4: String): String
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixLinuxlikeLinuxL4reSharedIconv(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedIconv(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedIconvClose(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedIconvClose(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedIconvClose(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedIconvClose(addon: JsAny?, p0: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedGettid()")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGettid(): Int
+@JsFun("(addon) => addon.libcUnixLinuxlikeLinuxL4reSharedGettid()")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGettid(addon: JsAny?): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedTimerCreate(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedTimerCreate(p0: Int, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeLinuxL4reSharedTimerCreate(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedTimerCreate(addon: JsAny?, p0: Int, p1: String, p2: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedTimerDelete(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedTimerDelete(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedTimerDelete(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedTimerDelete(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedTimerGetoverrun(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedTimerGetoverrun(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedTimerGetoverrun(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedTimerGetoverrun(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedTimerGettime(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedTimerGettime(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeLinuxL4reSharedTimerGettime(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedTimerGettime(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedTimerSettime(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedTimerSettime(p0: String, p1: Int, p2: String, p3: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeLinuxL4reSharedTimerSettime(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedTimerSettime(addon: JsAny?, p0: String, p1: Int, p2: String, p3: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedMemmem(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedMemmem(p0: String, p1: String, p2: String, p3: String): String
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeLinuxL4reSharedMemmem(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedMemmem(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): String
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedSchedGetcpu()")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSchedGetcpu(): Int
+@JsFun("(addon) => addon.libcUnixLinuxlikeLinuxL4reSharedSchedGetcpu()")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedSchedGetcpu(addon: JsAny?): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedGetoptLong(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGetoptLong(p0: Int, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixLinuxlikeLinuxL4reSharedGetoptLong(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedGetoptLong(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedCopyFileRange(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedCopyFileRange(p0: Int, p1: String, p2: Int, p3: String, p4: String, p5: Int): String
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixLinuxlikeLinuxL4reSharedCopyFileRange(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedCopyFileRange(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String, p4: String, p5: Int): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedFreopen64(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedFreopen64(p0: String, p1: String, p2: String): String
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeLinuxL4reSharedFreopen64(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedFreopen64(addon: JsAny?, p0: String, p1: String, p2: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedFseeko64(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedFseeko64(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeLinuxL4reSharedFseeko64(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedFseeko64(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedFsetpos64(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedFsetpos64(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeLinuxL4reSharedFsetpos64(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedFsetpos64(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLinuxL4reSharedFtello64(p0)")
-private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedFtello64(p0: String): String
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLinuxL4reSharedFtello64(p0)")
+private external fun wasmLibcUnixLinuxlikeLinuxL4reSharedFtello64(addon: JsAny?, p0: String): String
 
 public actual fun iopl(level: CInt): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedIopl(level) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedIopl(unixLinuxlikeLinuxL4reSharedNapiAddon, level)
 
 public actual fun ioperm(from: CUlong, num: CUlong, turnOn: CInt): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedIoperm(from.toString(), num.toString(), turnOn) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedIoperm(unixLinuxlikeLinuxL4reSharedNapiAddon, from.toLong().toString(), num.toLong().toString(), turnOn)
 
 public actual fun aioRead(aiocbp: MutPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedAioRead(aiocbp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedAioRead(unixLinuxlikeLinuxL4reSharedNapiAddon, aiocbp.rawAddress.toString())
 
 public actual fun aioWrite(aiocbp: MutPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedAioWrite(aiocbp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedAioWrite(unixLinuxlikeLinuxL4reSharedNapiAddon, aiocbp.rawAddress.toString())
 
 public actual fun aioFsync(op: CInt, aiocbp: MutPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedAioFsync(op, aiocbp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedAioFsync(unixLinuxlikeLinuxL4reSharedNapiAddon, op, aiocbp.rawAddress.toString())
 
 public actual fun aioError(aiocbp: ConstPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedAioError(aiocbp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedAioError(unixLinuxlikeLinuxL4reSharedNapiAddon, aiocbp.rawAddress.toString())
 
 public actual fun aioReturn(aiocbp: MutPtr): SsizeT =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedAioReturn(aiocbp.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedAioReturn(unixLinuxlikeLinuxL4reSharedNapiAddon, aiocbp.rawAddress.toString()).toLong()
 
 public actual fun aioSuspend(aiocbList: ConstPtr, nitems: CInt, timeout: ConstPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedAioSuspend(aiocbList.rawAddress.toString(), nitems, timeout.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedAioSuspend(unixLinuxlikeLinuxL4reSharedNapiAddon, aiocbList.rawAddress.toString(), nitems, timeout.rawAddress.toString())
 
 public actual fun aioCancel(fd: CInt, aiocbp: MutPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedAioCancel(fd, aiocbp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedAioCancel(unixLinuxlikeLinuxL4reSharedNapiAddon, fd, aiocbp.rawAddress.toString())
 
 public actual fun lioListio(mode: CInt, aiocbList: ConstPtr, nitems: CInt, sevp: MutPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedLioListio(mode, aiocbList.rawAddress.toString(), nitems, sevp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedLioListio(unixLinuxlikeLinuxL4reSharedNapiAddon, mode, aiocbList.rawAddress.toString(), nitems, sevp.rawAddress.toString())
 
 public actual fun pwritev(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedPwritev(fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedPwritev(unixLinuxlikeLinuxL4reSharedNapiAddon, fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong()
 
 public actual fun preadv(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedPreadv(fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedPreadv(unixLinuxlikeLinuxL4reSharedNapiAddon, fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong()
 
 public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostlen: SocklenT, serv: MutPtr, servlen: SocklenT, flags: CInt): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedGetnameinfo(sa.rawAddress.toString(), salen.toInt(), host.rawAddress.toString(), hostlen.toInt(), serv.rawAddress.toString(), servlen.toInt(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedGetnameinfo(unixLinuxlikeLinuxL4reSharedNapiAddon, sa.rawAddress.toString(), salen.toInt(), host.rawAddress.toString(), hostlen.toInt(), serv.rawAddress.toString(), servlen.toInt(), flags)
 
 public actual fun getloadavg(loadavg: MutPtr, nelem: CInt): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedGetloadavg(loadavg.rawAddress.toString(), nelem) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedGetloadavg(unixLinuxlikeLinuxL4reSharedNapiAddon, loadavg.rawAddress.toString(), nelem)
 
 public actual fun processVmReadv(pid: PidT, localIov: ConstPtr, liovcnt: CUlong, remoteIov: ConstPtr, riovcnt: CUlong, flags: CUlong): Long =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedProcessVmReadv(pid, localIov.rawAddress.toString(), liovcnt.toString(), remoteIov.rawAddress.toString(), riovcnt.toString(), flags.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedProcessVmReadv(unixLinuxlikeLinuxL4reSharedNapiAddon, pid, localIov.rawAddress.toString(), liovcnt.toLong().toString(), remoteIov.rawAddress.toString(), riovcnt.toLong().toString(), flags.toLong().toString()).toLong()
 
 public actual fun processVmWritev(pid: PidT, localIov: ConstPtr, liovcnt: CUlong, remoteIov: ConstPtr, riovcnt: CUlong, flags: CUlong): Long =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedProcessVmWritev(pid, localIov.rawAddress.toString(), liovcnt.toString(), remoteIov.rawAddress.toString(), riovcnt.toString(), flags.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedProcessVmWritev(unixLinuxlikeLinuxL4reSharedNapiAddon, pid, localIov.rawAddress.toString(), liovcnt.toLong().toString(), remoteIov.rawAddress.toString(), riovcnt.toLong().toString(), flags.toLong().toString()).toLong()
 
 public actual fun futimes(fd: CInt, times: ConstPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedFutimes(fd, times.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedFutimes(unixLinuxlikeLinuxL4reSharedNapiAddon, fd, times.rawAddress.toString())
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedStrerrorR(errnum, buf.rawAddress.toString(), buflen.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedStrerrorR(unixLinuxlikeLinuxL4reSharedNapiAddon, errnum, buf.rawAddress.toString(), buflen.toLong().toString())
 
 public actual fun abs(i: CInt): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedAbs(i) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedAbs(unixLinuxlikeLinuxL4reSharedNapiAddon, i)
 
 public actual fun labs(i: CLong): CLong =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedLabs(i.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedLabs(unixLinuxlikeLinuxL4reSharedNapiAddon, i.toString()).toLong()
 
 public actual fun rand(): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedRand() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedRand(unixLinuxlikeLinuxL4reSharedNapiAddon)
 
 public actual fun srand(seed: CUint) {
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) {
-        wasmLibcUnixLinuxlikeLinuxL4reSharedSrand(seed.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixLinuxlikeLinuxL4reSharedSrand(unixLinuxlikeLinuxL4reSharedNapiAddon, seed.toInt())
 }
 
 public actual fun drand48(): CDouble =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedDrand48() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedDrand48(unixLinuxlikeLinuxL4reSharedNapiAddon)
 
 public actual fun erand48(xseed: MutPtr): CDouble =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedErand48(xseed.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedErand48(unixLinuxlikeLinuxL4reSharedNapiAddon, xseed.rawAddress.toString())
 
 public actual fun lrand48(): CLong =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedLrand48().toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedLrand48(unixLinuxlikeLinuxL4reSharedNapiAddon).toLong()
 
 public actual fun nrand48(xseed: MutPtr): CLong =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedNrand48(xseed.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedNrand48(unixLinuxlikeLinuxL4reSharedNapiAddon, xseed.rawAddress.toString()).toLong()
 
 public actual fun jrand48(xseed: MutPtr): CLong =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedJrand48(xseed.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedJrand48(unixLinuxlikeLinuxL4reSharedNapiAddon, xseed.rawAddress.toString()).toLong()
 
 public actual fun srand48(seed: CLong) {
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) {
-        wasmLibcUnixLinuxlikeLinuxL4reSharedSrand48(seed.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixLinuxlikeLinuxL4reSharedSrand48(unixLinuxlikeLinuxL4reSharedNapiAddon, seed.toString())
 }
 
 public actual fun setpwent() {
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) {
-        wasmLibcUnixLinuxlikeLinuxL4reSharedSetpwent()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixLinuxlikeLinuxL4reSharedSetpwent(unixLinuxlikeLinuxL4reSharedNapiAddon)
 }
 
 public actual fun endpwent() {
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) {
-        wasmLibcUnixLinuxlikeLinuxL4reSharedEndpwent()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixLinuxlikeLinuxL4reSharedEndpwent(unixLinuxlikeLinuxL4reSharedNapiAddon)
 }
 
 public actual fun getpwent(): MutPtr =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedGetpwent().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedGetpwent(unixLinuxlikeLinuxL4reSharedNapiAddon).toLong())
 
 public actual fun setgrent() {
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) {
-        wasmLibcUnixLinuxlikeLinuxL4reSharedSetgrent()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixLinuxlikeLinuxL4reSharedSetgrent(unixLinuxlikeLinuxL4reSharedNapiAddon)
 }
 
 public actual fun endgrent() {
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) {
-        wasmLibcUnixLinuxlikeLinuxL4reSharedEndgrent()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixLinuxlikeLinuxL4reSharedEndgrent(unixLinuxlikeLinuxL4reSharedNapiAddon)
 }
 
 public actual fun getgrent(): MutPtr =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedGetgrent().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedGetgrent(unixLinuxlikeLinuxL4reSharedNapiAddon).toLong())
 
 public actual fun setspent() {
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) {
-        wasmLibcUnixLinuxlikeLinuxL4reSharedSetspent()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixLinuxlikeLinuxL4reSharedSetspent(unixLinuxlikeLinuxL4reSharedNapiAddon)
 }
 
 public actual fun endspent() {
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) {
-        wasmLibcUnixLinuxlikeLinuxL4reSharedEndspent()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixLinuxlikeLinuxL4reSharedEndspent(unixLinuxlikeLinuxL4reSharedNapiAddon)
 }
 
 public actual fun getspent(): MutPtr =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedGetspent().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedGetspent(unixLinuxlikeLinuxL4reSharedNapiAddon).toLong())
 
 public actual fun getspnam(name: ConstPtr): MutPtr =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedGetspnam(name.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedGetspnam(unixLinuxlikeLinuxL4reSharedNapiAddon, name.rawAddress.toString()).toLong())
 
 public actual fun shmget(key: KeyT, size: SizeT, shmflg: CInt): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedShmget(key, size.toString(), shmflg) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedShmget(unixLinuxlikeLinuxL4reSharedNapiAddon, key, size.toLong().toString(), shmflg)
 
 public actual fun shmat(shmid: CInt, shmaddr: ConstPtr, shmflg: CInt): MutPtr =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedShmat(shmid, shmaddr.rawAddress.toString(), shmflg).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedShmat(unixLinuxlikeLinuxL4reSharedNapiAddon, shmid, shmaddr.rawAddress.toString(), shmflg).toLong())
 
 public actual fun shmdt(shmaddr: ConstPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedShmdt(shmaddr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedShmdt(unixLinuxlikeLinuxL4reSharedNapiAddon, shmaddr.rawAddress.toString())
 
 public actual fun shmctl(shmid: CInt, cmd: CInt, buf: MutPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedShmctl(shmid, cmd, buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedShmctl(unixLinuxlikeLinuxL4reSharedNapiAddon, shmid, cmd, buf.rawAddress.toString())
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedMprotect(addr.rawAddress.toString(), len.toString(), prot) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedMprotect(unixLinuxlikeLinuxL4reSharedNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot)
 
 public actual fun errnoLocation(): MutPtr =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedErrnoLocation().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedErrnoLocation(unixLinuxlikeLinuxL4reSharedNapiAddon).toLong())
 
 public actual fun mremap(addr: MutPtr, len: SizeT, newLen: SizeT, flags: CInt, vararg variadicArgs: Long): MutPtr =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedMremap(addr.rawAddress.toString(), len.toString(), newLen.toString(), flags, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedMremap(unixLinuxlikeLinuxL4reSharedNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), newLen.toLong().toString(), flags, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong())
 
-public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: GlobErrfuncCallback?, pglob: MutPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedGlob(pattern.rawAddress.toString(), flags, 0L.toString(), pglob.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
+    wasmLibcUnixLinuxlikeLinuxL4reSharedGlob(unixLinuxlikeLinuxL4reSharedNapiAddon, pattern.rawAddress.toString(), flags, (errfunc?.rawAddress ?: 0L).toString(), pglob.rawAddress.toString())
 
 public actual fun globfree(pglob: MutPtr) {
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) {
-        wasmLibcUnixLinuxlikeLinuxL4reSharedGlobfree(pglob.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixLinuxlikeLinuxL4reSharedGlobfree(unixLinuxlikeLinuxL4reSharedNapiAddon, pglob.rawAddress.toString())
 }
 
 public actual fun seekdir(dirp: MutPtr, loc: CLong) {
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) {
-        wasmLibcUnixLinuxlikeLinuxL4reSharedSeekdir(dirp.rawAddress.toString(), loc.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixLinuxlikeLinuxL4reSharedSeekdir(unixLinuxlikeLinuxL4reSharedNapiAddon, dirp.rawAddress.toString(), loc.toString())
 }
 
 public actual fun telldir(dirp: MutPtr): CLong =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedTelldir(dirp.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedTelldir(unixLinuxlikeLinuxL4reSharedNapiAddon, dirp.rawAddress.toString()).toLong()
 
 public actual fun madvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedMadvise(addr.rawAddress.toString(), len.toString(), advice) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedMadvise(unixLinuxlikeLinuxL4reSharedNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), advice)
 
 public actual fun msync(addr: MutPtr, len: SizeT, flags: CInt): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedMsync(addr.rawAddress.toString(), len.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedMsync(unixLinuxlikeLinuxL4reSharedNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), flags)
 
 public actual fun recvfrom(socket: CInt, buf: MutPtr, len: SizeT, flags: CInt, addr: MutPtr, addrlen: MutPtr): SsizeT =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedRecvfrom(socket, buf.rawAddress.toString(), len.toString(), flags, addr.rawAddress.toString(), addrlen.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedRecvfrom(unixLinuxlikeLinuxL4reSharedNapiAddon, socket, buf.rawAddress.toString(), len.toLong().toString(), flags, addr.rawAddress.toString(), addrlen.rawAddress.toString()).toLong()
 
 public actual fun nlLanginfo(item: NlItem): MutPtr =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedNlLanginfo(item).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedNlLanginfo(unixLinuxlikeLinuxL4reSharedNapiAddon, item).toLong())
 
 public actual fun nlLanginfoL(item: NlItem, locale: LocaleT): MutPtr =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedNlLanginfoL(item, locale.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedNlLanginfoL(unixLinuxlikeLinuxL4reSharedNapiAddon, item, locale.rawAddress.toString()).toLong())
 
 public actual fun schedGetaffinity(pid: PidT, cpusetsize: SizeT, cpuset: MutPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedSchedGetaffinity(pid, cpusetsize.toString(), cpuset.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedSchedGetaffinity(unixLinuxlikeLinuxL4reSharedNapiAddon, pid, cpusetsize.toLong().toString(), cpuset.rawAddress.toString())
 
 public actual fun schedGetPriorityMax(policy: CInt): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedSchedGetPriorityMax(policy) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedSchedGetPriorityMax(unixLinuxlikeLinuxL4reSharedNapiAddon, policy)
 
 public actual fun settimeofday(tv: ConstPtr, tz: ConstPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedSettimeofday(tv.rawAddress.toString(), tz.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedSettimeofday(unixLinuxlikeLinuxL4reSharedNapiAddon, tv.rawAddress.toString(), tz.rawAddress.toString())
 
 public actual fun semTimedwait(sem: MutPtr, abstime: ConstPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedSemTimedwait(sem.rawAddress.toString(), abstime.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedSemTimedwait(unixLinuxlikeLinuxL4reSharedNapiAddon, sem.rawAddress.toString(), abstime.rawAddress.toString())
 
 public actual fun semGetvalue(sem: MutPtr, sval: MutPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedSemGetvalue(sem.rawAddress.toString(), sval.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedSemGetvalue(unixLinuxlikeLinuxL4reSharedNapiAddon, sem.rawAddress.toString(), sval.rawAddress.toString())
 
 public actual fun mount(src: ConstPtr, target: ConstPtr, fstype: ConstPtr, flags: CUlong, data: ConstPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedMount(src.rawAddress.toString(), target.rawAddress.toString(), fstype.rawAddress.toString(), flags.toString(), data.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedMount(unixLinuxlikeLinuxL4reSharedNapiAddon, src.rawAddress.toString(), target.rawAddress.toString(), fstype.rawAddress.toString(), flags.toLong().toString(), data.rawAddress.toString())
 
 public actual fun prctl(option: CInt, vararg variadicArgs: Long): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedPrctl(option, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedPrctl(unixLinuxlikeLinuxL4reSharedNapiAddon, option, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
 
 public actual fun ppoll(fds: MutPtr, nfds: NfdsT, timeout: ConstPtr, sigmask: ConstPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedPpoll(fds.rawAddress.toString(), nfds.toString(), timeout.rawAddress.toString(), sigmask.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedPpoll(unixLinuxlikeLinuxL4reSharedNapiAddon, fds.rawAddress.toString(), nfds.toLong().toString(), timeout.rawAddress.toString(), sigmask.rawAddress.toString())
 
 public actual fun sethostname(name: ConstPtr, len: SizeT): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedSethostname(name.rawAddress.toString(), len.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedSethostname(unixLinuxlikeLinuxL4reSharedNapiAddon, name.rawAddress.toString(), len.toLong().toString())
 
 public actual fun schedGetPriorityMin(policy: CInt): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedSchedGetPriorityMin(policy) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedSchedGetPriorityMin(unixLinuxlikeLinuxL4reSharedNapiAddon, policy)
 
 public actual fun sysinfo(info: MutPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedSysinfo(info.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedSysinfo(unixLinuxlikeLinuxL4reSharedNapiAddon, info.rawAddress.toString())
 
 public actual fun sigsuspend(mask: ConstPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedSigsuspend(mask.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedSigsuspend(unixLinuxlikeLinuxL4reSharedNapiAddon, mask.rawAddress.toString())
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedGetgrgidR(gid.toInt(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toString(), result.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedGetgrgidR(unixLinuxlikeLinuxL4reSharedNapiAddon, gid.toInt(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
 
 public actual fun semClose(sem: MutPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedSemClose(sem.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedSemClose(unixLinuxlikeLinuxL4reSharedNapiAddon, sem.rawAddress.toString())
 
 public actual fun getgrnamR(name: ConstPtr, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedGetgrnamR(name.rawAddress.toString(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toString(), result.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedGetgrnamR(unixLinuxlikeLinuxL4reSharedNapiAddon, name.rawAddress.toString(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
 
 public actual fun initgroups(user: ConstPtr, group: GidT): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedInitgroups(user.rawAddress.toString(), group.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedInitgroups(unixLinuxlikeLinuxL4reSharedNapiAddon, user.rawAddress.toString(), group.toInt())
 
 public actual fun semOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MutPtr =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedSemOpen(name.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedSemOpen(unixLinuxlikeLinuxL4reSharedNapiAddon, name.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong())
 
 public actual fun getgrnam(name: ConstPtr): MutPtr =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedGetgrnam(name.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedGetgrnam(unixLinuxlikeLinuxL4reSharedNapiAddon, name.rawAddress.toString()).toLong())
 
 public actual fun semUnlink(name: ConstPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedSemUnlink(name.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedSemUnlink(unixLinuxlikeLinuxL4reSharedNapiAddon, name.rawAddress.toString())
 
 public actual fun daemon(nochdir: CInt, noclose: CInt): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedDaemon(nochdir, noclose) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedDaemon(unixLinuxlikeLinuxL4reSharedNapiAddon, nochdir, noclose)
 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedSigwait(set.rawAddress.toString(), sig.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedSigwait(unixLinuxlikeLinuxL4reSharedNapiAddon, set.rawAddress.toString(), sig.rawAddress.toString())
 
 public actual fun getgrgid(gid: GidT): MutPtr =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedGetgrgid(gid.toInt()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedGetgrgid(unixLinuxlikeLinuxL4reSharedNapiAddon, gid.toInt()).toLong())
 
 public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedPopen(command.rawAddress.toString(), mode.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedPopen(unixLinuxlikeLinuxL4reSharedNapiAddon, command.rawAddress.toString(), mode.rawAddress.toString()).toLong())
 
 public actual fun faccessat(dirfd: CInt, pathname: ConstPtr, mode: CInt, flags: CInt): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedFaccessat(dirfd, pathname.rawAddress.toString(), mode, flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedFaccessat(unixLinuxlikeLinuxL4reSharedNapiAddon, dirfd, pathname.rawAddress.toString(), mode, flags)
 
-public actual fun dlIteratePhdr(callback: DlIteratePhdrCallbackCallback?, data: MutPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedDlIteratePhdr(0L.toString(), data.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
+    wasmLibcUnixLinuxlikeLinuxL4reSharedDlIteratePhdr(unixLinuxlikeLinuxL4reSharedNapiAddon, (callback?.rawAddress ?: 0L).toString(), data.rawAddress.toString())
 
 public actual fun setmntent(filename: ConstPtr, ty: ConstPtr): MutPtr =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedSetmntent(filename.rawAddress.toString(), ty.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedSetmntent(unixLinuxlikeLinuxL4reSharedNapiAddon, filename.rawAddress.toString(), ty.rawAddress.toString()).toLong())
 
 public actual fun getmntent(stream: MutPtr): MutPtr =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedGetmntent(stream.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedGetmntent(unixLinuxlikeLinuxL4reSharedNapiAddon, stream.rawAddress.toString()).toLong())
 
 public actual fun addmntent(stream: MutPtr, mnt: ConstPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedAddmntent(stream.rawAddress.toString(), mnt.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedAddmntent(unixLinuxlikeLinuxL4reSharedNapiAddon, stream.rawAddress.toString(), mnt.rawAddress.toString())
 
 public actual fun endmntent(streamp: MutPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedEndmntent(streamp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedEndmntent(unixLinuxlikeLinuxL4reSharedNapiAddon, streamp.rawAddress.toString())
 
 public actual fun hasmntopt(mnt: ConstPtr, opt: ConstPtr): MutPtr =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedHasmntopt(mnt.rawAddress.toString(), opt.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedHasmntopt(unixLinuxlikeLinuxL4reSharedNapiAddon, mnt.rawAddress.toString(), opt.rawAddress.toString()).toLong())
 
 public actual fun regcomp(preg: MutPtr, pattern: ConstPtr, cflags: CInt): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedRegcomp(preg.rawAddress.toString(), pattern.rawAddress.toString(), cflags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedRegcomp(unixLinuxlikeLinuxL4reSharedNapiAddon, preg.rawAddress.toString(), pattern.rawAddress.toString(), cflags)
 
 public actual fun regexec(preg: ConstPtr, input: ConstPtr, nmatch: SizeT, pmatch: MutPtr, eflags: CInt): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedRegexec(preg.rawAddress.toString(), input.rawAddress.toString(), nmatch.toString(), pmatch.rawAddress.toString(), eflags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedRegexec(unixLinuxlikeLinuxL4reSharedNapiAddon, preg.rawAddress.toString(), input.rawAddress.toString(), nmatch.toLong().toString(), pmatch.rawAddress.toString(), eflags)
 
 public actual fun regerror(errcode: CInt, preg: ConstPtr, errbuf: MutPtr, errbufSize: SizeT): SizeT =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedRegerror(errcode, preg.rawAddress.toString(), errbuf.rawAddress.toString(), errbufSize.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedRegerror(unixLinuxlikeLinuxL4reSharedNapiAddon, errcode, preg.rawAddress.toString(), errbuf.rawAddress.toString(), errbufSize.toLong().toString()).toULong()
 
 public actual fun regfree(preg: MutPtr) {
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) {
-        wasmLibcUnixLinuxlikeLinuxL4reSharedRegfree(preg.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixLinuxlikeLinuxL4reSharedRegfree(unixLinuxlikeLinuxL4reSharedNapiAddon, preg.rawAddress.toString())
 }
 
 public actual fun iconvOpen(tocode: ConstPtr, fromcode: ConstPtr): IconvT =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedIconvOpen(tocode.rawAddress.toString(), fromcode.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedIconvOpen(unixLinuxlikeLinuxL4reSharedNapiAddon, tocode.rawAddress.toString(), fromcode.rawAddress.toString()).toLong())
 
 public actual fun iconv(cd: IconvT, inbuf: MutPtr, inbytesleft: MutPtr, outbuf: MutPtr, outbytesleft: MutPtr): SizeT =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedIconv(cd.rawAddress.toString(), inbuf.rawAddress.toString(), inbytesleft.rawAddress.toString(), outbuf.rawAddress.toString(), outbytesleft.rawAddress.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedIconv(unixLinuxlikeLinuxL4reSharedNapiAddon, cd.rawAddress.toString(), inbuf.rawAddress.toString(), inbytesleft.rawAddress.toString(), outbuf.rawAddress.toString(), outbytesleft.rawAddress.toString()).toULong()
 
 public actual fun iconvClose(cd: IconvT): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedIconvClose(cd.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedIconvClose(unixLinuxlikeLinuxL4reSharedNapiAddon, cd.rawAddress.toString())
 
 public actual fun gettid(): PidT =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedGettid() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedGettid(unixLinuxlikeLinuxL4reSharedNapiAddon)
 
 public actual fun timerCreate(clockid: ClockidT, sevp: MutPtr, timerid: MutPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedTimerCreate(clockid, sevp.rawAddress.toString(), timerid.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedTimerCreate(unixLinuxlikeLinuxL4reSharedNapiAddon, clockid, sevp.rawAddress.toString(), timerid.rawAddress.toString())
 
 public actual fun timerDelete(timerid: TimerT): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedTimerDelete(timerid.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedTimerDelete(unixLinuxlikeLinuxL4reSharedNapiAddon, timerid.rawAddress.toString())
 
 public actual fun timerGetoverrun(timerid: TimerT): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedTimerGetoverrun(timerid.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedTimerGetoverrun(unixLinuxlikeLinuxL4reSharedNapiAddon, timerid.rawAddress.toString())
 
 public actual fun timerGettime(timerid: TimerT, currValue: MutPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedTimerGettime(timerid.rawAddress.toString(), currValue.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedTimerGettime(unixLinuxlikeLinuxL4reSharedNapiAddon, timerid.rawAddress.toString(), currValue.rawAddress.toString())
 
 public actual fun timerSettime(timerid: TimerT, flags: CInt, newValue: ConstPtr, oldValue: MutPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedTimerSettime(timerid.rawAddress.toString(), flags, newValue.rawAddress.toString(), oldValue.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedTimerSettime(unixLinuxlikeLinuxL4reSharedNapiAddon, timerid.rawAddress.toString(), flags, newValue.rawAddress.toString(), oldValue.rawAddress.toString())
 
 public actual fun memmem(haystack: ConstPtr, haystacklen: SizeT, needle: ConstPtr, needlelen: SizeT): MutPtr =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedMemmem(haystack.rawAddress.toString(), haystacklen.toString(), needle.rawAddress.toString(), needlelen.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedMemmem(unixLinuxlikeLinuxL4reSharedNapiAddon, haystack.rawAddress.toString(), haystacklen.toLong().toString(), needle.rawAddress.toString(), needlelen.toLong().toString()).toLong())
 
 public actual fun schedGetcpu(): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedSchedGetcpu() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedSchedGetcpu(unixLinuxlikeLinuxL4reSharedNapiAddon)
 
 public actual fun getoptLong(argc: CInt, argv: ConstPtr, optstring: ConstPtr, longopts: ConstPtr, longindex: MutPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedGetoptLong(argc, argv.rawAddress.toString(), optstring.rawAddress.toString(), longopts.rawAddress.toString(), longindex.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedGetoptLong(unixLinuxlikeLinuxL4reSharedNapiAddon, argc, argv.rawAddress.toString(), optstring.rawAddress.toString(), longopts.rawAddress.toString(), longindex.rawAddress.toString())
 
 public actual fun copyFileRange(fdIn: CInt, offIn: MutPtr, fdOut: CInt, offOut: MutPtr, len: SizeT, flags: CUint): SsizeT =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedCopyFileRange(fdIn, offIn.rawAddress.toString(), fdOut, offOut.rawAddress.toString(), len.toString(), flags.toInt()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedCopyFileRange(unixLinuxlikeLinuxL4reSharedNapiAddon, fdIn, offIn.rawAddress.toString(), fdOut, offOut.rawAddress.toString(), len.toLong().toString(), flags.toInt()).toLong()
 
 public actual fun freopen64(filename: ConstPtr, mode: ConstPtr, file: MutPtr): MutPtr =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedFreopen64(filename.rawAddress.toString(), mode.rawAddress.toString(), file.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeLinuxL4reSharedFreopen64(unixLinuxlikeLinuxL4reSharedNapiAddon, filename.rawAddress.toString(), mode.rawAddress.toString(), file.rawAddress.toString()).toLong())
 
 public actual fun fseeko64(stream: MutPtr, offset: Off64T, whence: CInt): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedFseeko64(stream.rawAddress.toString(), offset.toString(), whence) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedFseeko64(unixLinuxlikeLinuxL4reSharedNapiAddon, stream.rawAddress.toString(), offset.toString(), whence)
 
 public actual fun fsetpos64(stream: MutPtr, ptr: ConstPtr): CInt =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedFsetpos64(stream.rawAddress.toString(), ptr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedFsetpos64(unixLinuxlikeLinuxL4reSharedNapiAddon, stream.rawAddress.toString(), ptr.rawAddress.toString())
 
 public actual fun ftello64(stream: MutPtr): Off64T =
-    if (unixLinuxlikeLinuxL4reSharedNapiAvailable) wasmLibcUnixLinuxlikeLinuxL4reSharedFtello64(stream.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeLinuxL4reSharedFtello64(unixLinuxlikeLinuxL4reSharedNapiAddon, stream.rawAddress.toString()).toLong()

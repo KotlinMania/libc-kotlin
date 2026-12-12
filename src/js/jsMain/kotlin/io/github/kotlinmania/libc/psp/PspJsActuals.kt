@@ -1,2790 +1,2746 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.psp
 
 import io.github.kotlinmania.libc.*
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAlloc
+import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 private val pspNapiAddon: dynamic =
-    js("(function() { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; })()")
+    js("(function() { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; })()")
 
 public actual fun sceAudioChReserve(channel: Int, sampleCount: Int, format: AudioFormat): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAudioChReserve(channel, sampleCount, format.toInt()) as Int)
 
 public actual fun sceAudioChRelease(channel: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAudioChRelease(channel) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAudioChRelease(channel) as Int)
 
 public actual fun sceAudioOutput(channel: Int, vol: Int, buf: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAudioOutput(channel, vol, buf.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAudioOutput(channel, vol, buf.rawAddress.toString()) as Int)
 
 public actual fun sceAudioOutputBlocking(channel: Int, vol: Int, buf: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAudioOutputBlocking(channel, vol, buf.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAudioOutputBlocking(channel, vol, buf.rawAddress.toString()) as Int)
 
 public actual fun sceAudioOutputPanned(channel: Int, leftVol: Int, rightVol: Int, buf: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAudioOutputPanned(channel, leftVol, rightVol, buf.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAudioOutputPanned(channel, leftVol, rightVol, buf.rawAddress.toString()) as Int)
 
 public actual fun sceAudioOutputPannedBlocking(channel: Int, leftVol: Int, rightVol: Int, buf: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAudioOutputPannedBlocking(channel, leftVol, rightVol, buf.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAudioOutputPannedBlocking(channel, leftVol, rightVol, buf.rawAddress.toString()) as Int)
 
 public actual fun sceAudioGetChannelRestLen(channel: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAudioGetChannelRestLen(channel) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAudioGetChannelRestLen(channel) as Int)
 
 public actual fun sceAudioGetChannelRestLength(channel: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAudioGetChannelRestLength(channel) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAudioGetChannelRestLength(channel) as Int)
 
 public actual fun sceAudioSetChannelDataLen(channel: Int, sampleCount: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAudioSetChannelDataLen(channel, sampleCount) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAudioSetChannelDataLen(channel, sampleCount) as Int)
 
 public actual fun sceAudioChangeChannelConfig(channel: Int, format: AudioFormat): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAudioChangeChannelConfig(channel, format.toInt()) as Int)
 
 public actual fun sceAudioChangeChannelVolume(channel: Int, leftVol: Int, rightVol: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAudioChangeChannelVolume(channel, leftVol, rightVol) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAudioChangeChannelVolume(channel, leftVol, rightVol) as Int)
 
 public actual fun sceAudioOutput2Reserve(sampleCount: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAudioOutput2Reserve(sampleCount) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAudioOutput2Reserve(sampleCount) as Int)
 
 public actual fun sceAudioOutput2Release(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAudioOutput2Release() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAudioOutput2Release() as Int)
 
 public actual fun sceAudioOutput2ChangeLength(sampleCount: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAudioOutput2ChangeLength(sampleCount) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAudioOutput2ChangeLength(sampleCount) as Int)
 
 public actual fun sceAudioOutput2OutputBlocking(vol: Int, buf: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAudioOutput2OutputBlocking(vol, buf.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAudioOutput2OutputBlocking(vol, buf.rawAddress.toString()) as Int)
 
 public actual fun sceAudioOutput2GetRestSample(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAudioOutput2GetRestSample() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAudioOutput2GetRestSample() as Int)
 
 public actual fun sceAudioSRCChReserve(sampleCount: Int, freq: AudioOutputFrequency, channels: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAudioSRCChReserve(sampleCount, freq.toInt(), channels) as Int)
 
 public actual fun sceAudioSRCChRelease(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAudioSRCChRelease() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAudioSRCChRelease() as Int)
 
 public actual fun sceAudioSRCOutputBlocking(vol: Int, buf: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAudioSRCOutputBlocking(vol, buf.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAudioSRCOutputBlocking(vol, buf.rawAddress.toString()) as Int)
 
 public actual fun sceAudioInputInit(unknown1: Int, gain: Int, unknown2: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAudioInputInit(unknown1, gain, unknown2) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAudioInputInit(unknown1, gain, unknown2) as Int)
 
 public actual fun sceAudioInputInitEx(params: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAudioInputInitEx(params.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAudioInputInitEx(params.rawAddress.toString()) as Int)
 
-public actual fun sceAudioInputBlocking(sampleCount: Int, freq: AudioInputFrequency, buf: MutPtr): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceAudioInputBlocking(sampleCount: Int, freq: AudioInputFrequency, buf: MutPtr) {
+    pspNapiAddon.libcPspSceAudioInputBlocking(sampleCount, freq.toInt(), buf.rawAddress.toString())
+}
 
-public actual fun sceAudioInput(sampleCount: Int, freq: AudioInputFrequency, buf: MutPtr): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceAudioInput(sampleCount: Int, freq: AudioInputFrequency, buf: MutPtr) {
+    pspNapiAddon.libcPspSceAudioInput(sampleCount, freq.toInt(), buf.rawAddress.toString())
+}
 
 public actual fun sceAudioGetInputLength(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAudioGetInputLength() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAudioGetInputLength() as Int)
 
 public actual fun sceAudioWaitInputEnd(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAudioWaitInputEnd() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAudioWaitInputEnd() as Int)
 
 public actual fun sceAudioPollInputEnd(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAudioPollInputEnd() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAudioPollInputEnd() as Int)
 
 public actual fun sceAtracGetAtracID(uiCodecType: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAtracGetAtracID(uiCodecType.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAtracGetAtracID(uiCodecType.toInt()) as Int)
 
 public actual fun sceAtracSetDataAndGetID(buf: MutPtr, bufsize: ULong): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAtracSetDataAndGetID(buf.rawAddress.toString(), bufsize.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAtracSetDataAndGetID(buf.rawAddress.toString(), bufsize.toLong().toString()) as Int)
 
 public actual fun sceAtracDecodeData(atracId: Int, outSamples: MutPtr, outN: MutPtr, outEnd: MutPtr, outRemainFrame: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAtracDecodeData(atracId, outSamples.rawAddress.toString(), outN.rawAddress.toString(), outEnd.rawAddress.toString(), outRemainFrame.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAtracDecodeData(atracId, outSamples.rawAddress.toString(), outN.rawAddress.toString(), outEnd.rawAddress.toString(), outRemainFrame.rawAddress.toString()) as Int)
 
 public actual fun sceAtracGetRemainFrame(atracId: Int, outRemainFrame: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAtracGetRemainFrame(atracId, outRemainFrame.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAtracGetRemainFrame(atracId, outRemainFrame.rawAddress.toString()) as Int)
 
 public actual fun sceAtracGetStreamDataInfo(atracId: Int, writePointer: MutPtr, availableBytes: MutPtr, readOffset: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAtracGetStreamDataInfo(atracId, writePointer.rawAddress.toString(), availableBytes.rawAddress.toString(), readOffset.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAtracGetStreamDataInfo(atracId, writePointer.rawAddress.toString(), availableBytes.rawAddress.toString(), readOffset.rawAddress.toString()) as Int)
 
 public actual fun sceAtracAddStreamData(atracId: Int, bytesToAdd: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAtracAddStreamData(atracId, bytesToAdd.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAtracAddStreamData(atracId, bytesToAdd.toInt()) as Int)
 
 public actual fun sceAtracGetBitrate(atracId: Int, outBitrate: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAtracGetBitrate(atracId, outBitrate.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAtracGetBitrate(atracId, outBitrate.rawAddress.toString()) as Int)
 
 public actual fun sceAtracSetLoopNum(atracId: Int, nloops: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAtracSetLoopNum(atracId, nloops) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAtracSetLoopNum(atracId, nloops) as Int)
 
 public actual fun sceAtracReleaseAtracID(atracId: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAtracReleaseAtracID(atracId) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAtracReleaseAtracID(atracId) as Int)
 
 public actual fun sceAtracGetNextSample(atracId: Int, outN: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAtracGetNextSample(atracId, outN.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAtracGetNextSample(atracId, outN.rawAddress.toString()) as Int)
 
 public actual fun sceAtracGetMaxSample(atracId: Int, outMax: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAtracGetMaxSample(atracId, outMax.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAtracGetMaxSample(atracId, outMax.rawAddress.toString()) as Int)
 
 public actual fun sceAtracGetBufferInfoForReseting(atracId: Int, uiSample: UInt, pbufferInfo: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAtracGetBufferInfoForReseting(atracId, uiSample.toInt(), pbufferInfo.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAtracGetBufferInfoForReseting(atracId, uiSample.toInt(), pbufferInfo.rawAddress.toString()) as Int)
 
 public actual fun sceAtracGetChannel(atracId: Int, puiChannel: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAtracGetChannel(atracId, puiChannel.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAtracGetChannel(atracId, puiChannel.rawAddress.toString()) as Int)
 
 public actual fun sceAtracGetInternalErrorInfo(atracId: Int, piResult: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAtracGetInternalErrorInfo(atracId, piResult.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAtracGetInternalErrorInfo(atracId, piResult.rawAddress.toString()) as Int)
 
 public actual fun sceAtracGetLoopStatus(atracId: Int, piLoopNum: MutPtr, puiLoopStatus: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAtracGetLoopStatus(atracId, piLoopNum.rawAddress.toString(), puiLoopStatus.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAtracGetLoopStatus(atracId, piLoopNum.rawAddress.toString(), puiLoopStatus.rawAddress.toString()) as Int)
 
 public actual fun sceAtracGetNextDecodePosition(atracId: Int, puiSamplePosition: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAtracGetNextDecodePosition(atracId, puiSamplePosition.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAtracGetNextDecodePosition(atracId, puiSamplePosition.rawAddress.toString()) as Int)
 
 public actual fun sceAtracGetSecondBufferInfo(atracId: Int, puiPosition: MutPtr, puiDataByte: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAtracGetSecondBufferInfo(atracId, puiPosition.rawAddress.toString(), puiDataByte.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAtracGetSecondBufferInfo(atracId, puiPosition.rawAddress.toString(), puiDataByte.rawAddress.toString()) as Int)
 
 public actual fun sceAtracGetSoundSample(atracId: Int, piEndSample: MutPtr, piLoopStartSample: MutPtr, piLoopEndSample: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAtracGetSoundSample(atracId, piEndSample.rawAddress.toString(), piLoopStartSample.rawAddress.toString(), piLoopEndSample.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAtracGetSoundSample(atracId, piEndSample.rawAddress.toString(), piLoopStartSample.rawAddress.toString(), piLoopEndSample.rawAddress.toString()) as Int)
 
 public actual fun sceAtracResetPlayPosition(atracId: Int, uiSample: UInt, uiWriteByteFirstBuf: UInt, uiWriteByteSecondBuf: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAtracResetPlayPosition(atracId, uiSample.toInt(), uiWriteByteFirstBuf.toInt(), uiWriteByteSecondBuf.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAtracResetPlayPosition(atracId, uiSample.toInt(), uiWriteByteFirstBuf.toInt(), uiWriteByteSecondBuf.toInt()) as Int)
 
 public actual fun sceAtracSetData(atracId: Int, pucBufferAddr: MutPtr, uiBufferByte: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAtracSetData(atracId, pucBufferAddr.rawAddress.toString(), uiBufferByte.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAtracSetData(atracId, pucBufferAddr.rawAddress.toString(), uiBufferByte.toInt()) as Int)
 
 public actual fun sceAtracSetHalfwayBuffer(atracId: Int, pucBufferAddr: MutPtr, uiReadByte: UInt, uiBufferByte: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAtracSetHalfwayBuffer(atracId, pucBufferAddr.rawAddress.toString(), uiReadByte.toInt(), uiBufferByte.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAtracSetHalfwayBuffer(atracId, pucBufferAddr.rawAddress.toString(), uiReadByte.toInt(), uiBufferByte.toInt()) as Int)
 
 public actual fun sceAtracSetHalfwayBufferAndGetID(pucBufferAddr: MutPtr, uiReadByte: UInt, uiBufferByte: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAtracSetHalfwayBufferAndGetID(pucBufferAddr.rawAddress.toString(), uiReadByte.toInt(), uiBufferByte.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAtracSetHalfwayBufferAndGetID(pucBufferAddr.rawAddress.toString(), uiReadByte.toInt(), uiBufferByte.toInt()) as Int)
 
 public actual fun sceAtracSetSecondBuffer(atracId: Int, pucSecondBufferAddr: MutPtr, uiSecondBufferByte: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceAtracSetSecondBuffer(atracId, pucSecondBufferAddr.rawAddress.toString(), uiSecondBufferByte.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceAtracSetSecondBuffer(atracId, pucSecondBufferAddr.rawAddress.toString(), uiSecondBufferByte.toInt()) as Int)
 
 public actual fun sceCtrlSetSamplingCycle(cycle: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceCtrlSetSamplingCycle(cycle) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceCtrlSetSamplingCycle(cycle) as Int)
 
 public actual fun sceCtrlGetSamplingCycle(pcycle: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceCtrlGetSamplingCycle(pcycle.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceCtrlGetSamplingCycle(pcycle.rawAddress.toString()) as Int)
 
 public actual fun sceCtrlSetSamplingMode(mode: CtrlMode): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceCtrlSetSamplingMode(mode.toInt()) as Int)
 
 public actual fun sceCtrlGetSamplingMode(pmode: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceCtrlGetSamplingMode(pmode.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceCtrlGetSamplingMode(pmode.rawAddress.toString()) as Int)
 
 public actual fun sceCtrlPeekBufferPositive(padData: MutPtr, count: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceCtrlPeekBufferPositive(padData.rawAddress.toString(), count) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceCtrlPeekBufferPositive(padData.rawAddress.toString(), count) as Int)
 
 public actual fun sceCtrlPeekBufferNegative(padData: MutPtr, count: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceCtrlPeekBufferNegative(padData.rawAddress.toString(), count) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceCtrlPeekBufferNegative(padData.rawAddress.toString(), count) as Int)
 
 public actual fun sceCtrlReadBufferPositive(padData: MutPtr, count: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceCtrlReadBufferPositive(padData.rawAddress.toString(), count) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceCtrlReadBufferPositive(padData.rawAddress.toString(), count) as Int)
 
 public actual fun sceCtrlReadBufferNegative(padData: MutPtr, count: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceCtrlReadBufferNegative(padData.rawAddress.toString(), count) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceCtrlReadBufferNegative(padData.rawAddress.toString(), count) as Int)
 
 public actual fun sceCtrlPeekLatch(latchData: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceCtrlPeekLatch(latchData.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceCtrlPeekLatch(latchData.rawAddress.toString()) as Int)
 
 public actual fun sceCtrlReadLatch(latchData: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceCtrlReadLatch(latchData.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceCtrlReadLatch(latchData.rawAddress.toString()) as Int)
 
 public actual fun sceCtrlSetIdleCancelThreshold(idlereset: Int, idleback: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceCtrlSetIdleCancelThreshold(idlereset, idleback) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceCtrlSetIdleCancelThreshold(idlereset, idleback) as Int)
 
 public actual fun sceCtrlGetIdleCancelThreshold(idlereset: MutPtr, idleback: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceCtrlGetIdleCancelThreshold(idlereset.rawAddress.toString(), idleback.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceCtrlGetIdleCancelThreshold(idlereset.rawAddress.toString(), idleback.rawAddress.toString()) as Int)
 
 public actual fun sceDisplaySetMode(mode: DisplayMode, width: ULong, height: ULong): UInt =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceDisplaySetMode(mode.toInt(), width.toLong().toString(), height.toLong().toString()) as Int).toUInt()
 
 public actual fun sceDisplayGetMode(pmode: MutPtr, pwidth: MutPtr, pheight: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceDisplayGetMode(pmode.rawAddress.toString(), pwidth.rawAddress.toString(), pheight.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceDisplayGetMode(pmode.rawAddress.toString(), pwidth.rawAddress.toString(), pheight.rawAddress.toString()) as Int)
 
 public actual fun sceDisplaySetFrameBuf(topAddr: ConstPtr, bufferWidth: ULong, pixelFormat: DisplayPixelFormat, sync: DisplaySetBufSync): UInt =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceDisplaySetFrameBuf(topAddr.rawAddress.toString(), bufferWidth.toLong().toString(), pixelFormat.toInt(), sync.toInt()) as Int).toUInt()
 
 public actual fun sceDisplayGetFrameBuf(topAddr: MutPtr, bufferWidth: MutPtr, pixelFormat: MutPtr, sync: DisplaySetBufSync): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceDisplayGetFrameBuf(topAddr.rawAddress.toString(), bufferWidth.rawAddress.toString(), pixelFormat.rawAddress.toString(), sync.toInt()) as Int)
 
 public actual fun sceDisplayGetVcount(): UInt =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceDisplayGetVcount() as Int).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceDisplayGetVcount() as Int).toUInt()
 
 public actual fun sceDisplayWaitVblank(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceDisplayWaitVblank() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceDisplayWaitVblank() as Int)
 
 public actual fun sceDisplayWaitVblankCB(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceDisplayWaitVblankCB() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceDisplayWaitVblankCB() as Int)
 
 public actual fun sceDisplayWaitVblankStart(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceDisplayWaitVblankStart() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceDisplayWaitVblankStart() as Int)
 
 public actual fun sceDisplayWaitVblankStartCB(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceDisplayWaitVblankStartCB() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceDisplayWaitVblankStartCB() as Int)
 
 public actual fun sceDisplayGetAccumulatedHcount(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceDisplayGetAccumulatedHcount() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceDisplayGetAccumulatedHcount() as Int)
 
 public actual fun sceDisplayGetCurrentHcount(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceDisplayGetCurrentHcount() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceDisplayGetCurrentHcount() as Int)
 
 public actual fun sceDisplayGetFramePerSec(): Float =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceDisplayGetFramePerSec() as Double).toFloat() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceDisplayGetFramePerSec() as Double).toFloat()
 
 public actual fun sceDisplayIsForeground(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceDisplayIsForeground() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceDisplayIsForeground() as Int)
 
 public actual fun sceDisplayIsVblank(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceDisplayIsVblank() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceDisplayIsVblank() as Int)
 
 public actual fun sceGeEdramGetSize(): UInt =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceGeEdramGetSize() as Int).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceGeEdramGetSize() as Int).toUInt()
 
 public actual fun sceGeEdramGetAddr(): MutPtr =
-    if (pspNapiAddon != null) MutPtr((pspNapiAddon.libcPspSceGeEdramGetAddr() as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr((pspNapiAddon.libcPspSceGeEdramGetAddr() as String).toLong())
 
 public actual fun sceGeEdramSetAddrTranslation(width: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceGeEdramSetAddrTranslation(width) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceGeEdramSetAddrTranslation(width) as Int)
 
 public actual fun sceGeGetCmd(cmd: Int): UInt =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceGeGetCmd(cmd) as Int).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceGeGetCmd(cmd) as Int).toUInt()
 
 public actual fun sceGeGetMtx(type: GeMatrixType, matrix: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceGeGetMtx(type.toInt(), matrix.rawAddress.toString()) as Int)
 
 public actual fun sceGeGetStack(stackId: Int, stack: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceGeGetStack(stackId, stack.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceGeGetStack(stackId, stack.rawAddress.toString()) as Int)
 
 public actual fun sceGeSaveContext(context: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceGeSaveContext(context.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceGeSaveContext(context.rawAddress.toString()) as Int)
 
 public actual fun sceGeRestoreContext(context: ConstPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceGeRestoreContext(context.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceGeRestoreContext(context.rawAddress.toString()) as Int)
 
 public actual fun sceGeListEnQueue(list: ConstPtr, stall: MutPtr, cbid: Int, arg: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceGeListEnQueue(list.rawAddress.toString(), stall.rawAddress.toString(), cbid, arg.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceGeListEnQueue(list.rawAddress.toString(), stall.rawAddress.toString(), cbid, arg.rawAddress.toString()) as Int)
 
 public actual fun sceGeListEnQueueHead(list: ConstPtr, stall: MutPtr, cbid: Int, arg: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceGeListEnQueueHead(list.rawAddress.toString(), stall.rawAddress.toString(), cbid, arg.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceGeListEnQueueHead(list.rawAddress.toString(), stall.rawAddress.toString(), cbid, arg.rawAddress.toString()) as Int)
 
 public actual fun sceGeListDeQueue(qid: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceGeListDeQueue(qid) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceGeListDeQueue(qid) as Int)
 
 public actual fun sceGeListUpdateStallAddr(qid: Int, stall: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceGeListUpdateStallAddr(qid, stall.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceGeListUpdateStallAddr(qid, stall.rawAddress.toString()) as Int)
 
 public actual fun sceGeListSync(qid: Int, syncType: Int): GeListState =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    GeListState.fromValue((pspNapiAddon.libcPspSceGeListSync(qid, syncType) as Int))
 
 public actual fun sceGeDrawSync(syncType: Int): GeListState =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    GeListState.fromValue((pspNapiAddon.libcPspSceGeDrawSync(syncType) as Int))
 
 public actual fun sceGeBreak(mode: Int, pParam: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceGeBreak(mode, pParam.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceGeBreak(mode, pParam.rawAddress.toString()) as Int)
 
 public actual fun sceGeContinue(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceGeContinue() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceGeContinue() as Int)
 
 public actual fun sceGeSetCallback(cb: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceGeSetCallback(cb.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceGeSetCallback(cb.rawAddress.toString()) as Int)
 
 public actual fun sceGeUnsetCallback(cbid: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceGeUnsetCallback(cbid) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceGeUnsetCallback(cbid) as Int)
 
 public actual fun sceKernelExitGame() {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceKernelExitGame()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceKernelExitGame()
 }
 
 public actual fun sceKernelRegisterExitCallback(id: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelRegisterExitCallback(id.value) as Int)
 
 public actual fun sceKernelLoadExec(file: ConstPtr, param: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelLoadExec(file.rawAddress.toString(), param.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelLoadExec(file.rawAddress.toString(), param.rawAddress.toString()) as Int)
 
 public actual fun sceKernelAllocPartitionMemory(partition: SceSysMemPartitionId, name: ConstPtr, type: SceSysMemBlockTypes, size: UInt, addr: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid((pspNapiAddon.libcPspSceKernelAllocPartitionMemory(partition.toInt(), name.rawAddress.toString(), type.toInt(), size.toInt(), addr.rawAddress.toString()) as Int))
 
 public actual fun sceKernelGetBlockHeadAddr(blockid: SceUid): MutPtr =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr((pspNapiAddon.libcPspSceKernelGetBlockHeadAddr(blockid.value) as String).toLong())
 
 public actual fun sceKernelFreePartitionMemory(blockid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelFreePartitionMemory(blockid.value) as Int)
 
 public actual fun sceKernelTotalFreeMemSize(): ULong =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelTotalFreeMemSize() as String).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelTotalFreeMemSize() as String).toULong()
 
 public actual fun sceKernelMaxFreeMemSize(): ULong =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelMaxFreeMemSize() as String).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelMaxFreeMemSize() as String).toULong()
 
 public actual fun sceKernelDevkitVersion(): UInt =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelDevkitVersion() as Int).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelDevkitVersion() as Int).toUInt()
 
 public actual fun sceKernelSetCompiledSdkVersion(version: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelSetCompiledSdkVersion(version.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelSetCompiledSdkVersion(version.toInt()) as Int)
 
 public actual fun sceKernelGetCompiledSdkVersion(): UInt =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelGetCompiledSdkVersion() as Int).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelGetCompiledSdkVersion() as Int).toUInt()
 
 public actual fun sceKernelLibcTime(t: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelLibcTime(t.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelLibcTime(t.rawAddress.toString()) as Int)
 
 public actual fun sceKernelLibcClock(): UInt =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelLibcClock() as Int).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelLibcClock() as Int).toUInt()
 
 public actual fun sceKernelLibcGettimeofday(tp: MutPtr, tzp: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelLibcGettimeofday(tp.rawAddress.toString(), tzp.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelLibcGettimeofday(tp.rawAddress.toString(), tzp.rawAddress.toString()) as Int)
 
 public actual fun sceKernelDcacheWritebackAll() {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceKernelDcacheWritebackAll()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceKernelDcacheWritebackAll()
 }
 
 public actual fun sceKernelDcacheWritebackInvalidateAll() {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceKernelDcacheWritebackInvalidateAll()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceKernelDcacheWritebackInvalidateAll()
 }
 
 public actual fun sceKernelDcacheWritebackRange(p: ConstPtr, size: UInt) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceKernelDcacheWritebackRange(p.rawAddress.toString(), size.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceKernelDcacheWritebackRange(p.rawAddress.toString(), size.toInt())
 }
 
 public actual fun sceKernelDcacheWritebackInvalidateRange(p: ConstPtr, size: UInt) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceKernelDcacheWritebackInvalidateRange(p.rawAddress.toString(), size.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceKernelDcacheWritebackInvalidateRange(p.rawAddress.toString(), size.toInt())
 }
 
 public actual fun sceKernelDcacheInvalidateRange(p: ConstPtr, size: UInt) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceKernelDcacheInvalidateRange(p.rawAddress.toString(), size.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceKernelDcacheInvalidateRange(p.rawAddress.toString(), size.toInt())
 }
 
 public actual fun sceKernelIcacheInvalidateAll() {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceKernelIcacheInvalidateAll()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceKernelIcacheInvalidateAll()
 }
 
 public actual fun sceKernelIcacheInvalidateRange(p: ConstPtr, size: UInt) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceKernelIcacheInvalidateRange(p.rawAddress.toString(), size.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceKernelIcacheInvalidateRange(p.rawAddress.toString(), size.toInt())
 }
 
 public actual fun sceKernelUtilsMt19937Init(ctx: MutPtr, seed: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelUtilsMt19937Init(ctx.rawAddress.toString(), seed.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelUtilsMt19937Init(ctx.rawAddress.toString(), seed.toInt()) as Int)
 
 public actual fun sceKernelUtilsMt19937UInt(ctx: MutPtr): UInt =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelUtilsMt19937UInt(ctx.rawAddress.toString()) as Int).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelUtilsMt19937UInt(ctx.rawAddress.toString()) as Int).toUInt()
 
 public actual fun sceKernelUtilsMd5Digest(data: MutPtr, size: UInt, digest: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelUtilsMd5Digest(data.rawAddress.toString(), size.toInt(), digest.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelUtilsMd5Digest(data.rawAddress.toString(), size.toInt(), digest.rawAddress.toString()) as Int)
 
 public actual fun sceKernelUtilsMd5BlockInit(ctx: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelUtilsMd5BlockInit(ctx.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelUtilsMd5BlockInit(ctx.rawAddress.toString()) as Int)
 
 public actual fun sceKernelUtilsMd5BlockUpdate(ctx: MutPtr, data: MutPtr, size: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelUtilsMd5BlockUpdate(ctx.rawAddress.toString(), data.rawAddress.toString(), size.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelUtilsMd5BlockUpdate(ctx.rawAddress.toString(), data.rawAddress.toString(), size.toInt()) as Int)
 
 public actual fun sceKernelUtilsMd5BlockResult(ctx: MutPtr, digest: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelUtilsMd5BlockResult(ctx.rawAddress.toString(), digest.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelUtilsMd5BlockResult(ctx.rawAddress.toString(), digest.rawAddress.toString()) as Int)
 
 public actual fun sceKernelUtilsSha1Digest(data: MutPtr, size: UInt, digest: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelUtilsSha1Digest(data.rawAddress.toString(), size.toInt(), digest.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelUtilsSha1Digest(data.rawAddress.toString(), size.toInt(), digest.rawAddress.toString()) as Int)
 
 public actual fun sceKernelUtilsSha1BlockInit(ctx: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelUtilsSha1BlockInit(ctx.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelUtilsSha1BlockInit(ctx.rawAddress.toString()) as Int)
 
 public actual fun sceKernelUtilsSha1BlockUpdate(ctx: MutPtr, data: MutPtr, size: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelUtilsSha1BlockUpdate(ctx.rawAddress.toString(), data.rawAddress.toString(), size.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelUtilsSha1BlockUpdate(ctx.rawAddress.toString(), data.rawAddress.toString(), size.toInt()) as Int)
 
 public actual fun sceKernelUtilsSha1BlockResult(ctx: MutPtr, digest: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelUtilsSha1BlockResult(ctx.rawAddress.toString(), digest.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelUtilsSha1BlockResult(ctx.rawAddress.toString(), digest.rawAddress.toString()) as Int)
 
 public actual fun sceKernelRegisterSubIntrHandler(intNo: Int, no: Int, handler: MutPtr, arg: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelRegisterSubIntrHandler(intNo, no, handler.rawAddress.toString(), arg.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelRegisterSubIntrHandler(intNo, no, handler.rawAddress.toString(), arg.rawAddress.toString()) as Int)
 
 public actual fun sceKernelReleaseSubIntrHandler(intNo: Int, no: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelReleaseSubIntrHandler(intNo, no) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelReleaseSubIntrHandler(intNo, no) as Int)
 
 public actual fun sceKernelEnableSubIntr(intNo: Int, no: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelEnableSubIntr(intNo, no) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelEnableSubIntr(intNo, no) as Int)
 
 public actual fun sceKernelDisableSubIntr(intNo: Int, no: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelDisableSubIntr(intNo, no) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelDisableSubIntr(intNo, no) as Int)
 
 public actual fun queryIntrHandlerInfo(intrCode: SceUid, subIntrCode: SceUid, data: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspQueryIntrHandlerInfo(intrCode.value, subIntrCode.value, data.rawAddress.toString()) as Int)
 
 public actual fun sceKernelCpuSuspendIntr(): UInt =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelCpuSuspendIntr() as Int).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelCpuSuspendIntr() as Int).toUInt()
 
 public actual fun sceKernelCpuResumeIntr(flags: UInt) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceKernelCpuResumeIntr(flags.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceKernelCpuResumeIntr(flags.toInt())
 }
 
 public actual fun sceKernelCpuResumeIntrWithSync(flags: UInt) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceKernelCpuResumeIntrWithSync(flags.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceKernelCpuResumeIntrWithSync(flags.toInt())
 }
 
 public actual fun sceKernelIsCpuIntrSuspended(flags: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelIsCpuIntrSuspended(flags.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelIsCpuIntrSuspended(flags.toInt()) as Int)
 
 public actual fun sceKernelIsCpuIntrEnable(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelIsCpuIntrEnable() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelIsCpuIntrEnable() as Int)
 
 public actual fun sceKernelLoadModule(path: ConstPtr, flags: Int, option: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid((pspNapiAddon.libcPspSceKernelLoadModule(path.rawAddress.toString(), flags, option.rawAddress.toString()) as Int))
 
 public actual fun sceKernelLoadModuleMs(path: ConstPtr, flags: Int, option: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid((pspNapiAddon.libcPspSceKernelLoadModuleMs(path.rawAddress.toString(), flags, option.rawAddress.toString()) as Int))
 
 public actual fun sceKernelLoadModuleByID(fid: SceUid, flags: Int, option: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid((pspNapiAddon.libcPspSceKernelLoadModuleByID(fid.value, flags, option.rawAddress.toString()) as Int))
 
 public actual fun sceKernelLoadModuleBufferUsbWlan(bufSize: ULong, buf: MutPtr, flags: Int, option: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid((pspNapiAddon.libcPspSceKernelLoadModuleBufferUsbWlan(bufSize.toLong().toString(), buf.rawAddress.toString(), flags, option.rawAddress.toString()) as Int))
 
 public actual fun sceKernelStartModule(modId: SceUid, argSize: ULong, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelStartModule(modId.value, argSize.toLong().toString(), argp.rawAddress.toString(), status.rawAddress.toString(), option.rawAddress.toString()) as Int)
 
 public actual fun sceKernelStopModule(modId: SceUid, argSize: ULong, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelStopModule(modId.value, argSize.toLong().toString(), argp.rawAddress.toString(), status.rawAddress.toString(), option.rawAddress.toString()) as Int)
 
 public actual fun sceKernelUnloadModule(modId: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelUnloadModule(modId.value) as Int)
 
 public actual fun sceKernelSelfStopUnloadModule(unknown: Int, argSize: ULong, argp: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelSelfStopUnloadModule(unknown, argSize.toString(), argp.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelSelfStopUnloadModule(unknown, argSize.toLong().toString(), argp.rawAddress.toString()) as Int)
 
 public actual fun sceKernelStopUnloadSelfModule(argSize: ULong, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelStopUnloadSelfModule(argSize.toString(), argp.rawAddress.toString(), status.rawAddress.toString(), option.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelStopUnloadSelfModule(argSize.toLong().toString(), argp.rawAddress.toString(), status.rawAddress.toString(), option.rawAddress.toString()) as Int)
 
 public actual fun sceKernelQueryModuleInfo(modId: SceUid, info: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelQueryModuleInfo(modId.value, info.rawAddress.toString()) as Int)
 
 public actual fun sceKernelGetModuleIdList(readBuf: MutPtr, readBufSize: Int, idCount: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelGetModuleIdList(readBuf.rawAddress.toString(), readBufSize, idCount.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelGetModuleIdList(readBuf.rawAddress.toString(), readBufSize, idCount.rawAddress.toString()) as Int)
 
 public actual fun sceKernelVolatileMemLock(unk: Int, ptr: MutPtr, size: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelVolatileMemLock(unk, ptr.rawAddress.toString(), size.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelVolatileMemLock(unk, ptr.rawAddress.toString(), size.rawAddress.toString()) as Int)
 
 public actual fun sceKernelVolatileMemTryLock(unk: Int, ptr: MutPtr, size: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelVolatileMemTryLock(unk, ptr.rawAddress.toString(), size.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelVolatileMemTryLock(unk, ptr.rawAddress.toString(), size.rawAddress.toString()) as Int)
 
 public actual fun sceKernelVolatileMemUnlock(unk: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelVolatileMemUnlock(unk) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelVolatileMemUnlock(unk) as Int)
 
 public actual fun sceKernelStdin(): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid((pspNapiAddon.libcPspSceKernelStdin() as Int))
 
 public actual fun sceKernelStdout(): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid((pspNapiAddon.libcPspSceKernelStdout() as Int))
 
 public actual fun sceKernelStderr(): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid((pspNapiAddon.libcPspSceKernelStderr() as Int))
 
 public actual fun sceKernelGetThreadmanIdType(uid: SceUid): SceKernelIdListType =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceKernelIdListType.fromValue((pspNapiAddon.libcPspSceKernelGetThreadmanIdType(uid.value) as Int).toUInt())
 
-public actual fun sceKernelCreateThread(name: ConstPtr, entry: SceKernelThreadEntry, initPriority: Int, stackSize: Int, attr: Int, option: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceKernelCreateThread(name: ConstPtr, entry: CFnPtr, initPriority: Int, stackSize: Int, attr: Int, option: MutPtr): SceUid =
+    SceUid((pspNapiAddon.libcPspSceKernelCreateThread(name.rawAddress.toString(), entry.rawAddress.toString(), initPriority, stackSize, attr, option.rawAddress.toString()) as Int))
 
 public actual fun sceKernelDeleteThread(thid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelDeleteThread(thid.value) as Int)
 
 public actual fun sceKernelStartThread(id: SceUid, argLen: ULong, argP: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelStartThread(id.value, argLen.toLong().toString(), argP.rawAddress.toString()) as Int)
 
 public actual fun sceKernelExitThread(status: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelExitThread(status) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelExitThread(status) as Int)
 
 public actual fun sceKernelExitDeleteThread(status: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelExitDeleteThread(status) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelExitDeleteThread(status) as Int)
 
 public actual fun sceKernelTerminateThread(thid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelTerminateThread(thid.value) as Int)
 
 public actual fun sceKernelTerminateDeleteThread(thid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelTerminateDeleteThread(thid.value) as Int)
 
 public actual fun sceKernelSuspendDispatchThread(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelSuspendDispatchThread() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelSuspendDispatchThread() as Int)
 
 public actual fun sceKernelResumeDispatchThread(state: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelResumeDispatchThread(state) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelResumeDispatchThread(state) as Int)
 
 public actual fun sceKernelSleepThread(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelSleepThread() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelSleepThread() as Int)
 
 public actual fun sceKernelSleepThreadCB(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelSleepThreadCB() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelSleepThreadCB() as Int)
 
 public actual fun sceKernelWakeupThread(thid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelWakeupThread(thid.value) as Int)
 
 public actual fun sceKernelCancelWakeupThread(thid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelCancelWakeupThread(thid.value) as Int)
 
 public actual fun sceKernelSuspendThread(thid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelSuspendThread(thid.value) as Int)
 
 public actual fun sceKernelResumeThread(thid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelResumeThread(thid.value) as Int)
 
 public actual fun sceKernelWaitThreadEnd(thid: SceUid, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelWaitThreadEnd(thid.value, timeout.rawAddress.toString()) as Int)
 
 public actual fun sceKernelWaitThreadEndCB(thid: SceUid, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelWaitThreadEndCB(thid.value, timeout.rawAddress.toString()) as Int)
 
 public actual fun sceKernelDelayThread(delay: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelDelayThread(delay.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelDelayThread(delay.toInt()) as Int)
 
 public actual fun sceKernelDelayThreadCB(delay: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelDelayThreadCB(delay.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelDelayThreadCB(delay.toInt()) as Int)
 
 public actual fun sceKernelDelaySysClockThread(delay: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelDelaySysClockThread(delay.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelDelaySysClockThread(delay.rawAddress.toString()) as Int)
 
 public actual fun sceKernelDelaySysClockThreadCB(delay: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelDelaySysClockThreadCB(delay.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelDelaySysClockThreadCB(delay.rawAddress.toString()) as Int)
 
 public actual fun sceKernelChangeCurrentThreadAttr(unknown: Int, attr: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelChangeCurrentThreadAttr(unknown, attr) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelChangeCurrentThreadAttr(unknown, attr) as Int)
 
 public actual fun sceKernelChangeThreadPriority(thid: SceUid, priority: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelChangeThreadPriority(thid.value, priority) as Int)
 
 public actual fun sceKernelRotateThreadReadyQueue(priority: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelRotateThreadReadyQueue(priority) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelRotateThreadReadyQueue(priority) as Int)
 
 public actual fun sceKernelReleaseWaitThread(thid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelReleaseWaitThread(thid.value) as Int)
 
 public actual fun sceKernelGetThreadId(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelGetThreadId() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelGetThreadId() as Int)
 
 public actual fun sceKernelGetThreadCurrentPriority(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelGetThreadCurrentPriority() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelGetThreadCurrentPriority() as Int)
 
 public actual fun sceKernelGetThreadExitStatus(thid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelGetThreadExitStatus(thid.value) as Int)
 
 public actual fun sceKernelCheckThreadStack(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelCheckThreadStack() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelCheckThreadStack() as Int)
 
 public actual fun sceKernelGetThreadStackFreeSize(thid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelGetThreadStackFreeSize(thid.value) as Int)
 
 public actual fun sceKernelReferThreadStatus(thid: SceUid, info: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelReferThreadStatus(thid.value, info.rawAddress.toString()) as Int)
 
 public actual fun sceKernelReferThreadRunStatus(thid: SceUid, status: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelReferThreadRunStatus(thid.value, status.rawAddress.toString()) as Int)
 
 public actual fun sceKernelCreateSema(name: ConstPtr, attr: UInt, initVal: Int, maxVal: Int, option: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid((pspNapiAddon.libcPspSceKernelCreateSema(name.rawAddress.toString(), attr.toInt(), initVal, maxVal, option.rawAddress.toString()) as Int))
 
 public actual fun sceKernelDeleteSema(semaId: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelDeleteSema(semaId.value) as Int)
 
 public actual fun sceKernelSignalSema(semaId: SceUid, signal: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelSignalSema(semaId.value, signal) as Int)
 
 public actual fun sceKernelWaitSema(semaId: SceUid, signal: Int, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelWaitSema(semaId.value, signal, timeout.rawAddress.toString()) as Int)
 
 public actual fun sceKernelWaitSemaCB(semaId: SceUid, signal: Int, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelWaitSemaCB(semaId.value, signal, timeout.rawAddress.toString()) as Int)
 
 public actual fun sceKernelPollSema(semaId: SceUid, signal: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelPollSema(semaId.value, signal) as Int)
 
 public actual fun sceKernelReferSemaStatus(semaId: SceUid, info: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelReferSemaStatus(semaId.value, info.rawAddress.toString()) as Int)
 
 public actual fun sceKernelCreateEventFlag(name: ConstPtr, attr: Int, bits: Int, opt: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid((pspNapiAddon.libcPspSceKernelCreateEventFlag(name.rawAddress.toString(), attr, bits, opt.rawAddress.toString()) as Int))
 
 public actual fun sceKernelSetEventFlag(evId: SceUid, bits: UInt): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelSetEventFlag(evId.value, bits.toInt()) as Int)
 
 public actual fun sceKernelClearEventFlag(evId: SceUid, bits: UInt): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelClearEventFlag(evId.value, bits.toInt()) as Int)
 
 public actual fun sceKernelPollEventFlag(evId: SceUid, bits: UInt, wait: Int, outBits: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelPollEventFlag(evId.value, bits.toInt(), wait, outBits.rawAddress.toString()) as Int)
 
 public actual fun sceKernelWaitEventFlag(evId: SceUid, bits: UInt, wait: Int, outBits: MutPtr, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelWaitEventFlag(evId.value, bits.toInt(), wait, outBits.rawAddress.toString(), timeout.rawAddress.toString()) as Int)
 
 public actual fun sceKernelWaitEventFlagCB(evId: SceUid, bits: UInt, wait: Int, outBits: MutPtr, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelWaitEventFlagCB(evId.value, bits.toInt(), wait, outBits.rawAddress.toString(), timeout.rawAddress.toString()) as Int)
 
 public actual fun sceKernelDeleteEventFlag(evId: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelDeleteEventFlag(evId.value) as Int)
 
 public actual fun sceKernelReferEventFlagStatus(event: SceUid, status: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelReferEventFlagStatus(event.value, status.rawAddress.toString()) as Int)
 
 public actual fun sceKernelCreateMbx(name: ConstPtr, attr: UInt, option: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid((pspNapiAddon.libcPspSceKernelCreateMbx(name.rawAddress.toString(), attr.toInt(), option.rawAddress.toString()) as Int))
 
 public actual fun sceKernelDeleteMbx(mbxId: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelDeleteMbx(mbxId.value) as Int)
 
 public actual fun sceKernelSendMbx(mbxId: SceUid, message: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelSendMbx(mbxId.value, message.rawAddress.toString()) as Int)
 
 public actual fun sceKernelReceiveMbx(mbxId: SceUid, message: MutPtr, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelReceiveMbx(mbxId.value, message.rawAddress.toString(), timeout.rawAddress.toString()) as Int)
 
 public actual fun sceKernelReceiveMbxCB(mbxId: SceUid, message: MutPtr, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelReceiveMbxCB(mbxId.value, message.rawAddress.toString(), timeout.rawAddress.toString()) as Int)
 
 public actual fun sceKernelPollMbx(mbxId: SceUid, pmessage: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelPollMbx(mbxId.value, pmessage.rawAddress.toString()) as Int)
 
 public actual fun sceKernelCancelReceiveMbx(mbxId: SceUid, num: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelCancelReceiveMbx(mbxId.value, num.rawAddress.toString()) as Int)
 
 public actual fun sceKernelReferMbxStatus(mbxId: SceUid, info: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelReferMbxStatus(mbxId.value, info.rawAddress.toString()) as Int)
 
-public actual fun sceKernelSetAlarm(clock: UInt, handler: SceKernelAlarmHandler, common: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceKernelSetAlarm(clock: UInt, handler: CFnPtr, common: MutPtr): SceUid =
+    SceUid((pspNapiAddon.libcPspSceKernelSetAlarm(clock.toInt(), handler.rawAddress.toString(), common.rawAddress.toString()) as Int))
 
 public actual fun sceKernelSetSysClockAlarm(clock: MutPtr, handler: MutPtr, common: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid((pspNapiAddon.libcPspSceKernelSetSysClockAlarm(clock.rawAddress.toString(), handler.rawAddress.toString(), common.rawAddress.toString()) as Int))
 
 public actual fun sceKernelCancelAlarm(alarmId: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelCancelAlarm(alarmId.value) as Int)
 
 public actual fun sceKernelReferAlarmStatus(alarmId: SceUid, info: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelReferAlarmStatus(alarmId.value, info.rawAddress.toString()) as Int)
 
-public actual fun sceKernelCreateCallback(name: ConstPtr, func: SceKernelCallbackFunction, arg: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceKernelCreateCallback(name: ConstPtr, func: CFnPtr, arg: MutPtr): SceUid =
+    SceUid((pspNapiAddon.libcPspSceKernelCreateCallback(name.rawAddress.toString(), func.rawAddress.toString(), arg.rawAddress.toString()) as Int))
 
 public actual fun sceKernelReferCallbackStatus(cb: SceUid, status: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelReferCallbackStatus(cb.value, status.rawAddress.toString()) as Int)
 
 public actual fun sceKernelDeleteCallback(cb: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelDeleteCallback(cb.value) as Int)
 
 public actual fun sceKernelNotifyCallback(cb: SceUid, arg2: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelNotifyCallback(cb.value, arg2) as Int)
 
 public actual fun sceKernelCancelCallback(cb: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelCancelCallback(cb.value) as Int)
 
 public actual fun sceKernelGetCallbackCount(cb: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelGetCallbackCount(cb.value) as Int)
 
 public actual fun sceKernelCheckCallback(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelCheckCallback() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelCheckCallback() as Int)
 
 public actual fun sceKernelGetThreadmanIdList(type: SceKernelIdListType, readBuf: MutPtr, readBufSize: Int, idCount: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelGetThreadmanIdList(type.toInt(), readBuf.rawAddress.toString(), readBufSize, idCount.rawAddress.toString()) as Int)
 
 public actual fun sceKernelReferSystemStatus(status: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelReferSystemStatus(status.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelReferSystemStatus(status.rawAddress.toString()) as Int)
 
 public actual fun sceKernelCreateMsgPipe(name: ConstPtr, part: Int, attr: Int, unk1: MutPtr, opt: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid((pspNapiAddon.libcPspSceKernelCreateMsgPipe(name.rawAddress.toString(), part, attr, unk1.rawAddress.toString(), opt.rawAddress.toString()) as Int))
 
 public actual fun sceKernelDeleteMsgPipe(uid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelDeleteMsgPipe(uid.value) as Int)
 
 public actual fun sceKernelSendMsgPipe(uid: SceUid, message: MutPtr, size: UInt, unk1: Int, unk2: MutPtr, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelSendMsgPipe(uid.value, message.rawAddress.toString(), size.toInt(), unk1, unk2.rawAddress.toString(), timeout.rawAddress.toString()) as Int)
 
 public actual fun sceKernelSendMsgPipeCB(uid: SceUid, message: MutPtr, size: UInt, unk1: Int, unk2: MutPtr, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelSendMsgPipeCB(uid.value, message.rawAddress.toString(), size.toInt(), unk1, unk2.rawAddress.toString(), timeout.rawAddress.toString()) as Int)
 
 public actual fun sceKernelTrySendMsgPipe(uid: SceUid, message: MutPtr, size: UInt, unk1: Int, unk2: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelTrySendMsgPipe(uid.value, message.rawAddress.toString(), size.toInt(), unk1, unk2.rawAddress.toString()) as Int)
 
 public actual fun sceKernelReceiveMsgPipe(uid: SceUid, message: MutPtr, size: UInt, unk1: Int, unk2: MutPtr, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelReceiveMsgPipe(uid.value, message.rawAddress.toString(), size.toInt(), unk1, unk2.rawAddress.toString(), timeout.rawAddress.toString()) as Int)
 
 public actual fun sceKernelReceiveMsgPipeCB(uid: SceUid, message: MutPtr, size: UInt, unk1: Int, unk2: MutPtr, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelReceiveMsgPipeCB(uid.value, message.rawAddress.toString(), size.toInt(), unk1, unk2.rawAddress.toString(), timeout.rawAddress.toString()) as Int)
 
 public actual fun sceKernelTryReceiveMsgPipe(uid: SceUid, message: MutPtr, size: UInt, unk1: Int, unk2: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelTryReceiveMsgPipe(uid.value, message.rawAddress.toString(), size.toInt(), unk1, unk2.rawAddress.toString()) as Int)
 
 public actual fun sceKernelCancelMsgPipe(uid: SceUid, send: MutPtr, recv: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelCancelMsgPipe(uid.value, send.rawAddress.toString(), recv.rawAddress.toString()) as Int)
 
 public actual fun sceKernelReferMsgPipeStatus(uid: SceUid, info: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelReferMsgPipeStatus(uid.value, info.rawAddress.toString()) as Int)
 
 public actual fun sceKernelCreateVpl(name: ConstPtr, part: Int, attr: Int, size: UInt, opt: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid((pspNapiAddon.libcPspSceKernelCreateVpl(name.rawAddress.toString(), part, attr, size.toInt(), opt.rawAddress.toString()) as Int))
 
 public actual fun sceKernelDeleteVpl(uid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelDeleteVpl(uid.value) as Int)
 
 public actual fun sceKernelAllocateVpl(uid: SceUid, size: UInt, data: MutPtr, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelAllocateVpl(uid.value, size.toInt(), data.rawAddress.toString(), timeout.rawAddress.toString()) as Int)
 
 public actual fun sceKernelAllocateVplCB(uid: SceUid, size: UInt, data: MutPtr, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelAllocateVplCB(uid.value, size.toInt(), data.rawAddress.toString(), timeout.rawAddress.toString()) as Int)
 
 public actual fun sceKernelTryAllocateVpl(uid: SceUid, size: UInt, data: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelTryAllocateVpl(uid.value, size.toInt(), data.rawAddress.toString()) as Int)
 
 public actual fun sceKernelFreeVpl(uid: SceUid, data: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelFreeVpl(uid.value, data.rawAddress.toString()) as Int)
 
 public actual fun sceKernelCancelVpl(uid: SceUid, num: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelCancelVpl(uid.value, num.rawAddress.toString()) as Int)
 
 public actual fun sceKernelReferVplStatus(uid: SceUid, info: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelReferVplStatus(uid.value, info.rawAddress.toString()) as Int)
 
 public actual fun sceKernelCreateFpl(name: ConstPtr, part: Int, attr: Int, size: UInt, blocks: UInt, opt: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelCreateFpl(name.rawAddress.toString(), part, attr, size.toInt(), blocks.toInt(), opt.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelCreateFpl(name.rawAddress.toString(), part, attr, size.toInt(), blocks.toInt(), opt.rawAddress.toString()) as Int)
 
 public actual fun sceKernelDeleteFpl(uid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelDeleteFpl(uid.value) as Int)
 
 public actual fun sceKernelAllocateFpl(uid: SceUid, data: MutPtr, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelAllocateFpl(uid.value, data.rawAddress.toString(), timeout.rawAddress.toString()) as Int)
 
 public actual fun sceKernelAllocateFplCB(uid: SceUid, data: MutPtr, timeout: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelAllocateFplCB(uid.value, data.rawAddress.toString(), timeout.rawAddress.toString()) as Int)
 
 public actual fun sceKernelTryAllocateFpl(uid: SceUid, data: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelTryAllocateFpl(uid.value, data.rawAddress.toString()) as Int)
 
 public actual fun sceKernelFreeFpl(uid: SceUid, data: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelFreeFpl(uid.value, data.rawAddress.toString()) as Int)
 
 public actual fun sceKernelCancelFpl(uid: SceUid, pnum: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelCancelFpl(uid.value, pnum.rawAddress.toString()) as Int)
 
 public actual fun sceKernelReferFplStatus(uid: SceUid, info: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelReferFplStatus(uid.value, info.rawAddress.toString()) as Int)
 
 public actual fun sceKernelUSec2SysClock(usec: UInt, clock: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelUSec2SysClock(usec.toInt(), clock.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelUSec2SysClock(usec.toInt(), clock.rawAddress.toString()) as Int)
 
 public actual fun sceKernelUSec2SysClockWide(usec: UInt): Long =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelUSec2SysClockWide(usec.toInt()) as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelUSec2SysClockWide(usec.toInt()) as String).toLong()
 
 public actual fun sceKernelSysClock2USec(clock: MutPtr, low: MutPtr, high: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelSysClock2USec(clock.rawAddress.toString(), low.rawAddress.toString(), high.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelSysClock2USec(clock.rawAddress.toString(), low.rawAddress.toString(), high.rawAddress.toString()) as Int)
 
 public actual fun sceKernelSysClock2USecWide(clock: Long, low: MutPtr, high: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelSysClock2USecWide(clock.toString(), low.rawAddress.toString(), high.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelSysClock2USecWide(clock.toString(), low.rawAddress.toString(), high.rawAddress.toString()) as Int)
 
 public actual fun sceKernelGetSystemTime(time: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelGetSystemTime(time.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelGetSystemTime(time.rawAddress.toString()) as Int)
 
 public actual fun sceKernelGetSystemTimeWide(): Long =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelGetSystemTimeWide() as String).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelGetSystemTimeWide() as String).toLong()
 
 public actual fun sceKernelGetSystemTimeLow(): UInt =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceKernelGetSystemTimeLow() as Int).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelGetSystemTimeLow() as Int).toUInt()
 
 public actual fun sceKernelCreateVTimer(name: ConstPtr, opt: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid((pspNapiAddon.libcPspSceKernelCreateVTimer(name.rawAddress.toString(), opt.rawAddress.toString()) as Int))
 
 public actual fun sceKernelDeleteVTimer(uid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelDeleteVTimer(uid.value) as Int)
 
 public actual fun sceKernelGetVTimerBase(uid: SceUid, base: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelGetVTimerBase(uid.value, base.rawAddress.toString()) as Int)
 
 public actual fun sceKernelGetVTimerBaseWide(uid: SceUid): Long =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelGetVTimerBaseWide(uid.value) as String).toLong()
 
 public actual fun sceKernelGetVTimerTime(uid: SceUid, time: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelGetVTimerTime(uid.value, time.rawAddress.toString()) as Int)
 
 public actual fun sceKernelGetVTimerTimeWide(uid: SceUid): Long =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelGetVTimerTimeWide(uid.value) as String).toLong()
 
 public actual fun sceKernelSetVTimerTime(uid: SceUid, time: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelSetVTimerTime(uid.value, time.rawAddress.toString()) as Int)
 
 public actual fun sceKernelSetVTimerTimeWide(uid: SceUid, time: Long): Long =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelSetVTimerTimeWide(uid.value, time.toString()) as String).toLong()
 
 public actual fun sceKernelStartVTimer(uid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelStartVTimer(uid.value) as Int)
 
 public actual fun sceKernelStopVTimer(uid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelStopVTimer(uid.value) as Int)
 
-public actual fun sceKernelSetVTimerHandler(uid: SceUid, time: MutPtr, handler: SceKernelVTimerHandler, common: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceKernelSetVTimerHandler(uid: SceUid, time: MutPtr, handler: CFnPtr, common: MutPtr): Int =
+    (pspNapiAddon.libcPspSceKernelSetVTimerHandler(uid.value, time.rawAddress.toString(), handler.rawAddress.toString(), common.rawAddress.toString()) as Int)
 
-public actual fun sceKernelSetVTimerHandlerWide(uid: SceUid, time: Long, handler: SceKernelVTimerHandlerWide, common: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceKernelSetVTimerHandlerWide(uid: SceUid, time: Long, handler: CFnPtr, common: MutPtr): Int =
+    (pspNapiAddon.libcPspSceKernelSetVTimerHandlerWide(uid.value, time.toString(), handler.rawAddress.toString(), common.rawAddress.toString()) as Int)
 
 public actual fun sceKernelCancelVTimerHandler(uid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelCancelVTimerHandler(uid.value) as Int)
 
 public actual fun sceKernelReferVTimerStatus(uid: SceUid, info: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelReferVTimerStatus(uid.value, info.rawAddress.toString()) as Int)
 
-public actual fun sceKernelRegisterThreadEventHandler(name: ConstPtr, threadId: SceUid, mask: Int, handler: SceKernelThreadEventHandler, common: MutPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceKernelRegisterThreadEventHandler(name: ConstPtr, threadId: SceUid, mask: Int, handler: CFnPtr, common: MutPtr): SceUid =
+    SceUid((pspNapiAddon.libcPspSceKernelRegisterThreadEventHandler(name.rawAddress.toString(), threadId.value, mask, handler.rawAddress.toString(), common.rawAddress.toString()) as Int))
 
 public actual fun sceKernelReleaseThreadEventHandler(uid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelReleaseThreadEventHandler(uid.value) as Int)
 
 public actual fun sceKernelReferThreadEventHandlerStatus(uid: SceUid, info: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceKernelReferThreadEventHandlerStatus(uid.value, info.rawAddress.toString()) as Int)
 
 public actual fun sceKernelReferThreadProfiler(): MutPtr =
-    if (pspNapiAddon != null) MutPtr((pspNapiAddon.libcPspSceKernelReferThreadProfiler() as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr((pspNapiAddon.libcPspSceKernelReferThreadProfiler() as String).toLong())
 
 public actual fun sceKernelReferGlobalProfiler(): MutPtr =
-    if (pspNapiAddon != null) MutPtr((pspNapiAddon.libcPspSceKernelReferGlobalProfiler() as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr((pspNapiAddon.libcPspSceKernelReferGlobalProfiler() as String).toLong())
 
 public actual fun sceUsbStart(driverName: ConstPtr, size: Int, args: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbStart(driverName.rawAddress.toString(), size, args.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbStart(driverName.rawAddress.toString(), size, args.rawAddress.toString()) as Int)
 
 public actual fun sceUsbStop(driverName: ConstPtr, size: Int, args: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbStop(driverName.rawAddress.toString(), size, args.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbStop(driverName.rawAddress.toString(), size, args.rawAddress.toString()) as Int)
 
 public actual fun sceUsbActivate(pid: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbActivate(pid.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbActivate(pid.toInt()) as Int)
 
 public actual fun sceUsbDeactivate(pid: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbDeactivate(pid.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbDeactivate(pid.toInt()) as Int)
 
 public actual fun sceUsbGetState(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbGetState() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbGetState() as Int)
 
 public actual fun sceUsbGetDrvState(driverName: ConstPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbGetDrvState(driverName.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbGetDrvState(driverName.rawAddress.toString()) as Int)
 
 public actual fun sceUsbCamSetupStill(param: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamSetupStill(param.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamSetupStill(param.rawAddress.toString()) as Int)
 
 public actual fun sceUsbCamSetupStillEx(param: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamSetupStillEx(param.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamSetupStillEx(param.rawAddress.toString()) as Int)
 
 public actual fun sceUsbCamStillInputBlocking(buf: MutPtr, size: ULong): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamStillInputBlocking(buf.rawAddress.toString(), size.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamStillInputBlocking(buf.rawAddress.toString(), size.toLong().toString()) as Int)
 
 public actual fun sceUsbCamStillInput(buf: MutPtr, size: ULong): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamStillInput(buf.rawAddress.toString(), size.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamStillInput(buf.rawAddress.toString(), size.toLong().toString()) as Int)
 
 public actual fun sceUsbCamStillWaitInputEnd(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamStillWaitInputEnd() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamStillWaitInputEnd() as Int)
 
 public actual fun sceUsbCamStillPollInputEnd(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamStillPollInputEnd() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamStillPollInputEnd() as Int)
 
 public actual fun sceUsbCamStillCancelInput(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamStillCancelInput() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamStillCancelInput() as Int)
 
 public actual fun sceUsbCamStillGetInputLength(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamStillGetInputLength() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamStillGetInputLength() as Int)
 
 public actual fun sceUsbCamSetupVideo(param: MutPtr, workArea: MutPtr, workAreaSize: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamSetupVideo(param.rawAddress.toString(), workArea.rawAddress.toString(), workAreaSize) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamSetupVideo(param.rawAddress.toString(), workArea.rawAddress.toString(), workAreaSize) as Int)
 
 public actual fun sceUsbCamSetupVideoEx(param: MutPtr, workArea: MutPtr, workAreaSize: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamSetupVideoEx(param.rawAddress.toString(), workArea.rawAddress.toString(), workAreaSize) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamSetupVideoEx(param.rawAddress.toString(), workArea.rawAddress.toString(), workAreaSize) as Int)
 
 public actual fun sceUsbCamStartVideo(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamStartVideo() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamStartVideo() as Int)
 
 public actual fun sceUsbCamStopVideo(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamStopVideo() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamStopVideo() as Int)
 
 public actual fun sceUsbCamReadVideoFrameBlocking(buf: MutPtr, size: ULong): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamReadVideoFrameBlocking(buf.rawAddress.toString(), size.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamReadVideoFrameBlocking(buf.rawAddress.toString(), size.toLong().toString()) as Int)
 
 public actual fun sceUsbCamReadVideoFrame(buf: MutPtr, size: ULong): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamReadVideoFrame(buf.rawAddress.toString(), size.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamReadVideoFrame(buf.rawAddress.toString(), size.toLong().toString()) as Int)
 
 public actual fun sceUsbCamWaitReadVideoFrameEnd(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamWaitReadVideoFrameEnd() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamWaitReadVideoFrameEnd() as Int)
 
 public actual fun sceUsbCamPollReadVideoFrameEnd(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamPollReadVideoFrameEnd() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamPollReadVideoFrameEnd() as Int)
 
 public actual fun sceUsbCamGetReadVideoFrameSize(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamGetReadVideoFrameSize() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamGetReadVideoFrameSize() as Int)
 
 public actual fun sceUsbCamSetSaturation(saturation: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamSetSaturation(saturation) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamSetSaturation(saturation) as Int)
 
 public actual fun sceUsbCamSetBrightness(brightness: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamSetBrightness(brightness) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamSetBrightness(brightness) as Int)
 
 public actual fun sceUsbCamSetContrast(contrast: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamSetContrast(contrast) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamSetContrast(contrast) as Int)
 
 public actual fun sceUsbCamSetSharpness(sharpness: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamSetSharpness(sharpness) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamSetSharpness(sharpness) as Int)
 
 public actual fun sceUsbCamSetImageEffectMode(effectMode: UsbCamEffectMode): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamSetImageEffectMode(effectMode.toInt()) as Int)
 
 public actual fun sceUsbCamSetEvLevel(exposureLevel: UsbCamEvLevel): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamSetEvLevel(exposureLevel.toInt()) as Int)
 
 public actual fun sceUsbCamSetReverseMode(reverseFlags: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamSetReverseMode(reverseFlags) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamSetReverseMode(reverseFlags) as Int)
 
 public actual fun sceUsbCamSetZoom(zoom: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamSetZoom(zoom) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamSetZoom(zoom) as Int)
 
 public actual fun sceUsbCamGetSaturation(saturation: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamGetSaturation(saturation.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamGetSaturation(saturation.rawAddress.toString()) as Int)
 
 public actual fun sceUsbCamGetBrightness(brightness: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamGetBrightness(brightness.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamGetBrightness(brightness.rawAddress.toString()) as Int)
 
 public actual fun sceUsbCamGetContrast(contrast: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamGetContrast(contrast.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamGetContrast(contrast.rawAddress.toString()) as Int)
 
 public actual fun sceUsbCamGetSharpness(sharpness: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamGetSharpness(sharpness.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamGetSharpness(sharpness.rawAddress.toString()) as Int)
 
 public actual fun sceUsbCamGetImageEffectMode(effectMode: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamGetImageEffectMode(effectMode.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamGetImageEffectMode(effectMode.rawAddress.toString()) as Int)
 
 public actual fun sceUsbCamGetEvLevel(exposureLevel: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamGetEvLevel(exposureLevel.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamGetEvLevel(exposureLevel.rawAddress.toString()) as Int)
 
 public actual fun sceUsbCamGetReverseMode(reverseFlags: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamGetReverseMode(reverseFlags.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamGetReverseMode(reverseFlags.rawAddress.toString()) as Int)
 
 public actual fun sceUsbCamGetZoom(zoom: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamGetZoom(zoom.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamGetZoom(zoom.rawAddress.toString()) as Int)
 
 public actual fun sceUsbCamAutoImageReverseSW(on: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamAutoImageReverseSW(on) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamAutoImageReverseSW(on) as Int)
 
 public actual fun sceUsbCamGetAutoImageReverseState(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamGetAutoImageReverseState() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamGetAutoImageReverseState() as Int)
 
 public actual fun sceUsbCamGetLensDirection(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbCamGetLensDirection() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbCamGetLensDirection() as Int)
 
 public actual fun sceUsbstorBootRegisterNotify(eventFlag: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbstorBootRegisterNotify(eventFlag.value) as Int)
 
 public actual fun sceUsbstorBootUnregisterNotify(eventFlag: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbstorBootUnregisterNotify(eventFlag.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbstorBootUnregisterNotify(eventFlag.toInt()) as Int)
 
 public actual fun sceUsbstorBootSetCapacity(size: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUsbstorBootSetCapacity(size.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUsbstorBootSetCapacity(size.toInt()) as Int)
 
 public actual fun scePowerRegisterCallback(slot: Int, cbid: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerRegisterCallback(slot, cbid.value) as Int)
 
 public actual fun scePowerUnregisterCallback(slot: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspScePowerUnregisterCallback(slot) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerUnregisterCallback(slot) as Int)
 
 public actual fun scePowerIsPowerOnline(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspScePowerIsPowerOnline() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerIsPowerOnline() as Int)
 
 public actual fun scePowerIsBatteryExist(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspScePowerIsBatteryExist() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerIsBatteryExist() as Int)
 
 public actual fun scePowerIsBatteryCharging(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspScePowerIsBatteryCharging() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerIsBatteryCharging() as Int)
 
 public actual fun scePowerGetBatteryChargingStatus(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspScePowerGetBatteryChargingStatus() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerGetBatteryChargingStatus() as Int)
 
 public actual fun scePowerIsLowBattery(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspScePowerIsLowBattery() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerIsLowBattery() as Int)
 
 public actual fun scePowerGetBatteryLifePercent(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspScePowerGetBatteryLifePercent() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerGetBatteryLifePercent() as Int)
 
 public actual fun scePowerGetBatteryLifeTime(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspScePowerGetBatteryLifeTime() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerGetBatteryLifeTime() as Int)
 
 public actual fun scePowerGetBatteryTemp(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspScePowerGetBatteryTemp() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerGetBatteryTemp() as Int)
 
 public actual fun scePowerGetBatteryElec(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspScePowerGetBatteryElec() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerGetBatteryElec() as Int)
 
 public actual fun scePowerGetBatteryVolt(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspScePowerGetBatteryVolt() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerGetBatteryVolt() as Int)
 
 public actual fun scePowerSetCpuClockFrequency(cpufreq: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspScePowerSetCpuClockFrequency(cpufreq) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerSetCpuClockFrequency(cpufreq) as Int)
 
 public actual fun scePowerSetBusClockFrequency(busfreq: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspScePowerSetBusClockFrequency(busfreq) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerSetBusClockFrequency(busfreq) as Int)
 
 public actual fun scePowerGetCpuClockFrequency(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspScePowerGetCpuClockFrequency() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerGetCpuClockFrequency() as Int)
 
 public actual fun scePowerGetCpuClockFrequencyInt(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspScePowerGetCpuClockFrequencyInt() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerGetCpuClockFrequencyInt() as Int)
 
 public actual fun scePowerGetCpuClockFrequencyFloat(): Float =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspScePowerGetCpuClockFrequencyFloat() as Double).toFloat() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerGetCpuClockFrequencyFloat() as Double).toFloat()
 
 public actual fun scePowerGetBusClockFrequency(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspScePowerGetBusClockFrequency() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerGetBusClockFrequency() as Int)
 
 public actual fun scePowerGetBusClockFrequencyInt(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspScePowerGetBusClockFrequencyInt() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerGetBusClockFrequencyInt() as Int)
 
 public actual fun scePowerGetBusClockFrequencyFloat(): Float =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspScePowerGetBusClockFrequencyFloat() as Double).toFloat() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerGetBusClockFrequencyFloat() as Double).toFloat()
 
 public actual fun scePowerSetClockFrequency(pllfreq: Int, cpufreq: Int, busfreq: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspScePowerSetClockFrequency(pllfreq, cpufreq, busfreq) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerSetClockFrequency(pllfreq, cpufreq, busfreq) as Int)
 
 public actual fun scePowerLock(unknown: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspScePowerLock(unknown) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerLock(unknown) as Int)
 
 public actual fun scePowerUnlock(unknown: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspScePowerUnlock(unknown) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerUnlock(unknown) as Int)
 
 public actual fun scePowerTick(t: PowerTick): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerTick(t.toInt()) as Int)
 
 public actual fun scePowerGetIdleTimer(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspScePowerGetIdleTimer() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerGetIdleTimer() as Int)
 
 public actual fun scePowerIdleTimerEnable(unknown: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspScePowerIdleTimerEnable(unknown) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerIdleTimerEnable(unknown) as Int)
 
 public actual fun scePowerIdleTimerDisable(unknown: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspScePowerIdleTimerDisable(unknown) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerIdleTimerDisable(unknown) as Int)
 
 public actual fun scePowerRequestStandby(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspScePowerRequestStandby() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerRequestStandby() as Int)
 
 public actual fun scePowerRequestSuspend(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspScePowerRequestSuspend() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspScePowerRequestSuspend() as Int)
 
 public actual fun sceWlanDevIsPowerOn(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceWlanDevIsPowerOn() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceWlanDevIsPowerOn() as Int)
 
 public actual fun sceWlanGetSwitchState(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceWlanGetSwitchState() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceWlanGetSwitchState() as Int)
 
 public actual fun sceWlanGetEtherAddr(etherAddr: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceWlanGetEtherAddr(etherAddr.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceWlanGetEtherAddr(etherAddr.rawAddress.toString()) as Int)
 
 public actual fun sceWlanDevAttach(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceWlanDevAttach() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceWlanDevAttach() as Int)
 
 public actual fun sceWlanDevDetach(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceWlanDevDetach() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceWlanDevDetach() as Int)
 
 public actual fun sceRtcGetTickResolution(): UInt =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcGetTickResolution() as Int).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcGetTickResolution() as Int).toUInt()
 
 public actual fun sceRtcGetCurrentTick(tick: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcGetCurrentTick(tick.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcGetCurrentTick(tick.rawAddress.toString()) as Int)
 
 public actual fun sceRtcGetCurrentClock(tm: MutPtr, tz: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcGetCurrentClock(tm.rawAddress.toString(), tz) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcGetCurrentClock(tm.rawAddress.toString(), tz) as Int)
 
 public actual fun sceRtcGetCurrentClockLocalTime(tm: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcGetCurrentClockLocalTime(tm.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcGetCurrentClockLocalTime(tm.rawAddress.toString()) as Int)
 
 public actual fun sceRtcConvertUtcToLocalTime(tickUtc: ConstPtr, tickLocal: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcConvertUtcToLocalTime(tickUtc.rawAddress.toString(), tickLocal.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcConvertUtcToLocalTime(tickUtc.rawAddress.toString(), tickLocal.rawAddress.toString()) as Int)
 
 public actual fun sceRtcConvertLocalTimeToUTC(tickLocal: ConstPtr, tickUtc: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcConvertLocalTimeToUTC(tickLocal.rawAddress.toString(), tickUtc.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcConvertLocalTimeToUTC(tickLocal.rawAddress.toString(), tickUtc.rawAddress.toString()) as Int)
 
 public actual fun sceRtcIsLeapYear(year: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcIsLeapYear(year) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcIsLeapYear(year) as Int)
 
 public actual fun sceRtcGetDaysInMonth(year: Int, month: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcGetDaysInMonth(year, month) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcGetDaysInMonth(year, month) as Int)
 
 public actual fun sceRtcGetDayOfWeek(year: Int, month: Int, day: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcGetDayOfWeek(year, month, day) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcGetDayOfWeek(year, month, day) as Int)
 
 public actual fun sceRtcCheckValid(date: ConstPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcCheckValid(date.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcCheckValid(date.rawAddress.toString()) as Int)
 
 public actual fun sceRtcSetTick(date: MutPtr, tick: ConstPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcSetTick(date.rawAddress.toString(), tick.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcSetTick(date.rawAddress.toString(), tick.rawAddress.toString()) as Int)
 
 public actual fun sceRtcGetTick(date: ConstPtr, tick: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcGetTick(date.rawAddress.toString(), tick.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcGetTick(date.rawAddress.toString(), tick.rawAddress.toString()) as Int)
 
 public actual fun sceRtcCompareTick(tick1: ConstPtr, tick2: ConstPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcCompareTick(tick1.rawAddress.toString(), tick2.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcCompareTick(tick1.rawAddress.toString(), tick2.rawAddress.toString()) as Int)
 
 public actual fun sceRtcTickAddTicks(destTick: MutPtr, srcTick: ConstPtr, numTicks: ULong): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcTickAddTicks(destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numTicks.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcTickAddTicks(destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numTicks.toLong().toString()) as Int)
 
 public actual fun sceRtcTickAddMicroseconds(destTick: MutPtr, srcTick: ConstPtr, numMs: ULong): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcTickAddMicroseconds(destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numMs.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcTickAddMicroseconds(destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numMs.toLong().toString()) as Int)
 
 public actual fun sceRtcTickAddSeconds(destTick: MutPtr, srcTick: ConstPtr, numSeconds: ULong): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcTickAddSeconds(destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numSeconds.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcTickAddSeconds(destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numSeconds.toLong().toString()) as Int)
 
 public actual fun sceRtcTickAddMinutes(destTick: MutPtr, srcTick: ConstPtr, numMinutes: ULong): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcTickAddMinutes(destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numMinutes.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcTickAddMinutes(destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numMinutes.toLong().toString()) as Int)
 
 public actual fun sceRtcTickAddHours(destTick: MutPtr, srcTick: ConstPtr, numHours: ULong): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcTickAddHours(destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numHours.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcTickAddHours(destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numHours.toLong().toString()) as Int)
 
 public actual fun sceRtcTickAddDays(destTick: MutPtr, srcTick: ConstPtr, numDays: ULong): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcTickAddDays(destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numDays.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcTickAddDays(destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numDays.toLong().toString()) as Int)
 
 public actual fun sceRtcTickAddWeeks(destTick: MutPtr, srcTick: ConstPtr, numWeeks: ULong): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcTickAddWeeks(destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numWeeks.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcTickAddWeeks(destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numWeeks.toLong().toString()) as Int)
 
 public actual fun sceRtcTickAddMonths(destTick: MutPtr, srcTick: ConstPtr, numMonths: ULong): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcTickAddMonths(destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numMonths.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcTickAddMonths(destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numMonths.toLong().toString()) as Int)
 
 public actual fun sceRtcTickAddYears(destTick: MutPtr, srcTick: ConstPtr, numYears: ULong): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcTickAddYears(destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numYears.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcTickAddYears(destTick.rawAddress.toString(), srcTick.rawAddress.toString(), numYears.toLong().toString()) as Int)
 
 public actual fun sceRtcSetTimeT(date: MutPtr, time: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcSetTimeT(date.rawAddress.toString(), time.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcSetTimeT(date.rawAddress.toString(), time.toInt()) as Int)
 
 public actual fun sceRtcGetTimeT(date: ConstPtr, time: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcGetTimeT(date.rawAddress.toString(), time.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcGetTimeT(date.rawAddress.toString(), time.rawAddress.toString()) as Int)
 
 public actual fun sceRtcSetTime64T(date: MutPtr, time: ULong): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcSetTime64T(date.rawAddress.toString(), time.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcSetTime64T(date.rawAddress.toString(), time.toLong().toString()) as Int)
 
 public actual fun sceRtcGetTime64T(date: ConstPtr, time: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcGetTime64T(date.rawAddress.toString(), time.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcGetTime64T(date.rawAddress.toString(), time.rawAddress.toString()) as Int)
 
 public actual fun sceRtcSetDosTime(date: MutPtr, dosTime: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcSetDosTime(date.rawAddress.toString(), dosTime.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcSetDosTime(date.rawAddress.toString(), dosTime.toInt()) as Int)
 
 public actual fun sceRtcGetDosTime(date: MutPtr, dosTime: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcGetDosTime(date.rawAddress.toString(), dosTime.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcGetDosTime(date.rawAddress.toString(), dosTime.toInt()) as Int)
 
 public actual fun sceRtcSetWin32FileTime(date: MutPtr, time: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcSetWin32FileTime(date.rawAddress.toString(), time.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcSetWin32FileTime(date.rawAddress.toString(), time.rawAddress.toString()) as Int)
 
 public actual fun sceRtcGetWin32FileTime(date: MutPtr, time: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcGetWin32FileTime(date.rawAddress.toString(), time.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcGetWin32FileTime(date.rawAddress.toString(), time.rawAddress.toString()) as Int)
 
 public actual fun sceRtcParseDateTime(destTick: MutPtr, dateString: ConstPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcParseDateTime(destTick.rawAddress.toString(), dateString.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcParseDateTime(destTick.rawAddress.toString(), dateString.rawAddress.toString()) as Int)
 
 public actual fun sceRtcFormatRFC3339(pszDateTime: MutPtr, pUtc: ConstPtr, timeZoneMinutes: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcFormatRFC3339(pszDateTime.rawAddress.toString(), pUtc.rawAddress.toString(), timeZoneMinutes) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcFormatRFC3339(pszDateTime.rawAddress.toString(), pUtc.rawAddress.toString(), timeZoneMinutes) as Int)
 
 public actual fun sceRtcFormatRFC3339LocalTime(pszDateTime: MutPtr, pUtc: ConstPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcFormatRFC3339LocalTime(pszDateTime.rawAddress.toString(), pUtc.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcFormatRFC3339LocalTime(pszDateTime.rawAddress.toString(), pUtc.rawAddress.toString()) as Int)
 
 public actual fun sceRtcParseRFC3339(pUtc: MutPtr, pszDateTime: ConstPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcParseRFC3339(pUtc.rawAddress.toString(), pszDateTime.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcParseRFC3339(pUtc.rawAddress.toString(), pszDateTime.rawAddress.toString()) as Int)
 
 public actual fun sceRtcFormatRFC2822(pszDateTime: MutPtr, pUtc: ConstPtr, timeZoneMinutes: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcFormatRFC2822(pszDateTime.rawAddress.toString(), pUtc.rawAddress.toString(), timeZoneMinutes) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcFormatRFC2822(pszDateTime.rawAddress.toString(), pUtc.rawAddress.toString(), timeZoneMinutes) as Int)
 
 public actual fun sceRtcFormatRFC2822LocalTime(pszDateTime: MutPtr, pUtc: ConstPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRtcFormatRFC2822LocalTime(pszDateTime.rawAddress.toString(), pUtc.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRtcFormatRFC2822LocalTime(pszDateTime.rawAddress.toString(), pUtc.rawAddress.toString()) as Int)
 
 public actual fun sceIoOpen(file: ConstPtr, flags: Int, permissions: IoPermissions): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid((pspNapiAddon.libcPspSceIoOpen(file.rawAddress.toString(), flags, permissions) as Int))
 
 public actual fun sceIoOpenAsync(file: ConstPtr, flags: Int, permissions: IoPermissions): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid((pspNapiAddon.libcPspSceIoOpenAsync(file.rawAddress.toString(), flags, permissions) as Int))
 
 public actual fun sceIoClose(fd: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoClose(fd.value) as Int)
 
 public actual fun sceIoCloseAsync(fd: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoCloseAsync(fd.value) as Int)
 
 public actual fun sceIoRead(fd: SceUid, data: MutPtr, size: UInt): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoRead(fd.value, data.rawAddress.toString(), size.toInt()) as Int)
 
 public actual fun sceIoReadAsync(fd: SceUid, data: MutPtr, size: UInt): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoReadAsync(fd.value, data.rawAddress.toString(), size.toInt()) as Int)
 
 public actual fun sceIoWrite(fd: SceUid, data: ConstPtr, size: ULong): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoWrite(fd.value, data.rawAddress.toString(), size.toLong().toString()) as Int)
 
 public actual fun sceIoWriteAsync(fd: SceUid, data: ConstPtr, size: UInt): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoWriteAsync(fd.value, data.rawAddress.toString(), size.toInt()) as Int)
 
 public actual fun sceIoLseek(fd: SceUid, offset: Long, whence: IoWhence): Long =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoLseek(fd.value, offset.toString(), whence.toInt()) as String).toLong()
 
 public actual fun sceIoLseekAsync(fd: SceUid, offset: Long, whence: IoWhence): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoLseekAsync(fd.value, offset.toString(), whence.toInt()) as Int)
 
 public actual fun sceIoLseek32(fd: SceUid, offset: Int, whence: IoWhence): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoLseek32(fd.value, offset, whence.toInt()) as Int)
 
 public actual fun sceIoLseek32Async(fd: SceUid, offset: Int, whence: IoWhence): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoLseek32Async(fd.value, offset, whence.toInt()) as Int)
 
 public actual fun sceIoRemove(file: ConstPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceIoRemove(file.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoRemove(file.rawAddress.toString()) as Int)
 
 public actual fun sceIoMkdir(dir: ConstPtr, mode: IoPermissions): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceIoMkdir(dir.rawAddress.toString(), mode) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoMkdir(dir.rawAddress.toString(), mode) as Int)
 
 public actual fun sceIoRmdir(path: ConstPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceIoRmdir(path.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoRmdir(path.rawAddress.toString()) as Int)
 
 public actual fun sceIoChdir(path: ConstPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceIoChdir(path.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoChdir(path.rawAddress.toString()) as Int)
 
 public actual fun sceIoRename(oldname: ConstPtr, newname: ConstPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceIoRename(oldname.rawAddress.toString(), newname.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoRename(oldname.rawAddress.toString(), newname.rawAddress.toString()) as Int)
 
 public actual fun sceIoDopen(dirname: ConstPtr): SceUid =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceUid((pspNapiAddon.libcPspSceIoDopen(dirname.rawAddress.toString()) as Int))
 
 public actual fun sceIoDread(fd: SceUid, dir: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoDread(fd.value, dir.rawAddress.toString()) as Int)
 
 public actual fun sceIoDclose(fd: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoDclose(fd.value) as Int)
 
 public actual fun sceIoDevctl(dev: ConstPtr, cmd: UInt, indata: MutPtr, inlen: Int, outdata: MutPtr, outlen: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceIoDevctl(dev.rawAddress.toString(), cmd.toInt(), indata.rawAddress.toString(), inlen, outdata.rawAddress.toString(), outlen) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoDevctl(dev.rawAddress.toString(), cmd.toInt(), indata.rawAddress.toString(), inlen, outdata.rawAddress.toString(), outlen) as Int)
 
 public actual fun sceIoAssign(dev1: ConstPtr, dev2: ConstPtr, dev3: ConstPtr, mode: IoAssignPerms, unk1: MutPtr, unk2: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoAssign(dev1.rawAddress.toString(), dev2.rawAddress.toString(), dev3.rawAddress.toString(), mode.toInt(), unk1.rawAddress.toString(), unk2) as Int)
 
 public actual fun sceIoUnassign(dev: ConstPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceIoUnassign(dev.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoUnassign(dev.rawAddress.toString()) as Int)
 
 public actual fun sceIoGetstat(file: ConstPtr, stat: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceIoGetstat(file.rawAddress.toString(), stat.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoGetstat(file.rawAddress.toString(), stat.rawAddress.toString()) as Int)
 
 public actual fun sceIoChstat(file: ConstPtr, stat: MutPtr, bits: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceIoChstat(file.rawAddress.toString(), stat.rawAddress.toString(), bits) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoChstat(file.rawAddress.toString(), stat.rawAddress.toString(), bits) as Int)
 
 public actual fun sceIoIoctl(fd: SceUid, cmd: UInt, indata: MutPtr, inlen: Int, outdata: MutPtr, outlen: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoIoctl(fd.value, cmd.toInt(), indata.rawAddress.toString(), inlen, outdata.rawAddress.toString(), outlen) as Int)
 
 public actual fun sceIoIoctlAsync(fd: SceUid, cmd: UInt, indata: MutPtr, inlen: Int, outdata: MutPtr, outlen: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoIoctlAsync(fd.value, cmd.toInt(), indata.rawAddress.toString(), inlen, outdata.rawAddress.toString(), outlen) as Int)
 
 public actual fun sceIoSync(device: ConstPtr, unk: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceIoSync(device.rawAddress.toString(), unk.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoSync(device.rawAddress.toString(), unk.toInt()) as Int)
 
 public actual fun sceIoWaitAsync(fd: SceUid, res: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoWaitAsync(fd.value, res.rawAddress.toString()) as Int)
 
 public actual fun sceIoWaitAsyncCB(fd: SceUid, res: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoWaitAsyncCB(fd.value, res.rawAddress.toString()) as Int)
 
 public actual fun sceIoPollAsync(fd: SceUid, res: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoPollAsync(fd.value, res.rawAddress.toString()) as Int)
 
 public actual fun sceIoGetAsyncStat(fd: SceUid, poll: Int, res: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoGetAsyncStat(fd.value, poll, res.rawAddress.toString()) as Int)
 
 public actual fun sceIoCancel(fd: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoCancel(fd.value) as Int)
 
 public actual fun sceIoGetDevType(fd: SceUid): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoGetDevType(fd.value) as Int)
 
 public actual fun sceIoChangeAsyncPriority(fd: SceUid, pri: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoChangeAsyncPriority(fd.value, pri) as Int)
 
 public actual fun sceIoSetAsyncCallback(fd: SceUid, cb: SceUid, argp: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceIoSetAsyncCallback(fd.value, cb.value, argp.rawAddress.toString()) as Int)
 
 public actual fun sceJpegInitMJpeg(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceJpegInitMJpeg() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceJpegInitMJpeg() as Int)
 
 public actual fun sceJpegFinishMJpeg(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceJpegFinishMJpeg() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceJpegFinishMJpeg() as Int)
 
 public actual fun sceJpegCreateMJpeg(width: Int, height: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceJpegCreateMJpeg(width, height) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceJpegCreateMJpeg(width, height) as Int)
 
 public actual fun sceJpegDeleteMJpeg(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceJpegDeleteMJpeg() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceJpegDeleteMJpeg() as Int)
 
 public actual fun sceJpegDecodeMJpeg(jpegBuf: MutPtr, size: ULong, rgba: MutPtr, unk: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceJpegDecodeMJpeg(jpegBuf.rawAddress.toString(), size.toString(), rgba.rawAddress.toString(), unk.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceJpegDecodeMJpeg(jpegBuf.rawAddress.toString(), size.toLong().toString(), rgba.rawAddress.toString(), unk.toInt()) as Int)
 
 public actual fun sceUmdCheckMedium(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUmdCheckMedium() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUmdCheckMedium() as Int)
 
 public actual fun sceUmdGetDiscInfo(info: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUmdGetDiscInfo(info.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUmdGetDiscInfo(info.rawAddress.toString()) as Int)
 
 public actual fun sceUmdActivate(unit: Int, drive: ConstPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUmdActivate(unit, drive.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUmdActivate(unit, drive.rawAddress.toString()) as Int)
 
 public actual fun sceUmdDeactivate(unit: Int, drive: ConstPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUmdDeactivate(unit, drive.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUmdDeactivate(unit, drive.rawAddress.toString()) as Int)
 
 public actual fun sceUmdWaitDriveStat(state: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUmdWaitDriveStat(state) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUmdWaitDriveStat(state) as Int)
 
 public actual fun sceUmdWaitDriveStatWithTimer(state: Int, timeout: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUmdWaitDriveStatWithTimer(state, timeout.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUmdWaitDriveStatWithTimer(state, timeout.toInt()) as Int)
 
 public actual fun sceUmdWaitDriveStatCB(state: Int, timeout: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUmdWaitDriveStatCB(state, timeout.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUmdWaitDriveStatCB(state, timeout.toInt()) as Int)
 
 public actual fun sceUmdCancelWaitDriveStat(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUmdCancelWaitDriveStat() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUmdCancelWaitDriveStat() as Int)
 
 public actual fun sceUmdGetDriveStat(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUmdGetDriveStat() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUmdGetDriveStat() as Int)
 
 public actual fun sceUmdGetErrorStat(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUmdGetErrorStat() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUmdGetErrorStat() as Int)
 
 public actual fun sceUmdRegisterUMDCallBack(cbid: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUmdRegisterUMDCallBack(cbid) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUmdRegisterUMDCallBack(cbid) as Int)
 
 public actual fun sceUmdUnRegisterUMDCallBack(cbid: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUmdUnRegisterUMDCallBack(cbid) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUmdUnRegisterUMDCallBack(cbid) as Int)
 
 public actual fun sceUmdReplacePermit(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUmdReplacePermit() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUmdReplacePermit() as Int)
 
 public actual fun sceUmdReplaceProhibit(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUmdReplaceProhibit() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUmdReplaceProhibit() as Int)
 
 public actual fun sceMpegInit(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceMpegInit() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMpegInit() as Int)
 
 public actual fun sceMpegFinish() {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceMpegFinish()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceMpegFinish()
 }
 
 public actual fun sceMpegRingbufferQueryMemSize(packets: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceMpegRingbufferQueryMemSize(packets) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMpegRingbufferQueryMemSize(packets) as Int)
 
-public actual fun sceMpegRingbufferConstruct(ringbuffer: MutPtr, packets: Int, data: MutPtr, size: Int, callback: SceMpegRingbufferCb, cbParam: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceMpegRingbufferConstruct(ringbuffer.rawAddress.toString(), packets, data.rawAddress.toString(), size, 0L.toString(), cbParam.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceMpegRingbufferConstruct(ringbuffer: MutPtr, packets: Int, data: MutPtr, size: Int, callback: CFnPtr?, cbParam: MutPtr): Int =
+    (pspNapiAddon.libcPspSceMpegRingbufferConstruct(ringbuffer.rawAddress.toString(), packets, data.rawAddress.toString(), size, (callback?.rawAddress ?: 0L).toString(), cbParam.rawAddress.toString()) as Int)
 
 public actual fun sceMpegRingbufferDestruct(ringbuffer: MutPtr) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceMpegRingbufferDestruct(ringbuffer.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceMpegRingbufferDestruct(ringbuffer.rawAddress.toString())
 }
 
 public actual fun sceMpegRingbufferAvailableSize(ringbuffer: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceMpegRingbufferAvailableSize(ringbuffer.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMpegRingbufferAvailableSize(ringbuffer.rawAddress.toString()) as Int)
 
 public actual fun sceMpegRingbufferPut(ringbuffer: MutPtr, numPackets: Int, available: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceMpegRingbufferPut(ringbuffer.rawAddress.toString(), numPackets, available) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMpegRingbufferPut(ringbuffer.rawAddress.toString(), numPackets, available) as Int)
 
 public actual fun sceMpegQueryMemSize(unk: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceMpegQueryMemSize(unk) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMpegQueryMemSize(unk) as Int)
 
 public actual fun sceMpegCreate(handle: SceMpeg, data: MutPtr, size: Int, ringbuffer: MutPtr, frameWidth: Int, unk1: Int, unk2: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMpegCreate(handle.value.rawAddress.toString(), data.rawAddress.toString(), size, ringbuffer.rawAddress.toString(), frameWidth, unk1, unk2) as Int)
 
-public actual fun sceMpegDelete(handle: SceMpeg): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceMpegDelete(handle: SceMpeg) {
+    pspNapiAddon.libcPspSceMpegDelete(handle.value.rawAddress.toString())
+}
 
 public actual fun sceMpegQueryStreamOffset(handle: SceMpeg, buffer: MutPtr, offset: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMpegQueryStreamOffset(handle.value.rawAddress.toString(), buffer.rawAddress.toString(), offset.rawAddress.toString()) as Int)
 
 public actual fun sceMpegQueryStreamSize(buffer: MutPtr, size: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceMpegQueryStreamSize(buffer.rawAddress.toString(), size.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMpegQueryStreamSize(buffer.rawAddress.toString(), size.rawAddress.toString()) as Int)
 
 public actual fun sceMpegRegistStream(handle: SceMpeg, streamId: Int, unk: Int): SceMpegStream =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    SceMpegStream(MutPtr((pspNapiAddon.libcPspSceMpegRegistStream(handle.value.rawAddress.toString(), streamId, unk) as String).toLong()))
 
-public actual fun sceMpegUnRegistStream(handle: SceMpeg, stream: SceMpegStream): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceMpegUnRegistStream(handle: SceMpeg, stream: SceMpegStream) {
+    pspNapiAddon.libcPspSceMpegUnRegistStream(handle.value.rawAddress.toString(), stream.value.rawAddress.toString())
+}
 
 public actual fun sceMpegFlushAllStream(handle: SceMpeg): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMpegFlushAllStream(handle.value.rawAddress.toString()) as Int)
 
 public actual fun sceMpegMallocAvcEsBuf(handle: SceMpeg): MutPtr =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr((pspNapiAddon.libcPspSceMpegMallocAvcEsBuf(handle.value.rawAddress.toString()) as String).toLong())
 
-public actual fun sceMpegFreeAvcEsBuf(handle: SceMpeg, buf: MutPtr): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceMpegFreeAvcEsBuf(handle: SceMpeg, buf: MutPtr) {
+    pspNapiAddon.libcPspSceMpegFreeAvcEsBuf(handle.value.rawAddress.toString(), buf.rawAddress.toString())
+}
 
 public actual fun sceMpegQueryAtracEsSize(handle: SceMpeg, esSize: MutPtr, outSize: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMpegQueryAtracEsSize(handle.value.rawAddress.toString(), esSize.rawAddress.toString(), outSize.rawAddress.toString()) as Int)
 
 public actual fun sceMpegInitAu(handle: SceMpeg, esBuffer: MutPtr, au: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMpegInitAu(handle.value.rawAddress.toString(), esBuffer.rawAddress.toString(), au.rawAddress.toString()) as Int)
 
 public actual fun sceMpegGetAvcAu(handle: SceMpeg, stream: SceMpegStream, au: MutPtr, unk: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMpegGetAvcAu(handle.value.rawAddress.toString(), stream.value.rawAddress.toString(), au.rawAddress.toString(), unk.rawAddress.toString()) as Int)
 
 public actual fun sceMpegAvcDecodeMode(handle: SceMpeg, mode: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMpegAvcDecodeMode(handle.value.rawAddress.toString(), mode.rawAddress.toString()) as Int)
 
 public actual fun sceMpegAvcDecode(handle: SceMpeg, au: MutPtr, iframeWidth: Int, buffer: MutPtr, init: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMpegAvcDecode(handle.value.rawAddress.toString(), au.rawAddress.toString(), iframeWidth, buffer.rawAddress.toString(), init.rawAddress.toString()) as Int)
 
 public actual fun sceMpegAvcDecodeStop(handle: SceMpeg, frameWidth: Int, buffer: MutPtr, status: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMpegAvcDecodeStop(handle.value.rawAddress.toString(), frameWidth, buffer.rawAddress.toString(), status.rawAddress.toString()) as Int)
 
 public actual fun sceMpegGetAtracAu(handle: SceMpeg, stream: SceMpegStream, au: MutPtr, unk: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMpegGetAtracAu(handle.value.rawAddress.toString(), stream.value.rawAddress.toString(), au.rawAddress.toString(), unk.rawAddress.toString()) as Int)
 
 public actual fun sceMpegAtracDecode(handle: SceMpeg, au: MutPtr, buffer: MutPtr, init: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMpegAtracDecode(handle.value.rawAddress.toString(), au.rawAddress.toString(), buffer.rawAddress.toString(), init) as Int)
 
 public actual fun sceMpegBaseYCrCbCopyVme(yuvBuffer: MutPtr, buffer: MutPtr, type: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceMpegBaseYCrCbCopyVme(yuvBuffer.rawAddress.toString(), buffer.rawAddress.toString(), type) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMpegBaseYCrCbCopyVme(yuvBuffer.rawAddress.toString(), buffer.rawAddress.toString(), type) as Int)
 
 public actual fun sceMpegBaseCscInit(width: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceMpegBaseCscInit(width) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMpegBaseCscInit(width) as Int)
 
 public actual fun sceMpegBaseCscVme(rgbBuffer: MutPtr, rgbBuffer2: MutPtr, width: Int, yCrCbBuffer: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceMpegBaseCscVme(rgbBuffer.rawAddress.toString(), rgbBuffer2.rawAddress.toString(), width, yCrCbBuffer.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMpegBaseCscVme(rgbBuffer.rawAddress.toString(), rgbBuffer2.rawAddress.toString(), width, yCrCbBuffer.rawAddress.toString()) as Int)
 
 public actual fun sceMpegbaseBea18f91(lli: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceMpegbaseBea18f91(lli.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMpegbaseBea18f91(lli.rawAddress.toString()) as Int)
 
 public actual fun sceHprmPeekCurrentKey(key: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHprmPeekCurrentKey(key.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHprmPeekCurrentKey(key.rawAddress.toString()) as Int)
 
 public actual fun sceHprmPeekLatch(latch: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHprmPeekLatch(latch.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHprmPeekLatch(latch.rawAddress.toString()) as Int)
 
 public actual fun sceHprmReadLatch(latch: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHprmReadLatch(latch.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHprmReadLatch(latch.rawAddress.toString()) as Int)
 
 public actual fun sceHprmIsHeadphoneExist(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHprmIsHeadphoneExist() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHprmIsHeadphoneExist() as Int)
 
 public actual fun sceHprmIsRemoteExist(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHprmIsRemoteExist() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHprmIsRemoteExist() as Int)
 
 public actual fun sceHprmIsMicrophoneExist(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHprmIsMicrophoneExist() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHprmIsMicrophoneExist() as Int)
 
 public actual fun sceGuDepthBuffer(zbp: MutPtr, zbw: Int) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuDepthBuffer(zbp.rawAddress.toString(), zbw)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuDepthBuffer(zbp.rawAddress.toString(), zbw)
 }
 
 public actual fun sceGuDispBuffer(width: Int, height: Int, dispbp: MutPtr, dispbw: Int) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuDispBuffer(width, height, dispbp.rawAddress.toString(), dispbw)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuDispBuffer(width, height, dispbp.rawAddress.toString(), dispbw)
 }
 
-public actual fun sceGuDrawBuffer(psm: DisplayPixelFormat, fbp: MutPtr, fbw: Int): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuDrawBuffer(psm: DisplayPixelFormat, fbp: MutPtr, fbw: Int) {
+    pspNapiAddon.libcPspSceGuDrawBuffer(psm.toInt(), fbp.rawAddress.toString(), fbw)
+}
 
-public actual fun sceGuDrawBufferList(psm: DisplayPixelFormat, fbp: MutPtr, fbw: Int): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuDrawBufferList(psm: DisplayPixelFormat, fbp: MutPtr, fbw: Int) {
+    pspNapiAddon.libcPspSceGuDrawBufferList(psm.toInt(), fbp.rawAddress.toString(), fbw)
+}
 
 public actual fun sceGuDisplay(state: Boolean): Boolean =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceGuDisplay(state) as Boolean) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceGuDisplay(state) as Boolean)
 
-public actual fun sceGuDepthFunc(function: DepthFunc): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuDepthFunc(function: DepthFunc) {
+    pspNapiAddon.libcPspSceGuDepthFunc(function.toInt())
+}
 
 public actual fun sceGuDepthMask(mask: Int) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuDepthMask(mask)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuDepthMask(mask)
 }
 
 public actual fun sceGuDepthOffset(offset: Int) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuDepthOffset(offset)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuDepthOffset(offset)
 }
 
 public actual fun sceGuDepthRange(near: Int, far: Int) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuDepthRange(near, far)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuDepthRange(near, far)
 }
 
 public actual fun sceGuFog(near: Float, far: Float, color: UInt) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuFog(near.toDouble(), far.toDouble(), color.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuFog(near.toDouble(), far.toDouble(), color.toInt())
 }
 
 public actual fun sceGuInit() {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuInit()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuInit()
 }
 
 public actual fun sceGuTerm() {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuTerm()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuTerm()
 }
 
 public actual fun sceGuBreak(mode: Int) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuBreak(mode)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuBreak(mode)
 }
 
 public actual fun sceGuContinue() {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuContinue()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuContinue()
 }
 
-public actual fun sceGuSetCallback(signal: GuCallbackId, callback: GuCallback): GuCallback =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuSetCallback(signal: GuCallbackId, callback: CFnPtr?): CFnPtr? =
+    ((pspNapiAddon.libcPspSceGuSetCallback(signal.toInt(), (callback?.rawAddress ?: 0L).toString()) as String).toLong()).let { if (it == 0L) null else CFnPtr.fromRawAddress(it) }
 
-public actual fun sceGuSignal(behavior: SignalBehavior, signal: Int): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuSignal(behavior: SignalBehavior, signal: Int) {
+    pspNapiAddon.libcPspSceGuSignal(behavior.toInt(), signal)
+}
 
-public actual fun sceGuSendCommandf(cmd: GeCommand, argument: Float): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuSendCommandf(cmd: GeCommand, argument: Float) {
+    pspNapiAddon.libcPspSceGuSendCommandf(cmd.toInt(), argument.toDouble())
+}
 
-public actual fun sceGuSendCommandi(cmd: GeCommand, argument: Int): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuSendCommandi(cmd: GeCommand, argument: Int) {
+    pspNapiAddon.libcPspSceGuSendCommandi(cmd.toInt(), argument)
+}
 
 public actual fun sceGuGetMemory(size: Int): MutPtr =
-    if (pspNapiAddon != null) MutPtr((pspNapiAddon.libcPspSceGuGetMemory(size) as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr((pspNapiAddon.libcPspSceGuGetMemory(size) as String).toLong())
 
-public actual fun sceGuStart(contextType: GuContextType, list: MutPtr): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuStart(contextType: GuContextType, list: MutPtr) {
+    pspNapiAddon.libcPspSceGuStart(contextType.toInt(), list.rawAddress.toString())
+}
 
 public actual fun sceGuFinish(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceGuFinish() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceGuFinish() as Int)
 
 public actual fun sceGuFinishId(id: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceGuFinishId(id.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceGuFinishId(id.toInt()) as Int)
 
 public actual fun sceGuCallList(list: ConstPtr) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuCallList(list.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuCallList(list.rawAddress.toString())
 }
 
 public actual fun sceGuCallMode(mode: Int) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuCallMode(mode)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuCallMode(mode)
 }
 
 public actual fun sceGuCheckList(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceGuCheckList() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceGuCheckList() as Int)
 
-public actual fun sceGuSendList(mode: GuQueueMode, list: ConstPtr, context: MutPtr): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuSendList(mode: GuQueueMode, list: ConstPtr, context: MutPtr) {
+    pspNapiAddon.libcPspSceGuSendList(mode.toInt(), list.rawAddress.toString(), context.rawAddress.toString())
+}
 
 public actual fun sceGuSwapBuffers(): MutPtr =
-    if (pspNapiAddon != null) MutPtr((pspNapiAddon.libcPspSceGuSwapBuffers() as String).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr((pspNapiAddon.libcPspSceGuSwapBuffers() as String).toLong())
 
 public actual fun sceGuSync(mode: GuSyncMode, behavior: GuSyncBehavior): GeListState =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    GeListState.fromValue((pspNapiAddon.libcPspSceGuSync(mode.toInt(), behavior.toInt()) as Int))
 
-public actual fun sceGuDrawArray(prim: GuPrimitive, vtype: Int, count: Int, indices: ConstPtr, vertices: ConstPtr): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuDrawArray(prim: GuPrimitive, vtype: Int, count: Int, indices: ConstPtr, vertices: ConstPtr) {
+    pspNapiAddon.libcPspSceGuDrawArray(prim.toInt(), vtype, count, indices.rawAddress.toString(), vertices.rawAddress.toString())
+}
 
 public actual fun sceGuBeginObject(vtype: Int, count: Int, indices: ConstPtr, vertices: ConstPtr) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuBeginObject(vtype, count, indices.rawAddress.toString(), vertices.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuBeginObject(vtype, count, indices.rawAddress.toString(), vertices.rawAddress.toString())
 }
 
 public actual fun sceGuEndObject() {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuEndObject()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuEndObject()
 }
 
-public actual fun sceGuSetStatus(state: GuState, status: Int): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuSetStatus(state: GuState, status: Int) {
+    pspNapiAddon.libcPspSceGuSetStatus(state.toInt(), status)
+}
 
 public actual fun sceGuGetStatus(state: GuState): Boolean =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceGuGetStatus(state.toInt()) as Boolean)
 
 public actual fun sceGuSetAllStatus(status: Int) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuSetAllStatus(status)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuSetAllStatus(status)
 }
 
 public actual fun sceGuGetAllStatus(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceGuGetAllStatus() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceGuGetAllStatus() as Int)
 
-public actual fun sceGuEnable(state: GuState): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuEnable(state: GuState) {
+    pspNapiAddon.libcPspSceGuEnable(state.toInt())
+}
 
-public actual fun sceGuDisable(state: GuState): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuDisable(state: GuState) {
+    pspNapiAddon.libcPspSceGuDisable(state.toInt())
+}
 
-public actual fun sceGuLight(light: Int, type: LightType, components: Int, position: ScePspFVector3): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuLight(light: Int, type: LightType, components: Int, position: ScePspFVector3) {
+    val positionLayout = ScePspFVector3.TYPE_LAYOUT
+    val positionSize = maxOf(1L, positionLayout.sizeBytes)
+    val positionAlign = maxOf(1L, positionLayout.alignBytes)
+    var positionAddr = 0L
+    try {
+        positionAddr = kmAlloc(positionSize, positionAlign)
+        positionLayout.writeNative(positionAddr, position)
+        pspNapiAddon.libcPspSceGuLight(light, type.toInt(), components, positionAddr.toString())
+    } finally {
+        if (positionAddr != 0L) kmDealloc(positionAddr, positionSize, positionAlign)
+    }
+}
 
 public actual fun sceGuLightAtt(light: Int, atten0: Float, atten1: Float, atten2: Float) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuLightAtt(light, atten0.toDouble(), atten1.toDouble(), atten2.toDouble())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuLightAtt(light, atten0.toDouble(), atten1.toDouble(), atten2.toDouble())
 }
 
 public actual fun sceGuLightColor(light: Int, component: Int, color: UInt) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuLightColor(light, component, color.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
+    pspNapiAddon.libcPspSceGuLightColor(light, component, color.toInt())
+}
+
+public actual fun sceGuLightMode(mode: LightMode) {
+    pspNapiAddon.libcPspSceGuLightMode(mode.toInt())
+}
+
+public actual fun sceGuLightSpot(light: Int, direction: ScePspFVector3, exponent: Float, cutoff: Float) {
+    val directionLayout = ScePspFVector3.TYPE_LAYOUT
+    val directionSize = maxOf(1L, directionLayout.sizeBytes)
+    val directionAlign = maxOf(1L, directionLayout.alignBytes)
+    var directionAddr = 0L
+    try {
+        directionAddr = kmAlloc(directionSize, directionAlign)
+        directionLayout.writeNative(directionAddr, direction)
+        pspNapiAddon.libcPspSceGuLightSpot(light, directionAddr.toString(), exponent.toDouble(), cutoff.toDouble())
+    } finally {
+        if (directionAddr != 0L) kmDealloc(directionAddr, directionSize, directionAlign)
     }
 }
 
-public actual fun sceGuLightMode(mode: LightMode): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
-
-public actual fun sceGuLightSpot(light: Int, direction: ScePspFVector3, exponent: Float, cutoff: Float): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
-
 public actual fun sceGuClear(flags: Int) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuClear(flags)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuClear(flags)
 }
 
 public actual fun sceGuClearColor(color: UInt) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuClearColor(color.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuClearColor(color.toInt())
 }
 
 public actual fun sceGuClearDepth(depth: UInt) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuClearDepth(depth.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuClearDepth(depth.toInt())
 }
 
 public actual fun sceGuClearStencil(stencil: UInt) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuClearStencil(stencil.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuClearStencil(stencil.toInt())
 }
 
 public actual fun sceGuPixelMask(mask: UInt) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuPixelMask(mask.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuPixelMask(mask.toInt())
 }
 
 public actual fun sceGuColor(color: UInt) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuColor(color.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuColor(color.toInt())
 }
 
-public actual fun sceGuColorFunc(func: ColorFunc, color: UInt, mask: UInt): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuColorFunc(func: ColorFunc, color: UInt, mask: UInt) {
+    pspNapiAddon.libcPspSceGuColorFunc(func.toInt(), color.toInt(), mask.toInt())
+}
 
 public actual fun sceGuColorMaterial(components: Int) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuColorMaterial(components)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuColorMaterial(components)
 }
 
-public actual fun sceGuAlphaFunc(func: AlphaFunc, value: Int, mask: Int): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuAlphaFunc(func: AlphaFunc, value: Int, mask: Int) {
+    pspNapiAddon.libcPspSceGuAlphaFunc(func.toInt(), value, mask)
+}
 
 public actual fun sceGuAmbient(color: UInt) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuAmbient(color.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuAmbient(color.toInt())
 }
 
 public actual fun sceGuAmbientColor(color: UInt) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuAmbientColor(color.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuAmbientColor(color.toInt())
 }
 
-public actual fun sceGuBlendFunc(op: BlendOp, src: BlendSrc, dest: BlendDst, srcFix: UInt, destFix: UInt): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuBlendFunc(op: BlendOp, src: BlendSrc, dest: BlendDst, srcFix: UInt, destFix: UInt) {
+    pspNapiAddon.libcPspSceGuBlendFunc(op.toInt(), src.toInt(), dest.toInt(), srcFix.toInt(), destFix.toInt())
+}
 
 public actual fun sceGuMaterial(components: Int, color: UInt) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuMaterial(components, color.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuMaterial(components, color.toInt())
 }
 
 public actual fun sceGuModelColor(emissive: UInt, ambient: UInt, diffuse: UInt, specular: UInt) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuModelColor(emissive.toInt(), ambient.toInt(), diffuse.toInt(), specular.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuModelColor(emissive.toInt(), ambient.toInt(), diffuse.toInt(), specular.toInt())
 }
 
-public actual fun sceGuStencilFunc(func: StencilFunc, ref: Int, mask: Int): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuStencilFunc(func: StencilFunc, ref: Int, mask: Int) {
+    pspNapiAddon.libcPspSceGuStencilFunc(func.toInt(), ref, mask)
+}
 
-public actual fun sceGuStencilOp(fail: StencilOperation, zfail: StencilOperation, zpass: StencilOperation): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuStencilOp(fail: StencilOperation, zfail: StencilOperation, zpass: StencilOperation) {
+    pspNapiAddon.libcPspSceGuStencilOp(fail.toInt(), zfail.toInt(), zpass.toInt())
+}
 
 public actual fun sceGuSpecular(power: Float) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuSpecular(power.toDouble())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
+    pspNapiAddon.libcPspSceGuSpecular(power.toDouble())
+}
+
+public actual fun sceGuFrontFace(order: FrontFaceDirection) {
+    pspNapiAddon.libcPspSceGuFrontFace(order.toInt())
+}
+
+public actual fun sceGuLogicalOp(op: LogicalOperation) {
+    pspNapiAddon.libcPspSceGuLogicalOp(op.toInt())
+}
+
+public actual fun sceGuSetDither(matrix: ScePspIMatrix4) {
+    val matrixLayout = ScePspIMatrix4.TYPE_LAYOUT
+    val matrixSize = maxOf(1L, matrixLayout.sizeBytes)
+    val matrixAlign = maxOf(1L, matrixLayout.alignBytes)
+    var matrixAddr = 0L
+    try {
+        matrixAddr = kmAlloc(matrixSize, matrixAlign)
+        matrixLayout.writeNative(matrixAddr, matrix)
+        pspNapiAddon.libcPspSceGuSetDither(matrixAddr.toString())
+    } finally {
+        if (matrixAddr != 0L) kmDealloc(matrixAddr, matrixSize, matrixAlign)
     }
 }
 
-public actual fun sceGuFrontFace(order: FrontFaceDirection): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuShadeModel(mode: ShadingModel) {
+    pspNapiAddon.libcPspSceGuShadeModel(mode.toInt())
+}
 
-public actual fun sceGuLogicalOp(op: LogicalOperation): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
-
-public actual fun sceGuSetDither(matrix: ScePspIMatrix4): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
-
-public actual fun sceGuShadeModel(mode: ShadingModel): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
-
-public actual fun sceGuCopyImage(psm: DisplayPixelFormat, sx: Int, sy: Int, width: Int, height: Int, srcw: Int, src: MutPtr, dx: Int, dy: Int, destw: Int, dest: MutPtr): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuCopyImage(psm: DisplayPixelFormat, sx: Int, sy: Int, width: Int, height: Int, srcw: Int, src: MutPtr, dx: Int, dy: Int, destw: Int, dest: MutPtr) {
+    pspNapiAddon.libcPspSceGuCopyImage(psm.toInt(), sx, sy, width, height, srcw, src.rawAddress.toString(), dx, dy, destw, dest.rawAddress.toString())
+}
 
 public actual fun sceGuTexEnvColor(color: UInt) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuTexEnvColor(color.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuTexEnvColor(color.toInt())
 }
 
-public actual fun sceGuTexFilter(min: TextureFilter, mag: TextureFilter): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuTexFilter(min: TextureFilter, mag: TextureFilter) {
+    pspNapiAddon.libcPspSceGuTexFilter(min.toInt(), mag.toInt())
+}
 
 public actual fun sceGuTexFlush() {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuTexFlush()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuTexFlush()
 }
 
-public actual fun sceGuTexFunc(tfx: TextureEffect, tcc: TextureColorComponent): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuTexFunc(tfx: TextureEffect, tcc: TextureColorComponent) {
+    pspNapiAddon.libcPspSceGuTexFunc(tfx.toInt(), tcc.toInt())
+}
 
-public actual fun sceGuTexImage(mipmap: MipmapLevel, width: Int, height: Int, tbw: Int, tbp: ConstPtr): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuTexImage(mipmap: MipmapLevel, width: Int, height: Int, tbw: Int, tbp: ConstPtr) {
+    pspNapiAddon.libcPspSceGuTexImage(mipmap.toInt(), width, height, tbw, tbp.rawAddress.toString())
+}
 
-public actual fun sceGuTexLevelMode(mode: TextureLevelMode, bias: Float): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuTexLevelMode(mode: TextureLevelMode, bias: Float) {
+    pspNapiAddon.libcPspSceGuTexLevelMode(mode.toInt(), bias.toDouble())
+}
 
-public actual fun sceGuTexMapMode(mode: TextureMapMode, a1: UInt, a2: UInt): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuTexMapMode(mode: TextureMapMode, a1: UInt, a2: UInt) {
+    pspNapiAddon.libcPspSceGuTexMapMode(mode.toInt(), a1.toInt(), a2.toInt())
+}
 
-public actual fun sceGuTexMode(tpsm: TexturePixelFormat, maxmips: Int, a2: Int, swizzle: Int): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuTexMode(tpsm: TexturePixelFormat, maxmips: Int, a2: Int, swizzle: Int) {
+    pspNapiAddon.libcPspSceGuTexMode(tpsm.toInt(), maxmips, a2, swizzle)
+}
 
 public actual fun sceGuTexOffset(u: Float, v: Float) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuTexOffset(u.toDouble(), v.toDouble())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuTexOffset(u.toDouble(), v.toDouble())
 }
 
-public actual fun sceGuTexProjMapMode(mode: TextureProjectionMapMode): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuTexProjMapMode(mode: TextureProjectionMapMode) {
+    pspNapiAddon.libcPspSceGuTexProjMapMode(mode.toInt())
+}
 
 public actual fun sceGuTexScale(u: Float, v: Float) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuTexScale(u.toDouble(), v.toDouble())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuTexScale(u.toDouble(), v.toDouble())
 }
 
 public actual fun sceGuTexSlope(slope: Float) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuTexSlope(slope.toDouble())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuTexSlope(slope.toDouble())
 }
 
 public actual fun sceGuTexSync() {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuTexSync()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuTexSync()
 }
 
-public actual fun sceGuTexWrap(u: GuTexWrapMode, v: GuTexWrapMode): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuTexWrap(u: GuTexWrapMode, v: GuTexWrapMode) {
+    pspNapiAddon.libcPspSceGuTexWrap(u.toInt(), v.toInt())
+}
 
 public actual fun sceGuClutLoad(numBlocks: Int, cbp: ConstPtr) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuClutLoad(numBlocks, cbp.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuClutLoad(numBlocks, cbp.rawAddress.toString())
 }
 
-public actual fun sceGuClutMode(cpsm: ClutPixelFormat, shift: UInt, mask: UInt, a3: UInt): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuClutMode(cpsm: ClutPixelFormat, shift: UInt, mask: UInt, a3: UInt) {
+    pspNapiAddon.libcPspSceGuClutMode(cpsm.toInt(), shift.toInt(), mask.toInt(), a3.toInt())
+}
 
 public actual fun sceGuOffset(x: UInt, y: UInt) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuOffset(x.toInt(), y.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuOffset(x.toInt(), y.toInt())
 }
 
 public actual fun sceGuScissor(x: Int, y: Int, w: Int, h: Int) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuScissor(x, y, w, h)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuScissor(x, y, w, h)
 }
 
 public actual fun sceGuViewport(cx: Int, cy: Int, width: Int, height: Int) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuViewport(cx, cy, width, height)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuViewport(cx, cy, width, height)
 }
 
 public actual fun sceGuDrawBezier(vType: Int, uCount: Int, vCount: Int, indices: ConstPtr, vertices: ConstPtr) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuDrawBezier(vType, uCount, vCount, indices.rawAddress.toString(), vertices.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuDrawBezier(vType, uCount, vCount, indices.rawAddress.toString(), vertices.rawAddress.toString())
 }
 
 public actual fun sceGuPatchDivide(ulevel: UInt, vlevel: UInt) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuPatchDivide(ulevel.toInt(), vlevel.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuPatchDivide(ulevel.toInt(), vlevel.toInt())
 }
 
 public actual fun sceGuPatchFrontFace(a0: UInt) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuPatchFrontFace(a0.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuPatchFrontFace(a0.toInt())
 }
 
-public actual fun sceGuPatchPrim(prim: PatchPrimitive): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuPatchPrim(prim: PatchPrimitive) {
+    pspNapiAddon.libcPspSceGuPatchPrim(prim.toInt())
+}
 
 public actual fun sceGuDrawSpline(vType: Int, uCount: Int, vCount: Int, uEdge: Int, vEdge: Int, indices: ConstPtr, vertices: ConstPtr) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuDrawSpline(vType, uCount, vCount, uEdge, vEdge, indices.rawAddress.toString(), vertices.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
+    pspNapiAddon.libcPspSceGuDrawSpline(vType, uCount, vCount, uEdge, vEdge, indices.rawAddress.toString(), vertices.rawAddress.toString())
+}
+
+public actual fun sceGuSetMatrix(type: MatrixMode, matrix: ScePspFMatrix4) {
+    val matrixLayout = ScePspFMatrix4.TYPE_LAYOUT
+    val matrixSize = maxOf(1L, matrixLayout.sizeBytes)
+    val matrixAlign = maxOf(1L, matrixLayout.alignBytes)
+    var matrixAddr = 0L
+    try {
+        matrixAddr = kmAlloc(matrixSize, matrixAlign)
+        matrixLayout.writeNative(matrixAddr, matrix)
+        pspNapiAddon.libcPspSceGuSetMatrix(type.toInt(), matrixAddr.toString())
+    } finally {
+        if (matrixAddr != 0L) kmDealloc(matrixAddr, matrixSize, matrixAlign)
     }
 }
 
-public actual fun sceGuSetMatrix(type: MatrixMode, matrix: ScePspFMatrix4): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
-
-public actual fun sceGuBoneMatrix(index: UInt, matrix: ScePspFMatrix4): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuBoneMatrix(index: UInt, matrix: ScePspFMatrix4) {
+    val matrixLayout = ScePspFMatrix4.TYPE_LAYOUT
+    val matrixSize = maxOf(1L, matrixLayout.sizeBytes)
+    val matrixAlign = maxOf(1L, matrixLayout.alignBytes)
+    var matrixAddr = 0L
+    try {
+        matrixAddr = kmAlloc(matrixSize, matrixAlign)
+        matrixLayout.writeNative(matrixAddr, matrix)
+        pspNapiAddon.libcPspSceGuBoneMatrix(index.toInt(), matrixAddr.toString())
+    } finally {
+        if (matrixAddr != 0L) kmDealloc(matrixAddr, matrixSize, matrixAlign)
+    }
+}
 
 public actual fun sceGuMorphWeight(index: Int, weight: Float) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGuMorphWeight(index, weight.toDouble())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGuMorphWeight(index, weight.toDouble())
 }
 
-public actual fun sceGuDrawArrayN(primitiveType: GuPrimitive, vType: Int, count: Int, a3: Int, indices: ConstPtr, vertices: ConstPtr): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGuDrawArrayN(primitiveType: GuPrimitive, vType: Int, count: Int, a3: Int, indices: ConstPtr, vertices: ConstPtr) {
+    pspNapiAddon.libcPspSceGuDrawArrayN(primitiveType.toInt(), vType, count, a3, indices.rawAddress.toString(), vertices.rawAddress.toString())
+}
 
-public actual fun sceGumDrawArray(prim: GuPrimitive, vType: Int, count: Int, indices: ConstPtr, vertices: ConstPtr): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGumDrawArray(prim: GuPrimitive, vType: Int, count: Int, indices: ConstPtr, vertices: ConstPtr) {
+    pspNapiAddon.libcPspSceGumDrawArray(prim.toInt(), vType, count, indices.rawAddress.toString(), vertices.rawAddress.toString())
+}
 
-public actual fun sceGumDrawArrayN(prim: GuPrimitive, vType: Int, count: Int, a3: Int, indices: ConstPtr, vertices: ConstPtr): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGumDrawArrayN(prim: GuPrimitive, vType: Int, count: Int, a3: Int, indices: ConstPtr, vertices: ConstPtr) {
+    pspNapiAddon.libcPspSceGumDrawArrayN(prim.toInt(), vType, count, a3, indices.rawAddress.toString(), vertices.rawAddress.toString())
+}
 
 public actual fun sceGumDrawBezier(vType: Int, uCount: Int, vCount: Int, indices: ConstPtr, vertices: ConstPtr) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGumDrawBezier(vType, uCount, vCount, indices.rawAddress.toString(), vertices.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGumDrawBezier(vType, uCount, vCount, indices.rawAddress.toString(), vertices.rawAddress.toString())
 }
 
 public actual fun sceGumDrawSpline(vType: Int, uCount: Int, vCount: Int, uEdge: Int, vEdge: Int, indices: ConstPtr, vertices: ConstPtr) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGumDrawSpline(vType, uCount, vCount, uEdge, vEdge, indices.rawAddress.toString(), vertices.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGumDrawSpline(vType, uCount, vCount, uEdge, vEdge, indices.rawAddress.toString(), vertices.rawAddress.toString())
 }
 
 public actual fun sceGumFastInverse() {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGumFastInverse()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGumFastInverse()
 }
 
 public actual fun sceGumFullInverse() {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGumFullInverse()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGumFullInverse()
 }
 
 public actual fun sceGumLoadIdentity() {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGumLoadIdentity()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
+    pspNapiAddon.libcPspSceGumLoadIdentity()
+}
+
+public actual fun sceGumLoadMatrix(m: ScePspFMatrix4) {
+    val mLayout = ScePspFMatrix4.TYPE_LAYOUT
+    val mSize = maxOf(1L, mLayout.sizeBytes)
+    val mAlign = maxOf(1L, mLayout.alignBytes)
+    var mAddr = 0L
+    try {
+        mAddr = kmAlloc(mSize, mAlign)
+        mLayout.writeNative(mAddr, m)
+        pspNapiAddon.libcPspSceGumLoadMatrix(mAddr.toString())
+    } finally {
+        if (mAddr != 0L) kmDealloc(mAddr, mSize, mAlign)
     }
 }
 
-public actual fun sceGumLoadMatrix(m: ScePspFMatrix4): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGumLookAt(eye: ScePspFVector3, center: ScePspFVector3, up: ScePspFVector3) {
+    val eyeLayout = ScePspFVector3.TYPE_LAYOUT
+    val eyeSize = maxOf(1L, eyeLayout.sizeBytes)
+    val eyeAlign = maxOf(1L, eyeLayout.alignBytes)
+    var eyeAddr = 0L
+    val centerLayout = ScePspFVector3.TYPE_LAYOUT
+    val centerSize = maxOf(1L, centerLayout.sizeBytes)
+    val centerAlign = maxOf(1L, centerLayout.alignBytes)
+    var centerAddr = 0L
+    val upLayout = ScePspFVector3.TYPE_LAYOUT
+    val upSize = maxOf(1L, upLayout.sizeBytes)
+    val upAlign = maxOf(1L, upLayout.alignBytes)
+    var upAddr = 0L
+    try {
+        eyeAddr = kmAlloc(eyeSize, eyeAlign)
+        eyeLayout.writeNative(eyeAddr, eye)
+        centerAddr = kmAlloc(centerSize, centerAlign)
+        centerLayout.writeNative(centerAddr, center)
+        upAddr = kmAlloc(upSize, upAlign)
+        upLayout.writeNative(upAddr, up)
+        pspNapiAddon.libcPspSceGumLookAt(eyeAddr.toString(), centerAddr.toString(), upAddr.toString())
+    } finally {
+        if (upAddr != 0L) kmDealloc(upAddr, upSize, upAlign)
+        if (centerAddr != 0L) kmDealloc(centerAddr, centerSize, centerAlign)
+        if (eyeAddr != 0L) kmDealloc(eyeAddr, eyeSize, eyeAlign)
+    }
+}
 
-public actual fun sceGumLookAt(eye: ScePspFVector3, center: ScePspFVector3, up: ScePspFVector3): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGumMatrixMode(mode: MatrixMode) {
+    pspNapiAddon.libcPspSceGumMatrixMode(mode.toInt())
+}
 
-public actual fun sceGumMatrixMode(mode: MatrixMode): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
-
-public actual fun sceGumMultMatrix(m: ScePspFMatrix4): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGumMultMatrix(m: ScePspFMatrix4) {
+    val mLayout = ScePspFMatrix4.TYPE_LAYOUT
+    val mSize = maxOf(1L, mLayout.sizeBytes)
+    val mAlign = maxOf(1L, mLayout.alignBytes)
+    var mAddr = 0L
+    try {
+        mAddr = kmAlloc(mSize, mAlign)
+        mLayout.writeNative(mAddr, m)
+        pspNapiAddon.libcPspSceGumMultMatrix(mAddr.toString())
+    } finally {
+        if (mAddr != 0L) kmDealloc(mAddr, mSize, mAlign)
+    }
+}
 
 public actual fun sceGumOrtho(left: Float, right: Float, bottom: Float, top: Float, near: Float, far: Float) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGumOrtho(left.toDouble(), right.toDouble(), bottom.toDouble(), top.toDouble(), near.toDouble(), far.toDouble())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGumOrtho(left.toDouble(), right.toDouble(), bottom.toDouble(), top.toDouble(), near.toDouble(), far.toDouble())
 }
 
 public actual fun sceGumPerspective(fovy: Float, aspect: Float, near: Float, far: Float) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGumPerspective(fovy.toDouble(), aspect.toDouble(), near.toDouble(), far.toDouble())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGumPerspective(fovy.toDouble(), aspect.toDouble(), near.toDouble(), far.toDouble())
 }
 
 public actual fun sceGumPopMatrix() {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGumPopMatrix()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGumPopMatrix()
 }
 
 public actual fun sceGumPushMatrix() {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGumPushMatrix()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGumPushMatrix()
 }
 
 public actual fun sceGumRotateX(angle: Float) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGumRotateX(angle.toDouble())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGumRotateX(angle.toDouble())
 }
 
 public actual fun sceGumRotateY(angle: Float) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGumRotateY(angle.toDouble())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGumRotateY(angle.toDouble())
 }
 
 public actual fun sceGumRotateZ(angle: Float) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGumRotateZ(angle.toDouble())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
+    pspNapiAddon.libcPspSceGumRotateZ(angle.toDouble())
+}
+
+public actual fun sceGumRotateXYZ(v: ScePspFVector3) {
+    val vLayout = ScePspFVector3.TYPE_LAYOUT
+    val vSize = maxOf(1L, vLayout.sizeBytes)
+    val vAlign = maxOf(1L, vLayout.alignBytes)
+    var vAddr = 0L
+    try {
+        vAddr = kmAlloc(vSize, vAlign)
+        vLayout.writeNative(vAddr, v)
+        pspNapiAddon.libcPspSceGumRotateXYZ(vAddr.toString())
+    } finally {
+        if (vAddr != 0L) kmDealloc(vAddr, vSize, vAlign)
     }
 }
 
-public actual fun sceGumRotateXYZ(v: ScePspFVector3): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGumRotateZYX(v: ScePspFVector3) {
+    val vLayout = ScePspFVector3.TYPE_LAYOUT
+    val vSize = maxOf(1L, vLayout.sizeBytes)
+    val vAlign = maxOf(1L, vLayout.alignBytes)
+    var vAddr = 0L
+    try {
+        vAddr = kmAlloc(vSize, vAlign)
+        vLayout.writeNative(vAddr, v)
+        pspNapiAddon.libcPspSceGumRotateZYX(vAddr.toString())
+    } finally {
+        if (vAddr != 0L) kmDealloc(vAddr, vSize, vAlign)
+    }
+}
 
-public actual fun sceGumRotateZYX(v: ScePspFVector3): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGumScale(v: ScePspFVector3) {
+    val vLayout = ScePspFVector3.TYPE_LAYOUT
+    val vSize = maxOf(1L, vLayout.sizeBytes)
+    val vAlign = maxOf(1L, vLayout.alignBytes)
+    var vAddr = 0L
+    try {
+        vAddr = kmAlloc(vSize, vAlign)
+        vLayout.writeNative(vAddr, v)
+        pspNapiAddon.libcPspSceGumScale(vAddr.toString())
+    } finally {
+        if (vAddr != 0L) kmDealloc(vAddr, vSize, vAlign)
+    }
+}
 
-public actual fun sceGumScale(v: ScePspFVector3): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGumStoreMatrix(m: ScePspFMatrix4) {
+    val mLayout = ScePspFMatrix4.TYPE_LAYOUT
+    val mSize = maxOf(1L, mLayout.sizeBytes)
+    val mAlign = maxOf(1L, mLayout.alignBytes)
+    var mAddr = 0L
+    try {
+        mAddr = kmAlloc(mSize, mAlign)
+        mLayout.writeNative(mAddr, m)
+        pspNapiAddon.libcPspSceGumStoreMatrix(mAddr.toString())
+        val mAfter = mLayout.readNative(mAddr)
+        m.x = mAfter.x
+        m.y = mAfter.y
+        m.z = mAfter.z
+        m.w = mAfter.w
+    } finally {
+        if (mAddr != 0L) kmDealloc(mAddr, mSize, mAlign)
+    }
+}
 
-public actual fun sceGumStoreMatrix(m: ScePspFMatrix4): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
-
-public actual fun sceGumTranslate(v: ScePspFVector3): Unit = throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceGumTranslate(v: ScePspFVector3) {
+    val vLayout = ScePspFVector3.TYPE_LAYOUT
+    val vSize = maxOf(1L, vLayout.sizeBytes)
+    val vAlign = maxOf(1L, vLayout.alignBytes)
+    var vAddr = 0L
+    try {
+        vAddr = kmAlloc(vSize, vAlign)
+        vLayout.writeNative(vAddr, v)
+        pspNapiAddon.libcPspSceGumTranslate(vAddr.toString())
+    } finally {
+        if (vAddr != 0L) kmDealloc(vAddr, vSize, vAlign)
+    }
+}
 
 public actual fun sceGumUpdateMatrix() {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceGumUpdateMatrix()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceGumUpdateMatrix()
 }
 
 public actual fun sceMp3ReserveMp3Handle(args: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceMp3ReserveMp3Handle(args.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMp3ReserveMp3Handle(args.rawAddress.toString()) as Int)
 
 public actual fun sceMp3ReleaseMp3Handle(handle: Mp3Handle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMp3ReleaseMp3Handle(handle.value) as Int)
 
 public actual fun sceMp3InitResource(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceMp3InitResource() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMp3InitResource() as Int)
 
 public actual fun sceMp3TermResource(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceMp3TermResource() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMp3TermResource() as Int)
 
 public actual fun sceMp3Init(handle: Mp3Handle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMp3Init(handle.value) as Int)
 
 public actual fun sceMp3Decode(handle: Mp3Handle, dst: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMp3Decode(handle.value, dst.rawAddress.toString()) as Int)
 
 public actual fun sceMp3GetInfoToAddStreamData(handle: Mp3Handle, dst: MutPtr, toWrite: MutPtr, srcPos: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMp3GetInfoToAddStreamData(handle.value, dst.rawAddress.toString(), toWrite.rawAddress.toString(), srcPos.rawAddress.toString()) as Int)
 
 public actual fun sceMp3NotifyAddStreamData(handle: Mp3Handle, size: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMp3NotifyAddStreamData(handle.value, size) as Int)
 
 public actual fun sceMp3CheckStreamDataNeeded(handle: Mp3Handle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMp3CheckStreamDataNeeded(handle.value) as Int)
 
 public actual fun sceMp3SetLoopNum(handle: Mp3Handle, loop: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMp3SetLoopNum(handle.value, loop) as Int)
 
 public actual fun sceMp3GetLoopNum(handle: Mp3Handle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMp3GetLoopNum(handle.value) as Int)
 
 public actual fun sceMp3GetSumDecodedSample(handle: Mp3Handle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMp3GetSumDecodedSample(handle.value) as Int)
 
 public actual fun sceMp3GetMaxOutputSample(handle: Mp3Handle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMp3GetMaxOutputSample(handle.value) as Int)
 
 public actual fun sceMp3GetSamplingRate(handle: Mp3Handle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMp3GetSamplingRate(handle.value) as Int)
 
 public actual fun sceMp3GetBitRate(handle: Mp3Handle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMp3GetBitRate(handle.value) as Int)
 
 public actual fun sceMp3GetMp3ChannelNum(handle: Mp3Handle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMp3GetMp3ChannelNum(handle.value) as Int)
 
 public actual fun sceMp3ResetPlayPosition(handle: Mp3Handle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceMp3ResetPlayPosition(handle.value) as Int)
 
 public actual fun sceRegOpenRegistry(reg: MutPtr, mode: Int, handle: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRegOpenRegistry(reg.rawAddress.toString(), mode, handle.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRegOpenRegistry(reg.rawAddress.toString(), mode, handle.rawAddress.toString()) as Int)
 
 public actual fun sceRegFlushRegistry(handle: RegHandle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRegFlushRegistry(handle.value.toInt()) as Int)
 
 public actual fun sceRegCloseRegistry(handle: RegHandle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRegCloseRegistry(handle.value.toInt()) as Int)
 
 public actual fun sceRegOpenCategory(handle: RegHandle, name: ConstPtr, mode: Int, dirHandle: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRegOpenCategory(handle.value.toInt(), name.rawAddress.toString(), mode, dirHandle.rawAddress.toString()) as Int)
 
 public actual fun sceRegRemoveCategory(handle: RegHandle, name: ConstPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRegRemoveCategory(handle.value.toInt(), name.rawAddress.toString()) as Int)
 
 public actual fun sceRegCloseCategory(dirHandle: RegHandle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRegCloseCategory(dirHandle.value.toInt()) as Int)
 
 public actual fun sceRegFlushCategory(dirHandle: RegHandle): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRegFlushCategory(dirHandle.value.toInt()) as Int)
 
 public actual fun sceRegGetKeyInfo(dirHandle: RegHandle, name: ConstPtr, keyHandle: MutPtr, type: MutPtr, size: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRegGetKeyInfo(dirHandle.value.toInt(), name.rawAddress.toString(), keyHandle.rawAddress.toString(), type.rawAddress.toString(), size.rawAddress.toString()) as Int)
 
 public actual fun sceRegGetKeyInfoByName(dirHandle: RegHandle, name: ConstPtr, type: MutPtr, size: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRegGetKeyInfoByName(dirHandle.value.toInt(), name.rawAddress.toString(), type.rawAddress.toString(), size.rawAddress.toString()) as Int)
 
 public actual fun sceRegGetKeyValue(dirHandle: RegHandle, keyHandle: RegHandle, buf: MutPtr, size: ULong): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRegGetKeyValue(dirHandle.value.toInt(), keyHandle.value.toInt(), buf.rawAddress.toString(), size.toLong().toString()) as Int)
 
 public actual fun sceRegGetKeyValueByName(dirHandle: RegHandle, name: ConstPtr, buf: MutPtr, size: ULong): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRegGetKeyValueByName(dirHandle.value.toInt(), name.rawAddress.toString(), buf.rawAddress.toString(), size.toLong().toString()) as Int)
 
 public actual fun sceRegSetKeyValue(dirHandle: RegHandle, name: ConstPtr, buf: ConstPtr, size: ULong): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRegSetKeyValue(dirHandle.value.toInt(), name.rawAddress.toString(), buf.rawAddress.toString(), size.toLong().toString()) as Int)
 
 public actual fun sceRegGetKeysNum(dirHandle: RegHandle, num: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRegGetKeysNum(dirHandle.value.toInt(), num.rawAddress.toString()) as Int)
 
 public actual fun sceRegGetKeys(dirHandle: RegHandle, buf: MutPtr, num: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRegGetKeys(dirHandle.value.toInt(), buf.rawAddress.toString(), num) as Int)
 
 public actual fun sceRegCreateKey(dirHandle: RegHandle, name: ConstPtr, type: Int, size: ULong): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRegCreateKey(dirHandle.value.toInt(), name.rawAddress.toString(), type, size.toLong().toString()) as Int)
 
 public actual fun sceRegRemoveRegistry(key: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceRegRemoveRegistry(key.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceRegRemoveRegistry(key.rawAddress.toString()) as Int)
 
 public actual fun sceOpenPSIDGetOpenPSID(openpsid: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceOpenPSIDGetOpenPSID(openpsid.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceOpenPSIDGetOpenPSID(openpsid.rawAddress.toString()) as Int)
 
 public actual fun sceUtilityMsgDialogInitStart(params: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUtilityMsgDialogInitStart(params.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityMsgDialogInitStart(params.rawAddress.toString()) as Int)
 
 public actual fun sceUtilityMsgDialogShutdownStart() {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceUtilityMsgDialogShutdownStart()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceUtilityMsgDialogShutdownStart()
 }
 
 public actual fun sceUtilityMsgDialogGetStatus(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUtilityMsgDialogGetStatus() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityMsgDialogGetStatus() as Int)
 
 public actual fun sceUtilityMsgDialogUpdate(n: Int) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceUtilityMsgDialogUpdate(n)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceUtilityMsgDialogUpdate(n)
 }
 
 public actual fun sceUtilityMsgDialogAbort(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUtilityMsgDialogAbort() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityMsgDialogAbort() as Int)
 
 public actual fun sceUtilityNetconfInitStart(data: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUtilityNetconfInitStart(data.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityNetconfInitStart(data.rawAddress.toString()) as Int)
 
 public actual fun sceUtilityNetconfShutdownStart(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUtilityNetconfShutdownStart() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityNetconfShutdownStart() as Int)
 
 public actual fun sceUtilityNetconfUpdate(unknown: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUtilityNetconfUpdate(unknown) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityNetconfUpdate(unknown) as Int)
 
 public actual fun sceUtilityNetconfGetStatus(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUtilityNetconfGetStatus() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityNetconfGetStatus() as Int)
 
 public actual fun sceUtilityCheckNetParam(id: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUtilityCheckNetParam(id) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityCheckNetParam(id) as Int)
 
 public actual fun sceUtilityGetNetParam(conf: Int, param: NetParam, data: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityGetNetParam(conf, param.toInt(), data.rawAddress.toString()) as Int)
 
 public actual fun sceUtilitySavedataInitStart(params: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUtilitySavedataInitStart(params.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilitySavedataInitStart(params.rawAddress.toString()) as Int)
 
 public actual fun sceUtilitySavedataGetStatus(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUtilitySavedataGetStatus() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilitySavedataGetStatus() as Int)
 
 public actual fun sceUtilitySavedataShutdownStart(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUtilitySavedataShutdownStart() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilitySavedataShutdownStart() as Int)
 
 public actual fun sceUtilitySavedataUpdate(unknown: Int) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceUtilitySavedataUpdate(unknown)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceUtilitySavedataUpdate(unknown)
 }
 
 public actual fun sceUtilityGameSharingInitStart(params: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUtilityGameSharingInitStart(params.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityGameSharingInitStart(params.rawAddress.toString()) as Int)
 
 public actual fun sceUtilityGameSharingShutdownStart() {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceUtilityGameSharingShutdownStart()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceUtilityGameSharingShutdownStart()
 }
 
 public actual fun sceUtilityGameSharingGetStatus(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUtilityGameSharingGetStatus() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityGameSharingGetStatus() as Int)
 
 public actual fun sceUtilityGameSharingUpdate(n: Int) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceUtilityGameSharingUpdate(n)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceUtilityGameSharingUpdate(n)
 }
 
 public actual fun sceUtilityHtmlViewerInitStart(params: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUtilityHtmlViewerInitStart(params.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityHtmlViewerInitStart(params.rawAddress.toString()) as Int)
 
 public actual fun sceUtilityHtmlViewerShutdownStart(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUtilityHtmlViewerShutdownStart() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityHtmlViewerShutdownStart() as Int)
 
 public actual fun sceUtilityHtmlViewerUpdate(n: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUtilityHtmlViewerUpdate(n) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityHtmlViewerUpdate(n) as Int)
 
 public actual fun sceUtilityHtmlViewerGetStatus(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUtilityHtmlViewerGetStatus() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityHtmlViewerGetStatus() as Int)
 
 public actual fun sceUtilitySetSystemParamInt(id: SystemParamId, value: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilitySetSystemParamInt(id.toInt(), value) as Int)
 
 public actual fun sceUtilitySetSystemParamString(id: SystemParamId, str: ConstPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilitySetSystemParamString(id.toInt(), str.rawAddress.toString()) as Int)
 
 public actual fun sceUtilityGetSystemParamInt(id: SystemParamId, value: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityGetSystemParamInt(id.toInt(), value.rawAddress.toString()) as Int)
 
 public actual fun sceUtilityGetSystemParamString(id: SystemParamId, str: MutPtr, len: Int): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityGetSystemParamString(id.toInt(), str.rawAddress.toString(), len) as Int)
 
 public actual fun sceUtilityOskInitStart(params: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUtilityOskInitStart(params.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityOskInitStart(params.rawAddress.toString()) as Int)
 
 public actual fun sceUtilityOskShutdownStart(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUtilityOskShutdownStart() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityOskShutdownStart() as Int)
 
 public actual fun sceUtilityOskUpdate(n: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUtilityOskUpdate(n) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityOskUpdate(n) as Int)
 
 public actual fun sceUtilityOskGetStatus(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUtilityOskGetStatus() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityOskGetStatus() as Int)
 
 public actual fun sceUtilityLoadNetModule(module: NetModule): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityLoadNetModule(module.toInt()) as Int)
 
 public actual fun sceUtilityUnloadNetModule(module: NetModule): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityUnloadNetModule(module.toInt()) as Int)
 
 public actual fun sceUtilityLoadAvModule(module: AvModule): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityLoadAvModule(module.toInt()) as Int)
 
 public actual fun sceUtilityUnloadAvModule(module: AvModule): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityUnloadAvModule(module.toInt()) as Int)
 
 public actual fun sceUtilityLoadUsbModule(module: UsbModule): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityLoadUsbModule(module.toInt()) as Int)
 
 public actual fun sceUtilityUnloadUsbModule(module: UsbModule): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityUnloadUsbModule(module.toInt()) as Int)
 
 public actual fun sceUtilityLoadModule(module: Module): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityLoadModule(module.toInt()) as Int)
 
 public actual fun sceUtilityUnloadModule(module: Module): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityUnloadModule(module.toInt()) as Int)
 
 public actual fun sceUtilityCreateNetParam(conf: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUtilityCreateNetParam(conf) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityCreateNetParam(conf) as Int)
 
 public actual fun sceUtilitySetNetParam(param: NetParam, value: ConstPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilitySetNetParam(param.toInt(), value.rawAddress.toString()) as Int)
 
 public actual fun sceUtilityCopyNetParam(src: Int, dest: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUtilityCopyNetParam(src, dest) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityCopyNetParam(src, dest) as Int)
 
 public actual fun sceUtilityDeleteNetParam(conf: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceUtilityDeleteNetParam(conf) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceUtilityDeleteNetParam(conf) as Int)
 
 public actual fun sceNetInit(poolsize: Int, calloutprio: Int, calloutstack: Int, netintrprio: Int, netintrstack: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetInit(poolsize, calloutprio, calloutstack, netintrprio, netintrstack) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetInit(poolsize, calloutprio, calloutstack, netintrprio, netintrstack) as Int)
 
 public actual fun sceNetTerm(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetTerm() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetTerm() as Int)
 
 public actual fun sceNetFreeThreadinfo(thid: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetFreeThreadinfo(thid) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetFreeThreadinfo(thid) as Int)
 
 public actual fun sceNetThreadAbort(thid: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetThreadAbort(thid) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetThreadAbort(thid) as Int)
 
 public actual fun sceNetEtherStrton(name: MutPtr, mac: MutPtr) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceNetEtherStrton(name.rawAddress.toString(), mac.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceNetEtherStrton(name.rawAddress.toString(), mac.rawAddress.toString())
 }
 
 public actual fun sceNetEtherNtostr(mac: MutPtr, name: MutPtr) {
-    if (pspNapiAddon != null) {
-        pspNapiAddon.libcPspSceNetEtherNtostr(mac.rawAddress.toString(), name.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    pspNapiAddon.libcPspSceNetEtherNtostr(mac.rawAddress.toString(), name.rawAddress.toString())
 }
 
 public actual fun sceNetGetLocalEtherAddr(mac: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetGetLocalEtherAddr(mac.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetGetLocalEtherAddr(mac.rawAddress.toString()) as Int)
 
 public actual fun sceNetGetMallocStat(stat: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetGetMallocStat(stat.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetGetMallocStat(stat.rawAddress.toString()) as Int)
 
 public actual fun sceNetAdhocctlInit(stacksize: Int, priority: Int, adhocId: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocctlInit(stacksize, priority, adhocId.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocctlInit(stacksize, priority, adhocId.rawAddress.toString()) as Int)
 
 public actual fun sceNetAdhocctlTerm(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocctlTerm() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocctlTerm() as Int)
 
 public actual fun sceNetAdhocctlConnect(name: ConstPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocctlConnect(name.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocctlConnect(name.rawAddress.toString()) as Int)
 
 public actual fun sceNetAdhocctlDisconnect(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocctlDisconnect() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocctlDisconnect() as Int)
 
 public actual fun sceNetAdhocctlGetState(event: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocctlGetState(event.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocctlGetState(event.rawAddress.toString()) as Int)
 
 public actual fun sceNetAdhocctlCreate(name: ConstPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocctlCreate(name.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocctlCreate(name.rawAddress.toString()) as Int)
 
 public actual fun sceNetAdhocctlJoin(scaninfo: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocctlJoin(scaninfo.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocctlJoin(scaninfo.rawAddress.toString()) as Int)
 
 public actual fun sceNetAdhocctlGetAdhocId(id: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocctlGetAdhocId(id.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocctlGetAdhocId(id.rawAddress.toString()) as Int)
 
 public actual fun sceNetAdhocctlCreateEnterGameMode(name: ConstPtr, unknown: Int, num: Int, macs: MutPtr, timeout: UInt, unknown2: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocctlCreateEnterGameMode(name.rawAddress.toString(), unknown, num, macs.rawAddress.toString(), timeout.toInt(), unknown2) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocctlCreateEnterGameMode(name.rawAddress.toString(), unknown, num, macs.rawAddress.toString(), timeout.toInt(), unknown2) as Int)
 
 public actual fun sceNetAdhocctlJoinEnterGameMode(name: ConstPtr, hostmac: MutPtr, timeout: UInt, unknown: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocctlJoinEnterGameMode(name.rawAddress.toString(), hostmac.rawAddress.toString(), timeout.toInt(), unknown) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocctlJoinEnterGameMode(name.rawAddress.toString(), hostmac.rawAddress.toString(), timeout.toInt(), unknown) as Int)
 
 public actual fun sceNetAdhocctlGetGameModeInfo(gamemodeinfo: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocctlGetGameModeInfo(gamemodeinfo.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocctlGetGameModeInfo(gamemodeinfo.rawAddress.toString()) as Int)
 
 public actual fun sceNetAdhocctlExitGameMode(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocctlExitGameMode() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocctlExitGameMode() as Int)
 
 public actual fun sceNetAdhocctlGetPeerList(length: MutPtr, buf: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocctlGetPeerList(length.rawAddress.toString(), buf.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocctlGetPeerList(length.rawAddress.toString(), buf.rawAddress.toString()) as Int)
 
 public actual fun sceNetAdhocctlGetPeerInfo(mac: MutPtr, size: Int, peerinfo: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocctlGetPeerInfo(mac.rawAddress.toString(), size, peerinfo.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocctlGetPeerInfo(mac.rawAddress.toString(), size, peerinfo.rawAddress.toString()) as Int)
 
 public actual fun sceNetAdhocctlScan(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocctlScan() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocctlScan() as Int)
 
 public actual fun sceNetAdhocctlGetScanInfo(length: MutPtr, buf: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocctlGetScanInfo(length.rawAddress.toString(), buf.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocctlGetScanInfo(length.rawAddress.toString(), buf.rawAddress.toString()) as Int)
 
-public actual fun sceNetAdhocctlAddHandler(handler: SceNetAdhocctlHandler, unknown: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocctlAddHandler(0L.toString(), unknown.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceNetAdhocctlAddHandler(handler: CFnPtr?, unknown: MutPtr): Int =
+    (pspNapiAddon.libcPspSceNetAdhocctlAddHandler((handler?.rawAddress ?: 0L).toString(), unknown.rawAddress.toString()) as Int)
 
 public actual fun sceNetAdhocctlDelHandler(id: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocctlDelHandler(id) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocctlDelHandler(id) as Int)
 
 public actual fun sceNetAdhocctlGetNameByAddr(mac: MutPtr, nickname: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocctlGetNameByAddr(mac.rawAddress.toString(), nickname.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocctlGetNameByAddr(mac.rawAddress.toString(), nickname.rawAddress.toString()) as Int)
 
 public actual fun sceNetAdhocctlGetAddrByName(nickname: MutPtr, length: MutPtr, buf: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocctlGetAddrByName(nickname.rawAddress.toString(), length.rawAddress.toString(), buf.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocctlGetAddrByName(nickname.rawAddress.toString(), length.rawAddress.toString(), buf.rawAddress.toString()) as Int)
 
 public actual fun sceNetAdhocctlGetParameter(params: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocctlGetParameter(params.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocctlGetParameter(params.rawAddress.toString()) as Int)
 
 public actual fun sceNetAdhocInit(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocInit() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocInit() as Int)
 
 public actual fun sceNetAdhocTerm(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocTerm() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocTerm() as Int)
 
 public actual fun sceNetAdhocPdpCreate(mac: MutPtr, port: UShort, bufSize: UInt, unk1: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocPdpCreate(mac.rawAddress.toString(), port.toInt(), bufSize.toInt(), unk1) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocPdpCreate(mac.rawAddress.toString(), port.toInt(), bufSize.toInt(), unk1) as Int)
 
 public actual fun sceNetAdhocPdpDelete(id: Int, unk1: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocPdpDelete(id, unk1) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocPdpDelete(id, unk1) as Int)
 
 public actual fun sceNetAdhocPdpSend(id: Int, destMacAddr: MutPtr, port: UShort, data: MutPtr, len: UInt, timeout: UInt, nonblock: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocPdpSend(id, destMacAddr.rawAddress.toString(), port.toInt(), data.rawAddress.toString(), len.toInt(), timeout.toInt(), nonblock) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocPdpSend(id, destMacAddr.rawAddress.toString(), port.toInt(), data.rawAddress.toString(), len.toInt(), timeout.toInt(), nonblock) as Int)
 
 public actual fun sceNetAdhocPdpRecv(id: Int, srcMacAddr: MutPtr, port: MutPtr, data: MutPtr, dataLength: MutPtr, timeout: UInt, nonblock: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocPdpRecv(id, srcMacAddr.rawAddress.toString(), port.rawAddress.toString(), data.rawAddress.toString(), dataLength.rawAddress.toString(), timeout.toInt(), nonblock) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocPdpRecv(id, srcMacAddr.rawAddress.toString(), port.rawAddress.toString(), data.rawAddress.toString(), dataLength.rawAddress.toString(), timeout.toInt(), nonblock) as Int)
 
 public actual fun sceNetAdhocGetPdpStat(size: MutPtr, stat: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocGetPdpStat(size.rawAddress.toString(), stat.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocGetPdpStat(size.rawAddress.toString(), stat.rawAddress.toString()) as Int)
 
 public actual fun sceNetAdhocGameModeCreateMaster(data: MutPtr, size: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocGameModeCreateMaster(data.rawAddress.toString(), size) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocGameModeCreateMaster(data.rawAddress.toString(), size) as Int)
 
 public actual fun sceNetAdhocGameModeCreateReplica(mac: MutPtr, data: MutPtr, size: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocGameModeCreateReplica(mac.rawAddress.toString(), data.rawAddress.toString(), size) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocGameModeCreateReplica(mac.rawAddress.toString(), data.rawAddress.toString(), size) as Int)
 
 public actual fun sceNetAdhocGameModeUpdateMaster(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocGameModeUpdateMaster() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocGameModeUpdateMaster() as Int)
 
 public actual fun sceNetAdhocGameModeUpdateReplica(id: Int, unk1: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocGameModeUpdateReplica(id, unk1) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocGameModeUpdateReplica(id, unk1) as Int)
 
 public actual fun sceNetAdhocGameModeDeleteMaster(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocGameModeDeleteMaster() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocGameModeDeleteMaster() as Int)
 
 public actual fun sceNetAdhocGameModeDeleteReplica(id: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocGameModeDeleteReplica(id) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocGameModeDeleteReplica(id) as Int)
 
 public actual fun sceNetAdhocPtpOpen(srcmac: MutPtr, srcport: UShort, destmac: MutPtr, destport: UShort, bufSize: UInt, delay: UInt, count: Int, unk1: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocPtpOpen(srcmac.rawAddress.toString(), srcport.toInt(), destmac.rawAddress.toString(), destport.toInt(), bufSize.toInt(), delay.toInt(), count, unk1) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocPtpOpen(srcmac.rawAddress.toString(), srcport.toInt(), destmac.rawAddress.toString(), destport.toInt(), bufSize.toInt(), delay.toInt(), count, unk1) as Int)
 
 public actual fun sceNetAdhocPtpConnect(id: Int, timeout: UInt, nonblock: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocPtpConnect(id, timeout.toInt(), nonblock) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocPtpConnect(id, timeout.toInt(), nonblock) as Int)
 
 public actual fun sceNetAdhocPtpListen(srcmac: MutPtr, srcport: UShort, bufSize: UInt, delay: UInt, count: Int, queue: Int, unk1: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocPtpListen(srcmac.rawAddress.toString(), srcport.toInt(), bufSize.toInt(), delay.toInt(), count, queue, unk1) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocPtpListen(srcmac.rawAddress.toString(), srcport.toInt(), bufSize.toInt(), delay.toInt(), count, queue, unk1) as Int)
 
 public actual fun sceNetAdhocPtpAccept(id: Int, mac: MutPtr, port: MutPtr, timeout: UInt, nonblock: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocPtpAccept(id, mac.rawAddress.toString(), port.rawAddress.toString(), timeout.toInt(), nonblock) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocPtpAccept(id, mac.rawAddress.toString(), port.rawAddress.toString(), timeout.toInt(), nonblock) as Int)
 
 public actual fun sceNetAdhocPtpSend(id: Int, data: MutPtr, dataSize: MutPtr, timeout: UInt, nonblock: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocPtpSend(id, data.rawAddress.toString(), dataSize.rawAddress.toString(), timeout.toInt(), nonblock) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocPtpSend(id, data.rawAddress.toString(), dataSize.rawAddress.toString(), timeout.toInt(), nonblock) as Int)
 
 public actual fun sceNetAdhocPtpRecv(id: Int, data: MutPtr, dataSize: MutPtr, timeout: UInt, nonblock: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocPtpRecv(id, data.rawAddress.toString(), dataSize.rawAddress.toString(), timeout.toInt(), nonblock) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocPtpRecv(id, data.rawAddress.toString(), dataSize.rawAddress.toString(), timeout.toInt(), nonblock) as Int)
 
 public actual fun sceNetAdhocPtpFlush(id: Int, timeout: UInt, nonblock: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocPtpFlush(id, timeout.toInt(), nonblock) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocPtpFlush(id, timeout.toInt(), nonblock) as Int)
 
 public actual fun sceNetAdhocPtpClose(id: Int, unk1: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocPtpClose(id, unk1) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocPtpClose(id, unk1) as Int)
 
 public actual fun sceNetAdhocGetPtpStat(size: MutPtr, stat: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocGetPtpStat(size.rawAddress.toString(), stat.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocGetPtpStat(size.rawAddress.toString(), stat.rawAddress.toString()) as Int)
 
 public actual fun sceNetAdhocMatchingInit(memsize: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocMatchingInit(memsize) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocMatchingInit(memsize) as Int)
 
 public actual fun sceNetAdhocMatchingTerm(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocMatchingTerm() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocMatchingTerm() as Int)
 
-public actual fun sceNetAdhocMatchingCreate(mode: AdhocMatchingMode, maxPeers: Int, port: UShort, bufSize: Int, helloDelay: UInt, pingDelay: UInt, initCount: Int, msgDelay: UInt, callback: AdhocMatchingCallback): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceNetAdhocMatchingCreate(mode: AdhocMatchingMode, maxPeers: Int, port: UShort, bufSize: Int, helloDelay: UInt, pingDelay: UInt, initCount: Int, msgDelay: UInt, callback: CFnPtr?): Int =
+    (pspNapiAddon.libcPspSceNetAdhocMatchingCreate(mode.toInt(), maxPeers, port.toInt(), bufSize, helloDelay.toInt(), pingDelay.toInt(), initCount, msgDelay.toInt(), (callback?.rawAddress ?: 0L).toString()) as Int)
 
 public actual fun sceNetAdhocMatchingDelete(matchingId: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocMatchingDelete(matchingId) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocMatchingDelete(matchingId) as Int)
 
 public actual fun sceNetAdhocMatchingStart(matchingId: Int, evthPri: Int, evthStack: Int, inthPri: Int, inthStack: Int, optLen: Int, optData: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocMatchingStart(matchingId, evthPri, evthStack, inthPri, inthStack, optLen, optData.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocMatchingStart(matchingId, evthPri, evthStack, inthPri, inthStack, optLen, optData.rawAddress.toString()) as Int)
 
 public actual fun sceNetAdhocMatchingStop(matchingId: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocMatchingStop(matchingId) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocMatchingStop(matchingId) as Int)
 
 public actual fun sceNetAdhocMatchingSelectTarget(matchingId: Int, mac: MutPtr, optLen: Int, optData: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocMatchingSelectTarget(matchingId, mac.rawAddress.toString(), optLen, optData.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocMatchingSelectTarget(matchingId, mac.rawAddress.toString(), optLen, optData.rawAddress.toString()) as Int)
 
 public actual fun sceNetAdhocMatchingCancelTarget(matchingId: Int, mac: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocMatchingCancelTarget(matchingId, mac.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocMatchingCancelTarget(matchingId, mac.rawAddress.toString()) as Int)
 
 public actual fun sceNetAdhocMatchingCancelTargetWithOpt(matchingId: Int, mac: MutPtr, optLen: Int, optData: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocMatchingCancelTargetWithOpt(matchingId, mac.rawAddress.toString(), optLen, optData.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocMatchingCancelTargetWithOpt(matchingId, mac.rawAddress.toString(), optLen, optData.rawAddress.toString()) as Int)
 
 public actual fun sceNetAdhocMatchingSendData(matchingId: Int, mac: MutPtr, dataLen: Int, data: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocMatchingSendData(matchingId, mac.rawAddress.toString(), dataLen, data.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocMatchingSendData(matchingId, mac.rawAddress.toString(), dataLen, data.rawAddress.toString()) as Int)
 
 public actual fun sceNetAdhocMatchingAbortSendData(matchingId: Int, mac: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocMatchingAbortSendData(matchingId, mac.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocMatchingAbortSendData(matchingId, mac.rawAddress.toString()) as Int)
 
 public actual fun sceNetAdhocMatchingSetHelloOpt(matchingId: Int, optLen: Int, optData: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocMatchingSetHelloOpt(matchingId, optLen, optData.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocMatchingSetHelloOpt(matchingId, optLen, optData.rawAddress.toString()) as Int)
 
 public actual fun sceNetAdhocMatchingGetHelloOpt(matchingId: Int, optLen: MutPtr, optData: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocMatchingGetHelloOpt(matchingId, optLen.rawAddress.toString(), optData.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocMatchingGetHelloOpt(matchingId, optLen.rawAddress.toString(), optData.rawAddress.toString()) as Int)
 
 public actual fun sceNetAdhocMatchingGetMembers(matchingId: Int, length: MutPtr, buf: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocMatchingGetMembers(matchingId, length.rawAddress.toString(), buf.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocMatchingGetMembers(matchingId, length.rawAddress.toString(), buf.rawAddress.toString()) as Int)
 
 public actual fun sceNetAdhocMatchingGetPoolMaxAlloc(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocMatchingGetPoolMaxAlloc() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocMatchingGetPoolMaxAlloc() as Int)
 
 public actual fun sceNetAdhocMatchingGetPoolStat(poolstat: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetAdhocMatchingGetPoolStat(poolstat.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetAdhocMatchingGetPoolStat(poolstat.rawAddress.toString()) as Int)
 
 public actual fun sceNetApctlInit(stackSize: Int, initPriority: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetApctlInit(stackSize, initPriority) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetApctlInit(stackSize, initPriority) as Int)
 
 public actual fun sceNetApctlTerm(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetApctlTerm() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetApctlTerm() as Int)
 
 public actual fun sceNetApctlGetInfo(code: ApctlInfo, pinfo: MutPtr): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetApctlGetInfo(code.toInt(), pinfo.rawAddress.toString()) as Int)
 
-public actual fun sceNetApctlAddHandler(handler: SceNetApctlHandler, parg: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetApctlAddHandler(0L.toString(), parg.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceNetApctlAddHandler(handler: CFnPtr?, parg: MutPtr): Int =
+    (pspNapiAddon.libcPspSceNetApctlAddHandler((handler?.rawAddress ?: 0L).toString(), parg.rawAddress.toString()) as Int)
 
 public actual fun sceNetApctlDelHandler(handlerId: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetApctlDelHandler(handlerId) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetApctlDelHandler(handlerId) as Int)
 
 public actual fun sceNetApctlConnect(connIndex: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetApctlConnect(connIndex) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetApctlConnect(connIndex) as Int)
 
 public actual fun sceNetApctlDisconnect(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetApctlDisconnect() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetApctlDisconnect() as Int)
 
 public actual fun sceNetApctlGetState(pstate: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetApctlGetState(pstate.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetApctlGetState(pstate.rawAddress.toString()) as Int)
 
 public actual fun sceNetInetInit(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetInetInit() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetInetInit() as Int)
 
 public actual fun sceNetInetTerm(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetInetTerm() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetInetTerm() as Int)
 
 public actual fun sceNetInetAccept(s: Int, addr: MutPtr, addrLen: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetInetAccept(s, addr.rawAddress.toString(), addrLen.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetInetAccept(s, addr.rawAddress.toString(), addrLen.rawAddress.toString()) as Int)
 
 public actual fun sceNetInetBind(s: Int, myAddr: ConstPtr, addrLen: SocklenT): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetInetBind(s, myAddr.rawAddress.toString(), addrLen.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetInetBind(s, myAddr.rawAddress.toString(), addrLen.toInt()) as Int)
 
 public actual fun sceNetInetConnect(s: Int, servAddr: ConstPtr, addrLen: SocklenT): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetInetConnect(s, servAddr.rawAddress.toString(), addrLen.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetInetConnect(s, servAddr.rawAddress.toString(), addrLen.toInt()) as Int)
 
 public actual fun sceNetInetGetsockopt(s: Int, level: Int, optName: Int, optVal: MutPtr, optlEn: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetInetGetsockopt(s, level, optName, optVal.rawAddress.toString(), optlEn.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetInetGetsockopt(s, level, optName, optVal.rawAddress.toString(), optlEn.rawAddress.toString()) as Int)
 
 public actual fun sceNetInetListen(s: Int, backlog: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetInetListen(s, backlog) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetInetListen(s, backlog) as Int)
 
 public actual fun sceNetInetRecv(s: Int, buf: MutPtr, len: ULong, flags: Int): ULong =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetInetRecv(s, buf.rawAddress.toString(), len.toString(), flags) as String).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetInetRecv(s, buf.rawAddress.toString(), len.toLong().toString(), flags) as String).toULong()
 
 public actual fun sceNetInetRecvfrom(s: Int, buf: MutPtr, flags: ULong, arg1: Int, from: MutPtr, fromLen: MutPtr): ULong =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetInetRecvfrom(s, buf.rawAddress.toString(), flags.toString(), arg1, from.rawAddress.toString(), fromLen.rawAddress.toString()) as String).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetInetRecvfrom(s, buf.rawAddress.toString(), flags.toLong().toString(), arg1, from.rawAddress.toString(), fromLen.rawAddress.toString()) as String).toULong()
 
 public actual fun sceNetInetSend(s: Int, buf: ConstPtr, len: ULong, flags: Int): ULong =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetInetSend(s, buf.rawAddress.toString(), len.toString(), flags) as String).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetInetSend(s, buf.rawAddress.toString(), len.toLong().toString(), flags) as String).toULong()
 
 public actual fun sceNetInetSendto(s: Int, buf: ConstPtr, len: ULong, flags: Int, to: ConstPtr, toLen: SocklenT): ULong =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetInetSendto(s, buf.rawAddress.toString(), len.toString(), flags, to.rawAddress.toString(), toLen.toInt()) as String).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetInetSendto(s, buf.rawAddress.toString(), len.toLong().toString(), flags, to.rawAddress.toString(), toLen.toInt()) as String).toULong()
 
 public actual fun sceNetInetSetsockopt(s: Int, level: Int, optName: Int, optVal: ConstPtr, optLen: SocklenT): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetInetSetsockopt(s, level, optName, optVal.rawAddress.toString(), optLen.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetInetSetsockopt(s, level, optName, optVal.rawAddress.toString(), optLen.toInt()) as Int)
 
 public actual fun sceNetInetShutdown(s: Int, how: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetInetShutdown(s, how) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetInetShutdown(s, how) as Int)
 
 public actual fun sceNetInetSocket(domain: Int, type: Int, protocol: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetInetSocket(domain, type, protocol) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetInetSocket(domain, type, protocol) as Int)
 
 public actual fun sceNetInetClose(s: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetInetClose(s) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetInetClose(s) as Int)
 
 public actual fun sceNetInetGetErrno(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetInetGetErrno() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetInetGetErrno() as Int)
 
 public actual fun sceSslInit(unknown1: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceSslInit(unknown1) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceSslInit(unknown1) as Int)
 
 public actual fun sceSslEnd(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceSslEnd() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceSslEnd() as Int)
 
 public actual fun sceSslGetUsedMemoryMax(memory: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceSslGetUsedMemoryMax(memory.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceSslGetUsedMemoryMax(memory.rawAddress.toString()) as Int)
 
 public actual fun sceSslGetUsedMemoryCurrent(memory: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceSslGetUsedMemoryCurrent(memory.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceSslGetUsedMemoryCurrent(memory.rawAddress.toString()) as Int)
 
 public actual fun sceHttpInit(unknown1: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpInit(unknown1.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpInit(unknown1.toInt()) as Int)
 
 public actual fun sceHttpEnd(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpEnd() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpEnd() as Int)
 
 public actual fun sceHttpCreateTemplate(agent: MutPtr, unknown1: Int, unknown2: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpCreateTemplate(agent.rawAddress.toString(), unknown1, unknown2) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpCreateTemplate(agent.rawAddress.toString(), unknown1, unknown2) as Int)
 
 public actual fun sceHttpDeleteTemplate(templateid: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpDeleteTemplate(templateid) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpDeleteTemplate(templateid) as Int)
 
 public actual fun sceHttpCreateConnection(templateid: Int, host: MutPtr, unknown1: MutPtr, port: UShort, unknown2: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpCreateConnection(templateid, host.rawAddress.toString(), unknown1.rawAddress.toString(), port.toInt(), unknown2) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpCreateConnection(templateid, host.rawAddress.toString(), unknown1.rawAddress.toString(), port.toInt(), unknown2) as Int)
 
 public actual fun sceHttpCreateConnectionWithURL(templateid: Int, url: ConstPtr, unknown1: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpCreateConnectionWithURL(templateid, url.rawAddress.toString(), unknown1) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpCreateConnectionWithURL(templateid, url.rawAddress.toString(), unknown1) as Int)
 
 public actual fun sceHttpDeleteConnection(connectionId: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpDeleteConnection(connectionId) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpDeleteConnection(connectionId) as Int)
 
 public actual fun sceHttpCreateRequest(connectionId: Int, method: HttpMethod, path: MutPtr, contentLength: ULong): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpCreateRequest(connectionId, method.toInt(), path.rawAddress.toString(), contentLength.toLong().toString()) as Int)
 
 public actual fun sceHttpCreateRequestWithURL(connectionId: Int, method: HttpMethod, url: MutPtr, contentLength: ULong): Int =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpCreateRequestWithURL(connectionId, method.toInt(), url.rawAddress.toString(), contentLength.toLong().toString()) as Int)
 
 public actual fun sceHttpDeleteRequest(requestId: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpDeleteRequest(requestId) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpDeleteRequest(requestId) as Int)
 
 public actual fun sceHttpSendRequest(requestId: Int, data: MutPtr, dataSize: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpSendRequest(requestId, data.rawAddress.toString(), dataSize.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpSendRequest(requestId, data.rawAddress.toString(), dataSize.toInt()) as Int)
 
 public actual fun sceHttpAbortRequest(requestId: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpAbortRequest(requestId) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpAbortRequest(requestId) as Int)
 
 public actual fun sceHttpReadData(requestId: Int, data: MutPtr, dataSize: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpReadData(requestId, data.rawAddress.toString(), dataSize.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpReadData(requestId, data.rawAddress.toString(), dataSize.toInt()) as Int)
 
 public actual fun sceHttpGetContentLength(requestId: Int, contentLength: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpGetContentLength(requestId, contentLength.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpGetContentLength(requestId, contentLength.rawAddress.toString()) as Int)
 
 public actual fun sceHttpGetStatusCode(requestId: Int, statusCode: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpGetStatusCode(requestId, statusCode.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpGetStatusCode(requestId, statusCode.rawAddress.toString()) as Int)
 
 public actual fun sceHttpSetResolveTimeOut(id: Int, timeout: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpSetResolveTimeOut(id, timeout.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpSetResolveTimeOut(id, timeout.toInt()) as Int)
 
 public actual fun sceHttpSetResolveRetry(id: Int, count: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpSetResolveRetry(id, count) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpSetResolveRetry(id, count) as Int)
 
 public actual fun sceHttpSetConnectTimeOut(id: Int, timeout: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpSetConnectTimeOut(id, timeout.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpSetConnectTimeOut(id, timeout.toInt()) as Int)
 
 public actual fun sceHttpSetSendTimeOut(id: Int, timeout: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpSetSendTimeOut(id, timeout.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpSetSendTimeOut(id, timeout.toInt()) as Int)
 
 public actual fun sceHttpSetRecvTimeOut(id: Int, timeout: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpSetRecvTimeOut(id, timeout.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpSetRecvTimeOut(id, timeout.toInt()) as Int)
 
 public actual fun sceHttpEnableKeepAlive(id: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpEnableKeepAlive(id) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpEnableKeepAlive(id) as Int)
 
 public actual fun sceHttpDisableKeepAlive(id: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpDisableKeepAlive(id) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpDisableKeepAlive(id) as Int)
 
 public actual fun sceHttpEnableRedirect(id: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpEnableRedirect(id) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpEnableRedirect(id) as Int)
 
 public actual fun sceHttpDisableRedirect(id: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpDisableRedirect(id) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpDisableRedirect(id) as Int)
 
 public actual fun sceHttpEnableCookie(id: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpEnableCookie(id) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpEnableCookie(id) as Int)
 
 public actual fun sceHttpDisableCookie(id: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpDisableCookie(id) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpDisableCookie(id) as Int)
 
 public actual fun sceHttpSaveSystemCookie(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpSaveSystemCookie() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpSaveSystemCookie() as Int)
 
 public actual fun sceHttpLoadSystemCookie(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpLoadSystemCookie() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpLoadSystemCookie() as Int)
 
 public actual fun sceHttpAddExtraHeader(id: Int, name: MutPtr, value: MutPtr, unknown1: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpAddExtraHeader(id, name.rawAddress.toString(), value.rawAddress.toString(), unknown1) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpAddExtraHeader(id, name.rawAddress.toString(), value.rawAddress.toString(), unknown1) as Int)
 
 public actual fun sceHttpDeleteHeader(id: Int, name: ConstPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpDeleteHeader(id, name.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpDeleteHeader(id, name.rawAddress.toString()) as Int)
 
 public actual fun sceHttpsInit(unknown1: Int, unknown2: Int, unknown3: Int, unknown4: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpsInit(unknown1, unknown2, unknown3, unknown4) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpsInit(unknown1, unknown2, unknown3, unknown4) as Int)
 
 public actual fun sceHttpsEnd(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpsEnd() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpsEnd() as Int)
 
 public actual fun sceHttpsLoadDefaultCert(unknown1: Int, unknown2: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpsLoadDefaultCert(unknown1, unknown2) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpsLoadDefaultCert(unknown1, unknown2) as Int)
 
 public actual fun sceHttpDisableAuth(id: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpDisableAuth(id) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpDisableAuth(id) as Int)
 
 public actual fun sceHttpDisableCache(id: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpDisableCache(id) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpDisableCache(id) as Int)
 
 public actual fun sceHttpEnableAuth(id: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpEnableAuth(id) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpEnableAuth(id) as Int)
 
 public actual fun sceHttpEnableCache(id: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpEnableCache(id) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpEnableCache(id) as Int)
 
 public actual fun sceHttpEndCache(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpEndCache() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpEndCache() as Int)
 
 public actual fun sceHttpGetAllHeader(request: Int, header: MutPtr, headerSize: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpGetAllHeader(request, header.rawAddress.toString(), headerSize.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpGetAllHeader(request, header.rawAddress.toString(), headerSize.rawAddress.toString()) as Int)
 
 public actual fun sceHttpGetNetworkErrno(request: Int, errNum: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpGetNetworkErrno(request, errNum.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpGetNetworkErrno(request, errNum.rawAddress.toString()) as Int)
 
 public actual fun sceHttpGetProxy(id: Int, activateFlag: MutPtr, mode: MutPtr, proxyHost: MutPtr, len: ULong, proxyPort: MutPtr): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpGetProxy(id, activateFlag.rawAddress.toString(), mode.rawAddress.toString(), proxyHost.rawAddress.toString(), len.toString(), proxyPort.rawAddress.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpGetProxy(id, activateFlag.rawAddress.toString(), mode.rawAddress.toString(), proxyHost.rawAddress.toString(), len.toLong().toString(), proxyPort.rawAddress.toString()) as Int)
 
 public actual fun sceHttpInitCache(maxSize: ULong): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpInitCache(maxSize.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpInitCache(maxSize.toLong().toString()) as Int)
 
-public actual fun sceHttpSetAuthInfoCB(id: Int, cbfunc: HttpPasswordCB): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpSetAuthInfoCB(id, 0L.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceHttpSetAuthInfoCB(id: Int, cbfunc: CFnPtr?): Int =
+    (pspNapiAddon.libcPspSceHttpSetAuthInfoCB(id, (cbfunc?.rawAddress ?: 0L).toString()) as Int)
 
 public actual fun sceHttpSetProxy(id: Int, activateFlag: Int, mode: Int, newProxyHost: ConstPtr, newProxyPort: UShort): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpSetProxy(id, activateFlag, mode, newProxyHost.rawAddress.toString(), newProxyPort.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpSetProxy(id, activateFlag, mode, newProxyHost.rawAddress.toString(), newProxyPort.toInt()) as Int)
 
 public actual fun sceHttpSetResHeaderMaxSize(id: Int, headerSize: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpSetResHeaderMaxSize(id, headerSize.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceHttpSetResHeaderMaxSize(id, headerSize.toInt()) as Int)
 
-public actual fun sceHttpSetMallocFunction(mallocFunc: HttpMallocFunction, freeFunc: HttpFreeFunction, reallocFunc: HttpReallocFunction): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceHttpSetMallocFunction(0L.toString(), 0L.toString(), 0L.toString()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun sceHttpSetMallocFunction(mallocFunc: CFnPtr?, freeFunc: CFnPtr?, reallocFunc: CFnPtr?): Int =
+    (pspNapiAddon.libcPspSceHttpSetMallocFunction((mallocFunc?.rawAddress ?: 0L).toString(), (freeFunc?.rawAddress ?: 0L).toString(), (reallocFunc?.rawAddress ?: 0L).toString()) as Int)
 
 public actual fun sceNetResolverInit(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetResolverInit() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetResolverInit() as Int)
 
 public actual fun sceNetResolverCreate(rid: MutPtr, buf: MutPtr, bufLength: UInt): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetResolverCreate(rid.rawAddress.toString(), buf.rawAddress.toString(), bufLength.toInt()) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetResolverCreate(rid.rawAddress.toString(), buf.rawAddress.toString(), bufLength.toInt()) as Int)
 
 public actual fun sceNetResolverDelete(rid: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetResolverDelete(rid) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetResolverDelete(rid) as Int)
 
 public actual fun sceNetResolverStartNtoA(rid: Int, hostname: ConstPtr, addr: MutPtr, timeout: UInt, retry: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetResolverStartNtoA(rid, hostname.rawAddress.toString(), addr.rawAddress.toString(), timeout.toInt(), retry) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetResolverStartNtoA(rid, hostname.rawAddress.toString(), addr.rawAddress.toString(), timeout.toInt(), retry) as Int)
 
 public actual fun sceNetResolverStartAtoN(rid: Int, addr: ConstPtr, hostname: MutPtr, hostnameLen: UInt, timeout: UInt, retry: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetResolverStartAtoN(rid, addr.rawAddress.toString(), hostname.rawAddress.toString(), hostnameLen.toInt(), timeout.toInt(), retry) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetResolverStartAtoN(rid, addr.rawAddress.toString(), hostname.rawAddress.toString(), hostnameLen.toInt(), timeout.toInt(), retry) as Int)
 
 public actual fun sceNetResolverStop(rid: Int): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetResolverStop(rid) as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetResolverStop(rid) as Int)
 
 public actual fun sceNetResolverTerm(): Int =
-    if (pspNapiAddon != null) (pspNapiAddon.libcPspSceNetResolverTerm() as Int) else throw UnsupportedOperationException("Native FFI addon is not available")
+    (pspNapiAddon.libcPspSceNetResolverTerm() as Int)

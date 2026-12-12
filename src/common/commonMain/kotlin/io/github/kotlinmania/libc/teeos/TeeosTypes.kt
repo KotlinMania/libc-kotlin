@@ -5,10 +5,15 @@ import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CLong
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
+import io.github.kotlinmania.rustlang.core.ffi.CVoid
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 public fun interface FnCallback {
+    public operator fun invoke(): CVoid
+}
+
+public fun interface FnCallback1 {
     public operator fun invoke(x: ConstPtr, y: ConstPtr): CInt
 }
 
@@ -55,7 +60,7 @@ public typealias ClockidT = CInt
 public typealias SusecondsT = CLong
 
 public fun interface OnceFn {
-    public operator fun invoke()
+    public operator fun invoke(): CVoid
 }
 
 public typealias PthreadOnceT = CInt

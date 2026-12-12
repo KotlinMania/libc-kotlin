@@ -15,6 +15,7 @@ import io.github.kotlinmania.libc.unix.linuxlike.ClockidT
 import io.github.kotlinmania.libc.unix.linuxlike.KeyT
 import io.github.kotlinmania.libc.unix.linuxlike.SpeedT
 import io.github.kotlinmania.libc.unix.linuxlike.TcflagT
+import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 public val MADV_SOFT_OFFLINE: CInt = 101
@@ -549,15 +550,18 @@ public val RTLD_NOW: CInt = 0x2
 
 public val SIZEOF_PTHREAD_MUTEX_T: Int = 24
 
-public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT = PthreadMutexT(size = UByteArray(SIZEOF_PTHREAD_MUTEX_T) { 0u.toUByte() })
+public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT
+    get() = PthreadMutexT(size = UByteArray(SIZEOF_PTHREAD_MUTEX_T) { 0u.toUByte() }, fieldLayout = PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_MUTEX_T))
 
 public val SIZEOF_PTHREAD_COND_T: Int = 48
 
-public val PTHREAD_COND_INITIALIZER: PthreadCondT = PthreadCondT(size = UByteArray(SIZEOF_PTHREAD_COND_T) { 0u.toUByte() })
+public val PTHREAD_COND_INITIALIZER: PthreadCondT
+    get() = PthreadCondT(size = UByteArray(SIZEOF_PTHREAD_COND_T) { 0u.toUByte() })
 
 public val SIZEOF_PTHREAD_RWLOCK_T: Int = 32
 
-public val PTHREAD_RWLOCK_INITIALIZER: PthreadRwlockT = PthreadRwlockT(size = UByteArray(SIZEOF_PTHREAD_RWLOCK_T) { 0u.toUByte() })
+public val PTHREAD_RWLOCK_INITIALIZER: PthreadRwlockT
+    get() = PthreadRwlockT(size = UByteArray(SIZEOF_PTHREAD_RWLOCK_T) { 0u.toUByte() }, fieldLayout = PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_RWLOCK_T))
 
 public val PTHREAD_MUTEX_NORMAL: CInt = 0
 
@@ -704,7 +708,7 @@ public val ITIMER_VIRTUAL: CInt = 1
 
 public val ITIMER_PROF: CInt = 2
 
-public val POSIX_VDISABLE: CcT = 0u
+public val POSIX_VDISABLE: CcT = 0u.toUByte()
 
 public val FALLOC_FL_KEEP_SIZE: CInt = 0x01
 
@@ -1536,11 +1540,11 @@ public val O_TMPFILE: CInt = 0x410000
 
 public val MAX_ADDR_LEN: Int = 7
 
-public val ARPD_UPDATE: CUshort = 0x01u
+public val ARPD_UPDATE: CUshort = 0x01u.toUShort()
 
-public val ARPD_LOOKUP: CUshort = 0x02u
+public val ARPD_LOOKUP: CUshort = 0x02u.toUShort()
 
-public val ARPD_FLUSH: CUshort = 0x03u
+public val ARPD_FLUSH: CUshort = 0x03u.toUShort()
 
 public val ATF_MAGIC: CInt = 0x80
 

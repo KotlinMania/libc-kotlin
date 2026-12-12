@@ -8,16 +8,9 @@ import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
 import io.github.kotlinmania.libc.solid.aarch64.WcharT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-
-public fun interface AtexitArg1Callback {
-    public operator fun invoke()
-}
-
-public fun interface BsearchArg5Callback {
-    public operator fun invoke(arg1: ConstPtr, arg2: ConstPtr): CInt
-}
 
 // ctype.h
 public expect fun isalnum(c: CInt): CInt
@@ -226,7 +219,7 @@ public expect fun abort(): Nothing
 
 public expect fun abs(arg1: CInt): CInt
 
-public expect fun atexit(arg1: AtexitArg1Callback?): CInt
+public expect fun atexit(arg1: CFnPtr?): CInt
 
 public expect fun atoi(arg1: ConstPtr): CInt
 
@@ -238,7 +231,7 @@ public expect fun ltoa(arg1: CLong, arg2: MutPtr, arg3: CInt): MutPtr
 
 public expect fun ultoa(arg1: CUlong, arg2: MutPtr, arg3: CInt): MutPtr
 
-public expect fun bsearch(arg1: ConstPtr, arg2: ConstPtr, arg3: SizeT, arg4: SizeT, arg5: BsearchArg5Callback?): MutPtr
+public expect fun bsearch(arg1: ConstPtr, arg2: ConstPtr, arg3: SizeT, arg4: SizeT, arg5: CFnPtr?): MutPtr
 
 public expect fun calloc(arg1: SizeT, arg2: SizeT): MutPtr
 
@@ -254,7 +247,7 @@ public expect fun ldiv(arg1: CLong, arg2: CLong): LdivT
 
 public expect fun malloc(arg1: SizeT): MutPtr
 
-public expect fun qsort(arg1: MutPtr, arg2: SizeT, arg3: SizeT, arg4: BsearchArg5Callback?)
+public expect fun qsort(arg1: MutPtr, arg2: SizeT, arg3: SizeT, arg4: CFnPtr?)
 
 public expect fun rand(): CInt
 
@@ -328,7 +321,7 @@ public expect fun strtoull(arg1: ConstPtr, arg2: MutPtr, arg3: CInt): CUlonglong
 
 public expect fun alignedAlloc(arg1: SizeT, arg2: SizeT): MutPtr
 
-public expect fun atQuickExit(arg1: AtexitArg1Callback?): CInt
+public expect fun atQuickExit(arg1: CFnPtr?): CInt
 
 public expect fun quickExit(arg1: CInt)
 
@@ -342,9 +335,9 @@ public expect fun dehumanizeNumber(arg1: ConstPtr, arg2: MutPtr): CInt
 
 public expect fun getenvR(arg1: ConstPtr, arg2: MutPtr, arg3: SizeT): CInt
 
-public expect fun heapsort(arg1: MutPtr, arg2: SizeT, arg3: SizeT, arg4: BsearchArg5Callback?): CInt
+public expect fun heapsort(arg1: MutPtr, arg2: SizeT, arg3: SizeT, arg4: CFnPtr?): CInt
 
-public expect fun mergesort(arg1: MutPtr, arg2: SizeT, arg3: SizeT, arg4: BsearchArg5Callback?): CInt
+public expect fun mergesort(arg1: MutPtr, arg2: SizeT, arg3: SizeT, arg4: CFnPtr?): CInt
 
 public expect fun radixsort(arg1: MutPtr, arg2: CInt, arg3: ConstPtr, arg4: CUint): CInt
 
@@ -492,9 +485,9 @@ public expect fun popcountl(arg1: CUlong): CUint
 
 public expect fun popcountll(arg1: CUlonglong): CUint
 
-public expect fun popcount32(arg1: UInt): CUint
+public expect fun popcount32(arg1: kotlin.UInt): CUint
 
-public expect fun popcount64(arg1: ULong): CUint
+public expect fun popcount64(arg1: kotlin.ULong): CUint
 
 public expect fun rindex(arg1: ConstPtr, arg2: CInt): MutPtr
 

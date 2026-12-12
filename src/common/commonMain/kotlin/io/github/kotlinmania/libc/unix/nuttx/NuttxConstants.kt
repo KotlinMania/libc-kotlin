@@ -40,9 +40,11 @@ public val FDSET_SIZE: Int = 10
 
 public val SIGSET_SIZE: Int = 8
 
-public val PTHREAD_COND_INITIALIZER: PthreadCondT = PthreadCondT(value = IntArray(PTHREAD_COND_SIZE) { 0 })
+public val PTHREAD_COND_INITIALIZER: PthreadCondT
+    get() = PthreadCondT(value = IntArray(PTHREAD_COND_SIZE) { 0 })
 
-public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT = PthreadMutexT(value = IntArray(PTHREAD_MUTEX_SIZE) { 0 })
+public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT
+    get() = PthreadMutexT(value = IntArray(PTHREAD_MUTEX_SIZE) { 0 })
 
 // stdlib.h
 public val EXIT_SUCCESS: Int = 0

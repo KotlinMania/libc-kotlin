@@ -9,6 +9,7 @@
 extern "C" {
 #endif
 
+int32_t libcNewAppleLibpthreadPthreadSpawnPosixSpawnattrSetQosClassNp(void* attr, uint32_t qosClass);
 int32_t libcNewAppleLibpthreadPthreadSpawnPosixSpawnattrGetQosClassNp(void* attr, void* qosClass);
 
 #ifdef __cplusplus

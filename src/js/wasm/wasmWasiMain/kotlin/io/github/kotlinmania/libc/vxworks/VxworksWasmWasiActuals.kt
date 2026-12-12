@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
+@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.vxworks
 
@@ -12,119 +12,153 @@ import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
 import io.github.kotlinmania.libc.vxworks.aarch64.WcharT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAlloc
+import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
 
-// The host must provide the C companion wrapper exports in import module libc.
+// The host provides the C wrapper as import module libc, over this module's linear memory.
 @kotlin.wasm.WasmImport("libc", "libcVxworksIsalnum")
-private external fun wasiLibcVxworksIsalnum(c: Int): Int
+private external fun wasiLibcVxworksIsalnum(p0: Int): Int
 
 public actual fun isalnum(c: CInt): CInt =
     wasiLibcVxworksIsalnum(c)
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksIsalpha")
-private external fun wasiLibcVxworksIsalpha(c: Int): Int
+private external fun wasiLibcVxworksIsalpha(p0: Int): Int
 
 public actual fun isalpha(c: CInt): CInt =
     wasiLibcVxworksIsalpha(c)
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksIscntrl")
-private external fun wasiLibcVxworksIscntrl(c: Int): Int
+private external fun wasiLibcVxworksIscntrl(p0: Int): Int
 
 public actual fun iscntrl(c: CInt): CInt =
     wasiLibcVxworksIscntrl(c)
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksIsdigit")
-private external fun wasiLibcVxworksIsdigit(c: Int): Int
+private external fun wasiLibcVxworksIsdigit(p0: Int): Int
 
 public actual fun isdigit(c: CInt): CInt =
     wasiLibcVxworksIsdigit(c)
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksIsgraph")
-private external fun wasiLibcVxworksIsgraph(c: Int): Int
+private external fun wasiLibcVxworksIsgraph(p0: Int): Int
 
 public actual fun isgraph(c: CInt): CInt =
     wasiLibcVxworksIsgraph(c)
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksIslower")
-private external fun wasiLibcVxworksIslower(c: Int): Int
+private external fun wasiLibcVxworksIslower(p0: Int): Int
 
 public actual fun islower(c: CInt): CInt =
     wasiLibcVxworksIslower(c)
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksIsprint")
-private external fun wasiLibcVxworksIsprint(c: Int): Int
+private external fun wasiLibcVxworksIsprint(p0: Int): Int
 
 public actual fun isprint(c: CInt): CInt =
     wasiLibcVxworksIsprint(c)
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksIspunct")
-private external fun wasiLibcVxworksIspunct(c: Int): Int
+private external fun wasiLibcVxworksIspunct(p0: Int): Int
 
 public actual fun ispunct(c: CInt): CInt =
     wasiLibcVxworksIspunct(c)
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksIsspace")
-private external fun wasiLibcVxworksIsspace(c: Int): Int
+private external fun wasiLibcVxworksIsspace(p0: Int): Int
 
 public actual fun isspace(c: CInt): CInt =
     wasiLibcVxworksIsspace(c)
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksIsupper")
-private external fun wasiLibcVxworksIsupper(c: Int): Int
+private external fun wasiLibcVxworksIsupper(p0: Int): Int
 
 public actual fun isupper(c: CInt): CInt =
     wasiLibcVxworksIsupper(c)
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksIsxdigit")
-private external fun wasiLibcVxworksIsxdigit(c: Int): Int
+private external fun wasiLibcVxworksIsxdigit(p0: Int): Int
 
 public actual fun isxdigit(c: CInt): CInt =
     wasiLibcVxworksIsxdigit(c)
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksIsblank")
-private external fun wasiLibcVxworksIsblank(c: Int): Int
+private external fun wasiLibcVxworksIsblank(p0: Int): Int
 
 public actual fun isblank(c: CInt): CInt =
     wasiLibcVxworksIsblank(c)
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksTolower")
-private external fun wasiLibcVxworksTolower(c: Int): Int
+private external fun wasiLibcVxworksTolower(p0: Int): Int
 
 public actual fun tolower(c: CInt): CInt =
     wasiLibcVxworksTolower(c)
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksToupper")
-private external fun wasiLibcVxworksToupper(c: Int): Int
+private external fun wasiLibcVxworksToupper(p0: Int): Int
 
 public actual fun toupper(c: CInt): CInt =
     wasiLibcVxworksToupper(c)
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksFopen")
+private external fun wasiLibcVxworksFopen(p0: Int, p1: Int): Int
+
 public actual fun fopen(filename: ConstPtr, mode: ConstPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFopen")
+    MutPtr(wasiLibcVxworksFopen(filename.rawAddress.toInt(), mode.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksFreopen")
+private external fun wasiLibcVxworksFreopen(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun freopen(filename: ConstPtr, mode: ConstPtr, file: MutPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFreopen")
+    MutPtr(wasiLibcVxworksFreopen(filename.rawAddress.toInt(), mode.rawAddress.toInt(), file.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksFflush")
+private external fun wasiLibcVxworksFflush(p0: Int): Int
 
 public actual fun fflush(file: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFflush")
+    wasiLibcVxworksFflush(file.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksFclose")
+private external fun wasiLibcVxworksFclose(p0: Int): Int
 
 public actual fun fclose(file: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFclose")
+    wasiLibcVxworksFclose(file.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksRemove")
+private external fun wasiLibcVxworksRemove(p0: Int): Int
 
 public actual fun remove(filename: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksRemove")
+    wasiLibcVxworksRemove(filename.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksRename")
+private external fun wasiLibcVxworksRename(p0: Int, p1: Int): Int
 
 public actual fun rename(oldname: ConstPtr, newname: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksRename")
+    wasiLibcVxworksRename(oldname.rawAddress.toInt(), newname.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksTmpfile")
+private external fun wasiLibcVxworksTmpfile(): Int
 
 public actual fun tmpfile(): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksTmpfile")
+    MutPtr(wasiLibcVxworksTmpfile().toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksSetvbuf")
+private external fun wasiLibcVxworksSetvbuf(p0: Int, p1: Int, p2: Int, p3: Long): Int
 
 public actual fun setvbuf(stream: MutPtr, buffer: MutPtr, mode: CInt, size: SizeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSetvbuf")
+    wasiLibcVxworksSetvbuf(stream.rawAddress.toInt(), buffer.rawAddress.toInt(), mode, size.toLong())
 
-public actual fun setbuf(stream: MutPtr, buf: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSetbuf")
+@kotlin.wasm.WasmImport("libc", "libcVxworksSetbuf")
+private external fun wasiLibcVxworksSetbuf(p0: Int, p1: Int)
+
+public actual fun setbuf(stream: MutPtr, buf: MutPtr) {
+    wasiLibcVxworksSetbuf(stream.rawAddress.toInt(), buf.rawAddress.toInt())
+}
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksGetchar")
 private external fun wasiLibcVxworksGetchar(): Int
@@ -133,284 +167,545 @@ public actual fun getchar(): CInt =
     wasiLibcVxworksGetchar()
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksPutchar")
-private external fun wasiLibcVxworksPutchar(c: Int): Int
+private external fun wasiLibcVxworksPutchar(p0: Int): Int
 
 public actual fun putchar(c: CInt): CInt =
     wasiLibcVxworksPutchar(c)
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksFgetc")
+private external fun wasiLibcVxworksFgetc(p0: Int): Int
+
 public actual fun fgetc(stream: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFgetc")
+    wasiLibcVxworksFgetc(stream.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksFgets")
+private external fun wasiLibcVxworksFgets(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun fgets(buf: MutPtr, n: CInt, stream: MutPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFgets")
+    MutPtr(wasiLibcVxworksFgets(buf.rawAddress.toInt(), n, stream.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksFputc")
+private external fun wasiLibcVxworksFputc(p0: Int, p1: Int): Int
 
 public actual fun fputc(c: CInt, stream: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFputc")
+    wasiLibcVxworksFputc(c, stream.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksFputs")
+private external fun wasiLibcVxworksFputs(p0: Int, p1: Int): Int
 
 public actual fun fputs(s: ConstPtr, stream: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFputs")
+    wasiLibcVxworksFputs(s.rawAddress.toInt(), stream.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPuts")
+private external fun wasiLibcVxworksPuts(p0: Int): Int
 
 public actual fun puts(s: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPuts")
+    wasiLibcVxworksPuts(s.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksUngetc")
+private external fun wasiLibcVxworksUngetc(p0: Int, p1: Int): Int
 
 public actual fun ungetc(c: CInt, stream: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksUngetc")
+    wasiLibcVxworksUngetc(c, stream.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksFread")
+private external fun wasiLibcVxworksFread(p0: Int, p1: Long, p2: Long, p3: Int): Long
 
 public actual fun fread(ptr: MutPtr, size: SizeT, nobj: SizeT, stream: MutPtr): SizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFread")
+    wasiLibcVxworksFread(ptr.rawAddress.toInt(), size.toLong(), nobj.toLong(), stream.rawAddress.toInt()).toULong()
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksFwrite")
+private external fun wasiLibcVxworksFwrite(p0: Int, p1: Long, p2: Long, p3: Int): Long
 
 public actual fun fwrite(ptr: ConstPtr, size: SizeT, nobj: SizeT, stream: MutPtr): SizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFwrite")
+    wasiLibcVxworksFwrite(ptr.rawAddress.toInt(), size.toLong(), nobj.toLong(), stream.rawAddress.toInt()).toULong()
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksFseek")
+private external fun wasiLibcVxworksFseek(p0: Int, p1: Long, p2: Int): Int
 
 public actual fun fseek(stream: MutPtr, offset: CLong, whence: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFseek")
+    wasiLibcVxworksFseek(stream.rawAddress.toInt(), offset, whence)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksFtell")
+private external fun wasiLibcVxworksFtell(p0: Int): Long
 
 public actual fun ftell(stream: MutPtr): CLong =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFtell")
+    wasiLibcVxworksFtell(stream.rawAddress.toInt())
 
-public actual fun rewind(stream: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksRewind")
+@kotlin.wasm.WasmImport("libc", "libcVxworksRewind")
+private external fun wasiLibcVxworksRewind(p0: Int)
+
+public actual fun rewind(stream: MutPtr) {
+    wasiLibcVxworksRewind(stream.rawAddress.toInt())
+}
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksFgetpos")
+private external fun wasiLibcVxworksFgetpos(p0: Int, p1: Int): Int
 
 public actual fun fgetpos(stream: MutPtr, ptr: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFgetpos")
+    wasiLibcVxworksFgetpos(stream.rawAddress.toInt(), ptr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksFsetpos")
+private external fun wasiLibcVxworksFsetpos(p0: Int, p1: Int): Int
 
 public actual fun fsetpos(stream: MutPtr, ptr: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFsetpos")
+    wasiLibcVxworksFsetpos(stream.rawAddress.toInt(), ptr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksFeof")
+private external fun wasiLibcVxworksFeof(p0: Int): Int
 
 public actual fun feof(stream: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFeof")
+    wasiLibcVxworksFeof(stream.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksFerror")
+private external fun wasiLibcVxworksFerror(p0: Int): Int
 
 public actual fun ferror(stream: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFerror")
+    wasiLibcVxworksFerror(stream.rawAddress.toInt())
 
-public actual fun perror(s: ConstPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPerror")
+@kotlin.wasm.WasmImport("libc", "libcVxworksPerror")
+private external fun wasiLibcVxworksPerror(p0: Int)
+
+public actual fun perror(s: ConstPtr) {
+    wasiLibcVxworksPerror(s.rawAddress.toInt())
+}
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksAtof")
+private external fun wasiLibcVxworksAtof(p0: Int): Double
 
 public actual fun atof(s: ConstPtr): CDouble =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksAtof")
+    wasiLibcVxworksAtof(s.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksAtoi")
+private external fun wasiLibcVxworksAtoi(p0: Int): Int
 
 public actual fun atoi(s: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksAtoi")
+    wasiLibcVxworksAtoi(s.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksAtol")
+private external fun wasiLibcVxworksAtol(p0: Int): Long
 
 public actual fun atol(s: ConstPtr): CLong =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksAtol")
+    wasiLibcVxworksAtol(s.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksAtoll")
+private external fun wasiLibcVxworksAtoll(p0: Int): Long
 
 public actual fun atoll(s: ConstPtr): CLonglong =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksAtoll")
+    wasiLibcVxworksAtoll(s.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrtod")
+private external fun wasiLibcVxworksStrtod(p0: Int, p1: Int): Double
 
 public actual fun strtod(s: ConstPtr, endp: MutPtr): CDouble =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrtod")
+    wasiLibcVxworksStrtod(s.rawAddress.toInt(), endp.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrtof")
+private external fun wasiLibcVxworksStrtof(p0: Int, p1: Int): Float
 
 public actual fun strtof(s: ConstPtr, endp: MutPtr): CFloat =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrtof")
+    wasiLibcVxworksStrtof(s.rawAddress.toInt(), endp.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrtol")
+private external fun wasiLibcVxworksStrtol(p0: Int, p1: Int, p2: Int): Long
 
 public actual fun strtol(s: ConstPtr, endp: MutPtr, base: CInt): CLong =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrtol")
+    wasiLibcVxworksStrtol(s.rawAddress.toInt(), endp.rawAddress.toInt(), base)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrtoll")
+private external fun wasiLibcVxworksStrtoll(p0: Int, p1: Int, p2: Int): Long
 
 public actual fun strtoll(s: ConstPtr, endp: MutPtr, base: CInt): CLonglong =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrtoll")
+    wasiLibcVxworksStrtoll(s.rawAddress.toInt(), endp.rawAddress.toInt(), base)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrtoul")
+private external fun wasiLibcVxworksStrtoul(p0: Int, p1: Int, p2: Int): Long
 
 public actual fun strtoul(s: ConstPtr, endp: MutPtr, base: CInt): CUlong =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrtoul")
+    wasiLibcVxworksStrtoul(s.rawAddress.toInt(), endp.rawAddress.toInt(), base).toULong()
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrtoull")
+private external fun wasiLibcVxworksStrtoull(p0: Int, p1: Int, p2: Int): Long
 
 public actual fun strtoull(s: ConstPtr, endp: MutPtr, base: CInt): CUlonglong =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrtoull")
+    wasiLibcVxworksStrtoull(s.rawAddress.toInt(), endp.rawAddress.toInt(), base).toULong()
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksCalloc")
+private external fun wasiLibcVxworksCalloc(p0: Long, p1: Long): Int
 
 public actual fun calloc(nobj: SizeT, size: SizeT): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksCalloc")
+    MutPtr(wasiLibcVxworksCalloc(nobj.toLong(), size.toLong()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksMalloc")
+private external fun wasiLibcVxworksMalloc(p0: Long): Int
 
 public actual fun malloc(size: SizeT): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMalloc")
+    MutPtr(wasiLibcVxworksMalloc(size.toLong()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksRealloc")
+private external fun wasiLibcVxworksRealloc(p0: Int, p1: Long): Int
 
 public actual fun realloc(p: MutPtr, size: SizeT): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksRealloc")
+    MutPtr(wasiLibcVxworksRealloc(p.rawAddress.toInt(), size.toLong()).toUInt().toLong())
 
-public actual fun free(p: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFree")
+@kotlin.wasm.WasmImport("libc", "libcVxworksFree")
+private external fun wasiLibcVxworksFree(p0: Int)
+
+public actual fun free(p: MutPtr) {
+    wasiLibcVxworksFree(p.rawAddress.toInt())
+}
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksAbort")
-private external fun wasiLibcVxworksAbort(): Unit
+private external fun wasiLibcVxworksAbort()
 
 public actual fun abort(): Nothing {
     wasiLibcVxworksAbort()
-    error("C noreturn function libcVxworksAbort returned")
+    kmAbort()
 }
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksExit")
-private external fun wasiLibcVxworksExit(status: Int): Unit
+private external fun wasiLibcVxworksExit(p0: Int)
 
 public actual fun exit(status: CInt): Nothing {
     wasiLibcVxworksExit(status)
-    error("C noreturn function libcVxworksExit returned")
+    kmAbort()
 }
 
-public actual fun atexit(cb: AtexitCbCallback): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksAtexit")
+@kotlin.wasm.WasmImport("libc", "libcVxworksAtexit")
+private external fun wasiLibcVxworksAtexit(p0: Int): Int
+
+public actual fun atexit(cb: CFnPtr): CInt =
+    wasiLibcVxworksAtexit(cb.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksSystem")
+private external fun wasiLibcVxworksSystem(p0: Int): Int
 
 public actual fun system(s: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSystem")
+    wasiLibcVxworksSystem(s.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksGetenv")
+private external fun wasiLibcVxworksGetenv(p0: Int): Int
 
 public actual fun getenv(s: ConstPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksGetenv")
+    MutPtr(wasiLibcVxworksGetenv(s.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksCfgetospeed")
+private external fun wasiLibcVxworksCfgetospeed(p0: Int): Int
 
 public actual fun cfgetospeed(termios: ConstPtr): SpeedT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksCfgetospeed")
+    wasiLibcVxworksCfgetospeed(termios.rawAddress.toInt()).toUInt()
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksCfmakeraw")
+private external fun wasiLibcVxworksCfmakeraw(p0: Int): Int
 
 public actual fun cfmakeraw(termios: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksCfmakeraw")
+    wasiLibcVxworksCfmakeraw(termios.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksCfsetispeed")
+private external fun wasiLibcVxworksCfsetispeed(p0: Int, p1: Int): Int
 
 public actual fun cfsetispeed(termios: MutPtr, speed: SpeedT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksCfsetispeed")
+    wasiLibcVxworksCfsetispeed(termios.rawAddress.toInt(), speed.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksCfsetospeed")
+private external fun wasiLibcVxworksCfsetospeed(p0: Int, p1: Int): Int
 
 public actual fun cfsetospeed(termios: MutPtr, speed: SpeedT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksCfsetospeed")
+    wasiLibcVxworksCfsetospeed(termios.rawAddress.toInt(), speed.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrcpy")
+private external fun wasiLibcVxworksStrcpy(p0: Int, p1: Int): Int
 
 public actual fun strcpy(dst: MutPtr, src: ConstPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrcpy")
+    MutPtr(wasiLibcVxworksStrcpy(dst.rawAddress.toInt(), src.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrncpy")
+private external fun wasiLibcVxworksStrncpy(p0: Int, p1: Int, p2: Long): Int
 
 public actual fun strncpy(dst: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrncpy")
+    MutPtr(wasiLibcVxworksStrncpy(dst.rawAddress.toInt(), src.rawAddress.toInt(), n.toLong()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrcat")
+private external fun wasiLibcVxworksStrcat(p0: Int, p1: Int): Int
 
 public actual fun strcat(s: MutPtr, ct: ConstPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrcat")
+    MutPtr(wasiLibcVxworksStrcat(s.rawAddress.toInt(), ct.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrncat")
+private external fun wasiLibcVxworksStrncat(p0: Int, p1: Int, p2: Long): Int
 
 public actual fun strncat(s: MutPtr, ct: ConstPtr, n: SizeT): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrncat")
+    MutPtr(wasiLibcVxworksStrncat(s.rawAddress.toInt(), ct.rawAddress.toInt(), n.toLong()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrcmp")
+private external fun wasiLibcVxworksStrcmp(p0: Int, p1: Int): Int
 
 public actual fun strcmp(cs: ConstPtr, ct: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrcmp")
+    wasiLibcVxworksStrcmp(cs.rawAddress.toInt(), ct.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrncmp")
+private external fun wasiLibcVxworksStrncmp(p0: Int, p1: Int, p2: Long): Int
 
 public actual fun strncmp(cs: ConstPtr, ct: ConstPtr, n: SizeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrncmp")
+    wasiLibcVxworksStrncmp(cs.rawAddress.toInt(), ct.rawAddress.toInt(), n.toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrcoll")
+private external fun wasiLibcVxworksStrcoll(p0: Int, p1: Int): Int
 
 public actual fun strcoll(cs: ConstPtr, ct: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrcoll")
+    wasiLibcVxworksStrcoll(cs.rawAddress.toInt(), ct.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrchr")
+private external fun wasiLibcVxworksStrchr(p0: Int, p1: Int): Int
 
 public actual fun strchr(cs: ConstPtr, c: CInt): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrchr")
+    MutPtr(wasiLibcVxworksStrchr(cs.rawAddress.toInt(), c).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrrchr")
+private external fun wasiLibcVxworksStrrchr(p0: Int, p1: Int): Int
 
 public actual fun strrchr(cs: ConstPtr, c: CInt): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrrchr")
+    MutPtr(wasiLibcVxworksStrrchr(cs.rawAddress.toInt(), c).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrspn")
+private external fun wasiLibcVxworksStrspn(p0: Int, p1: Int): Long
 
 public actual fun strspn(cs: ConstPtr, ct: ConstPtr): SizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrspn")
+    wasiLibcVxworksStrspn(cs.rawAddress.toInt(), ct.rawAddress.toInt()).toULong()
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrcspn")
+private external fun wasiLibcVxworksStrcspn(p0: Int, p1: Int): Long
 
 public actual fun strcspn(cs: ConstPtr, ct: ConstPtr): SizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrcspn")
+    wasiLibcVxworksStrcspn(cs.rawAddress.toInt(), ct.rawAddress.toInt()).toULong()
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrdup")
+private external fun wasiLibcVxworksStrdup(p0: Int): Int
 
 public actual fun strdup(cs: ConstPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrdup")
+    MutPtr(wasiLibcVxworksStrdup(cs.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrpbrk")
+private external fun wasiLibcVxworksStrpbrk(p0: Int, p1: Int): Int
 
 public actual fun strpbrk(cs: ConstPtr, ct: ConstPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrpbrk")
+    MutPtr(wasiLibcVxworksStrpbrk(cs.rawAddress.toInt(), ct.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrstr")
+private external fun wasiLibcVxworksStrstr(p0: Int, p1: Int): Int
 
 public actual fun strstr(cs: ConstPtr, ct: ConstPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrstr")
+    MutPtr(wasiLibcVxworksStrstr(cs.rawAddress.toInt(), ct.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrcasecmp")
+private external fun wasiLibcVxworksStrcasecmp(p0: Int, p1: Int): Int
 
 public actual fun strcasecmp(s1: ConstPtr, s2: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrcasecmp")
+    wasiLibcVxworksStrcasecmp(s1.rawAddress.toInt(), s2.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrncasecmp")
+private external fun wasiLibcVxworksStrncasecmp(p0: Int, p1: Int, p2: Long): Int
 
 public actual fun strncasecmp(s1: ConstPtr, s2: ConstPtr, n: SizeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrncasecmp")
+    wasiLibcVxworksStrncasecmp(s1.rawAddress.toInt(), s2.rawAddress.toInt(), n.toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrlen")
+private external fun wasiLibcVxworksStrlen(p0: Int): Long
 
 public actual fun strlen(cs: ConstPtr): SizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrlen")
+    wasiLibcVxworksStrlen(cs.rawAddress.toInt()).toULong()
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrnlen")
+private external fun wasiLibcVxworksStrnlen(p0: Int, p1: Long): Long
 
 public actual fun strnlen(cs: ConstPtr, n: SizeT): SizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrnlen")
+    wasiLibcVxworksStrnlen(cs.rawAddress.toInt(), n.toLong()).toULong()
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrerror")
+private external fun wasiLibcVxworksStrerror(p0: Int): Int
 
 public actual fun strerror(n: CInt): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrerror")
+    MutPtr(wasiLibcVxworksStrerror(n).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrtok")
+private external fun wasiLibcVxworksStrtok(p0: Int, p1: Int): Int
 
 public actual fun strtok(s: MutPtr, t: ConstPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrtok")
+    MutPtr(wasiLibcVxworksStrtok(s.rawAddress.toInt(), t.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrxfrm")
+private external fun wasiLibcVxworksStrxfrm(p0: Int, p1: Int, p2: Long): Long
 
 public actual fun strxfrm(s: MutPtr, ct: ConstPtr, n: SizeT): SizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrxfrm")
+    wasiLibcVxworksStrxfrm(s.rawAddress.toInt(), ct.rawAddress.toInt(), n.toLong()).toULong()
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksWcslen")
+private external fun wasiLibcVxworksWcslen(p0: Int): Long
 
 public actual fun wcslen(buf: ConstPtr): SizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksWcslen")
+    wasiLibcVxworksWcslen(buf.rawAddress.toInt()).toULong()
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksWcstombs")
+private external fun wasiLibcVxworksWcstombs(p0: Int, p1: Int, p2: Long): Long
 
 public actual fun wcstombs(dest: MutPtr, src: ConstPtr, n: SizeT): SizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksWcstombs")
+    wasiLibcVxworksWcstombs(dest.rawAddress.toInt(), src.rawAddress.toInt(), n.toLong()).toULong()
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksMemchr")
+private external fun wasiLibcVxworksMemchr(p0: Int, p1: Int, p2: Long): Int
 
 public actual fun memchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMemchr")
+    MutPtr(wasiLibcVxworksMemchr(cx.rawAddress.toInt(), c, n.toLong()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksWmemchr")
+private external fun wasiLibcVxworksWmemchr(p0: Int, p1: Int, p2: Long): Int
 
 public actual fun wmemchr(cx: ConstPtr, c: WcharT, n: SizeT): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksWmemchr")
+    MutPtr(wasiLibcVxworksWmemchr(cx.rawAddress.toInt(), c.toInt(), n.toLong()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksMemcmp")
+private external fun wasiLibcVxworksMemcmp(p0: Int, p1: Int, p2: Long): Int
 
 public actual fun memcmp(cx: ConstPtr, ct: ConstPtr, n: SizeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMemcmp")
+    wasiLibcVxworksMemcmp(cx.rawAddress.toInt(), ct.rawAddress.toInt(), n.toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksMemcpy")
+private external fun wasiLibcVxworksMemcpy(p0: Int, p1: Int, p2: Long): Int
 
 public actual fun memcpy(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMemcpy")
+    MutPtr(wasiLibcVxworksMemcpy(dest.rawAddress.toInt(), src.rawAddress.toInt(), n.toLong()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksMemccpy")
+private external fun wasiLibcVxworksMemccpy(p0: Int, p1: Int, p2: Int, p3: Long): Int
 
 public actual fun memccpy(dest: MutPtr, src: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMemccpy")
+    MutPtr(wasiLibcVxworksMemccpy(dest.rawAddress.toInt(), src.rawAddress.toInt(), c, n.toLong()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksMemmove")
+private external fun wasiLibcVxworksMemmove(p0: Int, p1: Int, p2: Long): Int
 
 public actual fun memmove(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMemmove")
+    MutPtr(wasiLibcVxworksMemmove(dest.rawAddress.toInt(), src.rawAddress.toInt(), n.toLong()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksMemset")
+private external fun wasiLibcVxworksMemset(p0: Int, p1: Int, p2: Long): Int
 
 public actual fun memset(dest: MutPtr, c: CInt, n: SizeT): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMemset")
+    MutPtr(wasiLibcVxworksMemset(dest.rawAddress.toInt(), c, n.toLong()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksAlignedAlloc")
+private external fun wasiLibcVxworksAlignedAlloc(p0: Long, p1: Long): Int
 
 public actual fun alignedAlloc(alignment: SizeT, size: SizeT): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksAlignedAlloc")
+    MutPtr(wasiLibcVxworksAlignedAlloc(alignment.toLong(), size.toLong()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksUname")
+private external fun wasiLibcVxworksUname(p0: Int): Int
 
 public actual fun uname(buf: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksUname")
+    wasiLibcVxworksUname(buf.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksTimes")
+private external fun wasiLibcVxworksTimes(p0: Int): Long
 
 public actual fun times(buf: MutPtr): ClockT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksTimes")
+    wasiLibcVxworksTimes(buf.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksTcflush")
-private external fun wasiLibcVxworksTcflush(fd: Int, action: Int): Int
+private external fun wasiLibcVxworksTcflush(p0: Int, p1: Int): Int
 
 public actual fun tcflush(fd: CInt, action: CInt): CInt =
     wasiLibcVxworksTcflush(fd, action)
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksPclose")
+private external fun wasiLibcVxworksPclose(p0: Int): Int
+
 public actual fun pclose(stream: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPclose")
+    wasiLibcVxworksPclose(stream.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksMkdtemp")
+private external fun wasiLibcVxworksMkdtemp(p0: Int): Int
 
 public actual fun mkdtemp(template: MutPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMkdtemp")
+    MutPtr(wasiLibcVxworksMkdtemp(template.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksLinkat")
+private external fun wasiLibcVxworksLinkat(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int): Int
 
 public actual fun linkat(olddirfd: CInt, oldpath: ConstPtr, newdirfd: CInt, newpath: ConstPtr, flags: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksLinkat")
+    wasiLibcVxworksLinkat(olddirfd, oldpath.rawAddress.toInt(), newdirfd, newpath.rawAddress.toInt(), flags)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksUnlinkat")
+private external fun wasiLibcVxworksUnlinkat(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun unlinkat(dirfd: CInt, pathname: ConstPtr, flags: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksUnlinkat")
+    wasiLibcVxworksUnlinkat(dirfd, pathname.rawAddress.toInt(), flags)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksGetprotobyname")
+private external fun wasiLibcVxworksGetprotobyname(p0: Int): Int
 
 public actual fun getprotobyname(name: ConstPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksGetprotobyname")
+    MutPtr(wasiLibcVxworksGetprotobyname(name.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksGetprotobynumber")
+private external fun wasiLibcVxworksGetprotobynumber(p0: Int): Int
 
 public actual fun getprotobynumber(proto: CInt): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksGetprotobynumber")
+    MutPtr(wasiLibcVxworksGetprotobynumber(proto).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksGetservbyname")
+private external fun wasiLibcVxworksGetservbyname(p0: Int, p1: Int): Int
 
 public actual fun getservbyname(name: ConstPtr, proto: ConstPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksGetservbyname")
+    MutPtr(wasiLibcVxworksGetservbyname(name.rawAddress.toInt(), proto.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksFchownat")
+private external fun wasiLibcVxworksFchownat(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int): Int
 
 public actual fun fchownat(dirfd: CInt, pathname: ConstPtr, owner: UidT, group: GidT, flags: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFchownat")
+    wasiLibcVxworksFchownat(dirfd, pathname.rawAddress.toInt(), owner.toInt(), group.toInt(), flags)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksFprintf")
+private external fun wasiLibcVxworksFprintf(p0: Int, p1: Int, p2: Int, p3: Long, p4: Long, p5: Long, p6: Long): Int
 
 public actual fun fprintf(stream: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFprintf")
+    wasiLibcVxworksFprintf(stream.rawAddress.toInt(), format.rawAddress.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPrintf")
+private external fun wasiLibcVxworksPrintf(p0: Int, p1: Int, p2: Long, p3: Long, p4: Long, p5: Long): Int
 
 public actual fun printf(format: ConstPtr, vararg variadicArgs: Long): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPrintf")
+    wasiLibcVxworksPrintf(format.rawAddress.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksSnprintf")
+private external fun wasiLibcVxworksSnprintf(p0: Int, p1: Long, p2: Int, p3: Int, p4: Long, p5: Long, p6: Long, p7: Long): Int
 
 public actual fun snprintf(s: MutPtr, n: SizeT, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSnprintf")
+    wasiLibcVxworksSnprintf(s.rawAddress.toInt(), n.toLong(), format.rawAddress.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksSprintf")
+private external fun wasiLibcVxworksSprintf(p0: Int, p1: Int, p2: Int, p3: Long, p4: Long, p5: Long, p6: Long): Int
 
 public actual fun sprintf(s: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSprintf")
+    wasiLibcVxworksSprintf(s.rawAddress.toInt(), format.rawAddress.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksFscanf")
+private external fun wasiLibcVxworksFscanf(p0: Int, p1: Int, p2: Int, p3: Long, p4: Long, p5: Long, p6: Long): Int
 
 public actual fun fscanf(stream: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFscanf")
+    wasiLibcVxworksFscanf(stream.rawAddress.toInt(), format.rawAddress.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksScanf")
+private external fun wasiLibcVxworksScanf(p0: Int, p1: Int, p2: Long, p3: Long, p4: Long, p5: Long): Int
 
 public actual fun scanf(format: ConstPtr, vararg variadicArgs: Long): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksScanf")
+    wasiLibcVxworksScanf(format.rawAddress.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksSscanf")
+private external fun wasiLibcVxworksSscanf(p0: Int, p1: Int, p2: Int, p3: Long, p4: Long, p5: Long, p6: Long): Int
 
 public actual fun sscanf(s: ConstPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSscanf")
+    wasiLibcVxworksSscanf(s.rawAddress.toInt(), format.rawAddress.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksGetcharUnlocked")
 private external fun wasiLibcVxworksGetcharUnlocked(): Int
@@ -419,51 +714,74 @@ public actual fun getcharUnlocked(): CInt =
     wasiLibcVxworksGetcharUnlocked()
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksPutcharUnlocked")
-private external fun wasiLibcVxworksPutcharUnlocked(c: Int): Int
+private external fun wasiLibcVxworksPutcharUnlocked(p0: Int): Int
 
 public actual fun putcharUnlocked(c: CInt): CInt =
     wasiLibcVxworksPutcharUnlocked(c)
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksStat")
+private external fun wasiLibcVxworksStat(p0: Int, p1: Int): Int
+
 public actual fun stat(path: ConstPtr, buf: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStat")
+    wasiLibcVxworksStat(path.rawAddress.toInt(), buf.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksFdopen")
+private external fun wasiLibcVxworksFdopen(p0: Int, p1: Int): Int
 
 public actual fun fdopen(fd: CInt, mode: ConstPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFdopen")
+    MutPtr(wasiLibcVxworksFdopen(fd, mode.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksFileno")
+private external fun wasiLibcVxworksFileno(p0: Int): Int
 
 public actual fun fileno(stream: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFileno")
+    wasiLibcVxworksFileno(stream.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksCreat")
+private external fun wasiLibcVxworksCreat(p0: Int, p1: Int): Int
 
 public actual fun creat(path: ConstPtr, mode: ModeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksCreat")
+    wasiLibcVxworksCreat(path.rawAddress.toInt(), mode)
 
-public actual fun rewinddir(dirp: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksRewinddir")
+@kotlin.wasm.WasmImport("libc", "libcVxworksRewinddir")
+private external fun wasiLibcVxworksRewinddir(p0: Int)
+
+public actual fun rewinddir(dirp: MutPtr) {
+    wasiLibcVxworksRewinddir(dirp.rawAddress.toInt())
+}
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksFchown")
-private external fun wasiLibcVxworksFchown(fd: Int, owner: Int, group: Int): Int
+private external fun wasiLibcVxworksFchown(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun fchown(fd: CInt, owner: UidT, group: GidT): CInt =
     wasiLibcVxworksFchown(fd, owner.toInt(), group.toInt())
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksAccess")
+private external fun wasiLibcVxworksAccess(p0: Int, p1: Int): Int
+
 public actual fun access(path: ConstPtr, amode: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksAccess")
+    wasiLibcVxworksAccess(path.rawAddress.toInt(), amode)
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksAlarm")
-private external fun wasiLibcVxworksAlarm(seconds: Int): Int
+private external fun wasiLibcVxworksAlarm(p0: Int): Int
 
 public actual fun alarm(seconds: CUint): CUint =
     wasiLibcVxworksAlarm(seconds.toInt()).toUInt()
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksFchdir")
-private external fun wasiLibcVxworksFchdir(dirfd: Int): Int
+private external fun wasiLibcVxworksFchdir(p0: Int): Int
 
 public actual fun fchdir(dirfd: CInt): CInt =
     wasiLibcVxworksFchdir(dirfd)
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksChown")
+private external fun wasiLibcVxworksChown(p0: Int, p1: Int, p2: Int): Int
+
 public actual fun chown(path: ConstPtr, uid: UidT, gid: GidT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksChown")
+    wasiLibcVxworksChown(path.rawAddress.toInt(), uid.toInt(), gid.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksFpathconf")
-private external fun wasiLibcVxworksFpathconf(filedes: Int, name: Int): Long
+private external fun wasiLibcVxworksFpathconf(p0: Int, p1: Int): Long
 
 public actual fun fpathconf(filedes: CInt, name: CInt): CLong =
     wasiLibcVxworksFpathconf(filedes, name)
@@ -480,17 +798,29 @@ private external fun wasiLibcVxworksGeteuid(): Int
 public actual fun geteuid(): UidT =
     wasiLibcVxworksGeteuid().toUShort()
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksGetgroups")
+private external fun wasiLibcVxworksGetgroups(p0: Int, p1: Int): Int
+
 public actual fun getgroups(ngroupsMax: CInt, groups: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksGetgroups")
+    wasiLibcVxworksGetgroups(ngroupsMax, groups.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksGetlogin")
+private external fun wasiLibcVxworksGetlogin(): Int
 
 public actual fun getlogin(): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksGetlogin")
+    MutPtr(wasiLibcVxworksGetlogin().toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksGetopt")
+private external fun wasiLibcVxworksGetopt(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun getopt(argc: CInt, argv: ConstPtr, optstr: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksGetopt")
+    wasiLibcVxworksGetopt(argc, argv.rawAddress.toInt(), optstr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPathconf")
+private external fun wasiLibcVxworksPathconf(p0: Int, p1: Int): Long
 
 public actual fun pathconf(path: ConstPtr, name: CInt): CLong =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPathconf")
+    wasiLibcVxworksPathconf(path.rawAddress.toInt(), name)
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksPause")
 private external fun wasiLibcVxworksPause(): Int
@@ -499,46 +829,58 @@ public actual fun pause(): CInt =
     wasiLibcVxworksPause()
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksSeteuid")
-private external fun wasiLibcVxworksSeteuid(uid: Int): Int
+private external fun wasiLibcVxworksSeteuid(p0: Int): Int
 
 public actual fun seteuid(uid: UidT): CInt =
     wasiLibcVxworksSeteuid(uid.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksSetegid")
-private external fun wasiLibcVxworksSetegid(gid: Int): Int
+private external fun wasiLibcVxworksSetegid(p0: Int): Int
 
 public actual fun setegid(gid: GidT): CInt =
     wasiLibcVxworksSetegid(gid.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksSleep")
-private external fun wasiLibcVxworksSleep(secs: Int): Int
+private external fun wasiLibcVxworksSleep(p0: Int): Int
 
 public actual fun sleep(secs: CUint): CUint =
     wasiLibcVxworksSleep(secs.toInt()).toUInt()
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksTtyname")
+private external fun wasiLibcVxworksTtyname(p0: Int): Int
+
 public actual fun ttyname(fd: CInt): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksTtyname")
+    MutPtr(wasiLibcVxworksTtyname(fd).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksWait")
+private external fun wasiLibcVxworksWait(p0: Int): Int
 
 public actual fun wait(status: MutPtr): PidT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksWait")
+    wasiLibcVxworksWait(status.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksUmask")
-private external fun wasiLibcVxworksUmask(mask: Int): Int
+private external fun wasiLibcVxworksUmask(p0: Int): Int
 
 public actual fun umask(mask: ModeT): ModeT =
     wasiLibcVxworksUmask(mask)
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksMlock")
+private external fun wasiLibcVxworksMlock(p0: Int, p1: Long): Int
+
 public actual fun mlock(addr: ConstPtr, len: SizeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMlock")
+    wasiLibcVxworksMlock(addr.rawAddress.toInt(), len.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksMlockall")
-private external fun wasiLibcVxworksMlockall(flags: Int): Int
+private external fun wasiLibcVxworksMlockall(p0: Int): Int
 
 public actual fun mlockall(flags: CInt): CInt =
     wasiLibcVxworksMlockall(flags)
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksMunlock")
+private external fun wasiLibcVxworksMunlock(p0: Int, p1: Long): Int
+
 public actual fun munlock(addr: ConstPtr, len: SizeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMunlock")
+    wasiLibcVxworksMunlock(addr.rawAddress.toInt(), len.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksMunlockall")
 private external fun wasiLibcVxworksMunlockall(): Int
@@ -546,500 +888,914 @@ private external fun wasiLibcVxworksMunlockall(): Int
 public actual fun munlockall(): CInt =
     wasiLibcVxworksMunlockall()
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksMmap")
+private external fun wasiLibcVxworksMmap(p0: Int, p1: Long, p2: Int, p3: Int, p4: Int, p5: Long): Int
+
 public actual fun mmap(addr: MutPtr, len: SizeT, prot: CInt, flags: CInt, fd: CInt, offset: OffT): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMmap")
+    MutPtr(wasiLibcVxworksMmap(addr.rawAddress.toInt(), len.toLong(), prot, flags, fd, offset).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksMunmap")
+private external fun wasiLibcVxworksMunmap(p0: Int, p1: Long): Int
 
 public actual fun munmap(addr: MutPtr, len: SizeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMunmap")
+    wasiLibcVxworksMunmap(addr.rawAddress.toInt(), len.toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksMprotect")
+private external fun wasiLibcVxworksMprotect(p0: Int, p1: Long, p2: Int): Int
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMprotect")
+    wasiLibcVxworksMprotect(addr.rawAddress.toInt(), len.toLong(), prot)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksMsync")
+private external fun wasiLibcVxworksMsync(p0: Int, p1: Long, p2: Int): Int
 
 public actual fun msync(addr: MutPtr, len: SizeT, flags: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMsync")
+    wasiLibcVxworksMsync(addr.rawAddress.toInt(), len.toLong(), flags)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksTruncate")
+private external fun wasiLibcVxworksTruncate(p0: Int, p1: Long): Int
 
 public actual fun truncate(path: ConstPtr, length: OffT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksTruncate")
+    wasiLibcVxworksTruncate(path.rawAddress.toInt(), length)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksShmOpen")
+private external fun wasiLibcVxworksShmOpen(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun shmOpen(name: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksShmOpen")
+    wasiLibcVxworksShmOpen(name.rawAddress.toInt(), oflag, mode)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksShmUnlink")
+private external fun wasiLibcVxworksShmUnlink(p0: Int): Int
 
 public actual fun shmUnlink(name: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksShmUnlink")
+    wasiLibcVxworksShmUnlink(name.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksGettimeofday")
+private external fun wasiLibcVxworksGettimeofday(p0: Int, p1: Int): Int
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksGettimeofday")
+    wasiLibcVxworksGettimeofday(tp.rawAddress.toInt(), tz.rawAddress.toInt())
 
-public actual fun pthreadExit(value: MutPtr): Nothing =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadExit")
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadExit")
+private external fun wasiLibcVxworksPthreadExit(p0: Int)
+
+public actual fun pthreadExit(value: MutPtr): Nothing {
+    wasiLibcVxworksPthreadExit(value.rawAddress.toInt())
+    kmAbort()
+}
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadAttrSetdetachstate")
+private external fun wasiLibcVxworksPthreadAttrSetdetachstate(p0: Int, p1: Int): Int
 
 public actual fun pthreadAttrSetdetachstate(attr: MutPtr, state: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadAttrSetdetachstate")
+    wasiLibcVxworksPthreadAttrSetdetachstate(attr.rawAddress.toInt(), state)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadEqual")
+private external fun wasiLibcVxworksPthreadEqual(p0: Long, p1: Long): Int
 
 public actual fun pthreadEqual(t1: PthreadT, t2: PthreadT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadEqual")
+    wasiLibcVxworksPthreadEqual(t1.toLong(), t2.toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksStrerrorR")
+private external fun wasiLibcVxworksStrerrorR(p0: Int, p1: Int, p2: Long): Int
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksStrerrorR")
+    wasiLibcVxworksStrerrorR(errnum, buf.rawAddress.toInt(), buflen.toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksSigaddset")
+private external fun wasiLibcVxworksSigaddset(p0: Int, p1: Int): Int
 
 public actual fun sigaddset(set: MutPtr, signum: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSigaddset")
+    wasiLibcVxworksSigaddset(set.rawAddress.toInt(), signum)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksSigaction")
+private external fun wasiLibcVxworksSigaction(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun sigaction(signum: CInt, act: ConstPtr, oldact: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSigaction")
+    wasiLibcVxworksSigaction(signum, act.rawAddress.toInt(), oldact.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksUtimes")
+private external fun wasiLibcVxworksUtimes(p0: Int, p1: Int): Int
 
 public actual fun utimes(filename: ConstPtr, times: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksUtimes")
+    wasiLibcVxworksUtimes(filename.rawAddress.toInt(), times.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksFutimens")
+private external fun wasiLibcVxworksFutimens(p0: Int, p1: Int): Int
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFutimens")
+    wasiLibcVxworksFutimens(fd, times.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksUtimensat")
+private external fun wasiLibcVxworksUtimensat(p0: Int, p1: Int, p2: Int, p3: Int): Int
 
 public actual fun utimensat(dirfd: CInt, path: ConstPtr, times: ConstPtr, flag: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksUtimensat")
+    wasiLibcVxworksUtimensat(dirfd, path.rawAddress.toInt(), times.rawAddress.toInt(), flag)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksDlopen")
+private external fun wasiLibcVxworksDlopen(p0: Int, p1: Int): Int
 
 public actual fun dlopen(filename: ConstPtr, flag: CInt): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksDlopen")
+    MutPtr(wasiLibcVxworksDlopen(filename.rawAddress.toInt(), flag).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksDlerror")
+private external fun wasiLibcVxworksDlerror(): Int
 
 public actual fun dlerror(): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksDlerror")
+    MutPtr(wasiLibcVxworksDlerror().toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksDlsym")
+private external fun wasiLibcVxworksDlsym(p0: Int, p1: Int): Int
 
 public actual fun dlsym(handle: MutPtr, symbol: ConstPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksDlsym")
+    MutPtr(wasiLibcVxworksDlsym(handle.rawAddress.toInt(), symbol.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksDlclose")
+private external fun wasiLibcVxworksDlclose(p0: Int): Int
 
 public actual fun dlclose(handle: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksDlclose")
+    wasiLibcVxworksDlclose(handle.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksDladdr")
+private external fun wasiLibcVxworksDladdr(p0: Int, p1: Int): Int
 
 public actual fun dladdr(addr: MutPtr, info: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksDladdr")
+    wasiLibcVxworksDladdr(addr.rawAddress.toInt(), info.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksGmtimeR")
+private external fun wasiLibcVxworksGmtimeR(p0: Int, p1: Int): Int
 
 public actual fun gmtimeR(timeP: ConstPtr, result: MutPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksGmtimeR")
+    MutPtr(wasiLibcVxworksGmtimeR(timeP.rawAddress.toInt(), result.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksLocaltimeR")
+private external fun wasiLibcVxworksLocaltimeR(p0: Int, p1: Int): Int
 
 public actual fun localtimeR(timeP: ConstPtr, result: MutPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksLocaltimeR")
+    MutPtr(wasiLibcVxworksLocaltimeR(timeP.rawAddress.toInt(), result.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksMktime")
+private external fun wasiLibcVxworksMktime(p0: Int): Long
 
 public actual fun mktime(tm: MutPtr): TimeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMktime")
+    wasiLibcVxworksMktime(tm.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksTime")
+private external fun wasiLibcVxworksTime(p0: Int): Long
 
 public actual fun time(time: MutPtr): TimeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksTime")
+    wasiLibcVxworksTime(time.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksGmtime")
+private external fun wasiLibcVxworksGmtime(p0: Int): Int
 
 public actual fun gmtime(timeP: ConstPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksGmtime")
+    MutPtr(wasiLibcVxworksGmtime(timeP.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksLocaltime")
+private external fun wasiLibcVxworksLocaltime(p0: Int): Int
 
 public actual fun localtime(timeP: ConstPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksLocaltime")
+    MutPtr(wasiLibcVxworksLocaltime(timeP.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksTimegm")
+private external fun wasiLibcVxworksTimegm(p0: Int): Long
 
 public actual fun timegm(tm: MutPtr): TimeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksTimegm")
+    wasiLibcVxworksTimegm(tm.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksDifftime")
-private external fun wasiLibcVxworksDifftime(time1: Long, time0: Long): Double
+private external fun wasiLibcVxworksDifftime(p0: Long, p1: Long): Double
 
 public actual fun difftime(time1: TimeT, time0: TimeT): CDouble =
     wasiLibcVxworksDifftime(time1, time0)
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksGethostname")
+private external fun wasiLibcVxworksGethostname(p0: Int, p1: Long): Int
+
 public actual fun gethostname(name: MutPtr, len: SizeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksGethostname")
+    wasiLibcVxworksGethostname(name.rawAddress.toInt(), len.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksUsleep")
-private external fun wasiLibcVxworksUsleep(secs: Long): Int
+private external fun wasiLibcVxworksUsleep(p0: Long): Int
 
 public actual fun usleep(secs: UsecondsT): CInt =
     wasiLibcVxworksUsleep(secs.toLong())
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksPutenv")
+private external fun wasiLibcVxworksPutenv(p0: Int): Int
+
 public actual fun putenv(string: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPutenv")
+    wasiLibcVxworksPutenv(string.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksSetlocale")
+private external fun wasiLibcVxworksSetlocale(p0: Int, p1: Int): Int
 
 public actual fun setlocale(category: CInt, locale: ConstPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSetlocale")
+    MutPtr(wasiLibcVxworksSetlocale(category, locale.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksLocaleconv")
+private external fun wasiLibcVxworksLocaleconv(): Int
 
 public actual fun localeconv(): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksLocaleconv")
+    MutPtr(wasiLibcVxworksLocaleconv().toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksSigprocmask")
+private external fun wasiLibcVxworksSigprocmask(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun sigprocmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSigprocmask")
+    wasiLibcVxworksSigprocmask(how, set.rawAddress.toInt(), oldset.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksSigpending")
+private external fun wasiLibcVxworksSigpending(p0: Int): Int
 
 public actual fun sigpending(set: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSigpending")
+    wasiLibcVxworksSigpending(set.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksMkfifo")
+private external fun wasiLibcVxworksMkfifo(p0: Int, p1: Int): Int
 
 public actual fun mkfifo(path: ConstPtr, mode: ModeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMkfifo")
+    wasiLibcVxworksMkfifo(path.rawAddress.toInt(), mode)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksFseeko")
+private external fun wasiLibcVxworksFseeko(p0: Int, p1: Long, p2: Int): Int
 
 public actual fun fseeko(stream: MutPtr, offset: OffT, whence: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFseeko")
+    wasiLibcVxworksFseeko(stream.rawAddress.toInt(), offset, whence)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksFtello")
+private external fun wasiLibcVxworksFtello(p0: Int): Long
 
 public actual fun ftello(stream: MutPtr): OffT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFtello")
+    wasiLibcVxworksFtello(stream.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksMkstemp")
+private external fun wasiLibcVxworksMkstemp(p0: Int): Int
 
 public actual fun mkstemp(template: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMkstemp")
+    wasiLibcVxworksMkstemp(template.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksTmpnam")
+private external fun wasiLibcVxworksTmpnam(p0: Int): Int
 
 public actual fun tmpnam(ptr: MutPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksTmpnam")
+    MutPtr(wasiLibcVxworksTmpnam(ptr.rawAddress.toInt()).toUInt().toLong())
 
-public actual fun openlog(ident: ConstPtr, logopt: CInt, facility: CInt): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksOpenlog")
+@kotlin.wasm.WasmImport("libc", "libcVxworksOpenlog")
+private external fun wasiLibcVxworksOpenlog(p0: Int, p1: Int, p2: Int)
+
+public actual fun openlog(ident: ConstPtr, logopt: CInt, facility: CInt) {
+    wasiLibcVxworksOpenlog(ident.rawAddress.toInt(), logopt, facility)
+}
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksCloselog")
-private external fun wasiLibcVxworksCloselog(): Unit
+private external fun wasiLibcVxworksCloselog()
 
-public actual fun closelog(): Unit =
+public actual fun closelog() {
     wasiLibcVxworksCloselog()
+}
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksSetlogmask")
-private external fun wasiLibcVxworksSetlogmask(maskpri: Int): Int
+private external fun wasiLibcVxworksSetlogmask(p0: Int): Int
 
 public actual fun setlogmask(maskpri: CInt): CInt =
     wasiLibcVxworksSetlogmask(maskpri)
 
-public actual fun syslog(priority: CInt, message: ConstPtr, vararg variadicArgs: Long): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSyslog")
+@kotlin.wasm.WasmImport("libc", "libcVxworksSyslog")
+private external fun wasiLibcVxworksSyslog(p0: Int, p1: Int, p2: Int, p3: Long, p4: Long, p5: Long, p6: Long)
+
+public actual fun syslog(priority: CInt, message: ConstPtr, vararg variadicArgs: Long) {
+    wasiLibcVxworksSyslog(priority, message.rawAddress.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+}
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksGetline")
+private external fun wasiLibcVxworksGetline(p0: Int, p1: Int, p2: Int): Long
 
 public actual fun getline(lineptr: MutPtr, n: MutPtr, stream: MutPtr): SsizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksGetline")
+    wasiLibcVxworksGetline(lineptr.rawAddress.toInt(), n.rawAddress.toInt(), stream.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksTcsetattr")
+private external fun wasiLibcVxworksTcsetattr(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun tcsetattr(fd: CInt, optionalActions: CInt, termios: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksTcsetattr")
+    wasiLibcVxworksTcsetattr(fd, optionalActions, termios.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksTcgetattr")
+private external fun wasiLibcVxworksTcgetattr(p0: Int, p1: Int): Int
 
 public actual fun tcgetattr(fd: CInt, termios: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksTcgetattr")
+    wasiLibcVxworksTcgetattr(fd, termios.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksTcsendbreak")
-private external fun wasiLibcVxworksTcsendbreak(fd: Int, duration: Int): Int
+private external fun wasiLibcVxworksTcsendbreak(p0: Int, p1: Int): Int
 
 public actual fun tcsendbreak(fd: CInt, duration: CInt): CInt =
     wasiLibcVxworksTcsendbreak(fd, duration)
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksConfstr")
+private external fun wasiLibcVxworksConfstr(p0: Int, p1: Int, p2: Long): Long
+
 public actual fun confstr(name: CInt, buf: MutPtr, len: SizeT): SizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksConfstr")
+    wasiLibcVxworksConfstr(name, buf.rawAddress.toInt(), len.toLong()).toULong()
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksFnmatch")
+private external fun wasiLibcVxworksFnmatch(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun fnmatch(pattern: ConstPtr, name: ConstPtr, flags: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFnmatch")
+    wasiLibcVxworksFnmatch(pattern.rawAddress.toInt(), name.rawAddress.toInt(), flags)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksSymlinkat")
+private external fun wasiLibcVxworksSymlinkat(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun symlinkat(target: ConstPtr, newdirfd: CInt, linkpath: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSymlinkat")
+    wasiLibcVxworksSymlinkat(target.rawAddress.toInt(), newdirfd, linkpath.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksFchmodat")
+private external fun wasiLibcVxworksFchmodat(p0: Int, p1: Int, p2: Int, p3: Int): Int
 
 public actual fun fchmodat(dirfd: CInt, pathname: ConstPtr, mode: ModeT, flags: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFchmodat")
+    wasiLibcVxworksFchmodat(dirfd, pathname.rawAddress.toInt(), mode, flags)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksUtime")
+private external fun wasiLibcVxworksUtime(p0: Int, p1: Int): Int
 
 public actual fun utime(file: ConstPtr, buf: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksUtime")
+    wasiLibcVxworksUtime(file.rawAddress.toInt(), buf.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksMemalign")
+private external fun wasiLibcVxworksMemalign(p0: Long, p1: Long): Int
 
 public actual fun memalign(blockSize: SizeT, sizeArg: SizeT): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMemalign")
+    MutPtr(wasiLibcVxworksMemalign(blockSize.toLong(), sizeArg.toLong()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksGetcwd")
+private external fun wasiLibcVxworksGetcwd(p0: Int, p1: Long): Int
 
 public actual fun getcwd(buf: MutPtr, size: SizeT): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksGetcwd")
+    MutPtr(wasiLibcVxworksGetcwd(buf.rawAddress.toInt(), size.toLong()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksChdir")
+private external fun wasiLibcVxworksChdir(p0: Int): Int
 
 public actual fun chdir(attr: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksChdir")
+    wasiLibcVxworksChdir(attr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadMutexattrInit")
+private external fun wasiLibcVxworksPthreadMutexattrInit(p0: Int): Int
 
 public actual fun pthreadMutexattrInit(attr: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadMutexattrInit")
+    wasiLibcVxworksPthreadMutexattrInit(attr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadMutexattrDestroy")
+private external fun wasiLibcVxworksPthreadMutexattrDestroy(p0: Int): Int
 
 public actual fun pthreadMutexattrDestroy(attr: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadMutexattrDestroy")
+    wasiLibcVxworksPthreadMutexattrDestroy(attr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadMutexattrSettype")
+private external fun wasiLibcVxworksPthreadMutexattrSettype(p0: Int, p1: Int): Int
 
 public actual fun pthreadMutexattrSettype(pAttr: MutPtr, pType: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadMutexattrSettype")
+    wasiLibcVxworksPthreadMutexattrSettype(pAttr.rawAddress.toInt(), pType)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadMutexInit")
+private external fun wasiLibcVxworksPthreadMutexInit(p0: Int, p1: Int): Int
 
 public actual fun pthreadMutexInit(mutex: MutPtr, attr: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadMutexInit")
+    wasiLibcVxworksPthreadMutexInit(mutex.rawAddress.toInt(), attr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadMutexDestroy")
+private external fun wasiLibcVxworksPthreadMutexDestroy(p0: Int): Int
 
 public actual fun pthreadMutexDestroy(mutex: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadMutexDestroy")
+    wasiLibcVxworksPthreadMutexDestroy(mutex.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadMutexLock")
+private external fun wasiLibcVxworksPthreadMutexLock(p0: Int): Int
 
 public actual fun pthreadMutexLock(mutex: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadMutexLock")
+    wasiLibcVxworksPthreadMutexLock(mutex.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadMutexTrylock")
+private external fun wasiLibcVxworksPthreadMutexTrylock(p0: Int): Int
 
 public actual fun pthreadMutexTrylock(mutex: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadMutexTrylock")
+    wasiLibcVxworksPthreadMutexTrylock(mutex.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadMutexTimedlock")
+private external fun wasiLibcVxworksPthreadMutexTimedlock(p0: Int, p1: Int): Int
 
 public actual fun pthreadMutexTimedlock(attr: MutPtr, spec: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadMutexTimedlock")
+    wasiLibcVxworksPthreadMutexTimedlock(attr.rawAddress.toInt(), spec.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadMutexUnlock")
+private external fun wasiLibcVxworksPthreadMutexUnlock(p0: Int): Int
 
 public actual fun pthreadMutexUnlock(mutex: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadMutexUnlock")
+    wasiLibcVxworksPthreadMutexUnlock(mutex.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadAttrSetname")
+private external fun wasiLibcVxworksPthreadAttrSetname(p0: Int, p1: Int): Int
 
 public actual fun pthreadAttrSetname(pAttr: MutPtr, name: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadAttrSetname")
+    wasiLibcVxworksPthreadAttrSetname(pAttr.rawAddress.toInt(), name.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadAttrSetstacksize")
+private external fun wasiLibcVxworksPthreadAttrSetstacksize(p0: Int, p1: Long): Int
 
 public actual fun pthreadAttrSetstacksize(attr: MutPtr, stacksize: SizeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadAttrSetstacksize")
+    wasiLibcVxworksPthreadAttrSetstacksize(attr.rawAddress.toInt(), stacksize.toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadAttrGetstacksize")
+private external fun wasiLibcVxworksPthreadAttrGetstacksize(p0: Int, p1: Int): Int
 
 public actual fun pthreadAttrGetstacksize(attr: ConstPtr, size: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadAttrGetstacksize")
+    wasiLibcVxworksPthreadAttrGetstacksize(attr.rawAddress.toInt(), size.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadAttrInit")
+private external fun wasiLibcVxworksPthreadAttrInit(p0: Int): Int
 
 public actual fun pthreadAttrInit(attr: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadAttrInit")
+    wasiLibcVxworksPthreadAttrInit(attr.rawAddress.toInt())
 
-public actual fun pthreadCreate(pThread: MutPtr, pAttr: ConstPtr, startRoutine: PthreadCreateStartRoutineCallback, value: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadCreate")
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadCreate")
+private external fun wasiLibcVxworksPthreadCreate(p0: Int, p1: Int, p2: Int, p3: Int): Int
+
+public actual fun pthreadCreate(pThread: MutPtr, pAttr: ConstPtr, startRoutine: CFnPtr, value: MutPtr): CInt =
+    wasiLibcVxworksPthreadCreate(pThread.rawAddress.toInt(), pAttr.rawAddress.toInt(), startRoutine.rawAddress.toInt(), value.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadSetschedparam")
+private external fun wasiLibcVxworksPthreadSetschedparam(p0: Long, p1: Int, p2: Int): Int
 
 public actual fun pthreadSetschedparam(native: PthreadT, policy: CInt, param: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadSetschedparam")
+    wasiLibcVxworksPthreadSetschedparam(native.toLong(), policy, param.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadGetschedparam")
+private external fun wasiLibcVxworksPthreadGetschedparam(p0: Long, p1: Int, p2: Int): Int
 
 public actual fun pthreadGetschedparam(native: PthreadT, policy: MutPtr, param: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadGetschedparam")
+    wasiLibcVxworksPthreadGetschedparam(native.toLong(), policy.rawAddress.toInt(), param.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadAttrSetinheritsched")
+private external fun wasiLibcVxworksPthreadAttrSetinheritsched(p0: Int, p1: Int): Int
 
 public actual fun pthreadAttrSetinheritsched(attr: MutPtr, inheritsched: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadAttrSetinheritsched")
+    wasiLibcVxworksPthreadAttrSetinheritsched(attr.rawAddress.toInt(), inheritsched)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadAttrSetschedpolicy")
+private external fun wasiLibcVxworksPthreadAttrSetschedpolicy(p0: Int, p1: Int): Int
 
 public actual fun pthreadAttrSetschedpolicy(attr: MutPtr, policy: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadAttrSetschedpolicy")
+    wasiLibcVxworksPthreadAttrSetschedpolicy(attr.rawAddress.toInt(), policy)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadAttrDestroy")
+private external fun wasiLibcVxworksPthreadAttrDestroy(p0: Int): Int
 
 public actual fun pthreadAttrDestroy(thread: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadAttrDestroy")
+    wasiLibcVxworksPthreadAttrDestroy(thread.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadDetach")
+private external fun wasiLibcVxworksPthreadDetach(p0: Long): Int
 
 public actual fun pthreadDetach(thread: PthreadT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadDetach")
+    wasiLibcVxworksPthreadDetach(thread.toLong())
 
-public actual fun pthreadAtfork(prepare: AtexitCbCallback?, parent: AtexitCbCallback?, child: AtexitCbCallback?): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadAtfork")
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadAtfork")
+private external fun wasiLibcVxworksPthreadAtfork(p0: Int, p1: Int, p2: Int): Int
+
+public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
+    wasiLibcVxworksPthreadAtfork((prepare?.rawAddress ?: 0L).toInt(), (parent?.rawAddress ?: 0L).toInt(), (child?.rawAddress ?: 0L).toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksFstat")
+private external fun wasiLibcVxworksFstat(p0: Int, p1: Int): Int
 
 public actual fun fstat(fildes: CInt, buf: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFstat")
+    wasiLibcVxworksFstat(fildes, buf.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksLstat")
+private external fun wasiLibcVxworksLstat(p0: Int, p1: Int): Int
 
 public actual fun lstat(path: ConstPtr, buf: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksLstat")
+    wasiLibcVxworksLstat(path.rawAddress.toInt(), buf.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksFtruncate")
-private external fun wasiLibcVxworksFtruncate(fd: Int, length: Long): Int
+private external fun wasiLibcVxworksFtruncate(p0: Int, p1: Long): Int
 
 public actual fun ftruncate(fd: CInt, length: OffT): CInt =
     wasiLibcVxworksFtruncate(fd, length)
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksReaddirR")
+private external fun wasiLibcVxworksReaddirR(p0: Int, p1: Int, p2: Int): Int
+
 public actual fun readdirR(pDir: MutPtr, entry: MutPtr, result: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksReaddirR")
+    wasiLibcVxworksReaddirR(pDir.rawAddress.toInt(), entry.rawAddress.toInt(), result.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksReaddir")
+private external fun wasiLibcVxworksReaddir(p0: Int): Int
 
 public actual fun readdir(pDir: MutPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksReaddir")
+    MutPtr(wasiLibcVxworksReaddir(pDir.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksOpen")
+private external fun wasiLibcVxworksOpen(p0: Int, p1: Int, p2: Int, p3: Long, p4: Long, p5: Long, p6: Long): Int
 
 public actual fun open(path: ConstPtr, oflag: CInt, vararg variadicArgs: Long): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksOpen")
+    wasiLibcVxworksOpen(path.rawAddress.toInt(), oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPoll")
+private external fun wasiLibcVxworksPoll(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun poll(fds: MutPtr, nfds: NfdsT, timeout: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPoll")
+    wasiLibcVxworksPoll(fds.rawAddress.toInt(), nfds.toInt(), timeout)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadCondattrInit")
+private external fun wasiLibcVxworksPthreadCondattrInit(p0: Int): Int
 
 public actual fun pthreadCondattrInit(attr: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadCondattrInit")
+    wasiLibcVxworksPthreadCondattrInit(attr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadCondattrDestroy")
+private external fun wasiLibcVxworksPthreadCondattrDestroy(p0: Int): Int
 
 public actual fun pthreadCondattrDestroy(attr: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadCondattrDestroy")
+    wasiLibcVxworksPthreadCondattrDestroy(attr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadCondattrGetclock")
+private external fun wasiLibcVxworksPthreadCondattrGetclock(p0: Int, p1: Int): Int
 
 public actual fun pthreadCondattrGetclock(pAttr: ConstPtr, pClockId: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadCondattrGetclock")
+    wasiLibcVxworksPthreadCondattrGetclock(pAttr.rawAddress.toInt(), pClockId.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadCondattrSetclock")
+private external fun wasiLibcVxworksPthreadCondattrSetclock(p0: Int, p1: Int): Int
 
 public actual fun pthreadCondattrSetclock(pAttr: MutPtr, clockId: ClockidT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadCondattrSetclock")
+    wasiLibcVxworksPthreadCondattrSetclock(pAttr.rawAddress.toInt(), clockId)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadCondInit")
+private external fun wasiLibcVxworksPthreadCondInit(p0: Int, p1: Int): Int
 
 public actual fun pthreadCondInit(cond: MutPtr, attr: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadCondInit")
+    wasiLibcVxworksPthreadCondInit(cond.rawAddress.toInt(), attr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadCondDestroy")
+private external fun wasiLibcVxworksPthreadCondDestroy(p0: Int): Int
 
 public actual fun pthreadCondDestroy(cond: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadCondDestroy")
+    wasiLibcVxworksPthreadCondDestroy(cond.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadCondSignal")
+private external fun wasiLibcVxworksPthreadCondSignal(p0: Int): Int
 
 public actual fun pthreadCondSignal(cond: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadCondSignal")
+    wasiLibcVxworksPthreadCondSignal(cond.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadCondBroadcast")
+private external fun wasiLibcVxworksPthreadCondBroadcast(p0: Int): Int
 
 public actual fun pthreadCondBroadcast(cond: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadCondBroadcast")
+    wasiLibcVxworksPthreadCondBroadcast(cond.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadCondWait")
+private external fun wasiLibcVxworksPthreadCondWait(p0: Int, p1: Int): Int
 
 public actual fun pthreadCondWait(cond: MutPtr, mutex: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadCondWait")
+    wasiLibcVxworksPthreadCondWait(cond.rawAddress.toInt(), mutex.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadRwlockattrInit")
+private external fun wasiLibcVxworksPthreadRwlockattrInit(p0: Int): Int
 
 public actual fun pthreadRwlockattrInit(attr: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadRwlockattrInit")
+    wasiLibcVxworksPthreadRwlockattrInit(attr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadRwlockattrDestroy")
+private external fun wasiLibcVxworksPthreadRwlockattrDestroy(p0: Int): Int
 
 public actual fun pthreadRwlockattrDestroy(attr: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadRwlockattrDestroy")
+    wasiLibcVxworksPthreadRwlockattrDestroy(attr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadRwlockattrSetmaxreaders")
+private external fun wasiLibcVxworksPthreadRwlockattrSetmaxreaders(p0: Int, p1: Int): Int
 
 public actual fun pthreadRwlockattrSetmaxreaders(attr: MutPtr, attr2: CUint): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadRwlockattrSetmaxreaders")
+    wasiLibcVxworksPthreadRwlockattrSetmaxreaders(attr.rawAddress.toInt(), attr2.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadRwlockInit")
+private external fun wasiLibcVxworksPthreadRwlockInit(p0: Int, p1: Int): Int
 
 public actual fun pthreadRwlockInit(attr: MutPtr, host: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadRwlockInit")
+    wasiLibcVxworksPthreadRwlockInit(attr.rawAddress.toInt(), host.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadRwlockDestroy")
+private external fun wasiLibcVxworksPthreadRwlockDestroy(p0: Int): Int
 
 public actual fun pthreadRwlockDestroy(attr: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadRwlockDestroy")
+    wasiLibcVxworksPthreadRwlockDestroy(attr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadRwlockRdlock")
+private external fun wasiLibcVxworksPthreadRwlockRdlock(p0: Int): Int
 
 public actual fun pthreadRwlockRdlock(attr: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadRwlockRdlock")
+    wasiLibcVxworksPthreadRwlockRdlock(attr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadRwlockTryrdlock")
+private external fun wasiLibcVxworksPthreadRwlockTryrdlock(p0: Int): Int
 
 public actual fun pthreadRwlockTryrdlock(attr: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadRwlockTryrdlock")
+    wasiLibcVxworksPthreadRwlockTryrdlock(attr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadRwlockTimedrdlock")
+private external fun wasiLibcVxworksPthreadRwlockTimedrdlock(p0: Int, p1: Int): Int
 
 public actual fun pthreadRwlockTimedrdlock(attr: MutPtr, host: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadRwlockTimedrdlock")
+    wasiLibcVxworksPthreadRwlockTimedrdlock(attr.rawAddress.toInt(), host.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadRwlockWrlock")
+private external fun wasiLibcVxworksPthreadRwlockWrlock(p0: Int): Int
 
 public actual fun pthreadRwlockWrlock(attr: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadRwlockWrlock")
+    wasiLibcVxworksPthreadRwlockWrlock(attr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadRwlockTrywrlock")
+private external fun wasiLibcVxworksPthreadRwlockTrywrlock(p0: Int): Int
 
 public actual fun pthreadRwlockTrywrlock(attr: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadRwlockTrywrlock")
+    wasiLibcVxworksPthreadRwlockTrywrlock(attr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadRwlockTimedwrlock")
+private external fun wasiLibcVxworksPthreadRwlockTimedwrlock(p0: Int, p1: Int): Int
 
 public actual fun pthreadRwlockTimedwrlock(attr: MutPtr, host: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadRwlockTimedwrlock")
+    wasiLibcVxworksPthreadRwlockTimedwrlock(attr.rawAddress.toInt(), host.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadRwlockUnlock")
+private external fun wasiLibcVxworksPthreadRwlockUnlock(p0: Int): Int
 
 public actual fun pthreadRwlockUnlock(attr: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadRwlockUnlock")
+    wasiLibcVxworksPthreadRwlockUnlock(attr.rawAddress.toInt())
 
-public actual fun pthreadKeyCreate(key: MutPtr, dtor: PthreadKeyCreateDtorCallback?): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadKeyCreate")
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadKeyCreate")
+private external fun wasiLibcVxworksPthreadKeyCreate(p0: Int, p1: Int): Int
+
+public actual fun pthreadKeyCreate(key: MutPtr, dtor: CFnPtr?): CInt =
+    wasiLibcVxworksPthreadKeyCreate(key.rawAddress.toInt(), (dtor?.rawAddress ?: 0L).toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksPthreadKeyDelete")
-private external fun wasiLibcVxworksPthreadKeyDelete(key: Long): Int
+private external fun wasiLibcVxworksPthreadKeyDelete(p0: Long): Int
 
 public actual fun pthreadKeyDelete(key: PthreadKeyT): CInt =
     wasiLibcVxworksPthreadKeyDelete(key.toLong())
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadSetspecific")
+private external fun wasiLibcVxworksPthreadSetspecific(p0: Long, p1: Int): Int
+
 public actual fun pthreadSetspecific(key: PthreadKeyT, value: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadSetspecific")
+    wasiLibcVxworksPthreadSetspecific(key.toLong(), value.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadGetspecific")
+private external fun wasiLibcVxworksPthreadGetspecific(p0: Long): Int
 
 public actual fun pthreadGetspecific(key: PthreadKeyT): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadGetspecific")
+    MutPtr(wasiLibcVxworksPthreadGetspecific(key.toLong()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadCondTimedwait")
+private external fun wasiLibcVxworksPthreadCondTimedwait(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun pthreadCondTimedwait(cond: MutPtr, mutex: MutPtr, abstime: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadCondTimedwait")
+    wasiLibcVxworksPthreadCondTimedwait(cond.rawAddress.toInt(), mutex.rawAddress.toInt(), abstime.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadAttrGetname")
+private external fun wasiLibcVxworksPthreadAttrGetname(p0: Int, p1: Int): Int
 
 public actual fun pthreadAttrGetname(attr: MutPtr, name: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadAttrGetname")
+    wasiLibcVxworksPthreadAttrGetname(attr.rawAddress.toInt(), name.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadJoin")
+private external fun wasiLibcVxworksPthreadJoin(p0: Long, p1: Int): Int
 
 public actual fun pthreadJoin(thread: PthreadT, status: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadJoin")
+    wasiLibcVxworksPthreadJoin(thread.toLong(), status.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadSelf")
+private external fun wasiLibcVxworksPthreadSelf(): Long
 
 public actual fun pthreadSelf(): PthreadT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadSelf")
+    wasiLibcVxworksPthreadSelf().toULong()
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksClockGettime")
+private external fun wasiLibcVxworksClockGettime(p0: Int, p1: Int): Int
 
 public actual fun clockGettime(clockId: ClockidT, tp: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksClockGettime")
+    wasiLibcVxworksClockGettime(clockId, tp.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksClockSettime")
+private external fun wasiLibcVxworksClockSettime(p0: Int, p1: Int): Int
 
 public actual fun clockSettime(clockId: ClockidT, tp: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksClockSettime")
+    wasiLibcVxworksClockSettime(clockId, tp.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksClockGetres")
+private external fun wasiLibcVxworksClockGetres(p0: Int, p1: Int): Int
 
 public actual fun clockGetres(clockId: ClockidT, res: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksClockGetres")
+    wasiLibcVxworksClockGetres(clockId, res.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksClockNanosleep")
+private external fun wasiLibcVxworksClockNanosleep(p0: Int, p1: Int, p2: Int, p3: Int): Int
 
 public actual fun clockNanosleep(clockId: ClockidT, flags: CInt, rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksClockNanosleep")
+    wasiLibcVxworksClockNanosleep(clockId, flags, rqtp.rawAddress.toInt(), rmtp.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksNanosleep")
+private external fun wasiLibcVxworksNanosleep(p0: Int, p1: Int): Int
 
 public actual fun nanosleep(rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksNanosleep")
+    wasiLibcVxworksNanosleep(rqtp.rawAddress.toInt(), rmtp.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksAccept")
+private external fun wasiLibcVxworksAccept(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun accept(s: CInt, addr: MutPtr, addrlen: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksAccept")
+    wasiLibcVxworksAccept(s, addr.rawAddress.toInt(), addrlen.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksBind")
+private external fun wasiLibcVxworksBind(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun bind(fd: CInt, addr: ConstPtr, len: SocklenT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksBind")
+    wasiLibcVxworksBind(fd, addr.rawAddress.toInt(), len.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksConnect")
+private external fun wasiLibcVxworksConnect(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun connect(s: CInt, name: ConstPtr, namelen: SocklenT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksConnect")
+    wasiLibcVxworksConnect(s, name.rawAddress.toInt(), namelen.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksGetpeername")
+private external fun wasiLibcVxworksGetpeername(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun getpeername(s: CInt, name: MutPtr, namelen: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksGetpeername")
+    wasiLibcVxworksGetpeername(s, name.rawAddress.toInt(), namelen.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksGetsockname")
+private external fun wasiLibcVxworksGetsockname(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun getsockname(socket: CInt, address: MutPtr, addressLen: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksGetsockname")
+    wasiLibcVxworksGetsockname(socket, address.rawAddress.toInt(), addressLen.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksGetsockopt")
+private external fun wasiLibcVxworksGetsockopt(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int): Int
 
 public actual fun getsockopt(sockfd: CInt, level: CInt, optname: CInt, optval: MutPtr, optlen: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksGetsockopt")
+    wasiLibcVxworksGetsockopt(sockfd, level, optname, optval.rawAddress.toInt(), optlen.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksListen")
-private external fun wasiLibcVxworksListen(socket: Int, backlog: Int): Int
+private external fun wasiLibcVxworksListen(p0: Int, p1: Int): Int
 
 public actual fun listen(socket: CInt, backlog: CInt): CInt =
     wasiLibcVxworksListen(socket, backlog)
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksRecv")
+private external fun wasiLibcVxworksRecv(p0: Int, p1: Int, p2: Long, p3: Int): Long
+
 public actual fun recv(s: CInt, buf: MutPtr, bufLen: SizeT, flags: CInt): SsizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksRecv")
+    wasiLibcVxworksRecv(s, buf.rawAddress.toInt(), bufLen.toLong(), flags)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksRecvfrom")
+private external fun wasiLibcVxworksRecvfrom(p0: Int, p1: Int, p2: Long, p3: Int, p4: Int, p5: Int): Long
 
 public actual fun recvfrom(s: CInt, buf: MutPtr, bufLen: SizeT, flags: CInt, from: MutPtr, pFromLen: MutPtr): SsizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksRecvfrom")
+    wasiLibcVxworksRecvfrom(s, buf.rawAddress.toInt(), bufLen.toLong(), flags, from.rawAddress.toInt(), pFromLen.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksRecvmsg")
+private external fun wasiLibcVxworksRecvmsg(p0: Int, p1: Int, p2: Int): Long
 
 public actual fun recvmsg(socket: CInt, mp: MutPtr, flags: CInt): SsizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksRecvmsg")
+    wasiLibcVxworksRecvmsg(socket, mp.rawAddress.toInt(), flags)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksSend")
+private external fun wasiLibcVxworksSend(p0: Int, p1: Int, p2: Long, p3: Int): Long
 
 public actual fun send(socket: CInt, buf: ConstPtr, len: SizeT, flags: CInt): SsizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSend")
+    wasiLibcVxworksSend(socket, buf.rawAddress.toInt(), len.toLong(), flags)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksSendmsg")
+private external fun wasiLibcVxworksSendmsg(p0: Int, p1: Int, p2: Int): Long
 
 public actual fun sendmsg(socket: CInt, mp: ConstPtr, flags: CInt): SsizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSendmsg")
+    wasiLibcVxworksSendmsg(socket, mp.rawAddress.toInt(), flags)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksSendto")
+private external fun wasiLibcVxworksSendto(p0: Int, p1: Int, p2: Long, p3: Int, p4: Int, p5: Int): Long
 
 public actual fun sendto(socket: CInt, buf: ConstPtr, len: SizeT, flags: CInt, addr: ConstPtr, addrlen: SocklenT): SsizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSendto")
+    wasiLibcVxworksSendto(socket, buf.rawAddress.toInt(), len.toLong(), flags, addr.rawAddress.toInt(), addrlen.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksSetsockopt")
+private external fun wasiLibcVxworksSetsockopt(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int): Int
 
 public actual fun setsockopt(socket: CInt, level: CInt, name: CInt, value: ConstPtr, optionLen: SocklenT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSetsockopt")
+    wasiLibcVxworksSetsockopt(socket, level, name, value.rawAddress.toInt(), optionLen.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksShutdown")
-private external fun wasiLibcVxworksShutdown(s: Int, how: Int): Int
+private external fun wasiLibcVxworksShutdown(p0: Int, p1: Int): Int
 
 public actual fun shutdown(s: CInt, how: CInt): CInt =
     wasiLibcVxworksShutdown(s, how)
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksSocket")
-private external fun wasiLibcVxworksSocket(domain: Int, type: Int, protocol: Int): Int
+private external fun wasiLibcVxworksSocket(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun socket(domain: CInt, type: CInt, protocol: CInt): CInt =
     wasiLibcVxworksSocket(domain, type, protocol)
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksIoctl")
+private external fun wasiLibcVxworksIoctl(p0: Int, p1: Int, p2: Int, p3: Long, p4: Long, p5: Long, p6: Long): Int
+
 public actual fun ioctl(fd: CInt, request: CInt, vararg variadicArgs: Long): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksIoctl")
+    wasiLibcVxworksIoctl(fd, request, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksFcntl")
+private external fun wasiLibcVxworksFcntl(p0: Int, p1: Int, p2: Int, p3: Long, p4: Long, p5: Long, p6: Long): Int
 
 public actual fun fcntl(fd: CInt, cmd: CInt, vararg variadicArgs: Long): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFcntl")
+    wasiLibcVxworksFcntl(fd, cmd, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksGaiStrerror")
+private external fun wasiLibcVxworksGaiStrerror(p0: Int): Int
 
 public actual fun gaiStrerror(errcode: CInt): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksGaiStrerror")
+    MutPtr(wasiLibcVxworksGaiStrerror(errcode).toUInt().toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksClose")
-private external fun wasiLibcVxworksClose(fd: Int): Int
+private external fun wasiLibcVxworksClose(p0: Int): Int
 
 public actual fun close(fd: CInt): CInt =
     wasiLibcVxworksClose(fd)
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksRead")
+private external fun wasiLibcVxworksRead(p0: Int, p1: Int, p2: Long): Long
+
 public actual fun read(fd: CInt, buf: MutPtr, count: SizeT): SsizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksRead")
+    wasiLibcVxworksRead(fd, buf.rawAddress.toInt(), count.toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksWrite")
+private external fun wasiLibcVxworksWrite(p0: Int, p1: Int, p2: Long): Long
 
 public actual fun write(fd: CInt, buf: ConstPtr, count: SizeT): SsizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksWrite")
+    wasiLibcVxworksWrite(fd, buf.rawAddress.toInt(), count.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksIsatty")
-private external fun wasiLibcVxworksIsatty(fd: Int): Int
+private external fun wasiLibcVxworksIsatty(p0: Int): Int
 
 public actual fun isatty(fd: CInt): CInt =
     wasiLibcVxworksIsatty(fd)
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksDup")
-private external fun wasiLibcVxworksDup(src: Int): Int
+private external fun wasiLibcVxworksDup(p0: Int): Int
 
 public actual fun dup(src: CInt): CInt =
     wasiLibcVxworksDup(src)
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksDup2")
-private external fun wasiLibcVxworksDup2(src: Int, dst: Int): Int
+private external fun wasiLibcVxworksDup2(p0: Int, p1: Int): Int
 
 public actual fun dup2(src: CInt, dst: CInt): CInt =
     wasiLibcVxworksDup2(src, dst)
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksPipe")
+private external fun wasiLibcVxworksPipe(p0: Int): Int
+
 public actual fun pipe(fds: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPipe")
+    wasiLibcVxworksPipe(fds.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksUnlink")
+private external fun wasiLibcVxworksUnlink(p0: Int): Int
 
 public actual fun unlink(pathname: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksUnlink")
+    wasiLibcVxworksUnlink(pathname.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksLseek")
-private external fun wasiLibcVxworksLseek(fd: Int, offset: Long, whence: Int): Long
+private external fun wasiLibcVxworksLseek(p0: Int, p1: Long, p2: Int): Long
 
 public actual fun lseek(fd: CInt, offset: OffT, whence: CInt): OffT =
     wasiLibcVxworksLseek(fd, offset, whence)
 
-public actual fun getaddrinfo(node: ConstPtr, service: ConstPtr, hints: ConstPtr, res: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksGetaddrinfo")
+@kotlin.wasm.WasmImport("libc", "libcVxworksGetaddrinfo")
+private external fun wasiLibcVxworksGetaddrinfo(p0: Int, p1: Int, p2: Int, p3: Int): Int
 
-public actual fun freeaddrinfo(res: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksFreeaddrinfo")
+public actual fun getaddrinfo(node: ConstPtr, service: ConstPtr, hints: ConstPtr, res: MutPtr): CInt =
+    wasiLibcVxworksGetaddrinfo(node.rawAddress.toInt(), service.rawAddress.toInt(), hints.rawAddress.toInt(), res.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksFreeaddrinfo")
+private external fun wasiLibcVxworksFreeaddrinfo(p0: Int)
+
+public actual fun freeaddrinfo(res: MutPtr) {
+    wasiLibcVxworksFreeaddrinfo(res.rawAddress.toInt())
+}
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksSignal")
-private external fun wasiLibcVxworksSignal(signum: Int, handler: Long): Long
+private external fun wasiLibcVxworksSignal(p0: Int, p1: Long): Long
 
 public actual fun signal(signum: CInt, handler: SighandlerT): SighandlerT =
     wasiLibcVxworksSignal(signum, handler.toLong()).toULong()
@@ -1057,94 +1813,142 @@ public actual fun getppid(): PidT =
     wasiLibcVxworksGetppid()
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksSetpgid")
-private external fun wasiLibcVxworksSetpgid(pid: Int, pgid: Int): Int
+private external fun wasiLibcVxworksSetpgid(p0: Int, p1: Int): Int
 
 public actual fun setpgid(pid: PidT, pgid: PidT): PidT =
     wasiLibcVxworksSetpgid(pid, pgid)
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksWaitpid")
+private external fun wasiLibcVxworksWaitpid(p0: Int, p1: Int, p2: Int): Int
+
 public actual fun waitpid(pid: PidT, status: MutPtr, options: CInt): PidT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksWaitpid")
+    wasiLibcVxworksWaitpid(pid, status.rawAddress.toInt(), options)
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksSysconf")
-private external fun wasiLibcVxworksSysconf(attr: Int): Long
+private external fun wasiLibcVxworksSysconf(p0: Int): Long
 
 public actual fun sysconf(attr: CInt): CLong =
     wasiLibcVxworksSysconf(attr)
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksSetenv")
+private external fun wasiLibcVxworksSetenv(p0: Int, p1: Int, p2: Int): Int
+
 public actual fun setenv(envVarName: ConstPtr, envVarValue: ConstPtr, overwrite: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSetenv")
+    wasiLibcVxworksSetenv(envVarName.rawAddress.toInt(), envVarValue.rawAddress.toInt(), overwrite)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksUnsetenv")
+private external fun wasiLibcVxworksUnsetenv(p0: Int): Int
 
 public actual fun unsetenv(envVarName: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksUnsetenv")
+    wasiLibcVxworksUnsetenv(envVarName.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksRealpath")
+private external fun wasiLibcVxworksRealpath(p0: Int, p1: Int): Int
 
 public actual fun realpath(fileName: ConstPtr, resolvedName: MutPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksRealpath")
+    MutPtr(wasiLibcVxworksRealpath(fileName.rawAddress.toInt(), resolvedName.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksLink")
+private external fun wasiLibcVxworksLink(p0: Int, p1: Int): Int
 
 public actual fun link(src: ConstPtr, dst: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksLink")
+    wasiLibcVxworksLink(src.rawAddress.toInt(), dst.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksReadlink")
+private external fun wasiLibcVxworksReadlink(p0: Int, p1: Int, p2: Long): Long
 
 public actual fun readlink(path: ConstPtr, buf: MutPtr, bufsize: SizeT): SsizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksReadlink")
+    wasiLibcVxworksReadlink(path.rawAddress.toInt(), buf.rawAddress.toInt(), bufsize.toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksSymlink")
+private external fun wasiLibcVxworksSymlink(p0: Int, p1: Int): Int
 
 public actual fun symlink(path1: ConstPtr, path2: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSymlink")
+    wasiLibcVxworksSymlink(path1.rawAddress.toInt(), path2.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksOpendir")
+private external fun wasiLibcVxworksOpendir(p0: Int): Int
 
 public actual fun opendir(name: ConstPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksOpendir")
+    MutPtr(wasiLibcVxworksOpendir(name.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksRmdir")
+private external fun wasiLibcVxworksRmdir(p0: Int): Int
 
 public actual fun rmdir(path: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksRmdir")
+    wasiLibcVxworksRmdir(path.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksMkdir")
+private external fun wasiLibcVxworksMkdir(p0: Int, p1: Int): Int
 
 public actual fun mkdir(dirName: ConstPtr, mode: ModeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMkdir")
+    wasiLibcVxworksMkdir(dirName.rawAddress.toInt(), mode)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksChmod")
+private external fun wasiLibcVxworksChmod(p0: Int, p1: Int): Int
 
 public actual fun chmod(path: ConstPtr, mode: ModeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksChmod")
+    wasiLibcVxworksChmod(path.rawAddress.toInt(), mode)
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksFchmod")
-private external fun wasiLibcVxworksFchmod(attr1: Int, attr2: Int): Int
+private external fun wasiLibcVxworksFchmod(p0: Int, p1: Int): Int
 
 public actual fun fchmod(attr1: CInt, attr2: ModeT): CInt =
     wasiLibcVxworksFchmod(attr1, attr2)
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksFsync")
-private external fun wasiLibcVxworksFsync(fd: Int): Int
+private external fun wasiLibcVxworksFsync(p0: Int): Int
 
 public actual fun fsync(fd: CInt): CInt =
     wasiLibcVxworksFsync(fd)
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksClosedir")
+private external fun wasiLibcVxworksClosedir(p0: Int): Int
+
 public actual fun closedir(ptr: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksClosedir")
+    wasiLibcVxworksClosedir(ptr.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksSchedGetPriorityMax")
-private external fun wasiLibcVxworksSchedGetPriorityMax(policy: Int): Int
+private external fun wasiLibcVxworksSchedGetPriorityMax(p0: Int): Int
 
 public actual fun schedGetPriorityMax(policy: CInt): CInt =
     wasiLibcVxworksSchedGetPriorityMax(policy)
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksSchedGetPriorityMin")
-private external fun wasiLibcVxworksSchedGetPriorityMin(policy: Int): Int
+private external fun wasiLibcVxworksSchedGetPriorityMin(p0: Int): Int
 
 public actual fun schedGetPriorityMin(policy: CInt): CInt =
     wasiLibcVxworksSchedGetPriorityMin(policy)
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksSchedSetparam")
+private external fun wasiLibcVxworksSchedSetparam(p0: Int, p1: Int): Int
+
 public actual fun schedSetparam(pid: PidT, param: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSchedSetparam")
+    wasiLibcVxworksSchedSetparam(pid, param.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksSchedGetparam")
+private external fun wasiLibcVxworksSchedGetparam(p0: Int, p1: Int): Int
 
 public actual fun schedGetparam(pid: PidT, param: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSchedGetparam")
+    wasiLibcVxworksSchedGetparam(pid, param.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksSchedSetscheduler")
+private external fun wasiLibcVxworksSchedSetscheduler(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun schedSetscheduler(pid: PidT, policy: CInt, param: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSchedSetscheduler")
+    wasiLibcVxworksSchedSetscheduler(pid, policy, param.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksSchedGetscheduler")
-private external fun wasiLibcVxworksSchedGetscheduler(pid: Int): Int
+private external fun wasiLibcVxworksSchedGetscheduler(p0: Int): Int
 
 public actual fun schedGetscheduler(pid: PidT): CInt =
     wasiLibcVxworksSchedGetscheduler(pid)
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksSchedRrGetInterval")
+private external fun wasiLibcVxworksSchedRrGetInterval(p0: Int, p1: Int): Int
+
 public actual fun schedRrGetInterval(pid: PidT, tp: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSchedRrGetInterval")
+    wasiLibcVxworksSchedRrGetInterval(pid, tp.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksSchedYield")
 private external fun wasiLibcVxworksSchedYield(): Int
@@ -1153,7 +1957,7 @@ public actual fun schedYield(): CInt =
     wasiLibcVxworksSchedYield()
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksErrnoSet")
-private external fun wasiLibcVxworksErrnoSet(err: Int): Int
+private external fun wasiLibcVxworksErrnoSet(p0: Int): Int
 
 public actual fun errnoSet(err: CInt): CInt =
     wasiLibcVxworksErrnoSet(err)
@@ -1165,7 +1969,7 @@ public actual fun errnoGet(): CInt =
     wasiLibcVxworksErrnoGet()
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksSetgid")
-private external fun wasiLibcVxworksSetgid(gid: Int): Int
+private external fun wasiLibcVxworksSetgid(p0: Int): Int
 
 public actual fun setgid(gid: GidT): CInt =
     wasiLibcVxworksSetgid(gid.toInt())
@@ -1177,7 +1981,7 @@ public actual fun getgid(): GidT =
     wasiLibcVxworksGetgid().toUShort()
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksSetuid")
-private external fun wasiLibcVxworksSetuid(uid: Int): Int
+private external fun wasiLibcVxworksSetuid(p0: Int): Int
 
 public actual fun setuid(uid: UidT): CInt =
     wasiLibcVxworksSetuid(uid.toInt())
@@ -1188,38 +1992,68 @@ private external fun wasiLibcVxworksGetuid(): Int
 public actual fun getuid(): UidT =
     wasiLibcVxworksGetuid().toUShort()
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksSigemptyset")
+private external fun wasiLibcVxworksSigemptyset(p0: Int): Int
+
 public actual fun sigemptyset(set: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSigemptyset")
+    wasiLibcVxworksSigemptyset(set.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksSigfillset")
+private external fun wasiLibcVxworksSigfillset(p0: Int): Int
 
 public actual fun sigfillset(set: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSigfillset")
+    wasiLibcVxworksSigfillset(set.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksSigdelset")
+private external fun wasiLibcVxworksSigdelset(p0: Int, p1: Int): Int
 
 public actual fun sigdelset(set: MutPtr, signum: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSigdelset")
+    wasiLibcVxworksSigdelset(set.rawAddress.toInt(), signum)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksSigismember")
+private external fun wasiLibcVxworksSigismember(p0: Int, p1: Int): Int
 
 public actual fun sigismember(set: ConstPtr, signum: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSigismember")
+    wasiLibcVxworksSigismember(set.rawAddress.toInt(), signum)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPthreadSigmask")
+private external fun wasiLibcVxworksPthreadSigmask(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun pthreadSigmask(how: CInt, set: ConstPtr, oset: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPthreadSigmask")
+    wasiLibcVxworksPthreadSigmask(how, set.rawAddress.toInt(), oset.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksKill")
-private external fun wasiLibcVxworksKill(pid: Int, signo: Int): Int
+private external fun wasiLibcVxworksKill(p0: Int, p1: Int): Int
 
 public actual fun kill(pid: PidT, signo: CInt): CInt =
     wasiLibcVxworksKill(pid, signo)
 
-public actual fun sigqueue(pid: PidT, signo: CInt, value: Sigval): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksSigqueue")
+@kotlin.wasm.WasmImport("libc", "libcVxworksSigqueue")
+private external fun wasiLibcVxworksSigqueue(p0: Int, p1: Int, p2: Int): Int
+
+public actual fun sigqueue(pid: PidT, signo: CInt, value: Sigval): CInt {
+    val valueLayout = Sigval.typeLayout()
+    val valueSize = maxOf(1L, valueLayout.sizeBytes)
+    val valueAlign = maxOf(1L, valueLayout.alignBytes)
+    var valueAddr = 0L
+    try {
+        valueAddr = kmAlloc(valueSize, valueAlign)
+        valueLayout.writeNative(valueAddr, value)
+        val kmResult = wasiLibcVxworksSigqueue(pid, signo, valueAddr.toInt())
+        return kmResult
+    } finally {
+        if (valueAddr != 0L) kmDealloc(valueAddr, valueSize, valueAlign)
+    }
+}
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksTaskKill")
-private external fun wasiLibcVxworksTaskKill(taskId: Int, signo: Int): Int
+private external fun wasiLibcVxworksTaskKill(p0: Int, p1: Int): Int
 
 public actual fun taskKill(taskId: TaskId, signo: CInt): CInt =
     wasiLibcVxworksTaskKill(taskId, signo)
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksRaise")
-private external fun wasiLibcVxworksRaise(signo: Int): Int
+private external fun wasiLibcVxworksRaise(p0: Int): Int
 
 public actual fun raise(signo: CInt): CInt =
     wasiLibcVxworksRaise(signo)
@@ -1231,40 +2065,70 @@ public actual fun taskIdSelf(): TaskId =
     wasiLibcVxworksTaskIdSelf()
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksTaskDelay")
-private external fun wasiLibcVxworksTaskDelay(ticks: Int): Int
+private external fun wasiLibcVxworksTaskDelay(p0: Int): Int
 
 public actual fun taskDelay(ticks: VxTicksT): CInt =
     wasiLibcVxworksTaskDelay(ticks.toInt())
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksTaskNameSet")
+private external fun wasiLibcVxworksTaskNameSet(p0: Int, p1: Int): Int
+
 public actual fun taskNameSet(taskId: TaskId, taskName: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksTaskNameSet")
+    wasiLibcVxworksTaskNameSet(taskId, taskName.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksTaskNameGet")
+private external fun wasiLibcVxworksTaskNameGet(p0: Int, p1: Int, p2: Long): Int
 
 public actual fun taskNameGet(taskId: TaskId, bufName: MutPtr, bufsize: SizeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksTaskNameGet")
+    wasiLibcVxworksTaskNameGet(taskId, bufName.rawAddress.toInt(), bufsize.toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksRtpInfoGet")
+private external fun wasiLibcVxworksRtpInfoGet(p0: Int, p1: Int): Int
 
 public actual fun rtpInfoGet(rtpId: RtpId, rtpStruct: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksRtpInfoGet")
+    wasiLibcVxworksRtpInfoGet(rtpId, rtpStruct.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksRtpSpawn")
+private external fun wasiLibcVxworksRtpSpawn(p0: Int, p1: Int, p2: Int, p3: Int, p4: Long, p5: Int, p6: Int): Int
 
 public actual fun rtpSpawn(pubrtpFileName: ConstPtr, argv: MutPtr, envp: MutPtr, priority: CInt, uStackSize: SizeT, options: CInt, taskOptions: CInt): RtpId =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksRtpSpawn")
+    wasiLibcVxworksRtpSpawn(pubrtpFileName.rawAddress.toInt(), argv.rawAddress.toInt(), envp.rawAddress.toInt(), priority, uStackSize.toLong(), options, taskOptions)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksPathIsAbsolute")
+private external fun wasiLibcVxworksPathIsAbsolute(p0: Int, p1: Int): Int
 
 public actual fun pathIsAbsolute(filepath: ConstPtr, pNameTail: MutPtr): Bool =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksPathIsAbsolute")
+    wasiLibcVxworksPathIsAbsolute(filepath.rawAddress.toInt(), pNameTail.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksWritev")
+private external fun wasiLibcVxworksWritev(p0: Int, p1: Int, p2: Int): Long
 
 public actual fun writev(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksWritev")
+    wasiLibcVxworksWritev(fd, iov.rawAddress.toInt(), iovcnt)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksReadv")
+private external fun wasiLibcVxworksReadv(p0: Int, p1: Int, p2: Int): Long
 
 public actual fun readv(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksReadv")
+    wasiLibcVxworksReadv(fd, iov.rawAddress.toInt(), iovcnt)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksRandBytes")
+private external fun wasiLibcVxworksRandBytes(p0: Int, p1: Int): Int
 
 public actual fun randBytes(buf: MutPtr, length: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksRandBytes")
+    wasiLibcVxworksRandBytes(buf.rawAddress.toInt(), length)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksRandABytes")
+private external fun wasiLibcVxworksRandABytes(p0: Int, p1: Int): Int
 
 public actual fun randABytes(buf: MutPtr, length: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksRandABytes")
+    wasiLibcVxworksRandABytes(buf.rawAddress.toInt(), length)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksRandUBytes")
+private external fun wasiLibcVxworksRandUBytes(p0: Int, p1: Int): Int
 
 public actual fun randUBytes(buf: MutPtr, length: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksRandUBytes")
+    wasiLibcVxworksRandUBytes(buf.rawAddress.toInt(), length)
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksRandSecure")
 private external fun wasiLibcVxworksRandSecure(): Int
@@ -1272,32 +2136,59 @@ private external fun wasiLibcVxworksRandSecure(): Int
 public actual fun randSecure(): CInt =
     wasiLibcVxworksRandSecure()
 
+@kotlin.wasm.WasmImport("libc", "libcVxworksMqOpen")
+private external fun wasiLibcVxworksMqOpen(p0: Int, p1: Int, p2: Int, p3: Long, p4: Long, p5: Long, p6: Long): Int
+
 public actual fun mqOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MqdT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMqOpen")
+    wasiLibcVxworksMqOpen(name.rawAddress.toInt(), oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksMqClose")
+private external fun wasiLibcVxworksMqClose(p0: Int): Int
 
 public actual fun mqClose(mqd: MqdT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMqClose")
+    wasiLibcVxworksMqClose(mqd)
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksMqUnlink")
+private external fun wasiLibcVxworksMqUnlink(p0: Int): Int
 
 public actual fun mqUnlink(name: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMqUnlink")
+    wasiLibcVxworksMqUnlink(name.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksMqReceive")
+private external fun wasiLibcVxworksMqReceive(p0: Int, p1: Int, p2: Long, p3: Int): Long
 
 public actual fun mqReceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr): SsizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMqReceive")
+    wasiLibcVxworksMqReceive(mqd, msgPtr.rawAddress.toInt(), msgLen.toLong(), msgPrio.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksMqTimedreceive")
+private external fun wasiLibcVxworksMqTimedreceive(p0: Int, p1: Int, p2: Long, p3: Int, p4: Int): Long
 
 public actual fun mqTimedreceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr, absTimeout: ConstPtr): SsizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMqTimedreceive")
+    wasiLibcVxworksMqTimedreceive(mqd, msgPtr.rawAddress.toInt(), msgLen.toLong(), msgPrio.rawAddress.toInt(), absTimeout.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksMqSend")
+private external fun wasiLibcVxworksMqSend(p0: Int, p1: Int, p2: Long, p3: Int): Int
 
 public actual fun mqSend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMqSend")
+    wasiLibcVxworksMqSend(mqd, msgPtr.rawAddress.toInt(), msgLen.toLong(), msgPrio.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksMqTimedsend")
+private external fun wasiLibcVxworksMqTimedsend(p0: Int, p1: Int, p2: Long, p3: Int, p4: Int): Int
 
 public actual fun mqTimedsend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint, absTimeout: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMqTimedsend")
+    wasiLibcVxworksMqTimedsend(mqd, msgPtr.rawAddress.toInt(), msgLen.toLong(), msgPrio.toInt(), absTimeout.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksMqGetattr")
+private external fun wasiLibcVxworksMqGetattr(p0: Int, p1: Int): Int
 
 public actual fun mqGetattr(mqd: MqdT, attr: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMqGetattr")
+    wasiLibcVxworksMqGetattr(mqd, attr.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcVxworksMqSetattr")
+private external fun wasiLibcVxworksMqSetattr(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun mqSetattr(mqd: MqdT, newattr: ConstPtr, oldattr: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcVxworksMqSetattr")
+    wasiLibcVxworksMqSetattr(mqd, newattr.rawAddress.toInt(), oldattr.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcVxworksVxCpuEnabledGet")
 private external fun wasiLibcVxworksVxCpuEnabledGet(): Int
