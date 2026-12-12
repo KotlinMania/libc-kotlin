@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.linuxlike.linux.gnu
 
@@ -16,6 +16,10 @@ import io.github.kotlinmania.libc.unix.linuxlike.IdT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.MqdT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.Off64T
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.OffT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAlloc
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
+import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -178,10 +182,19 @@ private object UnixLinuxlikeLinuxGnuJniBridge {
     external fun libcUnixLinuxlikeLinuxGnuPthreadRwlockattrSetkindNp(attr: Long, value: Int): Int
 
     @JvmStatic
+    external fun libcUnixLinuxlikeLinuxGnuPthreadSigqueue(thread: Long, sig: Int, value: Long): Int
+
+    @JvmStatic
     external fun libcUnixLinuxlikeLinuxGnuPthreadTryjoinNp(thread: Long, retval: Long): Int
 
     @JvmStatic
     external fun libcUnixLinuxlikeLinuxGnuPthreadTimedjoinNp(thread: Long, retval: Long, abstime: Long): Int
+
+    @JvmStatic
+    external fun libcUnixLinuxlikeLinuxGnuMallinfo(kmRetAddr: Long)
+
+    @JvmStatic
+    external fun libcUnixLinuxlikeLinuxGnuMallinfo2(kmRetAddr: Long)
 
     @JvmStatic
     external fun libcUnixLinuxlikeLinuxGnuMallocStats()
@@ -283,7 +296,7 @@ private object UnixLinuxlikeLinuxGnuJniBridge {
     external fun libcUnixLinuxlikeLinuxGnuCloseRange(first: Int, last: Int, flags: Int): Int
 
     @JvmStatic
-    external fun libcUnixLinuxlikeLinuxGnuMqNotify(mqdes: Long, sevp: Long): Int
+    external fun libcUnixLinuxlikeLinuxGnuMqNotify(mqdes: Int, sevp: Long): Int
 
     @JvmStatic
     external fun libcUnixLinuxlikeLinuxGnuEpollPwait2(epfd: Int, events: Long, maxevents: Int, timeout: Long, sigmask: Long): Int
@@ -304,8 +317,8 @@ public actual fun sgetspentR(s: ConstPtr, spbuf: MutPtr, buf: MutPtr, buflen: Si
 public actual fun getspentR(spbuf: MutPtr, buf: MutPtr, buflen: SizeT, spbufp: MutPtr): CInt =
     UnixLinuxlikeLinuxGnuJniBridge.libcUnixLinuxlikeLinuxGnuGetspentR(spbuf.rawAddress, buf.rawAddress, buflen.toLong(), spbufp.rawAddress)
 
-public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: QsortRComparCallback?, arg: MutPtr) {
-    UnixLinuxlikeLinuxGnuJniBridge.libcUnixLinuxlikeLinuxGnuQsortR(base.rawAddress, num.toLong(), size.toLong(), 0L, arg.rawAddress)
+public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?, arg: MutPtr) {
+    UnixLinuxlikeLinuxGnuJniBridge.libcUnixLinuxlikeLinuxGnuQsortR(base.rawAddress, num.toLong(), size.toLong(), (compar?.rawAddress ?: 0L), arg.rawAddress)
 }
 
 public actual fun sendmmsg(sockfd: CInt, msgvec: MutPtr, vlen: CUint, flags: CInt): CInt =
@@ -426,8 +439,8 @@ public actual fun backtraceSymbolsFd(buffer: ConstPtr, len: CInt, fd: CInt) {
     UnixLinuxlikeLinuxGnuJniBridge.libcUnixLinuxlikeLinuxGnuBacktraceSymbolsFd(buffer.rawAddress, len, fd)
 }
 
-public actual fun glob64(pattern: ConstPtr, flags: CInt, errfunc: Glob64ErrfuncCallback?, pglob: MutPtr): CInt =
-    UnixLinuxlikeLinuxGnuJniBridge.libcUnixLinuxlikeLinuxGnuGlob64(pattern.rawAddress, flags, 0L, pglob.rawAddress)
+public actual fun glob64(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
+    UnixLinuxlikeLinuxGnuJniBridge.libcUnixLinuxlikeLinuxGnuGlob64(pattern.rawAddress, flags, (errfunc?.rawAddress ?: 0L), pglob.rawAddress)
 
 public actual fun globfree64(pglob: MutPtr) {
     UnixLinuxlikeLinuxGnuJniBridge.libcUnixLinuxlikeLinuxGnuGlobfree64(pglob.rawAddress)
@@ -454,8 +467,20 @@ public actual fun pthreadRwlockattrGetkindNp(attr: ConstPtr, value: MutPtr): CIn
 public actual fun pthreadRwlockattrSetkindNp(attr: MutPtr, value: CInt): CInt =
     UnixLinuxlikeLinuxGnuJniBridge.libcUnixLinuxlikeLinuxGnuPthreadRwlockattrSetkindNp(attr.rawAddress, value)
 
-public actual fun pthreadSigqueue(thread: PthreadT, sig: CInt, value: Sigval): CInt =
-    0
+public actual fun pthreadSigqueue(thread: PthreadT, sig: CInt, value: Sigval): CInt {
+    val valueLayout = Sigval.typeLayout()
+    val valueSize = maxOf(1L, valueLayout.sizeBytes)
+    val valueAlign = maxOf(1L, valueLayout.alignBytes)
+    var valueAddr = 0L
+    try {
+        valueAddr = kmAlloc(valueSize, valueAlign)
+        valueLayout.writeNative(valueAddr, value)
+        val kmResult = UnixLinuxlikeLinuxGnuJniBridge.libcUnixLinuxlikeLinuxGnuPthreadSigqueue(thread.toLong(), sig, valueAddr)
+        return kmResult
+    } finally {
+        if (valueAddr != 0L) kmDealloc(valueAddr, valueSize, valueAlign)
+    }
+}
 
 public actual fun pthreadTryjoinNp(thread: PthreadT, retval: MutPtr): CInt =
     UnixLinuxlikeLinuxGnuJniBridge.libcUnixLinuxlikeLinuxGnuPthreadTryjoinNp(thread.toLong(), retval.rawAddress)
@@ -463,11 +488,33 @@ public actual fun pthreadTryjoinNp(thread: PthreadT, retval: MutPtr): CInt =
 public actual fun pthreadTimedjoinNp(thread: PthreadT, retval: MutPtr, abstime: ConstPtr): CInt =
     UnixLinuxlikeLinuxGnuJniBridge.libcUnixLinuxlikeLinuxGnuPthreadTimedjoinNp(thread.toLong(), retval.rawAddress, abstime.rawAddress)
 
-public actual fun mallinfo(): Mallinfo =
-    Mallinfo()
+public actual fun mallinfo(): Mallinfo {
+    val kmRetLayout = Mallinfo.TYPE_LAYOUT
+    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
+    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
+    var kmRetAddr = 0L
+    try {
+        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
+        UnixLinuxlikeLinuxGnuJniBridge.libcUnixLinuxlikeLinuxGnuMallinfo(kmRetAddr)
+        return kmRetLayout.readNative(kmRetAddr)
+    } finally {
+        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
+    }
+}
 
-public actual fun mallinfo2(): Mallinfo2 =
-    Mallinfo2()
+public actual fun mallinfo2(): Mallinfo2 {
+    val kmRetLayout = Mallinfo2.TYPE_LAYOUT
+    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
+    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
+    var kmRetAddr = 0L
+    try {
+        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
+        UnixLinuxlikeLinuxGnuJniBridge.libcUnixLinuxlikeLinuxGnuMallinfo2(kmRetAddr)
+        return kmRetLayout.readNative(kmRetAddr)
+    } finally {
+        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
+    }
+}
 
 public actual fun mallocStats() {
     UnixLinuxlikeLinuxGnuJniBridge.libcUnixLinuxlikeLinuxGnuMallocStats()
@@ -570,7 +617,7 @@ public actual fun closeRange(first: CUint, last: CUint, flags: CInt): CInt =
     UnixLinuxlikeLinuxGnuJniBridge.libcUnixLinuxlikeLinuxGnuCloseRange(first.toInt(), last.toInt(), flags)
 
 public actual fun mqNotify(mqdes: MqdT, sevp: ConstPtr): CInt =
-    UnixLinuxlikeLinuxGnuJniBridge.libcUnixLinuxlikeLinuxGnuMqNotify(mqdes.toLong(), sevp.rawAddress)
+    UnixLinuxlikeLinuxGnuJniBridge.libcUnixLinuxlikeLinuxGnuMqNotify(mqdes, sevp.rawAddress)
 
 public actual fun epollPwait2(epfd: CInt, events: MutPtr, maxevents: CInt, timeout: ConstPtr, sigmask: ConstPtr): CInt =
     UnixLinuxlikeLinuxGnuJniBridge.libcUnixLinuxlikeLinuxGnuEpollPwait2(epfd, events.rawAddress, maxevents, timeout.rawAddress, sigmask.rawAddress)

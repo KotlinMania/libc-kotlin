@@ -163,12 +163,16 @@ public val PTHREAD_MUTEX_ADAPTIVE_NP: CInt = 3
 
 public val LT_SPINLOCK_INIT: CInt = 0
 
-public val LOCK_INITIALIZER: PthreadFastlock = PthreadFastlock(status = 0L, spinlock = LT_SPINLOCK_INIT)
+public val LOCK_INITIALIZER: PthreadFastlock
+    get() = PthreadFastlock(status = 0L, spinlock = LT_SPINLOCK_INIT)
 
-public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT = PthreadMutexT(mReserved = 0, mCount = 0, mOwner = MutPtr(0L), mKind = PTHREAD_MUTEX_TIMED_NP, mLock = LOCK_INITIALIZER)
+public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT
+    get() = PthreadMutexT(mReserved = 0, mCount = 0, mOwner = MutPtr(0L), mKind = PTHREAD_MUTEX_TIMED_NP, mLock = LOCK_INITIALIZER)
 
 public val PTHREAD_COND_PADDING_SIZE: Int = 48 - sizeOf<PthreadFastlock>(typeLayoutT = PthreadFastlock.typeLayout()) - sizeOf<PthreadDescr>(typeLayoutT = PrimitiveLayouts.mutPtrLayout(64L)) - sizeOf<PthreadCondAlignT>(typeLayoutT = PrimitiveLayouts.I64)
 
-public val PTHREAD_COND_INITIALIZER: PthreadCondT = PthreadCondT(cLock = LOCK_INITIALIZER, cWaiting = MutPtr(0L), padding = UByteArray(PTHREAD_COND_PADDING_SIZE) { 0u.toUByte() }, align = 0L)
+public val PTHREAD_COND_INITIALIZER: PthreadCondT
+    get() = PthreadCondT(cLock = LOCK_INITIALIZER, cWaiting = MutPtr(0L), padding = UByteArray(PTHREAD_COND_PADDING_SIZE) { 0u.toUByte() }, align = 0L)
 
-public val PTHREAD_RWLOCK_INITIALIZER: PthreadRwlockT = PthreadRwlockT(rwLock = LOCK_INITIALIZER, rwReaders = 0, rwWriter = MutPtr(0L), rwReadWaiting = MutPtr(0L), rwWriteWaiting = MutPtr(0L), rwKind = PTHREAD_RWLOCK_DEFAULT_NP, rwPshared = PTHREAD_PROCESS_PRIVATE)
+public val PTHREAD_RWLOCK_INITIALIZER: PthreadRwlockT
+    get() = PthreadRwlockT(rwLock = LOCK_INITIALIZER, rwReaders = 0, rwWriter = MutPtr(0L), rwReadWaiting = MutPtr(0L), rwWriteWaiting = MutPtr(0L), rwKind = PTHREAD_RWLOCK_DEFAULT_NP, rwPshared = PTHREAD_PROCESS_PRIVATE)

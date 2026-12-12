@@ -1,10 +1,11 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.powerpc64
 
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.unix.SizeT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -44,8 +45,25 @@ private object UnixLinuxlikeLinuxGnuB64Powerpc64JniBridge {
                 return
             }
         }
-        val resourcePath = "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName"
-        val stream = UnixLinuxlikeLinuxGnuB64Powerpc64JniBridge::class.java.classLoader?.getResourceAsStream(resourcePath)
+        val preferDebug =
+            System.getProperty("kotlinmania.ffi.debug", "").equals("true", ignoreCase = true) ||
+                System.getenv("KOTLINMANIA_FFI_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
+        val resourcePaths =
+            if (preferDebug) {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                )
+            } else {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                )
+            }
+        val stream =
+            resourcePaths.firstNotNullOfOrNull { path ->
+                UnixLinuxlikeLinuxGnuB64Powerpc64JniBridge::class.java.classLoader?.getResourceAsStream(path)
+            }
         if (stream != null) {
             val suffix = "." + libFileName.substringAfterLast('.')
             val extracted =
@@ -92,6 +110,6 @@ public actual fun setcontext(ucp: ConstPtr): CInt =
 public actual fun swapcontext(oucp: MutPtr, ucp: ConstPtr): CInt =
     UnixLinuxlikeLinuxGnuB64Powerpc64JniBridge.libcUnixLinuxlikeLinuxGnuB64Powerpc64Swapcontext(oucp.rawAddress, ucp.rawAddress)
 
-public actual fun makecontext(ucp: MutPtr, func: SigactionSaRestorerCallback, argc: CInt, vararg variadicArgs: Long) {
-    UnixLinuxlikeLinuxGnuB64Powerpc64JniBridge.libcUnixLinuxlikeLinuxGnuB64Powerpc64Makecontext(ucp.rawAddress, 0L, argc, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+public actual fun makecontext(ucp: MutPtr, func: CFnPtr, argc: CInt, vararg variadicArgs: Long) {
+    UnixLinuxlikeLinuxGnuB64Powerpc64JniBridge.libcUnixLinuxlikeLinuxGnuB64Powerpc64Makecontext(ucp.rawAddress, func.rawAddress, argc, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
 }

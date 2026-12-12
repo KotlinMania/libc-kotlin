@@ -4243,8 +4243,8 @@ int32_t libcUnixNtoNeutrinoTimerCreateR(int32_t id, void* notify) {
     return -1;
 }
 
-int32_t libcUnixNtoNeutrinoTimerDestroy(void* id) {
-    typedef int32_t (*km_fn_t)(void*);
+int32_t libcUnixNtoNeutrinoTimerDestroy(int32_t id) {
+    typedef int32_t (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4271,8 +4271,8 @@ int32_t libcUnixNtoNeutrinoTimerDestroy(void* id) {
     return -1;
 }
 
-int32_t libcUnixNtoNeutrinoTimerDestroyR(void* id) {
-    typedef int32_t (*km_fn_t)(void*);
+int32_t libcUnixNtoNeutrinoTimerDestroyR(int32_t id) {
+    typedef int32_t (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4299,8 +4299,8 @@ int32_t libcUnixNtoNeutrinoTimerDestroyR(void* id) {
     return -1;
 }
 
-int32_t libcUnixNtoNeutrinoTimerSettime(void* id, int32_t flags, void* itime, void* oitime) {
-    typedef int32_t (*km_fn_t)(void*, int32_t, void*, void*);
+int32_t libcUnixNtoNeutrinoTimerSettime(int32_t id, int32_t flags, void* itime, void* oitime) {
+    typedef int32_t (*km_fn_t)(int32_t, int32_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4327,8 +4327,8 @@ int32_t libcUnixNtoNeutrinoTimerSettime(void* id, int32_t flags, void* itime, vo
     return -1;
 }
 
-int32_t libcUnixNtoNeutrinoTimerSettimeR(void* id, int32_t flags, void* itime, void* oitime) {
-    typedef int32_t (*km_fn_t)(void*, int32_t, void*, void*);
+int32_t libcUnixNtoNeutrinoTimerSettimeR(int32_t id, int32_t flags, void* itime, void* oitime) {
+    typedef int32_t (*km_fn_t)(int32_t, int32_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4355,8 +4355,8 @@ int32_t libcUnixNtoNeutrinoTimerSettimeR(void* id, int32_t flags, void* itime, v
     return -1;
 }
 
-int32_t libcUnixNtoNeutrinoTimerInfo(int32_t pid, void* id, int32_t flags, void* info) {
-    typedef int32_t (*km_fn_t)(int32_t, void*, int32_t, void*);
+int32_t libcUnixNtoNeutrinoTimerInfo(int32_t pid, int32_t id, int32_t flags, void* info) {
+    typedef int32_t (*km_fn_t)(int32_t, int32_t, int32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4383,8 +4383,8 @@ int32_t libcUnixNtoNeutrinoTimerInfo(int32_t pid, void* id, int32_t flags, void*
     return -1;
 }
 
-int32_t libcUnixNtoNeutrinoTimerInfoR(int32_t pid, void* id, int32_t flags, void* info) {
-    typedef int32_t (*km_fn_t)(int32_t, void*, int32_t, void*);
+int32_t libcUnixNtoNeutrinoTimerInfoR(int32_t pid, int32_t id, int32_t flags, void* info) {
+    typedef int32_t (*km_fn_t)(int32_t, int32_t, int32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

@@ -183,8 +183,8 @@ int32_t libcUnixSolarishSolarisFattach(int32_t fildes, const char* path) {
     return -1;
 }
 
-int32_t libcUnixSolarishSolarisPthreadGetattrNp(void* thread, void* attr) {
-    typedef int32_t (*km_fn_t)(void*, void*);
+int32_t libcUnixSolarishSolarisPthreadGetattrNp(uint32_t thread, void* attr) {
+    typedef int32_t (*km_fn_t)(uint32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

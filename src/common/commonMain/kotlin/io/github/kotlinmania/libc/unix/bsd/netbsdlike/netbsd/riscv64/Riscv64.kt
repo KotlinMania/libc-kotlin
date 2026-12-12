@@ -8,6 +8,15 @@ import io.github.kotlinmania.libc.CDouble
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.PT_FIRSTMACH
+import io.github.kotlinmania.rustlang.core.mem.FieldSpec
+import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
+import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+import io.github.kotlinmania.rustlang.core.mem.ReprKind
+import io.github.kotlinmania.rustlang.core.mem.StructLayout
+import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
+import io.github.kotlinmania.rustlang.core.mem.TypeLayout
+import io.github.kotlinmania.rustlang.core.mem.alignUpBytes
+import io.github.kotlinmania.rustlang.core.mem.fixedListTypeLayout
 
 public typealias GregT = ULong
 
@@ -17,48 +26,86 @@ public typealias GregsetT = ULongArray
 
 public typealias FregsetT = List<Fpreg>
 
-public data class Fpreg(
-    public var uU64: ULong = 0uL,
-    public var uD: CDouble = 0.0,
+public open class Fpreg(
+    public var uU64: ULong? = null,
+    public var uD: CDouble? = null,
 ) {
-    public fun eq(other: Fpreg): Boolean = this.uU64 == other.uU64 || this.uD == other.uD
+    public open fun eq(other: Fpreg): Boolean = this.uU64 == other.uU64 || this.uD == other.uD
 
     public override fun hashCode(): Int {
         var state = 0
         run {
-            state = 31 * state + (this.uU64).hashCode()
+            state = 31 * state + (this.uU64!!).hashCode()
         }
         return state
     }
+
+    override fun equals(other: Any?): Boolean =
+        when (other) {
+            is Fpreg -> this.eq(other)
+            else -> false
+        }
+
+    public companion object {
+        public fun typeLayout(): TypeLayout<Fpreg> =
+            object : TypeLayout<Fpreg> {
+                override val alignBytes: Long = listOf((PrimitiveLayouts.U64).alignBytes, (PrimitiveLayouts.F64).alignBytes).max()
+                override val sizeBytes: Long = alignUpBytes(listOf((PrimitiveLayouts.U64).sizeBytes, (PrimitiveLayouts.F64).sizeBytes).max(), alignBytes)
+                override fun readNative(addr: Long): Fpreg =
+                    Fpreg(uU64 = (PrimitiveLayouts.U64).readNative(addr), uD = (PrimitiveLayouts.F64).readNative(addr))
+                override fun writeNative(addr: Long, value: Fpreg) {
+                    value.uU64?.let { (PrimitiveLayouts.U64).writeNative(addr, it) }
+                    value.uD?.let { (PrimitiveLayouts.F64).writeNative(addr, it) }
+                }
+            }
+    }
 }
 
-public data class McontextT(
-    public var gregs: GregsetT = ULongArray(NGREG),
-    public var fregs: FregsetT = List(NFREG) { Fpreg() },
-    public var spare: ULongArray = ULongArray(7),
+public open class McontextT(
+    public var gregs: GregsetT,
+    public var fregs: FregsetT,
+    public var spare: ULongArray,
 ) {
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is McontextT) return false
-        if (!this.gregs.contentEquals(other.gregs)) return false
-        if (this.fregs != other.fregs) return false
-        if (!this.spare.contentEquals(other.spare)) return false
-        return true
-    }
+    public open fun clone(): McontextT = McontextT(gregs, fregs, spare)
 
-    override fun hashCode(): Int {
-        var result = this.gregs.contentHashCode()
-        result = 31 * result + this.fregs.hashCode()
-        result = 31 * result + this.spare.contentHashCode()
-        return result
+    override fun toString(): String = "McontextT(gregs=$gregs, fregs=$fregs, spare=$spare)"
+
+    public companion object {
+        public val TYPE_LAYOUT: StructTypeLayout<McontextT> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "McontextT",
+                    fields =
+                        listOf(
+                            FieldSpec("gregs", ((NGREG).toLong() * (PrimitiveLayouts.U64).strideBytes), 8L),
+                            FieldSpec("fregs", ((NFREG).toLong() * (Fpreg.typeLayout()).strideBytes), Fpreg.typeLayout().alignBytes),
+                            FieldSpec("spare", 56L, 8L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
+                    McontextT(
+                        (PrimitiveArrayLayouts.uLongArray(NGREG)).readNative(addr),
+                        (fixedListTypeLayout(Fpreg.typeLayout(), NFREG)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fregs")),
+                        (PrimitiveArrayLayouts.uLongArray(7)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("spare")),
+                    )
+                },
+                { addr, value ->
+                    (PrimitiveArrayLayouts.uLongArray(NGREG)).writeNative(addr, value.gregs)
+                    (fixedListTypeLayout(Fpreg.typeLayout(), NFREG)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fregs"), value.fregs)
+                    (PrimitiveArrayLayouts.uLongArray(7)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("spare"), value.spare)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<McontextT> = TYPE_LAYOUT
     }
 }
 
 // gcc for riscv64 defines `BIGGEST_ALIGNMENT`, but it's mesured in bits.
-internal val BIGGEST_ALIGNMENT_IN_BITS: Int = 128
+public val BIGGEST_ALIGNMENT_IN_BITS: Int = 128
 
 // `_ALIGNBYTES` is measured in, well, bytes.
-internal val ALIGNBYTES: Int = (BIGGEST_ALIGNMENT_IN_BITS / 8) - 1
+public val ALIGNBYTES: Int = (BIGGEST_ALIGNMENT_IN_BITS / 8) - 1
 
 public val PT_GETREGS: CInt = PT_FIRSTMACH + 0
 

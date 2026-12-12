@@ -1,4 +1,4 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.solarish
 
@@ -45,6 +45,9 @@ import io.github.kotlinmania.libc.unix.solarish.cinterop.libcUnixSolarishEndpwen
 import io.github.kotlinmania.libc.unix.solarish.cinterop.libcUnixSolarishEndutent
 import io.github.kotlinmania.libc.unix.solarish.cinterop.libcUnixSolarishEndutxent
 import io.github.kotlinmania.libc.unix.solarish.cinterop.libcUnixSolarishErrno
+import io.github.kotlinmania.libc.unix.solarish.cinterop.libcUnixSolarishExternMajor
+import io.github.kotlinmania.libc.unix.solarish.cinterop.libcUnixSolarishExternMakedev
+import io.github.kotlinmania.libc.unix.solarish.cinterop.libcUnixSolarishExternMinor
 import io.github.kotlinmania.libc.unix.solarish.cinterop.libcUnixSolarishFaccessat
 import io.github.kotlinmania.libc.unix.solarish.cinterop.libcUnixSolarishFdatasync
 import io.github.kotlinmania.libc.unix.solarish.cinterop.libcUnixSolarishFreeifaddrs
@@ -107,12 +110,9 @@ import io.github.kotlinmania.libc.unix.solarish.cinterop.libcUnixSolarishLgrpVer
 import io.github.kotlinmania.libc.unix.solarish.cinterop.libcUnixSolarishLgrpView
 import io.github.kotlinmania.libc.unix.solarish.cinterop.libcUnixSolarishLioListio
 import io.github.kotlinmania.libc.unix.solarish.cinterop.libcUnixSolarishMadvise
-import io.github.kotlinmania.libc.unix.solarish.cinterop.libcUnixSolarishMajor
-import io.github.kotlinmania.libc.unix.solarish.cinterop.libcUnixSolarishMakedev
 import io.github.kotlinmania.libc.unix.solarish.cinterop.libcUnixSolarishMakeutx
 import io.github.kotlinmania.libc.unix.solarish.cinterop.libcUnixSolarishMemalign
 import io.github.kotlinmania.libc.unix.solarish.cinterop.libcUnixSolarishMeminfo
-import io.github.kotlinmania.libc.unix.solarish.cinterop.libcUnixSolarishMinor
 import io.github.kotlinmania.libc.unix.solarish.cinterop.libcUnixSolarishMkfifoat
 import io.github.kotlinmania.libc.unix.solarish.cinterop.libcUnixSolarishMknodat
 import io.github.kotlinmania.libc.unix.solarish.cinterop.libcUnixSolarishMkstemps
@@ -279,9 +279,12 @@ import io.github.kotlinmania.libc.unix.solarish.cinterop.libcUnixSolarishWaitid
 import io.github.kotlinmania.libc.unix.solarish.cinterop.libcUnixSolarishWritev
 import io.github.kotlinmania.libc.unix.solarish.illumos.LgrpAffinityT
 import io.github.kotlinmania.libc.unix.solarish.illumos.LgrpRsrcT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
 import kotlinx.cinterop.ByteVar
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
@@ -436,8 +439,8 @@ public actual fun ifFreenameindex(ptr: MutPtr) {
     libcUnixSolarishIfFreenameindex(ptr.rawAddress.toCPointer<ByteVar>())
 }
 
-public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt =
-    libcUnixSolarishPthreadCreate(native.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
+public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
+    libcUnixSolarishPthreadCreate(native.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), f.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadAttrGetstack(attr: ConstPtr, stackaddr: MutPtr, stacksize: MutPtr): CInt =
     libcUnixSolarishPthreadAttrGetstack(attr.rawAddress.toCPointer<ByteVar>(), stackaddr.rawAddress.toCPointer<ByteVar>(), stacksize.rawAddress.toCPointer<ByteVar>())
@@ -458,16 +461,16 @@ public actual fun pthreadMutexTimedlock(lock: MutPtr, abstime: ConstPtr): CInt =
     libcUnixSolarishPthreadMutexTimedlock(lock.rawAddress.toCPointer<ByteVar>(), abstime.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadGetnameNp(tid: PthreadT, name: MutPtr, len: SizeT): CInt =
-    libcUnixSolarishPthreadGetnameNp(tid.toLong().toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), len)
+    libcUnixSolarishPthreadGetnameNp(tid, name.rawAddress.toCPointer<ByteVar>(), len)
 
 public actual fun pthreadSetnameNp(tid: PthreadT, name: ConstPtr): CInt =
-    libcUnixSolarishPthreadSetnameNp(tid.toLong().toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>())
+    libcUnixSolarishPthreadSetnameNp(tid, name.rawAddress.toCPointer<ByteVar>())
 
 public actual fun waitid(idtype: IdtypeT, id: IdT, infop: MutPtr, options: CInt): CInt =
     libcUnixSolarishWaitid(idtype, id, infop.rawAddress.toCPointer<ByteVar>(), options)
 
-public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: GlobErrfuncCallback?, pglob: MutPtr): CInt =
-    libcUnixSolarishGlob(pattern.rawAddress.toCPointer<ByteVar>(), flags, 0L.toCPointer<ByteVar>(), pglob.rawAddress.toCPointer<ByteVar>())
+public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
+    libcUnixSolarishGlob(pattern.rawAddress.toCPointer<ByteVar>(), flags, (errfunc?.rawAddress ?: 0L).toCPointer<ByteVar>(), pglob.rawAddress.toCPointer<ByteVar>())
 
 public actual fun globfree(pglob: MutPtr) {
     libcUnixSolarishGlobfree(pglob.rawAddress.toCPointer<ByteVar>())
@@ -697,7 +700,7 @@ public actual fun getgrnamR(name: ConstPtr, grp: MutPtr, buf: MutPtr, buflen: Si
     libcUnixSolarishGetgrnamR(name.rawAddress.toCPointer<ByteVar>(), grp.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), buflen, result.rawAddress.toCPointer<ByteVar>())
 
 public actual fun thrSelf(): ThreadT =
-    (libcUnixSolarishThrSelf()?.toLong() ?: 0L).toUInt()
+    libcUnixSolarishThrSelf()
 
 public actual fun pthreadSigmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
     libcUnixSolarishPthreadSigmask(how, set.rawAddress.toCPointer<ByteVar>(), oldset.rawAddress.toCPointer<ByteVar>())
@@ -709,7 +712,7 @@ public actual fun getgrnam(name: ConstPtr): MutPtr =
     MutPtr(libcUnixSolarishGetgrnam(name.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun pthreadKill(thread: PthreadT, sig: CInt): CInt =
-    libcUnixSolarishPthreadKill(thread.toLong().toCPointer<ByteVar>(), sig)
+    libcUnixSolarishPthreadKill(thread, sig)
 
 public actual fun schedGetPriorityMin(policy: CInt): CInt =
     libcUnixSolarishSchedGetPriorityMin(policy)
@@ -750,8 +753,8 @@ public actual fun nativeGetgrentR(grp: MutPtr, buf: MutPtr, buflen: CInt): MutPt
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
     libcUnixSolarishSigwait(set.rawAddress.toCPointer<ByteVar>(), sig.rawAddress.toCPointer<ByteVar>())
 
-public actual fun pthreadAtfork(prepare: PthreadAtforkPrepareCallback?, parent: PthreadAtforkPrepareCallback?, child: PthreadAtforkPrepareCallback?): CInt =
-    libcUnixSolarishPthreadAtfork(0L.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>())
+public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
+    libcUnixSolarishPthreadAtfork((prepare?.rawAddress ?: 0L).toCPointer<ByteVar>(), (parent?.rawAddress ?: 0L).toCPointer<ByteVar>(), (child?.rawAddress ?: 0L).toCPointer<ByteVar>())
 
 public actual fun getgrgid(gid: GidT): MutPtr =
     MutPtr(libcUnixSolarishGetgrgid(gid)?.toLong() ?: 0L)
@@ -857,16 +860,16 @@ public actual fun timerCreate(clockId: ClockidT, evp: MutPtr, timerid: MutPtr): 
     libcUnixSolarishTimerCreate(clockId, evp.rawAddress.toCPointer<ByteVar>(), timerid.rawAddress.toCPointer<ByteVar>())
 
 public actual fun timerDelete(timerid: TimerT): CInt =
-    libcUnixSolarishTimerDelete(timerid.toLong().toCPointer<ByteVar>())
+    libcUnixSolarishTimerDelete(timerid)
 
 public actual fun timerGetoverrun(timerid: TimerT): CInt =
-    libcUnixSolarishTimerGetoverrun(timerid.toLong().toCPointer<ByteVar>())
+    libcUnixSolarishTimerGetoverrun(timerid)
 
 public actual fun timerGettime(timerid: TimerT, value: MutPtr): CInt =
-    libcUnixSolarishTimerGettime(timerid.toLong().toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
+    libcUnixSolarishTimerGettime(timerid, value.rawAddress.toCPointer<ByteVar>())
 
 public actual fun timerSettime(timerid: TimerT, flags: CInt, value: ConstPtr, ovalue: MutPtr): CInt =
-    libcUnixSolarishTimerSettime(timerid.toLong().toCPointer<ByteVar>(), flags, value.rawAddress.toCPointer<ByteVar>(), ovalue.rawAddress.toCPointer<ByteVar>())
+    libcUnixSolarishTimerSettime(timerid, flags, value.rawAddress.toCPointer<ByteVar>(), ovalue.rawAddress.toCPointer<ByteVar>())
 
 public actual fun ucredGet(pid: PidT): MutPtr =
     MutPtr(libcUnixSolarishUcredGet(pid)?.toLong() ?: 0L)
@@ -965,8 +968,8 @@ public actual fun sysinfo(command: CInt, buf: MutPtr, count: CLong): CInt =
 public actual fun faccessat(fd: CInt, path: ConstPtr, amode: CInt, flag: CInt): CInt =
     libcUnixSolarishFaccessat(fd, path.rawAddress.toCPointer<ByteVar>(), amode, flag)
 
-public actual fun dlIteratePhdr(callback: DlIteratePhdrCallbackCallback?, data: MutPtr): CInt =
-    libcUnixSolarishDlIteratePhdr(0L.toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>())
+public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
+    libcUnixSolarishDlIteratePhdr((callback?.rawAddress ?: 0L).toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>())
 
 public actual fun getpagesize(): CInt =
     libcUnixSolarishGetpagesize()
@@ -1030,14 +1033,14 @@ public actual fun aioWrite(aiocbp: MutPtr): CInt =
 public actual fun lioListio(mode: CInt, aiocbList: ConstPtr, nitems: CInt, sevp: MutPtr): CInt =
     libcUnixSolarishLioListio(mode, aiocbList.rawAddress.toCPointer<ByteVar>(), nitems, sevp.rawAddress.toCPointer<ByteVar>())
 
-public actual fun major(version: CInt, devnum: DevT): MajorT =
-    libcUnixSolarishMajor(version, devnum)
+public actual fun externMajor(version: CInt, devnum: DevT): MajorT =
+    libcUnixSolarishExternMajor(version, devnum)
 
-public actual fun minor(version: CInt, devnum: DevT): MinorT =
-    libcUnixSolarishMinor(version, devnum)
+public actual fun externMinor(version: CInt, devnum: DevT): MinorT =
+    libcUnixSolarishExternMinor(version, devnum)
 
-public actual fun makedev(version: CInt, majdev: MajorT, mindev: MinorT): DevT =
-    libcUnixSolarishMakedev(version, majdev, mindev)
+public actual fun externMakedev(version: CInt, majdev: MajorT, mindev: MinorT): DevT =
+    libcUnixSolarishExternMakedev(version, majdev, mindev)
 
 public actual fun arc4random(): UInt =
     libcUnixSolarishArc4random()

@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.js.ExperimentalWasmJsInterop::class)
+@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmJsInterop::class)
 
 package io.github.kotlinmania.libc.windows
 
@@ -11,1135 +11,1093 @@ import io.github.kotlinmania.libc.CLonglong
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-@JsFun("() => { if (typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc !== null; if (typeof process === 'undefined' || !process.versions || !process.versions.node) { globalThis.__km_napi_libc = null; return false; } var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) { globalThis.__km_napi_libc = null; return false; } try { globalThis.__km_napi_libc = req('@kotlinmania/libc-native-bindings'); return true; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { globalThis.__km_napi_libc = req(c); return true; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } globalThis.__km_napi_libc = null; return false; }")
-private external fun initWindowsNapiAddon(): Boolean
+@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
+private external fun loadWindowsNapiAddon(): JsAny?
 
-private val windowsNapiAvailable: Boolean = initWindowsNapiAddon()
+private val windowsNapiAddon: JsAny? = loadWindowsNapiAddon()
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcWindowsPrintf(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcWindowsPrintf(p0: String, p1: Int, p2: String, p3: String, p4: String, p5: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcWindowsPrintf(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcWindowsPrintf(addon: JsAny?, p0: String, p1: Int, p2: String, p3: String, p4: String, p5: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcWindowsFprintf(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcWindowsFprintf(p0: String, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcWindowsFprintf(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcWindowsFprintf(addon: JsAny?, p0: String, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsIsalnum(p0)")
-private external fun wasmLibcWindowsIsalnum(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcWindowsIsalnum(p0)")
+private external fun wasmLibcWindowsIsalnum(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsIsalpha(p0)")
-private external fun wasmLibcWindowsIsalpha(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcWindowsIsalpha(p0)")
+private external fun wasmLibcWindowsIsalpha(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsIscntrl(p0)")
-private external fun wasmLibcWindowsIscntrl(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcWindowsIscntrl(p0)")
+private external fun wasmLibcWindowsIscntrl(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsIsdigit(p0)")
-private external fun wasmLibcWindowsIsdigit(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcWindowsIsdigit(p0)")
+private external fun wasmLibcWindowsIsdigit(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsIsgraph(p0)")
-private external fun wasmLibcWindowsIsgraph(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcWindowsIsgraph(p0)")
+private external fun wasmLibcWindowsIsgraph(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsIslower(p0)")
-private external fun wasmLibcWindowsIslower(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcWindowsIslower(p0)")
+private external fun wasmLibcWindowsIslower(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsIsprint(p0)")
-private external fun wasmLibcWindowsIsprint(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcWindowsIsprint(p0)")
+private external fun wasmLibcWindowsIsprint(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsIspunct(p0)")
-private external fun wasmLibcWindowsIspunct(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcWindowsIspunct(p0)")
+private external fun wasmLibcWindowsIspunct(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsIsspace(p0)")
-private external fun wasmLibcWindowsIsspace(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcWindowsIsspace(p0)")
+private external fun wasmLibcWindowsIsspace(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsIsupper(p0)")
-private external fun wasmLibcWindowsIsupper(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcWindowsIsupper(p0)")
+private external fun wasmLibcWindowsIsupper(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsIsxdigit(p0)")
-private external fun wasmLibcWindowsIsxdigit(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcWindowsIsxdigit(p0)")
+private external fun wasmLibcWindowsIsxdigit(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsIsblank(p0)")
-private external fun wasmLibcWindowsIsblank(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcWindowsIsblank(p0)")
+private external fun wasmLibcWindowsIsblank(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsTolower(p0)")
-private external fun wasmLibcWindowsTolower(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcWindowsTolower(p0)")
+private external fun wasmLibcWindowsTolower(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsToupper(p0)")
-private external fun wasmLibcWindowsToupper(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcWindowsToupper(p0)")
+private external fun wasmLibcWindowsToupper(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcWindowsQsort(p0, p1, p2, p3)")
-private external fun wasmLibcWindowsQsort(p0: String, p1: String, p2: String, p3: String)
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcWindowsQsort(p0, p1, p2, p3)")
+private external fun wasmLibcWindowsQsort(addon: JsAny?, p0: String, p1: String, p2: String, p3: String)
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcWindowsQsortS(p0, p1, p2, p3, p4)")
-private external fun wasmLibcWindowsQsortS(p0: String, p1: String, p2: String, p3: String, p4: String)
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcWindowsQsortS(p0, p1, p2, p3, p4)")
+private external fun wasmLibcWindowsQsortS(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsFopen(p0, p1)")
-private external fun wasmLibcWindowsFopen(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcWindowsFopen(p0, p1)")
+private external fun wasmLibcWindowsFopen(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsFreopen(p0, p1, p2)")
-private external fun wasmLibcWindowsFreopen(p0: String, p1: String, p2: String): String
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsFreopen(p0, p1, p2)")
+private external fun wasmLibcWindowsFreopen(addon: JsAny?, p0: String, p1: String, p2: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsFflush(p0)")
-private external fun wasmLibcWindowsFflush(p0: String): Int
+@JsFun("(addon, p0) => addon.libcWindowsFflush(p0)")
+private external fun wasmLibcWindowsFflush(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsFclose(p0)")
-private external fun wasmLibcWindowsFclose(p0: String): Int
+@JsFun("(addon, p0) => addon.libcWindowsFclose(p0)")
+private external fun wasmLibcWindowsFclose(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsRemove(p0)")
-private external fun wasmLibcWindowsRemove(p0: String): Int
+@JsFun("(addon, p0) => addon.libcWindowsRemove(p0)")
+private external fun wasmLibcWindowsRemove(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsRename(p0, p1)")
-private external fun wasmLibcWindowsRename(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcWindowsRename(p0, p1)")
+private external fun wasmLibcWindowsRename(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcWindowsTmpfile()")
-private external fun wasmLibcWindowsTmpfile(): String
+@JsFun("(addon) => addon.libcWindowsTmpfile()")
+private external fun wasmLibcWindowsTmpfile(addon: JsAny?): String
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcWindowsSetvbuf(p0, p1, p2, p3)")
-private external fun wasmLibcWindowsSetvbuf(p0: String, p1: String, p2: Int, p3: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcWindowsSetvbuf(p0, p1, p2, p3)")
+private external fun wasmLibcWindowsSetvbuf(addon: JsAny?, p0: String, p1: String, p2: Int, p3: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsSetbuf(p0, p1)")
-private external fun wasmLibcWindowsSetbuf(p0: String, p1: String)
+@JsFun("(addon, p0, p1) => addon.libcWindowsSetbuf(p0, p1)")
+private external fun wasmLibcWindowsSetbuf(addon: JsAny?, p0: String, p1: String)
 
-@JsFun("() => globalThis.__km_napi_libc.libcWindowsGetchar()")
-private external fun wasmLibcWindowsGetchar(): Int
+@JsFun("(addon) => addon.libcWindowsGetchar()")
+private external fun wasmLibcWindowsGetchar(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsPutchar(p0)")
-private external fun wasmLibcWindowsPutchar(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcWindowsPutchar(p0)")
+private external fun wasmLibcWindowsPutchar(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsFgetc(p0)")
-private external fun wasmLibcWindowsFgetc(p0: String): Int
+@JsFun("(addon, p0) => addon.libcWindowsFgetc(p0)")
+private external fun wasmLibcWindowsFgetc(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsFgets(p0, p1, p2)")
-private external fun wasmLibcWindowsFgets(p0: String, p1: Int, p2: String): String
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsFgets(p0, p1, p2)")
+private external fun wasmLibcWindowsFgets(addon: JsAny?, p0: String, p1: Int, p2: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsFputc(p0, p1)")
-private external fun wasmLibcWindowsFputc(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcWindowsFputc(p0, p1)")
+private external fun wasmLibcWindowsFputc(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsFputs(p0, p1)")
-private external fun wasmLibcWindowsFputs(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcWindowsFputs(p0, p1)")
+private external fun wasmLibcWindowsFputs(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsPuts(p0)")
-private external fun wasmLibcWindowsPuts(p0: String): Int
+@JsFun("(addon, p0) => addon.libcWindowsPuts(p0)")
+private external fun wasmLibcWindowsPuts(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsUngetc(p0, p1)")
-private external fun wasmLibcWindowsUngetc(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcWindowsUngetc(p0, p1)")
+private external fun wasmLibcWindowsUngetc(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcWindowsFread(p0, p1, p2, p3)")
-private external fun wasmLibcWindowsFread(p0: String, p1: String, p2: String, p3: String): String
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcWindowsFread(p0, p1, p2, p3)")
+private external fun wasmLibcWindowsFread(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): String
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcWindowsFwrite(p0, p1, p2, p3)")
-private external fun wasmLibcWindowsFwrite(p0: String, p1: String, p2: String, p3: String): String
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcWindowsFwrite(p0, p1, p2, p3)")
+private external fun wasmLibcWindowsFwrite(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsFseek(p0, p1, p2)")
-private external fun wasmLibcWindowsFseek(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsFseek(p0, p1, p2)")
+private external fun wasmLibcWindowsFseek(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsFtell(p0)")
-private external fun wasmLibcWindowsFtell(p0: String): String
+@JsFun("(addon, p0) => addon.libcWindowsFtell(p0)")
+private external fun wasmLibcWindowsFtell(addon: JsAny?, p0: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsRewind(p0)")
-private external fun wasmLibcWindowsRewind(p0: String)
+@JsFun("(addon, p0) => addon.libcWindowsRewind(p0)")
+private external fun wasmLibcWindowsRewind(addon: JsAny?, p0: String)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsFgetpos(p0, p1)")
-private external fun wasmLibcWindowsFgetpos(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcWindowsFgetpos(p0, p1)")
+private external fun wasmLibcWindowsFgetpos(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsFsetpos(p0, p1)")
-private external fun wasmLibcWindowsFsetpos(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcWindowsFsetpos(p0, p1)")
+private external fun wasmLibcWindowsFsetpos(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsFeof(p0)")
-private external fun wasmLibcWindowsFeof(p0: String): Int
+@JsFun("(addon, p0) => addon.libcWindowsFeof(p0)")
+private external fun wasmLibcWindowsFeof(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsFerror(p0)")
-private external fun wasmLibcWindowsFerror(p0: String): Int
+@JsFun("(addon, p0) => addon.libcWindowsFerror(p0)")
+private external fun wasmLibcWindowsFerror(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsPerror(p0)")
-private external fun wasmLibcWindowsPerror(p0: String)
+@JsFun("(addon, p0) => addon.libcWindowsPerror(p0)")
+private external fun wasmLibcWindowsPerror(addon: JsAny?, p0: String)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsAtof(p0)")
-private external fun wasmLibcWindowsAtof(p0: String): Double
+@JsFun("(addon, p0) => addon.libcWindowsAtof(p0)")
+private external fun wasmLibcWindowsAtof(addon: JsAny?, p0: String): Double
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsAtoi(p0)")
-private external fun wasmLibcWindowsAtoi(p0: String): Int
+@JsFun("(addon, p0) => addon.libcWindowsAtoi(p0)")
+private external fun wasmLibcWindowsAtoi(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsAtol(p0)")
-private external fun wasmLibcWindowsAtol(p0: String): String
+@JsFun("(addon, p0) => addon.libcWindowsAtol(p0)")
+private external fun wasmLibcWindowsAtol(addon: JsAny?, p0: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsAtoll(p0)")
-private external fun wasmLibcWindowsAtoll(p0: String): String
+@JsFun("(addon, p0) => addon.libcWindowsAtoll(p0)")
+private external fun wasmLibcWindowsAtoll(addon: JsAny?, p0: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsStrtod(p0, p1)")
-private external fun wasmLibcWindowsStrtod(p0: String, p1: String): Double
+@JsFun("(addon, p0, p1) => addon.libcWindowsStrtod(p0, p1)")
+private external fun wasmLibcWindowsStrtod(addon: JsAny?, p0: String, p1: String): Double
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsStrtof(p0, p1)")
-private external fun wasmLibcWindowsStrtof(p0: String, p1: String): Double
+@JsFun("(addon, p0, p1) => addon.libcWindowsStrtof(p0, p1)")
+private external fun wasmLibcWindowsStrtof(addon: JsAny?, p0: String, p1: String): Double
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsStrtol(p0, p1, p2)")
-private external fun wasmLibcWindowsStrtol(p0: String, p1: String, p2: Int): String
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsStrtol(p0, p1, p2)")
+private external fun wasmLibcWindowsStrtol(addon: JsAny?, p0: String, p1: String, p2: Int): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsStrtoll(p0, p1, p2)")
-private external fun wasmLibcWindowsStrtoll(p0: String, p1: String, p2: Int): String
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsStrtoll(p0, p1, p2)")
+private external fun wasmLibcWindowsStrtoll(addon: JsAny?, p0: String, p1: String, p2: Int): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsStrtoul(p0, p1, p2)")
-private external fun wasmLibcWindowsStrtoul(p0: String, p1: String, p2: Int): String
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsStrtoul(p0, p1, p2)")
+private external fun wasmLibcWindowsStrtoul(addon: JsAny?, p0: String, p1: String, p2: Int): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsStrtoull(p0, p1, p2)")
-private external fun wasmLibcWindowsStrtoull(p0: String, p1: String, p2: Int): String
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsStrtoull(p0, p1, p2)")
+private external fun wasmLibcWindowsStrtoull(addon: JsAny?, p0: String, p1: String, p2: Int): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsCalloc(p0, p1)")
-private external fun wasmLibcWindowsCalloc(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcWindowsCalloc(p0, p1)")
+private external fun wasmLibcWindowsCalloc(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsMalloc(p0)")
-private external fun wasmLibcWindowsMalloc(p0: String): String
+@JsFun("(addon, p0) => addon.libcWindowsMalloc(p0)")
+private external fun wasmLibcWindowsMalloc(addon: JsAny?, p0: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsMsize(p0)")
-private external fun wasmLibcWindowsMsize(p0: String): String
+@JsFun("(addon, p0) => addon.libcWindowsMsize(p0)")
+private external fun wasmLibcWindowsMsize(addon: JsAny?, p0: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsRealloc(p0, p1)")
-private external fun wasmLibcWindowsRealloc(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcWindowsRealloc(p0, p1)")
+private external fun wasmLibcWindowsRealloc(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsFree(p0)")
-private external fun wasmLibcWindowsFree(p0: String)
+@JsFun("(addon, p0) => addon.libcWindowsFree(p0)")
+private external fun wasmLibcWindowsFree(addon: JsAny?, p0: String)
 
-@JsFun("() => globalThis.__km_napi_libc.libcWindowsAbort()")
-private external fun wasmLibcWindowsAbort()
+@JsFun("(addon) => addon.libcWindowsAbort()")
+private external fun wasmLibcWindowsAbort(addon: JsAny?)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsExit(p0)")
-private external fun wasmLibcWindowsExit(p0: Int)
+@JsFun("(addon, p0) => addon.libcWindowsExit(p0)")
+private external fun wasmLibcWindowsExit(addon: JsAny?, p0: Int)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsAtexit(p0)")
-private external fun wasmLibcWindowsAtexit(p0: String): Int
+@JsFun("(addon, p0) => addon.libcWindowsAtexit(p0)")
+private external fun wasmLibcWindowsAtexit(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsSystem(p0)")
-private external fun wasmLibcWindowsSystem(p0: String): Int
+@JsFun("(addon, p0) => addon.libcWindowsSystem(p0)")
+private external fun wasmLibcWindowsSystem(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsGetenv(p0)")
-private external fun wasmLibcWindowsGetenv(p0: String): String
+@JsFun("(addon, p0) => addon.libcWindowsGetenv(p0)")
+private external fun wasmLibcWindowsGetenv(addon: JsAny?, p0: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsStrcpy(p0, p1)")
-private external fun wasmLibcWindowsStrcpy(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcWindowsStrcpy(p0, p1)")
+private external fun wasmLibcWindowsStrcpy(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsStrncpy(p0, p1, p2)")
-private external fun wasmLibcWindowsStrncpy(p0: String, p1: String, p2: String): String
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsStrncpy(p0, p1, p2)")
+private external fun wasmLibcWindowsStrncpy(addon: JsAny?, p0: String, p1: String, p2: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsStrcat(p0, p1)")
-private external fun wasmLibcWindowsStrcat(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcWindowsStrcat(p0, p1)")
+private external fun wasmLibcWindowsStrcat(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsStrncat(p0, p1, p2)")
-private external fun wasmLibcWindowsStrncat(p0: String, p1: String, p2: String): String
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsStrncat(p0, p1, p2)")
+private external fun wasmLibcWindowsStrncat(addon: JsAny?, p0: String, p1: String, p2: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsStrcmp(p0, p1)")
-private external fun wasmLibcWindowsStrcmp(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcWindowsStrcmp(p0, p1)")
+private external fun wasmLibcWindowsStrcmp(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsStrncmp(p0, p1, p2)")
-private external fun wasmLibcWindowsStrncmp(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsStrncmp(p0, p1, p2)")
+private external fun wasmLibcWindowsStrncmp(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsStrcoll(p0, p1)")
-private external fun wasmLibcWindowsStrcoll(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcWindowsStrcoll(p0, p1)")
+private external fun wasmLibcWindowsStrcoll(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsStrchr(p0, p1)")
-private external fun wasmLibcWindowsStrchr(p0: String, p1: Int): String
+@JsFun("(addon, p0, p1) => addon.libcWindowsStrchr(p0, p1)")
+private external fun wasmLibcWindowsStrchr(addon: JsAny?, p0: String, p1: Int): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsStrrchr(p0, p1)")
-private external fun wasmLibcWindowsStrrchr(p0: String, p1: Int): String
+@JsFun("(addon, p0, p1) => addon.libcWindowsStrrchr(p0, p1)")
+private external fun wasmLibcWindowsStrrchr(addon: JsAny?, p0: String, p1: Int): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsStrspn(p0, p1)")
-private external fun wasmLibcWindowsStrspn(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcWindowsStrspn(p0, p1)")
+private external fun wasmLibcWindowsStrspn(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsStrcspn(p0, p1)")
-private external fun wasmLibcWindowsStrcspn(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcWindowsStrcspn(p0, p1)")
+private external fun wasmLibcWindowsStrcspn(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsStrdup(p0)")
-private external fun wasmLibcWindowsStrdup(p0: String): String
+@JsFun("(addon, p0) => addon.libcWindowsStrdup(p0)")
+private external fun wasmLibcWindowsStrdup(addon: JsAny?, p0: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsStrpbrk(p0, p1)")
-private external fun wasmLibcWindowsStrpbrk(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcWindowsStrpbrk(p0, p1)")
+private external fun wasmLibcWindowsStrpbrk(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsStrstr(p0, p1)")
-private external fun wasmLibcWindowsStrstr(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcWindowsStrstr(p0, p1)")
+private external fun wasmLibcWindowsStrstr(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsStrlen(p0)")
-private external fun wasmLibcWindowsStrlen(p0: String): String
+@JsFun("(addon, p0) => addon.libcWindowsStrlen(p0)")
+private external fun wasmLibcWindowsStrlen(addon: JsAny?, p0: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsStrnlen(p0, p1)")
-private external fun wasmLibcWindowsStrnlen(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcWindowsStrnlen(p0, p1)")
+private external fun wasmLibcWindowsStrnlen(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsStrerror(p0)")
-private external fun wasmLibcWindowsStrerror(p0: Int): String
+@JsFun("(addon, p0) => addon.libcWindowsStrerror(p0)")
+private external fun wasmLibcWindowsStrerror(addon: JsAny?, p0: Int): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsStrtok(p0, p1)")
-private external fun wasmLibcWindowsStrtok(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcWindowsStrtok(p0, p1)")
+private external fun wasmLibcWindowsStrtok(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsStrxfrm(p0, p1, p2)")
-private external fun wasmLibcWindowsStrxfrm(p0: String, p1: String, p2: String): String
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsStrxfrm(p0, p1, p2)")
+private external fun wasmLibcWindowsStrxfrm(addon: JsAny?, p0: String, p1: String, p2: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsWcslen(p0)")
-private external fun wasmLibcWindowsWcslen(p0: String): String
+@JsFun("(addon, p0) => addon.libcWindowsWcslen(p0)")
+private external fun wasmLibcWindowsWcslen(addon: JsAny?, p0: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsWcsnlen(p0, p1)")
-private external fun wasmLibcWindowsWcsnlen(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcWindowsWcsnlen(p0, p1)")
+private external fun wasmLibcWindowsWcsnlen(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsWcstombs(p0, p1, p2)")
-private external fun wasmLibcWindowsWcstombs(p0: String, p1: String, p2: String): String
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsWcstombs(p0, p1, p2)")
+private external fun wasmLibcWindowsWcstombs(addon: JsAny?, p0: String, p1: String, p2: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsMemchr(p0, p1, p2)")
-private external fun wasmLibcWindowsMemchr(p0: String, p1: Int, p2: String): String
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsMemchr(p0, p1, p2)")
+private external fun wasmLibcWindowsMemchr(addon: JsAny?, p0: String, p1: Int, p2: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsMemcmp(p0, p1, p2)")
-private external fun wasmLibcWindowsMemcmp(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsMemcmp(p0, p1, p2)")
+private external fun wasmLibcWindowsMemcmp(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsMemcpy(p0, p1, p2)")
-private external fun wasmLibcWindowsMemcpy(p0: String, p1: String, p2: String): String
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsMemcpy(p0, p1, p2)")
+private external fun wasmLibcWindowsMemcpy(addon: JsAny?, p0: String, p1: String, p2: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsMemmove(p0, p1, p2)")
-private external fun wasmLibcWindowsMemmove(p0: String, p1: String, p2: String): String
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsMemmove(p0, p1, p2)")
+private external fun wasmLibcWindowsMemmove(addon: JsAny?, p0: String, p1: String, p2: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsMemset(p0, p1, p2)")
-private external fun wasmLibcWindowsMemset(p0: String, p1: Int, p2: String): String
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsMemset(p0, p1, p2)")
+private external fun wasmLibcWindowsMemset(addon: JsAny?, p0: String, p1: Int, p2: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsAbs(p0)")
-private external fun wasmLibcWindowsAbs(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcWindowsAbs(p0)")
+private external fun wasmLibcWindowsAbs(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsLabs(p0)")
-private external fun wasmLibcWindowsLabs(p0: String): String
+@JsFun("(addon, p0) => addon.libcWindowsLabs(p0)")
+private external fun wasmLibcWindowsLabs(addon: JsAny?, p0: String): String
 
-@JsFun("() => globalThis.__km_napi_libc.libcWindowsRand()")
-private external fun wasmLibcWindowsRand(): Int
+@JsFun("(addon) => addon.libcWindowsRand()")
+private external fun wasmLibcWindowsRand(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsSrand(p0)")
-private external fun wasmLibcWindowsSrand(p0: Int)
+@JsFun("(addon, p0) => addon.libcWindowsSrand(p0)")
+private external fun wasmLibcWindowsSrand(addon: JsAny?, p0: Int)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsSignal(p0, p1)")
-private external fun wasmLibcWindowsSignal(p0: Int, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcWindowsSignal(p0, p1)")
+private external fun wasmLibcWindowsSignal(addon: JsAny?, p0: Int, p1: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsRaise(p0)")
-private external fun wasmLibcWindowsRaise(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcWindowsRaise(p0)")
+private external fun wasmLibcWindowsRaise(addon: JsAny?, p0: Int): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcWindowsClock()")
-private external fun wasmLibcWindowsClock(): Int
+@JsFun("(addon) => addon.libcWindowsClock()")
+private external fun wasmLibcWindowsClock(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsCtime(p0)")
-private external fun wasmLibcWindowsCtime(p0: String): String
+@JsFun("(addon, p0) => addon.libcWindowsCtime(p0)")
+private external fun wasmLibcWindowsCtime(addon: JsAny?, p0: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsDifftime(p0, p1)")
-private external fun wasmLibcWindowsDifftime(p0: String, p1: String): Double
+@JsFun("(addon, p0, p1) => addon.libcWindowsDifftime(p0, p1)")
+private external fun wasmLibcWindowsDifftime(addon: JsAny?, p0: String, p1: String): Double
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsGmtimeS(p0, p1)")
-private external fun wasmLibcWindowsGmtimeS(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcWindowsGmtimeS(p0, p1)")
+private external fun wasmLibcWindowsGmtimeS(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsGetDaylight(p0)")
-private external fun wasmLibcWindowsGetDaylight(p0: String): Int
+@JsFun("(addon, p0) => addon.libcWindowsGetDaylight(p0)")
+private external fun wasmLibcWindowsGetDaylight(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsGetDstbias(p0)")
-private external fun wasmLibcWindowsGetDstbias(p0: String): Int
+@JsFun("(addon, p0) => addon.libcWindowsGetDstbias(p0)")
+private external fun wasmLibcWindowsGetDstbias(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsGetTimezone(p0)")
-private external fun wasmLibcWindowsGetTimezone(p0: String): Int
+@JsFun("(addon, p0) => addon.libcWindowsGetTimezone(p0)")
+private external fun wasmLibcWindowsGetTimezone(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcWindowsGetTzname(p0, p1, p2, p3)")
-private external fun wasmLibcWindowsGetTzname(p0: String, p1: String, p2: String, p3: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcWindowsGetTzname(p0, p1, p2, p3)")
+private external fun wasmLibcWindowsGetTzname(addon: JsAny?, p0: String, p1: String, p2: String, p3: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsLocaltimeS(p0, p1)")
-private external fun wasmLibcWindowsLocaltimeS(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcWindowsLocaltimeS(p0, p1)")
+private external fun wasmLibcWindowsLocaltimeS(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsTime(p0)")
-private external fun wasmLibcWindowsTime(p0: String): String
+@JsFun("(addon, p0) => addon.libcWindowsTime(p0)")
+private external fun wasmLibcWindowsTime(addon: JsAny?, p0: String): String
 
-@JsFun("() => globalThis.__km_napi_libc.libcWindowsTzset()")
-private external fun wasmLibcWindowsTzset()
+@JsFun("(addon) => addon.libcWindowsTzset()")
+private external fun wasmLibcWindowsTzset(addon: JsAny?)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsChmod(p0, p1)")
-private external fun wasmLibcWindowsChmod(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcWindowsChmod(p0, p1)")
+private external fun wasmLibcWindowsChmod(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsWchmod(p0, p1)")
-private external fun wasmLibcWindowsWchmod(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcWindowsWchmod(p0, p1)")
+private external fun wasmLibcWindowsWchmod(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsMkdir(p0)")
-private external fun wasmLibcWindowsMkdir(p0: String): Int
+@JsFun("(addon, p0) => addon.libcWindowsMkdir(p0)")
+private external fun wasmLibcWindowsMkdir(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsWrmdir(p0)")
-private external fun wasmLibcWindowsWrmdir(p0: String): Int
+@JsFun("(addon, p0) => addon.libcWindowsWrmdir(p0)")
+private external fun wasmLibcWindowsWrmdir(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsFstat(p0, p1)")
-private external fun wasmLibcWindowsFstat(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcWindowsFstat(p0, p1)")
+private external fun wasmLibcWindowsFstat(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsStat(p0, p1)")
-private external fun wasmLibcWindowsStat(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcWindowsStat(p0, p1)")
+private external fun wasmLibcWindowsStat(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsWstat(p0, p1)")
-private external fun wasmLibcWindowsWstat(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcWindowsWstat(p0, p1)")
+private external fun wasmLibcWindowsWstat(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsWutime(p0, p1)")
-private external fun wasmLibcWindowsWutime(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcWindowsWutime(p0, p1)")
+private external fun wasmLibcWindowsWutime(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsPopen(p0, p1)")
-private external fun wasmLibcWindowsPopen(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcWindowsPopen(p0, p1)")
+private external fun wasmLibcWindowsPopen(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsPclose(p0)")
-private external fun wasmLibcWindowsPclose(p0: String): Int
+@JsFun("(addon, p0) => addon.libcWindowsPclose(p0)")
+private external fun wasmLibcWindowsPclose(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsFdopen(p0, p1)")
-private external fun wasmLibcWindowsFdopen(p0: Int, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcWindowsFdopen(p0, p1)")
+private external fun wasmLibcWindowsFdopen(addon: JsAny?, p0: Int, p1: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsFileno(p0)")
-private external fun wasmLibcWindowsFileno(p0: String): Int
+@JsFun("(addon, p0) => addon.libcWindowsFileno(p0)")
+private external fun wasmLibcWindowsFileno(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcWindowsOpen(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcWindowsOpen(p0: String, p1: Int, p2: Int, p3: String, p4: String, p5: String, p6: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcWindowsOpen(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcWindowsOpen(addon: JsAny?, p0: String, p1: Int, p2: Int, p3: String, p4: String, p5: String, p6: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcWindowsWopen(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcWindowsWopen(p0: String, p1: Int, p2: Int, p3: String, p4: String, p5: String, p6: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcWindowsWopen(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcWindowsWopen(addon: JsAny?, p0: String, p1: Int, p2: Int, p3: String, p4: String, p5: String, p6: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsCreat(p0, p1)")
-private external fun wasmLibcWindowsCreat(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcWindowsCreat(p0, p1)")
+private external fun wasmLibcWindowsCreat(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsAccess(p0, p1)")
-private external fun wasmLibcWindowsAccess(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcWindowsAccess(p0, p1)")
+private external fun wasmLibcWindowsAccess(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsChdir(p0)")
-private external fun wasmLibcWindowsChdir(p0: String): Int
+@JsFun("(addon, p0) => addon.libcWindowsChdir(p0)")
+private external fun wasmLibcWindowsChdir(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsClose(p0)")
-private external fun wasmLibcWindowsClose(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcWindowsClose(p0)")
+private external fun wasmLibcWindowsClose(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsDup(p0)")
-private external fun wasmLibcWindowsDup(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcWindowsDup(p0)")
+private external fun wasmLibcWindowsDup(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsDup2(p0, p1)")
-private external fun wasmLibcWindowsDup2(p0: Int, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcWindowsDup2(p0, p1)")
+private external fun wasmLibcWindowsDup2(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcWindowsExecl(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcWindowsExecl(p0: String, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): String
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcWindowsExecl(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcWindowsExecl(addon: JsAny?, p0: String, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): String
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcWindowsWexecl(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcWindowsWexecl(p0: String, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): String
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcWindowsWexecl(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcWindowsWexecl(addon: JsAny?, p0: String, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): String
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcWindowsExecle(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcWindowsExecle(p0: String, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): String
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcWindowsExecle(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcWindowsExecle(addon: JsAny?, p0: String, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): String
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcWindowsWexecle(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcWindowsWexecle(p0: String, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): String
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcWindowsWexecle(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcWindowsWexecle(addon: JsAny?, p0: String, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): String
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcWindowsExeclp(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcWindowsExeclp(p0: String, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): String
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcWindowsExeclp(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcWindowsExeclp(addon: JsAny?, p0: String, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): String
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcWindowsWexeclp(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcWindowsWexeclp(p0: String, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): String
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcWindowsWexeclp(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcWindowsWexeclp(addon: JsAny?, p0: String, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): String
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcWindowsExeclpe(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcWindowsExeclpe(p0: String, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): String
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcWindowsExeclpe(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcWindowsExeclpe(addon: JsAny?, p0: String, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): String
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcWindowsWexeclpe(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcWindowsWexeclpe(p0: String, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): String
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcWindowsWexeclpe(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcWindowsWexeclpe(addon: JsAny?, p0: String, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsExecv(p0, p1)")
-private external fun wasmLibcWindowsExecv(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcWindowsExecv(p0, p1)")
+private external fun wasmLibcWindowsExecv(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsExecve(p0, p1, p2)")
-private external fun wasmLibcWindowsExecve(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsExecve(p0, p1, p2)")
+private external fun wasmLibcWindowsExecve(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsExecvp(p0, p1)")
-private external fun wasmLibcWindowsExecvp(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcWindowsExecvp(p0, p1)")
+private external fun wasmLibcWindowsExecvp(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsExecvpe(p0, p1, p2)")
-private external fun wasmLibcWindowsExecvpe(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsExecvpe(p0, p1, p2)")
+private external fun wasmLibcWindowsExecvpe(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsWexecv(p0, p1)")
-private external fun wasmLibcWindowsWexecv(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcWindowsWexecv(p0, p1)")
+private external fun wasmLibcWindowsWexecv(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsWexecve(p0, p1, p2)")
-private external fun wasmLibcWindowsWexecve(p0: String, p1: String, p2: String): String
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsWexecve(p0, p1, p2)")
+private external fun wasmLibcWindowsWexecve(addon: JsAny?, p0: String, p1: String, p2: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsWexecvp(p0, p1)")
-private external fun wasmLibcWindowsWexecvp(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcWindowsWexecvp(p0, p1)")
+private external fun wasmLibcWindowsWexecvp(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsWexecvpe(p0, p1, p2)")
-private external fun wasmLibcWindowsWexecvpe(p0: String, p1: String, p2: String): String
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsWexecvpe(p0, p1, p2)")
+private external fun wasmLibcWindowsWexecvpe(addon: JsAny?, p0: String, p1: String, p2: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsGetcwd(p0, p1)")
-private external fun wasmLibcWindowsGetcwd(p0: String, p1: Int): String
+@JsFun("(addon, p0, p1) => addon.libcWindowsGetcwd(p0, p1)")
+private external fun wasmLibcWindowsGetcwd(addon: JsAny?, p0: String, p1: Int): String
 
-@JsFun("() => globalThis.__km_napi_libc.libcWindowsGetpid()")
-private external fun wasmLibcWindowsGetpid(): Int
+@JsFun("(addon) => addon.libcWindowsGetpid()")
+private external fun wasmLibcWindowsGetpid(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsIsatty(p0)")
-private external fun wasmLibcWindowsIsatty(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcWindowsIsatty(p0)")
+private external fun wasmLibcWindowsIsatty(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsLseek(p0, p1, p2)")
-private external fun wasmLibcWindowsLseek(p0: Int, p1: String, p2: Int): String
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsLseek(p0, p1, p2)")
+private external fun wasmLibcWindowsLseek(addon: JsAny?, p0: Int, p1: String, p2: Int): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsLseek64(p0, p1, p2)")
-private external fun wasmLibcWindowsLseek64(p0: Int, p1: String, p2: Int): String
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsLseek64(p0, p1, p2)")
+private external fun wasmLibcWindowsLseek64(addon: JsAny?, p0: Int, p1: String, p2: Int): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsPipe(p0, p1, p2)")
-private external fun wasmLibcWindowsPipe(p0: String, p1: Int, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsPipe(p0, p1, p2)")
+private external fun wasmLibcWindowsPipe(addon: JsAny?, p0: String, p1: Int, p2: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsRead(p0, p1, p2)")
-private external fun wasmLibcWindowsRead(p0: Int, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsRead(p0, p1, p2)")
+private external fun wasmLibcWindowsRead(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsRmdir(p0)")
-private external fun wasmLibcWindowsRmdir(p0: String): Int
+@JsFun("(addon, p0) => addon.libcWindowsRmdir(p0)")
+private external fun wasmLibcWindowsRmdir(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsUnlink(p0)")
-private external fun wasmLibcWindowsUnlink(p0: String): Int
+@JsFun("(addon, p0) => addon.libcWindowsUnlink(p0)")
+private external fun wasmLibcWindowsUnlink(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsWrite(p0, p1, p2)")
-private external fun wasmLibcWindowsWrite(p0: Int, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsWrite(p0, p1, p2)")
+private external fun wasmLibcWindowsWrite(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsCommit(p0)")
-private external fun wasmLibcWindowsCommit(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcWindowsCommit(p0)")
+private external fun wasmLibcWindowsCommit(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsGetOsfhandle(p0)")
-private external fun wasmLibcWindowsGetOsfhandle(p0: Int): String
+@JsFun("(addon, p0) => addon.libcWindowsGetOsfhandle(p0)")
+private external fun wasmLibcWindowsGetOsfhandle(addon: JsAny?, p0: Int): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsOpenOsfhandle(p0, p1)")
-private external fun wasmLibcWindowsOpenOsfhandle(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcWindowsOpenOsfhandle(p0, p1)")
+private external fun wasmLibcWindowsOpenOsfhandle(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsSetlocale(p0, p1)")
-private external fun wasmLibcWindowsSetlocale(p0: Int, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcWindowsSetlocale(p0, p1)")
+private external fun wasmLibcWindowsSetlocale(addon: JsAny?, p0: Int, p1: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsWsetlocale(p0, p1)")
-private external fun wasmLibcWindowsWsetlocale(p0: Int, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcWindowsWsetlocale(p0, p1)")
+private external fun wasmLibcWindowsWsetlocale(addon: JsAny?, p0: Int, p1: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsAlignedMalloc(p0, p1)")
-private external fun wasmLibcWindowsAlignedMalloc(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcWindowsAlignedMalloc(p0, p1)")
+private external fun wasmLibcWindowsAlignedMalloc(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsAlignedFree(p0)")
-private external fun wasmLibcWindowsAlignedFree(p0: String)
+@JsFun("(addon, p0) => addon.libcWindowsAlignedFree(p0)")
+private external fun wasmLibcWindowsAlignedFree(addon: JsAny?, p0: String)
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsAlignedRealloc(p0, p1, p2)")
-private external fun wasmLibcWindowsAlignedRealloc(p0: String, p1: String, p2: String): String
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsAlignedRealloc(p0, p1, p2)")
+private external fun wasmLibcWindowsAlignedRealloc(addon: JsAny?, p0: String, p1: String, p2: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsPutenv(p0)")
-private external fun wasmLibcWindowsPutenv(p0: String): Int
+@JsFun("(addon, p0) => addon.libcWindowsPutenv(p0)")
+private external fun wasmLibcWindowsPutenv(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcWindowsWputenv(p0)")
-private external fun wasmLibcWindowsWputenv(p0: String): Int
+@JsFun("(addon, p0) => addon.libcWindowsWputenv(p0)")
+private external fun wasmLibcWindowsWputenv(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsPutenvS(p0, p1)")
-private external fun wasmLibcWindowsPutenvS(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcWindowsPutenvS(p0, p1)")
+private external fun wasmLibcWindowsPutenvS(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsWputenvS(p0, p1)")
-private external fun wasmLibcWindowsWputenvS(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcWindowsWputenvS(p0, p1)")
+private external fun wasmLibcWindowsWputenvS(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcWindowsListen(p0, p1)")
-private external fun wasmLibcWindowsListen(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcWindowsListen(p0, p1)")
+private external fun wasmLibcWindowsListen(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsAccept(p0, p1, p2)")
-private external fun wasmLibcWindowsAccept(p0: String, p1: String, p2: String): String
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsAccept(p0, p1, p2)")
+private external fun wasmLibcWindowsAccept(addon: JsAny?, p0: String, p1: String, p2: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsBind(p0, p1, p2)")
-private external fun wasmLibcWindowsBind(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsBind(p0, p1, p2)")
+private external fun wasmLibcWindowsBind(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsConnect(p0, p1, p2)")
-private external fun wasmLibcWindowsConnect(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsConnect(p0, p1, p2)")
+private external fun wasmLibcWindowsConnect(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsGetpeername(p0, p1, p2)")
-private external fun wasmLibcWindowsGetpeername(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsGetpeername(p0, p1, p2)")
+private external fun wasmLibcWindowsGetpeername(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsGetsockname(p0, p1, p2)")
-private external fun wasmLibcWindowsGetsockname(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsGetsockname(p0, p1, p2)")
+private external fun wasmLibcWindowsGetsockname(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcWindowsGetsockopt(p0, p1, p2, p3, p4)")
-private external fun wasmLibcWindowsGetsockopt(p0: String, p1: Int, p2: Int, p3: String, p4: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcWindowsGetsockopt(p0, p1, p2, p3, p4)")
+private external fun wasmLibcWindowsGetsockopt(addon: JsAny?, p0: String, p1: Int, p2: Int, p3: String, p4: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcWindowsRecvfrom(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcWindowsRecvfrom(p0: String, p1: String, p2: Int, p3: Int, p4: String, p5: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcWindowsRecvfrom(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcWindowsRecvfrom(addon: JsAny?, p0: String, p1: String, p2: Int, p3: Int, p4: String, p5: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcWindowsSendto(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcWindowsSendto(p0: String, p1: String, p2: Int, p3: Int, p4: String, p5: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcWindowsSendto(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcWindowsSendto(addon: JsAny?, p0: String, p1: String, p2: Int, p3: Int, p4: String, p5: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcWindowsSetsockopt(p0, p1, p2, p3, p4)")
-private external fun wasmLibcWindowsSetsockopt(p0: String, p1: Int, p2: Int, p3: String, p4: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcWindowsSetsockopt(p0, p1, p2, p3, p4)")
+private external fun wasmLibcWindowsSetsockopt(addon: JsAny?, p0: String, p1: Int, p2: Int, p3: String, p4: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcWindowsSocket(p0, p1, p2)")
-private external fun wasmLibcWindowsSocket(p0: Int, p1: Int, p2: Int): String
+@JsFun("(addon, p0, p1, p2) => addon.libcWindowsSocket(p0, p1, p2)")
+private external fun wasmLibcWindowsSocket(addon: JsAny?, p0: Int, p1: Int, p2: Int): String
 
 public actual fun printf(format: ConstPtr, vararg variadicArgs: Long): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsPrintf(format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsPrintf(windowsNapiAddon, format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
 
 public actual fun fprintf(stream: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsFprintf(stream.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsFprintf(windowsNapiAddon, stream.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
 
 public actual fun isalnum(c: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsIsalnum(c) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsIsalnum(windowsNapiAddon, c)
 
 public actual fun isalpha(c: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsIsalpha(c) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsIsalpha(windowsNapiAddon, c)
 
 public actual fun iscntrl(c: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsIscntrl(c) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsIscntrl(windowsNapiAddon, c)
 
 public actual fun isdigit(c: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsIsdigit(c) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsIsdigit(windowsNapiAddon, c)
 
 public actual fun isgraph(c: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsIsgraph(c) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsIsgraph(windowsNapiAddon, c)
 
 public actual fun islower(c: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsIslower(c) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsIslower(windowsNapiAddon, c)
 
 public actual fun isprint(c: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsIsprint(c) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsIsprint(windowsNapiAddon, c)
 
 public actual fun ispunct(c: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsIspunct(c) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsIspunct(windowsNapiAddon, c)
 
 public actual fun isspace(c: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsIsspace(c) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsIsspace(windowsNapiAddon, c)
 
 public actual fun isupper(c: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsIsupper(c) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsIsupper(windowsNapiAddon, c)
 
 public actual fun isxdigit(c: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsIsxdigit(c) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsIsxdigit(windowsNapiAddon, c)
 
 public actual fun isblank(c: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsIsblank(c) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsIsblank(windowsNapiAddon, c)
 
 public actual fun tolower(c: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsTolower(c) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsTolower(windowsNapiAddon, c)
 
 public actual fun toupper(c: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsToupper(c) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsToupper(windowsNapiAddon, c)
 
-public actual fun qsort(base: MutPtr, num: SizeT, size: SizeT, compar: QsortComparCallback?) {
-    if (windowsNapiAvailable) {
-        wasmLibcWindowsQsort(base.rawAddress.toString(), num.toString(), size.toString(), 0L.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+public actual fun qsort(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?) {
+    wasmLibcWindowsQsort(windowsNapiAddon, base.rawAddress.toString(), num.toLong().toString(), size.toLong().toString(), (compar?.rawAddress ?: 0L).toString())
 }
 
-public actual fun qsortS(base: MutPtr, num: SizeT, size: SizeT, compar: QsortSComparCallback?, arg: MutPtr) {
-    if (windowsNapiAvailable) {
-        wasmLibcWindowsQsortS(base.rawAddress.toString(), num.toString(), size.toString(), 0L.toString(), arg.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+public actual fun qsortS(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?, arg: MutPtr) {
+    wasmLibcWindowsQsortS(windowsNapiAddon, base.rawAddress.toString(), num.toLong().toString(), size.toLong().toString(), (compar?.rawAddress ?: 0L).toString(), arg.rawAddress.toString())
 }
 
 public actual fun fopen(filename: ConstPtr, mode: ConstPtr): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsFopen(filename.rawAddress.toString(), mode.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsFopen(windowsNapiAddon, filename.rawAddress.toString(), mode.rawAddress.toString()).toLong())
 
 public actual fun freopen(filename: ConstPtr, mode: ConstPtr, file: MutPtr): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsFreopen(filename.rawAddress.toString(), mode.rawAddress.toString(), file.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsFreopen(windowsNapiAddon, filename.rawAddress.toString(), mode.rawAddress.toString(), file.rawAddress.toString()).toLong())
 
 public actual fun fflush(file: MutPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsFflush(file.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsFflush(windowsNapiAddon, file.rawAddress.toString())
 
 public actual fun fclose(file: MutPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsFclose(file.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsFclose(windowsNapiAddon, file.rawAddress.toString())
 
 public actual fun remove(filename: ConstPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsRemove(filename.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsRemove(windowsNapiAddon, filename.rawAddress.toString())
 
 public actual fun rename(oldname: ConstPtr, newname: ConstPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsRename(oldname.rawAddress.toString(), newname.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsRename(windowsNapiAddon, oldname.rawAddress.toString(), newname.rawAddress.toString())
 
 public actual fun tmpfile(): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsTmpfile().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsTmpfile(windowsNapiAddon).toLong())
 
 public actual fun setvbuf(stream: MutPtr, buffer: MutPtr, mode: CInt, size: SizeT): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsSetvbuf(stream.rawAddress.toString(), buffer.rawAddress.toString(), mode, size.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsSetvbuf(windowsNapiAddon, stream.rawAddress.toString(), buffer.rawAddress.toString(), mode, size.toLong().toString())
 
 public actual fun setbuf(stream: MutPtr, buf: MutPtr) {
-    if (windowsNapiAvailable) {
-        wasmLibcWindowsSetbuf(stream.rawAddress.toString(), buf.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcWindowsSetbuf(windowsNapiAddon, stream.rawAddress.toString(), buf.rawAddress.toString())
 }
 
 public actual fun getchar(): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsGetchar() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsGetchar(windowsNapiAddon)
 
 public actual fun putchar(c: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsPutchar(c) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsPutchar(windowsNapiAddon, c)
 
 public actual fun fgetc(stream: MutPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsFgetc(stream.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsFgetc(windowsNapiAddon, stream.rawAddress.toString())
 
 public actual fun fgets(buf: MutPtr, n: CInt, stream: MutPtr): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsFgets(buf.rawAddress.toString(), n, stream.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsFgets(windowsNapiAddon, buf.rawAddress.toString(), n, stream.rawAddress.toString()).toLong())
 
 public actual fun fputc(c: CInt, stream: MutPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsFputc(c, stream.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsFputc(windowsNapiAddon, c, stream.rawAddress.toString())
 
 public actual fun fputs(s: ConstPtr, stream: MutPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsFputs(s.rawAddress.toString(), stream.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsFputs(windowsNapiAddon, s.rawAddress.toString(), stream.rawAddress.toString())
 
 public actual fun puts(s: ConstPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsPuts(s.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsPuts(windowsNapiAddon, s.rawAddress.toString())
 
 public actual fun ungetc(c: CInt, stream: MutPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsUngetc(c, stream.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsUngetc(windowsNapiAddon, c, stream.rawAddress.toString())
 
 public actual fun fread(ptr: MutPtr, size: SizeT, nobj: SizeT, stream: MutPtr): SizeT =
-    if (windowsNapiAvailable) wasmLibcWindowsFread(ptr.rawAddress.toString(), size.toString(), nobj.toString(), stream.rawAddress.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsFread(windowsNapiAddon, ptr.rawAddress.toString(), size.toLong().toString(), nobj.toLong().toString(), stream.rawAddress.toString()).toULong()
 
 public actual fun fwrite(ptr: ConstPtr, size: SizeT, nobj: SizeT, stream: MutPtr): SizeT =
-    if (windowsNapiAvailable) wasmLibcWindowsFwrite(ptr.rawAddress.toString(), size.toString(), nobj.toString(), stream.rawAddress.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsFwrite(windowsNapiAddon, ptr.rawAddress.toString(), size.toLong().toString(), nobj.toLong().toString(), stream.rawAddress.toString()).toULong()
 
 public actual fun fseek(stream: MutPtr, offset: CLong, whence: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsFseek(stream.rawAddress.toString(), offset.toString(), whence) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsFseek(windowsNapiAddon, stream.rawAddress.toString(), offset.toString(), whence)
 
 public actual fun ftell(stream: MutPtr): CLong =
-    if (windowsNapiAvailable) wasmLibcWindowsFtell(stream.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsFtell(windowsNapiAddon, stream.rawAddress.toString()).toLong()
 
 public actual fun rewind(stream: MutPtr) {
-    if (windowsNapiAvailable) {
-        wasmLibcWindowsRewind(stream.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcWindowsRewind(windowsNapiAddon, stream.rawAddress.toString())
 }
 
 public actual fun fgetpos(stream: MutPtr, ptr: MutPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsFgetpos(stream.rawAddress.toString(), ptr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsFgetpos(windowsNapiAddon, stream.rawAddress.toString(), ptr.rawAddress.toString())
 
 public actual fun fsetpos(stream: MutPtr, ptr: ConstPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsFsetpos(stream.rawAddress.toString(), ptr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsFsetpos(windowsNapiAddon, stream.rawAddress.toString(), ptr.rawAddress.toString())
 
 public actual fun feof(stream: MutPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsFeof(stream.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsFeof(windowsNapiAddon, stream.rawAddress.toString())
 
 public actual fun ferror(stream: MutPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsFerror(stream.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsFerror(windowsNapiAddon, stream.rawAddress.toString())
 
 public actual fun perror(s: ConstPtr) {
-    if (windowsNapiAvailable) {
-        wasmLibcWindowsPerror(s.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcWindowsPerror(windowsNapiAddon, s.rawAddress.toString())
 }
 
 public actual fun atof(s: ConstPtr): CDouble =
-    if (windowsNapiAvailable) wasmLibcWindowsAtof(s.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsAtof(windowsNapiAddon, s.rawAddress.toString())
 
 public actual fun atoi(s: ConstPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsAtoi(s.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsAtoi(windowsNapiAddon, s.rawAddress.toString())
 
 public actual fun atol(s: ConstPtr): CLong =
-    if (windowsNapiAvailable) wasmLibcWindowsAtol(s.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsAtol(windowsNapiAddon, s.rawAddress.toString()).toLong()
 
 public actual fun atoll(s: ConstPtr): CLonglong =
-    if (windowsNapiAvailable) wasmLibcWindowsAtoll(s.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsAtoll(windowsNapiAddon, s.rawAddress.toString()).toLong()
 
 public actual fun strtod(s: ConstPtr, endp: MutPtr): CDouble =
-    if (windowsNapiAvailable) wasmLibcWindowsStrtod(s.rawAddress.toString(), endp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsStrtod(windowsNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString())
 
 public actual fun strtof(s: ConstPtr, endp: MutPtr): CFloat =
-    if (windowsNapiAvailable) wasmLibcWindowsStrtof(s.rawAddress.toString(), endp.rawAddress.toString()).toFloat() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsStrtof(windowsNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString()).toFloat()
 
 public actual fun strtol(s: ConstPtr, endp: MutPtr, base: CInt): CLong =
-    if (windowsNapiAvailable) wasmLibcWindowsStrtol(s.rawAddress.toString(), endp.rawAddress.toString(), base).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsStrtol(windowsNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base).toLong()
 
 public actual fun strtoll(s: ConstPtr, endp: MutPtr, base: CInt): CLonglong =
-    if (windowsNapiAvailable) wasmLibcWindowsStrtoll(s.rawAddress.toString(), endp.rawAddress.toString(), base).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsStrtoll(windowsNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base).toLong()
 
 public actual fun strtoul(s: ConstPtr, endp: MutPtr, base: CInt): CUlong =
-    if (windowsNapiAvailable) wasmLibcWindowsStrtoul(s.rawAddress.toString(), endp.rawAddress.toString(), base).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsStrtoul(windowsNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base).toULong()
 
 public actual fun strtoull(s: ConstPtr, endp: MutPtr, base: CInt): CUlonglong =
-    if (windowsNapiAvailable) wasmLibcWindowsStrtoull(s.rawAddress.toString(), endp.rawAddress.toString(), base).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsStrtoull(windowsNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base).toULong()
 
 public actual fun calloc(nobj: SizeT, size: SizeT): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsCalloc(nobj.toString(), size.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsCalloc(windowsNapiAddon, nobj.toLong().toString(), size.toLong().toString()).toLong())
 
 public actual fun malloc(size: SizeT): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsMalloc(size.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsMalloc(windowsNapiAddon, size.toLong().toString()).toLong())
 
 public actual fun msize(p: MutPtr): SizeT =
-    if (windowsNapiAvailable) wasmLibcWindowsMsize(p.rawAddress.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsMsize(windowsNapiAddon, p.rawAddress.toString()).toULong()
 
 public actual fun realloc(p: MutPtr, size: SizeT): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsRealloc(p.rawAddress.toString(), size.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsRealloc(windowsNapiAddon, p.rawAddress.toString(), size.toLong().toString()).toLong())
 
 public actual fun free(p: MutPtr) {
-    if (windowsNapiAvailable) {
-        wasmLibcWindowsFree(p.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcWindowsFree(windowsNapiAddon, p.rawAddress.toString())
 }
 
 public actual fun abort(): Nothing {
-    if (windowsNapiAvailable) {
-        wasmLibcWindowsAbort()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
-    error("Unreachable noreturn C function abort")
+    wasmLibcWindowsAbort(windowsNapiAddon)
+    kmAbort()
 }
 
 public actual fun exit(status: CInt): Nothing {
-    if (windowsNapiAvailable) {
-        wasmLibcWindowsExit(status)
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
-    error("Unreachable noreturn C function exit")
+    wasmLibcWindowsExit(windowsNapiAddon, status)
+    kmAbort()
 }
 
-public actual fun atexit(cb: AtexitCbCallback): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsAtexit(0L.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun atexit(cb: CFnPtr): CInt =
+    wasmLibcWindowsAtexit(windowsNapiAddon, cb.rawAddress.toString())
 
 public actual fun system(s: ConstPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsSystem(s.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsSystem(windowsNapiAddon, s.rawAddress.toString())
 
 public actual fun getenv(s: ConstPtr): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsGetenv(s.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsGetenv(windowsNapiAddon, s.rawAddress.toString()).toLong())
 
 public actual fun strcpy(dst: MutPtr, src: ConstPtr): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsStrcpy(dst.rawAddress.toString(), src.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsStrcpy(windowsNapiAddon, dst.rawAddress.toString(), src.rawAddress.toString()).toLong())
 
 public actual fun strncpy(dst: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsStrncpy(dst.rawAddress.toString(), src.rawAddress.toString(), n.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsStrncpy(windowsNapiAddon, dst.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toLong())
 
 public actual fun strcat(s: MutPtr, ct: ConstPtr): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsStrcat(s.rawAddress.toString(), ct.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsStrcat(windowsNapiAddon, s.rawAddress.toString(), ct.rawAddress.toString()).toLong())
 
 public actual fun strncat(s: MutPtr, ct: ConstPtr, n: SizeT): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsStrncat(s.rawAddress.toString(), ct.rawAddress.toString(), n.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsStrncat(windowsNapiAddon, s.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString()).toLong())
 
 public actual fun strcmp(cs: ConstPtr, ct: ConstPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsStrcmp(cs.rawAddress.toString(), ct.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsStrcmp(windowsNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString())
 
 public actual fun strncmp(cs: ConstPtr, ct: ConstPtr, n: SizeT): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsStrncmp(cs.rawAddress.toString(), ct.rawAddress.toString(), n.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsStrncmp(windowsNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString())
 
 public actual fun strcoll(cs: ConstPtr, ct: ConstPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsStrcoll(cs.rawAddress.toString(), ct.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsStrcoll(windowsNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString())
 
 public actual fun strchr(cs: ConstPtr, c: CInt): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsStrchr(cs.rawAddress.toString(), c).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsStrchr(windowsNapiAddon, cs.rawAddress.toString(), c).toLong())
 
 public actual fun strrchr(cs: ConstPtr, c: CInt): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsStrrchr(cs.rawAddress.toString(), c).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsStrrchr(windowsNapiAddon, cs.rawAddress.toString(), c).toLong())
 
 public actual fun strspn(cs: ConstPtr, ct: ConstPtr): SizeT =
-    if (windowsNapiAvailable) wasmLibcWindowsStrspn(cs.rawAddress.toString(), ct.rawAddress.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsStrspn(windowsNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toULong()
 
 public actual fun strcspn(cs: ConstPtr, ct: ConstPtr): SizeT =
-    if (windowsNapiAvailable) wasmLibcWindowsStrcspn(cs.rawAddress.toString(), ct.rawAddress.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsStrcspn(windowsNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toULong()
 
 public actual fun strdup(cs: ConstPtr): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsStrdup(cs.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsStrdup(windowsNapiAddon, cs.rawAddress.toString()).toLong())
 
 public actual fun strpbrk(cs: ConstPtr, ct: ConstPtr): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsStrpbrk(cs.rawAddress.toString(), ct.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsStrpbrk(windowsNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toLong())
 
 public actual fun strstr(cs: ConstPtr, ct: ConstPtr): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsStrstr(cs.rawAddress.toString(), ct.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsStrstr(windowsNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toLong())
 
 public actual fun strlen(cs: ConstPtr): SizeT =
-    if (windowsNapiAvailable) wasmLibcWindowsStrlen(cs.rawAddress.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsStrlen(windowsNapiAddon, cs.rawAddress.toString()).toULong()
 
 public actual fun strnlen(cs: ConstPtr, maxlen: SizeT): SizeT =
-    if (windowsNapiAvailable) wasmLibcWindowsStrnlen(cs.rawAddress.toString(), maxlen.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsStrnlen(windowsNapiAddon, cs.rawAddress.toString(), maxlen.toLong().toString()).toULong()
 
 public actual fun strerror(n: CInt): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsStrerror(n).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsStrerror(windowsNapiAddon, n).toLong())
 
 public actual fun strtok(s: MutPtr, t: ConstPtr): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsStrtok(s.rawAddress.toString(), t.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsStrtok(windowsNapiAddon, s.rawAddress.toString(), t.rawAddress.toString()).toLong())
 
 public actual fun strxfrm(s: MutPtr, ct: ConstPtr, n: SizeT): SizeT =
-    if (windowsNapiAvailable) wasmLibcWindowsStrxfrm(s.rawAddress.toString(), ct.rawAddress.toString(), n.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsStrxfrm(windowsNapiAddon, s.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString()).toULong()
 
 public actual fun wcslen(buf: ConstPtr): SizeT =
-    if (windowsNapiAvailable) wasmLibcWindowsWcslen(buf.rawAddress.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsWcslen(windowsNapiAddon, buf.rawAddress.toString()).toULong()
 
 public actual fun wcsnlen(str: ConstPtr, numberOfElements: SizeT): SizeT =
-    if (windowsNapiAvailable) wasmLibcWindowsWcsnlen(str.rawAddress.toString(), numberOfElements.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsWcsnlen(windowsNapiAddon, str.rawAddress.toString(), numberOfElements.toLong().toString()).toULong()
 
 public actual fun wcstombs(dest: MutPtr, src: ConstPtr, n: SizeT): SizeT =
-    if (windowsNapiAvailable) wasmLibcWindowsWcstombs(dest.rawAddress.toString(), src.rawAddress.toString(), n.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsWcstombs(windowsNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toULong()
 
 public actual fun memchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsMemchr(cx.rawAddress.toString(), c, n.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsMemchr(windowsNapiAddon, cx.rawAddress.toString(), c, n.toLong().toString()).toLong())
 
 public actual fun memcmp(cx: ConstPtr, ct: ConstPtr, n: SizeT): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsMemcmp(cx.rawAddress.toString(), ct.rawAddress.toString(), n.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsMemcmp(windowsNapiAddon, cx.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString())
 
 public actual fun memcpy(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsMemcpy(dest.rawAddress.toString(), src.rawAddress.toString(), n.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsMemcpy(windowsNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toLong())
 
 public actual fun memmove(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsMemmove(dest.rawAddress.toString(), src.rawAddress.toString(), n.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsMemmove(windowsNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toLong())
 
 public actual fun memset(dest: MutPtr, c: CInt, n: SizeT): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsMemset(dest.rawAddress.toString(), c, n.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsMemset(windowsNapiAddon, dest.rawAddress.toString(), c, n.toLong().toString()).toLong())
 
 public actual fun abs(i: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsAbs(i) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsAbs(windowsNapiAddon, i)
 
 public actual fun labs(i: CLong): CLong =
-    if (windowsNapiAvailable) wasmLibcWindowsLabs(i.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsLabs(windowsNapiAddon, i.toString()).toLong()
 
 public actual fun rand(): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsRand() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsRand(windowsNapiAddon)
 
 public actual fun srand(seed: CUint) {
-    if (windowsNapiAvailable) {
-        wasmLibcWindowsSrand(seed.toInt())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcWindowsSrand(windowsNapiAddon, seed.toInt())
 }
 
 public actual fun signal(signum: CInt, handler: SighandlerT): SighandlerT =
-    if (windowsNapiAvailable) wasmLibcWindowsSignal(signum, handler.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsSignal(windowsNapiAddon, signum, handler.toLong().toString()).toULong()
 
 public actual fun raise(signum: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsRaise(signum) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsRaise(windowsNapiAddon, signum)
 
 public actual fun clock(): ClockT =
-    if (windowsNapiAvailable) wasmLibcWindowsClock() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsClock(windowsNapiAddon)
 
 public actual fun ctime(sourceTime: ConstPtr): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsCtime(sourceTime.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsCtime(windowsNapiAddon, sourceTime.rawAddress.toString()).toLong())
 
 public actual fun difftime(timeEnd: TimeT, timeStart: TimeT): CDouble =
-    if (windowsNapiAvailable) wasmLibcWindowsDifftime(timeEnd.toString(), timeStart.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsDifftime(windowsNapiAddon, timeEnd.toString(), timeStart.toString())
 
 public actual fun gmtimeS(destTime: MutPtr, srcTime: ConstPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsGmtimeS(destTime.rawAddress.toString(), srcTime.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsGmtimeS(windowsNapiAddon, destTime.rawAddress.toString(), srcTime.rawAddress.toString())
 
 public actual fun getDaylight(hours: MutPtr): ErrnoT =
-    if (windowsNapiAvailable) wasmLibcWindowsGetDaylight(hours.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsGetDaylight(windowsNapiAddon, hours.rawAddress.toString())
 
 public actual fun getDstbias(seconds: MutPtr): ErrnoT =
-    if (windowsNapiAvailable) wasmLibcWindowsGetDstbias(seconds.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsGetDstbias(windowsNapiAddon, seconds.rawAddress.toString())
 
 public actual fun getTimezone(seconds: MutPtr): ErrnoT =
-    if (windowsNapiAvailable) wasmLibcWindowsGetTimezone(seconds.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsGetTimezone(windowsNapiAddon, seconds.rawAddress.toString())
 
 public actual fun getTzname(pReturnValue: MutPtr, timeZoneName: MutPtr, sizeInBytes: SizeT, index: CInt): ErrnoT =
-    if (windowsNapiAvailable) wasmLibcWindowsGetTzname(pReturnValue.rawAddress.toString(), timeZoneName.rawAddress.toString(), sizeInBytes.toString(), index) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsGetTzname(windowsNapiAddon, pReturnValue.rawAddress.toString(), timeZoneName.rawAddress.toString(), sizeInBytes.toLong().toString(), index)
 
 public actual fun localtimeS(tmDest: MutPtr, sourceTime: ConstPtr): ErrnoT =
-    if (windowsNapiAvailable) wasmLibcWindowsLocaltimeS(tmDest.rawAddress.toString(), sourceTime.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsLocaltimeS(windowsNapiAddon, tmDest.rawAddress.toString(), sourceTime.rawAddress.toString())
 
 public actual fun time(destTime: MutPtr): TimeT =
-    if (windowsNapiAvailable) wasmLibcWindowsTime(destTime.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsTime(windowsNapiAddon, destTime.rawAddress.toString()).toLong()
 
 public actual fun tzset() {
-    if (windowsNapiAvailable) {
-        wasmLibcWindowsTzset()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcWindowsTzset(windowsNapiAddon)
 }
 
 public actual fun chmod(path: ConstPtr, mode: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsChmod(path.rawAddress.toString(), mode) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsChmod(windowsNapiAddon, path.rawAddress.toString(), mode)
 
 public actual fun wchmod(path: ConstPtr, mode: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsWchmod(path.rawAddress.toString(), mode) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsWchmod(windowsNapiAddon, path.rawAddress.toString(), mode)
 
 public actual fun mkdir(path: ConstPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsMkdir(path.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsMkdir(windowsNapiAddon, path.rawAddress.toString())
 
 public actual fun wrmdir(path: ConstPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsWrmdir(path.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsWrmdir(windowsNapiAddon, path.rawAddress.toString())
 
 public actual fun fstat(fildes: CInt, buf: MutPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsFstat(fildes, buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsFstat(windowsNapiAddon, fildes, buf.rawAddress.toString())
 
 public actual fun stat(path: ConstPtr, buf: MutPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsStat(path.rawAddress.toString(), buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsStat(windowsNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString())
 
 public actual fun wstat(path: ConstPtr, buf: MutPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsWstat(path.rawAddress.toString(), buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsWstat(windowsNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString())
 
 public actual fun wutime(file: ConstPtr, buf: MutPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsWutime(file.rawAddress.toString(), buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsWutime(windowsNapiAddon, file.rawAddress.toString(), buf.rawAddress.toString())
 
 public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsPopen(command.rawAddress.toString(), mode.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsPopen(windowsNapiAddon, command.rawAddress.toString(), mode.rawAddress.toString()).toLong())
 
 public actual fun pclose(stream: MutPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsPclose(stream.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsPclose(windowsNapiAddon, stream.rawAddress.toString())
 
 public actual fun fdopen(fd: CInt, mode: ConstPtr): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsFdopen(fd, mode.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsFdopen(windowsNapiAddon, fd, mode.rawAddress.toString()).toLong())
 
 public actual fun fileno(stream: MutPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsFileno(stream.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsFileno(windowsNapiAddon, stream.rawAddress.toString())
 
 public actual fun open(path: ConstPtr, oflag: CInt, vararg variadicArgs: Long): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsOpen(path.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsOpen(windowsNapiAddon, path.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
 
 public actual fun wopen(path: ConstPtr, oflag: CInt, vararg variadicArgs: Long): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsWopen(path.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsWopen(windowsNapiAddon, path.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
 
 public actual fun creat(path: ConstPtr, mode: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsCreat(path.rawAddress.toString(), mode) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsCreat(windowsNapiAddon, path.rawAddress.toString(), mode)
 
 public actual fun access(path: ConstPtr, amode: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsAccess(path.rawAddress.toString(), amode) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsAccess(windowsNapiAddon, path.rawAddress.toString(), amode)
 
 public actual fun chdir(dir: ConstPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsChdir(dir.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsChdir(windowsNapiAddon, dir.rawAddress.toString())
 
 public actual fun close(fd: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsClose(fd) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsClose(windowsNapiAddon, fd)
 
 public actual fun dup(fd: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsDup(fd) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsDup(windowsNapiAddon, fd)
 
 public actual fun dup2(src: CInt, dst: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsDup2(src, dst) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsDup2(windowsNapiAddon, src, dst)
 
 public actual fun execl(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): IntptrT =
-    if (windowsNapiAvailable) wasmLibcWindowsExecl(path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsExecl(windowsNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()
 
 public actual fun wexecl(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): IntptrT =
-    if (windowsNapiAvailable) wasmLibcWindowsWexecl(path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsWexecl(windowsNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()
 
 public actual fun execle(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): IntptrT =
-    if (windowsNapiAvailable) wasmLibcWindowsExecle(path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsExecle(windowsNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()
 
 public actual fun wexecle(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): IntptrT =
-    if (windowsNapiAvailable) wasmLibcWindowsWexecle(path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsWexecle(windowsNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()
 
 public actual fun execlp(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): IntptrT =
-    if (windowsNapiAvailable) wasmLibcWindowsExeclp(path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsExeclp(windowsNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()
 
 public actual fun wexeclp(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): IntptrT =
-    if (windowsNapiAvailable) wasmLibcWindowsWexeclp(path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsWexeclp(windowsNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()
 
 public actual fun execlpe(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): IntptrT =
-    if (windowsNapiAvailable) wasmLibcWindowsExeclpe(path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsExeclpe(windowsNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()
 
 public actual fun wexeclpe(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): IntptrT =
-    if (windowsNapiAvailable) wasmLibcWindowsWexeclpe(path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsWexeclpe(windowsNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()
 
 public actual fun execv(prog: ConstPtr, argv: ConstPtr): IntptrT =
-    if (windowsNapiAvailable) wasmLibcWindowsExecv(prog.rawAddress.toString(), argv.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsExecv(windowsNapiAddon, prog.rawAddress.toString(), argv.rawAddress.toString()).toLong()
 
 public actual fun execve(prog: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsExecve(prog.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsExecve(windowsNapiAddon, prog.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString())
 
 public actual fun execvp(c: ConstPtr, argv: ConstPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsExecvp(c.rawAddress.toString(), argv.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsExecvp(windowsNapiAddon, c.rawAddress.toString(), argv.rawAddress.toString())
 
 public actual fun execvpe(c: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsExecvpe(c.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsExecvpe(windowsNapiAddon, c.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString())
 
 public actual fun wexecv(prog: ConstPtr, argv: ConstPtr): IntptrT =
-    if (windowsNapiAvailable) wasmLibcWindowsWexecv(prog.rawAddress.toString(), argv.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsWexecv(windowsNapiAddon, prog.rawAddress.toString(), argv.rawAddress.toString()).toLong()
 
 public actual fun wexecve(prog: ConstPtr, argv: ConstPtr, envp: ConstPtr): IntptrT =
-    if (windowsNapiAvailable) wasmLibcWindowsWexecve(prog.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsWexecve(windowsNapiAddon, prog.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()).toLong()
 
 public actual fun wexecvp(c: ConstPtr, argv: ConstPtr): IntptrT =
-    if (windowsNapiAvailable) wasmLibcWindowsWexecvp(c.rawAddress.toString(), argv.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsWexecvp(windowsNapiAddon, c.rawAddress.toString(), argv.rawAddress.toString()).toLong()
 
 public actual fun wexecvpe(c: ConstPtr, argv: ConstPtr, envp: ConstPtr): IntptrT =
-    if (windowsNapiAvailable) wasmLibcWindowsWexecvpe(c.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsWexecvpe(windowsNapiAddon, c.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()).toLong()
 
 public actual fun getcwd(buf: MutPtr, size: CInt): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsGetcwd(buf.rawAddress.toString(), size).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsGetcwd(windowsNapiAddon, buf.rawAddress.toString(), size).toLong())
 
 public actual fun getpid(): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsGetpid() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsGetpid(windowsNapiAddon)
 
 public actual fun isatty(fd: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsIsatty(fd) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsIsatty(windowsNapiAddon, fd)
 
 public actual fun lseek(fd: CInt, offset: CLong, origin: CInt): CLong =
-    if (windowsNapiAvailable) wasmLibcWindowsLseek(fd, offset.toString(), origin).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsLseek(windowsNapiAddon, fd, offset.toString(), origin).toLong()
 
 public actual fun lseek64(fd: CInt, offset: CLonglong, origin: CInt): CLonglong =
-    if (windowsNapiAvailable) wasmLibcWindowsLseek64(fd, offset.toString(), origin).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsLseek64(windowsNapiAddon, fd, offset.toString(), origin).toLong()
 
 public actual fun pipe(fds: MutPtr, psize: CUint, textmode: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsPipe(fds.rawAddress.toString(), psize.toInt(), textmode) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsPipe(windowsNapiAddon, fds.rawAddress.toString(), psize.toInt(), textmode)
 
 public actual fun read(fd: CInt, buf: MutPtr, count: CUint): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsRead(fd, buf.rawAddress.toString(), count.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsRead(windowsNapiAddon, fd, buf.rawAddress.toString(), count.toInt())
 
 public actual fun rmdir(path: ConstPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsRmdir(path.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsRmdir(windowsNapiAddon, path.rawAddress.toString())
 
 public actual fun unlink(c: ConstPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsUnlink(c.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsUnlink(windowsNapiAddon, c.rawAddress.toString())
 
 public actual fun write(fd: CInt, buf: ConstPtr, count: CUint): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsWrite(fd, buf.rawAddress.toString(), count.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsWrite(windowsNapiAddon, fd, buf.rawAddress.toString(), count.toInt())
 
 public actual fun commit(fd: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsCommit(fd) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsCommit(windowsNapiAddon, fd)
 
 public actual fun getOsfhandle(fd: CInt): IntptrT =
-    if (windowsNapiAvailable) wasmLibcWindowsGetOsfhandle(fd).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsGetOsfhandle(windowsNapiAddon, fd).toLong()
 
 public actual fun openOsfhandle(osfhandle: IntptrT, flags: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsOpenOsfhandle(osfhandle.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsOpenOsfhandle(windowsNapiAddon, osfhandle.toString(), flags)
 
 public actual fun setlocale(category: CInt, locale: ConstPtr): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsSetlocale(category, locale.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsSetlocale(windowsNapiAddon, category, locale.rawAddress.toString()).toLong())
 
 public actual fun wsetlocale(category: CInt, locale: ConstPtr): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsWsetlocale(category, locale.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsWsetlocale(windowsNapiAddon, category, locale.rawAddress.toString()).toLong())
 
 public actual fun alignedMalloc(size: SizeT, alignment: SizeT): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsAlignedMalloc(size.toString(), alignment.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsAlignedMalloc(windowsNapiAddon, size.toLong().toString(), alignment.toLong().toString()).toLong())
 
 public actual fun alignedFree(ptr: MutPtr) {
-    if (windowsNapiAvailable) {
-        wasmLibcWindowsAlignedFree(ptr.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcWindowsAlignedFree(windowsNapiAddon, ptr.rawAddress.toString())
 }
 
 public actual fun alignedRealloc(memblock: MutPtr, size: SizeT, alignment: SizeT): MutPtr =
-    if (windowsNapiAvailable) MutPtr(wasmLibcWindowsAlignedRealloc(memblock.rawAddress.toString(), size.toString(), alignment.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcWindowsAlignedRealloc(windowsNapiAddon, memblock.rawAddress.toString(), size.toLong().toString(), alignment.toLong().toString()).toLong())
 
 public actual fun putenv(envstring: ConstPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsPutenv(envstring.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsPutenv(windowsNapiAddon, envstring.rawAddress.toString())
 
 public actual fun wputenv(envstring: ConstPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsWputenv(envstring.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsWputenv(windowsNapiAddon, envstring.rawAddress.toString())
 
 public actual fun putenvS(envstring: ConstPtr, valueString: ConstPtr): ErrnoT =
-    if (windowsNapiAvailable) wasmLibcWindowsPutenvS(envstring.rawAddress.toString(), valueString.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsPutenvS(windowsNapiAddon, envstring.rawAddress.toString(), valueString.rawAddress.toString())
 
 public actual fun wputenvS(envstring: ConstPtr, valueString: ConstPtr): ErrnoT =
-    if (windowsNapiAvailable) wasmLibcWindowsWputenvS(envstring.rawAddress.toString(), valueString.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsWputenvS(windowsNapiAddon, envstring.rawAddress.toString(), valueString.rawAddress.toString())
 
 public actual fun listen(s: Socket, backlog: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsListen(s.toString(), backlog) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsListen(windowsNapiAddon, s.toLong().toString(), backlog)
 
 public actual fun accept(s: Socket, addr: MutPtr, addrlen: MutPtr): Socket =
-    if (windowsNapiAvailable) wasmLibcWindowsAccept(s.toString(), addr.rawAddress.toString(), addrlen.rawAddress.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsAccept(windowsNapiAddon, s.toLong().toString(), addr.rawAddress.toString(), addrlen.rawAddress.toString()).toULong()
 
 public actual fun bind(s: Socket, name: ConstPtr, namelen: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsBind(s.toString(), name.rawAddress.toString(), namelen) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsBind(windowsNapiAddon, s.toLong().toString(), name.rawAddress.toString(), namelen)
 
 public actual fun connect(s: Socket, name: ConstPtr, namelen: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsConnect(s.toString(), name.rawAddress.toString(), namelen) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsConnect(windowsNapiAddon, s.toLong().toString(), name.rawAddress.toString(), namelen)
 
 public actual fun getpeername(s: Socket, name: MutPtr, nameln: MutPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsGetpeername(s.toString(), name.rawAddress.toString(), nameln.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsGetpeername(windowsNapiAddon, s.toLong().toString(), name.rawAddress.toString(), nameln.rawAddress.toString())
 
 public actual fun getsockname(s: Socket, name: MutPtr, nameln: MutPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsGetsockname(s.toString(), name.rawAddress.toString(), nameln.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsGetsockname(windowsNapiAddon, s.toLong().toString(), name.rawAddress.toString(), nameln.rawAddress.toString())
 
 public actual fun getsockopt(s: Socket, level: CInt, optname: CInt, optval: MutPtr, optlen: MutPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsGetsockopt(s.toString(), level, optname, optval.rawAddress.toString(), optlen.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsGetsockopt(windowsNapiAddon, s.toLong().toString(), level, optname, optval.rawAddress.toString(), optlen.rawAddress.toString())
 
 public actual fun recvfrom(s: Socket, buf: MutPtr, len: CInt, flags: CInt, from: MutPtr, fromlen: MutPtr): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsRecvfrom(s.toString(), buf.rawAddress.toString(), len, flags, from.rawAddress.toString(), fromlen.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsRecvfrom(windowsNapiAddon, s.toLong().toString(), buf.rawAddress.toString(), len, flags, from.rawAddress.toString(), fromlen.rawAddress.toString())
 
 public actual fun sendto(s: Socket, buf: ConstPtr, len: CInt, flags: CInt, to: ConstPtr, tolen: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsSendto(s.toString(), buf.rawAddress.toString(), len, flags, to.rawAddress.toString(), tolen) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsSendto(windowsNapiAddon, s.toLong().toString(), buf.rawAddress.toString(), len, flags, to.rawAddress.toString(), tolen)
 
 public actual fun setsockopt(s: Socket, level: CInt, optname: CInt, optval: ConstPtr, optlen: CInt): CInt =
-    if (windowsNapiAvailable) wasmLibcWindowsSetsockopt(s.toString(), level, optname, optval.rawAddress.toString(), optlen) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsSetsockopt(windowsNapiAddon, s.toLong().toString(), level, optname, optval.rawAddress.toString(), optlen)
 
 public actual fun socket(af: CInt, socketType: CInt, protocol: CInt): Socket =
-    if (windowsNapiAvailable) wasmLibcWindowsSocket(af, socketType, protocol).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcWindowsSocket(windowsNapiAddon, af, socketType, protocol).toULong()

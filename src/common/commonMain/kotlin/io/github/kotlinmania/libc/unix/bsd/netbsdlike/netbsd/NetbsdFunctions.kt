@@ -5,10 +5,6 @@ import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.new.netbsd.sys.types.CpuidT
-import io.github.kotlinmania.libc.new.netbsd.sys.types.DevT
-import io.github.kotlinmania.libc.new.netbsd.sys.types.LwpidT
-import io.github.kotlinmania.libc.new.netbsd.sys.types.MqdT
-import io.github.kotlinmania.libc.new.netbsd.sys.types.TimerT
 import io.github.kotlinmania.libc.unix.FILE
 import io.github.kotlinmania.libc.unix.GidT
 import io.github.kotlinmania.libc.unix.IntmaxT
@@ -23,25 +19,22 @@ import io.github.kotlinmania.libc.unix.bsd.NfdsT
 import io.github.kotlinmania.libc.unix.bsd.PthreadT
 import io.github.kotlinmania.libc.unix.bsd.SocklenT
 import io.github.kotlinmania.libc.unix.bsd.cmsgFirsthdr
+import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.LwpidT
+import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.MqdT
+import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.TimerT
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.ClockidT
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.IOCPARM_MASK
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.aarch64.ALIGNBYTES
+import io.github.kotlinmania.libc.unix.bsd.netbsdlike.openbsd.DevT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.mem.NativeHandleTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+import io.github.kotlinmania.rustlang.core.mem.rustDerefPtr
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-
-public fun interface DlIteratePhdrCallbackCallback {
-    public operator fun invoke(info: MutPtr, size: ULong, data: MutPtr): CInt
-}
-
-public fun interface QsortRComparCallback {
-    public operator fun invoke(arg0: ConstPtr, arg1: ConstPtr, arg2: MutPtr): CInt
-}
-
-public fun interface EsetfuncCbCallback {
-    public operator fun invoke(arg0: CInt, arg1: ConstPtr)
-}
+import io.github.kotlinmania.rustlang.core.ptr.constptr.isNull
+import io.github.kotlinmania.rustlang.core.ptr.mutptr.add
 
 public fun iocparmLen(x: UInt): UInt = (x shr IOCPARM_SHIFT.toInt()) and IOCPARM_MASK
 
@@ -53,26 +46,26 @@ public fun ioc(inout: CUlong, group: CUlong, num: CUlong, len: CUlong): CUlong =
 
 public fun mapAligned(alignment: CInt): CInt = alignment shl MAP_ALIGNMENT_SHIFT
 
-public fun align(p: Int): Int = (p + ALIGNBYTES) and ALIGNBYTES.inv()
+internal fun align(p: Int): Int = (p + ALIGNBYTES) and ALIGNBYTES.inv()
 
-public fun cmsgData(cmsg: ConstPtr): MutPtr = MutPtr(((MutPtr(cmsg.rawAddress, cmsg.rawMeta))).rawAddress + ((align(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout()))).toLong() * (PrimitiveLayouts.U8).strideBytes))
+public fun cmsgData(cmsg: ConstPtr): MutPtr = (MutPtr(cmsg.rawAddress, cmsg.rawMeta)).add(align(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())), PrimitiveLayouts.U8)
 
-public fun cmsgLen(length: CUint): CUint = align(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())).toUInt() + length
+public fun cmsgLen(length: CUint): CUint = align(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())).toUInt() + length
 
 public fun cmsgNxthdr(mhdr: ConstPtr, cmsg: ConstPtr): MutPtr {
-    if (((cmsg).rawAddress == 0L)) {
+    if (cmsg.isNull()) {
         return cmsgFirsthdr(mhdr)
     }
-    val next = cmsg.rawAddress.toInt() + align(((Cmsghdr.typeLayout()).readNative((cmsg).rawAddress).cmsgLen).toInt()) + align(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout()))
-    val max = ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControl).rawAddress.toInt() + ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControllen).toInt()
+    val next = cmsg.rawAddress.toInt() + align((rustDerefPtr<Cmsghdr>(cmsg).cmsgLen).toInt()) + align(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>()))
+    val max = (rustDerefPtr<Msghdr>(mhdr).msgControl).rawAddress.toInt() + (rustDerefPtr<Msghdr>(mhdr).msgControllen).toInt()
     return if (next > max) {
         MutPtr(0L)
     } else {
-        MutPtr((cmsg.rawAddress.toInt() + align(((Cmsghdr.typeLayout()).readNative((cmsg).rawAddress).cmsgLen).toInt())).toLong())
+        MutPtr((cmsg.rawAddress.toInt() + align((rustDerefPtr<Cmsghdr>(cmsg).cmsgLen).toInt())).toLong())
     }
 }
 
-public fun cmsgSpace(length: CUint): CUint = (align(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())) + align(length.toInt())).toUInt()
+public fun cmsgSpace(length: CUint): CUint = (align(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())) + align(length.toInt())).toUInt()
 
 public fun dirfd(dirp: MutPtr): CInt = (PrimitiveLayouts.I32).readNative(((ConstPtr(dirp.rawAddress, dirp.rawMeta))).rawAddress)
 
@@ -83,7 +76,7 @@ public fun sockcredsize(ngrps: Int): Int {
         } else {
             0
         }
-    return sizeOf<Sockcred>(typeLayoutT = Sockcred.typeLayout()) + sizeOf<GidT>(typeLayoutT = PrimitiveLayouts.U16) * ngrps1
+    return sizeOf<Sockcred>(typeLayoutT = Sockcred.typeLayout()) + sizeOf<GidT>(typeLayoutT = PrimitiveLayouts.U32) * ngrps1
 }
 
 public fun protMprotect(x: CInt): CInt = x shl 3
@@ -99,12 +92,12 @@ public fun wifstopped(status: CInt): Boolean = (status and 127) == 127
 public fun wifcontinued(status: CInt): Boolean = status == 0xffff
 
 public fun makedev(major: CUint, minor: CUint): DevT {
-    val major1 = major.toULong()
-    val minor1 = minor.toULong()
-    var dev = 0uL
-    dev = dev or ((major1 shl 8) and 0x000ff00uL)
-    dev = dev or ((minor1 shl 12) and 0xfff00000uL)
-    dev = dev or (minor1 and 0xffuL)
+    val major1 = major.toInt()
+    val minor1 = minor.toInt()
+    var dev = 0
+    dev = dev or ((major1 shl 8) and 0x000ff00)
+    dev = dev or ((minor1 shl 12) and 0xfff00000.toInt())
+    dev = dev or (minor1 and 0xff)
     return dev
 }
 
@@ -258,7 +251,7 @@ public expect fun lwpSelf(): LwpidT
 public expect fun memmem(haystack: ConstPtr, haystacklen: SizeT, needle: ConstPtr, needlelen: SizeT): MutPtr
 
 // link.h
-public expect fun dlIteratePhdr(callback: DlIteratePhdrCallbackCallback?, data: MutPtr): CInt
+public expect fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt
 
 // dlfcn.h
 public expect fun dlauxinfo(): MutPtr
@@ -329,7 +322,7 @@ public expect fun timerfdGettime(fd: CInt, currValue: MutPtr): CInt
 
 public expect fun timerfdSettime(fd: CInt, flags: CInt, newValue: ConstPtr, oldValue: MutPtr): CInt
 
-public expect fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: QsortRComparCallback?, arg: MutPtr)
+public expect fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?, arg: MutPtr)
 
 public expect fun aioRead(aiocbp: MutPtr): CInt
 
@@ -377,7 +370,7 @@ public expect fun easprintf(string: MutPtr, fmt: ConstPtr, vararg variadicArgs: 
 
 public expect fun evasprintf(string: MutPtr, fmt: ConstPtr, vararg variadicArgs: Long): CInt
 
-public expect fun esetfunc(cb: EsetfuncCbCallback?): EsetfuncCbCallback?
+public expect fun esetfunc(cb: CFnPtr?): CFnPtr?
 
 public expect fun securePath(path: ConstPtr): CInt
 

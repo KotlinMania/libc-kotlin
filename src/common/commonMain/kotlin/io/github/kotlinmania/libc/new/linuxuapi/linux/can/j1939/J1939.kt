@@ -7,16 +7,19 @@ import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.new.linuxuapi.linux.can.CAN_J1939
 import io.github.kotlinmania.libc.new.linuxuapi.linux.can.SOL_CAN_BASE
+import io.github.kotlinmania.rustlang.core.mem.FieldSpec
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
-import io.github.kotlinmania.rustlang.core.mem.TypeLayout
+import io.github.kotlinmania.rustlang.core.mem.ReprKind
+import io.github.kotlinmania.rustlang.core.mem.StructLayout
+import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
 
 // `linux / can / j1939.h`
 
-public val J1939_MAX_UNICAST_ADDR: CUchar = 0xfdu
+public val J1939_MAX_UNICAST_ADDR: CUchar = 0xfdu.toUByte()
 
-public val J1939_IDLE_ADDR: CUchar = 0xfeu
+public val J1939_IDLE_ADDR: CUchar = 0xfeu.toUByte()
 
-public val J1939_NO_ADDR: CUchar = 0xffu
+public val J1939_NO_ADDR: CUchar = 0xffu.toUByte()
 
 public val J1939_NO_NAME: CUlong = 0uL
 
@@ -83,37 +86,55 @@ public val J1939_EE_INFO_RX_DPO: CInt = 3
 
 public val J1939_EE_INFO_RX_ABORT: CInt = 4
 
-public data class J1939Filter(
-    public var name: NameT = 0uL,
-    public var nameMask: NameT = 0uL,
-    public var pgn: PgnT = 0u,
-    public var pgnMask: PgnT = 0u,
-    public var addr: UByte = 0u,
-    public var addrMask: UByte = 0u,
+public open class J1939Filter(
+    public var name: NameT,
+    public var nameMask: NameT,
+    public var pgn: PgnT,
+    public var pgnMask: PgnT,
+    public var addr: UByte,
+    public var addrMask: UByte,
 ) {
+    public open fun clone(): J1939Filter = J1939Filter(name, nameMask, pgn, pgnMask, addr, addrMask)
+
+    override fun toString(): String = "J1939Filter(name=$name, nameMask=$nameMask, pgn=$pgn, pgnMask=$pgnMask, addr=$addr, addrMask=$addrMask)"
+
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<J1939Filter> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<J1939Filter> {
-                override val alignBytes: Long = 8L
-                override val sizeBytes: Long = 32L
-                override fun readNative(addr: Long): J1939Filter =
+        public val TYPE_LAYOUT: StructTypeLayout<J1939Filter> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "J1939Filter",
+                    fields =
+                        listOf(
+                            FieldSpec("name", 8L, 8L),
+                            FieldSpec("nameMask", 8L, 8L),
+                            FieldSpec("pgn", 4L, 4L),
+                            FieldSpec("pgnMask", 4L, 4L),
+                            FieldSpec("addr", 1L, 1L),
+                            FieldSpec("addrMask", 1L, 1L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
                     J1939Filter(
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 8L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 16L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 20L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 24L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 25L),
+                        (PrimitiveLayouts.U64).readNative(addr),
+                        (PrimitiveLayouts.U64).readNative(addr + 8L),
+                        (PrimitiveLayouts.U32).readNative(addr + 16L),
+                        (PrimitiveLayouts.U32).readNative(addr + 20L),
+                        (PrimitiveLayouts.U8).readNative(addr + 24L),
+                        (PrimitiveLayouts.U8).readNative(addr + 25L),
                     )
-                override fun writeNative(addr: Long, value: J1939Filter) {
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr, value.name)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 8L, value.nameMask)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 16L, value.pgn)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 20L, value.pgnMask)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 24L, value.addr)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 25L, value.addrMask)
-                }
-            }
+                },
+                { addr, value ->
+                    (PrimitiveLayouts.U64).writeNative(addr, value.name)
+                    (PrimitiveLayouts.U64).writeNative(addr + 8L, value.nameMask)
+                    (PrimitiveLayouts.U32).writeNative(addr + 16L, value.pgn)
+                    (PrimitiveLayouts.U32).writeNative(addr + 20L, value.pgnMask)
+                    (PrimitiveLayouts.U8).writeNative(addr + 24L, value.addr)
+                    (PrimitiveLayouts.U8).writeNative(addr + 25L, value.addrMask)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<J1939Filter> = TYPE_LAYOUT
     }
 }
 

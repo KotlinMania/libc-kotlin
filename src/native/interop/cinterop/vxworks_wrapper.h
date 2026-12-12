@@ -9,6 +9,401 @@
 extern "C" {
 #endif
 
+typedef struct km_c_PthreadCondattrT {
+    int32_t condAttrStatus;
+    int32_t condAttrPshared;
+    int32_t condAttrClockId;
+} km_c_PthreadCondattrT_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_PthreadCondattrT_t) == 12, "km_c_PthreadCondattrT_t size mismatch");
+_Static_assert(offsetof(km_c_PthreadCondattrT_t, condAttrStatus) == 0, "km_c_PthreadCondattrT_t.condAttrStatus offset mismatch");
+_Static_assert(offsetof(km_c_PthreadCondattrT_t, condAttrPshared) == 4, "km_c_PthreadCondattrT_t.condAttrPshared offset mismatch");
+_Static_assert(offsetof(km_c_PthreadCondattrT_t, condAttrClockId) == 8, "km_c_PthreadCondattrT_t.condAttrClockId offset mismatch");
+#endif
+
+typedef struct km_c_PthreadRwlockattrT {
+    int32_t rwlockAttrStatus;
+    int32_t rwlockAttrPshared;
+    uint32_t rwlockAttrMaxReaders;
+    uint32_t rwlockAttrConformOpt;
+} km_c_PthreadRwlockattrT_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_PthreadRwlockattrT_t) == 16, "km_c_PthreadRwlockattrT_t size mismatch");
+_Static_assert(offsetof(km_c_PthreadRwlockattrT_t, rwlockAttrStatus) == 0, "km_c_PthreadRwlockattrT_t.rwlockAttrStatus offset mismatch");
+_Static_assert(offsetof(km_c_PthreadRwlockattrT_t, rwlockAttrPshared) == 4, "km_c_PthreadRwlockattrT_t.rwlockAttrPshared offset mismatch");
+_Static_assert(offsetof(km_c_PthreadRwlockattrT_t, rwlockAttrMaxReaders) == 8, "km_c_PthreadRwlockattrT_t.rwlockAttrMaxReaders offset mismatch");
+_Static_assert(offsetof(km_c_PthreadRwlockattrT_t, rwlockAttrConformOpt) == 12, "km_c_PthreadRwlockattrT_t.rwlockAttrConformOpt offset mismatch");
+#endif
+
+typedef struct km_c_Timeval {
+    int64_t tvSec;
+    int64_t tvUsec;
+} km_c_Timeval_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_Timeval_t) == 16, "km_c_Timeval_t size mismatch");
+_Static_assert(offsetof(km_c_Timeval_t, tvSec) == 0, "km_c_Timeval_t.tvSec offset mismatch");
+_Static_assert(offsetof(km_c_Timeval_t, tvUsec) == 8, "km_c_Timeval_t.tvUsec offset mismatch");
+#endif
+
+typedef struct km_c_Linger {
+    int32_t lOnoff;
+    int32_t lLinger;
+} km_c_Linger_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_Linger_t) == 8, "km_c_Linger_t size mismatch");
+_Static_assert(offsetof(km_c_Linger_t, lOnoff) == 0, "km_c_Linger_t.lOnoff offset mismatch");
+_Static_assert(offsetof(km_c_Linger_t, lLinger) == 4, "km_c_Linger_t.lLinger offset mismatch");
+#endif
+
+typedef struct km_c_Iovec {
+    void* iovBase;
+    uint64_t iovLen;
+} km_c_Iovec_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_Iovec_t) == 16, "km_c_Iovec_t size mismatch");
+_Static_assert(offsetof(km_c_Iovec_t, iovBase) == 0, "km_c_Iovec_t.iovBase offset mismatch");
+_Static_assert(offsetof(km_c_Iovec_t, iovLen) == 8, "km_c_Iovec_t.iovLen offset mismatch");
+#endif
+
+typedef struct km_c_Msghdr {
+    void* msgName;
+    uint32_t msgNamelen;
+    void* msgIov;
+    int32_t msgIovlen;
+    void* msgControl;
+    uint32_t msgControllen;
+    int32_t msgFlags;
+} km_c_Msghdr_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_Msghdr_t) == 48, "km_c_Msghdr_t size mismatch");
+_Static_assert(offsetof(km_c_Msghdr_t, msgName) == 0, "km_c_Msghdr_t.msgName offset mismatch");
+_Static_assert(offsetof(km_c_Msghdr_t, msgNamelen) == 8, "km_c_Msghdr_t.msgNamelen offset mismatch");
+_Static_assert(offsetof(km_c_Msghdr_t, msgIov) == 16, "km_c_Msghdr_t.msgIov offset mismatch");
+_Static_assert(offsetof(km_c_Msghdr_t, msgIovlen) == 24, "km_c_Msghdr_t.msgIovlen offset mismatch");
+_Static_assert(offsetof(km_c_Msghdr_t, msgControl) == 32, "km_c_Msghdr_t.msgControl offset mismatch");
+_Static_assert(offsetof(km_c_Msghdr_t, msgControllen) == 40, "km_c_Msghdr_t.msgControllen offset mismatch");
+_Static_assert(offsetof(km_c_Msghdr_t, msgFlags) == 44, "km_c_Msghdr_t.msgFlags offset mismatch");
+#endif
+
+typedef struct km_c_Cmsghdr {
+    uint32_t cmsgLen;
+    int32_t cmsgLevel;
+    int32_t cmsgType;
+} km_c_Cmsghdr_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_Cmsghdr_t) == 12, "km_c_Cmsghdr_t size mismatch");
+_Static_assert(offsetof(km_c_Cmsghdr_t, cmsgLen) == 0, "km_c_Cmsghdr_t.cmsgLen offset mismatch");
+_Static_assert(offsetof(km_c_Cmsghdr_t, cmsgLevel) == 4, "km_c_Cmsghdr_t.cmsgLevel offset mismatch");
+_Static_assert(offsetof(km_c_Cmsghdr_t, cmsgType) == 8, "km_c_Cmsghdr_t.cmsgType offset mismatch");
+#endif
+
+typedef struct km_c_Pollfd {
+    int32_t fd;
+    int16_t events;
+    int16_t revents;
+} km_c_Pollfd_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_Pollfd_t) == 8, "km_c_Pollfd_t size mismatch");
+_Static_assert(offsetof(km_c_Pollfd_t, fd) == 0, "km_c_Pollfd_t.fd offset mismatch");
+_Static_assert(offsetof(km_c_Pollfd_t, events) == 4, "km_c_Pollfd_t.events offset mismatch");
+_Static_assert(offsetof(km_c_Pollfd_t, revents) == 6, "km_c_Pollfd_t.revents offset mismatch");
+#endif
+
+typedef struct km_c_Rlimit {
+    uint64_t rlimCur;
+    uint64_t rlimMax;
+} km_c_Rlimit_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_Rlimit_t) == 16, "km_c_Rlimit_t size mismatch");
+_Static_assert(offsetof(km_c_Rlimit_t, rlimCur) == 0, "km_c_Rlimit_t.rlimCur offset mismatch");
+_Static_assert(offsetof(km_c_Rlimit_t, rlimMax) == 8, "km_c_Rlimit_t.rlimMax offset mismatch");
+#endif
+
+typedef struct km_c_Timespec {
+    int64_t tvSec;
+    int64_t tvNsec;
+} km_c_Timespec_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_Timespec_t) == 16, "km_c_Timespec_t size mismatch");
+_Static_assert(offsetof(km_c_Timespec_t, tvSec) == 0, "km_c_Timespec_t.tvSec offset mismatch");
+_Static_assert(offsetof(km_c_Timespec_t, tvNsec) == 8, "km_c_Timespec_t.tvNsec offset mismatch");
+#endif
+
+typedef struct km_c_StackT {
+    void* ssSp;
+    uint64_t ssSize;
+    int32_t ssFlags;
+} km_c_StackT_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_StackT_t) == 24, "km_c_StackT_t size mismatch");
+_Static_assert(offsetof(km_c_StackT_t, ssSp) == 0, "km_c_StackT_t.ssSp offset mismatch");
+_Static_assert(offsetof(km_c_StackT_t, ssSize) == 8, "km_c_StackT_t.ssSize offset mismatch");
+_Static_assert(offsetof(km_c_StackT_t, ssFlags) == 16, "km_c_StackT_t.ssFlags offset mismatch");
+#endif
+
+typedef struct km_c_PthreadMutexattrT {
+    int32_t mutexAttrStatus;
+    int32_t mutexAttrPshared;
+    int32_t mutexAttrProtocol;
+    int32_t mutexAttrPrioceiling;
+    int32_t mutexAttrType;
+} km_c_PthreadMutexattrT_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_PthreadMutexattrT_t) == 20, "km_c_PthreadMutexattrT_t size mismatch");
+_Static_assert(offsetof(km_c_PthreadMutexattrT_t, mutexAttrStatus) == 0, "km_c_PthreadMutexattrT_t.mutexAttrStatus offset mismatch");
+_Static_assert(offsetof(km_c_PthreadMutexattrT_t, mutexAttrPshared) == 4, "km_c_PthreadMutexattrT_t.mutexAttrPshared offset mismatch");
+_Static_assert(offsetof(km_c_PthreadMutexattrT_t, mutexAttrProtocol) == 8, "km_c_PthreadMutexattrT_t.mutexAttrProtocol offset mismatch");
+_Static_assert(offsetof(km_c_PthreadMutexattrT_t, mutexAttrPrioceiling) == 12, "km_c_PthreadMutexattrT_t.mutexAttrPrioceiling offset mismatch");
+_Static_assert(offsetof(km_c_PthreadMutexattrT_t, mutexAttrType) == 16, "km_c_PthreadMutexattrT_t.mutexAttrType offset mismatch");
+#endif
+
+typedef struct km_c_Tm {
+    int32_t tmSec;
+    int32_t tmMin;
+    int32_t tmHour;
+    int32_t tmMday;
+    int32_t tmMon;
+    int32_t tmYear;
+    int32_t tmWday;
+    int32_t tmYday;
+    int32_t tmIsdst;
+} km_c_Tm_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_Tm_t) == 36, "km_c_Tm_t size mismatch");
+_Static_assert(offsetof(km_c_Tm_t, tmSec) == 0, "km_c_Tm_t.tmSec offset mismatch");
+_Static_assert(offsetof(km_c_Tm_t, tmMin) == 4, "km_c_Tm_t.tmMin offset mismatch");
+_Static_assert(offsetof(km_c_Tm_t, tmHour) == 8, "km_c_Tm_t.tmHour offset mismatch");
+_Static_assert(offsetof(km_c_Tm_t, tmMday) == 12, "km_c_Tm_t.tmMday offset mismatch");
+_Static_assert(offsetof(km_c_Tm_t, tmMon) == 16, "km_c_Tm_t.tmMon offset mismatch");
+_Static_assert(offsetof(km_c_Tm_t, tmYear) == 20, "km_c_Tm_t.tmYear offset mismatch");
+_Static_assert(offsetof(km_c_Tm_t, tmWday) == 24, "km_c_Tm_t.tmWday offset mismatch");
+_Static_assert(offsetof(km_c_Tm_t, tmYday) == 28, "km_c_Tm_t.tmYday offset mismatch");
+_Static_assert(offsetof(km_c_Tm_t, tmIsdst) == 32, "km_c_Tm_t.tmIsdst offset mismatch");
+#endif
+
+typedef struct km_c_Tms {
+    int64_t tmsUtime;
+    int64_t tmsStime;
+    int64_t tmsCutime;
+    int64_t tmsCstime;
+} km_c_Tms_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_Tms_t) == 32, "km_c_Tms_t size mismatch");
+_Static_assert(offsetof(km_c_Tms_t, tmsUtime) == 0, "km_c_Tms_t.tmsUtime offset mismatch");
+_Static_assert(offsetof(km_c_Tms_t, tmsStime) == 8, "km_c_Tms_t.tmsStime offset mismatch");
+_Static_assert(offsetof(km_c_Tms_t, tmsCutime) == 16, "km_c_Tms_t.tmsCutime offset mismatch");
+_Static_assert(offsetof(km_c_Tms_t, tmsCstime) == 24, "km_c_Tms_t.tmsCstime offset mismatch");
+#endif
+
+typedef struct km_c_Utimbuf {
+    int64_t actime;
+    int64_t modtime;
+} km_c_Utimbuf_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_Utimbuf_t) == 16, "km_c_Utimbuf_t size mismatch");
+_Static_assert(offsetof(km_c_Utimbuf_t, actime) == 0, "km_c_Utimbuf_t.actime offset mismatch");
+_Static_assert(offsetof(km_c_Utimbuf_t, modtime) == 8, "km_c_Utimbuf_t.modtime offset mismatch");
+#endif
+
+typedef struct km_c_InAddr {
+    uint32_t sAddr;
+} km_c_InAddr_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_InAddr_t) == 4, "km_c_InAddr_t size mismatch");
+_Static_assert(offsetof(km_c_InAddr_t, sAddr) == 0, "km_c_InAddr_t.sAddr offset mismatch");
+#endif
+
+typedef struct km_c_Addrinfo {
+    int32_t aiFlags;
+    int32_t aiFamily;
+    int32_t aiSocktype;
+    int32_t aiProtocol;
+    uint64_t aiAddrlen;
+    void* aiCanonname;
+    void* aiAddr;
+    void* aiNext;
+} km_c_Addrinfo_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_Addrinfo_t) == 48, "km_c_Addrinfo_t size mismatch");
+_Static_assert(offsetof(km_c_Addrinfo_t, aiFlags) == 0, "km_c_Addrinfo_t.aiFlags offset mismatch");
+_Static_assert(offsetof(km_c_Addrinfo_t, aiFamily) == 4, "km_c_Addrinfo_t.aiFamily offset mismatch");
+_Static_assert(offsetof(km_c_Addrinfo_t, aiSocktype) == 8, "km_c_Addrinfo_t.aiSocktype offset mismatch");
+_Static_assert(offsetof(km_c_Addrinfo_t, aiProtocol) == 12, "km_c_Addrinfo_t.aiProtocol offset mismatch");
+_Static_assert(offsetof(km_c_Addrinfo_t, aiAddrlen) == 16, "km_c_Addrinfo_t.aiAddrlen offset mismatch");
+_Static_assert(offsetof(km_c_Addrinfo_t, aiCanonname) == 24, "km_c_Addrinfo_t.aiCanonname offset mismatch");
+_Static_assert(offsetof(km_c_Addrinfo_t, aiAddr) == 32, "km_c_Addrinfo_t.aiAddr offset mismatch");
+_Static_assert(offsetof(km_c_Addrinfo_t, aiNext) == 40, "km_c_Addrinfo_t.aiNext offset mismatch");
+#endif
+
+typedef struct km_c_Servent {
+    void* sName;
+    void* sAliases;
+    int32_t sPort;
+    void* sProto;
+} km_c_Servent_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_Servent_t) == 32, "km_c_Servent_t size mismatch");
+_Static_assert(offsetof(km_c_Servent_t, sName) == 0, "km_c_Servent_t.sName offset mismatch");
+_Static_assert(offsetof(km_c_Servent_t, sAliases) == 8, "km_c_Servent_t.sAliases offset mismatch");
+_Static_assert(offsetof(km_c_Servent_t, sPort) == 16, "km_c_Servent_t.sPort offset mismatch");
+_Static_assert(offsetof(km_c_Servent_t, sProto) == 24, "km_c_Servent_t.sProto offset mismatch");
+#endif
+
+typedef struct km_c_Protoent {
+    void* pName;
+    void* pAliases;
+    int32_t pProto;
+} km_c_Protoent_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_Protoent_t) == 24, "km_c_Protoent_t size mismatch");
+_Static_assert(offsetof(km_c_Protoent_t, pName) == 0, "km_c_Protoent_t.pName offset mismatch");
+_Static_assert(offsetof(km_c_Protoent_t, pAliases) == 8, "km_c_Protoent_t.pAliases offset mismatch");
+_Static_assert(offsetof(km_c_Protoent_t, pProto) == 16, "km_c_Protoent_t.pProto offset mismatch");
+#endif
+
+typedef struct km_c_Hostent {
+    void* hName;
+    void* hAliases;
+    int32_t hAddrtype;
+    int32_t hLength;
+    void* hAddrList;
+} km_c_Hostent_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_Hostent_t) == 32, "km_c_Hostent_t size mismatch");
+_Static_assert(offsetof(km_c_Hostent_t, hName) == 0, "km_c_Hostent_t.hName offset mismatch");
+_Static_assert(offsetof(km_c_Hostent_t, hAliases) == 8, "km_c_Hostent_t.hAliases offset mismatch");
+_Static_assert(offsetof(km_c_Hostent_t, hAddrtype) == 16, "km_c_Hostent_t.hAddrtype offset mismatch");
+_Static_assert(offsetof(km_c_Hostent_t, hLength) == 20, "km_c_Hostent_t.hLength offset mismatch");
+_Static_assert(offsetof(km_c_Hostent_t, hAddrList) == 24, "km_c_Hostent_t.hAddrList offset mismatch");
+#endif
+
+typedef struct km_c_DlInfo {
+    void* dliFname;
+    void* dliFbase;
+    void* dliSname;
+    void* dliSaddr;
+} km_c_DlInfo_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_DlInfo_t) == 32, "km_c_DlInfo_t size mismatch");
+_Static_assert(offsetof(km_c_DlInfo_t, dliFname) == 0, "km_c_DlInfo_t.dliFname offset mismatch");
+_Static_assert(offsetof(km_c_DlInfo_t, dliFbase) == 8, "km_c_DlInfo_t.dliFbase offset mismatch");
+_Static_assert(offsetof(km_c_DlInfo_t, dliSname) == 16, "km_c_DlInfo_t.dliSname offset mismatch");
+_Static_assert(offsetof(km_c_DlInfo_t, dliSaddr) == 24, "km_c_DlInfo_t.dliSaddr offset mismatch");
+#endif
+
+typedef struct km_c_MqAttr {
+    int64_t mqMaxmsg;
+    int64_t mqMsgsize;
+    int64_t mqFlags;
+    int64_t mqCurmsgs;
+} km_c_MqAttr_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_MqAttr_t) == 32, "km_c_MqAttr_t size mismatch");
+_Static_assert(offsetof(km_c_MqAttr_t, mqMaxmsg) == 0, "km_c_MqAttr_t.mqMaxmsg offset mismatch");
+_Static_assert(offsetof(km_c_MqAttr_t, mqMsgsize) == 8, "km_c_MqAttr_t.mqMsgsize offset mismatch");
+_Static_assert(offsetof(km_c_MqAttr_t, mqFlags) == 16, "km_c_MqAttr_t.mqFlags offset mismatch");
+_Static_assert(offsetof(km_c_MqAttr_t, mqCurmsgs) == 24, "km_c_MqAttr_t.mqCurmsgs offset mismatch");
+#endif
+
+typedef struct km_c_Winsize {
+    uint16_t wsRow;
+    uint16_t wsCol;
+    uint16_t wsXpixel;
+    uint16_t wsYpixel;
+} km_c_Winsize_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_Winsize_t) == 8, "km_c_Winsize_t size mismatch");
+_Static_assert(offsetof(km_c_Winsize_t, wsRow) == 0, "km_c_Winsize_t.wsRow offset mismatch");
+_Static_assert(offsetof(km_c_Winsize_t, wsCol) == 2, "km_c_Winsize_t.wsCol offset mismatch");
+_Static_assert(offsetof(km_c_Winsize_t, wsXpixel) == 4, "km_c_Winsize_t.wsXpixel offset mismatch");
+_Static_assert(offsetof(km_c_Winsize_t, wsYpixel) == 6, "km_c_Winsize_t.wsYpixel offset mismatch");
+#endif
+
+typedef struct km_c_Lconv {
+    void* currencySymbol;
+    void* intCurrSymbol;
+    void* monDecimalPoint;
+    void* monGrouping;
+    void* monThousandsSep;
+    void* negativeSign;
+    void* positiveSign;
+    uint8_t fracDigits;
+    uint8_t nCsPrecedes;
+    uint8_t nSepBySpace;
+    uint8_t nSignPosn;
+    uint8_t pCsPrecedes;
+    uint8_t pSepBySpace;
+    uint8_t pSignPosn;
+    uint8_t intFracDigits;
+    uint8_t intNCsPrecedes;
+    uint8_t intNSepBySpace;
+    uint8_t intNSignPosn;
+    uint8_t intPCsPrecedes;
+    uint8_t intPSepBySpace;
+    uint8_t intPSignPosn;
+    void* decimalPoint;
+    void* grouping;
+    void* thousandsSep;
+    void* fracGrouping;
+    void* fracSep;
+    void* falseVal;
+    void* trueVal;
+    void* no;
+    void* yes;
+} km_c_Lconv_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_Lconv_t) == 144, "km_c_Lconv_t size mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, currencySymbol) == 0, "km_c_Lconv_t.currencySymbol offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, intCurrSymbol) == 8, "km_c_Lconv_t.intCurrSymbol offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, monDecimalPoint) == 16, "km_c_Lconv_t.monDecimalPoint offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, monGrouping) == 24, "km_c_Lconv_t.monGrouping offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, monThousandsSep) == 32, "km_c_Lconv_t.monThousandsSep offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, negativeSign) == 40, "km_c_Lconv_t.negativeSign offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, positiveSign) == 48, "km_c_Lconv_t.positiveSign offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, fracDigits) == 56, "km_c_Lconv_t.fracDigits offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, nCsPrecedes) == 57, "km_c_Lconv_t.nCsPrecedes offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, nSepBySpace) == 58, "km_c_Lconv_t.nSepBySpace offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, nSignPosn) == 59, "km_c_Lconv_t.nSignPosn offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, pCsPrecedes) == 60, "km_c_Lconv_t.pCsPrecedes offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, pSepBySpace) == 61, "km_c_Lconv_t.pSepBySpace offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, pSignPosn) == 62, "km_c_Lconv_t.pSignPosn offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, intFracDigits) == 63, "km_c_Lconv_t.intFracDigits offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, intNCsPrecedes) == 64, "km_c_Lconv_t.intNCsPrecedes offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, intNSepBySpace) == 65, "km_c_Lconv_t.intNSepBySpace offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, intNSignPosn) == 66, "km_c_Lconv_t.intNSignPosn offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, intPCsPrecedes) == 67, "km_c_Lconv_t.intPCsPrecedes offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, intPSepBySpace) == 68, "km_c_Lconv_t.intPSepBySpace offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, intPSignPosn) == 69, "km_c_Lconv_t.intPSignPosn offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, decimalPoint) == 72, "km_c_Lconv_t.decimalPoint offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, grouping) == 80, "km_c_Lconv_t.grouping offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, thousandsSep) == 88, "km_c_Lconv_t.thousandsSep offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, fracGrouping) == 96, "km_c_Lconv_t.fracGrouping offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, fracSep) == 104, "km_c_Lconv_t.fracSep offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, falseVal) == 112, "km_c_Lconv_t.falseVal offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, trueVal) == 120, "km_c_Lconv_t.trueVal offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, no) == 128, "km_c_Lconv_t.no offset mismatch");
+_Static_assert(offsetof(km_c_Lconv_t, yes) == 136, "km_c_Lconv_t.yes offset mismatch");
+#endif
+
+typedef struct km_c_Group {
+    void* grName;
+    void* grPasswd;
+    int32_t grGid;
+    void* grMem;
+} km_c_Group_t;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(km_c_Group_t) == 32, "km_c_Group_t size mismatch");
+_Static_assert(offsetof(km_c_Group_t, grName) == 0, "km_c_Group_t.grName offset mismatch");
+_Static_assert(offsetof(km_c_Group_t, grPasswd) == 8, "km_c_Group_t.grPasswd offset mismatch");
+_Static_assert(offsetof(km_c_Group_t, grGid) == 16, "km_c_Group_t.grGid offset mismatch");
+_Static_assert(offsetof(km_c_Group_t, grMem) == 24, "km_c_Group_t.grMem offset mismatch");
+#endif
+
+typedef union km_v_Sigval {
+    int m0;
+    void* m1;
+} km_v_Sigval_t;
+
 int32_t libcVxworksIsalnum(int32_t c);
 int32_t libcVxworksIsalpha(int32_t c);
 int32_t libcVxworksIscntrl(int32_t c);
@@ -162,7 +557,7 @@ int32_t libcVxworksShmUnlink(const char* name);
 int32_t libcVxworksGettimeofday(void* tp, void* tz);
 void libcVxworksPthreadExit(void* value);
 int32_t libcVxworksPthreadAttrSetdetachstate(void* attr, int32_t state);
-int32_t libcVxworksPthreadEqual(void* t1, void* t2);
+int32_t libcVxworksPthreadEqual(uint64_t t1, uint64_t t2);
 int32_t libcVxworksStrerrorR(int32_t errnum, char* buf, uint64_t buflen);
 int32_t libcVxworksSigaddset(void* set, int32_t signum);
 int32_t libcVxworksSigaction(int32_t signum, void* act, void* oldact);
@@ -224,12 +619,12 @@ int32_t libcVxworksPthreadAttrSetstacksize(void* attr, uint64_t stacksize);
 int32_t libcVxworksPthreadAttrGetstacksize(void* attr, void* size);
 int32_t libcVxworksPthreadAttrInit(void* attr);
 int32_t libcVxworksPthreadCreate(void* pThread, void* pAttr, void* startRoutine, void* value);
-int32_t libcVxworksPthreadSetschedparam(void* native, int32_t policy, void* param);
-int32_t libcVxworksPthreadGetschedparam(void* native, void* policy, void* param);
+int32_t libcVxworksPthreadSetschedparam(uint64_t native, int32_t policy, void* param);
+int32_t libcVxworksPthreadGetschedparam(uint64_t native, void* policy, void* param);
 int32_t libcVxworksPthreadAttrSetinheritsched(void* attr, int32_t inheritsched);
 int32_t libcVxworksPthreadAttrSetschedpolicy(void* attr, int32_t policy);
 int32_t libcVxworksPthreadAttrDestroy(void* thread);
-int32_t libcVxworksPthreadDetach(void* thread);
+int32_t libcVxworksPthreadDetach(uint64_t thread);
 int32_t libcVxworksPthreadAtfork(void* prepare, void* parent, void* child);
 int32_t libcVxworksFstat(int32_t fildes, void* buf);
 int32_t libcVxworksLstat(const char* path, void* buf);
@@ -265,8 +660,8 @@ int32_t libcVxworksPthreadSetspecific(uint64_t key, void* value);
 void* libcVxworksPthreadGetspecific(uint64_t key);
 int32_t libcVxworksPthreadCondTimedwait(void* cond, void* mutex, void* abstime);
 int32_t libcVxworksPthreadAttrGetname(void* attr, void* name);
-int32_t libcVxworksPthreadJoin(void* thread, void* status);
-void* libcVxworksPthreadSelf(void);
+int32_t libcVxworksPthreadJoin(uint64_t thread, void* status);
+uint64_t libcVxworksPthreadSelf(void);
 int32_t libcVxworksClockGettime(int32_t clockId, void* tp);
 int32_t libcVxworksClockSettime(int32_t clockId, void* tp);
 int32_t libcVxworksClockGetres(int32_t clockId, void* res);
@@ -341,6 +736,7 @@ int32_t libcVxworksSigdelset(void* set, int32_t signum);
 int32_t libcVxworksSigismember(void* set, int32_t signum);
 int32_t libcVxworksPthreadSigmask(int32_t how, void* set, void* oset);
 int32_t libcVxworksKill(int32_t pid, int32_t signo);
+int32_t libcVxworksSigqueue(int32_t pid, int32_t signo, void* value);
 int32_t libcVxworksTaskKill(int32_t taskId, int32_t signo);
 int32_t libcVxworksRaise(int32_t signo);
 int32_t libcVxworksTaskIdSelf(void);
@@ -356,15 +752,15 @@ int32_t libcVxworksRandBytes(void* buf, int32_t length);
 int32_t libcVxworksRandABytes(void* buf, int32_t length);
 int32_t libcVxworksRandUBytes(void* buf, int32_t length);
 int32_t libcVxworksRandSecure(void);
-void* libcVxworksMqOpen(const char* name, int32_t oflag, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3);
-int32_t libcVxworksMqClose(void* mqd);
+int32_t libcVxworksMqOpen(const char* name, int32_t oflag, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3);
+int32_t libcVxworksMqClose(int32_t mqd);
 int32_t libcVxworksMqUnlink(const char* name);
-int64_t libcVxworksMqReceive(void* mqd, char* msgPtr, uint64_t msgLen, void* msgPrio);
-int64_t libcVxworksMqTimedreceive(void* mqd, char* msgPtr, uint64_t msgLen, void* msgPrio, void* absTimeout);
-int32_t libcVxworksMqSend(void* mqd, const char* msgPtr, uint64_t msgLen, uint32_t msgPrio);
-int32_t libcVxworksMqTimedsend(void* mqd, const char* msgPtr, uint64_t msgLen, uint32_t msgPrio, void* absTimeout);
-int32_t libcVxworksMqGetattr(void* mqd, void* attr);
-int32_t libcVxworksMqSetattr(void* mqd, void* newattr, void* oldattr);
+int64_t libcVxworksMqReceive(int32_t mqd, char* msgPtr, uint64_t msgLen, void* msgPrio);
+int64_t libcVxworksMqTimedreceive(int32_t mqd, char* msgPtr, uint64_t msgLen, void* msgPrio, void* absTimeout);
+int32_t libcVxworksMqSend(int32_t mqd, const char* msgPtr, uint64_t msgLen, uint32_t msgPrio);
+int32_t libcVxworksMqTimedsend(int32_t mqd, const char* msgPtr, uint64_t msgLen, uint32_t msgPrio, void* absTimeout);
+int32_t libcVxworksMqGetattr(int32_t mqd, void* attr);
+int32_t libcVxworksMqSetattr(int32_t mqd, void* newattr, void* oldattr);
 uint32_t libcVxworksVxCpuEnabledGet(void);
 uint32_t libcVxworksVxCpuConfiguredGet(void);
 

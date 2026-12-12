@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
+@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.unix.bsd.apple.b32
 
@@ -7,6 +7,9 @@ import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 
-// The host must provide the C companion wrapper exports in import module libc.
+// The host provides the C wrapper as import module libc, over this module's linear memory.
+@kotlin.wasm.WasmImport("libc", "libcUnixBsdAppleB32Exchangedata")
+private external fun wasiLibcUnixBsdAppleB32Exchangedata(p0: Int, p1: Int, p2: Long): Int
+
 public actual fun exchangedata(path1: ConstPtr, path2: ConstPtr, options: CUlong): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdAppleB32Exchangedata")
+    wasiLibcUnixBsdAppleB32Exchangedata(path1.rawAddress.toInt(), path2.rawAddress.toInt(), options.toLong())

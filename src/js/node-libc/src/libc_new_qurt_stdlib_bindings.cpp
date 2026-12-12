@@ -31,7 +31,7 @@ extern KmNapiRegistrarNode* km_napi_registrar_head;
 
 namespace {
 
-static int64_t km_napi_arg_i64(const Napi::Value& v) {
+[[maybe_unused]] static inline int64_t km_napi_arg_i64(const Napi::Value& v) {
     if (v.IsNull() || v.IsUndefined()) return 0;
     if (v.IsString()) {
         std::string s = v.As<Napi::String>().Utf8Value();
@@ -41,7 +41,7 @@ static int64_t km_napi_arg_i64(const Napi::Value& v) {
     return 0;
 }
 
-static uint64_t km_napi_arg_u64(const Napi::Value& v) {
+[[maybe_unused]] static inline uint64_t km_napi_arg_u64(const Napi::Value& v) {
     if (v.IsNull() || v.IsUndefined()) return 0;
     if (v.IsString()) {
         std::string s = v.As<Napi::String>().Utf8Value();
@@ -50,6 +50,21 @@ static uint64_t km_napi_arg_u64(const Napi::Value& v) {
     if (v.IsNumber()) return static_cast<uint64_t>(v.As<Napi::Number>().Int64Value());
     return 0;
 }
+
+typedef struct km_v_DivT {
+    int m0;
+    int m1;
+} km_v_DivT_t;
+
+typedef struct km_v_LdivT {
+    int64_t m0;
+    int64_t m1;
+} km_v_LdivT_t;
+
+typedef struct km_v_LldivT {
+    int64_t m0;
+    int64_t m1;
+} km_v_LldivT_t;
 
 static Napi::Value libcNewQurtStdlibMalloc_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
@@ -927,6 +942,105 @@ static Napi::Value libcNewQurtStdlibLlabs_napi(const Napi::CallbackInfo& km_info
     return Napi::String::New(km_env, std::to_string(static_cast<int64_t>(km_res)));
 }
 
+static Napi::Value libcNewQurtStdlibDiv_napi(const Napi::CallbackInfo& km_info) {
+    Napi::Env km_env = km_info.Env();
+    int32_t numer = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
+    int32_t denom = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
+    void* km_ret = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
+    typedef km_v_DivT_t (*km_fn_t)(int32_t, int32_t);
+    static km_fn_t km_fn_ptr = nullptr;
+#ifdef _WIN32
+    if (km_fn_ptr == nullptr) {
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == nullptr) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "div")));
+        if (km_fn_ptr == nullptr && km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "_div")));
+        if (km_fn_ptr == nullptr) {
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == nullptr) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "div")));
+            if (km_fn_ptr == nullptr && km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "_div")));
+        }
+    }
+#else
+    if (km_fn_ptr == nullptr) {
+        km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "div"));
+    }
+#endif
+    if (km_fn_ptr != nullptr) {
+        *(km_v_DivT_t*)km_ret = km_fn_ptr(numer, denom);
+    } else {
+        errno = ENOSYS;
+    }
+    return km_env.Undefined();
+}
+
+static Napi::Value libcNewQurtStdlibLdiv_napi(const Napi::CallbackInfo& km_info) {
+    Napi::Env km_env = km_info.Env();
+    int64_t numer = km_info.Length() > 0 ? km_napi_arg_i64(km_info[0]) : 0;
+    int64_t denom = km_info.Length() > 1 ? km_napi_arg_i64(km_info[1]) : 0;
+    void* km_ret = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
+    typedef km_v_LdivT_t (*km_fn_t)(int64_t, int64_t);
+    static km_fn_t km_fn_ptr = nullptr;
+#ifdef _WIN32
+    if (km_fn_ptr == nullptr) {
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == nullptr) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "ldiv")));
+        if (km_fn_ptr == nullptr && km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "_ldiv")));
+        if (km_fn_ptr == nullptr) {
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == nullptr) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "ldiv")));
+            if (km_fn_ptr == nullptr && km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "_ldiv")));
+        }
+    }
+#else
+    if (km_fn_ptr == nullptr) {
+        km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "ldiv"));
+    }
+#endif
+    if (km_fn_ptr != nullptr) {
+        *(km_v_LdivT_t*)km_ret = km_fn_ptr(numer, denom);
+    } else {
+        errno = ENOSYS;
+    }
+    return km_env.Undefined();
+}
+
+static Napi::Value libcNewQurtStdlibLldiv_napi(const Napi::CallbackInfo& km_info) {
+    Napi::Env km_env = km_info.Env();
+    int64_t numer = km_info.Length() > 0 ? km_napi_arg_i64(km_info[0]) : 0;
+    int64_t denom = km_info.Length() > 1 ? km_napi_arg_i64(km_info[1]) : 0;
+    void* km_ret = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
+    typedef km_v_LldivT_t (*km_fn_t)(int64_t, int64_t);
+    static km_fn_t km_fn_ptr = nullptr;
+#ifdef _WIN32
+    if (km_fn_ptr == nullptr) {
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == nullptr) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "lldiv")));
+        if (km_fn_ptr == nullptr && km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "_lldiv")));
+        if (km_fn_ptr == nullptr) {
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == nullptr) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "lldiv")));
+            if (km_fn_ptr == nullptr && km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "_lldiv")));
+        }
+    }
+#else
+    if (km_fn_ptr == nullptr) {
+        km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "lldiv"));
+    }
+#endif
+    if (km_fn_ptr != nullptr) {
+        *(km_v_LldivT_t*)km_ret = km_fn_ptr(numer, denom);
+    } else {
+        errno = ENOSYS;
+    }
+    return km_env.Undefined();
+}
+
 static void register_new_qurt_stdlib_napi(Napi::Env env, Napi::Object exports) {
     exports.Set("libcNewQurtStdlibMalloc", Napi::Function::New(env, libcNewQurtStdlibMalloc_napi));
     exports.Set("libcNewQurtStdlibCalloc", Napi::Function::New(env, libcNewQurtStdlibCalloc_napi));
@@ -954,6 +1068,9 @@ static void register_new_qurt_stdlib_napi(Napi::Env env, Napi::Object exports) {
     exports.Set("libcNewQurtStdlibAbs", Napi::Function::New(env, libcNewQurtStdlibAbs_napi));
     exports.Set("libcNewQurtStdlibLabs", Napi::Function::New(env, libcNewQurtStdlibLabs_napi));
     exports.Set("libcNewQurtStdlibLlabs", Napi::Function::New(env, libcNewQurtStdlibLlabs_napi));
+    exports.Set("libcNewQurtStdlibDiv", Napi::Function::New(env, libcNewQurtStdlibDiv_napi));
+    exports.Set("libcNewQurtStdlibLdiv", Napi::Function::New(env, libcNewQurtStdlibLdiv_napi));
+    exports.Set("libcNewQurtStdlibLldiv", Napi::Function::New(env, libcNewQurtStdlibLldiv_napi));
 }
 
 static KmNapiRegistrarNode registrar_node = { &register_new_qurt_stdlib_napi, nullptr };

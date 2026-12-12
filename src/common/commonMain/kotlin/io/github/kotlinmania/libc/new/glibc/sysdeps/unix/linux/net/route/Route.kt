@@ -6,7 +6,13 @@ import io.github.kotlinmania.libc.CShort
 import io.github.kotlinmania.libc.CUchar
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUshort
-import io.github.kotlinmania.libc.unix.linuxlike.linux.uclibc.x8664.Sockaddr
+import io.github.kotlinmania.libc.unix.bsd.Sockaddr
+import io.github.kotlinmania.rustlang.core.mem.FieldSpec
+import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
+import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+import io.github.kotlinmania.rustlang.core.mem.ReprKind
+import io.github.kotlinmania.rustlang.core.mem.StructLayout
+import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 // Header: `net / route.h`
@@ -14,7 +20,7 @@ import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 // Source header: `sysdeps / unix / sysv / linux / net / route.h`
 // <https://github.com/bminor/glibc/blob/master/sysdeps/unix/sysv/linux/net/route.h>
 
-public class Rtentry internal constructor(
+public open class Rtentry internal constructor(
     public var rtPad1: CUlong,
     public var rtDst: Sockaddr,
     public var rtGateway: Sockaddr,
@@ -35,113 +41,91 @@ public class Rtentry internal constructor(
     public var rtDev: MutPtr = rtDevCtorArg
         internal set
 
-    public constructor() : this(
-        rtPad1 = 0uL,
-        rtDst = Sockaddr(),
-        rtGateway = Sockaddr(),
-        rtGenmask = Sockaddr(),
-        rtFlags = 0u,
-        rtPad2 = 0,
-        rtPad3 = 0uL,
-        rtTos = 0u,
-        rtClass = 0u,
-        rtPad4 = ShortArray(3),
-        rtMetric = 0,
-        rtDevCtorArg = MutPtr(0L),
-        rtMtu = 0uL,
-        rtWindow = 0uL,
-        rtIrtt = 0u,
-    )
+    public open fun clone(): Rtentry = Rtentry(rtPad1, rtDst, rtGateway, rtGenmask, rtFlags, rtPad2, rtPad3, rtTos, rtClass, rtPad4, rtMetric, rtDev, rtMtu, rtWindow, rtIrtt)
 
-    public operator fun component1(): CUlong = this.rtPad1
-
-    public operator fun component2(): Sockaddr = this.rtDst
-
-    public operator fun component3(): Sockaddr = this.rtGateway
-
-    public operator fun component4(): Sockaddr = this.rtGenmask
-
-    public operator fun component5(): CUshort = this.rtFlags
-
-    public operator fun component6(): CShort = this.rtPad2
-
-    public operator fun component7(): CUlong = this.rtPad3
-
-    public operator fun component8(): CUchar = this.rtTos
-
-    public operator fun component9(): CUchar = this.rtClass
-
-    public operator fun component10(): ShortArray = this.rtPad4
-
-    public operator fun component11(): CShort = this.rtMetric
-
-    public operator fun component12(): MutPtr = this.rtDev
-
-    public operator fun component13(): CUlong = this.rtMtu
-
-    public operator fun component14(): CUlong = this.rtWindow
-
-    public operator fun component15(): CUshort = this.rtIrtt
-
-    public fun copy(rtPad1: CUlong = this.rtPad1, rtDst: Sockaddr = this.rtDst, rtGateway: Sockaddr = this.rtGateway, rtGenmask: Sockaddr = this.rtGenmask, rtFlags: CUshort = this.rtFlags, rtPad2: CShort = this.rtPad2, rtPad3: CUlong = this.rtPad3, rtTos: CUchar = this.rtTos, rtClass: CUchar = this.rtClass, rtPad4: ShortArray = this.rtPad4, rtMetric: CShort = this.rtMetric, rtDev: MutPtr = this.rtDev, rtMtu: CUlong = this.rtMtu, rtWindow: CUlong = this.rtWindow, rtIrtt: CUshort = this.rtIrtt): Rtentry = Rtentry(rtPad1 = rtPad1, rtDst = rtDst, rtGateway = rtGateway, rtGenmask = rtGenmask, rtFlags = rtFlags, rtPad2 = rtPad2, rtPad3 = rtPad3, rtTos = rtTos, rtClass = rtClass, rtPad4 = rtPad4, rtMetric = rtMetric, rtDevCtorArg = rtDev, rtMtu = rtMtu, rtWindow = rtWindow, rtIrtt = rtIrtt)
-
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is Rtentry) return false
-        if (this.rtPad1 != other.rtPad1) return false
-        if (this.rtDst != other.rtDst) return false
-        if (this.rtGateway != other.rtGateway) return false
-        if (this.rtGenmask != other.rtGenmask) return false
-        if (this.rtFlags != other.rtFlags) return false
-        if (this.rtPad2 != other.rtPad2) return false
-        if (this.rtPad3 != other.rtPad3) return false
-        if (this.rtTos != other.rtTos) return false
-        if (this.rtClass != other.rtClass) return false
-        if (!this.rtPad4.contentEquals(other.rtPad4)) return false
-        if (this.rtMetric != other.rtMetric) return false
-        if (this.rtDev != other.rtDev) return false
-        if (this.rtMtu != other.rtMtu) return false
-        if (this.rtWindow != other.rtWindow) return false
-        if (this.rtIrtt != other.rtIrtt) return false
-        return true
-    }
-
-    override fun hashCode(): Int {
-        var result = this.rtPad1.hashCode()
-        result = 31 * result + this.rtDst.hashCode()
-        result = 31 * result + this.rtGateway.hashCode()
-        result = 31 * result + this.rtGenmask.hashCode()
-        result = 31 * result + this.rtFlags.hashCode()
-        result = 31 * result + this.rtPad2.hashCode()
-        result = 31 * result + this.rtPad3.hashCode()
-        result = 31 * result + this.rtTos.hashCode()
-        result = 31 * result + this.rtClass.hashCode()
-        result = 31 * result + this.rtPad4.contentHashCode()
-        result = 31 * result + this.rtMetric.hashCode()
-        result = 31 * result + this.rtDev.hashCode()
-        result = 31 * result + this.rtMtu.hashCode()
-        result = 31 * result + this.rtWindow.hashCode()
-        result = 31 * result + this.rtIrtt.hashCode()
-        return result
-    }
+    override fun toString(): String = "Rtentry(rtPad1=$rtPad1, rtDst=$rtDst, rtGateway=$rtGateway, rtGenmask=$rtGenmask, rtFlags=$rtFlags, rtPad2=$rtPad2, rtPad3=$rtPad3, rtTos=$rtTos, rtClass=$rtClass, rtPad4=$rtPad4, rtMetric=$rtMetric, rtDev=$rtDev, rtMtu=$rtMtu, rtWindow=$rtWindow, rtIrtt=$rtIrtt)"
 
     public companion object {
+        public val TYPE_LAYOUT: StructTypeLayout<Rtentry> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "Rtentry",
+                    fields =
+                        listOf(
+                            FieldSpec("rtPad1", 8L, 8L),
+                            FieldSpec("rtDst", Sockaddr.typeLayout().sizeBytes, Sockaddr.typeLayout().alignBytes),
+                            FieldSpec("rtGateway", Sockaddr.typeLayout().sizeBytes, Sockaddr.typeLayout().alignBytes),
+                            FieldSpec("rtGenmask", Sockaddr.typeLayout().sizeBytes, Sockaddr.typeLayout().alignBytes),
+                            FieldSpec("rtFlags", 2L, 2L),
+                            FieldSpec("rtPad2", 2L, 2L),
+                            FieldSpec("rtPad3", 8L, 8L),
+                            FieldSpec("rtTos", 1L, 1L),
+                            FieldSpec("rtClass", 1L, 1L),
+                            FieldSpec("rtPad4", 6L, 2L),
+                            FieldSpec("rtMetric", 2L, 2L),
+                            FieldSpec("rtDev", 8L, 8L),
+                            FieldSpec("rtMtu", 8L, 8L),
+                            FieldSpec("rtWindow", 8L, 8L),
+                            FieldSpec("rtIrtt", 2L, 2L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
+                    Rtentry(
+                        (PrimitiveLayouts.U64).readNative(addr),
+                        (Sockaddr.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtDst")),
+                        (Sockaddr.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtGateway")),
+                        (Sockaddr.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtGenmask")),
+                        (PrimitiveLayouts.U16).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtFlags")),
+                        (PrimitiveLayouts.I16).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtPad2")),
+                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtPad3")),
+                        (PrimitiveLayouts.U8).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtTos")),
+                        (PrimitiveLayouts.U8).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtClass")),
+                        (PrimitiveArrayLayouts.shortArray(3)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtPad4")),
+                        (PrimitiveLayouts.I16).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtMetric")),
+                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtDev")),
+                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtMtu")),
+                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtWindow")),
+                        (PrimitiveLayouts.U16).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtIrtt")),
+                    )
+                },
+                { addr, value ->
+                    (PrimitiveLayouts.U64).writeNative(addr, value.rtPad1)
+                    (Sockaddr.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtDst"), value.rtDst)
+                    (Sockaddr.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtGateway"), value.rtGateway)
+                    (Sockaddr.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtGenmask"), value.rtGenmask)
+                    (PrimitiveLayouts.U16).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtFlags"), value.rtFlags)
+                    (PrimitiveLayouts.I16).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtPad2"), value.rtPad2)
+                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtPad3"), value.rtPad3)
+                    (PrimitiveLayouts.U8).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtTos"), value.rtTos)
+                    (PrimitiveLayouts.U8).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtClass"), value.rtClass)
+                    (PrimitiveArrayLayouts.shortArray(3)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtPad4"), value.rtPad4)
+                    (PrimitiveLayouts.I16).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtMetric"), value.rtMetric)
+                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtDev"), value.rtDev)
+                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtMtu"), value.rtMtu)
+                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtWindow"), value.rtWindow)
+                    (PrimitiveLayouts.U16).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rtIrtt"), value.rtIrtt)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<Rtentry> = TYPE_LAYOUT
+
         public operator fun invoke(
-            rtPad1: CUlong = 0uL,
-            rtDst: Sockaddr = Sockaddr(),
-            rtGateway: Sockaddr = Sockaddr(),
-            rtGenmask: Sockaddr = Sockaddr(),
-            rtFlags: CUshort = 0u,
-            rtPad2: CShort = 0,
-            rtPad3: CUlong = 0uL,
-            rtTos: CUchar = 0u,
-            rtClass: CUchar = 0u,
-            rtPad4: ShortArray = ShortArray(3),
-            rtMetric: CShort = 0,
-            rtDev: MutPtr = MutPtr(0L),
-            rtMtu: CUlong = 0uL,
-            rtWindow: CUlong = 0uL,
-            rtIrtt: CUshort = 0u,
+            rtPad1: CUlong,
+            rtDst: Sockaddr,
+            rtGateway: Sockaddr,
+            rtGenmask: Sockaddr,
+            rtFlags: CUshort,
+            rtPad2: CShort,
+            rtPad3: CUlong,
+            rtTos: CUchar,
+            rtClass: CUchar,
+            rtPad4: ShortArray,
+            rtMetric: CShort,
+            rtDev: MutPtr,
+            rtMtu: CUlong,
+            rtWindow: CUlong,
+            rtIrtt: CUshort,
         ): Rtentry =
             Rtentry(
                 rtPad1 = rtPad1,

@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.js.ExperimentalWasmJsInterop::class)
+@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmJsInterop::class)
 
 package io.github.kotlinmania.libc.unix.linuxlike.android
 
@@ -16,952 +16,935 @@ import io.github.kotlinmania.libc.unix.linuxlike.ClockidT
 import io.github.kotlinmania.libc.unix.linuxlike.IdT
 import io.github.kotlinmania.libc.unix.linuxlike.android.b64.Off64T
 import io.github.kotlinmania.libc.unix.linuxlike.android.b64.SocklenT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
+import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
+import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
 
-@JsFun("() => { if (typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc !== null; if (typeof process === 'undefined' || !process.versions || !process.versions.node) { globalThis.__km_napi_libc = null; return false; } var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) { globalThis.__km_napi_libc = null; return false; } try { globalThis.__km_napi_libc = req('@kotlinmania/libc-native-bindings'); return true; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { globalThis.__km_napi_libc = req(c); return true; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } globalThis.__km_napi_libc = null; return false; }")
-private external fun initUnixLinuxlikeAndroidNapiAddon(): Boolean
+@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
+private external fun loadUnixLinuxlikeAndroidNapiAddon(): JsAny?
 
-private val unixLinuxlikeAndroidNapiAvailable: Boolean = initUnixLinuxlikeAndroidNapiAddon()
+private val unixLinuxlikeAndroidNapiAddon: JsAny? = loadUnixLinuxlikeAndroidNapiAddon()
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSetgrent()")
-private external fun wasmLibcUnixLinuxlikeAndroidSetgrent()
+@JsFun("(addon) => addon.libcUnixLinuxlikeAndroidSetgrent()")
+private external fun wasmLibcUnixLinuxlikeAndroidSetgrent(addon: JsAny?)
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidEndgrent()")
-private external fun wasmLibcUnixLinuxlikeAndroidEndgrent()
+@JsFun("(addon) => addon.libcUnixLinuxlikeAndroidEndgrent()")
+private external fun wasmLibcUnixLinuxlikeAndroidEndgrent(addon: JsAny?)
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidGetgrent()")
-private external fun wasmLibcUnixLinuxlikeAndroidGetgrent(): String
+@JsFun("(addon) => addon.libcUnixLinuxlikeAndroidGetgrent()")
+private external fun wasmLibcUnixLinuxlikeAndroidGetgrent(addon: JsAny?): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidGetrlimit64(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidGetrlimit64(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidGetrlimit64(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidGetrlimit64(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSetrlimit64(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidSetrlimit64(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidSetrlimit64(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidSetrlimit64(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidGetrlimit(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidGetrlimit(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidGetrlimit(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidGetrlimit(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSetrlimit(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidSetrlimit(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidSetrlimit(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidSetrlimit(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidPrlimit(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeAndroidPrlimit(p0: Int, p1: Int, p2: String, p3: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeAndroidPrlimit(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeAndroidPrlimit(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidPrlimit64(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeAndroidPrlimit64(p0: Int, p1: Int, p2: String, p3: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeAndroidPrlimit64(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeAndroidPrlimit64(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidStrerrorR(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeAndroidStrerrorR(p0: Int, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeAndroidStrerrorR(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeAndroidStrerrorR(addon: JsAny?, p0: Int, p1: String, p2: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidGettimeofday(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidGettimeofday(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidGettimeofday(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidGettimeofday(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidMlock2(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeAndroidMlock2(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeAndroidMlock2(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeAndroidMlock2(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidMadvise(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeAndroidMadvise(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeAndroidMadvise(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeAndroidMadvise(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidMsync(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeAndroidMsync(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeAndroidMsync(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeAndroidMsync(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidMprotect(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeAndroidMprotect(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeAndroidMprotect(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeAndroidMprotect(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidGetnameinfo(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcUnixLinuxlikeAndroidGetnameinfo(p0: String, p1: Int, p2: String, p3: String, p4: String, p5: String, p6: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcUnixLinuxlikeAndroidGetnameinfo(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcUnixLinuxlikeAndroidGetnameinfo(addon: JsAny?, p0: String, p1: Int, p2: String, p3: String, p4: String, p5: String, p6: Int): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidPreadv(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeAndroidPreadv(p0: Int, p1: String, p2: Int, p3: String): String
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeAndroidPreadv(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeAndroidPreadv(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String): String
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidPwritev(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeAndroidPwritev(p0: Int, p1: String, p2: Int, p3: String): String
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeAndroidPwritev(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeAndroidPwritev(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String): String
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidProcessVmReadv(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixLinuxlikeAndroidProcessVmReadv(p0: Int, p1: String, p2: String, p3: String, p4: String, p5: String): String
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixLinuxlikeAndroidProcessVmReadv(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixLinuxlikeAndroidProcessVmReadv(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: String, p5: String): String
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidProcessVmWritev(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixLinuxlikeAndroidProcessVmWritev(p0: Int, p1: String, p2: String, p3: String, p4: String, p5: String): String
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixLinuxlikeAndroidProcessVmWritev(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixLinuxlikeAndroidProcessVmWritev(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: String, p5: String): String
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidPtrace(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixLinuxlikeAndroidPtrace(p0: Int, p1: Int, p2: String, p3: String, p4: String, p5: String): String
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixLinuxlikeAndroidPtrace(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixLinuxlikeAndroidPtrace(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String, p4: String, p5: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidGetpriority(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidGetpriority(p0: Int, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidGetpriority(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidGetpriority(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSetpriority(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeAndroidSetpriority(p0: Int, p1: Int, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeAndroidSetpriority(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeAndroidSetpriority(addon: JsAny?, p0: Int, p1: Int, p2: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSchedCpualloc(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidSchedCpualloc(p0: String): String
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidSchedCpualloc(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidSchedCpualloc(addon: JsAny?, p0: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSchedCpufree(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidSchedCpufree(p0: String)
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidSchedCpufree(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidSchedCpufree(addon: JsAny?, p0: String)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSchedCpucount(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidSchedCpucount(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidSchedCpucount(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidSchedCpucount(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSchedGetcpu()")
-private external fun wasmLibcUnixLinuxlikeAndroidSchedGetcpu(): Int
+@JsFun("(addon) => addon.libcUnixLinuxlikeAndroidSchedGetcpu()")
+private external fun wasmLibcUnixLinuxlikeAndroidSchedGetcpu(addon: JsAny?): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidMallocInfo(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidMallocInfo(p0: Int, p1: String): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidMallinfo(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidMallinfo(addon: JsAny?, p0: String)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidMallocUsableSize(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidMallocUsableSize(p0: String): String
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidMallocInfo(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidMallocInfo(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidUtmpname(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidUtmpname(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidMallocUsableSize(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidMallocUsableSize(addon: JsAny?, p0: String): String
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSetutent()")
-private external fun wasmLibcUnixLinuxlikeAndroidSetutent()
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidUtmpname(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidUtmpname(addon: JsAny?, p0: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidGetutent()")
-private external fun wasmLibcUnixLinuxlikeAndroidGetutent(): String
+@JsFun("(addon) => addon.libcUnixLinuxlikeAndroidSetutent()")
+private external fun wasmLibcUnixLinuxlikeAndroidSetutent(addon: JsAny?)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSeekdir(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidSeekdir(p0: String, p1: String)
+@JsFun("(addon) => addon.libcUnixLinuxlikeAndroidGetutent()")
+private external fun wasmLibcUnixLinuxlikeAndroidGetutent(addon: JsAny?): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidTelldir(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidTelldir(p0: String): String
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidSeekdir(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidSeekdir(addon: JsAny?, p0: String, p1: String)
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidFallocate(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeAndroidFallocate(p0: Int, p1: Int, p2: String, p3: String): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidTelldir(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidTelldir(addon: JsAny?, p0: String): String
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidFallocate64(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeAndroidFallocate64(p0: Int, p1: Int, p2: String, p3: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeAndroidFallocate(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeAndroidFallocate(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidPosixFallocate(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeAndroidPosixFallocate(p0: Int, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeAndroidFallocate64(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeAndroidFallocate64(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidPosixFallocate64(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeAndroidPosixFallocate64(p0: Int, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeAndroidPosixFallocate(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeAndroidPosixFallocate(addon: JsAny?, p0: Int, p1: String, p2: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidGetxattr(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeAndroidGetxattr(p0: String, p1: String, p2: String, p3: String): String
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeAndroidPosixFallocate64(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeAndroidPosixFallocate64(addon: JsAny?, p0: Int, p1: String, p2: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidLgetxattr(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeAndroidLgetxattr(p0: String, p1: String, p2: String, p3: String): String
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeAndroidGetxattr(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeAndroidGetxattr(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): String
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidFgetxattr(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeAndroidFgetxattr(p0: Int, p1: String, p2: String, p3: String): String
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeAndroidLgetxattr(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeAndroidLgetxattr(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): String
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSetxattr(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixLinuxlikeAndroidSetxattr(p0: String, p1: String, p2: String, p3: String, p4: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeAndroidFgetxattr(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeAndroidFgetxattr(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String): String
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidLsetxattr(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixLinuxlikeAndroidLsetxattr(p0: String, p1: String, p2: String, p3: String, p4: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixLinuxlikeAndroidSetxattr(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixLinuxlikeAndroidSetxattr(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidFsetxattr(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixLinuxlikeAndroidFsetxattr(p0: Int, p1: String, p2: String, p3: String, p4: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixLinuxlikeAndroidLsetxattr(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixLinuxlikeAndroidLsetxattr(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidListxattr(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeAndroidListxattr(p0: String, p1: String, p2: String): String
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixLinuxlikeAndroidFsetxattr(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixLinuxlikeAndroidFsetxattr(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidLlistxattr(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeAndroidLlistxattr(p0: String, p1: String, p2: String): String
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeAndroidListxattr(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeAndroidListxattr(addon: JsAny?, p0: String, p1: String, p2: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidFlistxattr(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeAndroidFlistxattr(p0: Int, p1: String, p2: String): String
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeAndroidLlistxattr(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeAndroidLlistxattr(addon: JsAny?, p0: String, p1: String, p2: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidRemovexattr(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidRemovexattr(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeAndroidFlistxattr(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeAndroidFlistxattr(addon: JsAny?, p0: Int, p1: String, p2: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidLremovexattr(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidLremovexattr(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidRemovexattr(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidRemovexattr(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidFremovexattr(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidFremovexattr(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidLremovexattr(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidLremovexattr(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSignalfd(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeAndroidSignalfd(p0: Int, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidFremovexattr(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidFremovexattr(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidTimerfdCreate(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidTimerfdCreate(p0: Int, p1: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeAndroidSignalfd(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeAndroidSignalfd(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidTimerfdGettime(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidTimerfdGettime(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidTimerfdCreate(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidTimerfdCreate(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidTimerfdSettime(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeAndroidTimerfdSettime(p0: Int, p1: Int, p2: String, p3: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidTimerfdGettime(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidTimerfdGettime(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSyscall(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixLinuxlikeAndroidSyscall(p0: String, p1: Int, p2: String, p3: String, p4: String, p5: String): String
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeAndroidTimerfdSettime(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeAndroidTimerfdSettime(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSchedGetaffinity(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeAndroidSchedGetaffinity(p0: Int, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixLinuxlikeAndroidSyscall(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixLinuxlikeAndroidSyscall(addon: JsAny?, p0: String, p1: Int, p2: String, p3: String, p4: String, p5: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSchedSetaffinity(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeAndroidSchedSetaffinity(p0: Int, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeAndroidSchedGetaffinity(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeAndroidSchedGetaffinity(addon: JsAny?, p0: Int, p1: String, p2: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidEpollCreate(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidEpollCreate(p0: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeAndroidSchedSetaffinity(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeAndroidSchedSetaffinity(addon: JsAny?, p0: Int, p1: String, p2: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidEpollCreate1(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidEpollCreate1(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidEpollCreate(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidEpollCreate(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidEpollWait(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeAndroidEpollWait(p0: Int, p1: String, p2: Int, p3: Int): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidEpollCreate1(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidEpollCreate1(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidEpollCtl(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeAndroidEpollCtl(p0: Int, p1: Int, p2: Int, p3: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeAndroidEpollWait(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeAndroidEpollWait(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidUnshare(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidUnshare(p0: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeAndroidEpollCtl(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeAndroidEpollCtl(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidUmount(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidUmount(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidUnshare(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidUnshare(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSchedGetPriorityMax(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidSchedGetPriorityMax(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidUmount(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidUmount(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidTee(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeAndroidTee(p0: Int, p1: Int, p2: String, p3: Int): String
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidSchedGetPriorityMax(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidSchedGetPriorityMax(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSettimeofday(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidSettimeofday(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeAndroidTee(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeAndroidTee(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: Int): String
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSplice(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixLinuxlikeAndroidSplice(p0: Int, p1: String, p2: Int, p3: String, p4: String, p5: Int): String
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidSettimeofday(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidSettimeofday(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidEventfd(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidEventfd(p0: Int, p1: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixLinuxlikeAndroidSplice(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixLinuxlikeAndroidSplice(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String, p4: String, p5: Int): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidEventfdRead(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidEventfdRead(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidEventfd(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidEventfd(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidEventfdWrite(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidEventfdWrite(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidEventfdRead(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidEventfdRead(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSchedRrGetInterval(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidSchedRrGetInterval(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidEventfdWrite(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidEventfdWrite(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSemTimedwait(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidSemTimedwait(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidSchedRrGetInterval(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidSchedRrGetInterval(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSemGetvalue(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidSemGetvalue(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidSemTimedwait(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidSemTimedwait(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSchedSetparam(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidSchedSetparam(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidSemGetvalue(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidSemGetvalue(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSetns(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidSetns(p0: Int, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidSchedSetparam(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidSchedSetparam(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSwapoff(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidSwapoff(p0: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidSetns(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidSetns(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidVmsplice(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeAndroidVmsplice(p0: Int, p1: String, p2: String, p3: Int): String
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidSwapoff(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidSwapoff(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidMount(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixLinuxlikeAndroidMount(p0: String, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeAndroidVmsplice(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeAndroidVmsplice(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidPersonality(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidPersonality(p0: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixLinuxlikeAndroidMount(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixLinuxlikeAndroidMount(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidPrctl(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixLinuxlikeAndroidPrctl(p0: Int, p1: Int, p2: String, p3: String, p4: String, p5: String): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidPersonality(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidPersonality(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSchedGetparam(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidSchedGetparam(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixLinuxlikeAndroidPrctl(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixLinuxlikeAndroidPrctl(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String, p4: String, p5: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidPpoll(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeAndroidPpoll(p0: String, p1: Int, p2: String, p3: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidSchedGetparam(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidSchedGetparam(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6, p7, p8) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidClone(p0, p1, p2, p3, p4, p5, p6, p7, p8)")
-private external fun wasmLibcUnixLinuxlikeAndroidClone(p0: String, p1: String, p2: Int, p3: String, p4: Int, p5: String, p6: String, p7: String, p8: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeAndroidPpoll(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeAndroidPpoll(addon: JsAny?, p0: String, p1: Int, p2: String, p3: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSchedGetscheduler(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidSchedGetscheduler(p0: Int): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6, p7, p8) => addon.libcUnixLinuxlikeAndroidClone(p0, p1, p2, p3, p4, p5, p6, p7, p8)")
+private external fun wasmLibcUnixLinuxlikeAndroidClone(addon: JsAny?, p0: String, p1: String, p2: Int, p3: String, p4: Int, p5: String, p6: String, p7: String, p8: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidClockNanosleep(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeAndroidClockNanosleep(p0: Int, p1: Int, p2: String, p3: String): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidSchedGetscheduler(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidSchedGetscheduler(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSethostname(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidSethostname(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeAndroidClockNanosleep(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeAndroidClockNanosleep(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSchedGetPriorityMin(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidSchedGetPriorityMin(p0: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidSethostname(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidSethostname(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSysinfo(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidSysinfo(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidSchedGetPriorityMin(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidSchedGetPriorityMin(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidUmount2(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidUmount2(p0: String, p1: Int): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidSysinfo(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidSysinfo(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSwapon(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidSwapon(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidUmount2(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidUmount2(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSchedSetscheduler(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeAndroidSchedSetscheduler(p0: Int, p1: Int, p2: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidSwapon(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidSwapon(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSendfile(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeAndroidSendfile(p0: Int, p1: Int, p2: String, p3: String): String
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeAndroidSchedSetscheduler(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeAndroidSchedSetscheduler(addon: JsAny?, p0: Int, p1: Int, p2: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSendfile64(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeAndroidSendfile64(p0: Int, p1: Int, p2: String, p3: String): String
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeAndroidSendfile(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeAndroidSendfile(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSetfsgid(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidSetfsgid(p0: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeAndroidSendfile64(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeAndroidSendfile64(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSetfsuid(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidSetfsuid(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidSetfsgid(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidSetfsgid(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSigsuspend(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidSigsuspend(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidSetfsuid(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidSetfsuid(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidGetgrgidR(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixLinuxlikeAndroidGetgrgidR(p0: Int, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidSigsuspend(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidSigsuspend(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSigaltstack(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidSigaltstack(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixLinuxlikeAndroidGetgrgidR(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixLinuxlikeAndroidGetgrgidR(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSemClose(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidSemClose(p0: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidSigaltstack(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidSigaltstack(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidGetgrnamR(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixLinuxlikeAndroidGetgrnamR(p0: String, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidSemClose(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidSemClose(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSemOpen(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcUnixLinuxlikeAndroidSemOpen(p0: String, p1: Int, p2: Int, p3: String, p4: String, p5: String, p6: String): String
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixLinuxlikeAndroidGetgrnamR(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixLinuxlikeAndroidGetgrnamR(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidGetgrnam(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidGetgrnam(p0: String): String
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcUnixLinuxlikeAndroidSemOpen(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcUnixLinuxlikeAndroidSemOpen(addon: JsAny?, p0: String, p1: Int, p2: Int, p3: String, p4: String, p5: String, p6: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSemUnlink(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidSemUnlink(p0: String): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidGetgrnam(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidGetgrnam(addon: JsAny?, p0: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidDaemon(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidDaemon(p0: Int, p1: Int): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidSemUnlink(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidSemUnlink(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSigtimedwait(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeAndroidSigtimedwait(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidDaemon(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidDaemon(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSigwait(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidSigwait(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeAndroidSigtimedwait(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeAndroidSigtimedwait(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidGetgrgid(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidGetgrgid(p0: Int): String
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidSigwait(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidSigwait(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidGetgrouplist(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeAndroidGetgrouplist(p0: String, p1: Int, p2: String, p3: String): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidGetgrgid(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidGetgrgid(addon: JsAny?, p0: Int): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidInitgroups(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidInitgroups(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeAndroidGetgrouplist(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeAndroidGetgrouplist(addon: JsAny?, p0: String, p1: Int, p2: String, p3: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidPopen(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidPopen(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidInitgroups(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidInitgroups(addon: JsAny?, p0: String, p1: Int): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidFaccessat(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeAndroidFaccessat(p0: Int, p1: String, p2: Int, p3: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidPopen(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidPopen(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidErrno()")
-private external fun wasmLibcUnixLinuxlikeAndroidErrno(): String
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeAndroidFaccessat(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeAndroidFaccessat(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidInotifyRmWatch(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidInotifyRmWatch(p0: Int, p1: Int): Int
+@JsFun("(addon) => addon.libcUnixLinuxlikeAndroidErrno()")
+private external fun wasmLibcUnixLinuxlikeAndroidErrno(addon: JsAny?): String
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidInotifyInit()")
-private external fun wasmLibcUnixLinuxlikeAndroidInotifyInit(): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidInotifyRmWatch(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidInotifyRmWatch(addon: JsAny?, p0: Int, p1: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidInotifyInit1(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidInotifyInit1(p0: Int): Int
+@JsFun("(addon) => addon.libcUnixLinuxlikeAndroidInotifyInit()")
+private external fun wasmLibcUnixLinuxlikeAndroidInotifyInit(addon: JsAny?): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidInotifyAddWatch(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeAndroidInotifyAddWatch(p0: Int, p1: String, p2: Int): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidInotifyInit1(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidInotifyInit1(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidRegcomp(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeAndroidRegcomp(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeAndroidInotifyAddWatch(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeAndroidInotifyAddWatch(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidRegexec(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixLinuxlikeAndroidRegexec(p0: String, p1: String, p2: String, p3: String, p4: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeAndroidRegcomp(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeAndroidRegcomp(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidRegerror(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeAndroidRegerror(p0: Int, p1: String, p2: String, p3: String): String
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixLinuxlikeAndroidRegexec(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixLinuxlikeAndroidRegexec(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidRegfree(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidRegfree(p0: String)
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeAndroidRegerror(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeAndroidRegerror(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidAndroidSetAbortMessage(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidAndroidSetAbortMessage(p0: String)
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidRegfree(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidRegfree(addon: JsAny?, p0: String)
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidGettid()")
-private external fun wasmLibcUnixLinuxlikeAndroidGettid(): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidAndroidSetAbortMessage(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidAndroidSetAbortMessage(addon: JsAny?, p0: String)
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidTgkill(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeAndroidTgkill(p0: Int, p1: Int, p2: Int): Int
+@JsFun("(addon) => addon.libcUnixLinuxlikeAndroidGettid()")
+private external fun wasmLibcUnixLinuxlikeAndroidGettid(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidGetauxval(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidGetauxval(p0: String): String
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeAndroidTgkill(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeAndroidTgkill(addon: JsAny?, p0: Int, p1: Int, p2: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidGetrandom(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeAndroidGetrandom(p0: String, p1: String, p2: Int): String
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidGetauxval(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidGetauxval(addon: JsAny?, p0: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidGetentropy(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidGetentropy(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeAndroidGetrandom(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeAndroidGetrandom(addon: JsAny?, p0: String, p1: String, p2: Int): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSystemPropertySet(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidSystemPropertySet(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidGetentropy(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidGetentropy(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSystemPropertyGet(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidSystemPropertyGet(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidSystemPropertySet(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidSystemPropertySet(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSystemPropertyFind(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidSystemPropertyFind(p0: String): String
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidSystemPropertyGet(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidSystemPropertyGet(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSystemPropertyFindNth(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidSystemPropertyFindNth(p0: Int): String
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidSystemPropertyFind(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidSystemPropertyFind(addon: JsAny?, p0: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSystemPropertyForeach(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidSystemPropertyForeach(p0: String, p1: String): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidSystemPropertyFindNth(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidSystemPropertyFindNth(addon: JsAny?, p0: Int): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidDlIteratePhdr(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidDlIteratePhdr(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidSystemPropertyForeach(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidSystemPropertyForeach(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidArc4random()")
-private external fun wasmLibcUnixLinuxlikeAndroidArc4random(): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidDlIteratePhdr(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidDlIteratePhdr(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidArc4randomUniform(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidArc4randomUniform(p0: Int): Int
+@JsFun("(addon) => addon.libcUnixLinuxlikeAndroidArc4random()")
+private external fun wasmLibcUnixLinuxlikeAndroidArc4random(addon: JsAny?): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidArc4randomBuf(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidArc4randomBuf(p0: String, p1: String)
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidArc4randomUniform(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidArc4randomUniform(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidReallocarray(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeAndroidReallocarray(p0: String, p1: String, p2: String): String
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidArc4randomBuf(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidArc4randomBuf(addon: JsAny?, p0: String, p1: String)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidDirname(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidDirname(p0: String): String
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeAndroidReallocarray(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeAndroidReallocarray(addon: JsAny?, p0: String, p1: String, p2: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidBasename(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidBasename(p0: String): String
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidDirname(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidDirname(addon: JsAny?, p0: String): String
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidGetoptLong(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixLinuxlikeAndroidGetoptLong(p0: Int, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidBasename(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidBasename(addon: JsAny?, p0: String): String
 
-@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSync()")
-private external fun wasmLibcUnixLinuxlikeAndroidSync()
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixLinuxlikeAndroidGetoptLong(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixLinuxlikeAndroidGetoptLong(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidSyncfs(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidSyncfs(p0: Int): Int
+@JsFun("(addon) => addon.libcUnixLinuxlikeAndroidSync()")
+private external fun wasmLibcUnixLinuxlikeAndroidSync(addon: JsAny?)
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidMemmem(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeAndroidMemmem(p0: String, p1: String, p2: String, p3: String): String
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidSyncfs(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidSyncfs(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidFreadUnlocked(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeAndroidFreadUnlocked(p0: String, p1: String, p2: String, p3: String): String
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeAndroidMemmem(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeAndroidMemmem(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): String
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidFwriteUnlocked(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeAndroidFwriteUnlocked(p0: String, p1: String, p2: String, p3: String): String
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeAndroidFreadUnlocked(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeAndroidFreadUnlocked(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidFflushUnlocked(p0)")
-private external fun wasmLibcUnixLinuxlikeAndroidFflushUnlocked(p0: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeAndroidFwriteUnlocked(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeAndroidFwriteUnlocked(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidFgetsUnlocked(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeAndroidFgetsUnlocked(p0: String, p1: Int, p2: String): String
+@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAndroidFflushUnlocked(p0)")
+private external fun wasmLibcUnixLinuxlikeAndroidFflushUnlocked(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidKlogctl(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeAndroidKlogctl(p0: Int, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeAndroidFgetsUnlocked(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeAndroidFgetsUnlocked(addon: JsAny?, p0: String, p1: Int, p2: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidMemfdCreate(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeAndroidMemfdCreate(p0: String, p1: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeAndroidKlogctl(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeAndroidKlogctl(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
 
-@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixLinuxlikeAndroidRenameat2(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixLinuxlikeAndroidRenameat2(p0: Int, p1: String, p2: Int, p3: String, p4: Int): Int
+@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeAndroidMemfdCreate(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeAndroidMemfdCreate(addon: JsAny?, p0: String, p1: Int): Int
+
+@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixLinuxlikeAndroidRenameat2(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixLinuxlikeAndroidRenameat2(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String, p4: Int): Int
 
 public actual fun setgrent() {
-    if (unixLinuxlikeAndroidNapiAvailable) {
-        wasmLibcUnixLinuxlikeAndroidSetgrent()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixLinuxlikeAndroidSetgrent(unixLinuxlikeAndroidNapiAddon)
 }
 
 public actual fun endgrent() {
-    if (unixLinuxlikeAndroidNapiAvailable) {
-        wasmLibcUnixLinuxlikeAndroidEndgrent()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixLinuxlikeAndroidEndgrent(unixLinuxlikeAndroidNapiAddon)
 }
 
 public actual fun getgrent(): MutPtr =
-    if (unixLinuxlikeAndroidNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeAndroidGetgrent().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeAndroidGetgrent(unixLinuxlikeAndroidNapiAddon).toLong())
 
 public actual fun getrlimit64(resource: CInt, rlim: MutPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidGetrlimit64(resource, rlim.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidGetrlimit64(unixLinuxlikeAndroidNapiAddon, resource, rlim.rawAddress.toString())
 
 public actual fun setrlimit64(resource: CInt, rlim: ConstPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSetrlimit64(resource, rlim.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSetrlimit64(unixLinuxlikeAndroidNapiAddon, resource, rlim.rawAddress.toString())
 
 public actual fun getrlimit(resource: CInt, rlim: MutPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidGetrlimit(resource, rlim.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidGetrlimit(unixLinuxlikeAndroidNapiAddon, resource, rlim.rawAddress.toString())
 
 public actual fun setrlimit(resource: CInt, rlim: ConstPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSetrlimit(resource, rlim.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSetrlimit(unixLinuxlikeAndroidNapiAddon, resource, rlim.rawAddress.toString())
 
 public actual fun prlimit(pid: PidT, resource: CInt, newLimit: ConstPtr, oldLimit: MutPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidPrlimit(pid, resource, newLimit.rawAddress.toString(), oldLimit.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidPrlimit(unixLinuxlikeAndroidNapiAddon, pid, resource, newLimit.rawAddress.toString(), oldLimit.rawAddress.toString())
 
 public actual fun prlimit64(pid: PidT, resource: CInt, newLimit: ConstPtr, oldLimit: MutPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidPrlimit64(pid, resource, newLimit.rawAddress.toString(), oldLimit.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidPrlimit64(unixLinuxlikeAndroidNapiAddon, pid, resource, newLimit.rawAddress.toString(), oldLimit.rawAddress.toString())
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidStrerrorR(errnum, buf.rawAddress.toString(), buflen.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidStrerrorR(unixLinuxlikeAndroidNapiAddon, errnum, buf.rawAddress.toString(), buflen.toLong().toString())
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidGettimeofday(tp.rawAddress.toString(), tz.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidGettimeofday(unixLinuxlikeAndroidNapiAddon, tp.rawAddress.toString(), tz.rawAddress.toString())
 
 public actual fun mlock2(addr: ConstPtr, len: SizeT, flags: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidMlock2(addr.rawAddress.toString(), len.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidMlock2(unixLinuxlikeAndroidNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), flags)
 
 public actual fun madvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidMadvise(addr.rawAddress.toString(), len.toString(), advice) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidMadvise(unixLinuxlikeAndroidNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), advice)
 
 public actual fun msync(addr: MutPtr, len: SizeT, flags: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidMsync(addr.rawAddress.toString(), len.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidMsync(unixLinuxlikeAndroidNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), flags)
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidMprotect(addr.rawAddress.toString(), len.toString(), prot) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidMprotect(unixLinuxlikeAndroidNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot)
 
 public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostlen: SizeT, serv: MutPtr, servlen: SizeT, flags: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidGetnameinfo(sa.rawAddress.toString(), salen.toInt(), host.rawAddress.toString(), hostlen.toString(), serv.rawAddress.toString(), servlen.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidGetnameinfo(unixLinuxlikeAndroidNapiAddon, sa.rawAddress.toString(), salen.toInt(), host.rawAddress.toString(), hostlen.toLong().toString(), serv.rawAddress.toString(), servlen.toLong().toString(), flags)
 
 public actual fun preadv(fd: CInt, iov: ConstPtr, count: CInt, offset: OffT): SsizeT =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidPreadv(fd, iov.rawAddress.toString(), count, offset.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidPreadv(unixLinuxlikeAndroidNapiAddon, fd, iov.rawAddress.toString(), count, offset.toString()).toLong()
 
 public actual fun pwritev(fd: CInt, iov: ConstPtr, count: CInt, offset: OffT): SsizeT =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidPwritev(fd, iov.rawAddress.toString(), count, offset.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidPwritev(unixLinuxlikeAndroidNapiAddon, fd, iov.rawAddress.toString(), count, offset.toString()).toLong()
 
 public actual fun processVmReadv(pid: PidT, localIov: ConstPtr, localIovCount: CUlong, remoteIov: ConstPtr, remoteIovCount: CUlong, flags: CUlong): SsizeT =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidProcessVmReadv(pid, localIov.rawAddress.toString(), localIovCount.toString(), remoteIov.rawAddress.toString(), remoteIovCount.toString(), flags.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidProcessVmReadv(unixLinuxlikeAndroidNapiAddon, pid, localIov.rawAddress.toString(), localIovCount.toLong().toString(), remoteIov.rawAddress.toString(), remoteIovCount.toLong().toString(), flags.toLong().toString()).toLong()
 
 public actual fun processVmWritev(pid: PidT, localIov: ConstPtr, localIovCount: CUlong, remoteIov: ConstPtr, remoteIovCount: CUlong, flags: CUlong): SsizeT =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidProcessVmWritev(pid, localIov.rawAddress.toString(), localIovCount.toString(), remoteIov.rawAddress.toString(), remoteIovCount.toString(), flags.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidProcessVmWritev(unixLinuxlikeAndroidNapiAddon, pid, localIov.rawAddress.toString(), localIovCount.toLong().toString(), remoteIov.rawAddress.toString(), remoteIovCount.toLong().toString(), flags.toLong().toString()).toLong()
 
 public actual fun ptrace(request: CInt, vararg variadicArgs: Long): CLong =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidPtrace(request, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidPtrace(unixLinuxlikeAndroidNapiAddon, request, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()
 
 public actual fun getpriority(which: CInt, who: IdT): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidGetpriority(which, who.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidGetpriority(unixLinuxlikeAndroidNapiAddon, which, who.toInt())
 
 public actual fun setpriority(which: CInt, who: IdT, prio: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSetpriority(which, who.toInt(), prio) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSetpriority(unixLinuxlikeAndroidNapiAddon, which, who.toInt(), prio)
 
 public actual fun schedCpualloc(count: SizeT): MutPtr =
-    if (unixLinuxlikeAndroidNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeAndroidSchedCpualloc(count.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeAndroidSchedCpualloc(unixLinuxlikeAndroidNapiAddon, count.toLong().toString()).toLong())
 
 public actual fun schedCpufree(set: MutPtr) {
-    if (unixLinuxlikeAndroidNapiAvailable) {
-        wasmLibcUnixLinuxlikeAndroidSchedCpufree(set.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixLinuxlikeAndroidSchedCpufree(unixLinuxlikeAndroidNapiAddon, set.rawAddress.toString())
 }
 
 public actual fun schedCpucount(setsize: SizeT, set: ConstPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSchedCpucount(setsize.toString(), set.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSchedCpucount(unixLinuxlikeAndroidNapiAddon, setsize.toLong().toString(), set.rawAddress.toString())
 
 public actual fun schedGetcpu(): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSchedGetcpu() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSchedGetcpu(unixLinuxlikeAndroidNapiAddon)
 
-public actual fun mallinfo(): Mallinfo =
-    throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun mallinfo(): Mallinfo {
+    val kmRetLayout = Mallinfo.TYPE_LAYOUT
+    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
+    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
+    var kmRetAddr = 0L
+    try {
+        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
+        wasmLibcUnixLinuxlikeAndroidMallinfo(unixLinuxlikeAndroidNapiAddon, kmRetAddr.toString())
+        return kmRetLayout.readNative(kmRetAddr)
+    } finally {
+        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
+    }
+}
 
 public actual fun mallocInfo(options: CInt, stream: MutPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidMallocInfo(options, stream.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidMallocInfo(unixLinuxlikeAndroidNapiAddon, options, stream.rawAddress.toString())
 
 public actual fun mallocUsableSize(ptr: ConstPtr): SizeT =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidMallocUsableSize(ptr.rawAddress.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidMallocUsableSize(unixLinuxlikeAndroidNapiAddon, ptr.rawAddress.toString()).toULong()
 
 public actual fun utmpname(name: ConstPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidUtmpname(name.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidUtmpname(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString())
 
 public actual fun setutent() {
-    if (unixLinuxlikeAndroidNapiAvailable) {
-        wasmLibcUnixLinuxlikeAndroidSetutent()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixLinuxlikeAndroidSetutent(unixLinuxlikeAndroidNapiAddon)
 }
 
 public actual fun getutent(): MutPtr =
-    if (unixLinuxlikeAndroidNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeAndroidGetutent().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeAndroidGetutent(unixLinuxlikeAndroidNapiAddon).toLong())
 
 public actual fun seekdir(dirp: MutPtr, loc: CLong) {
-    if (unixLinuxlikeAndroidNapiAvailable) {
-        wasmLibcUnixLinuxlikeAndroidSeekdir(dirp.rawAddress.toString(), loc.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixLinuxlikeAndroidSeekdir(unixLinuxlikeAndroidNapiAddon, dirp.rawAddress.toString(), loc.toString())
 }
 
 public actual fun telldir(dirp: MutPtr): CLong =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidTelldir(dirp.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidTelldir(unixLinuxlikeAndroidNapiAddon, dirp.rawAddress.toString()).toLong()
 
 public actual fun fallocate(fd: CInt, mode: CInt, offset: OffT, len: OffT): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidFallocate(fd, mode, offset.toString(), len.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidFallocate(unixLinuxlikeAndroidNapiAddon, fd, mode, offset.toString(), len.toString())
 
 public actual fun fallocate64(fd: CInt, mode: CInt, offset: Off64T, len: Off64T): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidFallocate64(fd, mode, offset.toString(), len.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidFallocate64(unixLinuxlikeAndroidNapiAddon, fd, mode, offset.toString(), len.toString())
 
 public actual fun posixFallocate(fd: CInt, offset: OffT, len: OffT): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidPosixFallocate(fd, offset.toString(), len.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidPosixFallocate(unixLinuxlikeAndroidNapiAddon, fd, offset.toString(), len.toString())
 
 public actual fun posixFallocate64(fd: CInt, offset: Off64T, len: Off64T): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidPosixFallocate64(fd, offset.toString(), len.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidPosixFallocate64(unixLinuxlikeAndroidNapiAddon, fd, offset.toString(), len.toString())
 
 public actual fun getxattr(path: ConstPtr, name: ConstPtr, value: MutPtr, size: SizeT): SsizeT =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidGetxattr(path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidGetxattr(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString()).toLong()
 
 public actual fun lgetxattr(path: ConstPtr, name: ConstPtr, value: MutPtr, size: SizeT): SsizeT =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidLgetxattr(path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidLgetxattr(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString()).toLong()
 
 public actual fun fgetxattr(filedes: CInt, name: ConstPtr, value: MutPtr, size: SizeT): SsizeT =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidFgetxattr(filedes, name.rawAddress.toString(), value.rawAddress.toString(), size.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidFgetxattr(unixLinuxlikeAndroidNapiAddon, filedes, name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString()).toLong()
 
 public actual fun setxattr(path: ConstPtr, name: ConstPtr, value: ConstPtr, size: SizeT, flags: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSetxattr(path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSetxattr(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString(), flags)
 
 public actual fun lsetxattr(path: ConstPtr, name: ConstPtr, value: ConstPtr, size: SizeT, flags: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidLsetxattr(path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidLsetxattr(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString(), flags)
 
 public actual fun fsetxattr(filedes: CInt, name: ConstPtr, value: ConstPtr, size: SizeT, flags: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidFsetxattr(filedes, name.rawAddress.toString(), value.rawAddress.toString(), size.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidFsetxattr(unixLinuxlikeAndroidNapiAddon, filedes, name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString(), flags)
 
 public actual fun listxattr(path: ConstPtr, list: MutPtr, size: SizeT): SsizeT =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidListxattr(path.rawAddress.toString(), list.rawAddress.toString(), size.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidListxattr(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString(), list.rawAddress.toString(), size.toLong().toString()).toLong()
 
 public actual fun llistxattr(path: ConstPtr, list: MutPtr, size: SizeT): SsizeT =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidLlistxattr(path.rawAddress.toString(), list.rawAddress.toString(), size.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidLlistxattr(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString(), list.rawAddress.toString(), size.toLong().toString()).toLong()
 
 public actual fun flistxattr(filedes: CInt, list: MutPtr, size: SizeT): SsizeT =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidFlistxattr(filedes, list.rawAddress.toString(), size.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidFlistxattr(unixLinuxlikeAndroidNapiAddon, filedes, list.rawAddress.toString(), size.toLong().toString()).toLong()
 
 public actual fun removexattr(path: ConstPtr, name: ConstPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidRemovexattr(path.rawAddress.toString(), name.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidRemovexattr(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString(), name.rawAddress.toString())
 
 public actual fun lremovexattr(path: ConstPtr, name: ConstPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidLremovexattr(path.rawAddress.toString(), name.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidLremovexattr(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString(), name.rawAddress.toString())
 
 public actual fun fremovexattr(filedes: CInt, name: ConstPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidFremovexattr(filedes, name.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidFremovexattr(unixLinuxlikeAndroidNapiAddon, filedes, name.rawAddress.toString())
 
 public actual fun signalfd(fd: CInt, mask: ConstPtr, flags: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSignalfd(fd, mask.rawAddress.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSignalfd(unixLinuxlikeAndroidNapiAddon, fd, mask.rawAddress.toString(), flags)
 
 public actual fun timerfdCreate(clock: ClockidT, flags: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidTimerfdCreate(clock, flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidTimerfdCreate(unixLinuxlikeAndroidNapiAddon, clock, flags)
 
 public actual fun timerfdGettime(fd: CInt, currentValue: MutPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidTimerfdGettime(fd, currentValue.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidTimerfdGettime(unixLinuxlikeAndroidNapiAddon, fd, currentValue.rawAddress.toString())
 
 public actual fun timerfdSettime(fd: CInt, flags: CInt, newValue: ConstPtr, oldValue: MutPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidTimerfdSettime(fd, flags, newValue.rawAddress.toString(), oldValue.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidTimerfdSettime(unixLinuxlikeAndroidNapiAddon, fd, flags, newValue.rawAddress.toString(), oldValue.rawAddress.toString())
 
 public actual fun syscall(num: CLong, vararg variadicArgs: Long): CLong =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSyscall(num.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSyscall(unixLinuxlikeAndroidNapiAddon, num.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()
 
 public actual fun schedGetaffinity(pid: PidT, cpusetsize: SizeT, cpuset: MutPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSchedGetaffinity(pid, cpusetsize.toString(), cpuset.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSchedGetaffinity(unixLinuxlikeAndroidNapiAddon, pid, cpusetsize.toLong().toString(), cpuset.rawAddress.toString())
 
 public actual fun schedSetaffinity(pid: PidT, cpusetsize: SizeT, cpuset: ConstPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSchedSetaffinity(pid, cpusetsize.toString(), cpuset.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSchedSetaffinity(unixLinuxlikeAndroidNapiAddon, pid, cpusetsize.toLong().toString(), cpuset.rawAddress.toString())
 
 public actual fun epollCreate(size: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidEpollCreate(size) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidEpollCreate(unixLinuxlikeAndroidNapiAddon, size)
 
 public actual fun epollCreate1(flags: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidEpollCreate1(flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidEpollCreate1(unixLinuxlikeAndroidNapiAddon, flags)
 
 public actual fun epollWait(epfd: CInt, events: MutPtr, maxevents: CInt, timeout: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidEpollWait(epfd, events.rawAddress.toString(), maxevents, timeout) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidEpollWait(unixLinuxlikeAndroidNapiAddon, epfd, events.rawAddress.toString(), maxevents, timeout)
 
 public actual fun epollCtl(epfd: CInt, op: CInt, fd: CInt, event: MutPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidEpollCtl(epfd, op, fd, event.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidEpollCtl(unixLinuxlikeAndroidNapiAddon, epfd, op, fd, event.rawAddress.toString())
 
 public actual fun unshare(flags: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidUnshare(flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidUnshare(unixLinuxlikeAndroidNapiAddon, flags)
 
 public actual fun umount(target: ConstPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidUmount(target.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidUmount(unixLinuxlikeAndroidNapiAddon, target.rawAddress.toString())
 
 public actual fun schedGetPriorityMax(policy: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSchedGetPriorityMax(policy) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSchedGetPriorityMax(unixLinuxlikeAndroidNapiAddon, policy)
 
 public actual fun tee(fdIn: CInt, fdOut: CInt, len: SizeT, flags: CUint): SsizeT =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidTee(fdIn, fdOut, len.toString(), flags.toInt()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidTee(unixLinuxlikeAndroidNapiAddon, fdIn, fdOut, len.toLong().toString(), flags.toInt()).toLong()
 
 public actual fun settimeofday(tv: ConstPtr, tz: ConstPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSettimeofday(tv.rawAddress.toString(), tz.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSettimeofday(unixLinuxlikeAndroidNapiAddon, tv.rawAddress.toString(), tz.rawAddress.toString())
 
 public actual fun splice(fdIn: CInt, offIn: MutPtr, fdOut: CInt, offOut: MutPtr, len: SizeT, flags: CUint): SsizeT =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSplice(fdIn, offIn.rawAddress.toString(), fdOut, offOut.rawAddress.toString(), len.toString(), flags.toInt()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSplice(unixLinuxlikeAndroidNapiAddon, fdIn, offIn.rawAddress.toString(), fdOut, offOut.rawAddress.toString(), len.toLong().toString(), flags.toInt()).toLong()
 
 public actual fun eventfd(initval: CUint, flags: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidEventfd(initval.toInt(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidEventfd(unixLinuxlikeAndroidNapiAddon, initval.toInt(), flags)
 
 public actual fun eventfdRead(fd: CInt, value: MutPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidEventfdRead(fd, value.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidEventfdRead(unixLinuxlikeAndroidNapiAddon, fd, value.rawAddress.toString())
 
 public actual fun eventfdWrite(fd: CInt, value: EventfdT): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidEventfdWrite(fd, value.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidEventfdWrite(unixLinuxlikeAndroidNapiAddon, fd, value.toLong().toString())
 
 public actual fun schedRrGetInterval(pid: PidT, tp: MutPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSchedRrGetInterval(pid, tp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSchedRrGetInterval(unixLinuxlikeAndroidNapiAddon, pid, tp.rawAddress.toString())
 
 public actual fun semTimedwait(sem: MutPtr, abstime: ConstPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSemTimedwait(sem.rawAddress.toString(), abstime.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSemTimedwait(unixLinuxlikeAndroidNapiAddon, sem.rawAddress.toString(), abstime.rawAddress.toString())
 
 public actual fun semGetvalue(sem: MutPtr, sval: MutPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSemGetvalue(sem.rawAddress.toString(), sval.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSemGetvalue(unixLinuxlikeAndroidNapiAddon, sem.rawAddress.toString(), sval.rawAddress.toString())
 
 public actual fun schedSetparam(pid: PidT, param: ConstPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSchedSetparam(pid, param.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSchedSetparam(unixLinuxlikeAndroidNapiAddon, pid, param.rawAddress.toString())
 
 public actual fun setns(fd: CInt, nstype: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSetns(fd, nstype) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSetns(unixLinuxlikeAndroidNapiAddon, fd, nstype)
 
 public actual fun swapoff(puath: ConstPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSwapoff(puath.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSwapoff(unixLinuxlikeAndroidNapiAddon, puath.rawAddress.toString())
 
 public actual fun vmsplice(fd: CInt, iov: ConstPtr, nrSegs: SizeT, flags: CUint): SsizeT =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidVmsplice(fd, iov.rawAddress.toString(), nrSegs.toString(), flags.toInt()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidVmsplice(unixLinuxlikeAndroidNapiAddon, fd, iov.rawAddress.toString(), nrSegs.toLong().toString(), flags.toInt()).toLong()
 
 public actual fun mount(src: ConstPtr, target: ConstPtr, fstype: ConstPtr, flags: CUlong, data: ConstPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidMount(src.rawAddress.toString(), target.rawAddress.toString(), fstype.rawAddress.toString(), flags.toString(), data.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidMount(unixLinuxlikeAndroidNapiAddon, src.rawAddress.toString(), target.rawAddress.toString(), fstype.rawAddress.toString(), flags.toLong().toString(), data.rawAddress.toString())
 
 public actual fun personality(persona: CUint): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidPersonality(persona.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidPersonality(unixLinuxlikeAndroidNapiAddon, persona.toInt())
 
 public actual fun prctl(option: CInt, vararg variadicArgs: Long): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidPrctl(option, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidPrctl(unixLinuxlikeAndroidNapiAddon, option, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
 
 public actual fun schedGetparam(pid: PidT, param: MutPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSchedGetparam(pid, param.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSchedGetparam(unixLinuxlikeAndroidNapiAddon, pid, param.rawAddress.toString())
 
 public actual fun ppoll(fds: MutPtr, nfds: NfdsT, timeout: ConstPtr, sigmask: ConstPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidPpoll(fds.rawAddress.toString(), nfds.toInt(), timeout.rawAddress.toString(), sigmask.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidPpoll(unixLinuxlikeAndroidNapiAddon, fds.rawAddress.toString(), nfds.toInt(), timeout.rawAddress.toString(), sigmask.rawAddress.toString())
 
-public actual fun clone(cb: CloneCbCallback, childStack: MutPtr, flags: CInt, arg: MutPtr, vararg variadicArgs: Long): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidClone(0L.toString(), childStack.rawAddress.toString(), flags, arg.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun clone(cb: CFnPtr, childStack: MutPtr, flags: CInt, arg: MutPtr, vararg variadicArgs: Long): CInt =
+    wasmLibcUnixLinuxlikeAndroidClone(unixLinuxlikeAndroidNapiAddon, cb.rawAddress.toString(), childStack.rawAddress.toString(), flags, arg.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
 
 public actual fun schedGetscheduler(pid: PidT): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSchedGetscheduler(pid) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSchedGetscheduler(unixLinuxlikeAndroidNapiAddon, pid)
 
 public actual fun clockNanosleep(clkId: ClockidT, flags: CInt, rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidClockNanosleep(clkId, flags, rqtp.rawAddress.toString(), rmtp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidClockNanosleep(unixLinuxlikeAndroidNapiAddon, clkId, flags, rqtp.rawAddress.toString(), rmtp.rawAddress.toString())
 
 public actual fun sethostname(name: ConstPtr, len: SizeT): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSethostname(name.rawAddress.toString(), len.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSethostname(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString(), len.toLong().toString())
 
 public actual fun schedGetPriorityMin(policy: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSchedGetPriorityMin(policy) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSchedGetPriorityMin(unixLinuxlikeAndroidNapiAddon, policy)
 
 public actual fun sysinfo(info: MutPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSysinfo(info.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSysinfo(unixLinuxlikeAndroidNapiAddon, info.rawAddress.toString())
 
 public actual fun umount2(target: ConstPtr, flags: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidUmount2(target.rawAddress.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidUmount2(unixLinuxlikeAndroidNapiAddon, target.rawAddress.toString(), flags)
 
 public actual fun swapon(path: ConstPtr, swapflags: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSwapon(path.rawAddress.toString(), swapflags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSwapon(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString(), swapflags)
 
 public actual fun schedSetscheduler(pid: PidT, policy: CInt, param: ConstPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSchedSetscheduler(pid, policy, param.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSchedSetscheduler(unixLinuxlikeAndroidNapiAddon, pid, policy, param.rawAddress.toString())
 
 public actual fun sendfile(outFd: CInt, inFd: CInt, offset: MutPtr, count: SizeT): SsizeT =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSendfile(outFd, inFd, offset.rawAddress.toString(), count.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSendfile(unixLinuxlikeAndroidNapiAddon, outFd, inFd, offset.rawAddress.toString(), count.toLong().toString()).toLong()
 
 public actual fun sendfile64(outFd: CInt, inFd: CInt, offset: MutPtr, count: SizeT): SsizeT =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSendfile64(outFd, inFd, offset.rawAddress.toString(), count.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSendfile64(unixLinuxlikeAndroidNapiAddon, outFd, inFd, offset.rawAddress.toString(), count.toLong().toString()).toLong()
 
 public actual fun setfsgid(gid: GidT): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSetfsgid(gid.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSetfsgid(unixLinuxlikeAndroidNapiAddon, gid.toInt())
 
 public actual fun setfsuid(uid: UidT): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSetfsuid(uid.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSetfsuid(unixLinuxlikeAndroidNapiAddon, uid.toInt())
 
 public actual fun sigsuspend(mask: ConstPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSigsuspend(mask.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSigsuspend(unixLinuxlikeAndroidNapiAddon, mask.rawAddress.toString())
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidGetgrgidR(gid.toInt(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toString(), result.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidGetgrgidR(unixLinuxlikeAndroidNapiAddon, gid.toInt(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
 
 public actual fun sigaltstack(ss: ConstPtr, oss: MutPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSigaltstack(ss.rawAddress.toString(), oss.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSigaltstack(unixLinuxlikeAndroidNapiAddon, ss.rawAddress.toString(), oss.rawAddress.toString())
 
 public actual fun semClose(sem: MutPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSemClose(sem.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSemClose(unixLinuxlikeAndroidNapiAddon, sem.rawAddress.toString())
 
 public actual fun getgrnamR(name: ConstPtr, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidGetgrnamR(name.rawAddress.toString(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toString(), result.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidGetgrnamR(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
 
 public actual fun semOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MutPtr =
-    if (unixLinuxlikeAndroidNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeAndroidSemOpen(name.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeAndroidSemOpen(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong())
 
 public actual fun getgrnam(name: ConstPtr): MutPtr =
-    if (unixLinuxlikeAndroidNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeAndroidGetgrnam(name.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeAndroidGetgrnam(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString()).toLong())
 
 public actual fun semUnlink(name: ConstPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSemUnlink(name.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSemUnlink(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString())
 
 public actual fun daemon(nochdir: CInt, noclose: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidDaemon(nochdir, noclose) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidDaemon(unixLinuxlikeAndroidNapiAddon, nochdir, noclose)
 
 public actual fun sigtimedwait(set: ConstPtr, info: MutPtr, timeout: ConstPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSigtimedwait(set.rawAddress.toString(), info.rawAddress.toString(), timeout.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSigtimedwait(unixLinuxlikeAndroidNapiAddon, set.rawAddress.toString(), info.rawAddress.toString(), timeout.rawAddress.toString())
 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSigwait(set.rawAddress.toString(), sig.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSigwait(unixLinuxlikeAndroidNapiAddon, set.rawAddress.toString(), sig.rawAddress.toString())
 
 public actual fun getgrgid(gid: GidT): MutPtr =
-    if (unixLinuxlikeAndroidNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeAndroidGetgrgid(gid.toInt()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeAndroidGetgrgid(unixLinuxlikeAndroidNapiAddon, gid.toInt()).toLong())
 
 public actual fun getgrouplist(user: ConstPtr, group: GidT, groups: MutPtr, ngroups: MutPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidGetgrouplist(user.rawAddress.toString(), group.toInt(), groups.rawAddress.toString(), ngroups.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidGetgrouplist(unixLinuxlikeAndroidNapiAddon, user.rawAddress.toString(), group.toInt(), groups.rawAddress.toString(), ngroups.rawAddress.toString())
 
 public actual fun initgroups(user: ConstPtr, group: GidT): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidInitgroups(user.rawAddress.toString(), group.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidInitgroups(unixLinuxlikeAndroidNapiAddon, user.rawAddress.toString(), group.toInt())
 
 public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
-    if (unixLinuxlikeAndroidNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeAndroidPopen(command.rawAddress.toString(), mode.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeAndroidPopen(unixLinuxlikeAndroidNapiAddon, command.rawAddress.toString(), mode.rawAddress.toString()).toLong())
 
 public actual fun faccessat(dirfd: CInt, pathname: ConstPtr, mode: CInt, flags: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidFaccessat(dirfd, pathname.rawAddress.toString(), mode, flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidFaccessat(unixLinuxlikeAndroidNapiAddon, dirfd, pathname.rawAddress.toString(), mode, flags)
 
 public actual fun errno(): MutPtr =
-    if (unixLinuxlikeAndroidNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeAndroidErrno().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeAndroidErrno(unixLinuxlikeAndroidNapiAddon).toLong())
 
 public actual fun inotifyRmWatch(fd: CInt, wd: UInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidInotifyRmWatch(fd, wd.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidInotifyRmWatch(unixLinuxlikeAndroidNapiAddon, fd, wd.toInt())
 
 public actual fun inotifyInit(): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidInotifyInit() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidInotifyInit(unixLinuxlikeAndroidNapiAddon)
 
 public actual fun inotifyInit1(flags: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidInotifyInit1(flags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidInotifyInit1(unixLinuxlikeAndroidNapiAddon, flags)
 
 public actual fun inotifyAddWatch(fd: CInt, path: ConstPtr, mask: UInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidInotifyAddWatch(fd, path.rawAddress.toString(), mask.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidInotifyAddWatch(unixLinuxlikeAndroidNapiAddon, fd, path.rawAddress.toString(), mask.toInt())
 
 public actual fun regcomp(preg: MutPtr, pattern: ConstPtr, cflags: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidRegcomp(preg.rawAddress.toString(), pattern.rawAddress.toString(), cflags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidRegcomp(unixLinuxlikeAndroidNapiAddon, preg.rawAddress.toString(), pattern.rawAddress.toString(), cflags)
 
 public actual fun regexec(preg: ConstPtr, input: ConstPtr, nmatch: SizeT, pmatch: MutPtr, eflags: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidRegexec(preg.rawAddress.toString(), input.rawAddress.toString(), nmatch.toString(), pmatch.rawAddress.toString(), eflags) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidRegexec(unixLinuxlikeAndroidNapiAddon, preg.rawAddress.toString(), input.rawAddress.toString(), nmatch.toLong().toString(), pmatch.rawAddress.toString(), eflags)
 
 public actual fun regerror(errcode: CInt, preg: ConstPtr, errbuf: MutPtr, errbufSize: SizeT): SizeT =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidRegerror(errcode, preg.rawAddress.toString(), errbuf.rawAddress.toString(), errbufSize.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidRegerror(unixLinuxlikeAndroidNapiAddon, errcode, preg.rawAddress.toString(), errbuf.rawAddress.toString(), errbufSize.toLong().toString()).toULong()
 
 public actual fun regfree(preg: MutPtr) {
-    if (unixLinuxlikeAndroidNapiAvailable) {
-        wasmLibcUnixLinuxlikeAndroidRegfree(preg.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixLinuxlikeAndroidRegfree(unixLinuxlikeAndroidNapiAddon, preg.rawAddress.toString())
 }
 
 public actual fun androidSetAbortMessage(msg: ConstPtr) {
-    if (unixLinuxlikeAndroidNapiAvailable) {
-        wasmLibcUnixLinuxlikeAndroidAndroidSetAbortMessage(msg.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixLinuxlikeAndroidAndroidSetAbortMessage(unixLinuxlikeAndroidNapiAddon, msg.rawAddress.toString())
 }
 
 public actual fun gettid(): PidT =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidGettid() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidGettid(unixLinuxlikeAndroidNapiAddon)
 
 public actual fun tgkill(tgid: PidT, tid: PidT, sig: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidTgkill(tgid, tid, sig) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidTgkill(unixLinuxlikeAndroidNapiAddon, tgid, tid, sig)
 
 public actual fun getauxval(type: CUlong): CUlong =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidGetauxval(type.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidGetauxval(unixLinuxlikeAndroidNapiAddon, type.toLong().toString()).toULong()
 
 public actual fun getrandom(buf: MutPtr, buflen: SizeT, flags: CUint): SsizeT =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidGetrandom(buf.rawAddress.toString(), buflen.toString(), flags.toInt()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidGetrandom(unixLinuxlikeAndroidNapiAddon, buf.rawAddress.toString(), buflen.toLong().toString(), flags.toInt()).toLong()
 
 public actual fun getentropy(buf: MutPtr, buflen: SizeT): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidGetentropy(buf.rawAddress.toString(), buflen.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidGetentropy(unixLinuxlikeAndroidNapiAddon, buf.rawAddress.toString(), buflen.toLong().toString())
 
 public actual fun systemPropertySet(name: ConstPtr, value: ConstPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSystemPropertySet(name.rawAddress.toString(), value.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSystemPropertySet(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString(), value.rawAddress.toString())
 
 public actual fun systemPropertyGet(name: ConstPtr, value: MutPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSystemPropertyGet(name.rawAddress.toString(), value.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSystemPropertyGet(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString(), value.rawAddress.toString())
 
 public actual fun systemPropertyFind(name: ConstPtr): ConstPtr =
-    if (unixLinuxlikeAndroidNapiAvailable) ConstPtr(wasmLibcUnixLinuxlikeAndroidSystemPropertyFind(name.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    ConstPtr(wasmLibcUnixLinuxlikeAndroidSystemPropertyFind(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString()).toLong())
 
 public actual fun systemPropertyFindNth(n: CUint): ConstPtr =
-    if (unixLinuxlikeAndroidNapiAvailable) ConstPtr(wasmLibcUnixLinuxlikeAndroidSystemPropertyFindNth(n.toInt()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    ConstPtr(wasmLibcUnixLinuxlikeAndroidSystemPropertyFindNth(unixLinuxlikeAndroidNapiAddon, n.toInt()).toLong())
 
-public actual fun systemPropertyForeach(callback: SystemPropertyForeachCallbackCallback, cookie: MutPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSystemPropertyForeach(0L.toString(), cookie.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun systemPropertyForeach(callback: CFnPtr, cookie: MutPtr): CInt =
+    wasmLibcUnixLinuxlikeAndroidSystemPropertyForeach(unixLinuxlikeAndroidNapiAddon, callback.rawAddress.toString(), cookie.rawAddress.toString())
 
-public actual fun dlIteratePhdr(callback: DlIteratePhdrCallbackCallback?, data: MutPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidDlIteratePhdr(0L.toString(), data.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
+    wasmLibcUnixLinuxlikeAndroidDlIteratePhdr(unixLinuxlikeAndroidNapiAddon, (callback?.rawAddress ?: 0L).toString(), data.rawAddress.toString())
 
 public actual fun arc4random(): UInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidArc4random().toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidArc4random(unixLinuxlikeAndroidNapiAddon).toUInt()
 
 public actual fun arc4randomUniform(upperBound: UInt): UInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidArc4randomUniform(upperBound.toInt()).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidArc4randomUniform(unixLinuxlikeAndroidNapiAddon, upperBound.toInt()).toUInt()
 
 public actual fun arc4randomBuf(buf: MutPtr, n: SizeT) {
-    if (unixLinuxlikeAndroidNapiAvailable) {
-        wasmLibcUnixLinuxlikeAndroidArc4randomBuf(buf.rawAddress.toString(), n.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixLinuxlikeAndroidArc4randomBuf(unixLinuxlikeAndroidNapiAddon, buf.rawAddress.toString(), n.toLong().toString())
 }
 
 public actual fun reallocarray(ptr: MutPtr, nmemb: SizeT, size: SizeT): MutPtr =
-    if (unixLinuxlikeAndroidNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeAndroidReallocarray(ptr.rawAddress.toString(), nmemb.toString(), size.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeAndroidReallocarray(unixLinuxlikeAndroidNapiAddon, ptr.rawAddress.toString(), nmemb.toLong().toString(), size.toLong().toString()).toLong())
 
 public actual fun dirname(path: ConstPtr): MutPtr =
-    if (unixLinuxlikeAndroidNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeAndroidDirname(path.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeAndroidDirname(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString()).toLong())
 
 public actual fun basename(path: ConstPtr): MutPtr =
-    if (unixLinuxlikeAndroidNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeAndroidBasename(path.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeAndroidBasename(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString()).toLong())
 
 public actual fun getoptLong(argc: CInt, argv: ConstPtr, optstring: ConstPtr, longopts: ConstPtr, longindex: MutPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidGetoptLong(argc, argv.rawAddress.toString(), optstring.rawAddress.toString(), longopts.rawAddress.toString(), longindex.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidGetoptLong(unixLinuxlikeAndroidNapiAddon, argc, argv.rawAddress.toString(), optstring.rawAddress.toString(), longopts.rawAddress.toString(), longindex.rawAddress.toString())
 
 public actual fun sync() {
-    if (unixLinuxlikeAndroidNapiAvailable) {
-        wasmLibcUnixLinuxlikeAndroidSync()
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcUnixLinuxlikeAndroidSync(unixLinuxlikeAndroidNapiAddon)
 }
 
 public actual fun syncfs(fd: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidSyncfs(fd) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidSyncfs(unixLinuxlikeAndroidNapiAddon, fd)
 
 public actual fun memmem(haystack: ConstPtr, haystacklen: SizeT, needle: ConstPtr, needlelen: SizeT): MutPtr =
-    if (unixLinuxlikeAndroidNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeAndroidMemmem(haystack.rawAddress.toString(), haystacklen.toString(), needle.rawAddress.toString(), needlelen.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeAndroidMemmem(unixLinuxlikeAndroidNapiAddon, haystack.rawAddress.toString(), haystacklen.toLong().toString(), needle.rawAddress.toString(), needlelen.toLong().toString()).toLong())
 
 public actual fun freadUnlocked(buf: MutPtr, size: SizeT, nobj: SizeT, stream: MutPtr): SizeT =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidFreadUnlocked(buf.rawAddress.toString(), size.toString(), nobj.toString(), stream.rawAddress.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidFreadUnlocked(unixLinuxlikeAndroidNapiAddon, buf.rawAddress.toString(), size.toLong().toString(), nobj.toLong().toString(), stream.rawAddress.toString()).toULong()
 
 public actual fun fwriteUnlocked(buf: ConstPtr, size: SizeT, nobj: SizeT, stream: MutPtr): SizeT =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidFwriteUnlocked(buf.rawAddress.toString(), size.toString(), nobj.toString(), stream.rawAddress.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidFwriteUnlocked(unixLinuxlikeAndroidNapiAddon, buf.rawAddress.toString(), size.toLong().toString(), nobj.toLong().toString(), stream.rawAddress.toString()).toULong()
 
 public actual fun fflushUnlocked(stream: MutPtr): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidFflushUnlocked(stream.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidFflushUnlocked(unixLinuxlikeAndroidNapiAddon, stream.rawAddress.toString())
 
 public actual fun fgetsUnlocked(buf: MutPtr, size: CInt, stream: MutPtr): MutPtr =
-    if (unixLinuxlikeAndroidNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeAndroidFgetsUnlocked(buf.rawAddress.toString(), size, stream.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcUnixLinuxlikeAndroidFgetsUnlocked(unixLinuxlikeAndroidNapiAddon, buf.rawAddress.toString(), size, stream.rawAddress.toString()).toLong())
 
 public actual fun klogctl(syslogType: CInt, bufp: MutPtr, len: CInt): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidKlogctl(syslogType, bufp.rawAddress.toString(), len) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidKlogctl(unixLinuxlikeAndroidNapiAddon, syslogType, bufp.rawAddress.toString(), len)
 
 public actual fun memfdCreate(name: ConstPtr, flags: CUint): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidMemfdCreate(name.rawAddress.toString(), flags.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidMemfdCreate(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString(), flags.toInt())
 
 public actual fun renameat2(olddirfd: CInt, oldpath: ConstPtr, newdirfd: CInt, newpath: ConstPtr, flags: CUint): CInt =
-    if (unixLinuxlikeAndroidNapiAvailable) wasmLibcUnixLinuxlikeAndroidRenameat2(olddirfd, oldpath.rawAddress.toString(), newdirfd, newpath.rawAddress.toString(), flags.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcUnixLinuxlikeAndroidRenameat2(unixLinuxlikeAndroidNapiAddon, olddirfd, oldpath.rawAddress.toString(), newdirfd, newpath.rawAddress.toString(), flags.toInt())

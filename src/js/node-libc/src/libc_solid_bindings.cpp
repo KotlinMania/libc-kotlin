@@ -31,7 +31,7 @@ extern KmNapiRegistrarNode* km_napi_registrar_head;
 
 namespace {
 
-static int64_t km_napi_arg_i64(const Napi::Value& v) {
+[[maybe_unused]] static inline int64_t km_napi_arg_i64(const Napi::Value& v) {
     if (v.IsNull() || v.IsUndefined()) return 0;
     if (v.IsString()) {
         std::string s = v.As<Napi::String>().Utf8Value();
@@ -41,7 +41,7 @@ static int64_t km_napi_arg_i64(const Napi::Value& v) {
     return 0;
 }
 
-static uint64_t km_napi_arg_u64(const Napi::Value& v) {
+[[maybe_unused]] static inline uint64_t km_napi_arg_u64(const Napi::Value& v) {
     if (v.IsNull() || v.IsUndefined()) return 0;
     if (v.IsString()) {
         std::string s = v.As<Napi::String>().Utf8Value();
@@ -50,6 +50,26 @@ static uint64_t km_napi_arg_u64(const Napi::Value& v) {
     if (v.IsNumber()) return static_cast<uint64_t>(v.As<Napi::Number>().Int64Value());
     return 0;
 }
+
+typedef struct km_v_DivT {
+    int m0;
+    int m1;
+} km_v_DivT_t;
+
+typedef struct km_v_LdivT {
+    int64_t m0;
+    int64_t m1;
+} km_v_LdivT_t;
+
+typedef struct km_v_LldivT {
+    int64_t m0;
+    int64_t m1;
+} km_v_LldivT_t;
+
+typedef struct km_v_QdivT {
+    int64_t m0;
+    int64_t m1;
+} km_v_QdivT_t;
 
 static Napi::Value libcSolidGetOPTARG_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
@@ -3755,8 +3775,8 @@ static Napi::Value libcSolidStrtodL_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     const char* arg1 = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* arg2 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
-    void* arg3 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef double (*km_fn_t)(const char*, void*, void*);
+    uint64_t arg3 = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
+    typedef double (*km_fn_t)(const char*, void*, uint64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3790,8 +3810,8 @@ static Napi::Value libcSolidStrtofL_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     const char* arg1 = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* arg2 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
-    void* arg3 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef float (*km_fn_t)(const char*, void*, void*);
+    uint64_t arg3 = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
+    typedef float (*km_fn_t)(const char*, void*, uint64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3825,8 +3845,8 @@ static Napi::Value libcSolidStrtoldL_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     const char* arg1 = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* arg2 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
-    void* arg3 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef double (*km_fn_t)(const char*, void*, void*);
+    uint64_t arg3 = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
+    typedef double (*km_fn_t)(const char*, void*, uint64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4232,6 +4252,39 @@ static Napi::Value libcSolidCalloc_napi(const Napi::CallbackInfo& km_info) {
     return Napi::String::New(km_env, std::to_string(static_cast<int64_t>(reinterpret_cast<uintptr_t>(km_res))));
 }
 
+static Napi::Value libcSolidDiv_napi(const Napi::CallbackInfo& km_info) {
+    Napi::Env km_env = km_info.Env();
+    int32_t arg1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
+    int32_t arg2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
+    void* km_ret = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
+    typedef km_v_DivT_t (*km_fn_t)(int32_t, int32_t);
+    static km_fn_t km_fn_ptr = nullptr;
+#ifdef _WIN32
+    if (km_fn_ptr == nullptr) {
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == nullptr) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "div")));
+        if (km_fn_ptr == nullptr && km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "_div")));
+        if (km_fn_ptr == nullptr) {
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == nullptr) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "div")));
+            if (km_fn_ptr == nullptr && km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "_div")));
+        }
+    }
+#else
+    if (km_fn_ptr == nullptr) {
+        km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "div"));
+    }
+#endif
+    if (km_fn_ptr != nullptr) {
+        *(km_v_DivT_t*)km_ret = km_fn_ptr(arg1, arg2);
+    } else {
+        errno = ENOSYS;
+    }
+    return km_env.Undefined();
+}
+
 static Napi::Value libcSolidFree_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     void* arg1 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
@@ -4327,6 +4380,39 @@ static Napi::Value libcSolidLabs_napi(const Napi::CallbackInfo& km_info) {
         km_res = -1;
     }
     return Napi::String::New(km_env, std::to_string(static_cast<int64_t>(km_res)));
+}
+
+static Napi::Value libcSolidLdiv_napi(const Napi::CallbackInfo& km_info) {
+    Napi::Env km_env = km_info.Env();
+    int64_t arg1 = km_info.Length() > 0 ? km_napi_arg_i64(km_info[0]) : 0;
+    int64_t arg2 = km_info.Length() > 1 ? km_napi_arg_i64(km_info[1]) : 0;
+    void* km_ret = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
+    typedef km_v_LdivT_t (*km_fn_t)(int64_t, int64_t);
+    static km_fn_t km_fn_ptr = nullptr;
+#ifdef _WIN32
+    if (km_fn_ptr == nullptr) {
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == nullptr) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "ldiv")));
+        if (km_fn_ptr == nullptr && km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "_ldiv")));
+        if (km_fn_ptr == nullptr) {
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == nullptr) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "ldiv")));
+            if (km_fn_ptr == nullptr && km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "_ldiv")));
+        }
+    }
+#else
+    if (km_fn_ptr == nullptr) {
+        km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "ldiv"));
+    }
+#endif
+    if (km_fn_ptr != nullptr) {
+        *(km_v_LdivT_t*)km_ret = km_fn_ptr(arg1, arg2);
+    } else {
+        errno = ENOSYS;
+    }
+    return km_env.Undefined();
 }
 
 static Napi::Value libcSolidMalloc_napi(const Napi::CallbackInfo& km_info) {
@@ -5458,6 +5544,39 @@ static Napi::Value libcSolidLlabs_napi(const Napi::CallbackInfo& km_info) {
     return Napi::String::New(km_env, std::to_string(static_cast<int64_t>(km_res)));
 }
 
+static Napi::Value libcSolidLldiv_napi(const Napi::CallbackInfo& km_info) {
+    Napi::Env km_env = km_info.Env();
+    int64_t arg1 = km_info.Length() > 0 ? km_napi_arg_i64(km_info[0]) : 0;
+    int64_t arg2 = km_info.Length() > 1 ? km_napi_arg_i64(km_info[1]) : 0;
+    void* km_ret = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
+    typedef km_v_LldivT_t (*km_fn_t)(int64_t, int64_t);
+    static km_fn_t km_fn_ptr = nullptr;
+#ifdef _WIN32
+    if (km_fn_ptr == nullptr) {
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == nullptr) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "lldiv")));
+        if (km_fn_ptr == nullptr && km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "_lldiv")));
+        if (km_fn_ptr == nullptr) {
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == nullptr) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "lldiv")));
+            if (km_fn_ptr == nullptr && km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "_lldiv")));
+        }
+    }
+#else
+    if (km_fn_ptr == nullptr) {
+        km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "lldiv"));
+    }
+#endif
+    if (km_fn_ptr != nullptr) {
+        *(km_v_LldivT_t*)km_ret = km_fn_ptr(arg1, arg2);
+    } else {
+        errno = ENOSYS;
+    }
+    return km_env.Undefined();
+}
+
 static Napi::Value libcSolidStrtoll_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     const char* arg1 = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
@@ -6220,13 +6339,46 @@ static Napi::Value libcSolidL64aR_napi(const Napi::CallbackInfo& km_info) {
     return Napi::Number::New(km_env, static_cast<int32_t>(km_res));
 }
 
+static Napi::Value libcSolidQdiv_napi(const Napi::CallbackInfo& km_info) {
+    Napi::Env km_env = km_info.Env();
+    int64_t arg1 = km_info.Length() > 0 ? km_napi_arg_i64(km_info[0]) : 0;
+    int64_t arg2 = km_info.Length() > 1 ? km_napi_arg_i64(km_info[1]) : 0;
+    void* km_ret = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
+    typedef km_v_QdivT_t (*km_fn_t)(int64_t, int64_t);
+    static km_fn_t km_fn_ptr = nullptr;
+#ifdef _WIN32
+    if (km_fn_ptr == nullptr) {
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == nullptr) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "qdiv")));
+        if (km_fn_ptr == nullptr && km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "_qdiv")));
+        if (km_fn_ptr == nullptr) {
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == nullptr) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "qdiv")));
+            if (km_fn_ptr == nullptr && km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "_qdiv")));
+        }
+    }
+#else
+    if (km_fn_ptr == nullptr) {
+        km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "qdiv"));
+    }
+#endif
+    if (km_fn_ptr != nullptr) {
+        *(km_v_QdivT_t*)km_ret = km_fn_ptr(arg1, arg2);
+    } else {
+        errno = ENOSYS;
+    }
+    return km_env.Undefined();
+}
+
 static Napi::Value libcSolidStrtolL_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     const char* arg1 = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* arg2 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     int32_t arg3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    void* arg4 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef int64_t (*km_fn_t)(const char*, void*, int32_t, void*);
+    uint64_t arg4 = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
+    typedef int64_t (*km_fn_t)(const char*, void*, int32_t, uint64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6261,8 +6413,8 @@ static Napi::Value libcSolidStrtoulL_napi(const Napi::CallbackInfo& km_info) {
     const char* arg1 = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* arg2 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     int32_t arg3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    void* arg4 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef uint64_t (*km_fn_t)(const char*, void*, int32_t, void*);
+    uint64_t arg4 = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
+    typedef uint64_t (*km_fn_t)(const char*, void*, int32_t, uint64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6297,8 +6449,8 @@ static Napi::Value libcSolidStrtollL_napi(const Napi::CallbackInfo& km_info) {
     const char* arg1 = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* arg2 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     int32_t arg3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    void* arg4 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef int64_t (*km_fn_t)(const char*, void*, int32_t, void*);
+    uint64_t arg4 = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
+    typedef int64_t (*km_fn_t)(const char*, void*, int32_t, uint64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6333,8 +6485,8 @@ static Napi::Value libcSolidStrtoullL_napi(const Napi::CallbackInfo& km_info) {
     const char* arg1 = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* arg2 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     int32_t arg3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    void* arg4 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef uint64_t (*km_fn_t)(const char*, void*, int32_t, void*);
+    uint64_t arg4 = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
+    typedef uint64_t (*km_fn_t)(const char*, void*, int32_t, uint64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6369,8 +6521,8 @@ static Napi::Value libcSolidStrtoqL_napi(const Napi::CallbackInfo& km_info) {
     const char* arg1 = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* arg2 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     int32_t arg3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    void* arg4 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef int64_t (*km_fn_t)(const char*, void*, int32_t, void*);
+    uint64_t arg4 = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
+    typedef int64_t (*km_fn_t)(const char*, void*, int32_t, uint64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6405,8 +6557,8 @@ static Napi::Value libcSolidStrtouqL_napi(const Napi::CallbackInfo& km_info) {
     const char* arg1 = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* arg2 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     int32_t arg3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    void* arg4 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef uint64_t (*km_fn_t)(const char*, void*, int32_t, void*);
+    uint64_t arg4 = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
+    typedef uint64_t (*km_fn_t)(const char*, void*, int32_t, uint64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6438,8 +6590,8 @@ static Napi::Value libcSolidStrtouqL_napi(const Napi::CallbackInfo& km_info) {
 
 static Napi::Value libcSolidMbCurMaxL_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    void* arg1 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
-    typedef uint64_t (*km_fn_t)(void*);
+    uint64_t arg1 = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
+    typedef uint64_t (*km_fn_t)(uint64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6471,8 +6623,8 @@ static Napi::Value libcSolidMblenL_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     const char* arg1 = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t arg2 = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    void* arg3 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef int32_t (*km_fn_t)(const char*, uint64_t, void*);
+    uint64_t arg3 = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
+    typedef int32_t (*km_fn_t)(const char*, uint64_t, uint64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6507,8 +6659,8 @@ static Napi::Value libcSolidMbstowcsL_napi(const Napi::CallbackInfo& km_info) {
     void* arg1 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     const char* arg2 = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t arg3 = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    void* arg4 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef uint64_t (*km_fn_t)(void*, const char*, uint64_t, void*);
+    uint64_t arg4 = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
+    typedef uint64_t (*km_fn_t)(void*, const char*, uint64_t, uint64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6542,8 +6694,8 @@ static Napi::Value libcSolidWctombL_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     char* arg1 = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint32_t arg2 = static_cast<uint32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    void* arg3 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef int32_t (*km_fn_t)(char*, uint32_t, void*);
+    uint64_t arg3 = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
+    typedef int32_t (*km_fn_t)(char*, uint32_t, uint64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6578,8 +6730,8 @@ static Napi::Value libcSolidMbtowcL_napi(const Napi::CallbackInfo& km_info) {
     void* arg1 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     const char* arg2 = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t arg3 = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    void* arg4 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t, void*);
+    uint64_t arg4 = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
+    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t, uint64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6614,8 +6766,8 @@ static Napi::Value libcSolidWcstombsL_napi(const Napi::CallbackInfo& km_info) {
     char* arg1 = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* arg2 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t arg3 = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    void* arg4 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef uint64_t (*km_fn_t)(char*, void*, uint64_t, void*);
+    uint64_t arg4 = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
+    typedef uint64_t (*km_fn_t)(char*, void*, uint64_t, uint64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -7994,8 +8146,8 @@ static Napi::Value libcSolidStrcollL_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     const char* arg1 = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     const char* arg2 = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
-    void* arg3 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef int32_t (*km_fn_t)(const char*, const char*, void*);
+    uint64_t arg3 = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
+    typedef int32_t (*km_fn_t)(const char*, const char*, uint64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -8030,8 +8182,8 @@ static Napi::Value libcSolidStrxfrmL_napi(const Napi::CallbackInfo& km_info) {
     char* arg1 = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     const char* arg2 = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t arg3 = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    void* arg4 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef uint64_t (*km_fn_t)(char*, const char*, uint64_t, void*);
+    uint64_t arg4 = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
+    typedef uint64_t (*km_fn_t)(char*, const char*, uint64_t, uint64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -8064,8 +8216,8 @@ static Napi::Value libcSolidStrxfrmL_napi(const Napi::CallbackInfo& km_info) {
 static Napi::Value libcSolidStrerrorL_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t arg1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    void* arg2 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
-    typedef char* (*km_fn_t)(int32_t, void*);
+    uint64_t arg2 = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
+    typedef char* (*km_fn_t)(int32_t, uint64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -9969,8 +10121,8 @@ static Napi::Value libcSolidSetlocale_napi(const Napi::CallbackInfo& km_info) {
 
 static Napi::Value libcSolidDuplocale_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    void* arg1 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
-    typedef void* (*km_fn_t)(void*);
+    uint64_t arg1 = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
+    typedef uint64_t (*km_fn_t)(uint64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -9990,20 +10142,20 @@ static Napi::Value libcSolidDuplocale_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "duplocale"));
     }
 #endif
-    void* km_res;
+    uint64_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(arg1);
     } else {
         errno = ENOSYS;
-        km_res = nullptr;
+        km_res = 0;
     }
-    return Napi::String::New(km_env, std::to_string(static_cast<int64_t>(reinterpret_cast<uintptr_t>(km_res))));
+    return Napi::String::New(km_env, std::to_string(static_cast<uint64_t>(km_res)));
 }
 
 static Napi::Value libcSolidFreelocale_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    void* arg1 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
-    typedef void (*km_fn_t)(void*);
+    uint64_t arg1 = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
+    typedef void (*km_fn_t)(uint64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -10033,8 +10185,8 @@ static Napi::Value libcSolidFreelocale_napi(const Napi::CallbackInfo& km_info) {
 
 static Napi::Value libcSolidLocaleconvL_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    void* arg1 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
-    typedef void* (*km_fn_t)(void*);
+    uint64_t arg1 = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
+    typedef void* (*km_fn_t)(uint64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -10068,8 +10220,8 @@ static Napi::Value libcSolidNewlocale_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t arg1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     const char* arg2 = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
-    void* arg3 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef void* (*km_fn_t)(int32_t, const char*, void*);
+    uint64_t arg3 = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
+    typedef uint64_t (*km_fn_t)(int32_t, const char*, uint64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -10089,14 +10241,14 @@ static Napi::Value libcSolidNewlocale_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "newlocale"));
     }
 #endif
-    void* km_res;
+    uint64_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(arg1, arg2, arg3);
     } else {
         errno = ENOSYS;
-        km_res = nullptr;
+        km_res = 0;
     }
-    return Napi::String::New(km_env, std::to_string(static_cast<int64_t>(reinterpret_cast<uintptr_t>(km_res))));
+    return Napi::String::New(km_env, std::to_string(static_cast<uint64_t>(km_res)));
 }
 
 static Napi::Value libcSolidNlLanginfo_napi(const Napi::CallbackInfo& km_info) {
@@ -10135,8 +10287,8 @@ static Napi::Value libcSolidNlLanginfo_napi(const Napi::CallbackInfo& km_info) {
 static Napi::Value libcSolidNlLanginfoL_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int64_t item = km_info.Length() > 0 ? km_napi_arg_i64(km_info[0]) : 0;
-    void* locale = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
-    typedef char* (*km_fn_t)(int64_t, void*);
+    uint64_t locale = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
+    typedef char* (*km_fn_t)(int64_t, uint64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -10211,13 +10363,11 @@ static Napi::Value libcSolidLseek_napi(const Napi::CallbackInfo& km_info) {
     if (km_fn_ptr == nullptr) {
         HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
         if (km_h_ucrt == nullptr) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-        if (km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "lseek")));
-        if (km_fn_ptr == nullptr && km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "_lseek")));
+        if (km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "_lseeki64")));
         if (km_fn_ptr == nullptr) {
             HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
             if (km_h_msvcrt == nullptr) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-            if (km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "lseek")));
-            if (km_fn_ptr == nullptr && km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "_lseek")));
+            if (km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "_lseeki64")));
         }
     }
 #else
@@ -10358,9 +10508,11 @@ static void register_solid_napi(Napi::Env env, Napi::Object exports) {
     exports.Set("libcSolidUltoa", Napi::Function::New(env, libcSolidUltoa_napi));
     exports.Set("libcSolidBsearch", Napi::Function::New(env, libcSolidBsearch_napi));
     exports.Set("libcSolidCalloc", Napi::Function::New(env, libcSolidCalloc_napi));
+    exports.Set("libcSolidDiv", Napi::Function::New(env, libcSolidDiv_napi));
     exports.Set("libcSolidFree", Napi::Function::New(env, libcSolidFree_napi));
     exports.Set("libcSolidGetenv", Napi::Function::New(env, libcSolidGetenv_napi));
     exports.Set("libcSolidLabs", Napi::Function::New(env, libcSolidLabs_napi));
+    exports.Set("libcSolidLdiv", Napi::Function::New(env, libcSolidLdiv_napi));
     exports.Set("libcSolidMalloc", Napi::Function::New(env, libcSolidMalloc_napi));
     exports.Set("libcSolidQsort", Napi::Function::New(env, libcSolidQsort_napi));
     exports.Set("libcSolidRand", Napi::Function::New(env, libcSolidRand_napi));
@@ -10395,6 +10547,7 @@ static void register_solid_napi(Napi::Env env, Napi::Object exports) {
     exports.Set("libcSolidMktemp", Napi::Function::New(env, libcSolidMktemp_napi));
     exports.Set("libcSolidAtoll", Napi::Function::New(env, libcSolidAtoll_napi));
     exports.Set("libcSolidLlabs", Napi::Function::New(env, libcSolidLlabs_napi));
+    exports.Set("libcSolidLldiv", Napi::Function::New(env, libcSolidLldiv_napi));
     exports.Set("libcSolidStrtoll", Napi::Function::New(env, libcSolidStrtoll_napi));
     exports.Set("libcSolidStrtoull", Napi::Function::New(env, libcSolidStrtoull_napi));
     exports.Set("libcSolidAlignedAlloc", Napi::Function::New(env, libcSolidAlignedAlloc_napi));
@@ -10417,6 +10570,7 @@ static void register_solid_napi(Napi::Env env, Napi::Object exports) {
     exports.Set("libcSolidStrsuftoll", Napi::Function::New(env, libcSolidStrsuftoll_napi));
     exports.Set("libcSolidStrsuftollx", Napi::Function::New(env, libcSolidStrsuftollx_napi));
     exports.Set("libcSolidL64aR", Napi::Function::New(env, libcSolidL64aR_napi));
+    exports.Set("libcSolidQdiv", Napi::Function::New(env, libcSolidQdiv_napi));
     exports.Set("libcSolidStrtolL", Napi::Function::New(env, libcSolidStrtolL_napi));
     exports.Set("libcSolidStrtoulL", Napi::Function::New(env, libcSolidStrtoulL_napi));
     exports.Set("libcSolidStrtollL", Napi::Function::New(env, libcSolidStrtollL_napi));

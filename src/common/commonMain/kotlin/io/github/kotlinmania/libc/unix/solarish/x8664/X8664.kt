@@ -13,9 +13,11 @@ import io.github.kotlinmania.libc.CUshort
 import io.github.kotlinmania.libc.unix.solarish.SigsetT
 import io.github.kotlinmania.libc.unix.solarish.StackT
 import io.github.kotlinmania.libc.unix.solarish.Upad128T
-import io.github.kotlinmania.libc.unix.solarish.solaris.XrsT
+import io.github.kotlinmania.rustlang.core.mem.FieldSpec
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
-import io.github.kotlinmania.rustlang.core.mem.TypeLayout
+import io.github.kotlinmania.rustlang.core.mem.ReprKind
+import io.github.kotlinmania.rustlang.core.mem.StructLayout
+import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -39,72 +41,96 @@ public typealias Elf64Lword = CUlong
 
 public typealias Elf64Phdr = CAnonymousElf64Phdr
 
-public data class CAnonymousFpchipState(
-    public var cw: UShort = 0u,
-    public var sw: UShort = 0u,
-    public var fctw: UByte = 0u,
-    public var fxRsvd: UByte = 0u,
-    public var fop: UShort = 0u,
-    public var rip: ULong = 0uL,
-    public var rdp: ULong = 0uL,
-    public var mxcsr: UInt = 0u,
-    public var mxcsrMask: UInt = 0u,
-    public var st: List<Upad128T> = List(8) { Upad128T() },
-    public var xmm: List<Upad128T> = List(16) { Upad128T() },
-    public var fxIgn: List<Upad128T> = List(6) { Upad128T() },
-    public var status: UInt = 0u,
-    public var xstatus: UInt = 0u,
-)
-
-public data class CAnonymousElf64Phdr(
-    public var pType: Elf64Word = 0u,
-    public var pFlags: Elf64Word = 0u,
-    public var pOffset: Elf64Off = 0uL,
-    public var pVaddr: Elf64Addr = 0uL,
-    public var pPaddr: Elf64Addr = 0uL,
-    public var pFilesz: Elf64Xword = 0uL,
-    public var pMemsz: Elf64Xword = 0uL,
-    public var pAlign: Elf64Xword = 0uL,
+public open class CAnonymousFpchipState(
+    public var cw: UShort,
+    public var sw: UShort,
+    public var fctw: UByte,
+    public var fxRsvd: UByte,
+    public var fop: UShort,
+    public var rip: ULong,
+    public var rdp: ULong,
+    public var mxcsr: UInt,
+    public var mxcsrMask: UInt,
+    public var st: List<Upad128T>,
+    public var xmm: List<Upad128T>,
+    public var fxIgn: List<Upad128T>,
+    public var status: UInt,
+    public var xstatus: UInt,
 ) {
+    public open fun clone(): CAnonymousFpchipState = CAnonymousFpchipState(cw, sw, fctw, fxRsvd, fop, rip, rdp, mxcsr, mxcsrMask, st, xmm, fxIgn, status, xstatus)
+
+    override fun toString(): String = "CAnonymousFpchipState(cw=$cw, sw=$sw, fctw=$fctw, fxRsvd=$fxRsvd, fop=$fop, rip=$rip, rdp=$rdp, mxcsr=$mxcsr, mxcsrMask=$mxcsrMask, st=$st, xmm=$xmm, fxIgn=$fxIgn, status=$status, xstatus=$xstatus)"
+
+    public companion object
+}
+
+public open class CAnonymousElf64Phdr(
+    public var pType: Elf64Word,
+    public var pFlags: Elf64Word,
+    public var pOffset: Elf64Off,
+    public var pVaddr: Elf64Addr,
+    public var pPaddr: Elf64Addr,
+    public var pFilesz: Elf64Xword,
+    public var pMemsz: Elf64Xword,
+    public var pAlign: Elf64Xword,
+) {
+    public open fun clone(): CAnonymousElf64Phdr = CAnonymousElf64Phdr(pType, pFlags, pOffset, pVaddr, pPaddr, pFilesz, pMemsz, pAlign)
+
+    override fun toString(): String = "CAnonymousElf64Phdr(pType=$pType, pFlags=$pFlags, pOffset=$pOffset, pVaddr=$pVaddr, pPaddr=$pPaddr, pFilesz=$pFilesz, pMemsz=$pMemsz, pAlign=$pAlign)"
+
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<CAnonymousElf64Phdr> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<CAnonymousElf64Phdr> {
-                override val alignBytes: Long = 8L
-                override val sizeBytes: Long = 56L
-                override fun readNative(addr: Long): CAnonymousElf64Phdr =
+        public val TYPE_LAYOUT: StructTypeLayout<CAnonymousElf64Phdr> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "CAnonymousElf64Phdr",
+                    fields =
+                        listOf(
+                            FieldSpec("pType", 4L, 4L),
+                            FieldSpec("pFlags", 4L, 4L),
+                            FieldSpec("pOffset", 8L, 8L),
+                            FieldSpec("pVaddr", 8L, 8L),
+                            FieldSpec("pPaddr", 8L, 8L),
+                            FieldSpec("pFilesz", 8L, 8L),
+                            FieldSpec("pMemsz", 8L, 8L),
+                            FieldSpec("pAlign", 8L, 8L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
                     CAnonymousElf64Phdr(
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 4L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 8L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 16L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 24L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 32L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 40L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 48L),
+                        (PrimitiveLayouts.U32).readNative(addr),
+                        (PrimitiveLayouts.U32).readNative(addr + 4L),
+                        (PrimitiveLayouts.U64).readNative(addr + 8L),
+                        (PrimitiveLayouts.U64).readNative(addr + 16L),
+                        (PrimitiveLayouts.U64).readNative(addr + 24L),
+                        (PrimitiveLayouts.U64).readNative(addr + 32L),
+                        (PrimitiveLayouts.U64).readNative(addr + 40L),
+                        (PrimitiveLayouts.U64).readNative(addr + 48L),
                     )
-                override fun writeNative(addr: Long, value: CAnonymousElf64Phdr) {
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr, value.pType)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 4L, value.pFlags)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 8L, value.pOffset)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 16L, value.pVaddr)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 24L, value.pPaddr)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 32L, value.pFilesz)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 40L, value.pMemsz)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 48L, value.pAlign)
-                }
-            }
+                },
+                { addr, value ->
+                    (PrimitiveLayouts.U32).writeNative(addr, value.pType)
+                    (PrimitiveLayouts.U32).writeNative(addr + 4L, value.pFlags)
+                    (PrimitiveLayouts.U64).writeNative(addr + 8L, value.pOffset)
+                    (PrimitiveLayouts.U64).writeNative(addr + 16L, value.pVaddr)
+                    (PrimitiveLayouts.U64).writeNative(addr + 24L, value.pPaddr)
+                    (PrimitiveLayouts.U64).writeNative(addr + 32L, value.pFilesz)
+                    (PrimitiveLayouts.U64).writeNative(addr + 40L, value.pMemsz)
+                    (PrimitiveLayouts.U64).writeNative(addr + 48L, value.pAlign)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<CAnonymousElf64Phdr> = TYPE_LAYOUT
     }
 }
 
-public class DlPhdrInfo internal constructor(
+public open class DlPhdrInfo internal constructor(
     public var dlpiAddr: Elf64Addr,
     dlpiNameCtorArg: ConstPtr,
     dlpiPhdrCtorArg: ConstPtr,
     public var dlpiPhnum: Elf64Half,
     public var dlpiAdds: CUlonglong,
     public var dlpiSubs: CUlonglong,
-    public var dlpiTlsModid: CUlong,
-    dlpiTlsDataCtorArg: MutPtr,
 ) {
     public var dlpiName: ConstPtr = dlpiNameCtorArg
         internal set
@@ -112,119 +138,55 @@ public class DlPhdrInfo internal constructor(
     public var dlpiPhdr: ConstPtr = dlpiPhdrCtorArg
         internal set
 
-    public var dlpiTlsData: MutPtr = dlpiTlsDataCtorArg
-        internal set
+    public open fun clone(): DlPhdrInfo = DlPhdrInfo(dlpiAddr, dlpiName, dlpiPhdr, dlpiPhnum, dlpiAdds, dlpiSubs)
 
-    public constructor() : this(
-        dlpiAddr = 0uL,
-        dlpiNameCtorArg = ConstPtr(0L),
-        dlpiPhdrCtorArg = ConstPtr(0L),
-        dlpiPhnum = 0u,
-        dlpiAdds = 0uL,
-        dlpiSubs = 0uL,
-        dlpiTlsModid = 0uL,
-        dlpiTlsDataCtorArg = MutPtr(0L),
-    )
-
-    public operator fun component1(): Elf64Addr = this.dlpiAddr
-
-    public operator fun component2(): ConstPtr = this.dlpiName
-
-    public operator fun component3(): ConstPtr = this.dlpiPhdr
-
-    public operator fun component4(): Elf64Half = this.dlpiPhnum
-
-    public operator fun component5(): CUlonglong = this.dlpiAdds
-
-    public operator fun component6(): CUlonglong = this.dlpiSubs
-
-    public operator fun component7(): CUlong = this.dlpiTlsModid
-
-    public operator fun component8(): MutPtr = this.dlpiTlsData
-
-    public fun copy(dlpiAddr: Elf64Addr = this.dlpiAddr, dlpiName: ConstPtr = this.dlpiName, dlpiPhdr: ConstPtr = this.dlpiPhdr, dlpiPhnum: Elf64Half = this.dlpiPhnum, dlpiAdds: CUlonglong = this.dlpiAdds, dlpiSubs: CUlonglong = this.dlpiSubs, dlpiTlsModid: CUlong = this.dlpiTlsModid, dlpiTlsData: MutPtr = this.dlpiTlsData): DlPhdrInfo = DlPhdrInfo(dlpiAddr = dlpiAddr, dlpiNameCtorArg = dlpiName, dlpiPhdrCtorArg = dlpiPhdr, dlpiPhnum = dlpiPhnum, dlpiAdds = dlpiAdds, dlpiSubs = dlpiSubs, dlpiTlsModid = dlpiTlsModid, dlpiTlsDataCtorArg = dlpiTlsData)
-
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is DlPhdrInfo) return false
-        if (this.dlpiAddr != other.dlpiAddr) return false
-        if (this.dlpiName != other.dlpiName) return false
-        if (this.dlpiPhdr != other.dlpiPhdr) return false
-        if (this.dlpiPhnum != other.dlpiPhnum) return false
-        if (this.dlpiAdds != other.dlpiAdds) return false
-        if (this.dlpiSubs != other.dlpiSubs) return false
-        if (this.dlpiTlsModid != other.dlpiTlsModid) return false
-        if (this.dlpiTlsData != other.dlpiTlsData) return false
-        return true
-    }
-
-    override fun hashCode(): Int {
-        var result = this.dlpiAddr.hashCode()
-        result = 31 * result + this.dlpiName.hashCode()
-        result = 31 * result + this.dlpiPhdr.hashCode()
-        result = 31 * result + this.dlpiPhnum.hashCode()
-        result = 31 * result + this.dlpiAdds.hashCode()
-        result = 31 * result + this.dlpiSubs.hashCode()
-        result = 31 * result + this.dlpiTlsModid.hashCode()
-        result = 31 * result + this.dlpiTlsData.hashCode()
-        return result
-    }
+    override fun toString(): String = "DlPhdrInfo(dlpiAddr=$dlpiAddr, dlpiName=$dlpiName, dlpiPhdr=$dlpiPhdr, dlpiPhnum=$dlpiPhnum, dlpiAdds=$dlpiAdds, dlpiSubs=$dlpiSubs)"
 
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<DlPhdrInfo> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<DlPhdrInfo> {
-                override val alignBytes: Long = 8L
-                override val sizeBytes: Long = 64L
-                override fun readNative(addr: Long): DlPhdrInfo =
+        public val TYPE_LAYOUT: StructTypeLayout<DlPhdrInfo> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "DlPhdrInfo",
+                    fields =
+                        listOf(
+                            FieldSpec("dlpiAddr", 8L, 8L),
+                            FieldSpec("dlpiName", 8L, 8L),
+                            FieldSpec("dlpiPhdr", 8L, 8L),
+                            FieldSpec("dlpiPhnum", 2L, 2L),
+                            FieldSpec("dlpiAdds", 8L, 8L),
+                            FieldSpec("dlpiSubs", 8L, 8L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
                     DlPhdrInfo(
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr),
-                        (
-                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
-                                .constPtrLayout(64)
-                        ).readNative(addr + 8L),
-                        (
-                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
-                                .constPtrLayout(64)
-                        ).readNative(addr + 16L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + 24L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 32L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 40L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 48L),
-                        (
-                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
-                                .mutPtrLayout(64)
-                        ).readNative(addr + 56L),
+                        (PrimitiveLayouts.U64).readNative(addr),
+                        (PrimitiveLayouts.constPtrLayout(64)).readNative(addr + 8L),
+                        (PrimitiveLayouts.constPtrLayout(64)).readNative(addr + 16L),
+                        (PrimitiveLayouts.U16).readNative(addr + 24L),
+                        (PrimitiveLayouts.U64).readNative(addr + 32L),
+                        (PrimitiveLayouts.U64).readNative(addr + 40L),
                     )
-                override fun writeNative(addr: Long, value: DlPhdrInfo) {
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr, value.dlpiAddr)
-                    (
-                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
-                            .constPtrLayout(64)
-                    ).writeNative(addr + 8L, value.dlpiName)
-                    (
-                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
-                            .constPtrLayout(64)
-                    ).writeNative(addr + 16L, value.dlpiPhdr)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + 24L, value.dlpiPhnum)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 32L, value.dlpiAdds)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 40L, value.dlpiSubs)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 48L, value.dlpiTlsModid)
-                    (
-                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
-                            .mutPtrLayout(64)
-                    ).writeNative(addr + 56L, value.dlpiTlsData)
-                }
-            }
+                },
+                { addr, value ->
+                    (PrimitiveLayouts.U64).writeNative(addr, value.dlpiAddr)
+                    (PrimitiveLayouts.constPtrLayout(64)).writeNative(addr + 8L, value.dlpiName)
+                    (PrimitiveLayouts.constPtrLayout(64)).writeNative(addr + 16L, value.dlpiPhdr)
+                    (PrimitiveLayouts.U16).writeNative(addr + 24L, value.dlpiPhnum)
+                    (PrimitiveLayouts.U64).writeNative(addr + 32L, value.dlpiAdds)
+                    (PrimitiveLayouts.U64).writeNative(addr + 40L, value.dlpiSubs)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<DlPhdrInfo> = TYPE_LAYOUT
 
         public operator fun invoke(
-            dlpiAddr: Elf64Addr = 0uL,
-            dlpiName: ConstPtr = ConstPtr(0L),
-            dlpiPhdr: ConstPtr = ConstPtr(0L),
-            dlpiPhnum: Elf64Half = 0u,
-            dlpiAdds: CUlonglong = 0uL,
-            dlpiSubs: CUlonglong = 0uL,
-            dlpiTlsModid: CUlong = 0uL,
-            dlpiTlsData: MutPtr = MutPtr(0L),
+            dlpiAddr: Elf64Addr,
+            dlpiName: ConstPtr,
+            dlpiPhdr: ConstPtr,
+            dlpiPhnum: Elf64Half,
+            dlpiAdds: CUlonglong,
+            dlpiSubs: CUlonglong,
         ): DlPhdrInfo =
             DlPhdrInfo(
                 dlpiAddr = dlpiAddr,
@@ -233,46 +195,37 @@ public class DlPhdrInfo internal constructor(
                 dlpiPhnum = dlpiPhnum,
                 dlpiAdds = dlpiAdds,
                 dlpiSubs = dlpiSubs,
-                dlpiTlsModid = dlpiTlsModid,
-                dlpiTlsDataCtorArg = dlpiTlsData,
             )
     }
 }
 
-public data class FpregsetT(
-    public var fpRegSet: CAnonymousFpRegSet = CAnonymousFpRegSet(),
-)
-
-public data class McontextT(
-    public var gregs: LongArray = LongArray(28),
-    public var fpregs: FpregsetT = FpregsetT(),
+public open class FpregsetT(
+    public var fpRegSet: CAnonymousFpRegSet,
 ) {
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is McontextT) return false
-        if (!this.gregs.contentEquals(other.gregs)) return false
-        if (this.fpregs != other.fpregs) return false
-        return true
-    }
+    public open fun clone(): FpregsetT = FpregsetT(fpRegSet)
 
-    override fun hashCode(): Int {
-        var result = this.gregs.contentHashCode()
-        result = 31 * result + this.fpregs.hashCode()
-        return result
-    }
+    override fun toString(): String = "FpregsetT(fpRegSet=$fpRegSet)"
+
+    public companion object
 }
 
-public class UcontextT internal constructor(
+public open class McontextT(
+    public var gregs: LongArray,
+    public var fpregs: FpregsetT,
+) {
+    public open fun clone(): McontextT = McontextT(gregs, fpregs)
+
+    override fun toString(): String = "McontextT(gregs=$gregs, fpregs=$fpregs)"
+
+    public companion object
+}
+
+public open class UcontextT internal constructor(
     public var ucFlags: CUlong,
     ucLinkCtorArg: MutPtr,
     public var ucSigmask: SigsetT,
     public var ucStack: StackT,
     ucMcontextCtorArg: McontextT,
-    ucBrandDataCtorArg: List<MutPtr>,
-    public var ucXsave: CLong,
-    public var ucFiller: CLong,
-    public var ucXrs: XrsT,
-    public var ucLwpid: CUint,
 ) {
     public var ucLink: MutPtr = ucLinkCtorArg
         internal set
@@ -280,86 +233,17 @@ public class UcontextT internal constructor(
     public var ucMcontext: McontextT = ucMcontextCtorArg
         internal set
 
-    public var ucBrandData: List<MutPtr> = ucBrandDataCtorArg
-        internal set
+    public open fun clone(): UcontextT = UcontextT(ucFlags, ucLink, ucSigmask, ucStack, ucMcontext)
 
-    public constructor() : this(
-        ucFlags = 0uL,
-        ucLinkCtorArg = MutPtr(0L),
-        ucSigmask = SigsetT(),
-        ucStack = StackT(),
-        ucMcontextCtorArg = McontextT(),
-        ucBrandDataCtorArg = List(3) { MutPtr(0L) },
-        ucXsave = 0L,
-        ucFiller = 0L,
-        ucXrs = XrsT(),
-        ucLwpid = 0u,
-    )
-
-    public operator fun component1(): CUlong = this.ucFlags
-
-    public operator fun component2(): MutPtr = this.ucLink
-
-    public operator fun component3(): SigsetT = this.ucSigmask
-
-    public operator fun component4(): StackT = this.ucStack
-
-    public operator fun component5(): McontextT = this.ucMcontext
-
-    public operator fun component6(): List<MutPtr> = this.ucBrandData
-
-    public operator fun component7(): CLong = this.ucXsave
-
-    public operator fun component8(): CLong = this.ucFiller
-
-    public operator fun component9(): XrsT = this.ucXrs
-
-    public operator fun component10(): CUint = this.ucLwpid
-
-    public fun copy(ucFlags: CUlong = this.ucFlags, ucLink: MutPtr = this.ucLink, ucSigmask: SigsetT = this.ucSigmask, ucStack: StackT = this.ucStack, ucMcontext: McontextT = this.ucMcontext, ucBrandData: List<MutPtr> = this.ucBrandData, ucXsave: CLong = this.ucXsave, ucFiller: CLong = this.ucFiller, ucXrs: XrsT = this.ucXrs, ucLwpid: CUint = this.ucLwpid): UcontextT = UcontextT(ucFlags = ucFlags, ucLinkCtorArg = ucLink, ucSigmask = ucSigmask, ucStack = ucStack, ucMcontextCtorArg = ucMcontext, ucBrandDataCtorArg = ucBrandData, ucXsave = ucXsave, ucFiller = ucFiller, ucXrs = ucXrs, ucLwpid = ucLwpid)
-
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is UcontextT) return false
-        if (this.ucFlags != other.ucFlags) return false
-        if (this.ucLink != other.ucLink) return false
-        if (this.ucSigmask != other.ucSigmask) return false
-        if (this.ucStack != other.ucStack) return false
-        if (this.ucMcontext != other.ucMcontext) return false
-        if (this.ucBrandData != other.ucBrandData) return false
-        if (this.ucXsave != other.ucXsave) return false
-        if (this.ucFiller != other.ucFiller) return false
-        if (this.ucXrs != other.ucXrs) return false
-        if (this.ucLwpid != other.ucLwpid) return false
-        return true
-    }
-
-    override fun hashCode(): Int {
-        var result = this.ucFlags.hashCode()
-        result = 31 * result + this.ucLink.hashCode()
-        result = 31 * result + this.ucSigmask.hashCode()
-        result = 31 * result + this.ucStack.hashCode()
-        result = 31 * result + this.ucMcontext.hashCode()
-        result = 31 * result + this.ucBrandData.hashCode()
-        result = 31 * result + this.ucXsave.hashCode()
-        result = 31 * result + this.ucFiller.hashCode()
-        result = 31 * result + this.ucXrs.hashCode()
-        result = 31 * result + this.ucLwpid.hashCode()
-        return result
-    }
+    override fun toString(): String = "UcontextT(ucFlags=$ucFlags, ucLink=$ucLink, ucSigmask=$ucSigmask, ucStack=$ucStack, ucMcontext=$ucMcontext)"
 
     public companion object {
         public operator fun invoke(
-            ucFlags: CUlong = 0uL,
-            ucLink: MutPtr = MutPtr(0L),
-            ucSigmask: SigsetT = SigsetT(),
-            ucStack: StackT = StackT(),
-            ucMcontext: McontextT = McontextT(),
-            ucBrandData: List<MutPtr> = List(3) { MutPtr(0L) },
-            ucXsave: CLong = 0L,
-            ucFiller: CLong = 0L,
-            ucXrs: XrsT = XrsT(),
-            ucLwpid: CUint = 0u,
+            ucFlags: CUlong,
+            ucLink: MutPtr,
+            ucSigmask: SigsetT,
+            ucStack: StackT,
+            ucMcontext: McontextT,
         ): UcontextT =
             UcontextT(
                 ucFlags = ucFlags,
@@ -367,28 +251,29 @@ public class UcontextT internal constructor(
                 ucSigmask = ucSigmask,
                 ucStack = ucStack,
                 ucMcontextCtorArg = ucMcontext,
-                ucBrandDataCtorArg = ucBrandData,
-                ucXsave = ucXsave,
-                ucFiller = ucFiller,
-                ucXrs = ucXrs,
-                ucLwpid = ucLwpid,
             )
     }
 }
 
-public data class CAnonymousFpRegSet(
-    public var fpchipState: CAnonymousFpchipState = CAnonymousFpchipState(),
-    public var fFpregs: List<UIntArray> = List(10) { UIntArray(0) },
+public open class CAnonymousFpRegSet(
+    public var fpchipState: CAnonymousFpchipState? = null,
+    public var fFpregs: List<UIntArray>? = null,
 ) {
-    public fun eq(other: CAnonymousFpRegSet): Boolean = this.fpchipState == other.fpchipState || (this.fFpregs.zip(other.fFpregs)).all({ (a, b) -> a.contentEquals(b) })
+    public open fun eq(other: CAnonymousFpRegSet): Boolean = this.fpchipState == other.fpchipState || (this.fFpregs!!.zip(other.fFpregs!!)).all({ (a, b) -> a.contentEquals(b) })
 
     public override fun hashCode(): Int {
         var state = 0
         run {
-            state = 31 * state + (this.fFpregs).hashCode()
+            state = 31 * state + (this.fFpregs!!).hashCode()
         }
         return state
     }
+
+    override fun equals(other: Any?): Boolean =
+        when (other) {
+            is CAnonymousFpRegSet -> this.eq(other)
+            else -> false
+        }
 }
 
 // sys/regset.h

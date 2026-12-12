@@ -31,7 +31,7 @@ extern KmNapiRegistrarNode* km_napi_registrar_head;
 
 namespace {
 
-static int64_t km_napi_arg_i64(const Napi::Value& v) {
+[[maybe_unused]] static inline int64_t km_napi_arg_i64(const Napi::Value& v) {
     if (v.IsNull() || v.IsUndefined()) return 0;
     if (v.IsString()) {
         std::string s = v.As<Napi::String>().Utf8Value();
@@ -41,7 +41,7 @@ static int64_t km_napi_arg_i64(const Napi::Value& v) {
     return 0;
 }
 
-static uint64_t km_napi_arg_u64(const Napi::Value& v) {
+[[maybe_unused]] static inline uint64_t km_napi_arg_u64(const Napi::Value& v) {
     if (v.IsNull() || v.IsUndefined()) return 0;
     if (v.IsString()) {
         std::string s = v.As<Napi::String>().Utf8Value();
@@ -50,6 +50,19 @@ static uint64_t km_napi_arg_u64(const Napi::Value& v) {
     if (v.IsNumber()) return static_cast<uint64_t>(v.As<Napi::Number>().Int64Value());
     return 0;
 }
+
+typedef struct km_v_Mallinfo {
+    uint64_t m0;
+    uint64_t m1;
+    uint64_t m2;
+    uint64_t m3;
+    uint64_t m4;
+    uint64_t m5;
+    uint64_t m6;
+    uint64_t m7;
+    uint64_t m8;
+    uint64_t m9;
+} km_v_Mallinfo_t;
 
 static Napi::Value libcUnixLinuxlikeAndroidSetgrent_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
@@ -996,6 +1009,37 @@ static Napi::Value libcUnixLinuxlikeAndroidSchedGetcpu_napi(const Napi::Callback
         km_res = -1;
     }
     return Napi::Number::New(km_env, static_cast<int32_t>(km_res));
+}
+
+static Napi::Value libcUnixLinuxlikeAndroidMallinfo_napi(const Napi::CallbackInfo& km_info) {
+    Napi::Env km_env = km_info.Env();
+    void* km_ret = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
+    typedef km_v_Mallinfo_t (*km_fn_t)(void);
+    static km_fn_t km_fn_ptr = nullptr;
+#ifdef _WIN32
+    if (km_fn_ptr == nullptr) {
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == nullptr) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "mallinfo")));
+        if (km_fn_ptr == nullptr && km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "_mallinfo")));
+        if (km_fn_ptr == nullptr) {
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == nullptr) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "mallinfo")));
+            if (km_fn_ptr == nullptr && km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "_mallinfo")));
+        }
+    }
+#else
+    if (km_fn_ptr == nullptr) {
+        km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "mallinfo"));
+    }
+#endif
+    if (km_fn_ptr != nullptr) {
+        *(km_v_Mallinfo_t*)km_ret = km_fn_ptr();
+    } else {
+        errno = ENOSYS;
+    }
+    return km_env.Undefined();
 }
 
 static Napi::Value libcUnixLinuxlikeAndroidMallocInfo_napi(const Napi::CallbackInfo& km_info) {
@@ -3321,8 +3365,8 @@ static Napi::Value libcUnixLinuxlikeAndroidSendfile64_napi(const Napi::CallbackI
 
 static Napi::Value libcUnixLinuxlikeAndroidSetfsgid_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    uint16_t gid = static_cast<uint16_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int32_t (*km_fn_t)(uint16_t);
+    uint32_t gid = static_cast<uint32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
+    typedef int32_t (*km_fn_t)(uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3354,8 +3398,8 @@ static Napi::Value libcUnixLinuxlikeAndroidSetfsgid_napi(const Napi::CallbackInf
 
 static Napi::Value libcUnixLinuxlikeAndroidSetfsuid_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    uint16_t uid = static_cast<uint16_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int32_t (*km_fn_t)(uint16_t);
+    uint32_t uid = static_cast<uint32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
+    typedef int32_t (*km_fn_t)(uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3420,12 +3464,12 @@ static Napi::Value libcUnixLinuxlikeAndroidSigsuspend_napi(const Napi::CallbackI
 
 static Napi::Value libcUnixLinuxlikeAndroidGetgrgidR_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    uint16_t gid = static_cast<uint16_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
+    uint32_t gid = static_cast<uint32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* grp = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     char* buf = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t buflen = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
     void* result = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0));
-    typedef int32_t (*km_fn_t)(uint16_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3774,8 +3818,8 @@ static Napi::Value libcUnixLinuxlikeAndroidSigwait_napi(const Napi::CallbackInfo
 
 static Napi::Value libcUnixLinuxlikeAndroidGetgrgid_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    uint16_t gid = static_cast<uint16_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef void* (*km_fn_t)(uint16_t);
+    uint32_t gid = static_cast<uint32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
+    typedef void* (*km_fn_t)(uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3808,10 +3852,10 @@ static Napi::Value libcUnixLinuxlikeAndroidGetgrgid_napi(const Napi::CallbackInf
 static Napi::Value libcUnixLinuxlikeAndroidGetgrouplist_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     const char* user = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
-    uint16_t group = static_cast<uint16_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
+    uint32_t group = static_cast<uint32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     void* groups = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     void* ngroups = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef int32_t (*km_fn_t)(const char*, uint16_t, void*, void*);
+    typedef int32_t (*km_fn_t)(const char*, uint32_t, void*, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3844,8 +3888,8 @@ static Napi::Value libcUnixLinuxlikeAndroidGetgrouplist_napi(const Napi::Callbac
 static Napi::Value libcUnixLinuxlikeAndroidInitgroups_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     const char* user = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
-    uint16_t group = static_cast<uint16_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int32_t (*km_fn_t)(const char*, uint16_t);
+    uint32_t group = static_cast<uint32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
+    typedef int32_t (*km_fn_t)(const char*, uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -5248,6 +5292,7 @@ static void register_unix_linuxlike_android_napi(Napi::Env env, Napi::Object exp
     exports.Set("libcUnixLinuxlikeAndroidSchedCpufree", Napi::Function::New(env, libcUnixLinuxlikeAndroidSchedCpufree_napi));
     exports.Set("libcUnixLinuxlikeAndroidSchedCpucount", Napi::Function::New(env, libcUnixLinuxlikeAndroidSchedCpucount_napi));
     exports.Set("libcUnixLinuxlikeAndroidSchedGetcpu", Napi::Function::New(env, libcUnixLinuxlikeAndroidSchedGetcpu_napi));
+    exports.Set("libcUnixLinuxlikeAndroidMallinfo", Napi::Function::New(env, libcUnixLinuxlikeAndroidMallinfo_napi));
     exports.Set("libcUnixLinuxlikeAndroidMallocInfo", Napi::Function::New(env, libcUnixLinuxlikeAndroidMallocInfo_napi));
     exports.Set("libcUnixLinuxlikeAndroidMallocUsableSize", Napi::Function::New(env, libcUnixLinuxlikeAndroidMallocUsableSize_napi));
     exports.Set("libcUnixLinuxlikeAndroidUtmpname", Napi::Function::New(env, libcUnixLinuxlikeAndroidUtmpname_napi));

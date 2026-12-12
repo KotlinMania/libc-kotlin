@@ -1,14 +1,25 @@
+// Upstream Rust test parity notes:
+// - `tmp/libc/src/macros.rs` `#[cfg(test)] mod tests` (`c_enum_basic`, `c_enum_repr`, `c_enum_set_value`,
+//   `c_enum_multiple_set_value`, `c_enum_vis`, `test_offset_of`): omitted because they test Rust
+//   `macro_rules!` compile-time token expansion, function-local `type`/`const`/`mod` visibility hygiene,
+//   and the `offset_of!` macro polyfill, which have no Kotlin equivalent.
+// - `tmp/libc/tests/const_fn.rs`: omitted because Kotlin has no Rust compile-time `const fn` evaluation
+//   for `const val` (`CMSG_SPACE(1)`).
 package io.github.kotlinmania.libc
 
+import io.github.kotlinmania.libc.unix.bsearch
 import io.github.kotlinmania.libc.unix.calloc
+import io.github.kotlinmania.libc.unix.dlsym
 import io.github.kotlinmania.libc.unix.free
 import io.github.kotlinmania.libc.unix.malloc
 import io.github.kotlinmania.libc.unix.memcmp
 import io.github.kotlinmania.libc.unix.memcpy
 import io.github.kotlinmania.libc.unix.memset
+import io.github.kotlinmania.libc.unix.qsort
 import io.github.kotlinmania.libc.unix.realloc
 import io.github.kotlinmania.libc.unix.strlen
 import io.github.kotlinmania.rustlang.alloc.ffi.cstr.CString
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.ptr.mutptr.castConst
@@ -64,4 +75,46 @@ internal fun verifyCallerString() {
     withCString("") { assertEquals(0uL, strlen(it)) }
     withCString("hello") { assertEquals(5uL, strlen(it)) }
     withCString("hello, world!") { assertEquals(13uL, strlen(it)) }
+}
+
+/**
+ * Function-pointer callback scenario: resolve native `strcmp` via dlsym, wrap
+ * its address in [CFnPtr], and verify `qsort` + `bsearch` invoke the callback.
+ */
+internal fun verifyCallerCFnPtrQsort() {
+    val strcmpSym =
+        withCString("strcmp") { sym ->
+            dlsym(MutPtr(0L), sym).takeUnless { it.isNull() }
+                ?: dlsym(MutPtr(-2L), sym)
+        }
+    if (strcmpSym.isNull()) return
+
+    val buf = calloc(6uL, 1uL)
+    assertFalse(buf.isNull())
+    val expected = calloc(6uL, 1uL)
+    assertFalse(expected.isNull())
+    val key = calloc(2uL, 1uL)
+    assertFalse(key.isNull())
+    try {
+        memset(buf, 0x63, 1uL)
+        memset(MutPtr(buf.rawAddress + 2L), 0x61, 1uL)
+        memset(MutPtr(buf.rawAddress + 4L), 0x62, 1uL)
+
+        memset(expected, 0x61, 1uL)
+        memset(MutPtr(expected.rawAddress + 2L), 0x62, 1uL)
+        memset(MutPtr(expected.rawAddress + 4L), 0x63, 1uL)
+
+        memset(key, 0x62, 1uL)
+
+        val strcmpFn = CFnPtr.fromRawAddress(strcmpSym.rawAddress)
+        qsort(buf, 3uL, 2uL, strcmpFn)
+        assertEquals(0, memcmp(buf.castConst(), expected.castConst(), 6uL))
+
+        val found = bsearch(key.castConst(), buf.castConst(), 3uL, 2uL, strcmpFn)
+        assertEquals(buf.rawAddress + 2L, found.rawAddress)
+    } finally {
+        free(buf)
+        free(expected)
+        free(key)
+    }
 }

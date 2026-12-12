@@ -1,37 +1,52 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
+@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.hermit
 
 import io.github.kotlinmania.libc.*
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-// The host must provide the C companion wrapper exports in import module libc.
+// The host provides the C wrapper as import module libc, over this module's linear memory.
+@kotlin.wasm.WasmImport("libc", "libcHermitAlloc")
+private external fun wasiLibcHermitAlloc(p0: Long, p1: Long): Int
+
 public actual fun alloc(size: ULong, align: ULong): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitAlloc")
+    MutPtr(wasiLibcHermitAlloc(size.toLong(), align.toLong()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcHermitAllocZeroed")
+private external fun wasiLibcHermitAllocZeroed(p0: Long, p1: Long): Int
 
 public actual fun allocZeroed(size: ULong, align: ULong): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitAllocZeroed")
+    MutPtr(wasiLibcHermitAllocZeroed(size.toLong(), align.toLong()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcHermitRealloc")
+private external fun wasiLibcHermitRealloc(p0: Int, p1: Long, p2: Long, p3: Long): Int
 
 public actual fun realloc(ptr: MutPtr, size: ULong, align: ULong, newSize: ULong): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitRealloc")
+    MutPtr(wasiLibcHermitRealloc(ptr.rawAddress.toInt(), size.toLong(), align.toLong(), newSize.toLong()).toUInt().toLong())
 
-public actual fun dealloc(ptr: MutPtr, size: ULong, align: ULong): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitDealloc")
+@kotlin.wasm.WasmImport("libc", "libcHermitDealloc")
+private external fun wasiLibcHermitDealloc(p0: Int, p1: Long, p2: Long)
+
+public actual fun dealloc(ptr: MutPtr, size: ULong, align: ULong) {
+    wasiLibcHermitDealloc(ptr.rawAddress.toInt(), size.toLong(), align.toLong())
+}
 
 @kotlin.wasm.WasmImport("libc", "libcHermitExit")
-private external fun wasiLibcHermitExit(status: Int): Unit
+private external fun wasiLibcHermitExit(p0: Int)
 
 public actual fun exit(status: Int): Nothing {
     wasiLibcHermitExit(status)
-    error("C noreturn function libcHermitExit returned")
+    kmAbort()
 }
 
 @kotlin.wasm.WasmImport("libc", "libcHermitAbort")
-private external fun wasiLibcHermitAbort(): Unit
+private external fun wasiLibcHermitAbort()
 
 public actual fun abort(): Nothing {
     wasiLibcHermitAbort()
-    error("C noreturn function libcHermitAbort returned")
+    kmAbort()
 }
 
 @kotlin.wasm.WasmImport("libc", "libcHermitErrno")
@@ -40,11 +55,17 @@ private external fun wasiLibcHermitErrno(): Int
 public actual fun errno(): Int =
     wasiLibcHermitErrno()
 
+@kotlin.wasm.WasmImport("libc", "libcHermitClockGettime")
+private external fun wasiLibcHermitClockGettime(p0: Int, p1: Int): Int
+
 public actual fun clockGettime(clockid: ClockidT, tp: MutPtr): Int =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitClockGettime")
+    wasiLibcHermitClockGettime(clockid, tp.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcHermitNanosleep")
+private external fun wasiLibcHermitNanosleep(p0: Int): Int
 
 public actual fun nanosleep(req: ConstPtr): Int =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitNanosleep")
+    wasiLibcHermitNanosleep(req.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcHermitAvailableParallelism")
 private external fun wasiLibcHermitAvailableParallelism(): Long
@@ -52,130 +73,219 @@ private external fun wasiLibcHermitAvailableParallelism(): Long
 public actual fun availableParallelism(): ULong =
     wasiLibcHermitAvailableParallelism().toULong()
 
+@kotlin.wasm.WasmImport("libc", "libcHermitFutexWait")
+private external fun wasiLibcHermitFutexWait(p0: Int, p1: Int, p2: Int, p3: Int): Int
+
 public actual fun futexWait(address: MutPtr, expected: UInt, timeout: ConstPtr, flags: UInt): Int =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitFutexWait")
+    wasiLibcHermitFutexWait(address.rawAddress.toInt(), expected.toInt(), timeout.rawAddress.toInt(), flags.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcHermitFutexWake")
+private external fun wasiLibcHermitFutexWake(p0: Int, p1: Int): Int
 
 public actual fun futexWake(address: MutPtr, count: Int): Int =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitFutexWake")
+    wasiLibcHermitFutexWake(address.rawAddress.toInt(), count)
+
+@kotlin.wasm.WasmImport("libc", "libcHermitStat")
+private external fun wasiLibcHermitStat(p0: Int, p1: Int): Int
 
 public actual fun stat(path: ConstPtr, stat: MutPtr): Int =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitStat")
+    wasiLibcHermitStat(path.rawAddress.toInt(), stat.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcHermitFstat")
+private external fun wasiLibcHermitFstat(p0: Int, p1: Int): Int
 
 public actual fun fstat(fd: Int, stat: MutPtr): Int =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitFstat")
+    wasiLibcHermitFstat(fd, stat.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcHermitLstat")
+private external fun wasiLibcHermitLstat(p0: Int, p1: Int): Int
 
 public actual fun lstat(path: ConstPtr, stat: MutPtr): Int =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitLstat")
+    wasiLibcHermitLstat(path.rawAddress.toInt(), stat.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcHermitOpen")
+private external fun wasiLibcHermitOpen(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun open(path: ConstPtr, flags: Int, mode: ModeT): Int =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitOpen")
+    wasiLibcHermitOpen(path.rawAddress.toInt(), flags, mode.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcHermitUnlink")
+private external fun wasiLibcHermitUnlink(p0: Int): Int
 
 public actual fun unlink(path: ConstPtr): Int =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitUnlink")
+    wasiLibcHermitUnlink(path.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcHermitMkdir")
+private external fun wasiLibcHermitMkdir(p0: Int, p1: Int): Int
 
 public actual fun mkdir(path: ConstPtr, mode: ModeT): Int =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitMkdir")
+    wasiLibcHermitMkdir(path.rawAddress.toInt(), mode.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcHermitRmdir")
+private external fun wasiLibcHermitRmdir(p0: Int): Int
 
 public actual fun rmdir(path: ConstPtr): Int =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitRmdir")
+    wasiLibcHermitRmdir(path.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcHermitRead")
+private external fun wasiLibcHermitRead(p0: Int, p1: Int, p2: Long): Long
 
 public actual fun read(fd: Int, buf: MutPtr, len: ULong): Long =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitRead")
+    wasiLibcHermitRead(fd, buf.rawAddress.toInt(), len.toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcHermitWrite")
+private external fun wasiLibcHermitWrite(p0: Int, p1: Int, p2: Long): Long
 
 public actual fun write(fd: Int, buf: ConstPtr, len: ULong): Long =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitWrite")
+    wasiLibcHermitWrite(fd, buf.rawAddress.toInt(), len.toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcHermitReadv")
+private external fun wasiLibcHermitReadv(p0: Int, p1: Int, p2: Long): Long
 
 public actual fun readv(fd: Int, iov: ConstPtr, iovcnt: ULong): Long =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitReadv")
+    wasiLibcHermitReadv(fd, iov.rawAddress.toInt(), iovcnt.toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcHermitWritev")
+private external fun wasiLibcHermitWritev(p0: Int, p1: Int, p2: Long): Long
 
 public actual fun writev(fd: Int, iov: ConstPtr, iovcnt: ULong): Long =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitWritev")
+    wasiLibcHermitWritev(fd, iov.rawAddress.toInt(), iovcnt.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcHermitClose")
-private external fun wasiLibcHermitClose(fd: Int): Int
+private external fun wasiLibcHermitClose(p0: Int): Int
 
 public actual fun close(fd: Int): Int =
     wasiLibcHermitClose(fd)
 
 @kotlin.wasm.WasmImport("libc", "libcHermitDup")
-private external fun wasiLibcHermitDup(fd: Int): Int
+private external fun wasiLibcHermitDup(p0: Int): Int
 
 public actual fun dup(fd: Int): Int =
     wasiLibcHermitDup(fd)
 
 @kotlin.wasm.WasmImport("libc", "libcHermitFcntl")
-private external fun wasiLibcHermitFcntl(fd: Int, cmd: Int, arg: Int): Int
+private external fun wasiLibcHermitFcntl(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun fcntl(fd: Int, cmd: Int, arg: Int): Int =
     wasiLibcHermitFcntl(fd, cmd, arg)
 
+@kotlin.wasm.WasmImport("libc", "libcHermitGetdents64")
+private external fun wasiLibcHermitGetdents64(p0: Int, p1: Int, p2: Long): Long
+
 public actual fun getdents64(fd: Int, dirp: MutPtr, count: ULong): Long =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitGetdents64")
+    wasiLibcHermitGetdents64(fd, dirp.rawAddress.toInt(), count.toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcHermitGetaddrinfo")
+private external fun wasiLibcHermitGetaddrinfo(p0: Int, p1: Int, p2: Int, p3: Int): Int
 
 public actual fun getaddrinfo(nodename: ConstPtr, servname: ConstPtr, hints: ConstPtr, res: MutPtr): Int =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitGetaddrinfo")
+    wasiLibcHermitGetaddrinfo(nodename.rawAddress.toInt(), servname.rawAddress.toInt(), hints.rawAddress.toInt(), res.rawAddress.toInt())
 
-public actual fun freeaddrinfo(ai: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitFreeaddrinfo")
+@kotlin.wasm.WasmImport("libc", "libcHermitFreeaddrinfo")
+private external fun wasiLibcHermitFreeaddrinfo(p0: Int)
+
+public actual fun freeaddrinfo(ai: MutPtr) {
+    wasiLibcHermitFreeaddrinfo(ai.rawAddress.toInt())
+}
 
 @kotlin.wasm.WasmImport("libc", "libcHermitSocket")
-private external fun wasiLibcHermitSocket(domain: Int, ty: Int, protocol: Int): Int
+private external fun wasiLibcHermitSocket(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun socket(domain: Int, ty: Int, protocol: Int): Int =
     wasiLibcHermitSocket(domain, ty, protocol)
 
+@kotlin.wasm.WasmImport("libc", "libcHermitBind")
+private external fun wasiLibcHermitBind(p0: Int, p1: Int, p2: Int): Int
+
 public actual fun bind(sockfd: Int, addr: ConstPtr, addrlen: SocklenT): Int =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitBind")
+    wasiLibcHermitBind(sockfd, addr.rawAddress.toInt(), addrlen.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcHermitListen")
-private external fun wasiLibcHermitListen(sockfd: Int, backlog: Int): Int
+private external fun wasiLibcHermitListen(p0: Int, p1: Int): Int
 
 public actual fun listen(sockfd: Int, backlog: Int): Int =
     wasiLibcHermitListen(sockfd, backlog)
 
+@kotlin.wasm.WasmImport("libc", "libcHermitAccept")
+private external fun wasiLibcHermitAccept(p0: Int, p1: Int, p2: Int): Int
+
 public actual fun accept(sockfd: Int, addr: MutPtr, addrlen: MutPtr): Int =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitAccept")
+    wasiLibcHermitAccept(sockfd, addr.rawAddress.toInt(), addrlen.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcHermitConnect")
+private external fun wasiLibcHermitConnect(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun connect(sockfd: Int, addr: ConstPtr, addrlen: SocklenT): Int =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitConnect")
+    wasiLibcHermitConnect(sockfd, addr.rawAddress.toInt(), addrlen.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcHermitRecv")
+private external fun wasiLibcHermitRecv(p0: Int, p1: Int, p2: Long, p3: Int): Long
 
 public actual fun recv(sockfd: Int, buf: MutPtr, len: ULong, flags: Int): Long =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitRecv")
+    wasiLibcHermitRecv(sockfd, buf.rawAddress.toInt(), len.toLong(), flags)
+
+@kotlin.wasm.WasmImport("libc", "libcHermitRecvfrom")
+private external fun wasiLibcHermitRecvfrom(p0: Int, p1: Int, p2: Long, p3: Int, p4: Int, p5: Int): Long
 
 public actual fun recvfrom(sockfd: Int, buf: MutPtr, len: ULong, flags: Int, addr: MutPtr, addrlen: MutPtr): Long =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitRecvfrom")
+    wasiLibcHermitRecvfrom(sockfd, buf.rawAddress.toInt(), len.toLong(), flags, addr.rawAddress.toInt(), addrlen.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcHermitSend")
+private external fun wasiLibcHermitSend(p0: Int, p1: Int, p2: Long, p3: Int): Long
 
 public actual fun send(sockfd: Int, buf: ConstPtr, len: ULong, flags: Int): Long =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitSend")
+    wasiLibcHermitSend(sockfd, buf.rawAddress.toInt(), len.toLong(), flags)
+
+@kotlin.wasm.WasmImport("libc", "libcHermitSendto")
+private external fun wasiLibcHermitSendto(p0: Int, p1: Int, p2: Long, p3: Int, p4: Int, p5: Int): Long
 
 public actual fun sendto(sockfd: Int, buf: ConstPtr, len: ULong, flags: Int, to: ConstPtr, tolen: SocklenT): Long =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitSendto")
+    wasiLibcHermitSendto(sockfd, buf.rawAddress.toInt(), len.toLong(), flags, to.rawAddress.toInt(), tolen.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcHermitGetpeername")
+private external fun wasiLibcHermitGetpeername(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun getpeername(sockfd: Int, addr: MutPtr, addrlen: MutPtr): Int =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitGetpeername")
+    wasiLibcHermitGetpeername(sockfd, addr.rawAddress.toInt(), addrlen.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcHermitGetsockname")
+private external fun wasiLibcHermitGetsockname(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun getsockname(sockfd: Int, addr: MutPtr, addrlen: MutPtr): Int =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitGetsockname")
+    wasiLibcHermitGetsockname(sockfd, addr.rawAddress.toInt(), addrlen.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcHermitGetsockopt")
+private external fun wasiLibcHermitGetsockopt(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int): Int
 
 public actual fun getsockopt(sockfd: Int, level: Int, optname: Int, optval: MutPtr, optlen: MutPtr): Int =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitGetsockopt")
+    wasiLibcHermitGetsockopt(sockfd, level, optname, optval.rawAddress.toInt(), optlen.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcHermitSetsockopt")
+private external fun wasiLibcHermitSetsockopt(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int): Int
 
 public actual fun setsockopt(sockfd: Int, level: Int, optname: Int, optval: ConstPtr, optlen: SocklenT): Int =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitSetsockopt")
+    wasiLibcHermitSetsockopt(sockfd, level, optname, optval.rawAddress.toInt(), optlen.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcHermitIoctl")
+private external fun wasiLibcHermitIoctl(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun ioctl(sockfd: Int, cmd: Int, argp: MutPtr): Int =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitIoctl")
+    wasiLibcHermitIoctl(sockfd, cmd, argp.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcHermitShutdown")
-private external fun wasiLibcHermitShutdown(sockfd: Int, how: Int): Int
+private external fun wasiLibcHermitShutdown(p0: Int, p1: Int): Int
 
 public actual fun shutdown(sockfd: Int, how: Int): Int =
     wasiLibcHermitShutdown(sockfd, how)
 
 @kotlin.wasm.WasmImport("libc", "libcHermitEventfd")
-private external fun wasiLibcHermitEventfd(initval: Long, flags: Int): Int
+private external fun wasiLibcHermitEventfd(p0: Long, p1: Int): Int
 
 public actual fun eventfd(initval: ULong, flags: Short): Int =
     wasiLibcHermitEventfd(initval.toLong(), flags.toInt())
 
+@kotlin.wasm.WasmImport("libc", "libcHermitPoll")
+private external fun wasiLibcHermitPoll(p0: Int, p1: Long, p2: Int): Int
+
 public actual fun poll(fds: MutPtr, nfds: NfdsT, timeout: Int): Int =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcHermitPoll")
+    wasiLibcHermitPoll(fds.rawAddress.toInt(), nfds.toLong(), timeout)

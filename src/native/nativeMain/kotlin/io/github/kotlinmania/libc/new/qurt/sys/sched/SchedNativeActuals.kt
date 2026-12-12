@@ -1,4 +1,4 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.new.qurt.sys.sched
 
@@ -6,6 +6,7 @@ import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.new.qurt.sys.sched.cinterop.libcNewQurtSysSchedSchedGetPriorityMax
 import io.github.kotlinmania.libc.new.qurt.sys.sched.cinterop.libcNewQurtSysSchedSchedGetPriorityMin
 import io.github.kotlinmania.libc.new.qurt.sys.sched.cinterop.libcNewQurtSysSchedSchedYield
+import kotlinx.cinterop.ExperimentalForeignApi
 
 public actual fun schedYield(): CInt =
     libcNewQurtSysSchedSchedYield()

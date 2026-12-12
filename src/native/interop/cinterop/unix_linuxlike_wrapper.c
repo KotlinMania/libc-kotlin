@@ -1061,8 +1061,8 @@ int32_t libcUnixLinuxlikeVfork(void) {
     return -1;
 }
 
-int32_t libcUnixLinuxlikeSetresgid(uint16_t rgid, uint16_t egid, uint16_t sgid) {
-    typedef int32_t (*km_fn_t)(uint16_t, uint16_t, uint16_t);
+int32_t libcUnixLinuxlikeSetresgid(uint32_t rgid, uint32_t egid, uint32_t sgid) {
+    typedef int32_t (*km_fn_t)(uint32_t, uint32_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1089,8 +1089,8 @@ int32_t libcUnixLinuxlikeSetresgid(uint16_t rgid, uint16_t egid, uint16_t sgid) 
     return -1;
 }
 
-int32_t libcUnixLinuxlikeSetresuid(uint16_t ruid, uint16_t euid, uint16_t suid) {
-    typedef int32_t (*km_fn_t)(uint16_t, uint16_t, uint16_t);
+int32_t libcUnixLinuxlikeSetresuid(uint32_t ruid, uint32_t euid, uint32_t suid) {
+    typedef int32_t (*km_fn_t)(uint32_t, uint32_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1713,8 +1713,8 @@ int32_t libcUnixLinuxlikeGetpwnamR(const char* name, void* pwd, char* buf, uint6
     return -1;
 }
 
-int32_t libcUnixLinuxlikeGetpwuidR(uint16_t uid, void* pwd, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint16_t, void*, char*, uint64_t, void*);
+int32_t libcUnixLinuxlikeGetpwuidR(uint32_t uid, void* pwd, char* buf, uint64_t buflen, void* result) {
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

@@ -1,4 +1,4 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix
 
@@ -11,12 +11,8 @@ import io.github.kotlinmania.libc.CLonglong
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
-import io.github.kotlinmania.libc.unix.bsd.UsecondsT
 import io.github.kotlinmania.libc.unix.bsd.apple.DevT
-import io.github.kotlinmania.libc.unix.bsd.freebsdlike.PthreadKeyT
-import io.github.kotlinmania.libc.unix.bsd.freebsdlike.SpeedT
-import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.aarch64.ClockT
-import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.aarch64.TimeT
+import io.github.kotlinmania.libc.unix.bsd.apple.SpeedT
 import io.github.kotlinmania.libc.unix.cinterop.libcUnixAbort
 import io.github.kotlinmania.libc.unix.cinterop.libcUnixAccept
 import io.github.kotlinmania.libc.unix.cinterop.libcUnixAccess
@@ -105,6 +101,8 @@ import io.github.kotlinmania.libc.unix.cinterop.libcUnixFtello
 import io.github.kotlinmania.libc.unix.cinterop.libcUnixFtruncate
 import io.github.kotlinmania.libc.unix.cinterop.libcUnixFwrite
 import io.github.kotlinmania.libc.unix.cinterop.libcUnixGaiStrerror
+import io.github.kotlinmania.libc.unix.cinterop.libcUnixGetIN6ADDRANY
+import io.github.kotlinmania.libc.unix.cinterop.libcUnixGetIN6ADDRLOOPBACK
 import io.github.kotlinmania.libc.unix.cinterop.libcUnixGetaddrinfo
 import io.github.kotlinmania.libc.unix.cinterop.libcUnixGetchar
 import io.github.kotlinmania.libc.unix.cinterop.libcUnixGetcharUnlocked
@@ -300,6 +298,7 @@ import io.github.kotlinmania.libc.unix.cinterop.libcUnixSigismember
 import io.github.kotlinmania.libc.unix.cinterop.libcUnixSignal
 import io.github.kotlinmania.libc.unix.cinterop.libcUnixSigpending
 import io.github.kotlinmania.libc.unix.cinterop.libcUnixSigprocmask
+import io.github.kotlinmania.libc.unix.cinterop.libcUnixSigqueue
 import io.github.kotlinmania.libc.unix.cinterop.libcUnixSleep
 import io.github.kotlinmania.libc.unix.cinterop.libcUnixSnprintf
 import io.github.kotlinmania.libc.unix.cinterop.libcUnixSocket
@@ -383,20 +382,28 @@ import io.github.kotlinmania.libc.unix.cinterop.libcUnixWrite
 import io.github.kotlinmania.libc.unix.linuxlike.android.b64.ModeT
 import io.github.kotlinmania.libc.unix.linuxlike.android.b64.SocklenT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.NfdsT
+import io.github.kotlinmania.libc.unix.linuxlike.linux.PthreadKeyT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.PthreadT
+import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.ClockT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.OffT
+import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.TimeT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.aarch64.WcharT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAlloc
+import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
 public actual val IN6ADDR_LOOPBACK: In6Addr
-    get() = In6Addr()
+    get() = In6Addr.typeLayout().readNative(libcUnixGetIN6ADDRLOOPBACK()?.toLong() ?: 0L)
 
 public actual val IN6ADDR_ANY: In6Addr
-    get() = In6Addr()
+    get() = In6Addr.typeLayout().readNative(libcUnixGetIN6ADDRANY()?.toLong() ?: 0L)
 
 public actual fun isalnum(c: CInt): CInt =
     libcUnixIsalnum(c)
@@ -440,12 +447,12 @@ public actual fun tolower(c: CInt): CInt =
 public actual fun toupper(c: CInt): CInt =
     libcUnixToupper(c)
 
-public actual fun qsort(base: MutPtr, num: SizeT, size: SizeT, compar: QsortComparCallback?) {
-    libcUnixQsort(base.rawAddress.toCPointer<ByteVar>(), num, size, 0L.toCPointer<ByteVar>())
+public actual fun qsort(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?) {
+    libcUnixQsort(base.rawAddress.toCPointer<ByteVar>(), num, size, (compar?.rawAddress ?: 0L).toCPointer<ByteVar>())
 }
 
-public actual fun bsearch(key: ConstPtr, base: ConstPtr, num: SizeT, size: SizeT, compar: QsortComparCallback?): MutPtr =
-    MutPtr(libcUnixBsearch(key.rawAddress.toCPointer<ByteVar>(), base.rawAddress.toCPointer<ByteVar>(), num, size, 0L.toCPointer<ByteVar>())?.toLong() ?: 0L)
+public actual fun bsearch(key: ConstPtr, base: ConstPtr, num: SizeT, size: SizeT, compar: CFnPtr?): MutPtr =
+    MutPtr(libcUnixBsearch(key.rawAddress.toCPointer<ByteVar>(), base.rawAddress.toCPointer<ByteVar>(), num, size, (compar?.rawAddress ?: 0L).toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun fopen(filename: ConstPtr, mode: ConstPtr): MutPtr =
     MutPtr(libcUnixFopen(filename.rawAddress.toCPointer<ByteVar>(), mode.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
@@ -580,12 +587,12 @@ public actual fun free(p: MutPtr) {
 
 public actual fun abort(): Nothing {
     libcUnixAbort()
-    error("Unreachable noreturn C function abort")
+    kmAbort()
 }
 
 public actual fun exit(status: CInt): Nothing {
     libcUnixExit(status)
-    error("Unreachable noreturn C function exit")
+    kmAbort()
 }
 
 public actual fun system(s: ConstPtr): CInt =
@@ -1073,17 +1080,17 @@ public actual fun times(buf: MutPtr): ClockT =
     libcUnixTimes(buf.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadSelf(): PthreadT =
-    (libcUnixPthreadSelf()?.toLong() ?: 0L).toULong()
+    libcUnixPthreadSelf()
 
 public actual fun pthreadEqual(t1: PthreadT, t2: PthreadT): CInt =
-    libcUnixPthreadEqual(t1.toLong().toCPointer<ByteVar>(), t2.toLong().toCPointer<ByteVar>())
+    libcUnixPthreadEqual(t1, t2)
 
 public actual fun pthreadJoin(native: PthreadT, value: MutPtr): CInt =
-    libcUnixPthreadJoin(native.toLong().toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
+    libcUnixPthreadJoin(native, value.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadExit(value: MutPtr): Nothing {
     libcUnixPthreadExit(value.rawAddress.toCPointer<ByteVar>())
-    error("Unreachable noreturn C function pthreadExit")
+    kmAbort()
 }
 
 public actual fun pthreadAttrInit(attr: MutPtr): CInt =
@@ -1102,13 +1109,13 @@ public actual fun pthreadAttrSetdetachstate(attr: MutPtr, state: CInt): CInt =
     libcUnixPthreadAttrSetdetachstate(attr.rawAddress.toCPointer<ByteVar>(), state)
 
 public actual fun pthreadDetach(thread: PthreadT): CInt =
-    libcUnixPthreadDetach(thread.toLong().toCPointer<ByteVar>())
+    libcUnixPthreadDetach(thread)
 
 public actual fun schedYield(): CInt =
     libcUnixSchedYield()
 
-public actual fun pthreadKeyCreate(key: MutPtr, dtor: PthreadKeyCreateDtorCallback?): CInt =
-    libcUnixPthreadKeyCreate(key.rawAddress.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>())
+public actual fun pthreadKeyCreate(key: MutPtr, dtor: CFnPtr?): CInt =
+    libcUnixPthreadKeyCreate(key.rawAddress.toCPointer<ByteVar>(), (dtor?.rawAddress ?: 0L).toCPointer<ByteVar>())
 
 public actual fun pthreadKeyDelete(key: PthreadKeyT): CInt =
     libcUnixPthreadKeyDelete(key)
@@ -1287,7 +1294,7 @@ public actual fun getprotobynumber(proto: CInt): MutPtr =
 public actual fun chroot(name: ConstPtr): CInt =
     libcUnixChroot(name.rawAddress.toCPointer<ByteVar>())
 
-public actual fun usleep(secs: UsecondsT): CInt =
+public actual fun usleep(secs: CUint): CInt =
     libcUnixUsleep(secs)
 
 public actual fun send(socket: CInt, buf: ConstPtr, len: SizeT, flags: CInt): SsizeT =
@@ -1446,8 +1453,20 @@ public actual fun adjtime(delta: ConstPtr, olddelta: MutPtr): CInt =
 public actual fun stpncpy(dst: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
     MutPtr(libcUnixStpncpy(dst.rawAddress.toCPointer<ByteVar>(), src.rawAddress.toCPointer<ByteVar>(), n)?.toLong() ?: 0L)
 
-public actual fun sigqueue(pid: PidT, sig: CInt, value: Sigval): CInt =
-    0
+public actual fun sigqueue(pid: PidT, sig: CInt, value: Sigval): CInt {
+    val valueLayout = Sigval.TYPE_LAYOUT
+    val valueSize = maxOf(1L, valueLayout.sizeBytes)
+    val valueAlign = maxOf(1L, valueLayout.alignBytes)
+    var valueAddr = 0L
+    try {
+        valueAddr = kmAlloc(valueSize, valueAlign)
+        valueLayout.writeNative(valueAddr, value)
+        val kmResult = libcUnixSigqueue(pid, sig, valueAddr.toCPointer<ByteVar>())
+        return kmResult
+    } finally {
+        if (valueAddr != 0L) kmDealloc(valueAddr, valueSize, valueAlign)
+    }
+}
 
 public actual fun confstr(name: CInt, buf: MutPtr, len: SizeT): SizeT =
     libcUnixConfstr(name, buf.rawAddress.toCPointer<ByteVar>(), len)
@@ -1479,17 +1498,8 @@ public actual fun fdopendir(fd: CInt): MutPtr =
 public actual fun readdirR(dirp: MutPtr, entry: MutPtr, result: MutPtr): CInt =
     libcUnixReaddirR(dirp.rawAddress.toCPointer<ByteVar>(), entry.rawAddress.toCPointer<ByteVar>(), result.rawAddress.toCPointer<ByteVar>())
 
-public actual fun readlinkat(dirfd: CInt, pathname: ConstPtr, buf: MutPtr, bufsiz: SizeT): CInt =
+public actual fun readlinkat(dirfd: CInt, pathname: ConstPtr, buf: MutPtr, bufsiz: SizeT): SsizeT =
     libcUnixReadlinkat(dirfd, pathname.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), bufsiz)
-
-public actual fun readlink(path: ConstPtr, buf: MutPtr, bufsz: SizeT): CInt =
-    libcUnixReadlink(path.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), bufsz)
-
-public actual fun pselect(nfds: CInt, readfds: MutPtr, writefds: MutPtr, errorfds: MutPtr, timeout: MutPtr, sigmask: ConstPtr): CInt =
-    libcUnixPselect(nfds, readfds.rawAddress.toCPointer<ByteVar>(), writefds.rawAddress.toCPointer<ByteVar>(), errorfds.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>(), sigmask.rawAddress.toCPointer<ByteVar>())
-
-public actual fun sigaction(signum: CInt, act: ConstPtr, oldact: MutPtr): CInt =
-    libcUnixSigaction(signum, act.rawAddress.toCPointer<ByteVar>(), oldact.rawAddress.toCPointer<ByteVar>())
 
 public actual fun fmemopen(buf: MutPtr, size: SizeT, mode: ConstPtr): MutPtr =
     MutPtr(libcUnixFmemopen(buf.rawAddress.toCPointer<ByteVar>(), size, mode.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
@@ -1497,11 +1507,21 @@ public actual fun fmemopen(buf: MutPtr, size: SizeT, mode: ConstPtr): MutPtr =
 public actual fun openMemstream(ptr: MutPtr, sizeloc: MutPtr): MutPtr =
     MutPtr(libcUnixOpenMemstream(ptr.rawAddress.toCPointer<ByteVar>(), sizeloc.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
-public actual fun atexit(cb: AtexitCbCallback): CInt =
-    libcUnixAtexit(0L.toCPointer<ByteVar>())
+public actual fun atexit(cb: CFnPtr): CInt =
+    libcUnixAtexit(cb.rawAddress.toCPointer<ByteVar>())
 
-public actual fun cfmakeraw(termios: MutPtr): CInt =
+public actual fun sigaction(signum: CInt, act: ConstPtr, oldact: MutPtr): CInt =
+    libcUnixSigaction(signum, act.rawAddress.toCPointer<ByteVar>(), oldact.rawAddress.toCPointer<ByteVar>())
+
+public actual fun readlink(path: ConstPtr, buf: MutPtr, bufsz: SizeT): SsizeT =
+    libcUnixReadlink(path.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), bufsz)
+
+public actual fun pselect(nfds: CInt, readfds: MutPtr, writefds: MutPtr, errorfds: MutPtr, timeout: ConstPtr, sigmask: ConstPtr): CInt =
+    libcUnixPselect(nfds, readfds.rawAddress.toCPointer<ByteVar>(), writefds.rawAddress.toCPointer<ByteVar>(), errorfds.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>(), sigmask.rawAddress.toCPointer<ByteVar>())
+
+public actual fun cfmakeraw(termios: MutPtr) {
     libcUnixCfmakeraw(termios.rawAddress.toCPointer<ByteVar>())
+}
 
 public actual fun cfsetspeed(termios: MutPtr, speed: SpeedT): CInt =
     libcUnixCfsetspeed(termios.rawAddress.toCPointer<ByteVar>(), speed)

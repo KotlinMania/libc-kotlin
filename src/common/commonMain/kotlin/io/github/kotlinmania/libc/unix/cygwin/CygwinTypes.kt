@@ -17,25 +17,25 @@ public typealias BlkcntT = Long
 
 public typealias BlksizeT = Int
 
-public typealias DevT = UInt
+public typealias DevT = kotlin.UInt
 
 public typealias FsblkcntT = CUlong
 
 public typealias FsfilcntT = CUlong
 
-public typealias InoT = ULong
+public typealias InoT = kotlin.ULong
 
 public typealias KeyT = CLonglong
 
-public typealias SaFamilyT = UShort
+public typealias SaFamilyT = kotlin.UShort
 
 public typealias SocklenT = CInt
 
 public typealias OffT = CLong
 
-public typealias IdT = UInt
+public typealias IdT = kotlin.UInt
 
-public typealias ModeT = UInt
+public typealias ModeT = kotlin.UInt
 
 public typealias Off64T = CLonglong
 
@@ -59,7 +59,7 @@ public typealias SusecondsT = CLong
 
 public typealias UsecondsT = CUlong
 
-public class Timezone(
+public open class Timezone(
     public val handle: Long = -1L,
 ) {
     public val ptr: Long get() = handle
@@ -116,7 +116,7 @@ public typealias NfdsT = CUint
 
 public typealias SemT = MutPtr
 
-public class Sem(
+public open class Sem(
     public val handle: Long = -1L,
 ) {
     public val ptr: Long get() = handle

@@ -5,12 +5,9 @@ import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.newlib.ClockidT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-
-public fun interface PthreadCreateFCallback {
-    public operator fun invoke(arg0: MutPtr): MutPtr
-}
 
 public fun wifstopped(status: CInt): Boolean = (status and 0xff) == 0x7f
 
@@ -37,7 +34,7 @@ public expect fun writev(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT
 
 public expect fun readv(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT
 
-public expect fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt
+public expect fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt
 
 public expect fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt
 

@@ -11,8 +11,13 @@ import io.github.kotlinmania.libc.unix.linuxlike.android.StackT
 import io.github.kotlinmania.libc.unix.linuxlike.android.b32.Sigset64T
 import io.github.kotlinmania.libc.unix.linuxlike.android.b32.SigsetT
 import io.github.kotlinmania.libc.unix.linuxlike.android.syscall
+import io.github.kotlinmania.rustlang.core.mem.FieldSpec
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+import io.github.kotlinmania.rustlang.core.mem.ReprKind
+import io.github.kotlinmania.rustlang.core.mem.StructLayout
+import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.TypeLayout
+import io.github.kotlinmania.rustlang.core.mem.alignUpBytes
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 public typealias WcharT = UInt
@@ -21,109 +26,156 @@ public typealias GregT = Int
 
 public typealias McontextT = Sigcontext
 
-public class Sigcontext(
-    public var trapNo: CUlong = 0uL,
-    public var errorCode: CUlong = 0uL,
-    public var oldmask: CUlong = 0uL,
-    public var armR0: CUlong = 0uL,
-    public var armR1: CUlong = 0uL,
-    public var armR2: CUlong = 0uL,
-    public var armR3: CUlong = 0uL,
-    public var armR4: CUlong = 0uL,
-    public var armR5: CUlong = 0uL,
-    public var armR6: CUlong = 0uL,
-    public var armR7: CUlong = 0uL,
-    public var armR8: CUlong = 0uL,
-    public var armR9: CUlong = 0uL,
-    public var armR10: CUlong = 0uL,
-    public var armFp: CUlong = 0uL,
-    public var armIp: CUlong = 0uL,
-    public var armSp: CUlong = 0uL,
-    public var armLr: CUlong = 0uL,
-    public var armPc: CUlong = 0uL,
-    public var armCpsr: CUlong = 0uL,
-    public var faultAddress: CUlong = 0uL,
+public open class Sigcontext(
+    public var trapNo: CUlong,
+    public var errorCode: CUlong,
+    public var oldmask: CUlong,
+    public var armR0: CUlong,
+    public var armR1: CUlong,
+    public var armR2: CUlong,
+    public var armR3: CUlong,
+    public var armR4: CUlong,
+    public var armR5: CUlong,
+    public var armR6: CUlong,
+    public var armR7: CUlong,
+    public var armR8: CUlong,
+    public var armR9: CUlong,
+    public var armR10: CUlong,
+    public var armFp: CUlong,
+    public var armIp: CUlong,
+    public var armSp: CUlong,
+    public var armLr: CUlong,
+    public var armPc: CUlong,
+    public var armCpsr: CUlong,
+    public var faultAddress: CUlong,
 ) {
+    public open fun clone(): Sigcontext = Sigcontext(trapNo, errorCode, oldmask, armR0, armR1, armR2, armR3, armR4, armR5, armR6, armR7, armR8, armR9, armR10, armFp, armIp, armSp, armLr, armPc, armCpsr, faultAddress)
+
+    override fun toString(): String = "Sigcontext(trapNo=$trapNo, errorCode=$errorCode, oldmask=$oldmask, armR0=$armR0, armR1=$armR1, armR2=$armR2, armR3=$armR3, armR4=$armR4, armR5=$armR5, armR6=$armR6, armR7=$armR7, armR8=$armR8, armR9=$armR9, armR10=$armR10, armFp=$armFp, armIp=$armIp, armSp=$armSp, armLr=$armLr, armPc=$armPc, armCpsr=$armCpsr, faultAddress=$faultAddress)"
+
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<Sigcontext> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<Sigcontext> {
-                override val alignBytes: Long = 8L
-                override val sizeBytes: Long = 168L
-                override fun readNative(addr: Long): Sigcontext =
+        public val TYPE_LAYOUT: StructTypeLayout<Sigcontext> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "Sigcontext",
+                    fields =
+                        listOf(
+                            FieldSpec("trapNo", 8L, 8L),
+                            FieldSpec("errorCode", 8L, 8L),
+                            FieldSpec("oldmask", 8L, 8L),
+                            FieldSpec("armR0", 8L, 8L),
+                            FieldSpec("armR1", 8L, 8L),
+                            FieldSpec("armR2", 8L, 8L),
+                            FieldSpec("armR3", 8L, 8L),
+                            FieldSpec("armR4", 8L, 8L),
+                            FieldSpec("armR5", 8L, 8L),
+                            FieldSpec("armR6", 8L, 8L),
+                            FieldSpec("armR7", 8L, 8L),
+                            FieldSpec("armR8", 8L, 8L),
+                            FieldSpec("armR9", 8L, 8L),
+                            FieldSpec("armR10", 8L, 8L),
+                            FieldSpec("armFp", 8L, 8L),
+                            FieldSpec("armIp", 8L, 8L),
+                            FieldSpec("armSp", 8L, 8L),
+                            FieldSpec("armLr", 8L, 8L),
+                            FieldSpec("armPc", 8L, 8L),
+                            FieldSpec("armCpsr", 8L, 8L),
+                            FieldSpec("faultAddress", 8L, 8L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
                     Sigcontext(
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 8L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 16L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 24L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 32L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 40L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 48L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 56L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 64L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 72L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 80L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 88L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 96L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 104L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 112L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 120L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 128L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 136L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 144L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 152L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 160L),
+                        (PrimitiveLayouts.U64).readNative(addr),
+                        (PrimitiveLayouts.U64).readNative(addr + 8L),
+                        (PrimitiveLayouts.U64).readNative(addr + 16L),
+                        (PrimitiveLayouts.U64).readNative(addr + 24L),
+                        (PrimitiveLayouts.U64).readNative(addr + 32L),
+                        (PrimitiveLayouts.U64).readNative(addr + 40L),
+                        (PrimitiveLayouts.U64).readNative(addr + 48L),
+                        (PrimitiveLayouts.U64).readNative(addr + 56L),
+                        (PrimitiveLayouts.U64).readNative(addr + 64L),
+                        (PrimitiveLayouts.U64).readNative(addr + 72L),
+                        (PrimitiveLayouts.U64).readNative(addr + 80L),
+                        (PrimitiveLayouts.U64).readNative(addr + 88L),
+                        (PrimitiveLayouts.U64).readNative(addr + 96L),
+                        (PrimitiveLayouts.U64).readNative(addr + 104L),
+                        (PrimitiveLayouts.U64).readNative(addr + 112L),
+                        (PrimitiveLayouts.U64).readNative(addr + 120L),
+                        (PrimitiveLayouts.U64).readNative(addr + 128L),
+                        (PrimitiveLayouts.U64).readNative(addr + 136L),
+                        (PrimitiveLayouts.U64).readNative(addr + 144L),
+                        (PrimitiveLayouts.U64).readNative(addr + 152L),
+                        (PrimitiveLayouts.U64).readNative(addr + 160L),
                     )
-                override fun writeNative(addr: Long, value: Sigcontext) {
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr, value.trapNo)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 8L, value.errorCode)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 16L, value.oldmask)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 24L, value.armR0)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 32L, value.armR1)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 40L, value.armR2)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 48L, value.armR3)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 56L, value.armR4)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 64L, value.armR5)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 72L, value.armR6)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 80L, value.armR7)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 88L, value.armR8)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 96L, value.armR9)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 104L, value.armR10)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 112L, value.armFp)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 120L, value.armIp)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 128L, value.armSp)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 136L, value.armLr)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 144L, value.armPc)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 152L, value.armCpsr)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 160L, value.faultAddress)
-                }
-            }
+                },
+                { addr, value ->
+                    (PrimitiveLayouts.U64).writeNative(addr, value.trapNo)
+                    (PrimitiveLayouts.U64).writeNative(addr + 8L, value.errorCode)
+                    (PrimitiveLayouts.U64).writeNative(addr + 16L, value.oldmask)
+                    (PrimitiveLayouts.U64).writeNative(addr + 24L, value.armR0)
+                    (PrimitiveLayouts.U64).writeNative(addr + 32L, value.armR1)
+                    (PrimitiveLayouts.U64).writeNative(addr + 40L, value.armR2)
+                    (PrimitiveLayouts.U64).writeNative(addr + 48L, value.armR3)
+                    (PrimitiveLayouts.U64).writeNative(addr + 56L, value.armR4)
+                    (PrimitiveLayouts.U64).writeNative(addr + 64L, value.armR5)
+                    (PrimitiveLayouts.U64).writeNative(addr + 72L, value.armR6)
+                    (PrimitiveLayouts.U64).writeNative(addr + 80L, value.armR7)
+                    (PrimitiveLayouts.U64).writeNative(addr + 88L, value.armR8)
+                    (PrimitiveLayouts.U64).writeNative(addr + 96L, value.armR9)
+                    (PrimitiveLayouts.U64).writeNative(addr + 104L, value.armR10)
+                    (PrimitiveLayouts.U64).writeNative(addr + 112L, value.armFp)
+                    (PrimitiveLayouts.U64).writeNative(addr + 120L, value.armIp)
+                    (PrimitiveLayouts.U64).writeNative(addr + 128L, value.armSp)
+                    (PrimitiveLayouts.U64).writeNative(addr + 136L, value.armLr)
+                    (PrimitiveLayouts.U64).writeNative(addr + 144L, value.armPc)
+                    (PrimitiveLayouts.U64).writeNative(addr + 152L, value.armCpsr)
+                    (PrimitiveLayouts.U64).writeNative(addr + 160L, value.faultAddress)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<Sigcontext> = TYPE_LAYOUT
     }
 }
 
-public data class CAnonymousUcSigmaskWithPadding(
-    public var ucSigmask: SigsetT = 0uL,
+public open class CAnonymousUcSigmaskWithPadding(
+    public var ucSigmask: SigsetT,
     // Android has a wrong (smaller) sigsetT on x86.
-    public var paddingRtSigset: UInt = 0u,
+    public var paddingRtSigset: UInt,
 ) {
+    public open fun clone(): CAnonymousUcSigmaskWithPadding = CAnonymousUcSigmaskWithPadding(ucSigmask, paddingRtSigset)
+
+    override fun toString(): String = "CAnonymousUcSigmaskWithPadding(ucSigmask=$ucSigmask, paddingRtSigset=$paddingRtSigset)"
+
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<CAnonymousUcSigmaskWithPadding> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<CAnonymousUcSigmaskWithPadding> {
-                override val alignBytes: Long = 8L
-                override val sizeBytes: Long = 16L
-                override fun readNative(addr: Long): CAnonymousUcSigmaskWithPadding =
+        public val TYPE_LAYOUT: StructTypeLayout<CAnonymousUcSigmaskWithPadding> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "CAnonymousUcSigmaskWithPadding",
+                    fields =
+                        listOf(
+                            FieldSpec("ucSigmask", 8L, 8L),
+                            FieldSpec("paddingRtSigset", 4L, 4L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
                     CAnonymousUcSigmaskWithPadding(
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 8L),
+                        (PrimitiveLayouts.U64).readNative(addr),
+                        (PrimitiveLayouts.U32).readNative(addr + 8L),
                     )
-                override fun writeNative(addr: Long, value: CAnonymousUcSigmaskWithPadding) {
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr, value.ucSigmask)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 8L, value.paddingRtSigset)
-                }
-            }
+                },
+                { addr, value ->
+                    (PrimitiveLayouts.U64).writeNative(addr, value.ucSigmask)
+                    (PrimitiveLayouts.U32).writeNative(addr + 8L, value.paddingRtSigset)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<CAnonymousUcSigmaskWithPadding> = TYPE_LAYOUT
     }
 }
 
-public class UcontextT internal constructor(
+public open class UcontextT internal constructor(
     public var ucFlags: CUlong,
     ucLinkCtorArg: MutPtr,
     public var ucStack: StackT,
@@ -141,71 +193,20 @@ public class UcontextT internal constructor(
     public var ucMcontext: McontextT = ucMcontextCtorArg
         internal set
 
-    public constructor() : this(
-        ucFlags = 0uL,
-        ucLinkCtorArg = MutPtr(0L),
-        ucStack = StackT(),
-        ucMcontextCtorArg = Sigcontext(),
-        ucSigmaskCAnonymousUnion = CAnonymousUcSigmask(),
-        padding = UByteArray(120),
-        align = LongArray(0),
-        ucRegspace = ULongArray(128),
-    )
+    public open fun clone(): UcontextT = UcontextT(ucFlags, ucLink, ucStack, ucMcontext, ucSigmaskCAnonymousUnion, padding, align, ucRegspace)
 
-    public operator fun component1(): CUlong = this.ucFlags
-
-    public operator fun component2(): MutPtr = this.ucLink
-
-    public operator fun component3(): StackT = this.ucStack
-
-    public operator fun component4(): McontextT = this.ucMcontext
-
-    public operator fun component5(): CAnonymousUcSigmask = this.ucSigmaskCAnonymousUnion
-
-    public operator fun component6(): UByteArray = this.padding
-
-    public operator fun component7(): LongArray = this.align
-
-    public operator fun component8(): ULongArray = this.ucRegspace
-
-    public fun copy(ucFlags: CUlong = this.ucFlags, ucLink: MutPtr = this.ucLink, ucStack: StackT = this.ucStack, ucMcontext: McontextT = this.ucMcontext, ucSigmaskCAnonymousUnion: CAnonymousUcSigmask = this.ucSigmaskCAnonymousUnion, padding: UByteArray = this.padding, align: LongArray = this.align, ucRegspace: ULongArray = this.ucRegspace): UcontextT = UcontextT(ucFlags = ucFlags, ucLinkCtorArg = ucLink, ucStack = ucStack, ucMcontextCtorArg = ucMcontext, ucSigmaskCAnonymousUnion = ucSigmaskCAnonymousUnion, padding = padding, align = align, ucRegspace = ucRegspace)
-
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is UcontextT) return false
-        if (this.ucFlags != other.ucFlags) return false
-        if (this.ucLink != other.ucLink) return false
-        if (this.ucStack != other.ucStack) return false
-        if (this.ucMcontext != other.ucMcontext) return false
-        if (this.ucSigmaskCAnonymousUnion != other.ucSigmaskCAnonymousUnion) return false
-        if (!this.padding.contentEquals(other.padding)) return false
-        if (!this.align.contentEquals(other.align)) return false
-        if (!this.ucRegspace.contentEquals(other.ucRegspace)) return false
-        return true
-    }
-
-    override fun hashCode(): Int {
-        var result = this.ucFlags.hashCode()
-        result = 31 * result + this.ucLink.hashCode()
-        result = 31 * result + this.ucStack.hashCode()
-        result = 31 * result + this.ucMcontext.hashCode()
-        result = 31 * result + this.ucSigmaskCAnonymousUnion.hashCode()
-        result = 31 * result + this.padding.contentHashCode()
-        result = 31 * result + this.align.contentHashCode()
-        result = 31 * result + this.ucRegspace.contentHashCode()
-        return result
-    }
+    override fun toString(): String = "UcontextT(ucFlags=$ucFlags, ucLink=$ucLink, ucStack=$ucStack, ucMcontext=$ucMcontext, ucSigmaskCAnonymousUnion=$ucSigmaskCAnonymousUnion, padding=$padding, align=$align, ucRegspace=$ucRegspace)"
 
     public companion object {
         public operator fun invoke(
-            ucFlags: CUlong = 0uL,
-            ucLink: MutPtr = MutPtr(0L),
-            ucStack: StackT = StackT(),
-            ucMcontext: McontextT = Sigcontext(),
-            ucSigmaskCAnonymousUnion: CAnonymousUcSigmask = CAnonymousUcSigmask(),
-            padding: UByteArray = UByteArray(120),
-            align: LongArray = LongArray(0),
-            ucRegspace: ULongArray = ULongArray(128),
+            ucFlags: CUlong,
+            ucLink: MutPtr,
+            ucStack: StackT,
+            ucMcontext: McontextT,
+            ucSigmaskCAnonymousUnion: CAnonymousUcSigmask,
+            padding: UByteArray,
+            align: LongArray,
+            ucRegspace: ULongArray,
         ): UcontextT =
             UcontextT(
                 ucFlags = ucFlags,
@@ -220,16 +221,36 @@ public class UcontextT internal constructor(
     }
 }
 
-public data class CAnonymousUcSigmask(
-    public var ucSigmask: CAnonymousUcSigmaskWithPadding = CAnonymousUcSigmaskWithPadding(),
-    public var ucSigmask64: Sigset64T = Sigset64T(),
+public open class CAnonymousUcSigmask(
+    public var ucSigmask: CAnonymousUcSigmaskWithPadding? = null,
+    public var ucSigmask64: Sigset64T? = null,
 ) {
-    public fun eq(other: CAnonymousUcSigmask): Boolean = this.ucSigmask == other.ucSigmask
+    public open fun eq(other: CAnonymousUcSigmask): Boolean = this.ucSigmask == other.ucSigmask
 
     public override fun hashCode(): Int {
         var state = 0
-        state = 31 * state + (this.ucSigmask).hashCode()
+        state = 31 * state + (this.ucSigmask!!).hashCode()
         return state
+    }
+
+    override fun equals(other: Any?): Boolean =
+        when (other) {
+            is CAnonymousUcSigmask -> this.eq(other)
+            else -> false
+        }
+
+    public companion object {
+        public fun typeLayout(): TypeLayout<CAnonymousUcSigmask> =
+            object : TypeLayout<CAnonymousUcSigmask> {
+                override val alignBytes: Long = listOf((CAnonymousUcSigmaskWithPadding.typeLayout()).alignBytes, (Sigset64T.typeLayout()).alignBytes).max()
+                override val sizeBytes: Long = alignUpBytes(listOf((CAnonymousUcSigmaskWithPadding.typeLayout()).sizeBytes, (Sigset64T.typeLayout()).sizeBytes).max(), alignBytes)
+                override fun readNative(addr: Long): CAnonymousUcSigmask =
+                    CAnonymousUcSigmask(ucSigmask = (CAnonymousUcSigmaskWithPadding.typeLayout()).readNative(addr), ucSigmask64 = (Sigset64T.typeLayout()).readNative(addr))
+                override fun writeNative(addr: Long, value: CAnonymousUcSigmask) {
+                    value.ucSigmask?.let { (CAnonymousUcSigmaskWithPadding.typeLayout()).writeNative(addr, it) }
+                    value.ucSigmask64?.let { (Sigset64T.typeLayout()).writeNative(addr, it) }
+                }
+            }
     }
 }
 

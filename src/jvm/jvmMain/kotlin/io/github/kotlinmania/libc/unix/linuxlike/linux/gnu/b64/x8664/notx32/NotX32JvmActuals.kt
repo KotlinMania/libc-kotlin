@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.x8664.notx32
 
@@ -7,7 +7,7 @@ import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-private object UnixLinuxlikeLinuxGnuB64X8664Notx32NotX32JniBridge {
+private object UnixLinuxlikeLinuxGnuB64X8664NotX32JniBridge {
     init {
         loadNativeLibrary()
     }
@@ -43,8 +43,25 @@ private object UnixLinuxlikeLinuxGnuB64X8664Notx32NotX32JniBridge {
                 return
             }
         }
-        val resourcePath = "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName"
-        val stream = UnixLinuxlikeLinuxGnuB64X8664Notx32NotX32JniBridge::class.java.classLoader?.getResourceAsStream(resourcePath)
+        val preferDebug =
+            System.getProperty("kotlinmania.ffi.debug", "").equals("true", ignoreCase = true) ||
+                System.getenv("KOTLINMANIA_FFI_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
+        val resourcePaths =
+            if (preferDebug) {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                )
+            } else {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                )
+            }
+        val stream =
+            resourcePaths.firstNotNullOfOrNull { path ->
+                UnixLinuxlikeLinuxGnuB64X8664NotX32JniBridge::class.java.classLoader?.getResourceAsStream(path)
+            }
         if (stream != null) {
             val suffix = "." + libFileName.substringAfterLast('.')
             val extracted =
@@ -64,8 +81,8 @@ private object UnixLinuxlikeLinuxGnuB64X8664Notx32NotX32JniBridge {
     }
 
     @JvmStatic
-    external fun libcUnixLinuxlikeLinuxGnuB64X8664Notx32NotX32Sysctl(name: Long, namelen: Int, oldp: Long, oldlenp: Long, newp: Long, newlen: Long): Int
+    external fun libcUnixLinuxlikeLinuxGnuB64X8664NotX32Sysctl(name: Long, namelen: Int, oldp: Long, oldlenp: Long, newp: Long, newlen: Long): Int
 }
 
 public actual fun sysctl(name: MutPtr, namelen: CInt, oldp: MutPtr, oldlenp: MutPtr, newp: MutPtr, newlen: SizeT): CInt =
-    UnixLinuxlikeLinuxGnuB64X8664Notx32NotX32JniBridge.libcUnixLinuxlikeLinuxGnuB64X8664Notx32NotX32Sysctl(name.rawAddress, namelen, oldp.rawAddress, oldlenp.rawAddress, newp.rawAddress, newlen.toLong())
+    UnixLinuxlikeLinuxGnuB64X8664NotX32JniBridge.libcUnixLinuxlikeLinuxGnuB64X8664NotX32Sysctl(name.rawAddress, namelen, oldp.rawAddress, oldlenp.rawAddress, newp.rawAddress, newlen.toLong())

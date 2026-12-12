@@ -3,8 +3,8 @@ package io.github.kotlinmania.libc.new.common.linuxlike.pthread
 
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
-import io.github.kotlinmania.libc.new.qurt.PthreadT
-import io.github.kotlinmania.libc.new.qurt.SizeT
+import io.github.kotlinmania.libc.unix.SizeT
+import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.PthreadT
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 

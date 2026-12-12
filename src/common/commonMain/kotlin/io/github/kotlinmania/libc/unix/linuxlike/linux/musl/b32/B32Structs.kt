@@ -3,107 +3,104 @@
 package io.github.kotlinmania.libc.unix.linuxlike.linux.musl.b32
 
 import io.github.kotlinmania.libc.*
-import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
-import io.github.kotlinmania.rustlang.core.mem.TypeLayout
+import io.github.kotlinmania.rustlang.core.mem.FieldSpec
+import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
+import io.github.kotlinmania.rustlang.core.mem.ReprKind
+import io.github.kotlinmania.rustlang.core.mem.StructLayout
+import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
 
-public data class PthreadAttrT(
-    public var size: UIntArray = UIntArray(9),
+public open class PthreadAttrT(
+    public var size: UIntArray,
 ) {
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is PthreadAttrT) return false
-        if (!this.size.contentEquals(other.size)) return false
-        return true
-    }
+    public open fun clone(): PthreadAttrT = PthreadAttrT(size)
 
-    override fun hashCode(): Int = this.size.contentHashCode()
+    override fun toString(): String = "PthreadAttrT(size=$size)"
 
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<PthreadAttrT> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<PthreadAttrT> {
-                override val alignBytes: Long = 4L
-                override val sizeBytes: Long = 36L
-                override fun readNative(addr: Long): PthreadAttrT =
+        public val TYPE_LAYOUT: StructTypeLayout<PthreadAttrT> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "PthreadAttrT",
+                    fields =
+                        listOf(
+                            FieldSpec("size", 36L, 4L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
                     PthreadAttrT(
-                        (
-                            io.github.kotlinmania.rustlang.core.mem
-                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32, (9).toInt())
-                        ).readNative(addr).toUIntArray(),
+                        (PrimitiveArrayLayouts.uIntArray(9)).readNative(addr),
                     )
-                override fun writeNative(addr: Long, value: PthreadAttrT) {
-                    (
-                        io.github.kotlinmania.rustlang.core.mem
-                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32, (9).toInt())
-                    ).writeNative(addr, value.size.toList())
-                }
-            }
+                },
+                { addr, value ->
+                    (PrimitiveArrayLayouts.uIntArray(9)).writeNative(addr, value.size)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<PthreadAttrT> = TYPE_LAYOUT
     }
 }
 
-public data class SigsetT(
-    public var value: ULongArray = ULongArray(32),
+public open class SigsetT(
+    public var value: ULongArray,
 ) {
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is SigsetT) return false
-        if (!this.value.contentEquals(other.value)) return false
-        return true
-    }
+    public open fun clone(): SigsetT = SigsetT(value)
 
-    override fun hashCode(): Int = this.value.contentHashCode()
+    override fun toString(): String = "SigsetT(value=$value)"
 
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<SigsetT> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<SigsetT> {
-                override val alignBytes: Long = 8L
-                override val sizeBytes: Long = 256L
-                override fun readNative(addr: Long): SigsetT =
+        public val TYPE_LAYOUT: StructTypeLayout<SigsetT> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "SigsetT",
+                    fields =
+                        listOf(
+                            FieldSpec("value", 256L, 8L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
                     SigsetT(
-                        (
-                            io.github.kotlinmania.rustlang.core.mem
-                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64, (32).toInt())
-                        ).readNative(addr).toULongArray(),
+                        (PrimitiveArrayLayouts.uLongArray(32)).readNative(addr),
                     )
-                override fun writeNative(addr: Long, value: SigsetT) {
-                    (
-                        io.github.kotlinmania.rustlang.core.mem
-                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64, (32).toInt())
-                    ).writeNative(addr, value.value.toList())
-                }
-            }
+                },
+                { addr, value ->
+                    (PrimitiveArrayLayouts.uLongArray(32)).writeNative(addr, value.value)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<SigsetT> = TYPE_LAYOUT
     }
 }
 
-public data class SemT(
-    public var value: IntArray = IntArray(4),
+public open class SemT(
+    public var value: IntArray,
 ) {
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is SemT) return false
-        if (!this.value.contentEquals(other.value)) return false
-        return true
-    }
+    public open fun clone(): SemT = SemT(value)
 
-    override fun hashCode(): Int = this.value.contentHashCode()
+    override fun toString(): String = "SemT(value=$value)"
 
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<SemT> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<SemT> {
-                override val alignBytes: Long = 4L
-                override val sizeBytes: Long = 16L
-                override fun readNative(addr: Long): SemT =
+        public val TYPE_LAYOUT: StructTypeLayout<SemT> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "SemT",
+                    fields =
+                        listOf(
+                            FieldSpec("value", 16L, 4L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
                     SemT(
-                        (
-                            io.github.kotlinmania.rustlang.core.mem
-                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32, (4).toInt())
-                        ).readNative(addr).toIntArray(),
+                        (PrimitiveArrayLayouts.intArray(4)).readNative(addr),
                     )
-                override fun writeNative(addr: Long, value: SemT) {
-                    (
-                        io.github.kotlinmania.rustlang.core.mem
-                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32, (4).toInt())
-                    ).writeNative(addr, value.value.toList())
-                }
-            }
+                },
+                { addr, value ->
+                    (PrimitiveArrayLayouts.intArray(4)).writeNative(addr, value.value)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<SemT> = TYPE_LAYOUT
     }
 }

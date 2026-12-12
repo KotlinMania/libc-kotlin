@@ -46,8 +46,8 @@ int32_t libcNewQurtPthreadPthreadCreate(void* thread, void* attr, void* startRou
     return ENOSYS;
 }
 
-int32_t libcNewQurtPthreadPthreadJoin(void* thread, void* retval) {
-    typedef int32_t (*km_fn_t)(void*, void*);
+int32_t libcNewQurtPthreadPthreadJoin(uint32_t thread, void* retval) {
+    typedef int32_t (*km_fn_t)(uint32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -74,8 +74,8 @@ int32_t libcNewQurtPthreadPthreadJoin(void* thread, void* retval) {
     return ENOSYS;
 }
 
-int32_t libcNewQurtPthreadPthreadDetach(void* thread) {
-    typedef int32_t (*km_fn_t)(void*);
+int32_t libcNewQurtPthreadPthreadDetach(uint32_t thread) {
+    typedef int32_t (*km_fn_t)(uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -130,8 +130,8 @@ void libcNewQurtPthreadPthreadExit(void* retval) {
     errno = ENOSYS;
 }
 
-void* libcNewQurtPthreadPthreadSelf(void) {
-    typedef void* (*km_fn_t)(void);
+uint32_t libcNewQurtPthreadPthreadSelf(void) {
+    typedef uint32_t (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -155,11 +155,11 @@ void* libcNewQurtPthreadPthreadSelf(void) {
         return km_fn_ptr();
     }
     errno = ENOSYS;
-    return NULL;
+    return 0;
 }
 
-int32_t libcNewQurtPthreadPthreadEqual(void* t1, void* t2) {
-    typedef int32_t (*km_fn_t)(void*, void*);
+int32_t libcNewQurtPthreadPthreadEqual(uint32_t t1, uint32_t t2) {
+    typedef int32_t (*km_fn_t)(uint32_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -998,8 +998,8 @@ int32_t libcNewQurtPthreadPthreadOnce(void* onceControl, void* initRoutine) {
     return ENOSYS;
 }
 
-int32_t libcNewQurtPthreadPthreadGetnameNp(void* thread, char* name, uint64_t len) {
-    typedef int32_t (*km_fn_t)(void*, char*, uint64_t);
+int32_t libcNewQurtPthreadPthreadGetnameNp(uint32_t thread, char* name, uint64_t len) {
+    typedef int32_t (*km_fn_t)(uint32_t, char*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.fuchsia
 
@@ -12,8 +12,12 @@ import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
 import io.github.kotlinmania.libc.fuchsia.aarch64.WcharT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
+import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
 
 private object FuchsiaJniBridge {
     init {
@@ -51,8 +55,25 @@ private object FuchsiaJniBridge {
                 return
             }
         }
-        val resourcePath = "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName"
-        val stream = FuchsiaJniBridge::class.java.classLoader?.getResourceAsStream(resourcePath)
+        val preferDebug =
+            System.getProperty("kotlinmania.ffi.debug", "").equals("true", ignoreCase = true) ||
+                System.getenv("KOTLINMANIA_FFI_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
+        val resourcePaths =
+            if (preferDebug) {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                )
+            } else {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                )
+            }
+        val stream =
+            resourcePaths.firstNotNullOfOrNull { path ->
+                FuchsiaJniBridge::class.java.classLoader?.getResourceAsStream(path)
+            }
         if (stream != null) {
             val suffix = "." + libFileName.substringAfterLast('.')
             val extracted =
@@ -1746,16 +1767,16 @@ public actual fun free(p: MutPtr) {
 
 public actual fun abort(): Nothing {
     FuchsiaJniBridge.libcFuchsiaAbort()
-    error("Unreachable noreturn C function abort")
+    kmAbort()
 }
 
 public actual fun exit(status: CInt): Nothing {
     FuchsiaJniBridge.libcFuchsiaExit(status)
-    error("Unreachable noreturn C function exit")
+    kmAbort()
 }
 
-public actual fun atexit(cb: SigactionSaRestorerCallback): CInt =
-    FuchsiaJniBridge.libcFuchsiaAtexit(0L)
+public actual fun atexit(cb: CFnPtr): CInt =
+    FuchsiaJniBridge.libcFuchsiaAtexit(cb.rawAddress)
 
 public actual fun system(s: ConstPtr): CInt =
     FuchsiaJniBridge.libcFuchsiaSystem(s.rawAddress)
@@ -2238,7 +2259,7 @@ public actual fun pthreadJoin(native: PthreadT, value: MutPtr): CInt =
 
 public actual fun pthreadExit(value: MutPtr): Nothing {
     FuchsiaJniBridge.libcFuchsiaPthreadExit(value.rawAddress)
-    error("Unreachable noreturn C function pthreadExit")
+    kmAbort()
 }
 
 public actual fun pthreadAttrInit(attr: MutPtr): CInt =
@@ -2262,8 +2283,8 @@ public actual fun pthreadDetach(thread: PthreadT): CInt =
 public actual fun schedYield(): CInt =
     FuchsiaJniBridge.libcFuchsiaSchedYield()
 
-public actual fun pthreadKeyCreate(key: MutPtr, dtor: PthreadKeyCreateDtorCallback?): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadKeyCreate(key.rawAddress, 0L)
+public actual fun pthreadKeyCreate(key: MutPtr, dtor: CFnPtr?): CInt =
+    FuchsiaJniBridge.libcFuchsiaPthreadKeyCreate(key.rawAddress, (dtor?.rawAddress ?: 0L))
 
 public actual fun pthreadKeyDelete(key: PthreadKeyT): CInt =
     FuchsiaJniBridge.libcFuchsiaPthreadKeyDelete(key.toInt())
@@ -2860,8 +2881,8 @@ public actual fun freeifaddrs(ifa: MutPtr) {
     FuchsiaJniBridge.libcFuchsiaFreeifaddrs(ifa.rawAddress)
 }
 
-public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: GlobErrfuncCallback?, pglob: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaGlob(pattern.rawAddress, flags, 0L, pglob.rawAddress)
+public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
+    FuchsiaJniBridge.libcFuchsiaGlob(pattern.rawAddress, flags, (errfunc?.rawAddress ?: 0L), pglob.rawAddress)
 
 public actual fun globfree(pglob: MutPtr) {
     FuchsiaJniBridge.libcFuchsiaGlobfree(pglob.rawAddress)
@@ -2992,8 +3013,8 @@ public actual fun ppoll(fds: MutPtr, nfds: NfdsT, timeout: ConstPtr, sigmask: Co
 public actual fun pthreadMutexTimedlock(lock: MutPtr, abstime: ConstPtr): CInt =
     FuchsiaJniBridge.libcFuchsiaPthreadMutexTimedlock(lock.rawAddress, abstime.rawAddress)
 
-public actual fun clone(cb: CloneCbCallback, childStack: MutPtr, flags: CInt, arg: MutPtr, vararg variadicArgs: Long): CInt =
-    FuchsiaJniBridge.libcFuchsiaClone(0L, childStack.rawAddress, flags, arg.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+public actual fun clone(cb: CFnPtr, childStack: MutPtr, flags: CInt, arg: MutPtr, vararg variadicArgs: Long): CInt =
+    FuchsiaJniBridge.libcFuchsiaClone(cb.rawAddress, childStack.rawAddress, flags, arg.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
 
 public actual fun schedGetscheduler(pid: PidT): CInt =
     FuchsiaJniBridge.libcFuchsiaSchedGetscheduler(pid)
@@ -3073,8 +3094,8 @@ public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
     FuchsiaJniBridge.libcFuchsiaSigwait(set.rawAddress, sig.rawAddress)
 
-public actual fun pthreadAtfork(prepare: SigactionSaRestorerCallback?, parent: SigactionSaRestorerCallback?, child: SigactionSaRestorerCallback?): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadAtfork(0L, 0L, 0L)
+public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
+    FuchsiaJniBridge.libcFuchsiaPthreadAtfork((prepare?.rawAddress ?: 0L), (parent?.rawAddress ?: 0L), (child?.rawAddress ?: 0L))
 
 public actual fun getgrgid(gid: GidT): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaGetgrgid(gid.toInt()))
@@ -3099,8 +3120,8 @@ public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
 public actual fun faccessat(dirfd: CInt, pathname: ConstPtr, mode: CInt, flags: CInt): CInt =
     FuchsiaJniBridge.libcFuchsiaFaccessat(dirfd, pathname.rawAddress, mode, flags)
 
-public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadCreate(native.rawAddress, attr.rawAddress, 0L, value.rawAddress)
+public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
+    FuchsiaJniBridge.libcFuchsiaPthreadCreate(native.rawAddress, attr.rawAddress, f.rawAddress, value.rawAddress)
 
-public actual fun dlIteratePhdr(callback: DlIteratePhdrCallbackCallback?, data: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaDlIteratePhdr(0L, data.rawAddress)
+public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
+    FuchsiaJniBridge.libcFuchsiaDlIteratePhdr((callback?.rawAddress ?: 0L), data.rawAddress)

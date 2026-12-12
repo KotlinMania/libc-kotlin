@@ -5,9 +5,15 @@ package io.github.kotlinmania.libc.new.linuxuapi.linux.can
 
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
-import io.github.kotlinmania.libc.new.qurt.SaFamilyT
+import io.github.kotlinmania.libc.unix.bsd.SaFamilyT
+import io.github.kotlinmania.rustlang.core.mem.FieldSpec
+import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+import io.github.kotlinmania.rustlang.core.mem.ReprKind
+import io.github.kotlinmania.rustlang.core.mem.StructLayout
+import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.TypeLayout
+import io.github.kotlinmania.rustlang.core.mem.alignUpBytes
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
 
 // Header: `uapi / linux / can.h`
@@ -54,68 +60,57 @@ public val CANXL_MIN_DLEN: Int = 1
 
 public val CANXL_MAX_DLEN: Int = 2048
 
-public data class CanFrame(
-    public var canId: CanidT = 0u,
+public open class CanFrame(
+    public var canId: CanidT,
     // Note(1.0): this field was renamed to `len` in Linux 5.11
-    public var canDlc: UByte = 0u,
-    public var pad: UByte = 0u,
-    public var res0: UByte = 0u,
-    public var len8Dlc: UByte = 0u,
-    public var data: UByteArray = UByteArray(CAN_MAX_DLEN),
+    public var canDlc: UByte,
+    public var pad: UByte,
+    public var res0: UByte,
+    public var len8Dlc: UByte,
+    public var data: UByteArray,
 ) {
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is CanFrame) return false
-        if (this.canId != other.canId) return false
-        if (this.canDlc != other.canDlc) return false
-        if (this.pad != other.pad) return false
-        if (this.res0 != other.res0) return false
-        if (this.len8Dlc != other.len8Dlc) return false
-        if (!this.data.contentEquals(other.data)) return false
-        return true
-    }
+    public open fun clone(): CanFrame = CanFrame(canId, canDlc, pad, res0, len8Dlc, data)
 
-    override fun hashCode(): Int {
-        var result = this.canId.hashCode()
-        result = 31 * result + this.canDlc.hashCode()
-        result = 31 * result + this.pad.hashCode()
-        result = 31 * result + this.res0.hashCode()
-        result = 31 * result + this.len8Dlc.hashCode()
-        result = 31 * result + this.data.contentHashCode()
-        return result
-    }
+    override fun toString(): String = "CanFrame(canId=$canId, canDlc=$canDlc, pad=$pad, res0=$res0, len8Dlc=$len8Dlc, data=$data)"
 
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<CanFrame> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<CanFrame> {
-                override val alignBytes: Long = 8L
-                override val sizeBytes: Long =
-                    io.github.kotlinmania.rustlang.core.mem
-                        .alignUpBytes((8L + ((CAN_MAX_DLEN).toLong() * (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).strideBytes)), 8L)
-                override fun readNative(addr: Long): CanFrame =
+        public val TYPE_LAYOUT: StructTypeLayout<CanFrame> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "CanFrame",
+                    fields =
+                        listOf(
+                            FieldSpec("canId", 4L, 4L),
+                            FieldSpec("canDlc", 1L, 1L),
+                            FieldSpec("pad", 1L, 1L),
+                            FieldSpec("res0", 1L, 1L),
+                            FieldSpec("len8Dlc", 1L, 1L),
+                            FieldSpec("data", ((CAN_MAX_DLEN).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
+                        ),
+                    repr = ReprKind.C,
+                    explicitAlign = 8L,
+                ),
+                { addr ->
                     CanFrame(
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 4L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 5L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 6L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 7L),
-                        (
-                            io.github.kotlinmania.rustlang.core.mem
-                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (CAN_MAX_DLEN))
-                        ).readNative(addr + 8L).toUByteArray(),
+                        (PrimitiveLayouts.U32).readNative(addr),
+                        (PrimitiveLayouts.U8).readNative(addr + 4L),
+                        (PrimitiveLayouts.U8).readNative(addr + 5L),
+                        (PrimitiveLayouts.U8).readNative(addr + 6L),
+                        (PrimitiveLayouts.U8).readNative(addr + 7L),
+                        (PrimitiveArrayLayouts.uByteArray(CAN_MAX_DLEN)).readNative(addr + 8L),
                     )
-                override fun writeNative(addr: Long, value: CanFrame) {
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr, value.canId)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 4L, value.canDlc)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 5L, value.pad)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 6L, value.res0)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 7L, value.len8Dlc)
-                    (
-                        io.github.kotlinmania.rustlang.core.mem
-                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (CAN_MAX_DLEN))
-                    ).writeNative(addr + 8L, value.data.toList())
-                }
-            }
+                },
+                { addr, value ->
+                    (PrimitiveLayouts.U32).writeNative(addr, value.canId)
+                    (PrimitiveLayouts.U8).writeNative(addr + 4L, value.canDlc)
+                    (PrimitiveLayouts.U8).writeNative(addr + 5L, value.pad)
+                    (PrimitiveLayouts.U8).writeNative(addr + 6L, value.res0)
+                    (PrimitiveLayouts.U8).writeNative(addr + 7L, value.len8Dlc)
+                    (PrimitiveArrayLayouts.uByteArray(CAN_MAX_DLEN)).writeNative(addr + 8L, value.data)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<CanFrame> = TYPE_LAYOUT
     }
 }
 
@@ -125,67 +120,56 @@ public val CANFD_ESI: CInt = 0x02
 
 public val CANFD_FDF: CInt = 0x04
 
-public data class CanfdFrame(
-    public var canId: CanidT = 0u,
-    public var len: UByte = 0u,
-    public var flags: UByte = 0u,
-    public var res0: UByte = 0u,
-    public var res1: UByte = 0u,
-    public var data: UByteArray = UByteArray(CANFD_MAX_DLEN),
+public open class CanfdFrame(
+    public var canId: CanidT,
+    public var len: UByte,
+    public var flags: UByte,
+    public var res0: UByte,
+    public var res1: UByte,
+    public var data: UByteArray,
 ) {
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is CanfdFrame) return false
-        if (this.canId != other.canId) return false
-        if (this.len != other.len) return false
-        if (this.flags != other.flags) return false
-        if (this.res0 != other.res0) return false
-        if (this.res1 != other.res1) return false
-        if (!this.data.contentEquals(other.data)) return false
-        return true
-    }
+    public open fun clone(): CanfdFrame = CanfdFrame(canId, len, flags, res0, res1, data)
 
-    override fun hashCode(): Int {
-        var result = this.canId.hashCode()
-        result = 31 * result + this.len.hashCode()
-        result = 31 * result + this.flags.hashCode()
-        result = 31 * result + this.res0.hashCode()
-        result = 31 * result + this.res1.hashCode()
-        result = 31 * result + this.data.contentHashCode()
-        return result
-    }
+    override fun toString(): String = "CanfdFrame(canId=$canId, len=$len, flags=$flags, res0=$res0, res1=$res1, data=$data)"
 
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<CanfdFrame> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<CanfdFrame> {
-                override val alignBytes: Long = 8L
-                override val sizeBytes: Long =
-                    io.github.kotlinmania.rustlang.core.mem
-                        .alignUpBytes((8L + ((CANFD_MAX_DLEN).toLong() * (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).strideBytes)), 8L)
-                override fun readNative(addr: Long): CanfdFrame =
+        public val TYPE_LAYOUT: StructTypeLayout<CanfdFrame> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "CanfdFrame",
+                    fields =
+                        listOf(
+                            FieldSpec("canId", 4L, 4L),
+                            FieldSpec("len", 1L, 1L),
+                            FieldSpec("flags", 1L, 1L),
+                            FieldSpec("res0", 1L, 1L),
+                            FieldSpec("res1", 1L, 1L),
+                            FieldSpec("data", ((CANFD_MAX_DLEN).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
+                        ),
+                    repr = ReprKind.C,
+                    explicitAlign = 8L,
+                ),
+                { addr ->
                     CanfdFrame(
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 4L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 5L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 6L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 7L),
-                        (
-                            io.github.kotlinmania.rustlang.core.mem
-                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (CANFD_MAX_DLEN))
-                        ).readNative(addr + 8L).toUByteArray(),
+                        (PrimitiveLayouts.U32).readNative(addr),
+                        (PrimitiveLayouts.U8).readNative(addr + 4L),
+                        (PrimitiveLayouts.U8).readNative(addr + 5L),
+                        (PrimitiveLayouts.U8).readNative(addr + 6L),
+                        (PrimitiveLayouts.U8).readNative(addr + 7L),
+                        (PrimitiveArrayLayouts.uByteArray(CANFD_MAX_DLEN)).readNative(addr + 8L),
                     )
-                override fun writeNative(addr: Long, value: CanfdFrame) {
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr, value.canId)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 4L, value.len)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 5L, value.flags)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 6L, value.res0)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 7L, value.res1)
-                    (
-                        io.github.kotlinmania.rustlang.core.mem
-                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (CANFD_MAX_DLEN))
-                    ).writeNative(addr + 8L, value.data.toList())
-                }
-            }
+                },
+                { addr, value ->
+                    (PrimitiveLayouts.U32).writeNative(addr, value.canId)
+                    (PrimitiveLayouts.U8).writeNative(addr + 4L, value.len)
+                    (PrimitiveLayouts.U8).writeNative(addr + 5L, value.flags)
+                    (PrimitiveLayouts.U8).writeNative(addr + 6L, value.res0)
+                    (PrimitiveLayouts.U8).writeNative(addr + 7L, value.res1)
+                    (PrimitiveArrayLayouts.uByteArray(CANFD_MAX_DLEN)).writeNative(addr + 8L, value.data)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<CanfdFrame> = TYPE_LAYOUT
     }
 }
 
@@ -193,67 +177,55 @@ public val CANXL_XLF: CInt = 0x80
 
 public val CANXL_SEC: CInt = 0x01
 
-public data class CanxlFrame(
-    public var prio: CanidT = 0u,
-    public var flags: UByte = 0u,
-    public var sdt: UByte = 0u,
-    public var len: UShort = 0u,
-    public var af: UInt = 0u,
-    public var data: UByteArray = UByteArray(CANXL_MAX_DLEN),
+public open class CanxlFrame(
+    public var prio: CanidT,
+    public var flags: UByte,
+    public var sdt: UByte,
+    public var len: UShort,
+    public var af: UInt,
+    public var data: UByteArray,
 ) {
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is CanxlFrame) return false
-        if (this.prio != other.prio) return false
-        if (this.flags != other.flags) return false
-        if (this.sdt != other.sdt) return false
-        if (this.len != other.len) return false
-        if (this.af != other.af) return false
-        if (!this.data.contentEquals(other.data)) return false
-        return true
-    }
+    public open fun clone(): CanxlFrame = CanxlFrame(prio, flags, sdt, len, af, data)
 
-    override fun hashCode(): Int {
-        var result = this.prio.hashCode()
-        result = 31 * result + this.flags.hashCode()
-        result = 31 * result + this.sdt.hashCode()
-        result = 31 * result + this.len.hashCode()
-        result = 31 * result + this.af.hashCode()
-        result = 31 * result + this.data.contentHashCode()
-        return result
-    }
+    override fun toString(): String = "CanxlFrame(prio=$prio, flags=$flags, sdt=$sdt, len=$len, af=$af, data=$data)"
 
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<CanxlFrame> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<CanxlFrame> {
-                override val alignBytes: Long = 4L
-                override val sizeBytes: Long =
-                    io.github.kotlinmania.rustlang.core.mem
-                        .alignUpBytes((12L + ((CANXL_MAX_DLEN).toLong() * (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).strideBytes)), 4L)
-                override fun readNative(addr: Long): CanxlFrame =
+        public val TYPE_LAYOUT: StructTypeLayout<CanxlFrame> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "CanxlFrame",
+                    fields =
+                        listOf(
+                            FieldSpec("prio", 4L, 4L),
+                            FieldSpec("flags", 1L, 1L),
+                            FieldSpec("sdt", 1L, 1L),
+                            FieldSpec("len", 2L, 2L),
+                            FieldSpec("af", 4L, 4L),
+                            FieldSpec("data", ((CANXL_MAX_DLEN).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
                     CanxlFrame(
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 4L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 5L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + 6L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 8L),
-                        (
-                            io.github.kotlinmania.rustlang.core.mem
-                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (CANXL_MAX_DLEN))
-                        ).readNative(addr + 12L).toUByteArray(),
+                        (PrimitiveLayouts.U32).readNative(addr),
+                        (PrimitiveLayouts.U8).readNative(addr + 4L),
+                        (PrimitiveLayouts.U8).readNative(addr + 5L),
+                        (PrimitiveLayouts.U16).readNative(addr + 6L),
+                        (PrimitiveLayouts.U32).readNative(addr + 8L),
+                        (PrimitiveArrayLayouts.uByteArray(CANXL_MAX_DLEN)).readNative(addr + 12L),
                     )
-                override fun writeNative(addr: Long, value: CanxlFrame) {
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr, value.prio)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 4L, value.flags)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 5L, value.sdt)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + 6L, value.len)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 8L, value.af)
-                    (
-                        io.github.kotlinmania.rustlang.core.mem
-                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (CANXL_MAX_DLEN))
-                    ).writeNative(addr + 12L, value.data.toList())
-                }
-            }
+                },
+                { addr, value ->
+                    (PrimitiveLayouts.U32).writeNative(addr, value.prio)
+                    (PrimitiveLayouts.U8).writeNative(addr + 4L, value.flags)
+                    (PrimitiveLayouts.U8).writeNative(addr + 5L, value.sdt)
+                    (PrimitiveLayouts.U16).writeNative(addr + 6L, value.len)
+                    (PrimitiveLayouts.U32).writeNative(addr + 8L, value.af)
+                    (PrimitiveArrayLayouts.uByteArray(CANXL_MAX_DLEN)).writeNative(addr + 12L, value.data)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<CanxlFrame> = TYPE_LAYOUT
     }
 }
 
@@ -290,83 +262,146 @@ public val CAN_INV_FILTER: CanidT = 0x20000000u
 
 public val CAN_MTU: Int = sizeOf<CanFrame>(typeLayoutT = CanFrame.typeLayout())
 
-public data class SockaddrCan(
-    public var canFamily: SaFamilyT = 0u,
-    public var canIfindex: CInt = 0,
-    public var canAddr: CAnonymousSockaddrCanCanAddr = CAnonymousSockaddrCanCanAddr(),
-)
+public open class SockaddrCan(
+    public var canFamily: SaFamilyT,
+    public var canIfindex: CInt,
+    public var canAddr: CAnonymousSockaddrCanCanAddr,
+) {
+    public open fun clone(): SockaddrCan = SockaddrCan(canFamily, canIfindex, canAddr)
 
-public data class CAnonymousSockaddrCanCanAddr(
-    public var tp: CAnonymousSockaddrCanTp = CAnonymousSockaddrCanTp(),
-    public var j1939: CAnonymousSockaddrCanJ1939 = CAnonymousSockaddrCanJ1939(),
-)
+    override fun toString(): String = "SockaddrCan(canFamily=$canFamily, canIfindex=$canIfindex, canAddr=$canAddr)"
 
-public data class CAnonymousSockaddrCanTp(
-    public var rxId: CanidT = 0u,
-    public var txId: CanidT = 0u,
+    public companion object
+}
+
+public open class CAnonymousSockaddrCanCanAddr(
+    public var tp: CAnonymousSockaddrCanTp? = null,
+    public var j1939: CAnonymousSockaddrCanJ1939? = null,
 ) {
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<CAnonymousSockaddrCanTp> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<CAnonymousSockaddrCanTp> {
-                override val alignBytes: Long = 4L
-                override val sizeBytes: Long = 8L
-                override fun readNative(addr: Long): CAnonymousSockaddrCanTp =
+        public fun typeLayout(): TypeLayout<CAnonymousSockaddrCanCanAddr> =
+            object : TypeLayout<CAnonymousSockaddrCanCanAddr> {
+                override val alignBytes: Long = listOf((CAnonymousSockaddrCanTp.typeLayout()).alignBytes, (CAnonymousSockaddrCanJ1939.typeLayout()).alignBytes).max()
+                override val sizeBytes: Long = alignUpBytes(listOf((CAnonymousSockaddrCanTp.typeLayout()).sizeBytes, (CAnonymousSockaddrCanJ1939.typeLayout()).sizeBytes).max(), alignBytes)
+                override fun readNative(addr: Long): CAnonymousSockaddrCanCanAddr =
+                    CAnonymousSockaddrCanCanAddr(tp = (CAnonymousSockaddrCanTp.typeLayout()).readNative(addr), j1939 = (CAnonymousSockaddrCanJ1939.typeLayout()).readNative(addr))
+                override fun writeNative(addr: Long, value: CAnonymousSockaddrCanCanAddr) {
+                    value.tp?.let { (CAnonymousSockaddrCanTp.typeLayout()).writeNative(addr, it) }
+                    value.j1939?.let { (CAnonymousSockaddrCanJ1939.typeLayout()).writeNative(addr, it) }
+                }
+            }
+    }
+}
+
+public open class CAnonymousSockaddrCanTp(
+    public var rxId: CanidT,
+    public var txId: CanidT,
+) {
+    public open fun clone(): CAnonymousSockaddrCanTp = CAnonymousSockaddrCanTp(rxId, txId)
+
+    override fun toString(): String = "CAnonymousSockaddrCanTp(rxId=$rxId, txId=$txId)"
+
+    public companion object {
+        public val TYPE_LAYOUT: StructTypeLayout<CAnonymousSockaddrCanTp> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "CAnonymousSockaddrCanTp",
+                    fields =
+                        listOf(
+                            FieldSpec("rxId", 4L, 4L),
+                            FieldSpec("txId", 4L, 4L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
                     CAnonymousSockaddrCanTp(
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 4L),
+                        (PrimitiveLayouts.U32).readNative(addr),
+                        (PrimitiveLayouts.U32).readNative(addr + 4L),
                     )
-                override fun writeNative(addr: Long, value: CAnonymousSockaddrCanTp) {
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr, value.rxId)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 4L, value.txId)
-                }
-            }
+                },
+                { addr, value ->
+                    (PrimitiveLayouts.U32).writeNative(addr, value.rxId)
+                    (PrimitiveLayouts.U32).writeNative(addr + 4L, value.txId)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<CAnonymousSockaddrCanTp> = TYPE_LAYOUT
     }
 }
 
-public data class CAnonymousSockaddrCanJ1939(
-    public var name: ULong = 0uL,
-    public var pgn: UInt = 0u,
-    public var addr: UByte = 0u,
+public open class CAnonymousSockaddrCanJ1939(
+    public var name: ULong,
+    public var pgn: UInt,
+    public var addr: UByte,
 ) {
+    public open fun clone(): CAnonymousSockaddrCanJ1939 = CAnonymousSockaddrCanJ1939(name, pgn, addr)
+
+    override fun toString(): String = "CAnonymousSockaddrCanJ1939(name=$name, pgn=$pgn, addr=$addr)"
+
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<CAnonymousSockaddrCanJ1939> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<CAnonymousSockaddrCanJ1939> {
-                override val alignBytes: Long = 8L
-                override val sizeBytes: Long = 16L
-                override fun readNative(addr: Long): CAnonymousSockaddrCanJ1939 =
+        public val TYPE_LAYOUT: StructTypeLayout<CAnonymousSockaddrCanJ1939> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "CAnonymousSockaddrCanJ1939",
+                    fields =
+                        listOf(
+                            FieldSpec("name", 8L, 8L),
+                            FieldSpec("pgn", 4L, 4L),
+                            FieldSpec("addr", 1L, 1L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
                     CAnonymousSockaddrCanJ1939(
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 8L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 12L),
+                        (PrimitiveLayouts.U64).readNative(addr),
+                        (PrimitiveLayouts.U32).readNative(addr + 8L),
+                        (PrimitiveLayouts.U8).readNative(addr + 12L),
                     )
-                override fun writeNative(addr: Long, value: CAnonymousSockaddrCanJ1939) {
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr, value.name)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 8L, value.pgn)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 12L, value.addr)
-                }
-            }
+                },
+                { addr, value ->
+                    (PrimitiveLayouts.U64).writeNative(addr, value.name)
+                    (PrimitiveLayouts.U32).writeNative(addr + 8L, value.pgn)
+                    (PrimitiveLayouts.U8).writeNative(addr + 12L, value.addr)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<CAnonymousSockaddrCanJ1939> = TYPE_LAYOUT
     }
 }
 
-public data class CanFilter(
-    public var canId: CanidT = 0u,
-    public var canMask: CanidT = 0u,
+public open class CanFilter(
+    public var canId: CanidT,
+    public var canMask: CanidT,
 ) {
+    public open fun clone(): CanFilter = CanFilter(canId, canMask)
+
+    override fun toString(): String = "CanFilter(canId=$canId, canMask=$canMask)"
+
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<CanFilter> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<CanFilter> {
-                override val alignBytes: Long = 4L
-                override val sizeBytes: Long = 8L
-                override fun readNative(addr: Long): CanFilter =
+        public val TYPE_LAYOUT: StructTypeLayout<CanFilter> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "CanFilter",
+                    fields =
+                        listOf(
+                            FieldSpec("canId", 4L, 4L),
+                            FieldSpec("canMask", 4L, 4L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
                     CanFilter(
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 4L),
+                        (PrimitiveLayouts.U32).readNative(addr),
+                        (PrimitiveLayouts.U32).readNative(addr + 4L),
                     )
-                override fun writeNative(addr: Long, value: CanFilter) {
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr, value.canId)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 4L, value.canMask)
-                }
-            }
+                },
+                { addr, value ->
+                    (PrimitiveLayouts.U32).writeNative(addr, value.canId)
+                    (PrimitiveLayouts.U32).writeNative(addr + 4L, value.canMask)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<CanFilter> = TYPE_LAYOUT
     }
 }
 

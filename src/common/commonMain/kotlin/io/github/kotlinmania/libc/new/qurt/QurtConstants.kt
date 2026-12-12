@@ -53,18 +53,18 @@ public val PAGESIZE: SizeT = 4096uL
 public val PAGE_SIZE: SizeT = 4096uL
 
 // Directory entry types (hexagon-specific)
-public val DT_UNKNOWN: CUchar = 0u
+public val DT_UNKNOWN: CUchar = 0u.toUByte()
 
-public val DT_FIFO: CUchar = 1u
+public val DT_FIFO: CUchar = 1u.toUByte()
 
-public val DT_CHR: CUchar = 2u
+public val DT_CHR: CUchar = 2u.toUByte()
 
-public val DT_DIR: CUchar = 4u
+public val DT_DIR: CUchar = 4u.toUByte()
 
-public val DT_BLK: CUchar = 6u
+public val DT_BLK: CUchar = 6u.toUByte()
 
-public val DT_REG: CUchar = 8u
+public val DT_REG: CUchar = 8u.toUByte()
 
-public val DT_LNK: CUchar = 10u
+public val DT_LNK: CUchar = 10u.toUByte()
 
-public val DT_SOCK: CUchar = 12u
+public val DT_SOCK: CUchar = 12u.toUByte()

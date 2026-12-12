@@ -1,4 +1,4 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.cygwin
 
@@ -178,6 +178,7 @@ import io.github.kotlinmania.libc.unix.cygwin.cinterop.libcUnixCygwinPthreadSetn
 import io.github.kotlinmania.libc.unix.cygwin.cinterop.libcUnixCygwinPthreadSetschedparam
 import io.github.kotlinmania.libc.unix.cygwin.cinterop.libcUnixCygwinPthreadSetschedprio
 import io.github.kotlinmania.libc.unix.cygwin.cinterop.libcUnixCygwinPthreadSigmask
+import io.github.kotlinmania.libc.unix.cygwin.cinterop.libcUnixCygwinPthreadSigqueue
 import io.github.kotlinmania.libc.unix.cygwin.cinterop.libcUnixCygwinPthreadSpinDestroy
 import io.github.kotlinmania.libc.unix.cygwin.cinterop.libcUnixCygwinPthreadSpinInit
 import io.github.kotlinmania.libc.unix.cygwin.cinterop.libcUnixCygwinPthreadSpinLock
@@ -254,9 +255,14 @@ import io.github.kotlinmania.libc.unix.cygwin.cinterop.libcUnixCygwinUtimensat
 import io.github.kotlinmania.libc.unix.cygwin.cinterop.libcUnixCygwinUtmpxname
 import io.github.kotlinmania.libc.unix.cygwin.cinterop.libcUnixCygwinVhangup
 import io.github.kotlinmania.libc.unix.cygwin.cinterop.libcUnixCygwinWritev
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAlloc
+import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
 import kotlinx.cinterop.ByteVar
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
@@ -306,16 +312,16 @@ public actual fun timerCreate(clockid: ClockidT, sevp: MutPtr, timerid: MutPtr):
     libcUnixCygwinTimerCreate(clockid, sevp.rawAddress.toCPointer<ByteVar>(), timerid.rawAddress.toCPointer<ByteVar>())
 
 public actual fun timerDelete(timerid: TimerT): CInt =
-    libcUnixCygwinTimerDelete(timerid.toLong().toCPointer<ByteVar>())
+    libcUnixCygwinTimerDelete(timerid)
 
 public actual fun timerSettime(timerid: TimerT, flags: CInt, newValue: ConstPtr, oldValue: MutPtr): CInt =
-    libcUnixCygwinTimerSettime(timerid.toLong().toCPointer<ByteVar>(), flags, newValue.rawAddress.toCPointer<ByteVar>(), oldValue.rawAddress.toCPointer<ByteVar>())
+    libcUnixCygwinTimerSettime(timerid, flags, newValue.rawAddress.toCPointer<ByteVar>(), oldValue.rawAddress.toCPointer<ByteVar>())
 
 public actual fun timerGettime(timerid: TimerT, currValue: MutPtr): CInt =
-    libcUnixCygwinTimerGettime(timerid.toLong().toCPointer<ByteVar>(), currValue.rawAddress.toCPointer<ByteVar>())
+    libcUnixCygwinTimerGettime(timerid, currValue.rawAddress.toCPointer<ByteVar>())
 
 public actual fun timerGetoverrun(timerid: TimerT): CInt =
-    libcUnixCygwinTimerGetoverrun(timerid.toLong().toCPointer<ByteVar>())
+    libcUnixCygwinTimerGetoverrun(timerid)
 
 public actual fun clockNanosleep(clkId: ClockidT, flags: CInt, rqtp: ConstPtr, rmtp: MutPtr): CInt =
     libcUnixCygwinClockNanosleep(clkId, flags, rqtp.rawAddress.toCPointer<ByteVar>(), rmtp.rawAddress.toCPointer<ByteVar>())
@@ -475,10 +481,10 @@ public actual fun getloadavg(loadavg: MutPtr, nelem: CInt): CInt =
 public actual fun abs(i: CInt): CInt =
     libcUnixCygwinAbs(i)
 
-public actual fun arc4random(): UInt =
+public actual fun arc4random(): kotlin.UInt =
     libcUnixCygwinArc4random()
 
-public actual fun arc4randomUniform(l: UInt): UInt =
+public actual fun arc4randomUniform(l: kotlin.UInt): kotlin.UInt =
     libcUnixCygwinArc4randomUniform(l)
 
 public actual fun arc4randomBuf(buf: MutPtr, size: SizeT) {
@@ -539,8 +545,8 @@ public actual fun srand48(seed: CLong) {
     libcUnixCygwinSrand48(seed)
 }
 
-public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: QsortRComparCallback?, arg: MutPtr) {
-    libcUnixCygwinQsortR(base.rawAddress.toCPointer<ByteVar>(), num, size, 0L.toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>())
+public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?, arg: MutPtr) {
+    libcUnixCygwinQsortR(base.rawAddress.toCPointer<ByteVar>(), num, size, (compar?.rawAddress ?: 0L).toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
@@ -649,8 +655,8 @@ public actual fun getpagesize(): CInt =
 public actual fun getpeereid(socket: CInt, euid: MutPtr, egid: MutPtr): CInt =
     libcUnixCygwinGetpeereid(socket, euid.rawAddress.toCPointer<ByteVar>(), egid.rawAddress.toCPointer<ByteVar>())
 
-public actual fun pthreadAtfork(prepare: PthreadAtforkPrepareCallback?, parent: PthreadAtforkPrepareCallback?, child: PthreadAtforkPrepareCallback?): CInt =
-    libcUnixCygwinPthreadAtfork(0L.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>())
+public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
+    libcUnixCygwinPthreadAtfork((prepare?.rawAddress ?: 0L).toCPointer<ByteVar>(), (parent?.rawAddress ?: 0L).toCPointer<ByteVar>(), (child?.rawAddress ?: 0L).toCPointer<ByteVar>())
 
 public actual fun pipe2(fds: MutPtr, flags: CInt): CInt =
     libcUnixCygwinPipe2(fds.rawAddress.toCPointer<ByteVar>(), flags)
@@ -755,8 +761,8 @@ public actual fun pthreadBarrierDestroy(barrier: MutPtr): CInt =
 public actual fun pthreadBarrierWait(barrier: MutPtr): CInt =
     libcUnixCygwinPthreadBarrierWait(barrier.rawAddress.toCPointer<ByteVar>())
 
-public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt =
-    libcUnixCygwinPthreadCreate(native.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
+public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
+    libcUnixCygwinPthreadCreate(native.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), f.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadGetcpuclockid(thread: PthreadT, clkId: MutPtr): CInt =
     libcUnixCygwinPthreadGetcpuclockid(thread.rawAddress.toCPointer<ByteVar>(), clkId.rawAddress.toCPointer<ByteVar>())
@@ -821,8 +827,20 @@ public actual fun pthreadSetaffinityNp(thread: PthreadT, cpusetsize: SizeT, cpus
 public actual fun pthreadSetnameNp(thread: PthreadT, name: ConstPtr): CInt =
     libcUnixCygwinPthreadSetnameNp(thread.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>())
 
-public actual fun pthreadSigqueue(thread: PthreadT, sig: CInt, value: Sigval): CInt =
-    0
+public actual fun pthreadSigqueue(thread: PthreadT, sig: CInt, value: Sigval): CInt {
+    val valueLayout = Sigval.typeLayout()
+    val valueSize = maxOf(1L, valueLayout.sizeBytes)
+    val valueAlign = maxOf(1L, valueLayout.alignBytes)
+    var valueAddr = 0L
+    try {
+        valueAddr = kmAlloc(valueSize, valueAlign)
+        valueLayout.writeNative(valueAddr, value)
+        val kmResult = libcUnixCygwinPthreadSigqueue(thread.rawAddress.toCPointer<ByteVar>(), sig, valueAddr.toCPointer<ByteVar>())
+        return kmResult
+    } finally {
+        if (valueAddr != 0L) kmDealloc(valueAddr, valueSize, valueAlign)
+    }
+}
 
 public actual fun ioctl(fd: CInt, request: CInt, vararg variadicArgs: Long): CInt =
     libcUnixCygwinIoctl(fd, request, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)

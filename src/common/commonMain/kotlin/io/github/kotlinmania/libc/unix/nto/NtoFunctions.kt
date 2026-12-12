@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
-
 package io.github.kotlinmania.libc.unix.nto
 
 import io.github.kotlinmania.libc.*
@@ -12,27 +10,18 @@ import io.github.kotlinmania.libc.unix.PidT
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.UidT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+import io.github.kotlinmania.rustlang.core.mem.constPtrFromRustCast
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
 import io.github.kotlinmania.rustlang.core.mem.sizeOfVal
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
 
-public fun interface PthreadAtforkPrepareCallback {
-    public operator fun invoke()
-}
+internal fun cmsgAlign(len: Int): Int = len + sizeOf<Int>(typeLayoutT = PrimitiveLayouts.USIZE32) - 1 and (sizeOf<Int>(typeLayoutT = PrimitiveLayouts.USIZE32) - 1).inv()
 
-public fun interface PthreadCreateFCallback {
-    public operator fun invoke(arg0: MutPtr): MutPtr
-}
-
-public fun interface DlIteratePhdrCallbackCallback {
-    public operator fun invoke(info: MutPtr, size: SizeT, data: MutPtr): CInt
-}
-
-public fun cmsgAlign(len: Int): Int = len + sizeOf<Int>(typeLayoutT = PrimitiveLayouts.USIZE64) - 1 and (sizeOf<Int>(typeLayoutT = PrimitiveLayouts.USIZE64) - 1).inv()
-
-public fun align(p: Int, b: Int): Int = (p + b - 1) and (b - 1).inv()
+internal fun align(p: Int, b: Int): Int = (p + b - 1) and (b - 1).inv()
 
 // intentionally not public, only used for fdSet
 // QNX Network Stack Versioning:
@@ -46,7 +35,7 @@ public fun align(p: Int, b: Int): Int = (p + b - 1) and (b - 1).inv()
 // - targetEnv = "nto80": QNX 8.0
 public fun cmsgFirsthdr(mhdr: ConstPtr): MutPtr =
     if (((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControllen).toInt() >= sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())) {
-        MutPtr(((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControl).rawAddress, ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControl).rawMeta)
+        ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControl).let { ptrSrc -> MutPtr(ptrSrc.rawAddress, ptrSrc.rawMeta) }
     } else {
         MutPtr(0L)
     }
@@ -61,7 +50,7 @@ public fun cmsgNxthdr(mhdr: ConstPtr, cmsg: ConstPtr): MutPtr {
     }
 }
 
-public fun cmsgData(cmsg: ConstPtr): MutPtr = MutPtr(((MutPtr(cmsg.rawAddress, cmsg.rawMeta))).rawAddress + ((cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout()))).toLong() * (PrimitiveLayouts.U8).strideBytes))
+public fun cmsgData(cmsg: ConstPtr): MutPtr = (MutPtr(cmsg.rawAddress, cmsg.rawMeta)).offset(cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())), PrimitiveLayouts.U8)
 
 public fun cmsgLen(length: CUint): CUint = cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())).toUInt() + length
 
@@ -69,39 +58,44 @@ public fun cmsgSpace(length: CUint): CUint = (cmsgAlign(sizeOf<Cmsghdr>(typeLayo
 
 public fun fdClr(fd: CInt, set: MutPtr) {
     val fd1 = fd
-    val size = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0], PrimitiveLayouts.U32) * 8
-    val cur = (FdSet.typeLayout()).readNative((set).rawAddress)
-    cur.fdsBits[fd1 / size] = cur.fdsBits[fd1 / size] and (1u shl (fd1 % size)).inv()
-    (FdSet.typeLayout()).writeNative((set).rawAddress, cur)
+    val size = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8
+    (set).let { targetPtr ->
+        val targetLayout = FdSet.typeLayout()
+        val currentValue = targetLayout.readNative(targetPtr.rawAddress)
+        currentValue.fdsBits[fd1 / size] = currentValue.fdsBits[fd1 / size] and ((1u shl (fd1 % size)).inv())
+        targetLayout.writeNative(targetPtr.rawAddress, currentValue)
+    }
     return
 }
 
 public fun fdIsset(fd: CInt, set: ConstPtr): Boolean {
     val fd1 = fd
-    val size = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0], PrimitiveLayouts.U32) * 8
+    val size = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8
     return ((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[fd1 / size] and (1u shl (fd1 % size))) != 0u
 }
 
 public fun fdSet(fd: CInt, set: MutPtr) {
     val fd1 = fd
-    val size = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0], PrimitiveLayouts.U32) * 8
-    val cur = (FdSet.typeLayout()).readNative((set).rawAddress)
-    cur.fdsBits[fd1 / size] = cur.fdsBits[fd1 / size] or (1u shl (fd1 % size))
-    (FdSet.typeLayout()).writeNative((set).rawAddress, cur)
+    val size = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8
+    (set).let { targetPtr ->
+        val targetLayout = FdSet.typeLayout()
+        val currentValue = targetLayout.readNative(targetPtr.rawAddress)
+        currentValue.fdsBits[fd1 / size] = currentValue.fdsBits[fd1 / size] or (1u shl (fd1 % size))
+        targetLayout.writeNative(targetPtr.rawAddress, currentValue)
+    }
     return
 }
 
 public fun fdZero(set: MutPtr) {
-    val cur = (FdSet.typeLayout()).readNative((set).rawAddress)
-    for (idx in cur.fdsBits.indices) {
-        cur.fdsBits[idx] = 0u
+    for (idx in ((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits).indices) {
+        ((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits)[idx] = 0u
     }
-    (FdSet.typeLayout()).writeNative((set).rawAddress, cur)
 }
 
 public fun dextraFirst(d: ConstPtr): MutPtr {
+    val f = constPtrFromRustCast(((Dirent.typeLayout()).readNative(((d)).rawAddress).dName))
     val s = d.rawAddress.toInt()
-    return MutPtr(align(s + 20 + ((Dirent.typeLayout()).readNative((d).rawAddress).dNamelen).toInt() + 1, 8).toLong())
+    return MutPtr(align(s + f.rawAddress.toInt() - s + ((Dirent.typeLayout()).readNative((d).rawAddress).dNamelen).toInt() + 1, 8).toLong())
 }
 
 public fun dextraValid(x: ConstPtr, d: ConstPtr): Boolean {
@@ -123,7 +117,7 @@ public fun sockcredsize(ngrps: Int): Int {
         } else {
             0
         }
-    return sizeOf<Sockcred>(typeLayoutT = Sockcred.typeLayout()) + sizeOf<GidT>(typeLayoutT = PrimitiveLayouts.U16) * ngrps1
+    return sizeOf<Sockcred>(typeLayoutT = Sockcred.typeLayout()) + sizeOf<GidT>(typeLayoutT = PrimitiveLayouts.U32) * ngrps1
 }
 
 public fun wifstopped(status: CInt): Boolean = (status and 0xff) == 0x7f
@@ -288,7 +282,7 @@ public expect fun ifNameindex(): MutPtr
 
 public expect fun ifFreenameindex(ptr: MutPtr)
 
-public expect fun glob(pattern: ConstPtr, flags: CInt, errfunc: GlobTGlErrfuncCallback?, pglob: MutPtr): CInt
+public expect fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt
 
 public expect fun globfree(pglob: MutPtr)
 
@@ -410,7 +404,7 @@ public expect fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, 
 
 public expect fun sigwait(set: ConstPtr, sig: MutPtr): CInt
 
-public expect fun pthreadAtfork(prepare: PthreadAtforkPrepareCallback?, parent: PthreadAtforkPrepareCallback?, child: PthreadAtforkPrepareCallback?): CInt
+public expect fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt
 
 public expect fun getgrgid(gid: GidT): MutPtr
 
@@ -422,7 +416,7 @@ public expect fun pthreadMutexattrGetrobust(attr: ConstPtr, robustness: MutPtr):
 
 public expect fun pthreadMutexattrSetrobust(attr: MutPtr, robustness: CInt): CInt
 
-public expect fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt
+public expect fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt
 
 public expect fun getitimer(which: CInt, currValue: MutPtr): CInt
 
@@ -510,7 +504,7 @@ public expect fun setrlimit(resource: CInt, rlp: ConstPtr): CInt
 
 public expect fun lioListio(mode: CInt, list: ConstPtr, nent: CInt, sig: MutPtr): CInt
 
-public expect fun dlIteratePhdr(callback: DlIteratePhdrCallbackCallback?, data: MutPtr): CInt
+public expect fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt
 
 public expect fun memsetS(s: MutPtr, smax: SizeT, c: CInt, n: SizeT): CInt
 
@@ -571,9 +565,13 @@ public expect fun myThreadExit(valuePtr: MutPtr)
 
 // Models the implementation in stdlib.h.  Ctest will fail if trying to use the
 // default symbol from libc
-public fun atexit(cb: PthreadAtforkPrepareCallback): CInt {
-    val DSO_HANDLE: MutPtr = MutPtr(0L)
+public fun atexit(cb: CFnPtr): CInt {
+    val DSO_HANDLE: MutPtr = atexitExternDSO_HANDLE
 
-    fun cxaAtexit(cb1: PthreadAtforkPrepareCallback, arg: MutPtr, dso: MutPtr): CInt = 0
+    fun cxaAtexit(cb1: CFnPtr, arg: MutPtr, dso: MutPtr): CInt = atexitExternCxaAtexit(cb1, arg, dso)
     return cxaAtexit(cb, MutPtr(0L), DSO_HANDLE)
 }
+
+internal expect val atexitExternDSO_HANDLE: MutPtr
+
+internal expect fun atexitExternCxaAtexit(cb1: CFnPtr, arg: MutPtr, dso: MutPtr): CInt

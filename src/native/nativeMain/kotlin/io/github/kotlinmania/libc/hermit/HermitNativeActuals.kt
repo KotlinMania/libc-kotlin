@@ -1,8 +1,7 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.hermit
 
-import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.hermit.cinterop.libcHermitAbort
 import io.github.kotlinmania.libc.hermit.cinterop.libcHermitAccept
 import io.github.kotlinmania.libc.hermit.cinterop.libcHermitAlloc
@@ -49,9 +48,11 @@ import io.github.kotlinmania.libc.hermit.cinterop.libcHermitStat
 import io.github.kotlinmania.libc.hermit.cinterop.libcHermitUnlink
 import io.github.kotlinmania.libc.hermit.cinterop.libcHermitWrite
 import io.github.kotlinmania.libc.hermit.cinterop.libcHermitWritev
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
@@ -70,12 +71,12 @@ public actual fun dealloc(ptr: MutPtr, size: ULong, align: ULong) {
 
 public actual fun exit(status: Int): Nothing {
     libcHermitExit(status)
-    error("Unreachable noreturn C function exit")
+    kmAbort()
 }
 
 public actual fun abort(): Nothing {
     libcHermitAbort()
-    error("Unreachable noreturn C function abort")
+    kmAbort()
 }
 
 public actual fun errno(): Int =

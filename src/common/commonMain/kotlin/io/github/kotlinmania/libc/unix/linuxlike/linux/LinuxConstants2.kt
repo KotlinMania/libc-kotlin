@@ -13,6 +13,7 @@ import io.github.kotlinmania.libc.unix.linuxlike.iowr
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.Ioctl
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.OffT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.aarch64.U64
+import io.github.kotlinmania.rustlang.core.mem.NativeHandleTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
 
@@ -45,66 +46,66 @@ public val NFT_NG_INCREMENTAL: CInt = 0
 public val NFT_NG_RANDOM: CInt = 1
 
 // linux/input.h
-public val FF_MAX: U16 = 0x7fu
+public val FF_MAX: U16 = 0x7fu.toUShort()
 
 public val FF_CNT: Int = FF_MAX.toInt() + 1
 
 // linux/input-event-codes.h
-public val INPUT_PROP_POINTER: U16 = 0x00u
+public val INPUT_PROP_POINTER: U16 = 0x00u.toUShort()
 
-public val INPUT_PROP_DIRECT: U16 = 0x01u
+public val INPUT_PROP_DIRECT: U16 = 0x01u.toUShort()
 
-public val INPUT_PROP_BUTTONPAD: U16 = 0x02u
+public val INPUT_PROP_BUTTONPAD: U16 = 0x02u.toUShort()
 
-public val INPUT_PROP_SEMI_MT: U16 = 0x03u
+public val INPUT_PROP_SEMI_MT: U16 = 0x03u.toUShort()
 
-public val INPUT_PROP_TOPBUTTONPAD: U16 = 0x04u
+public val INPUT_PROP_TOPBUTTONPAD: U16 = 0x04u.toUShort()
 
-public val INPUT_PROP_POINTING_STICK: U16 = 0x05u
+public val INPUT_PROP_POINTING_STICK: U16 = 0x05u.toUShort()
 
-public val INPUT_PROP_ACCELEROMETER: U16 = 0x06u
+public val INPUT_PROP_ACCELEROMETER: U16 = 0x06u.toUShort()
 
-public val INPUT_PROP_MAX: U16 = 0x1fu
+public val INPUT_PROP_MAX: U16 = 0x1fu.toUShort()
 
 public val INPUT_PROP_CNT: Int = INPUT_PROP_MAX.toInt() + 1
 
-public val EV_MAX: U16 = 0x1fu
+public val EV_MAX: U16 = 0x1fu.toUShort()
 
 public val EV_CNT: Int = EV_MAX.toInt() + 1
 
-public val SYN_MAX: U16 = 0xfu
+public val SYN_MAX: U16 = 0xfu.toUShort()
 
 public val SYN_CNT: Int = SYN_MAX.toInt() + 1
 
-public val KEY_MAX: U16 = 0x2ffu
+public val KEY_MAX: U16 = 0x2ffu.toUShort()
 
 public val KEY_CNT: Int = KEY_MAX.toInt() + 1
 
-public val REL_MAX: U16 = 0x0fu
+public val REL_MAX: U16 = 0x0fu.toUShort()
 
 public val REL_CNT: Int = REL_MAX.toInt() + 1
 
-public val ABS_MAX: U16 = 0x3fu
+public val ABS_MAX: U16 = 0x3fu.toUShort()
 
 public val ABS_CNT: Int = ABS_MAX.toInt() + 1
 
-public val SW_MAX: U16 = 0x10u
+public val SW_MAX: U16 = 0x10u.toUShort()
 
 public val SW_CNT: Int = SW_MAX.toInt() + 1
 
-public val MSC_MAX: U16 = 0x07u
+public val MSC_MAX: U16 = 0x07u.toUShort()
 
 public val MSC_CNT: Int = MSC_MAX.toInt() + 1
 
-public val LED_MAX: U16 = 0x0fu
+public val LED_MAX: U16 = 0x0fu.toUShort()
 
 public val LED_CNT: Int = LED_MAX.toInt() + 1
 
-public val REP_MAX: U16 = 0x01u
+public val REP_MAX: U16 = 0x01u.toUShort()
 
 public val REP_CNT: Int = REP_MAX.toInt() + 1
 
-public val SND_MAX: U16 = 0x07u
+public val SND_MAX: U16 = 0x07u.toUShort()
 
 public val SND_CNT: Int = SND_MAX.toInt() + 1
 
@@ -218,25 +219,25 @@ public val FAN_MARK_FILESYSTEM: CUint = 0x00000100u
 
 public val FAN_MARK_IGNORE_SURV: CUint = FAN_MARK_IGNORE or FAN_MARK_IGNORED_SURV_MODIFY
 
-public val FANOTIFY_METADATA_VERSION: UByte = 3u
+public val FANOTIFY_METADATA_VERSION: UByte = 3u.toUByte()
 
-public val FAN_EVENT_INFO_TYPE_FID: UByte = 1u
+public val FAN_EVENT_INFO_TYPE_FID: UByte = 1u.toUByte()
 
-public val FAN_EVENT_INFO_TYPE_DFID_NAME: UByte = 2u
+public val FAN_EVENT_INFO_TYPE_DFID_NAME: UByte = 2u.toUByte()
 
-public val FAN_EVENT_INFO_TYPE_DFID: UByte = 3u
+public val FAN_EVENT_INFO_TYPE_DFID: UByte = 3u.toUByte()
 
-public val FAN_EVENT_INFO_TYPE_PIDFD: UByte = 4u
+public val FAN_EVENT_INFO_TYPE_PIDFD: UByte = 4u.toUByte()
 
-public val FAN_EVENT_INFO_TYPE_ERROR: UByte = 5u
+public val FAN_EVENT_INFO_TYPE_ERROR: UByte = 5u.toUByte()
 
-public val FAN_EVENT_INFO_TYPE_OLD_DFID_NAME: UByte = 10u
+public val FAN_EVENT_INFO_TYPE_OLD_DFID_NAME: UByte = 10u.toUByte()
 
-public val FAN_EVENT_INFO_TYPE_NEW_DFID_NAME: UByte = 12u
+public val FAN_EVENT_INFO_TYPE_NEW_DFID_NAME: UByte = 12u.toUByte()
 
-public val FAN_RESPONSE_INFO_NONE: UByte = 0u
+public val FAN_RESPONSE_INFO_NONE: UByte = 0u.toUByte()
 
-public val FAN_RESPONSE_INFO_AUDIT_RULE: UByte = 1u
+public val FAN_RESPONSE_INFO_AUDIT_RULE: UByte = 1u.toUByte()
 
 public val FAN_ALLOW: UInt = 0x01u
 
@@ -360,15 +361,15 @@ public val LINUX_REBOOT_CMD_SW_SUSPEND: CInt = 0xD000FCE2.toInt()
 public val LINUX_REBOOT_CMD_KEXEC: CInt = 0x45584543
 
 // linux/errqueue.h
-public val SO_EE_ORIGIN_NONE: UByte = 0u
+public val SO_EE_ORIGIN_NONE: UByte = 0u.toUByte()
 
-public val SO_EE_ORIGIN_LOCAL: UByte = 1u
+public val SO_EE_ORIGIN_LOCAL: UByte = 1u.toUByte()
 
-public val SO_EE_ORIGIN_ICMP: UByte = 2u
+public val SO_EE_ORIGIN_ICMP: UByte = 2u.toUByte()
 
-public val SO_EE_ORIGIN_ICMP6: UByte = 3u
+public val SO_EE_ORIGIN_ICMP6: UByte = 3u.toUByte()
 
-public val SO_EE_ORIGIN_TXSTATUS: UByte = 4u
+public val SO_EE_ORIGIN_TXSTATUS: UByte = 4u.toUByte()
 
 public val SO_EE_ORIGIN_TIMESTAMPING: UByte = SO_EE_ORIGIN_TXSTATUS
 
@@ -979,15 +980,15 @@ public val SCHED_FLAG_UTIL_CLAMP_MIN: CInt = 0x20
 public val SCHED_FLAG_UTIL_CLAMP_MAX: CInt = 0x40
 
 // linux/ifXdp.h
-public val XDP_SHARED_UMEM: U16 = (1u.toUInt() shl 0).toUShort()
+public val XDP_SHARED_UMEM: U16 = ((1u.toUShort()).toUInt() shl 0).toUShort()
 
-public val XDP_COPY: U16 = (1u.toUInt() shl 1).toUShort()
+public val XDP_COPY: U16 = ((1u.toUShort()).toUInt() shl 1).toUShort()
 
-public val XDP_ZEROCOPY: U16 = (1u.toUInt() shl 2).toUShort()
+public val XDP_ZEROCOPY: U16 = ((1u.toUShort()).toUInt() shl 2).toUShort()
 
-public val XDP_USE_NEED_WAKEUP: U16 = (1u.toUInt() shl 3).toUShort()
+public val XDP_USE_NEED_WAKEUP: U16 = ((1u.toUShort()).toUInt() shl 3).toUShort()
 
-public val XDP_USE_SG: U16 = (1u.toUInt() shl 4).toUShort()
+public val XDP_USE_SG: U16 = ((1u.toUShort()).toUInt() shl 4).toUShort()
 
 public val XDP_UMEM_UNALIGNED_CHUNK_FLAG: U32 = 1u shl 0
 
@@ -1086,21 +1087,21 @@ public val NS_GET_NSTYPE: Ioctl = io(NSIO, 0x3u)
 
 public val NS_GET_OWNER_UID: Ioctl = io(NSIO, 0x4u)
 
-public val NS_GET_MNTNS_ID: Ioctl = ior<U64>(NSIO, 0x5u, PrimitiveLayouts.U64)
+public val NS_GET_MNTNS_ID: Ioctl = ior<U64>(NSIO, 0x5u, typeLayoutT = PrimitiveLayouts.U64)
 
-public val NS_GET_PID_FROM_PIDNS: Ioctl = ior<CInt>(NSIO, 0x6u, PrimitiveLayouts.I32)
+public val NS_GET_PID_FROM_PIDNS: Ioctl = ior<CInt>(NSIO, 0x6u, typeLayoutT = PrimitiveLayouts.I32)
 
-public val NS_GET_TGID_FROM_PIDNS: Ioctl = ior<CInt>(NSIO, 0x7u, PrimitiveLayouts.I32)
+public val NS_GET_TGID_FROM_PIDNS: Ioctl = ior<CInt>(NSIO, 0x7u, typeLayoutT = PrimitiveLayouts.I32)
 
-public val NS_GET_PID_IN_PIDNS: Ioctl = ior<CInt>(NSIO, 0x8u, PrimitiveLayouts.I32)
+public val NS_GET_PID_IN_PIDNS: Ioctl = ior<CInt>(NSIO, 0x8u, typeLayoutT = PrimitiveLayouts.I32)
 
-public val NS_GET_TGID_IN_PIDNS: Ioctl = ior<CInt>(NSIO, 0x9u, PrimitiveLayouts.I32)
+public val NS_GET_TGID_IN_PIDNS: Ioctl = ior<CInt>(NSIO, 0x9u, typeLayoutT = PrimitiveLayouts.I32)
 
-public val NS_MNT_GET_INFO: Ioctl = ior<MntNsInfo>(NSIO, 10u, MntNsInfo.typeLayout())
+public val NS_MNT_GET_INFO: Ioctl = ior<MntNsInfo>(NSIO, 10u, typeLayoutT = MntNsInfo.typeLayout())
 
-public val NS_MNT_GET_NEXT: Ioctl = ior<MntNsInfo>(NSIO, 11u, MntNsInfo.typeLayout())
+public val NS_MNT_GET_NEXT: Ioctl = ior<MntNsInfo>(NSIO, 11u, typeLayoutT = MntNsInfo.typeLayout())
 
-public val NS_MNT_GET_PREV: Ioctl = ior<MntNsInfo>(NSIO, 12u, MntNsInfo.typeLayout())
+public val NS_MNT_GET_PREV: Ioctl = ior<MntNsInfo>(NSIO, 12u, typeLayoutT = MntNsInfo.typeLayout())
 
 public val PIDFD_GET_CGROUP_NAMESPACE: Ioctl = io(PIDFS_IOCTL_MAGIC, 1u)
 
@@ -1122,49 +1123,49 @@ public val PIDFD_GET_USER_NAMESPACE: Ioctl = io(PIDFS_IOCTL_MAGIC, 9u)
 
 public val PIDFD_GET_UTS_NAMESPACE: Ioctl = io(PIDFS_IOCTL_MAGIC, 10u)
 
-public val PIDFD_GET_INFO: Ioctl = iowr<PidfdInfo>(PIDFS_IOCTL_MAGIC, 11u, PidfdInfo.typeLayout())
+public val PIDFD_GET_INFO: Ioctl = iowr<PidfdInfo>(PIDFS_IOCTL_MAGIC, 11u, typeLayoutT = PidfdInfo.typeLayout())
 
-public val TPACKET_HDRLEN: Int = ((sizeOf<TpacketHdr>(typeLayoutT = TpacketHdr.typeLayout()) + TPACKET_ALIGNMENT - 1) and (TPACKET_ALIGNMENT - 1).inv()) + sizeOf<SockaddrLl>(typeLayoutT = SockaddrLl.typeLayout())
+public val TPACKET_HDRLEN: Int = ((sizeOf<TpacketHdr>(typeLayoutT = TpacketHdr.typeLayout()) + TPACKET_ALIGNMENT - 1) and (TPACKET_ALIGNMENT - 1).inv()) + sizeOf<SockaddrLl>(typeLayoutT = NativeHandleTypeLayout<SockaddrLl>())
 
-public val TPACKET2_HDRLEN: Int = ((sizeOf<Tpacket2Hdr>(typeLayoutT = Tpacket2Hdr.typeLayout()) + TPACKET_ALIGNMENT - 1) and (TPACKET_ALIGNMENT - 1).inv()) + sizeOf<SockaddrLl>(typeLayoutT = SockaddrLl.typeLayout())
+public val TPACKET2_HDRLEN: Int = ((sizeOf<Tpacket2Hdr>(typeLayoutT = Tpacket2Hdr.typeLayout()) + TPACKET_ALIGNMENT - 1) and (TPACKET_ALIGNMENT - 1).inv()) + sizeOf<SockaddrLl>(typeLayoutT = NativeHandleTypeLayout<SockaddrLl>())
 
-public val TPACKET3_HDRLEN: Int = ((sizeOf<Tpacket3Hdr>(typeLayoutT = Tpacket3Hdr.typeLayout()) + TPACKET_ALIGNMENT - 1) and (TPACKET_ALIGNMENT - 1).inv()) + sizeOf<SockaddrLl>(typeLayoutT = SockaddrLl.typeLayout())
+public val TPACKET3_HDRLEN: Int = ((sizeOf<Tpacket3Hdr>(typeLayoutT = Tpacket3Hdr.typeLayout()) + TPACKET_ALIGNMENT - 1) and (TPACKET_ALIGNMENT - 1).inv()) + sizeOf<SockaddrLl>(typeLayoutT = NativeHandleTypeLayout<SockaddrLl>())
 
-public val PTP_CLOCK_GETCAPS: Ioctl = ior<PtpClockCaps>(PTP_CLK_MAGIC, 1u, PtpClockCaps.typeLayout())
+public val PTP_CLOCK_GETCAPS: Ioctl = ior<PtpClockCaps>(PTP_CLK_MAGIC, 1u, typeLayoutT = PtpClockCaps.typeLayout())
 
-public val PTP_EXTTS_REQUEST: Ioctl = iow<PtpExttsRequest>(PTP_CLK_MAGIC, 2u, PtpExttsRequest.typeLayout())
+public val PTP_EXTTS_REQUEST: Ioctl = iow<PtpExttsRequest>(PTP_CLK_MAGIC, 2u, typeLayoutT = PtpExttsRequest.typeLayout())
 
-public val PTP_PEROUT_REQUEST: Ioctl = iow<PtpPeroutRequest>(PTP_CLK_MAGIC, 3u, PtpPeroutRequest.typeLayout())
+public val PTP_PEROUT_REQUEST: Ioctl = iow<PtpPeroutRequest>(PTP_CLK_MAGIC, 3u, typeLayoutT = NativeHandleTypeLayout<PtpPeroutRequest>())
 
-public val PTP_ENABLE_PPS: Ioctl = iow<CInt>(PTP_CLK_MAGIC, 4u, PrimitiveLayouts.I32)
+public val PTP_ENABLE_PPS: Ioctl = iow<CInt>(PTP_CLK_MAGIC, 4u, typeLayoutT = PrimitiveLayouts.I32)
 
-public val PTP_SYS_OFFSET: Ioctl = iow<PtpSysOffset>(PTP_CLK_MAGIC, 5u, PtpSysOffset.typeLayout())
+public val PTP_SYS_OFFSET: Ioctl = iow<PtpSysOffset>(PTP_CLK_MAGIC, 5u, typeLayoutT = PtpSysOffset.typeLayout())
 
-public val PTP_PIN_GETFUNC: Ioctl = iowr<PtpPinDesc>(PTP_CLK_MAGIC, 6u, PtpPinDesc.typeLayout())
+public val PTP_PIN_GETFUNC: Ioctl = iowr<PtpPinDesc>(PTP_CLK_MAGIC, 6u, typeLayoutT = PtpPinDesc.typeLayout())
 
-public val PTP_PIN_SETFUNC: Ioctl = iow<PtpPinDesc>(PTP_CLK_MAGIC, 7u, PtpPinDesc.typeLayout())
+public val PTP_PIN_SETFUNC: Ioctl = iow<PtpPinDesc>(PTP_CLK_MAGIC, 7u, typeLayoutT = PtpPinDesc.typeLayout())
 
-public val PTP_SYS_OFFSET_PRECISE: Ioctl = iowr<PtpSysOffsetPrecise>(PTP_CLK_MAGIC, 8u, PtpSysOffsetPrecise.typeLayout())
+public val PTP_SYS_OFFSET_PRECISE: Ioctl = iowr<PtpSysOffsetPrecise>(PTP_CLK_MAGIC, 8u, typeLayoutT = PtpSysOffsetPrecise.typeLayout())
 
-public val PTP_SYS_OFFSET_EXTENDED: Ioctl = iowr<PtpSysOffsetExtended>(PTP_CLK_MAGIC, 9u, PtpSysOffsetExtended.typeLayout())
+public val PTP_SYS_OFFSET_EXTENDED: Ioctl = iowr<PtpSysOffsetExtended>(PTP_CLK_MAGIC, 9u, typeLayoutT = PtpSysOffsetExtended.typeLayout())
 
-public val PTP_CLOCK_GETCAPS2: Ioctl = ior<PtpClockCaps>(PTP_CLK_MAGIC, 10u, PtpClockCaps.typeLayout())
+public val PTP_CLOCK_GETCAPS2: Ioctl = ior<PtpClockCaps>(PTP_CLK_MAGIC, 10u, typeLayoutT = PtpClockCaps.typeLayout())
 
-public val PTP_EXTTS_REQUEST2: Ioctl = iow<PtpExttsRequest>(PTP_CLK_MAGIC, 11u, PtpExttsRequest.typeLayout())
+public val PTP_EXTTS_REQUEST2: Ioctl = iow<PtpExttsRequest>(PTP_CLK_MAGIC, 11u, typeLayoutT = PtpExttsRequest.typeLayout())
 
-public val PTP_PEROUT_REQUEST2: Ioctl = iow<PtpPeroutRequest>(PTP_CLK_MAGIC, 12u, PtpPeroutRequest.typeLayout())
+public val PTP_PEROUT_REQUEST2: Ioctl = iow<PtpPeroutRequest>(PTP_CLK_MAGIC, 12u, typeLayoutT = NativeHandleTypeLayout<PtpPeroutRequest>())
 
-public val PTP_ENABLE_PPS2: Ioctl = iow<CInt>(PTP_CLK_MAGIC, 13u, PrimitiveLayouts.I32)
+public val PTP_ENABLE_PPS2: Ioctl = iow<CInt>(PTP_CLK_MAGIC, 13u, typeLayoutT = PrimitiveLayouts.I32)
 
-public val PTP_SYS_OFFSET2: Ioctl = iow<PtpSysOffset>(PTP_CLK_MAGIC, 14u, PtpSysOffset.typeLayout())
+public val PTP_SYS_OFFSET2: Ioctl = iow<PtpSysOffset>(PTP_CLK_MAGIC, 14u, typeLayoutT = PtpSysOffset.typeLayout())
 
-public val PTP_PIN_GETFUNC2: Ioctl = iowr<PtpPinDesc>(PTP_CLK_MAGIC, 15u, PtpPinDesc.typeLayout())
+public val PTP_PIN_GETFUNC2: Ioctl = iowr<PtpPinDesc>(PTP_CLK_MAGIC, 15u, typeLayoutT = PtpPinDesc.typeLayout())
 
-public val PTP_PIN_SETFUNC2: Ioctl = iow<PtpPinDesc>(PTP_CLK_MAGIC, 16u, PtpPinDesc.typeLayout())
+public val PTP_PIN_SETFUNC2: Ioctl = iow<PtpPinDesc>(PTP_CLK_MAGIC, 16u, typeLayoutT = PtpPinDesc.typeLayout())
 
-public val PTP_SYS_OFFSET_PRECISE2: Ioctl = iowr<PtpSysOffsetPrecise>(PTP_CLK_MAGIC, 17u, PtpSysOffsetPrecise.typeLayout())
+public val PTP_SYS_OFFSET_PRECISE2: Ioctl = iowr<PtpSysOffsetPrecise>(PTP_CLK_MAGIC, 17u, typeLayoutT = PtpSysOffsetPrecise.typeLayout())
 
-public val PTP_SYS_OFFSET_EXTENDED2: Ioctl = iowr<PtpSysOffsetExtended>(PTP_CLK_MAGIC, 18u, PtpSysOffsetExtended.typeLayout())
+public val PTP_SYS_OFFSET_EXTENDED2: Ioctl = iowr<PtpSysOffsetExtended>(PTP_CLK_MAGIC, 18u, typeLayoutT = PtpSysOffsetExtended.typeLayout())
 
 public val SECBIT_NOROOT_LOCKED: CInt = issecureMask(SECURE_NOROOT_LOCKED)
 

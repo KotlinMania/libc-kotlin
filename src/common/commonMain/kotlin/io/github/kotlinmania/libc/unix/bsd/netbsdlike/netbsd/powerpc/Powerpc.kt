@@ -16,4 +16,4 @@ public val PT_GETREGS: CInt = PT_FIRSTMACH + 1
 
 public val PT_SETREGS: CInt = PT_FIRSTMACH + 2
 
-internal val ALIGNBYTES: Int = sizeOf<CDouble>(typeLayoutT = PrimitiveLayouts.F64) - 1
+public val ALIGNBYTES: Int = sizeOf<CDouble>(typeLayoutT = PrimitiveLayouts.F64) - 1

@@ -46,8 +46,8 @@ int32_t libcUnixLinuxlikeLinuxGetspnamR(const char* name, void* spbuf, char* buf
     return -1;
 }
 
-void* libcUnixLinuxlikeLinuxMqOpen(const char* name, int32_t oflag, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef void* (*km_fn_t)(const char*, int32_t, ...);
+int32_t libcUnixLinuxlikeLinuxMqOpen(const char* name, int32_t oflag, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
+    typedef int32_t (*km_fn_t)(const char*, int32_t, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -77,11 +77,11 @@ void* libcUnixLinuxlikeLinuxMqOpen(const char* name, int32_t oflag, int32_t km_v
         }
     }
     errno = ENOSYS;
-    return NULL;
+    return -1;
 }
 
-int32_t libcUnixLinuxlikeLinuxMqClose(void* mqd) {
-    typedef int32_t (*km_fn_t)(void*);
+int32_t libcUnixLinuxlikeLinuxMqClose(int32_t mqd) {
+    typedef int32_t (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -136,8 +136,8 @@ int32_t libcUnixLinuxlikeLinuxMqUnlink(const char* name) {
     return -1;
 }
 
-int64_t libcUnixLinuxlikeLinuxMqReceive(void* mqd, char* msgPtr, uint64_t msgLen, void* msgPrio) {
-    typedef int64_t (*km_fn_t)(void*, char*, uint64_t, void*);
+int64_t libcUnixLinuxlikeLinuxMqReceive(int32_t mqd, char* msgPtr, uint64_t msgLen, void* msgPrio) {
+    typedef int64_t (*km_fn_t)(int32_t, char*, uint64_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -164,8 +164,8 @@ int64_t libcUnixLinuxlikeLinuxMqReceive(void* mqd, char* msgPtr, uint64_t msgLen
     return -1;
 }
 
-int64_t libcUnixLinuxlikeLinuxMqTimedreceive(void* mqd, char* msgPtr, uint64_t msgLen, void* msgPrio, void* absTimeout) {
-    typedef int64_t (*km_fn_t)(void*, char*, uint64_t, void*, void*);
+int64_t libcUnixLinuxlikeLinuxMqTimedreceive(int32_t mqd, char* msgPtr, uint64_t msgLen, void* msgPrio, void* absTimeout) {
+    typedef int64_t (*km_fn_t)(int32_t, char*, uint64_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -192,8 +192,8 @@ int64_t libcUnixLinuxlikeLinuxMqTimedreceive(void* mqd, char* msgPtr, uint64_t m
     return -1;
 }
 
-int32_t libcUnixLinuxlikeLinuxMqSend(void* mqd, const char* msgPtr, uint64_t msgLen, uint32_t msgPrio) {
-    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t, uint32_t);
+int32_t libcUnixLinuxlikeLinuxMqSend(int32_t mqd, const char* msgPtr, uint64_t msgLen, uint32_t msgPrio) {
+    typedef int32_t (*km_fn_t)(int32_t, const char*, uint64_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -220,8 +220,8 @@ int32_t libcUnixLinuxlikeLinuxMqSend(void* mqd, const char* msgPtr, uint64_t msg
     return -1;
 }
 
-int32_t libcUnixLinuxlikeLinuxMqTimedsend(void* mqd, const char* msgPtr, uint64_t msgLen, uint32_t msgPrio, void* absTimeout) {
-    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t, uint32_t, void*);
+int32_t libcUnixLinuxlikeLinuxMqTimedsend(int32_t mqd, const char* msgPtr, uint64_t msgLen, uint32_t msgPrio, void* absTimeout) {
+    typedef int32_t (*km_fn_t)(int32_t, const char*, uint64_t, uint32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -248,8 +248,8 @@ int32_t libcUnixLinuxlikeLinuxMqTimedsend(void* mqd, const char* msgPtr, uint64_
     return -1;
 }
 
-int32_t libcUnixLinuxlikeLinuxMqGetattr(void* mqd, void* attr) {
-    typedef int32_t (*km_fn_t)(void*, void*);
+int32_t libcUnixLinuxlikeLinuxMqGetattr(int32_t mqd, void* attr) {
+    typedef int32_t (*km_fn_t)(int32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -276,8 +276,8 @@ int32_t libcUnixLinuxlikeLinuxMqGetattr(void* mqd, void* attr) {
     return -1;
 }
 
-int32_t libcUnixLinuxlikeLinuxMqSetattr(void* mqd, void* newattr, void* oldattr) {
-    typedef int32_t (*km_fn_t)(void*, void*, void*);
+int32_t libcUnixLinuxlikeLinuxMqSetattr(int32_t mqd, void* newattr, void* oldattr) {
+    typedef int32_t (*km_fn_t)(int32_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1430,8 +1430,8 @@ int32_t libcUnixLinuxlikeLinuxReboot(int32_t howTo) {
     return -1;
 }
 
-int32_t libcUnixLinuxlikeLinuxSetfsgid(uint16_t gid) {
-    typedef int32_t (*km_fn_t)(uint16_t);
+int32_t libcUnixLinuxlikeLinuxSetfsgid(uint32_t gid) {
+    typedef int32_t (*km_fn_t)(uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1458,8 +1458,8 @@ int32_t libcUnixLinuxlikeLinuxSetfsgid(uint16_t gid) {
     return -1;
 }
 
-int32_t libcUnixLinuxlikeLinuxSetfsuid(uint16_t uid) {
-    typedef int32_t (*km_fn_t)(uint16_t);
+int32_t libcUnixLinuxlikeLinuxSetfsuid(uint32_t uid) {
+    typedef int32_t (*km_fn_t)(uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2468,8 +2468,8 @@ int32_t libcUnixLinuxlikeLinuxGetdtablesize(void) {
     return -1;
 }
 
-int32_t libcUnixLinuxlikeLinuxGetgrouplist(const char* user, uint16_t group, void* groups, void* ngroups) {
-    typedef int32_t (*km_fn_t)(const char*, uint16_t, void*, void*);
+int32_t libcUnixLinuxlikeLinuxGetgrouplist(const char* user, uint32_t group, void* groups, void* ngroups) {
+    typedef int32_t (*km_fn_t)(const char*, uint32_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

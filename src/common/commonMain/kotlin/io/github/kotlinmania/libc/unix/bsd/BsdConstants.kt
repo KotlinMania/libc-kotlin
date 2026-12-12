@@ -6,7 +6,7 @@ import io.github.kotlinmania.libc.CShort
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.unix.CcT
-import io.github.kotlinmania.libc.unix.bsd.freebsdlike.TcflagT
+import io.github.kotlinmania.libc.unix.bsd.apple.TcflagT
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 public val LC_ALL: CInt = 0
@@ -123,15 +123,15 @@ public val IPV6_V6ONLY: CInt = 27
 
 public val IPV6_DONTFRAG: CInt = 62
 
-public val IPTOS_ECN_NOTECT: UByte = 0x00u
+public val IPTOS_ECN_NOTECT: UByte = 0x00u.toUByte()
 
-public val IPTOS_ECN_MASK: UByte = 0x03u
+public val IPTOS_ECN_MASK: UByte = 0x03u.toUByte()
 
-public val IPTOS_ECN_ECT1: UByte = 0x01u
+public val IPTOS_ECN_ECT1: UByte = 0x01u.toUByte()
 
-public val IPTOS_ECN_ECT0: UByte = 0x02u
+public val IPTOS_ECN_ECT0: UByte = 0x02u.toUByte()
 
-public val IPTOS_ECN_CE: UByte = 0x03u
+public val IPTOS_ECN_CE: UByte = 0x03u.toUByte()
 
 public val ST_RDONLY: CUlong = 1uL
 
@@ -261,101 +261,101 @@ public val VTIME: Int = 17
 
 public val VSTATUS: Int = 18
 
-public val POSIX_VDISABLE: CcT = 0xffu
+public val POSIX_VDISABLE: CcT = 0xffu.toUByte()
 
-public val IGNBRK: TcflagT = 0x00000001u
+public val IGNBRK: TcflagT = 0x00000001uL
 
-public val BRKINT: TcflagT = 0x00000002u
+public val BRKINT: TcflagT = 0x00000002uL
 
-public val IGNPAR: TcflagT = 0x00000004u
+public val IGNPAR: TcflagT = 0x00000004uL
 
-public val PARMRK: TcflagT = 0x00000008u
+public val PARMRK: TcflagT = 0x00000008uL
 
-public val INPCK: TcflagT = 0x00000010u
+public val INPCK: TcflagT = 0x00000010uL
 
-public val ISTRIP: TcflagT = 0x00000020u
+public val ISTRIP: TcflagT = 0x00000020uL
 
-public val INLCR: TcflagT = 0x00000040u
+public val INLCR: TcflagT = 0x00000040uL
 
-public val IGNCR: TcflagT = 0x00000080u
+public val IGNCR: TcflagT = 0x00000080uL
 
-public val ICRNL: TcflagT = 0x00000100u
+public val ICRNL: TcflagT = 0x00000100uL
 
-public val IXON: TcflagT = 0x00000200u
+public val IXON: TcflagT = 0x00000200uL
 
-public val IXOFF: TcflagT = 0x00000400u
+public val IXOFF: TcflagT = 0x00000400uL
 
-public val IXANY: TcflagT = 0x00000800u
+public val IXANY: TcflagT = 0x00000800uL
 
-public val IMAXBEL: TcflagT = 0x00002000u
+public val IMAXBEL: TcflagT = 0x00002000uL
 
-public val OPOST: TcflagT = 0x1u
+public val OPOST: TcflagT = 0x1uL
 
-public val ONLCR: TcflagT = 0x2u
+public val ONLCR: TcflagT = 0x2uL
 
-public val OXTABS: TcflagT = 0x4u
+public val OXTABS: TcflagT = 0x4uL
 
-public val ONOEOT: TcflagT = 0x8u
+public val ONOEOT: TcflagT = 0x8uL
 
-public val CIGNORE: TcflagT = 0x00000001u
+public val CIGNORE: TcflagT = 0x00000001uL
 
-public val CSIZE: TcflagT = 0x00000300u
+public val CSIZE: TcflagT = 0x00000300uL
 
-public val CS5: TcflagT = 0x00000000u
+public val CS5: TcflagT = 0x00000000uL
 
-public val CS6: TcflagT = 0x00000100u
+public val CS6: TcflagT = 0x00000100uL
 
-public val CS7: TcflagT = 0x00000200u
+public val CS7: TcflagT = 0x00000200uL
 
-public val CS8: TcflagT = 0x00000300u
+public val CS8: TcflagT = 0x00000300uL
 
-public val CSTOPB: TcflagT = 0x00000400u
+public val CSTOPB: TcflagT = 0x00000400uL
 
-public val CREAD: TcflagT = 0x00000800u
+public val CREAD: TcflagT = 0x00000800uL
 
-public val PARENB: TcflagT = 0x00001000u
+public val PARENB: TcflagT = 0x00001000uL
 
-public val PARODD: TcflagT = 0x00002000u
+public val PARODD: TcflagT = 0x00002000uL
 
-public val HUPCL: TcflagT = 0x00004000u
+public val HUPCL: TcflagT = 0x00004000uL
 
-public val CLOCAL: TcflagT = 0x00008000u
+public val CLOCAL: TcflagT = 0x00008000uL
 
-public val ECHOKE: TcflagT = 0x00000001u
+public val ECHOKE: TcflagT = 0x00000001uL
 
-public val ECHOE: TcflagT = 0x00000002u
+public val ECHOE: TcflagT = 0x00000002uL
 
-public val ECHOK: TcflagT = 0x00000004u
+public val ECHOK: TcflagT = 0x00000004uL
 
-public val ECHO: TcflagT = 0x00000008u
+public val ECHO: TcflagT = 0x00000008uL
 
-public val ECHONL: TcflagT = 0x00000010u
+public val ECHONL: TcflagT = 0x00000010uL
 
-public val ECHOPRT: TcflagT = 0x00000020u
+public val ECHOPRT: TcflagT = 0x00000020uL
 
-public val ECHOCTL: TcflagT = 0x00000040u
+public val ECHOCTL: TcflagT = 0x00000040uL
 
-public val ISIG: TcflagT = 0x00000080u
+public val ISIG: TcflagT = 0x00000080uL
 
-public val ICANON: TcflagT = 0x00000100u
+public val ICANON: TcflagT = 0x00000100uL
 
-public val ALTWERASE: TcflagT = 0x00000200u
+public val ALTWERASE: TcflagT = 0x00000200uL
 
-public val IEXTEN: TcflagT = 0x00000400u
+public val IEXTEN: TcflagT = 0x00000400uL
 
-public val EXTPROC: TcflagT = 0x00000800u
+public val EXTPROC: TcflagT = 0x00000800uL
 
-public val TOSTOP: TcflagT = 0x00400000u
+public val TOSTOP: TcflagT = 0x00400000uL
 
-public val FLUSHO: TcflagT = 0x00800000u
+public val FLUSHO: TcflagT = 0x00800000uL
 
-public val NOKERNINFO: TcflagT = 0x02000000u
+public val NOKERNINFO: TcflagT = 0x02000000uL
 
-public val PENDIN: TcflagT = 0x20000000u
+public val PENDIN: TcflagT = 0x20000000uL
 
-public val NOFLSH: TcflagT = 0x80000000u
+public val NOFLSH: TcflagT = 0x80000000uL
 
-public val MDMBUF: TcflagT = 0x00100000u
+public val MDMBUF: TcflagT = 0x00100000uL
 
 public val WNOHANG: CInt = 0x00000001
 

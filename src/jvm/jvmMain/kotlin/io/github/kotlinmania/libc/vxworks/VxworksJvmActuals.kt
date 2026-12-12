@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.vxworks
 
@@ -12,8 +12,13 @@ import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
 import io.github.kotlinmania.libc.vxworks.aarch64.WcharT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAlloc
+import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
 
 private object VxworksJniBridge {
     init {
@@ -51,8 +56,25 @@ private object VxworksJniBridge {
                 return
             }
         }
-        val resourcePath = "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName"
-        val stream = VxworksJniBridge::class.java.classLoader?.getResourceAsStream(resourcePath)
+        val preferDebug =
+            System.getProperty("kotlinmania.ffi.debug", "").equals("true", ignoreCase = true) ||
+                System.getenv("KOTLINMANIA_FFI_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
+        val resourcePaths =
+            if (preferDebug) {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                )
+            } else {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                )
+            }
+        val stream =
+            resourcePaths.firstNotNullOfOrNull { path ->
+                VxworksJniBridge::class.java.classLoader?.getResourceAsStream(path)
+            }
         if (stream != null) {
             val suffix = "." + libFileName.substringAfterLast('.')
             val extracted =
@@ -1068,6 +1090,9 @@ private object VxworksJniBridge {
     external fun libcVxworksKill(pid: Int, signo: Int): Int
 
     @JvmStatic
+    external fun libcVxworksSigqueue(pid: Int, signo: Int, value: Long): Int
+
+    @JvmStatic
     external fun libcVxworksTaskKill(taskId: Int, signo: Int): Int
 
     @JvmStatic
@@ -1113,31 +1138,31 @@ private object VxworksJniBridge {
     external fun libcVxworksRandSecure(): Int
 
     @JvmStatic
-    external fun libcVxworksMqOpen(name: Long, oflag: Int, kmVac: Int, kmVa0: Long, kmVa1: Long, kmVa2: Long, kmVa3: Long): Long
+    external fun libcVxworksMqOpen(name: Long, oflag: Int, kmVac: Int, kmVa0: Long, kmVa1: Long, kmVa2: Long, kmVa3: Long): Int
 
     @JvmStatic
-    external fun libcVxworksMqClose(mqd: Long): Int
+    external fun libcVxworksMqClose(mqd: Int): Int
 
     @JvmStatic
     external fun libcVxworksMqUnlink(name: Long): Int
 
     @JvmStatic
-    external fun libcVxworksMqReceive(mqd: Long, msgPtr: Long, msgLen: Long, msgPrio: Long): Long
+    external fun libcVxworksMqReceive(mqd: Int, msgPtr: Long, msgLen: Long, msgPrio: Long): Long
 
     @JvmStatic
-    external fun libcVxworksMqTimedreceive(mqd: Long, msgPtr: Long, msgLen: Long, msgPrio: Long, absTimeout: Long): Long
+    external fun libcVxworksMqTimedreceive(mqd: Int, msgPtr: Long, msgLen: Long, msgPrio: Long, absTimeout: Long): Long
 
     @JvmStatic
-    external fun libcVxworksMqSend(mqd: Long, msgPtr: Long, msgLen: Long, msgPrio: Int): Int
+    external fun libcVxworksMqSend(mqd: Int, msgPtr: Long, msgLen: Long, msgPrio: Int): Int
 
     @JvmStatic
-    external fun libcVxworksMqTimedsend(mqd: Long, msgPtr: Long, msgLen: Long, msgPrio: Int, absTimeout: Long): Int
+    external fun libcVxworksMqTimedsend(mqd: Int, msgPtr: Long, msgLen: Long, msgPrio: Int, absTimeout: Long): Int
 
     @JvmStatic
-    external fun libcVxworksMqGetattr(mqd: Long, attr: Long): Int
+    external fun libcVxworksMqGetattr(mqd: Int, attr: Long): Int
 
     @JvmStatic
-    external fun libcVxworksMqSetattr(mqd: Long, newattr: Long, oldattr: Long): Int
+    external fun libcVxworksMqSetattr(mqd: Int, newattr: Long, oldattr: Long): Int
 
     @JvmStatic
     external fun libcVxworksVxCpuEnabledGet(): Int
@@ -1317,16 +1342,16 @@ public actual fun free(p: MutPtr) {
 
 public actual fun abort(): Nothing {
     VxworksJniBridge.libcVxworksAbort()
-    error("Unreachable noreturn C function abort")
+    kmAbort()
 }
 
 public actual fun exit(status: CInt): Nothing {
     VxworksJniBridge.libcVxworksExit(status)
-    error("Unreachable noreturn C function exit")
+    kmAbort()
 }
 
-public actual fun atexit(cb: AtexitCbCallback): CInt =
-    VxworksJniBridge.libcVxworksAtexit(0L)
+public actual fun atexit(cb: CFnPtr): CInt =
+    VxworksJniBridge.libcVxworksAtexit(cb.rawAddress)
 
 public actual fun system(s: ConstPtr): CInt =
     VxworksJniBridge.libcVxworksSystem(s.rawAddress)
@@ -1610,7 +1635,7 @@ public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
 
 public actual fun pthreadExit(value: MutPtr): Nothing {
     VxworksJniBridge.libcVxworksPthreadExit(value.rawAddress)
-    error("Unreachable noreturn C function pthreadExit")
+    kmAbort()
 }
 
 public actual fun pthreadAttrSetdetachstate(attr: MutPtr, state: CInt): CInt =
@@ -1802,8 +1827,8 @@ public actual fun pthreadAttrGetstacksize(attr: ConstPtr, size: MutPtr): CInt =
 public actual fun pthreadAttrInit(attr: MutPtr): CInt =
     VxworksJniBridge.libcVxworksPthreadAttrInit(attr.rawAddress)
 
-public actual fun pthreadCreate(pThread: MutPtr, pAttr: ConstPtr, startRoutine: PthreadCreateStartRoutineCallback, value: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadCreate(pThread.rawAddress, pAttr.rawAddress, 0L, value.rawAddress)
+public actual fun pthreadCreate(pThread: MutPtr, pAttr: ConstPtr, startRoutine: CFnPtr, value: MutPtr): CInt =
+    VxworksJniBridge.libcVxworksPthreadCreate(pThread.rawAddress, pAttr.rawAddress, startRoutine.rawAddress, value.rawAddress)
 
 public actual fun pthreadSetschedparam(native: PthreadT, policy: CInt, param: ConstPtr): CInt =
     VxworksJniBridge.libcVxworksPthreadSetschedparam(native.toLong(), policy, param.rawAddress)
@@ -1823,8 +1848,8 @@ public actual fun pthreadAttrDestroy(thread: MutPtr): CInt =
 public actual fun pthreadDetach(thread: PthreadT): CInt =
     VxworksJniBridge.libcVxworksPthreadDetach(thread.toLong())
 
-public actual fun pthreadAtfork(prepare: AtexitCbCallback?, parent: AtexitCbCallback?, child: AtexitCbCallback?): CInt =
-    VxworksJniBridge.libcVxworksPthreadAtfork(0L, 0L, 0L)
+public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
+    VxworksJniBridge.libcVxworksPthreadAtfork((prepare?.rawAddress ?: 0L), (parent?.rawAddress ?: 0L), (child?.rawAddress ?: 0L))
 
 public actual fun fstat(fildes: CInt, buf: MutPtr): CInt =
     VxworksJniBridge.libcVxworksFstat(fildes, buf.rawAddress)
@@ -1910,8 +1935,8 @@ public actual fun pthreadRwlockTimedwrlock(attr: MutPtr, host: ConstPtr): CInt =
 public actual fun pthreadRwlockUnlock(attr: MutPtr): CInt =
     VxworksJniBridge.libcVxworksPthreadRwlockUnlock(attr.rawAddress)
 
-public actual fun pthreadKeyCreate(key: MutPtr, dtor: PthreadKeyCreateDtorCallback?): CInt =
-    VxworksJniBridge.libcVxworksPthreadKeyCreate(key.rawAddress, 0L)
+public actual fun pthreadKeyCreate(key: MutPtr, dtor: CFnPtr?): CInt =
+    VxworksJniBridge.libcVxworksPthreadKeyCreate(key.rawAddress, (dtor?.rawAddress ?: 0L))
 
 public actual fun pthreadKeyDelete(key: PthreadKeyT): CInt =
     VxworksJniBridge.libcVxworksPthreadKeyDelete(key.toLong())
@@ -2157,8 +2182,20 @@ public actual fun pthreadSigmask(how: CInt, set: ConstPtr, oset: MutPtr): CInt =
 public actual fun kill(pid: PidT, signo: CInt): CInt =
     VxworksJniBridge.libcVxworksKill(pid, signo)
 
-public actual fun sigqueue(pid: PidT, signo: CInt, value: Sigval): CInt =
-    0
+public actual fun sigqueue(pid: PidT, signo: CInt, value: Sigval): CInt {
+    val valueLayout = Sigval.typeLayout()
+    val valueSize = maxOf(1L, valueLayout.sizeBytes)
+    val valueAlign = maxOf(1L, valueLayout.alignBytes)
+    var valueAddr = 0L
+    try {
+        valueAddr = kmAlloc(valueSize, valueAlign)
+        valueLayout.writeNative(valueAddr, value)
+        val kmResult = VxworksJniBridge.libcVxworksSigqueue(pid, signo, valueAddr)
+        return kmResult
+    } finally {
+        if (valueAddr != 0L) kmDealloc(valueAddr, valueSize, valueAlign)
+    }
+}
 
 public actual fun taskKill(taskId: TaskId, signo: CInt): CInt =
     VxworksJniBridge.libcVxworksTaskKill(taskId, signo)
@@ -2206,31 +2243,31 @@ public actual fun randSecure(): CInt =
     VxworksJniBridge.libcVxworksRandSecure()
 
 public actual fun mqOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MqdT =
-    VxworksJniBridge.libcVxworksMqOpen(name.rawAddress, oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toInt()
+    VxworksJniBridge.libcVxworksMqOpen(name.rawAddress, oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
 
 public actual fun mqClose(mqd: MqdT): CInt =
-    VxworksJniBridge.libcVxworksMqClose(mqd.toLong())
+    VxworksJniBridge.libcVxworksMqClose(mqd)
 
 public actual fun mqUnlink(name: ConstPtr): CInt =
     VxworksJniBridge.libcVxworksMqUnlink(name.rawAddress)
 
 public actual fun mqReceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr): SsizeT =
-    VxworksJniBridge.libcVxworksMqReceive(mqd.toLong(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress)
+    VxworksJniBridge.libcVxworksMqReceive(mqd, msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress)
 
 public actual fun mqTimedreceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr, absTimeout: ConstPtr): SsizeT =
-    VxworksJniBridge.libcVxworksMqTimedreceive(mqd.toLong(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress, absTimeout.rawAddress)
+    VxworksJniBridge.libcVxworksMqTimedreceive(mqd, msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress, absTimeout.rawAddress)
 
 public actual fun mqSend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint): CInt =
-    VxworksJniBridge.libcVxworksMqSend(mqd.toLong(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt())
+    VxworksJniBridge.libcVxworksMqSend(mqd, msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt())
 
 public actual fun mqTimedsend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint, absTimeout: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksMqTimedsend(mqd.toLong(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt(), absTimeout.rawAddress)
+    VxworksJniBridge.libcVxworksMqTimedsend(mqd, msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt(), absTimeout.rawAddress)
 
 public actual fun mqGetattr(mqd: MqdT, attr: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksMqGetattr(mqd.toLong(), attr.rawAddress)
+    VxworksJniBridge.libcVxworksMqGetattr(mqd, attr.rawAddress)
 
 public actual fun mqSetattr(mqd: MqdT, newattr: ConstPtr, oldattr: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksMqSetattr(mqd.toLong(), newattr.rawAddress, oldattr.rawAddress)
+    VxworksJniBridge.libcVxworksMqSetattr(mqd, newattr.rawAddress, oldattr.rawAddress)
 
 public actual fun vxCpuEnabledGet(): CpusetT =
     VxworksJniBridge.libcVxworksVxCpuEnabledGet().toUInt()

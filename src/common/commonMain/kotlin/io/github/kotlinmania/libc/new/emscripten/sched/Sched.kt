@@ -5,79 +5,89 @@ import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CLong
 import io.github.kotlinmania.libc.unix.linuxlike.emscripten.TimeT
+import io.github.kotlinmania.rustlang.core.mem.FieldSpec
+import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
-import io.github.kotlinmania.rustlang.core.mem.TypeLayout
+import io.github.kotlinmania.rustlang.core.mem.ReprKind
+import io.github.kotlinmania.rustlang.core.mem.StructLayout
+import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
 
-public data class CAnonSchedParamReserved2(
-    public var reserved1: TimeT = 0L,
-    public var reserved2: CLong = 0L,
+public open class CAnonSchedParamReserved2(
+    public var reserved1: TimeT,
+    public var reserved2: CLong,
 ) {
+    public open fun clone(): CAnonSchedParamReserved2 = CAnonSchedParamReserved2(reserved1, reserved2)
+
+    override fun toString(): String = "CAnonSchedParamReserved2(reserved1=$reserved1, reserved2=$reserved2)"
+
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<CAnonSchedParamReserved2> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<CAnonSchedParamReserved2> {
-                override val alignBytes: Long = 8L
-                override val sizeBytes: Long = 16L
-                override fun readNative(addr: Long): CAnonSchedParamReserved2 =
+        public val TYPE_LAYOUT: StructTypeLayout<CAnonSchedParamReserved2> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "CAnonSchedParamReserved2",
+                    fields =
+                        listOf(
+                            FieldSpec("reserved1", 8L, 8L),
+                            FieldSpec("reserved2", 8L, 8L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
                     CAnonSchedParamReserved2(
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr + 8L),
+                        (PrimitiveLayouts.I64).readNative(addr),
+                        (PrimitiveLayouts.I64).readNative(addr + 8L),
                     )
-                override fun writeNative(addr: Long, value: CAnonSchedParamReserved2) {
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr, value.reserved1)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr + 8L, value.reserved2)
-                }
-            }
+                },
+                { addr, value ->
+                    (PrimitiveLayouts.I64).writeNative(addr, value.reserved1)
+                    (PrimitiveLayouts.I64).writeNative(addr + 8L, value.reserved2)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<CAnonSchedParamReserved2> = TYPE_LAYOUT
     }
 }
 
-public data class SchedParam(
-    public var schedPriority: CInt = 0,
-    public var reserved1: CInt = 0,
-    public var reserved2: LongArray = LongArray(4),
-    public var reserved3: CInt = 0,
+public open class SchedParam(
+    public var schedPriority: CInt,
+    public var reserved1: CInt,
+    public var reserved2: LongArray,
+    public var reserved3: CInt,
 ) {
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is SchedParam) return false
-        if (this.schedPriority != other.schedPriority) return false
-        if (this.reserved1 != other.reserved1) return false
-        if (!this.reserved2.contentEquals(other.reserved2)) return false
-        if (this.reserved3 != other.reserved3) return false
-        return true
-    }
+    public open fun clone(): SchedParam = SchedParam(schedPriority, reserved1, reserved2, reserved3)
 
-    override fun hashCode(): Int {
-        var result = this.schedPriority.hashCode()
-        result = 31 * result + this.reserved1.hashCode()
-        result = 31 * result + this.reserved2.contentHashCode()
-        result = 31 * result + this.reserved3.hashCode()
-        return result
-    }
+    override fun toString(): String = "SchedParam(schedPriority=$schedPriority, reserved1=$reserved1, reserved2=$reserved2, reserved3=$reserved3)"
 
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<SchedParam> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<SchedParam> {
-                override val alignBytes: Long = 8L
-                override val sizeBytes: Long = 48L
-                override fun readNative(addr: Long): SchedParam =
+        public val TYPE_LAYOUT: StructTypeLayout<SchedParam> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "SchedParam",
+                    fields =
+                        listOf(
+                            FieldSpec("schedPriority", 4L, 4L),
+                            FieldSpec("reserved1", 4L, 4L),
+                            FieldSpec("reserved2", 32L, 8L),
+                            FieldSpec("reserved3", 4L, 4L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
                     SchedParam(
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 4L),
-                        (
-                            io.github.kotlinmania.rustlang.core.mem
-                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64, (4).toInt())
-                        ).readNative(addr + 8L).toLongArray(),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 40L),
+                        (PrimitiveLayouts.I32).readNative(addr),
+                        (PrimitiveLayouts.I32).readNative(addr + 4L),
+                        (PrimitiveArrayLayouts.longArray(4)).readNative(addr + 8L),
+                        (PrimitiveLayouts.I32).readNative(addr + 40L),
                     )
-                override fun writeNative(addr: Long, value: SchedParam) {
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr, value.schedPriority)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 4L, value.reserved1)
-                    (
-                        io.github.kotlinmania.rustlang.core.mem
-                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64, (4).toInt())
-                    ).writeNative(addr + 8L, value.reserved2.toList())
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 40L, value.reserved3)
-                }
-            }
+                },
+                { addr, value ->
+                    (PrimitiveLayouts.I32).writeNative(addr, value.schedPriority)
+                    (PrimitiveLayouts.I32).writeNative(addr + 4L, value.reserved1)
+                    (PrimitiveArrayLayouts.longArray(4)).writeNative(addr + 8L, value.reserved2)
+                    (PrimitiveLayouts.I32).writeNative(addr + 40L, value.reserved3)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<SchedParam> = TYPE_LAYOUT
     }
 }

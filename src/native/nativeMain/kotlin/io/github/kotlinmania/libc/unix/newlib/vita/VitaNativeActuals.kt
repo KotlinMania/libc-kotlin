@@ -1,4 +1,4 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.newlib.vita
 
@@ -24,9 +24,11 @@ import io.github.kotlinmania.libc.unix.newlib.vita.cinterop.libcUnixNewlibVitaRe
 import io.github.kotlinmania.libc.unix.newlib.vita.cinterop.libcUnixNewlibVitaRecvmsg
 import io.github.kotlinmania.libc.unix.newlib.vita.cinterop.libcUnixNewlibVitaSendmsg
 import io.github.kotlinmania.libc.unix.newlib.vita.cinterop.libcUnixNewlibVitaWritev
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
@@ -44,8 +46,8 @@ public actual fun sendmsg(s: CInt, msg: ConstPtr, flags: CInt): SsizeT =
 public actual fun recvmsg(s: CInt, msg: MutPtr, flags: CInt): SsizeT =
     libcUnixNewlibVitaRecvmsg(s, msg.rawAddress.toCPointer<ByteVar>(), flags)
 
-public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt =
-    libcUnixNewlibVitaPthreadCreate(native.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
+public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
+    libcUnixNewlibVitaPthreadCreate(native.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), f.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadAttrGetschedparam(attr: ConstPtr, param: MutPtr): CInt =
     libcUnixNewlibVitaPthreadAttrGetschedparam(attr.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>())
@@ -60,10 +62,10 @@ public actual fun pthreadAttrSetprocessoridNp(attr: MutPtr, processorId: CInt): 
     libcUnixNewlibVitaPthreadAttrSetprocessoridNp(attr.rawAddress.toCPointer<ByteVar>(), processorId)
 
 public actual fun pthreadGetschedparam(native: PthreadT, policy: MutPtr, param: MutPtr): CInt =
-    libcUnixNewlibVitaPthreadGetschedparam(native.toLong().toCPointer<ByteVar>(), policy.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>())
+    libcUnixNewlibVitaPthreadGetschedparam(native, policy.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadSetschedparam(native: PthreadT, policy: CInt, param: ConstPtr): CInt =
-    libcUnixNewlibVitaPthreadSetschedparam(native.toLong().toCPointer<ByteVar>(), policy, param.rawAddress.toCPointer<ByteVar>())
+    libcUnixNewlibVitaPthreadSetschedparam(native, policy, param.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadCondattrGetclock(attr: ConstPtr, clockId: MutPtr): CInt =
     libcUnixNewlibVitaPthreadCondattrGetclock(attr.rawAddress.toCPointer<ByteVar>(), clockId.rawAddress.toCPointer<ByteVar>())

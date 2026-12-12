@@ -6,12 +6,9 @@ import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.newlib.ClockidT
 import io.github.kotlinmania.libc.unix.newlib.PthreadT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-
-public fun interface PthreadCreateFCallback {
-    public operator fun invoke(arg0: MutPtr): MutPtr
-}
 
 public expect fun futimens(fd: CInt, times: ConstPtr): CInt
 
@@ -23,7 +20,7 @@ public expect fun sendmsg(s: CInt, msg: ConstPtr, flags: CInt): SsizeT
 
 public expect fun recvmsg(s: CInt, msg: MutPtr, flags: CInt): SsizeT
 
-public expect fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt
+public expect fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt
 
 public expect fun pthreadAttrGetschedparam(attr: ConstPtr, param: MutPtr): CInt
 

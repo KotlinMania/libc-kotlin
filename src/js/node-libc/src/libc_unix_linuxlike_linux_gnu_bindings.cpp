@@ -31,7 +31,7 @@ extern KmNapiRegistrarNode* km_napi_registrar_head;
 
 namespace {
 
-static int64_t km_napi_arg_i64(const Napi::Value& v) {
+[[maybe_unused]] static inline int64_t km_napi_arg_i64(const Napi::Value& v) {
     if (v.IsNull() || v.IsUndefined()) return 0;
     if (v.IsString()) {
         std::string s = v.As<Napi::String>().Utf8Value();
@@ -41,7 +41,7 @@ static int64_t km_napi_arg_i64(const Napi::Value& v) {
     return 0;
 }
 
-static uint64_t km_napi_arg_u64(const Napi::Value& v) {
+[[maybe_unused]] static inline uint64_t km_napi_arg_u64(const Napi::Value& v) {
     if (v.IsNull() || v.IsUndefined()) return 0;
     if (v.IsString()) {
         std::string s = v.As<Napi::String>().Utf8Value();
@@ -50,6 +50,36 @@ static uint64_t km_napi_arg_u64(const Napi::Value& v) {
     if (v.IsNumber()) return static_cast<uint64_t>(v.As<Napi::Number>().Int64Value());
     return 0;
 }
+
+typedef struct km_v_Sigval {
+    void* m0;
+} km_v_Sigval_t;
+
+typedef struct km_v_Mallinfo {
+    int m0;
+    int m1;
+    int m2;
+    int m3;
+    int m4;
+    int m5;
+    int m6;
+    int m7;
+    int m8;
+    int m9;
+} km_v_Mallinfo_t;
+
+typedef struct km_v_Mallinfo2 {
+    uint64_t m0;
+    uint64_t m1;
+    uint64_t m2;
+    uint64_t m3;
+    uint64_t m4;
+    uint64_t m5;
+    uint64_t m6;
+    uint64_t m7;
+    uint64_t m8;
+    uint64_t m9;
+} km_v_Mallinfo2_t;
 
 static Napi::Value libcUnixLinuxlikeLinuxGnuFgetspentR_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
@@ -1834,11 +1864,46 @@ static Napi::Value libcUnixLinuxlikeLinuxGnuPthreadRwlockattrSetkindNp_napi(cons
     return Napi::Number::New(km_env, static_cast<int32_t>(km_res));
 }
 
+static Napi::Value libcUnixLinuxlikeLinuxGnuPthreadSigqueue_napi(const Napi::CallbackInfo& km_info) {
+    Napi::Env km_env = km_info.Env();
+    uint64_t thread = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
+    int32_t sig = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
+    void* value = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
+    typedef int32_t (*km_fn_t)(uint64_t, int32_t, km_v_Sigval_t);
+    static km_fn_t km_fn_ptr = nullptr;
+#ifdef _WIN32
+    if (km_fn_ptr == nullptr) {
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == nullptr) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "pthread_sigqueue")));
+        if (km_fn_ptr == nullptr && km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "_pthread_sigqueue")));
+        if (km_fn_ptr == nullptr) {
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == nullptr) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "pthread_sigqueue")));
+            if (km_fn_ptr == nullptr && km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "_pthread_sigqueue")));
+        }
+    }
+#else
+    if (km_fn_ptr == nullptr) {
+        km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "pthread_sigqueue"));
+    }
+#endif
+    int32_t km_res;
+    if (km_fn_ptr != nullptr) {
+        km_res = km_fn_ptr(thread, sig, *(km_v_Sigval_t*)value);
+    } else {
+        errno = ENOSYS;
+        km_res = ENOSYS;
+    }
+    return Napi::Number::New(km_env, static_cast<int32_t>(km_res));
+}
+
 static Napi::Value libcUnixLinuxlikeLinuxGnuPthreadTryjoinNp_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    void* thread = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
+    uint64_t thread = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     void* retval = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
-    typedef int32_t (*km_fn_t)(void*, void*);
+    typedef int32_t (*km_fn_t)(uint64_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1870,10 +1935,10 @@ static Napi::Value libcUnixLinuxlikeLinuxGnuPthreadTryjoinNp_napi(const Napi::Ca
 
 static Napi::Value libcUnixLinuxlikeLinuxGnuPthreadTimedjoinNp_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    void* thread = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
+    uint64_t thread = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     void* retval = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     void* abstime = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef int32_t (*km_fn_t)(void*, void*, void*);
+    typedef int32_t (*km_fn_t)(uint64_t, void*, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1901,6 +1966,68 @@ static Napi::Value libcUnixLinuxlikeLinuxGnuPthreadTimedjoinNp_napi(const Napi::
         km_res = ENOSYS;
     }
     return Napi::Number::New(km_env, static_cast<int32_t>(km_res));
+}
+
+static Napi::Value libcUnixLinuxlikeLinuxGnuMallinfo_napi(const Napi::CallbackInfo& km_info) {
+    Napi::Env km_env = km_info.Env();
+    void* km_ret = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
+    typedef km_v_Mallinfo_t (*km_fn_t)(void);
+    static km_fn_t km_fn_ptr = nullptr;
+#ifdef _WIN32
+    if (km_fn_ptr == nullptr) {
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == nullptr) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "mallinfo")));
+        if (km_fn_ptr == nullptr && km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "_mallinfo")));
+        if (km_fn_ptr == nullptr) {
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == nullptr) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "mallinfo")));
+            if (km_fn_ptr == nullptr && km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "_mallinfo")));
+        }
+    }
+#else
+    if (km_fn_ptr == nullptr) {
+        km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "mallinfo"));
+    }
+#endif
+    if (km_fn_ptr != nullptr) {
+        *(km_v_Mallinfo_t*)km_ret = km_fn_ptr();
+    } else {
+        errno = ENOSYS;
+    }
+    return km_env.Undefined();
+}
+
+static Napi::Value libcUnixLinuxlikeLinuxGnuMallinfo2_napi(const Napi::CallbackInfo& km_info) {
+    Napi::Env km_env = km_info.Env();
+    void* km_ret = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
+    typedef km_v_Mallinfo2_t (*km_fn_t)(void);
+    static km_fn_t km_fn_ptr = nullptr;
+#ifdef _WIN32
+    if (km_fn_ptr == nullptr) {
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == nullptr) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "mallinfo2")));
+        if (km_fn_ptr == nullptr && km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "_mallinfo2")));
+        if (km_fn_ptr == nullptr) {
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == nullptr) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "mallinfo2")));
+            if (km_fn_ptr == nullptr && km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "_mallinfo2")));
+        }
+    }
+#else
+    if (km_fn_ptr == nullptr) {
+        km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "mallinfo2"));
+    }
+#endif
+    if (km_fn_ptr != nullptr) {
+        *(km_v_Mallinfo2_t*)km_ret = km_fn_ptr();
+    } else {
+        errno = ENOSYS;
+    }
+    return km_env.Undefined();
 }
 
 static Napi::Value libcUnixLinuxlikeLinuxGnuMallocStats_napi(const Napi::CallbackInfo& km_info) {
@@ -3033,9 +3160,9 @@ static Napi::Value libcUnixLinuxlikeLinuxGnuCloseRange_napi(const Napi::Callback
 
 static Napi::Value libcUnixLinuxlikeLinuxGnuMqNotify_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    void* mqdes = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
+    int32_t mqdes = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* sevp = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
-    typedef int32_t (*km_fn_t)(void*, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3224,8 +3351,11 @@ static void register_unix_linuxlike_linux_gnu_napi(Napi::Env env, Napi::Object e
     exports.Set("libcUnixLinuxlikeLinuxGnuSetpriority", Napi::Function::New(env, libcUnixLinuxlikeLinuxGnuSetpriority_napi));
     exports.Set("libcUnixLinuxlikeLinuxGnuPthreadRwlockattrGetkindNp", Napi::Function::New(env, libcUnixLinuxlikeLinuxGnuPthreadRwlockattrGetkindNp_napi));
     exports.Set("libcUnixLinuxlikeLinuxGnuPthreadRwlockattrSetkindNp", Napi::Function::New(env, libcUnixLinuxlikeLinuxGnuPthreadRwlockattrSetkindNp_napi));
+    exports.Set("libcUnixLinuxlikeLinuxGnuPthreadSigqueue", Napi::Function::New(env, libcUnixLinuxlikeLinuxGnuPthreadSigqueue_napi));
     exports.Set("libcUnixLinuxlikeLinuxGnuPthreadTryjoinNp", Napi::Function::New(env, libcUnixLinuxlikeLinuxGnuPthreadTryjoinNp_napi));
     exports.Set("libcUnixLinuxlikeLinuxGnuPthreadTimedjoinNp", Napi::Function::New(env, libcUnixLinuxlikeLinuxGnuPthreadTimedjoinNp_napi));
+    exports.Set("libcUnixLinuxlikeLinuxGnuMallinfo", Napi::Function::New(env, libcUnixLinuxlikeLinuxGnuMallinfo_napi));
+    exports.Set("libcUnixLinuxlikeLinuxGnuMallinfo2", Napi::Function::New(env, libcUnixLinuxlikeLinuxGnuMallinfo2_napi));
     exports.Set("libcUnixLinuxlikeLinuxGnuMallocStats", Napi::Function::New(env, libcUnixLinuxlikeLinuxGnuMallocStats_napi));
     exports.Set("libcUnixLinuxlikeLinuxGnuMallocInfo", Napi::Function::New(env, libcUnixLinuxlikeLinuxGnuMallocInfo_napi));
     exports.Set("libcUnixLinuxlikeLinuxGnuMallocUsableSize", Napi::Function::New(env, libcUnixLinuxlikeLinuxGnuMallocUsableSize_napi));

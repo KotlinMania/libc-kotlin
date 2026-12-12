@@ -1,4 +1,4 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.linuxlike.linux.musl.b64.wasm32.wali
 
@@ -145,6 +145,7 @@ import io.github.kotlinmania.libc.unix.linuxlike.linux.musl.b64.wasm32.wali.cint
 import io.github.kotlinmania.libc.unix.linuxlike.linux.musl.b64.wasm32.wali.cinterop.libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysWait4
 import io.github.kotlinmania.libc.unix.linuxlike.linux.musl.b64.wasm32.wali.cinterop.libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysWrite
 import io.github.kotlinmania.libc.unix.linuxlike.linux.musl.b64.wasm32.wali.cinterop.libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysWritev
+import kotlinx.cinterop.ExperimentalForeignApi
 
 public actual fun syscallSysRead(a1: Int, a2: Int, a3: UInt): CLong =
     libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysRead(a1, a2, a3)

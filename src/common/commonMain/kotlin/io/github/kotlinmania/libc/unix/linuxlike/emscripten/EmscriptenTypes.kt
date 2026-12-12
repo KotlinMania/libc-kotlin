@@ -77,7 +77,7 @@ public typealias Statvfs64 = Statvfs
 
 public typealias Dirent64 = Dirent
 
-public class Fpos64T(
+public open class Fpos64T(
     public val handle: Long = -1L,
 ) {
     public val ptr: Long get() = handle

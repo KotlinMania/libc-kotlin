@@ -4,9 +4,10 @@ package io.github.kotlinmania.libc.new.common.posix.pthread
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CUint
-import io.github.kotlinmania.libc.new.qurt.ClockidT
-import io.github.kotlinmania.libc.new.qurt.PthreadT
-import io.github.kotlinmania.libc.new.qurt.SizeT
+import io.github.kotlinmania.libc.unix.SizeT
+import io.github.kotlinmania.libc.unix.bsd.apple.ClockidT
+import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.PthreadT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -14,15 +15,7 @@ import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 //
 // <https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/pthread.h.html>
 
-public fun interface PthreadAtforkPrepareCallback {
-    public operator fun invoke()
-}
-
-public fun interface PthreadCreateFCallback {
-    public operator fun invoke(arg0: MutPtr): MutPtr
-}
-
-public expect fun pthreadAtfork(prepare: PthreadAtforkPrepareCallback?, parent: PthreadAtforkPrepareCallback?, child: PthreadAtforkPrepareCallback?): CInt
+public expect fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt
 
 public expect fun pthreadAttrGetguardsize(attr: ConstPtr, guardsize: MutPtr): CInt
 
@@ -68,7 +61,7 @@ public expect fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt
 
 public expect fun pthreadCondattrSetpshared(attr: MutPtr, pshared: CInt): CInt
 
-public expect fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt
+public expect fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt
 
 public expect fun pthreadGetcpuclockid(thread: PthreadT, clkId: MutPtr): CInt
 
@@ -99,7 +92,7 @@ public expect fun pthreadRwlockattrGetpshared(attr: ConstPtr, value: MutPtr): CI
 public expect fun pthreadRwlockattrSetpshared(attr: MutPtr, value: CInt): CInt
 
 // Note(1.0): These shoul be combined to the version that takes an optional unchecked function.
-public expect fun pthreadOnce(control: MutPtr, routine: PthreadAtforkPrepareCallback): CInt
+public expect fun pthreadOnce(control: MutPtr, routine: CFnPtr): CInt
 
 public expect fun pthreadSetschedparam(native: PthreadT, policy: CInt, param: ConstPtr): CInt
 

@@ -24,38 +24,40 @@ import io.github.kotlinmania.libc.unix.bsd.freebsdlike.PROT_READ
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.PROT_WRITE
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.aarch64.ALIGNBYTES
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.freebsd11.DevT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.mem.NativeHandleTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+import io.github.kotlinmania.rustlang.core.mem.rustDerefPtr
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
+import io.github.kotlinmania.rustlang.core.num.countOnes
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-
-public fun interface MallocStatsPrintWriteCbCallback {
-    public operator fun invoke(arg0: MutPtr, arg1: ConstPtr)
-}
+import io.github.kotlinmania.rustlang.core.ptr.constptr.isNull
+import io.github.kotlinmania.rustlang.core.ptr.mutptr.add
 
 public fun mapAligned(a: CInt): CInt = a shl 24
 
-public fun align(p: Int): Int = (p + ALIGNBYTES) and ALIGNBYTES.inv()
+internal fun align(p: Int): Int = (p + ALIGNBYTES) and ALIGNBYTES.inv()
 
 // sys/cpuset.h
-public fun cmsgData(cmsg: ConstPtr): MutPtr = MutPtr(((MutPtr(cmsg.rawAddress, cmsg.rawMeta))).rawAddress + ((align(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout()))).toLong() * (PrimitiveLayouts.U8).strideBytes))
+public fun cmsgData(cmsg: ConstPtr): MutPtr = (MutPtr(cmsg.rawAddress, cmsg.rawMeta)).add(align(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())), PrimitiveLayouts.U8)
 
-public fun cmsgLen(length: CUint): CUint = align(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())).toUInt() + length
+public fun cmsgLen(length: CUint): CUint = align(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())).toUInt() + length
 
 public fun cmsgNxthdr(mhdr: ConstPtr, cmsg: ConstPtr): MutPtr {
-    if (((cmsg).rawAddress == 0L)) {
+    if (cmsg.isNull()) {
         return cmsgFirsthdr(mhdr)
     }
-    val next = cmsg.rawAddress.toInt() + align(((Cmsghdr.typeLayout()).readNative((cmsg).rawAddress).cmsgLen).toInt()) + align(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout()))
-    val max = ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControl).rawAddress.toInt() + ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControllen).toInt()
+    val next = cmsg.rawAddress.toInt() + align((rustDerefPtr<Cmsghdr>(cmsg).cmsgLen).toInt()) + align(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>()))
+    val max = (rustDerefPtr<Msghdr>(mhdr).msgControl).rawAddress.toInt() + (rustDerefPtr<Msghdr>(mhdr).msgControllen).toInt()
     return if (next > max) {
         MutPtr(0L)
     } else {
-        MutPtr((cmsg.rawAddress.toInt() + align(((Cmsghdr.typeLayout()).readNative((cmsg).rawAddress).cmsgLen).toInt())).toLong())
+        MutPtr((cmsg.rawAddress.toInt() + align((rustDerefPtr<Cmsghdr>(cmsg).cmsgLen).toInt())).toLong())
     }
 }
 
-public fun cmsgSpace(length: CUint): CUint = (align(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())) + align(length.toInt())).toUInt()
+public fun cmsgSpace(length: CUint): CUint = (align(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())) + align(length.toInt())).toUInt()
 
 public fun mallocxAlign(lg: CUint): CInt = ffsl(lg.toLong() - 1L)
 
@@ -70,7 +72,7 @@ public fun sockcredsize(ngrps: Int): Int {
         } else {
             0
         }
-    return sizeOf<Sockcred>(typeLayoutT = Sockcred.typeLayout()) + sizeOf<GidT>(typeLayoutT = PrimitiveLayouts.U16) * ngrps1
+    return sizeOf<Sockcred>(typeLayoutT = Sockcred.typeLayout()) + sizeOf<GidT>(typeLayoutT = PrimitiveLayouts.U32) * ngrps1
 }
 
 public fun uname(buf: MutPtr): CInt = xuname(256, MutPtr(buf.rawAddress, buf.rawMeta))
@@ -106,11 +108,11 @@ public fun cpuIsset(cpu: Int, cpuset: CpusetT): Boolean {
 }
 
 public fun cpuCount(cpuset: CpusetT): CInt {
-    var s: UInt = 0u
+    var s: kotlin.UInt = 0u
     val cpusetSize = sizeOf<CpusetT>(typeLayoutT = CpusetT.typeLayout())
     val bitsetSize = sizeOf<CLong>(typeLayoutT = PrimitiveLayouts.I64)
-    for (i in ((cpuset.bits).slice(0 until (cpusetSize / bitsetSize)))) {
-        s += i.countOneBits().toUInt()
+    for (i in ((cpuset.bits).sliceArray(0 until (cpusetSize / bitsetSize)))) {
+        s += i.countOnes()
     }
     return s.toInt()
 }
@@ -122,7 +124,7 @@ public fun sockcred2size(ngrps: Int): Int {
         } else {
             0
         }
-    return sizeOf<Sockcred2>(typeLayoutT = Sockcred2.typeLayout()) + sizeOf<GidT>(typeLayoutT = PrimitiveLayouts.U16) * ngrps1
+    return sizeOf<Sockcred2>(typeLayoutT = Sockcred2.typeLayout()) + sizeOf<GidT>(typeLayoutT = PrimitiveLayouts.U32) * ngrps1
 }
 
 public fun protMax(x: CInt): CInt = x shl 16
@@ -352,7 +354,7 @@ public expect fun capGetmode(modep: MutPtr): CInt
 
 public expect fun capFcntlsGet(fd: CInt, fcntlrightsp: MutPtr): CInt
 
-public expect fun capFcntlsLimit(fd: CInt, fcntlrights: UInt): CInt
+public expect fun capFcntlsLimit(fd: CInt, fcntlrights: kotlin.UInt): CInt
 
 public expect fun capIoctlsGet(fd: CInt, cmds: MutPtr, maxcmds: ULong): Long
 
@@ -394,7 +396,7 @@ public expect fun flsl(value: CLong): CInt
 
 public expect fun flsll(value: CLonglong): CInt
 
-public expect fun mallocStatsPrint(writeCb: MallocStatsPrintWriteCbCallback, cbopaque: MutPtr, opt: ConstPtr)
+public expect fun mallocStatsPrint(writeCb: CFnPtr, cbopaque: MutPtr, opt: ConstPtr)
 
 public expect fun mallctl(name: ConstPtr, oldp: MutPtr, oldlenp: MutPtr, newp: MutPtr, newlen: SizeT): CInt
 
@@ -522,7 +524,7 @@ public expect fun kvmGetncpus(kd: MutPtr): CInt
 
 public expect fun kvmGetpcpu(kd: MutPtr, cpu: CInt): MutPtr
 
-public expect fun kvmCounterU64Fetch(kd: MutPtr, base: CUlong): ULong
+public expect fun kvmCounterU64Fetch(kd: MutPtr, base: CUlong): kotlin.ULong
 
 public expect fun kvmGetswapinfo(kd: MutPtr, info: MutPtr, maxswap: CInt, flags: CInt): CInt
 

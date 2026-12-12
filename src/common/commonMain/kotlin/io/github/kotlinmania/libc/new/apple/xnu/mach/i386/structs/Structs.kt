@@ -6,270 +6,355 @@ package io.github.kotlinmania.libc.new.apple.xnu.mach.i386.structs
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CShort
+import io.github.kotlinmania.rustlang.core.mem.FieldSpec
+import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
-import io.github.kotlinmania.rustlang.core.mem.TypeLayout
+import io.github.kotlinmania.rustlang.core.mem.ReprKind
+import io.github.kotlinmania.rustlang.core.mem.StructLayout
+import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
 
 // Header: `i386 / _structs.h`
 //
 // <https://github.com/apple-oss-distributions/xnu/blob/main/osfmk/mach/i386/_structs.h>
 
-public data class DarwinMmstReg(
-    public var mmstReg: UByteArray = UByteArray(10),
-    public var mmstRsrv: UByteArray = UByteArray(6),
+public open class DarwinMmstReg(
+    public var mmstReg: UByteArray,
+    public var mmstRsrv: UByteArray,
 ) {
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is DarwinMmstReg) return false
-        if (!this.mmstReg.contentEquals(other.mmstReg)) return false
-        if (!this.mmstRsrv.contentEquals(other.mmstRsrv)) return false
-        return true
-    }
+    public open fun clone(): DarwinMmstReg = DarwinMmstReg(mmstReg, mmstRsrv)
 
-    override fun hashCode(): Int {
-        var result = this.mmstReg.contentHashCode()
-        result = 31 * result + this.mmstRsrv.contentHashCode()
-        return result
-    }
+    override fun toString(): String = "DarwinMmstReg(mmstReg=$mmstReg, mmstRsrv=$mmstRsrv)"
 
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<DarwinMmstReg> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<DarwinMmstReg> {
-                override val alignBytes: Long = 1L
-                override val sizeBytes: Long = 16L
-                override fun readNative(addr: Long): DarwinMmstReg =
+        public val TYPE_LAYOUT: StructTypeLayout<DarwinMmstReg> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "DarwinMmstReg",
+                    fields =
+                        listOf(
+                            FieldSpec("mmstReg", 10L, 1L),
+                            FieldSpec("mmstRsrv", 6L, 1L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
                     DarwinMmstReg(
-                        (
-                            io.github.kotlinmania.rustlang.core.mem
-                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (10).toInt())
-                        ).readNative(addr).toUByteArray(),
-                        (
-                            io.github.kotlinmania.rustlang.core.mem
-                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (6).toInt())
-                        ).readNative(addr + 10L).toUByteArray(),
+                        (PrimitiveArrayLayouts.uByteArray(10)).readNative(addr),
+                        (PrimitiveArrayLayouts.uByteArray(6)).readNative(addr + 10L),
                     )
-                override fun writeNative(addr: Long, value: DarwinMmstReg) {
-                    (
-                        io.github.kotlinmania.rustlang.core.mem
-                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (10).toInt())
-                    ).writeNative(addr, value.mmstReg.toList())
-                    (
-                        io.github.kotlinmania.rustlang.core.mem
-                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (6).toInt())
-                    ).writeNative(addr + 10L, value.mmstRsrv.toList())
-                }
-            }
+                },
+                { addr, value ->
+                    (PrimitiveArrayLayouts.uByteArray(10)).writeNative(addr, value.mmstReg)
+                    (PrimitiveArrayLayouts.uByteArray(6)).writeNative(addr + 10L, value.mmstRsrv)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<DarwinMmstReg> = TYPE_LAYOUT
     }
 }
 
-public data class DarwinXmmReg(
-    public var xmmReg: UByteArray = UByteArray(16),
+public open class DarwinXmmReg(
+    public var xmmReg: UByteArray,
 ) {
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is DarwinXmmReg) return false
-        if (!this.xmmReg.contentEquals(other.xmmReg)) return false
-        return true
-    }
+    public open fun clone(): DarwinXmmReg = DarwinXmmReg(xmmReg)
 
-    override fun hashCode(): Int = this.xmmReg.contentHashCode()
+    override fun toString(): String = "DarwinXmmReg(xmmReg=$xmmReg)"
 
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<DarwinXmmReg> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<DarwinXmmReg> {
-                override val alignBytes: Long = 1L
-                override val sizeBytes: Long = 16L
-                override fun readNative(addr: Long): DarwinXmmReg =
+        public val TYPE_LAYOUT: StructTypeLayout<DarwinXmmReg> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "DarwinXmmReg",
+                    fields =
+                        listOf(
+                            FieldSpec("xmmReg", 16L, 1L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
                     DarwinXmmReg(
-                        (
-                            io.github.kotlinmania.rustlang.core.mem
-                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (16).toInt())
-                        ).readNative(addr).toUByteArray(),
+                        (PrimitiveArrayLayouts.uByteArray(16)).readNative(addr),
                     )
-                override fun writeNative(addr: Long, value: DarwinXmmReg) {
-                    (
-                        io.github.kotlinmania.rustlang.core.mem
-                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (16).toInt())
-                    ).writeNative(addr, value.xmmReg.toList())
-                }
-            }
+                },
+                { addr, value ->
+                    (PrimitiveArrayLayouts.uByteArray(16)).writeNative(addr, value.xmmReg)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<DarwinXmmReg> = TYPE_LAYOUT
     }
 }
 
-public class DarwinX86ThreadState64(
-    public var rax: ULong = 0uL,
-    public var rbx: ULong = 0uL,
-    public var rcx: ULong = 0uL,
-    public var rdx: ULong = 0uL,
-    public var rdi: ULong = 0uL,
-    public var rsi: ULong = 0uL,
-    public var rbp: ULong = 0uL,
-    public var rsp: ULong = 0uL,
-    public var r8: ULong = 0uL,
-    public var r9: ULong = 0uL,
-    public var r10: ULong = 0uL,
-    public var r11: ULong = 0uL,
-    public var r12: ULong = 0uL,
-    public var r13: ULong = 0uL,
-    public var r14: ULong = 0uL,
-    public var r15: ULong = 0uL,
-    public var rip: ULong = 0uL,
-    public var rflags: ULong = 0uL,
-    public var cs: ULong = 0uL,
-    public var fs: ULong = 0uL,
-    public var gs: ULong = 0uL,
+public open class DarwinX86ThreadState64(
+    public var rax: ULong,
+    public var rbx: ULong,
+    public var rcx: ULong,
+    public var rdx: ULong,
+    public var rdi: ULong,
+    public var rsi: ULong,
+    public var rbp: ULong,
+    public var rsp: ULong,
+    public var r8: ULong,
+    public var r9: ULong,
+    public var r10: ULong,
+    public var r11: ULong,
+    public var r12: ULong,
+    public var r13: ULong,
+    public var r14: ULong,
+    public var r15: ULong,
+    public var rip: ULong,
+    public var rflags: ULong,
+    public var cs: ULong,
+    public var fs: ULong,
+    public var gs: ULong,
 ) {
+    public open fun clone(): DarwinX86ThreadState64 = DarwinX86ThreadState64(rax, rbx, rcx, rdx, rdi, rsi, rbp, rsp, r8, r9, r10, r11, r12, r13, r14, r15, rip, rflags, cs, fs, gs)
+
+    override fun toString(): String = "DarwinX86ThreadState64(rax=$rax, rbx=$rbx, rcx=$rcx, rdx=$rdx, rdi=$rdi, rsi=$rsi, rbp=$rbp, rsp=$rsp, r8=$r8, r9=$r9, r10=$r10, r11=$r11, r12=$r12, r13=$r13, r14=$r14, r15=$r15, rip=$rip, rflags=$rflags, cs=$cs, fs=$fs, gs=$gs)"
+
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<DarwinX86ThreadState64> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<DarwinX86ThreadState64> {
-                override val alignBytes: Long = 8L
-                override val sizeBytes: Long = 168L
-                override fun readNative(addr: Long): DarwinX86ThreadState64 =
+        public val TYPE_LAYOUT: StructTypeLayout<DarwinX86ThreadState64> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "DarwinX86ThreadState64",
+                    fields =
+                        listOf(
+                            FieldSpec("rax", 8L, 8L),
+                            FieldSpec("rbx", 8L, 8L),
+                            FieldSpec("rcx", 8L, 8L),
+                            FieldSpec("rdx", 8L, 8L),
+                            FieldSpec("rdi", 8L, 8L),
+                            FieldSpec("rsi", 8L, 8L),
+                            FieldSpec("rbp", 8L, 8L),
+                            FieldSpec("rsp", 8L, 8L),
+                            FieldSpec("r8", 8L, 8L),
+                            FieldSpec("r9", 8L, 8L),
+                            FieldSpec("r10", 8L, 8L),
+                            FieldSpec("r11", 8L, 8L),
+                            FieldSpec("r12", 8L, 8L),
+                            FieldSpec("r13", 8L, 8L),
+                            FieldSpec("r14", 8L, 8L),
+                            FieldSpec("r15", 8L, 8L),
+                            FieldSpec("rip", 8L, 8L),
+                            FieldSpec("rflags", 8L, 8L),
+                            FieldSpec("cs", 8L, 8L),
+                            FieldSpec("fs", 8L, 8L),
+                            FieldSpec("gs", 8L, 8L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
                     DarwinX86ThreadState64(
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 8L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 16L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 24L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 32L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 40L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 48L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 56L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 64L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 72L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 80L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 88L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 96L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 104L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 112L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 120L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 128L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 136L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 144L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 152L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 160L),
+                        (PrimitiveLayouts.U64).readNative(addr),
+                        (PrimitiveLayouts.U64).readNative(addr + 8L),
+                        (PrimitiveLayouts.U64).readNative(addr + 16L),
+                        (PrimitiveLayouts.U64).readNative(addr + 24L),
+                        (PrimitiveLayouts.U64).readNative(addr + 32L),
+                        (PrimitiveLayouts.U64).readNative(addr + 40L),
+                        (PrimitiveLayouts.U64).readNative(addr + 48L),
+                        (PrimitiveLayouts.U64).readNative(addr + 56L),
+                        (PrimitiveLayouts.U64).readNative(addr + 64L),
+                        (PrimitiveLayouts.U64).readNative(addr + 72L),
+                        (PrimitiveLayouts.U64).readNative(addr + 80L),
+                        (PrimitiveLayouts.U64).readNative(addr + 88L),
+                        (PrimitiveLayouts.U64).readNative(addr + 96L),
+                        (PrimitiveLayouts.U64).readNative(addr + 104L),
+                        (PrimitiveLayouts.U64).readNative(addr + 112L),
+                        (PrimitiveLayouts.U64).readNative(addr + 120L),
+                        (PrimitiveLayouts.U64).readNative(addr + 128L),
+                        (PrimitiveLayouts.U64).readNative(addr + 136L),
+                        (PrimitiveLayouts.U64).readNative(addr + 144L),
+                        (PrimitiveLayouts.U64).readNative(addr + 152L),
+                        (PrimitiveLayouts.U64).readNative(addr + 160L),
                     )
-                override fun writeNative(addr: Long, value: DarwinX86ThreadState64) {
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr, value.rax)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 8L, value.rbx)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 16L, value.rcx)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 24L, value.rdx)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 32L, value.rdi)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 40L, value.rsi)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 48L, value.rbp)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 56L, value.rsp)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 64L, value.r8)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 72L, value.r9)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 80L, value.r10)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 88L, value.r11)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 96L, value.r12)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 104L, value.r13)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 112L, value.r14)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 120L, value.r15)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 128L, value.rip)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 136L, value.rflags)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 144L, value.cs)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 152L, value.fs)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 160L, value.gs)
-                }
-            }
+                },
+                { addr, value ->
+                    (PrimitiveLayouts.U64).writeNative(addr, value.rax)
+                    (PrimitiveLayouts.U64).writeNative(addr + 8L, value.rbx)
+                    (PrimitiveLayouts.U64).writeNative(addr + 16L, value.rcx)
+                    (PrimitiveLayouts.U64).writeNative(addr + 24L, value.rdx)
+                    (PrimitiveLayouts.U64).writeNative(addr + 32L, value.rdi)
+                    (PrimitiveLayouts.U64).writeNative(addr + 40L, value.rsi)
+                    (PrimitiveLayouts.U64).writeNative(addr + 48L, value.rbp)
+                    (PrimitiveLayouts.U64).writeNative(addr + 56L, value.rsp)
+                    (PrimitiveLayouts.U64).writeNative(addr + 64L, value.r8)
+                    (PrimitiveLayouts.U64).writeNative(addr + 72L, value.r9)
+                    (PrimitiveLayouts.U64).writeNative(addr + 80L, value.r10)
+                    (PrimitiveLayouts.U64).writeNative(addr + 88L, value.r11)
+                    (PrimitiveLayouts.U64).writeNative(addr + 96L, value.r12)
+                    (PrimitiveLayouts.U64).writeNative(addr + 104L, value.r13)
+                    (PrimitiveLayouts.U64).writeNative(addr + 112L, value.r14)
+                    (PrimitiveLayouts.U64).writeNative(addr + 120L, value.r15)
+                    (PrimitiveLayouts.U64).writeNative(addr + 128L, value.rip)
+                    (PrimitiveLayouts.U64).writeNative(addr + 136L, value.rflags)
+                    (PrimitiveLayouts.U64).writeNative(addr + 144L, value.cs)
+                    (PrimitiveLayouts.U64).writeNative(addr + 152L, value.fs)
+                    (PrimitiveLayouts.U64).writeNative(addr + 160L, value.gs)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<DarwinX86ThreadState64> = TYPE_LAYOUT
     }
 }
 
-public data class DarwinX86ExceptionState64(
-    public var trapno: UShort = 0u,
-    public var cpu: UShort = 0u,
-    public var err: UInt = 0u,
-    public var faultvaddr: ULong = 0uL,
+public open class DarwinX86ExceptionState64(
+    public var trapno: UShort,
+    public var cpu: UShort,
+    public var err: UInt,
+    public var faultvaddr: ULong,
 ) {
+    public open fun clone(): DarwinX86ExceptionState64 = DarwinX86ExceptionState64(trapno, cpu, err, faultvaddr)
+
+    override fun toString(): String = "DarwinX86ExceptionState64(trapno=$trapno, cpu=$cpu, err=$err, faultvaddr=$faultvaddr)"
+
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<DarwinX86ExceptionState64> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<DarwinX86ExceptionState64> {
-                override val alignBytes: Long = 8L
-                override val sizeBytes: Long = 16L
-                override fun readNative(addr: Long): DarwinX86ExceptionState64 =
+        public val TYPE_LAYOUT: StructTypeLayout<DarwinX86ExceptionState64> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "DarwinX86ExceptionState64",
+                    fields =
+                        listOf(
+                            FieldSpec("trapno", 2L, 2L),
+                            FieldSpec("cpu", 2L, 2L),
+                            FieldSpec("err", 4L, 4L),
+                            FieldSpec("faultvaddr", 8L, 8L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
                     DarwinX86ExceptionState64(
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + 2L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 4L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 8L),
+                        (PrimitiveLayouts.U16).readNative(addr),
+                        (PrimitiveLayouts.U16).readNative(addr + 2L),
+                        (PrimitiveLayouts.U32).readNative(addr + 4L),
+                        (PrimitiveLayouts.U64).readNative(addr + 8L),
                     )
-                override fun writeNative(addr: Long, value: DarwinX86ExceptionState64) {
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr, value.trapno)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + 2L, value.cpu)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 4L, value.err)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 8L, value.faultvaddr)
-                }
-            }
+                },
+                { addr, value ->
+                    (PrimitiveLayouts.U16).writeNative(addr, value.trapno)
+                    (PrimitiveLayouts.U16).writeNative(addr + 2L, value.cpu)
+                    (PrimitiveLayouts.U32).writeNative(addr + 4L, value.err)
+                    (PrimitiveLayouts.U64).writeNative(addr + 8L, value.faultvaddr)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<DarwinX86ExceptionState64> = TYPE_LAYOUT
     }
 }
 
-public class DarwinX86FloatState64(
-    public var fpuReserved: IntArray = IntArray(2),
-    public var fpuFcw: CShort = 0,
-    public var fpuFsw: CShort = 0,
-    public var fpuFtw: UByte = 0u,
-    public var fpuRsrv1: UByte = 0u,
-    public var fpuFop: UShort = 0u,
-    public var fpuIp: UInt = 0u,
-    public var fpuCs: UShort = 0u,
-    public var fpuRsrv2: UShort = 0u,
-    public var fpuDp: UInt = 0u,
-    public var fpuDs: UShort = 0u,
-    public var fpuRsrv3: UShort = 0u,
-    public var fpuMxcsr: UInt = 0u,
-    public var fpuMxcsrmask: UInt = 0u,
-    public var fpuStmm0: DarwinMmstReg = DarwinMmstReg(),
-    public var fpuStmm1: DarwinMmstReg = DarwinMmstReg(),
-    public var fpuStmm2: DarwinMmstReg = DarwinMmstReg(),
-    public var fpuStmm3: DarwinMmstReg = DarwinMmstReg(),
-    public var fpuStmm4: DarwinMmstReg = DarwinMmstReg(),
-    public var fpuStmm5: DarwinMmstReg = DarwinMmstReg(),
-    public var fpuStmm6: DarwinMmstReg = DarwinMmstReg(),
-    public var fpuStmm7: DarwinMmstReg = DarwinMmstReg(),
-    public var fpuXmm0: DarwinXmmReg = DarwinXmmReg(),
-    public var fpuXmm1: DarwinXmmReg = DarwinXmmReg(),
-    public var fpuXmm2: DarwinXmmReg = DarwinXmmReg(),
-    public var fpuXmm3: DarwinXmmReg = DarwinXmmReg(),
-    public var fpuXmm4: DarwinXmmReg = DarwinXmmReg(),
-    public var fpuXmm5: DarwinXmmReg = DarwinXmmReg(),
-    public var fpuXmm6: DarwinXmmReg = DarwinXmmReg(),
-    public var fpuXmm7: DarwinXmmReg = DarwinXmmReg(),
-    public var fpuXmm8: DarwinXmmReg = DarwinXmmReg(),
-    public var fpuXmm9: DarwinXmmReg = DarwinXmmReg(),
-    public var fpuXmm10: DarwinXmmReg = DarwinXmmReg(),
-    public var fpuXmm11: DarwinXmmReg = DarwinXmmReg(),
-    public var fpuXmm12: DarwinXmmReg = DarwinXmmReg(),
-    public var fpuXmm13: DarwinXmmReg = DarwinXmmReg(),
-    public var fpuXmm14: DarwinXmmReg = DarwinXmmReg(),
-    public var fpuXmm15: DarwinXmmReg = DarwinXmmReg(),
+public open class DarwinX86FloatState64(
+    public var fpuReserved: IntArray,
+    public var fpuFcw: CShort,
+    public var fpuFsw: CShort,
+    public var fpuFtw: UByte,
+    public var fpuRsrv1: UByte,
+    public var fpuFop: UShort,
+    public var fpuIp: UInt,
+    public var fpuCs: UShort,
+    public var fpuRsrv2: UShort,
+    public var fpuDp: UInt,
+    public var fpuDs: UShort,
+    public var fpuRsrv3: UShort,
+    public var fpuMxcsr: UInt,
+    public var fpuMxcsrmask: UInt,
+    public var fpuStmm0: DarwinMmstReg,
+    public var fpuStmm1: DarwinMmstReg,
+    public var fpuStmm2: DarwinMmstReg,
+    public var fpuStmm3: DarwinMmstReg,
+    public var fpuStmm4: DarwinMmstReg,
+    public var fpuStmm5: DarwinMmstReg,
+    public var fpuStmm6: DarwinMmstReg,
+    public var fpuStmm7: DarwinMmstReg,
+    public var fpuXmm0: DarwinXmmReg,
+    public var fpuXmm1: DarwinXmmReg,
+    public var fpuXmm2: DarwinXmmReg,
+    public var fpuXmm3: DarwinXmmReg,
+    public var fpuXmm4: DarwinXmmReg,
+    public var fpuXmm5: DarwinXmmReg,
+    public var fpuXmm6: DarwinXmmReg,
+    public var fpuXmm7: DarwinXmmReg,
+    public var fpuXmm8: DarwinXmmReg,
+    public var fpuXmm9: DarwinXmmReg,
+    public var fpuXmm10: DarwinXmmReg,
+    public var fpuXmm11: DarwinXmmReg,
+    public var fpuXmm12: DarwinXmmReg,
+    public var fpuXmm13: DarwinXmmReg,
+    public var fpuXmm14: DarwinXmmReg,
+    public var fpuXmm15: DarwinXmmReg,
     // Note(apple): this field is actually [u8; 96], but defining it with a bigger type allows
     // us to auto-implement traits for it since the length of the array is less than 32
-    public var fpuRsrv4: UIntArray = UIntArray(24),
-    public var fpuReserved1: CInt = 0,
+    public var fpuRsrv4: UIntArray,
+    public var fpuReserved1: CInt,
 ) {
+    public open fun clone(): DarwinX86FloatState64 = DarwinX86FloatState64(fpuReserved, fpuFcw, fpuFsw, fpuFtw, fpuRsrv1, fpuFop, fpuIp, fpuCs, fpuRsrv2, fpuDp, fpuDs, fpuRsrv3, fpuMxcsr, fpuMxcsrmask, fpuStmm0, fpuStmm1, fpuStmm2, fpuStmm3, fpuStmm4, fpuStmm5, fpuStmm6, fpuStmm7, fpuXmm0, fpuXmm1, fpuXmm2, fpuXmm3, fpuXmm4, fpuXmm5, fpuXmm6, fpuXmm7, fpuXmm8, fpuXmm9, fpuXmm10, fpuXmm11, fpuXmm12, fpuXmm13, fpuXmm14, fpuXmm15, fpuRsrv4, fpuReserved1)
+
+    override fun toString(): String = "DarwinX86FloatState64(fpuReserved=$fpuReserved, fpuFcw=$fpuFcw, fpuFsw=$fpuFsw, fpuFtw=$fpuFtw, fpuRsrv1=$fpuRsrv1, fpuFop=$fpuFop, fpuIp=$fpuIp, fpuCs=$fpuCs, fpuRsrv2=$fpuRsrv2, fpuDp=$fpuDp, fpuDs=$fpuDs, fpuRsrv3=$fpuRsrv3, fpuMxcsr=$fpuMxcsr, fpuMxcsrmask=$fpuMxcsrmask, fpuStmm0=$fpuStmm0, fpuStmm1=$fpuStmm1, fpuStmm2=$fpuStmm2, fpuStmm3=$fpuStmm3, fpuStmm4=$fpuStmm4, fpuStmm5=$fpuStmm5, fpuStmm6=$fpuStmm6, fpuStmm7=$fpuStmm7, fpuXmm0=$fpuXmm0, fpuXmm1=$fpuXmm1, fpuXmm2=$fpuXmm2, fpuXmm3=$fpuXmm3, fpuXmm4=$fpuXmm4, fpuXmm5=$fpuXmm5, fpuXmm6=$fpuXmm6, fpuXmm7=$fpuXmm7, fpuXmm8=$fpuXmm8, fpuXmm9=$fpuXmm9, fpuXmm10=$fpuXmm10, fpuXmm11=$fpuXmm11, fpuXmm12=$fpuXmm12, fpuXmm13=$fpuXmm13, fpuXmm14=$fpuXmm14, fpuXmm15=$fpuXmm15, fpuRsrv4=$fpuRsrv4, fpuReserved1=$fpuReserved1)"
+
     public companion object {
-        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<DarwinX86FloatState64> =
-            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<DarwinX86FloatState64> {
-                override val alignBytes: Long = 4L
-                override val sizeBytes: Long = 524L
-                override fun readNative(addr: Long): DarwinX86FloatState64 =
+        public val TYPE_LAYOUT: StructTypeLayout<DarwinX86FloatState64> =
+            StructTypeLayout(
+                StructLayout.compute(
+                    name = "DarwinX86FloatState64",
+                    fields =
+                        listOf(
+                            FieldSpec("fpuReserved", 8L, 4L),
+                            FieldSpec("fpuFcw", 2L, 2L),
+                            FieldSpec("fpuFsw", 2L, 2L),
+                            FieldSpec("fpuFtw", 1L, 1L),
+                            FieldSpec("fpuRsrv1", 1L, 1L),
+                            FieldSpec("fpuFop", 2L, 2L),
+                            FieldSpec("fpuIp", 4L, 4L),
+                            FieldSpec("fpuCs", 2L, 2L),
+                            FieldSpec("fpuRsrv2", 2L, 2L),
+                            FieldSpec("fpuDp", 4L, 4L),
+                            FieldSpec("fpuDs", 2L, 2L),
+                            FieldSpec("fpuRsrv3", 2L, 2L),
+                            FieldSpec("fpuMxcsr", 4L, 4L),
+                            FieldSpec("fpuMxcsrmask", 4L, 4L),
+                            FieldSpec("fpuStmm0", 16L, 1L),
+                            FieldSpec("fpuStmm1", 16L, 1L),
+                            FieldSpec("fpuStmm2", 16L, 1L),
+                            FieldSpec("fpuStmm3", 16L, 1L),
+                            FieldSpec("fpuStmm4", 16L, 1L),
+                            FieldSpec("fpuStmm5", 16L, 1L),
+                            FieldSpec("fpuStmm6", 16L, 1L),
+                            FieldSpec("fpuStmm7", 16L, 1L),
+                            FieldSpec("fpuXmm0", 16L, 1L),
+                            FieldSpec("fpuXmm1", 16L, 1L),
+                            FieldSpec("fpuXmm2", 16L, 1L),
+                            FieldSpec("fpuXmm3", 16L, 1L),
+                            FieldSpec("fpuXmm4", 16L, 1L),
+                            FieldSpec("fpuXmm5", 16L, 1L),
+                            FieldSpec("fpuXmm6", 16L, 1L),
+                            FieldSpec("fpuXmm7", 16L, 1L),
+                            FieldSpec("fpuXmm8", 16L, 1L),
+                            FieldSpec("fpuXmm9", 16L, 1L),
+                            FieldSpec("fpuXmm10", 16L, 1L),
+                            FieldSpec("fpuXmm11", 16L, 1L),
+                            FieldSpec("fpuXmm12", 16L, 1L),
+                            FieldSpec("fpuXmm13", 16L, 1L),
+                            FieldSpec("fpuXmm14", 16L, 1L),
+                            FieldSpec("fpuXmm15", 16L, 1L),
+                            FieldSpec("fpuRsrv4", 96L, 4L),
+                            FieldSpec("fpuReserved1", 4L, 4L),
+                        ),
+                    repr = ReprKind.C,
+                ),
+                { addr ->
                     DarwinX86FloatState64(
-                        (
-                            io.github.kotlinmania.rustlang.core.mem
-                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32, (2).toInt())
-                        ).readNative(addr).toIntArray(),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I16).readNative(addr + 8L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I16).readNative(addr + 10L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 12L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 13L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + 14L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 16L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + 20L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + 22L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 24L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + 28L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + 30L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 32L),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 36L),
+                        (PrimitiveArrayLayouts.intArray(2)).readNative(addr),
+                        (PrimitiveLayouts.I16).readNative(addr + 8L),
+                        (PrimitiveLayouts.I16).readNative(addr + 10L),
+                        (PrimitiveLayouts.U8).readNative(addr + 12L),
+                        (PrimitiveLayouts.U8).readNative(addr + 13L),
+                        (PrimitiveLayouts.U16).readNative(addr + 14L),
+                        (PrimitiveLayouts.U32).readNative(addr + 16L),
+                        (PrimitiveLayouts.U16).readNative(addr + 20L),
+                        (PrimitiveLayouts.U16).readNative(addr + 22L),
+                        (PrimitiveLayouts.U32).readNative(addr + 24L),
+                        (PrimitiveLayouts.U16).readNative(addr + 28L),
+                        (PrimitiveLayouts.U16).readNative(addr + 30L),
+                        (PrimitiveLayouts.U32).readNative(addr + 32L),
+                        (PrimitiveLayouts.U32).readNative(addr + 36L),
                         (DarwinMmstReg.typeLayout()).readNative(addr + 40L),
                         (DarwinMmstReg.typeLayout()).readNative(addr + 56L),
                         (DarwinMmstReg.typeLayout()).readNative(addr + 72L),
@@ -294,30 +379,25 @@ public class DarwinX86FloatState64(
                         (DarwinXmmReg.typeLayout()).readNative(addr + 376L),
                         (DarwinXmmReg.typeLayout()).readNative(addr + 392L),
                         (DarwinXmmReg.typeLayout()).readNative(addr + 408L),
-                        (
-                            io.github.kotlinmania.rustlang.core.mem
-                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32, (24).toInt())
-                        ).readNative(addr + 424L).toUIntArray(),
-                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 520L),
+                        (PrimitiveArrayLayouts.uIntArray(24)).readNative(addr + 424L),
+                        (PrimitiveLayouts.I32).readNative(addr + 520L),
                     )
-                override fun writeNative(addr: Long, value: DarwinX86FloatState64) {
-                    (
-                        io.github.kotlinmania.rustlang.core.mem
-                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32, (2).toInt())
-                    ).writeNative(addr, value.fpuReserved.toList())
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I16).writeNative(addr + 8L, value.fpuFcw)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I16).writeNative(addr + 10L, value.fpuFsw)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 12L, value.fpuFtw)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 13L, value.fpuRsrv1)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + 14L, value.fpuFop)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 16L, value.fpuIp)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + 20L, value.fpuCs)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + 22L, value.fpuRsrv2)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 24L, value.fpuDp)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + 28L, value.fpuDs)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + 30L, value.fpuRsrv3)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 32L, value.fpuMxcsr)
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 36L, value.fpuMxcsrmask)
+                },
+                { addr, value ->
+                    (PrimitiveArrayLayouts.intArray(2)).writeNative(addr, value.fpuReserved)
+                    (PrimitiveLayouts.I16).writeNative(addr + 8L, value.fpuFcw)
+                    (PrimitiveLayouts.I16).writeNative(addr + 10L, value.fpuFsw)
+                    (PrimitiveLayouts.U8).writeNative(addr + 12L, value.fpuFtw)
+                    (PrimitiveLayouts.U8).writeNative(addr + 13L, value.fpuRsrv1)
+                    (PrimitiveLayouts.U16).writeNative(addr + 14L, value.fpuFop)
+                    (PrimitiveLayouts.U32).writeNative(addr + 16L, value.fpuIp)
+                    (PrimitiveLayouts.U16).writeNative(addr + 20L, value.fpuCs)
+                    (PrimitiveLayouts.U16).writeNative(addr + 22L, value.fpuRsrv2)
+                    (PrimitiveLayouts.U32).writeNative(addr + 24L, value.fpuDp)
+                    (PrimitiveLayouts.U16).writeNative(addr + 28L, value.fpuDs)
+                    (PrimitiveLayouts.U16).writeNative(addr + 30L, value.fpuRsrv3)
+                    (PrimitiveLayouts.U32).writeNative(addr + 32L, value.fpuMxcsr)
+                    (PrimitiveLayouts.U32).writeNative(addr + 36L, value.fpuMxcsrmask)
                     (DarwinMmstReg.typeLayout()).writeNative(addr + 40L, value.fpuStmm0)
                     (DarwinMmstReg.typeLayout()).writeNative(addr + 56L, value.fpuStmm1)
                     (DarwinMmstReg.typeLayout()).writeNative(addr + 72L, value.fpuStmm2)
@@ -342,12 +422,11 @@ public class DarwinX86FloatState64(
                     (DarwinXmmReg.typeLayout()).writeNative(addr + 376L, value.fpuXmm13)
                     (DarwinXmmReg.typeLayout()).writeNative(addr + 392L, value.fpuXmm14)
                     (DarwinXmmReg.typeLayout()).writeNative(addr + 408L, value.fpuXmm15)
-                    (
-                        io.github.kotlinmania.rustlang.core.mem
-                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32, (24).toInt())
-                    ).writeNative(addr + 424L, value.fpuRsrv4.toList())
-                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 520L, value.fpuReserved1)
-                }
-            }
+                    (PrimitiveArrayLayouts.uIntArray(24)).writeNative(addr + 424L, value.fpuRsrv4)
+                    (PrimitiveLayouts.I32).writeNative(addr + 520L, value.fpuReserved1)
+                },
+            )
+
+        public fun typeLayout(): StructTypeLayout<DarwinX86FloatState64> = TYPE_LAYOUT
     }
 }

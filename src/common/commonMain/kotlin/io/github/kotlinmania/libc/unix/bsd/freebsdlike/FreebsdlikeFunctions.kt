@@ -19,12 +19,9 @@ import io.github.kotlinmania.libc.unix.bsd.SocklenT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.ClockidT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.MqdT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.freebsd11.DevT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-
-public fun interface DlIteratePhdrCallbackCallback {
-    public operator fun invoke(info: MutPtr, size: ULong, data: MutPtr): CInt
-}
 
 // link.h
 public fun wifcontinued(status: CInt): Boolean = status == 0x13
@@ -243,7 +240,7 @@ public expect fun ntpAdjtime(buf: MutPtr): CInt
 public expect fun ntpGettime(buf: MutPtr): CInt
 
 // #include <link.h>
-public expect fun dlIteratePhdr(callback: DlIteratePhdrCallbackCallback?, data: MutPtr): CInt
+public expect fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt
 
 public expect fun iconvOpen(tocode: ConstPtr, fromcode: ConstPtr): IconvT
 

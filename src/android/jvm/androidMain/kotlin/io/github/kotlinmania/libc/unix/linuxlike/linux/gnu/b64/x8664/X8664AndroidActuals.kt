@@ -1,9 +1,10 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.x8664
 
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -31,8 +32,8 @@ public actual fun getcontext(ucp: MutPtr): CInt =
 public actual fun setcontext(ucp: ConstPtr): CInt =
     UnixLinuxlikeLinuxGnuB64X8664JniBridge.libcUnixLinuxlikeLinuxGnuB64X8664Setcontext(ucp.rawAddress)
 
-public actual fun makecontext(ucp: MutPtr, func: SigactionSaRestorerCallback, argc: CInt, vararg variadicArgs: Long) {
-    UnixLinuxlikeLinuxGnuB64X8664JniBridge.libcUnixLinuxlikeLinuxGnuB64X8664Makecontext(ucp.rawAddress, 0L, argc, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+public actual fun makecontext(ucp: MutPtr, func: CFnPtr, argc: CInt, vararg variadicArgs: Long) {
+    UnixLinuxlikeLinuxGnuB64X8664JniBridge.libcUnixLinuxlikeLinuxGnuB64X8664Makecontext(ucp.rawAddress, func.rawAddress, argc, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
 }
 
 public actual fun swapcontext(uocp: MutPtr, ucp: ConstPtr): CInt =

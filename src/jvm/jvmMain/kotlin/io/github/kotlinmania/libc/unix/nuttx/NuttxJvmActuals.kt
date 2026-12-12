@@ -1,8 +1,9 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.nuttx
 
 import io.github.kotlinmania.libc.*
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -42,8 +43,25 @@ private object UnixNuttxJniBridge {
                 return
             }
         }
-        val resourcePath = "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName"
-        val stream = UnixNuttxJniBridge::class.java.classLoader?.getResourceAsStream(resourcePath)
+        val preferDebug =
+            System.getProperty("kotlinmania.ffi.debug", "").equals("true", ignoreCase = true) ||
+                System.getenv("KOTLINMANIA_FFI_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
+        val resourcePaths =
+            if (preferDebug) {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                )
+            } else {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                )
+            }
+        val stream =
+            resourcePaths.firstNotNullOfOrNull { path ->
+                UnixNuttxJniBridge::class.java.classLoader?.getResourceAsStream(path)
+            }
         if (stream != null) {
             val suffix = "." + libFileName.substringAfterLast('.')
             val extracted =
@@ -90,10 +108,10 @@ private object UnixNuttxJniBridge {
     external fun libcUnixNuttxPthreadCondattrSetclock(attr: Long, clockId: Int): Int
 
     @JvmStatic
-    external fun libcUnixNuttxPthreadSetnameNp(thread: Long, name: Long): Int
+    external fun libcUnixNuttxPthreadSetnameNp(thread: Int, name: Long): Int
 
     @JvmStatic
-    external fun libcUnixNuttxPthreadGetnameNp(thread: Long, name: Long, len: Long): Int
+    external fun libcUnixNuttxPthreadGetnameNp(thread: Int, name: Long, len: Long): Int
 
     @JvmStatic
     external fun libcUnixNuttxGetrandom(buf: Long, buflen: Long, flags: Int): Long
@@ -120,8 +138,8 @@ public actual fun dirfd(dirp: MutPtr): Int =
 public actual fun recvfrom(sockfd: Int, buf: MutPtr, len: ULong, flags: Int, srcAddr: MutPtr, addrlen: MutPtr): Int =
     UnixNuttxJniBridge.libcUnixNuttxRecvfrom(sockfd, buf.rawAddress, len.toLong(), flags, srcAddr.rawAddress, addrlen.rawAddress)
 
-public actual fun pthreadCreate(thread: MutPtr, attr: ConstPtr, startRoutine: PthreadCreateStartRoutineCallback, arg: MutPtr): Int =
-    UnixNuttxJniBridge.libcUnixNuttxPthreadCreate(thread.rawAddress, attr.rawAddress, 0L, arg.rawAddress)
+public actual fun pthreadCreate(thread: MutPtr, attr: ConstPtr, startRoutine: CFnPtr, arg: MutPtr): Int =
+    UnixNuttxJniBridge.libcUnixNuttxPthreadCreate(thread.rawAddress, attr.rawAddress, startRoutine.rawAddress, arg.rawAddress)
 
 public actual fun clockGettime(clockid: ClockidT, tp: MutPtr): Int =
     UnixNuttxJniBridge.libcUnixNuttxClockGettime(clockid, tp.rawAddress)
@@ -133,10 +151,10 @@ public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): Int 
     UnixNuttxJniBridge.libcUnixNuttxPthreadCondattrSetclock(attr.rawAddress, clockId)
 
 public actual fun pthreadSetnameNp(thread: PthreadT, name: ConstPtr): Int =
-    UnixNuttxJniBridge.libcUnixNuttxPthreadSetnameNp(thread.toLong(), name.rawAddress)
+    UnixNuttxJniBridge.libcUnixNuttxPthreadSetnameNp(thread, name.rawAddress)
 
 public actual fun pthreadGetnameNp(thread: PthreadT, name: MutPtr, len: ULong): Int =
-    UnixNuttxJniBridge.libcUnixNuttxPthreadGetnameNp(thread.toLong(), name.rawAddress, len.toLong())
+    UnixNuttxJniBridge.libcUnixNuttxPthreadGetnameNp(thread, name.rawAddress, len.toLong())
 
 public actual fun getrandom(buf: MutPtr, buflen: ULong, flags: UInt): Long =
     UnixNuttxJniBridge.libcUnixNuttxGetrandom(buf.rawAddress, buflen.toLong(), flags.toInt())

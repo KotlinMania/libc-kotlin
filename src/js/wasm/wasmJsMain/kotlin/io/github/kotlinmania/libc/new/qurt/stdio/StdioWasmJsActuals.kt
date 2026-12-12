@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.js.ExperimentalWasmJsInterop::class)
+@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmJsInterop::class)
 
 package io.github.kotlinmania.libc.new.qurt.stdio
 
@@ -10,273 +10,257 @@ import io.github.kotlinmania.libc.new.qurt.VaList
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-@JsFun("() => { if (typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc !== null; if (typeof process === 'undefined' || !process.versions || !process.versions.node) { globalThis.__km_napi_libc = null; return false; } var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) { globalThis.__km_napi_libc = null; return false; } try { globalThis.__km_napi_libc = req('@kotlinmania/libc-native-bindings'); return true; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { globalThis.__km_napi_libc = req(c); return true; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } globalThis.__km_napi_libc = null; return false; }")
-private external fun initNewQurtStdioNapiAddon(): Boolean
+@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
+private external fun loadNewQurtStdioNapiAddon(): JsAny?
 
-private val newQurtStdioNapiAvailable: Boolean = initNewQurtStdioNapiAddon()
+private val newQurtStdioNapiAddon: JsAny? = loadNewQurtStdioNapiAddon()
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcNewQurtStdioFopen(p0, p1)")
-private external fun wasmLibcNewQurtStdioFopen(p0: String, p1: String): String
+@JsFun("(addon, p0, p1) => addon.libcNewQurtStdioFopen(p0, p1)")
+private external fun wasmLibcNewQurtStdioFopen(addon: JsAny?, p0: String, p1: String): String
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcNewQurtStdioFreopen(p0, p1, p2)")
-private external fun wasmLibcNewQurtStdioFreopen(p0: String, p1: String, p2: String): String
+@JsFun("(addon, p0, p1, p2) => addon.libcNewQurtStdioFreopen(p0, p1, p2)")
+private external fun wasmLibcNewQurtStdioFreopen(addon: JsAny?, p0: String, p1: String, p2: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtStdioFclose(p0)")
-private external fun wasmLibcNewQurtStdioFclose(p0: String): Int
+@JsFun("(addon, p0) => addon.libcNewQurtStdioFclose(p0)")
+private external fun wasmLibcNewQurtStdioFclose(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtStdioFflush(p0)")
-private external fun wasmLibcNewQurtStdioFflush(p0: String): Int
+@JsFun("(addon, p0) => addon.libcNewQurtStdioFflush(p0)")
+private external fun wasmLibcNewQurtStdioFflush(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcNewQurtStdioFread(p0, p1, p2, p3)")
-private external fun wasmLibcNewQurtStdioFread(p0: String, p1: String, p2: String, p3: String): String
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcNewQurtStdioFread(p0, p1, p2, p3)")
+private external fun wasmLibcNewQurtStdioFread(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): String
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcNewQurtStdioFwrite(p0, p1, p2, p3)")
-private external fun wasmLibcNewQurtStdioFwrite(p0: String, p1: String, p2: String, p3: String): String
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcNewQurtStdioFwrite(p0, p1, p2, p3)")
+private external fun wasmLibcNewQurtStdioFwrite(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtStdioFgetc(p0)")
-private external fun wasmLibcNewQurtStdioFgetc(p0: String): Int
+@JsFun("(addon, p0) => addon.libcNewQurtStdioFgetc(p0)")
+private external fun wasmLibcNewQurtStdioFgetc(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcNewQurtStdioFputc(p0, p1)")
-private external fun wasmLibcNewQurtStdioFputc(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcNewQurtStdioFputc(p0, p1)")
+private external fun wasmLibcNewQurtStdioFputc(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcNewQurtStdioGetchar()")
-private external fun wasmLibcNewQurtStdioGetchar(): Int
+@JsFun("(addon) => addon.libcNewQurtStdioGetchar()")
+private external fun wasmLibcNewQurtStdioGetchar(addon: JsAny?): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtStdioPutchar(p0)")
-private external fun wasmLibcNewQurtStdioPutchar(p0: Int): Int
+@JsFun("(addon, p0) => addon.libcNewQurtStdioPutchar(p0)")
+private external fun wasmLibcNewQurtStdioPutchar(addon: JsAny?, p0: Int): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcNewQurtStdioUngetc(p0, p1)")
-private external fun wasmLibcNewQurtStdioUngetc(p0: Int, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcNewQurtStdioUngetc(p0, p1)")
+private external fun wasmLibcNewQurtStdioUngetc(addon: JsAny?, p0: Int, p1: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcNewQurtStdioFgets(p0, p1, p2)")
-private external fun wasmLibcNewQurtStdioFgets(p0: String, p1: Int, p2: String): String
+@JsFun("(addon, p0, p1, p2) => addon.libcNewQurtStdioFgets(p0, p1, p2)")
+private external fun wasmLibcNewQurtStdioFgets(addon: JsAny?, p0: String, p1: Int, p2: String): String
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcNewQurtStdioFputs(p0, p1)")
-private external fun wasmLibcNewQurtStdioFputs(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcNewQurtStdioFputs(p0, p1)")
+private external fun wasmLibcNewQurtStdioFputs(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtStdioGets(p0)")
-private external fun wasmLibcNewQurtStdioGets(p0: String): String
+@JsFun("(addon, p0) => addon.libcNewQurtStdioGets(p0)")
+private external fun wasmLibcNewQurtStdioGets(addon: JsAny?, p0: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtStdioPuts(p0)")
-private external fun wasmLibcNewQurtStdioPuts(p0: String): Int
+@JsFun("(addon, p0) => addon.libcNewQurtStdioPuts(p0)")
+private external fun wasmLibcNewQurtStdioPuts(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcNewQurtStdioPrintf(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcNewQurtStdioPrintf(p0: String, p1: Int, p2: String, p3: String, p4: String, p5: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcNewQurtStdioPrintf(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcNewQurtStdioPrintf(addon: JsAny?, p0: String, p1: Int, p2: String, p3: String, p4: String, p5: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcNewQurtStdioFprintf(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcNewQurtStdioFprintf(p0: String, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcNewQurtStdioFprintf(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcNewQurtStdioFprintf(addon: JsAny?, p0: String, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcNewQurtStdioSprintf(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcNewQurtStdioSprintf(p0: String, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcNewQurtStdioSprintf(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcNewQurtStdioSprintf(addon: JsAny?, p0: String, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6, p7) => globalThis.__km_napi_libc.libcNewQurtStdioSnprintf(p0, p1, p2, p3, p4, p5, p6, p7)")
-private external fun wasmLibcNewQurtStdioSnprintf(p0: String, p1: String, p2: String, p3: Int, p4: String, p5: String, p6: String, p7: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6, p7) => addon.libcNewQurtStdioSnprintf(p0, p1, p2, p3, p4, p5, p6, p7)")
+private external fun wasmLibcNewQurtStdioSnprintf(addon: JsAny?, p0: String, p1: String, p2: String, p3: Int, p4: String, p5: String, p6: String, p7: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcNewQurtStdioVprintf(p0, p1)")
-private external fun wasmLibcNewQurtStdioVprintf(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcNewQurtStdioVprintf(p0, p1)")
+private external fun wasmLibcNewQurtStdioVprintf(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcNewQurtStdioVfprintf(p0, p1, p2)")
-private external fun wasmLibcNewQurtStdioVfprintf(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcNewQurtStdioVfprintf(p0, p1, p2)")
+private external fun wasmLibcNewQurtStdioVfprintf(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcNewQurtStdioVsprintf(p0, p1, p2)")
-private external fun wasmLibcNewQurtStdioVsprintf(p0: String, p1: String, p2: String): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcNewQurtStdioVsprintf(p0, p1, p2)")
+private external fun wasmLibcNewQurtStdioVsprintf(addon: JsAny?, p0: String, p1: String, p2: String): Int
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcNewQurtStdioVsnprintf(p0, p1, p2, p3)")
-private external fun wasmLibcNewQurtStdioVsnprintf(p0: String, p1: String, p2: String, p3: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcNewQurtStdioVsnprintf(p0, p1, p2, p3)")
+private external fun wasmLibcNewQurtStdioVsnprintf(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcNewQurtStdioScanf(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcNewQurtStdioScanf(p0: String, p1: Int, p2: String, p3: String, p4: String, p5: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcNewQurtStdioScanf(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcNewQurtStdioScanf(addon: JsAny?, p0: String, p1: Int, p2: String, p3: String, p4: String, p5: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcNewQurtStdioFscanf(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcNewQurtStdioFscanf(p0: String, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcNewQurtStdioFscanf(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcNewQurtStdioFscanf(addon: JsAny?, p0: String, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): Int
 
-@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcNewQurtStdioSscanf(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcNewQurtStdioSscanf(p0: String, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): Int
+@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcNewQurtStdioSscanf(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcNewQurtStdioSscanf(addon: JsAny?, p0: String, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): Int
 
-@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcNewQurtStdioFseek(p0, p1, p2)")
-private external fun wasmLibcNewQurtStdioFseek(p0: String, p1: String, p2: Int): Int
+@JsFun("(addon, p0, p1, p2) => addon.libcNewQurtStdioFseek(p0, p1, p2)")
+private external fun wasmLibcNewQurtStdioFseek(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtStdioFtell(p0)")
-private external fun wasmLibcNewQurtStdioFtell(p0: String): String
+@JsFun("(addon, p0) => addon.libcNewQurtStdioFtell(p0)")
+private external fun wasmLibcNewQurtStdioFtell(addon: JsAny?, p0: String): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtStdioRewind(p0)")
-private external fun wasmLibcNewQurtStdioRewind(p0: String)
+@JsFun("(addon, p0) => addon.libcNewQurtStdioRewind(p0)")
+private external fun wasmLibcNewQurtStdioRewind(addon: JsAny?, p0: String)
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcNewQurtStdioFgetpos(p0, p1)")
-private external fun wasmLibcNewQurtStdioFgetpos(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcNewQurtStdioFgetpos(p0, p1)")
+private external fun wasmLibcNewQurtStdioFgetpos(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcNewQurtStdioFsetpos(p0, p1)")
-private external fun wasmLibcNewQurtStdioFsetpos(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcNewQurtStdioFsetpos(p0, p1)")
+private external fun wasmLibcNewQurtStdioFsetpos(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtStdioClearerr(p0)")
-private external fun wasmLibcNewQurtStdioClearerr(p0: String)
+@JsFun("(addon, p0) => addon.libcNewQurtStdioClearerr(p0)")
+private external fun wasmLibcNewQurtStdioClearerr(addon: JsAny?, p0: String)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtStdioFeof(p0)")
-private external fun wasmLibcNewQurtStdioFeof(p0: String): Int
+@JsFun("(addon, p0) => addon.libcNewQurtStdioFeof(p0)")
+private external fun wasmLibcNewQurtStdioFeof(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtStdioFerror(p0)")
-private external fun wasmLibcNewQurtStdioFerror(p0: String): Int
+@JsFun("(addon, p0) => addon.libcNewQurtStdioFerror(p0)")
+private external fun wasmLibcNewQurtStdioFerror(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtStdioPerror(p0)")
-private external fun wasmLibcNewQurtStdioPerror(p0: String)
+@JsFun("(addon, p0) => addon.libcNewQurtStdioPerror(p0)")
+private external fun wasmLibcNewQurtStdioPerror(addon: JsAny?, p0: String)
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtStdioRemove(p0)")
-private external fun wasmLibcNewQurtStdioRemove(p0: String): Int
+@JsFun("(addon, p0) => addon.libcNewQurtStdioRemove(p0)")
+private external fun wasmLibcNewQurtStdioRemove(addon: JsAny?, p0: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcNewQurtStdioRename(p0, p1)")
-private external fun wasmLibcNewQurtStdioRename(p0: String, p1: String): Int
+@JsFun("(addon, p0, p1) => addon.libcNewQurtStdioRename(p0, p1)")
+private external fun wasmLibcNewQurtStdioRename(addon: JsAny?, p0: String, p1: String): Int
 
-@JsFun("() => globalThis.__km_napi_libc.libcNewQurtStdioTmpfile()")
-private external fun wasmLibcNewQurtStdioTmpfile(): String
+@JsFun("(addon) => addon.libcNewQurtStdioTmpfile()")
+private external fun wasmLibcNewQurtStdioTmpfile(addon: JsAny?): String
 
-@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtStdioTmpnam(p0)")
-private external fun wasmLibcNewQurtStdioTmpnam(p0: String): String
+@JsFun("(addon, p0) => addon.libcNewQurtStdioTmpnam(p0)")
+private external fun wasmLibcNewQurtStdioTmpnam(addon: JsAny?, p0: String): String
 
-@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcNewQurtStdioSetvbuf(p0, p1, p2, p3)")
-private external fun wasmLibcNewQurtStdioSetvbuf(p0: String, p1: String, p2: Int, p3: String): Int
+@JsFun("(addon, p0, p1, p2, p3) => addon.libcNewQurtStdioSetvbuf(p0, p1, p2, p3)")
+private external fun wasmLibcNewQurtStdioSetvbuf(addon: JsAny?, p0: String, p1: String, p2: Int, p3: String): Int
 
-@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcNewQurtStdioSetbuf(p0, p1)")
-private external fun wasmLibcNewQurtStdioSetbuf(p0: String, p1: String)
+@JsFun("(addon, p0, p1) => addon.libcNewQurtStdioSetbuf(p0, p1)")
+private external fun wasmLibcNewQurtStdioSetbuf(addon: JsAny?, p0: String, p1: String)
 
 public actual fun fopen(filename: ConstPtr, mode: ConstPtr): MutPtr =
-    if (newQurtStdioNapiAvailable) MutPtr(wasmLibcNewQurtStdioFopen(filename.rawAddress.toString(), mode.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcNewQurtStdioFopen(newQurtStdioNapiAddon, filename.rawAddress.toString(), mode.rawAddress.toString()).toLong())
 
 public actual fun freopen(filename: ConstPtr, mode: ConstPtr, stream: MutPtr): MutPtr =
-    if (newQurtStdioNapiAvailable) MutPtr(wasmLibcNewQurtStdioFreopen(filename.rawAddress.toString(), mode.rawAddress.toString(), stream.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcNewQurtStdioFreopen(newQurtStdioNapiAddon, filename.rawAddress.toString(), mode.rawAddress.toString(), stream.rawAddress.toString()).toLong())
 
 public actual fun fclose(stream: MutPtr): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioFclose(stream.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioFclose(newQurtStdioNapiAddon, stream.rawAddress.toString())
 
 public actual fun fflush(stream: MutPtr): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioFflush(stream.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioFflush(newQurtStdioNapiAddon, stream.rawAddress.toString())
 
 public actual fun fread(ptr: MutPtr, size: SizeT, nmemb: SizeT, stream: MutPtr): SizeT =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioFread(ptr.rawAddress.toString(), size.toString(), nmemb.toString(), stream.rawAddress.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioFread(newQurtStdioNapiAddon, ptr.rawAddress.toString(), size.toLong().toString(), nmemb.toLong().toString(), stream.rawAddress.toString()).toULong()
 
 public actual fun fwrite(ptr: ConstPtr, size: SizeT, nmemb: SizeT, stream: MutPtr): SizeT =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioFwrite(ptr.rawAddress.toString(), size.toString(), nmemb.toString(), stream.rawAddress.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioFwrite(newQurtStdioNapiAddon, ptr.rawAddress.toString(), size.toLong().toString(), nmemb.toLong().toString(), stream.rawAddress.toString()).toULong()
 
 public actual fun fgetc(stream: MutPtr): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioFgetc(stream.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioFgetc(newQurtStdioNapiAddon, stream.rawAddress.toString())
 
 public actual fun fputc(c: CInt, stream: MutPtr): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioFputc(c, stream.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioFputc(newQurtStdioNapiAddon, c, stream.rawAddress.toString())
 
 public actual fun getchar(): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioGetchar() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioGetchar(newQurtStdioNapiAddon)
 
 public actual fun putchar(c: CInt): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioPutchar(c) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioPutchar(newQurtStdioNapiAddon, c)
 
 public actual fun ungetc(c: CInt, stream: MutPtr): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioUngetc(c, stream.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioUngetc(newQurtStdioNapiAddon, c, stream.rawAddress.toString())
 
 public actual fun fgets(s: MutPtr, size: CInt, stream: MutPtr): MutPtr =
-    if (newQurtStdioNapiAvailable) MutPtr(wasmLibcNewQurtStdioFgets(s.rawAddress.toString(), size, stream.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcNewQurtStdioFgets(newQurtStdioNapiAddon, s.rawAddress.toString(), size, stream.rawAddress.toString()).toLong())
 
 public actual fun fputs(s: ConstPtr, stream: MutPtr): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioFputs(s.rawAddress.toString(), stream.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioFputs(newQurtStdioNapiAddon, s.rawAddress.toString(), stream.rawAddress.toString())
 
 public actual fun gets(s: MutPtr): MutPtr =
-    if (newQurtStdioNapiAvailable) MutPtr(wasmLibcNewQurtStdioGets(s.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcNewQurtStdioGets(newQurtStdioNapiAddon, s.rawAddress.toString()).toLong())
 
 public actual fun puts(s: ConstPtr): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioPuts(s.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioPuts(newQurtStdioNapiAddon, s.rawAddress.toString())
 
 public actual fun printf(format: ConstPtr, vararg variadicArgs: Long): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioPrintf(format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioPrintf(newQurtStdioNapiAddon, format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
 
 public actual fun fprintf(stream: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioFprintf(stream.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioFprintf(newQurtStdioNapiAddon, stream.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
 
 public actual fun sprintf(s: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioSprintf(s.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioSprintf(newQurtStdioNapiAddon, s.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
 
 public actual fun snprintf(s: MutPtr, n: SizeT, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioSnprintf(s.rawAddress.toString(), n.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioSnprintf(newQurtStdioNapiAddon, s.rawAddress.toString(), n.toLong().toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
 
 public actual fun vprintf(format: ConstPtr, ap: VaList): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioVprintf(format.rawAddress.toString(), ap.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioVprintf(newQurtStdioNapiAddon, format.rawAddress.toString(), ap.rawAddress.toString())
 
 public actual fun vfprintf(stream: MutPtr, format: ConstPtr, ap: VaList): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioVfprintf(stream.rawAddress.toString(), format.rawAddress.toString(), ap.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioVfprintf(newQurtStdioNapiAddon, stream.rawAddress.toString(), format.rawAddress.toString(), ap.rawAddress.toString())
 
 public actual fun vsprintf(s: MutPtr, format: ConstPtr, ap: VaList): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioVsprintf(s.rawAddress.toString(), format.rawAddress.toString(), ap.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioVsprintf(newQurtStdioNapiAddon, s.rawAddress.toString(), format.rawAddress.toString(), ap.rawAddress.toString())
 
 public actual fun vsnprintf(s: MutPtr, n: SizeT, format: ConstPtr, ap: VaList): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioVsnprintf(s.rawAddress.toString(), n.toString(), format.rawAddress.toString(), ap.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioVsnprintf(newQurtStdioNapiAddon, s.rawAddress.toString(), n.toLong().toString(), format.rawAddress.toString(), ap.rawAddress.toString())
 
 public actual fun scanf(format: ConstPtr, vararg variadicArgs: Long): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioScanf(format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioScanf(newQurtStdioNapiAddon, format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
 
 public actual fun fscanf(stream: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioFscanf(stream.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioFscanf(newQurtStdioNapiAddon, stream.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
 
 public actual fun sscanf(s: ConstPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioSscanf(s.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioSscanf(newQurtStdioNapiAddon, s.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
 
 public actual fun fseek(stream: MutPtr, offset: CLong, whence: CInt): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioFseek(stream.rawAddress.toString(), offset.toString(), whence) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioFseek(newQurtStdioNapiAddon, stream.rawAddress.toString(), offset.toString(), whence)
 
 public actual fun ftell(stream: MutPtr): CLong =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioFtell(stream.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioFtell(newQurtStdioNapiAddon, stream.rawAddress.toString()).toLong()
 
 public actual fun rewind(stream: MutPtr) {
-    if (newQurtStdioNapiAvailable) {
-        wasmLibcNewQurtStdioRewind(stream.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcNewQurtStdioRewind(newQurtStdioNapiAddon, stream.rawAddress.toString())
 }
 
 public actual fun fgetpos(stream: MutPtr, pos: MutPtr): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioFgetpos(stream.rawAddress.toString(), pos.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioFgetpos(newQurtStdioNapiAddon, stream.rawAddress.toString(), pos.rawAddress.toString())
 
 public actual fun fsetpos(stream: MutPtr, pos: ConstPtr): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioFsetpos(stream.rawAddress.toString(), pos.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioFsetpos(newQurtStdioNapiAddon, stream.rawAddress.toString(), pos.rawAddress.toString())
 
 public actual fun clearerr(stream: MutPtr) {
-    if (newQurtStdioNapiAvailable) {
-        wasmLibcNewQurtStdioClearerr(stream.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcNewQurtStdioClearerr(newQurtStdioNapiAddon, stream.rawAddress.toString())
 }
 
 public actual fun feof(stream: MutPtr): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioFeof(stream.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioFeof(newQurtStdioNapiAddon, stream.rawAddress.toString())
 
 public actual fun ferror(stream: MutPtr): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioFerror(stream.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioFerror(newQurtStdioNapiAddon, stream.rawAddress.toString())
 
 public actual fun perror(s: ConstPtr) {
-    if (newQurtStdioNapiAvailable) {
-        wasmLibcNewQurtStdioPerror(s.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcNewQurtStdioPerror(newQurtStdioNapiAddon, s.rawAddress.toString())
 }
 
 public actual fun remove(filename: ConstPtr): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioRemove(filename.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioRemove(newQurtStdioNapiAddon, filename.rawAddress.toString())
 
 public actual fun rename(old: ConstPtr, new: ConstPtr): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioRename(old.rawAddress.toString(), new.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioRename(newQurtStdioNapiAddon, old.rawAddress.toString(), new.rawAddress.toString())
 
 public actual fun tmpfile(): MutPtr =
-    if (newQurtStdioNapiAvailable) MutPtr(wasmLibcNewQurtStdioTmpfile().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcNewQurtStdioTmpfile(newQurtStdioNapiAddon).toLong())
 
 public actual fun tmpnam(s: MutPtr): MutPtr =
-    if (newQurtStdioNapiAvailable) MutPtr(wasmLibcNewQurtStdioTmpnam(s.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    MutPtr(wasmLibcNewQurtStdioTmpnam(newQurtStdioNapiAddon, s.rawAddress.toString()).toLong())
 
 public actual fun setvbuf(stream: MutPtr, buffer: MutPtr, mode: CInt, size: SizeT): CInt =
-    if (newQurtStdioNapiAvailable) wasmLibcNewQurtStdioSetvbuf(stream.rawAddress.toString(), buffer.rawAddress.toString(), mode, size.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
+    wasmLibcNewQurtStdioSetvbuf(newQurtStdioNapiAddon, stream.rawAddress.toString(), buffer.rawAddress.toString(), mode, size.toLong().toString())
 
 public actual fun setbuf(stream: MutPtr, buffer: MutPtr) {
-    if (newQurtStdioNapiAvailable) {
-        wasmLibcNewQurtStdioSetbuf(stream.rawAddress.toString(), buffer.rawAddress.toString())
-    } else {
-        throw UnsupportedOperationException("Native FFI addon is not available")
-    }
+    wasmLibcNewQurtStdioSetbuf(newQurtStdioNapiAddon, stream.rawAddress.toString(), buffer.rawAddress.toString())
 }

@@ -296,15 +296,21 @@ int32_t libcUnixNewlibClosesocket(int32_t sockfd) {
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "closesocket");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_closesocket");
+        HMODULE km_h_ws2_32 = GetModuleHandleA("ws2_32.dll");
+        if (km_h_ws2_32 == NULL) km_h_ws2_32 = LoadLibraryA("ws2_32.dll");
+        if (km_h_ws2_32 != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ws2_32, "closesocket");
+        if (km_fn_ptr == NULL && km_h_ws2_32 != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ws2_32, "_closesocket");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "closesocket");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_closesocket");
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "closesocket");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_closesocket");
+            if (km_fn_ptr == NULL) {
+                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "closesocket");
+                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_closesocket");
+            }
         }
     }
 #else
@@ -469,8 +475,8 @@ int32_t libcUnixNewlibGettimeofday(void* tp, void* tz) {
     return -1;
 }
 
-int32_t libcUnixNewlibGetgrgidR(uint16_t gid, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint16_t, void*, char*, uint64_t, void*);
+int32_t libcUnixNewlibGetgrgidR(uint32_t gid, void* grp, char* buf, uint64_t buflen, void* result) {
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -699,8 +705,8 @@ void* libcUnixNewlibGetgrnam(const char* name) {
     return NULL;
 }
 
-int32_t libcUnixNewlibPthreadKill(void* thread, int32_t sig) {
-    typedef int32_t (*km_fn_t)(void*, int32_t);
+int32_t libcUnixNewlibPthreadKill(uint64_t thread, int32_t sig) {
+    typedef int32_t (*km_fn_t)(uint64_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -811,8 +817,8 @@ int32_t libcUnixNewlibGetpwnamR(const char* name, void* pwd, char* buf, uint64_t
     return -1;
 }
 
-int32_t libcUnixNewlibGetpwuidR(uint16_t uid, void* pwd, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint16_t, void*, char*, uint64_t, void*);
+int32_t libcUnixNewlibGetpwuidR(uint32_t uid, void* pwd, char* buf, uint64_t buflen, void* result) {
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -895,8 +901,8 @@ int32_t libcUnixNewlibPthreadAtfork(void* prepare, void* parent, void* child) {
     return ENOSYS;
 }
 
-void* libcUnixNewlibGetgrgid(uint16_t gid) {
-    typedef void* (*km_fn_t)(uint16_t);
+void* libcUnixNewlibGetgrgid(uint32_t gid) {
+    typedef void* (*km_fn_t)(uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

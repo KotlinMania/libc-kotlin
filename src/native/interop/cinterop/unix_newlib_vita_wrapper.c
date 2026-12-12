@@ -295,8 +295,8 @@ int32_t libcUnixNewlibVitaPthreadAttrSetprocessoridNp(void* attr, int32_t proces
     return ENOSYS;
 }
 
-int32_t libcUnixNewlibVitaPthreadGetschedparam(void* native, void* policy, void* param) {
-    typedef int32_t (*km_fn_t)(void*, void*, void*);
+int32_t libcUnixNewlibVitaPthreadGetschedparam(uint64_t native, void* policy, void* param) {
+    typedef int32_t (*km_fn_t)(uint64_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -323,8 +323,8 @@ int32_t libcUnixNewlibVitaPthreadGetschedparam(void* native, void* policy, void*
     return ENOSYS;
 }
 
-int32_t libcUnixNewlibVitaPthreadSetschedparam(void* native, int32_t policy, void* param) {
-    typedef int32_t (*km_fn_t)(void*, int32_t, void*);
+int32_t libcUnixNewlibVitaPthreadSetschedparam(uint64_t native, int32_t policy, void* param) {
+    typedef int32_t (*km_fn_t)(uint64_t, int32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

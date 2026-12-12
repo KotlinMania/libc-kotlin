@@ -1,7 +1,8 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.hurd
 
+import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CDouble
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CLong
@@ -159,6 +160,8 @@ import io.github.kotlinmania.libc.unix.hurd.cinterop.libcUnixHurdLstat
 import io.github.kotlinmania.libc.unix.hurd.cinterop.libcUnixHurdLstat64
 import io.github.kotlinmania.libc.unix.hurd.cinterop.libcUnixHurdLutimes
 import io.github.kotlinmania.libc.unix.hurd.cinterop.libcUnixHurdMadvise
+import io.github.kotlinmania.libc.unix.hurd.cinterop.libcUnixHurdMallinfo
+import io.github.kotlinmania.libc.unix.hurd.cinterop.libcUnixHurdMallinfo2
 import io.github.kotlinmania.libc.unix.hurd.cinterop.libcUnixHurdMallocInfo
 import io.github.kotlinmania.libc.unix.hurd.cinterop.libcUnixHurdMallocTrim
 import io.github.kotlinmania.libc.unix.hurd.cinterop.libcUnixHurdMallocUsableSize
@@ -357,9 +360,14 @@ import io.github.kotlinmania.libc.unix.hurd.cinterop.libcUnixHurdUtmpxname
 import io.github.kotlinmania.libc.unix.hurd.cinterop.libcUnixHurdWait4
 import io.github.kotlinmania.libc.unix.hurd.cinterop.libcUnixHurdWaitid
 import io.github.kotlinmania.libc.unix.hurd.cinterop.libcUnixHurdWritev
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
+import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
 import kotlinx.cinterop.ByteVar
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
@@ -469,31 +477,31 @@ public actual fun lioListio(mode: CInt, aiocbList: ConstPtr, nitems: CInt, sevp:
     libcUnixHurdLioListio(mode, aiocbList.rawAddress.toCPointer<ByteVar>(), nitems, sevp.rawAddress.toCPointer<ByteVar>())
 
 public actual fun mqOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MqdT =
-    (libcUnixHurdMqOpen(name.rawAddress.toCPointer<ByteVar>(), oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)?.toLong() ?: 0L).toInt()
+    libcUnixHurdMqOpen(name.rawAddress.toCPointer<ByteVar>(), oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
 
 public actual fun mqClose(mqd: MqdT): CInt =
-    libcUnixHurdMqClose(mqd.toLong().toCPointer<ByteVar>())
+    libcUnixHurdMqClose(mqd)
 
 public actual fun mqUnlink(name: ConstPtr): CInt =
     libcUnixHurdMqUnlink(name.rawAddress.toCPointer<ByteVar>())
 
 public actual fun mqReceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr): SsizeT =
-    libcUnixHurdMqReceive(mqd.toLong().toCPointer<ByteVar>(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio.rawAddress.toCPointer<ByteVar>())
+    libcUnixHurdMqReceive(mqd, msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio.rawAddress.toCPointer<ByteVar>())
 
 public actual fun mqTimedreceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr, absTimeout: ConstPtr): SsizeT =
-    libcUnixHurdMqTimedreceive(mqd.toLong().toCPointer<ByteVar>(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio.rawAddress.toCPointer<ByteVar>(), absTimeout.rawAddress.toCPointer<ByteVar>())
+    libcUnixHurdMqTimedreceive(mqd, msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio.rawAddress.toCPointer<ByteVar>(), absTimeout.rawAddress.toCPointer<ByteVar>())
 
 public actual fun mqSend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint): CInt =
-    libcUnixHurdMqSend(mqd.toLong().toCPointer<ByteVar>(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio)
+    libcUnixHurdMqSend(mqd, msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio)
 
 public actual fun mqTimedsend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint, absTimeout: ConstPtr): CInt =
-    libcUnixHurdMqTimedsend(mqd.toLong().toCPointer<ByteVar>(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio, absTimeout.rawAddress.toCPointer<ByteVar>())
+    libcUnixHurdMqTimedsend(mqd, msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio, absTimeout.rawAddress.toCPointer<ByteVar>())
 
 public actual fun mqGetattr(mqd: MqdT, attr: MutPtr): CInt =
-    libcUnixHurdMqGetattr(mqd.toLong().toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>())
+    libcUnixHurdMqGetattr(mqd, attr.rawAddress.toCPointer<ByteVar>())
 
 public actual fun mqSetattr(mqd: MqdT, newattr: ConstPtr, oldattr: MutPtr): CInt =
-    libcUnixHurdMqSetattr(mqd.toLong().toCPointer<ByteVar>(), newattr.rawAddress.toCPointer<ByteVar>(), oldattr.rawAddress.toCPointer<ByteVar>())
+    libcUnixHurdMqSetattr(mqd, newattr.rawAddress.toCPointer<ByteVar>(), oldattr.rawAddress.toCPointer<ByteVar>())
 
 public actual fun lseek64(fd: CInt, offset: Off64T, whence: CInt): Off64T =
     libcUnixHurdLseek64(fd, offset, whence)
@@ -727,20 +735,20 @@ public actual fun endmntent(streamp: MutPtr): CInt =
 public actual fun hasmntopt(mnt: ConstPtr, opt: ConstPtr): MutPtr =
     MutPtr(libcUnixHurdHasmntopt(mnt.rawAddress.toCPointer<ByteVar>(), opt.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
-public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt =
-    libcUnixHurdPthreadCreate(native.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
+public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
+    libcUnixHurdPthreadCreate(native.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), f.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadKill(threadid: PthreadT, signo: CInt): CInt =
-    libcUnixHurdPthreadKill(threadid.toCPointer<ByteVar>(), signo)
+    libcUnixHurdPthreadKill(threadid, signo)
 
 public actual fun pthreadCancel(thread: PthreadT): CInt =
-    libcUnixHurdPthreadCancel(thread.toCPointer<ByteVar>())
+    libcUnixHurdPthreadCancel(thread)
 
 public actual fun pthreadEqual(t1: PthreadT, t2: PthreadT): CInt =
-    libcUnixHurdPthreadEqual(t1.toCPointer<ByteVar>(), t2.toCPointer<ByteVar>())
+    libcUnixHurdPthreadEqual(t1, t2)
 
 public actual fun pthreadGetattrNp(thr: PthreadT, attr: MutPtr): CInt =
-    libcUnixHurdPthreadGetattrNp(thr.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>())
+    libcUnixHurdPthreadGetattrNp(thr, attr.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadAttrGetguardsize(attr: ConstPtr, guardsize: MutPtr): CInt =
     libcUnixHurdPthreadAttrGetguardsize(attr.rawAddress.toCPointer<ByteVar>(), guardsize.rawAddress.toCPointer<ByteVar>())
@@ -778,8 +786,8 @@ public actual fun pthreadCondattrGetpshared(attr: ConstPtr, pshared: MutPtr): CI
 public actual fun pthreadCondattrSetpshared(attr: MutPtr, pshared: CInt): CInt =
     libcUnixHurdPthreadCondattrSetpshared(attr.rawAddress.toCPointer<ByteVar>(), pshared)
 
-public actual fun pthreadOnce(control: MutPtr, routine: PthreadOnceRoutineCallback): CInt =
-    libcUnixHurdPthreadOnce(control.rawAddress.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>())
+public actual fun pthreadOnce(control: MutPtr, routine: CFnPtr): CInt =
+    libcUnixHurdPthreadOnce(control.rawAddress.toCPointer<ByteVar>(), routine.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadBarrierattrInit(attr: MutPtr): CInt =
     libcUnixHurdPthreadBarrierattrInit(attr.rawAddress.toCPointer<ByteVar>())
@@ -817,8 +825,8 @@ public actual fun pthreadSpinTrylock(lock: MutPtr): CInt =
 public actual fun pthreadSpinUnlock(lock: MutPtr): CInt =
     libcUnixHurdPthreadSpinUnlock(lock.rawAddress.toCPointer<ByteVar>())
 
-public actual fun pthreadAtfork(prepare: PthreadOnceRoutineCallback?, parent: PthreadOnceRoutineCallback?, child: PthreadOnceRoutineCallback?): CInt =
-    libcUnixHurdPthreadAtfork(0L.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>())
+public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
+    libcUnixHurdPthreadAtfork((prepare?.rawAddress ?: 0L).toCPointer<ByteVar>(), (parent?.rawAddress ?: 0L).toCPointer<ByteVar>(), (child?.rawAddress ?: 0L).toCPointer<ByteVar>())
 
 public actual fun pthreadSigmask(how: CInt, newmask: ConstPtr, oldmask: MutPtr): CInt =
     libcUnixHurdPthreadSigmask(how, newmask.rawAddress.toCPointer<ByteVar>(), oldmask.rawAddress.toCPointer<ByteVar>())
@@ -836,13 +844,13 @@ public actual fun schedSetscheduler(pid: PidT, policy: CInt, param: ConstPtr): C
     libcUnixHurdSchedSetscheduler(pid, policy, param.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadGetschedparam(native: PthreadT, policy: MutPtr, param: MutPtr): CInt =
-    libcUnixHurdPthreadGetschedparam(native.toCPointer<ByteVar>(), policy.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>())
+    libcUnixHurdPthreadGetschedparam(native, policy.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadSetschedparam(native: PthreadT, policy: CInt, param: ConstPtr): CInt =
-    libcUnixHurdPthreadSetschedparam(native.toCPointer<ByteVar>(), policy, param.rawAddress.toCPointer<ByteVar>())
+    libcUnixHurdPthreadSetschedparam(native, policy, param.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadGetcpuclockid(thread: PthreadT, clkId: MutPtr): CInt =
-    libcUnixHurdPthreadGetcpuclockid(thread.toCPointer<ByteVar>(), clkId.rawAddress.toCPointer<ByteVar>())
+    libcUnixHurdPthreadGetcpuclockid(thread, clkId.rawAddress.toCPointer<ByteVar>())
 
 public actual fun semInit(sem: MutPtr, pshared: CInt, value: CUint): CInt =
     libcUnixHurdSemInit(sem.rawAddress.toCPointer<ByteVar>(), pshared, value)
@@ -893,16 +901,16 @@ public actual fun timerCreate(clockid: ClockidT, sevp: MutPtr, timerid: MutPtr):
     libcUnixHurdTimerCreate(clockid, sevp.rawAddress.toCPointer<ByteVar>(), timerid.rawAddress.toCPointer<ByteVar>())
 
 public actual fun timerDelete(timerid: TimerT): CInt =
-    libcUnixHurdTimerDelete(timerid.toLong().toCPointer<ByteVar>())
+    libcUnixHurdTimerDelete(timerid)
 
 public actual fun timerGetoverrun(timerid: TimerT): CInt =
-    libcUnixHurdTimerGetoverrun(timerid.toLong().toCPointer<ByteVar>())
+    libcUnixHurdTimerGetoverrun(timerid)
 
 public actual fun timerGettime(timerid: TimerT, currValue: MutPtr): CInt =
-    libcUnixHurdTimerGettime(timerid.toLong().toCPointer<ByteVar>(), currValue.rawAddress.toCPointer<ByteVar>())
+    libcUnixHurdTimerGettime(timerid, currValue.rawAddress.toCPointer<ByteVar>())
 
 public actual fun timerSettime(timerid: TimerT, flags: CInt, newValue: ConstPtr, oldValue: MutPtr): CInt =
-    libcUnixHurdTimerSettime(timerid.toLong().toCPointer<ByteVar>(), flags, newValue.rawAddress.toCPointer<ByteVar>(), oldValue.rawAddress.toCPointer<ByteVar>())
+    libcUnixHurdTimerSettime(timerid, flags, newValue.rawAddress.toCPointer<ByteVar>(), oldValue.rawAddress.toCPointer<ByteVar>())
 
 public actual fun fstat(fd: CInt, buf: MutPtr): CInt =
     libcUnixHurdFstat(fd, buf.rawAddress.toCPointer<ByteVar>())
@@ -1275,8 +1283,8 @@ public actual fun lcong48(p: MutPtr) {
     libcUnixHurdLcong48(p.rawAddress.toCPointer<ByteVar>())
 }
 
-public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: QsortRComparCallback?, arg: MutPtr) {
-    libcUnixHurdQsortR(base.rawAddress.toCPointer<ByteVar>(), num, size, 0L.toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>())
+public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?, arg: MutPtr) {
+    libcUnixHurdQsortR(base.rawAddress.toCPointer<ByteVar>(), num, size, (compar?.rawAddress ?: 0L).toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun brk(addr: MutPtr): CInt =
@@ -1291,11 +1299,33 @@ public actual fun memalign(align: SizeT, size: SizeT): MutPtr =
 public actual fun mallopt(param: CInt, value: CInt): CInt =
     libcUnixHurdMallopt(param, value)
 
-public actual fun mallinfo(): Mallinfo =
-    Mallinfo()
+public actual fun mallinfo(): Mallinfo {
+    val kmRetLayout = Mallinfo.TYPE_LAYOUT
+    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
+    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
+    var kmRetAddr = 0L
+    try {
+        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
+        libcUnixHurdMallinfo(kmRetAddr.toCPointer<ByteVar>())
+        return kmRetLayout.readNative(kmRetAddr)
+    } finally {
+        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
+    }
+}
 
-public actual fun mallinfo2(): Mallinfo2 =
-    Mallinfo2()
+public actual fun mallinfo2(): Mallinfo2 {
+    val kmRetLayout = Mallinfo2.TYPE_LAYOUT
+    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
+    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
+    var kmRetAddr = 0L
+    try {
+        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
+        libcUnixHurdMallinfo2(kmRetAddr.toCPointer<ByteVar>())
+        return kmRetLayout.readNative(kmRetAddr)
+    } finally {
+        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
+    }
+}
 
 public actual fun mallocInfo(options: CInt, stream: MutPtr): CInt =
     libcUnixHurdMallocInfo(options, stream.rawAddress.toCPointer<ByteVar>())
@@ -1337,15 +1367,15 @@ public actual fun regfree(preg: MutPtr) {
     libcUnixHurdRegfree(preg.rawAddress.toCPointer<ByteVar>())
 }
 
-public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: GlobErrfuncCallback?, pglob: MutPtr): CInt =
-    libcUnixHurdGlob(pattern.rawAddress.toCPointer<ByteVar>(), flags, 0L.toCPointer<ByteVar>(), pglob.rawAddress.toCPointer<ByteVar>())
+public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
+    libcUnixHurdGlob(pattern.rawAddress.toCPointer<ByteVar>(), flags, (errfunc?.rawAddress ?: 0L).toCPointer<ByteVar>(), pglob.rawAddress.toCPointer<ByteVar>())
 
 public actual fun globfree(pglob: MutPtr) {
     libcUnixHurdGlobfree(pglob.rawAddress.toCPointer<ByteVar>())
 }
 
-public actual fun glob64(pattern: ConstPtr, flags: CInt, errfunc: GlobErrfuncCallback?, pglob: MutPtr): CInt =
-    libcUnixHurdGlob64(pattern.rawAddress.toCPointer<ByteVar>(), flags, 0L.toCPointer<ByteVar>(), pglob.rawAddress.toCPointer<ByteVar>())
+public actual fun glob64(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
+    libcUnixHurdGlob64(pattern.rawAddress.toCPointer<ByteVar>(), flags, (errfunc?.rawAddress ?: 0L).toCPointer<ByteVar>(), pglob.rawAddress.toCPointer<ByteVar>())
 
 public actual fun globfree64(pglob: MutPtr) {
     libcUnixHurdGlobfree64(pglob.rawAddress.toCPointer<ByteVar>())
@@ -1424,8 +1454,8 @@ public actual fun nlLanginfo(item: NlItem): MutPtr =
 public actual fun nlLanginfoL(item: NlItem, locale: LocaleT): MutPtr =
     MutPtr(libcUnixHurdNlLanginfoL(item, locale.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
-public actual fun dlIteratePhdr(callback: DlIteratePhdrCallbackCallback?, data: MutPtr): CInt =
-    libcUnixHurdDlIteratePhdr(0L.toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>())
+public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
+    libcUnixHurdDlIteratePhdr((callback?.rawAddress ?: 0L).toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>())
 
 public actual fun gnuGetLibcRelease(): ConstPtr =
     ConstPtr(libcUnixHurdGnuGetLibcRelease()?.toLong() ?: 0L)

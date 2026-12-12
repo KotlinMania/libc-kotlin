@@ -1,55 +1,55 @@
 // port-lint: source macros.rs
 package io.github.kotlinmania.libc
 
-private const val CFG_IF_TEMPLATE: String = "cfgIf {@ items(); \$(((\$(\$meta),*)(\$(\$it)*)), )*(()(\$(\$it2)*)), }"
+private const val CFG_IF_TEMPLATE: String = "cfgIf { @items(); \$(((\$(\$meta), *)(\$(\$it) *)),) * (()(\$(\$it2) *)), }"
 
-private const val CFG_IF_TEMPLATE_1: String = "cfgIf {@ items(); ((\$(\$iMet),*)(\$(\$iIt)*)), \$(((\$(\$eMet),*)(\$(\$eIt)*)), )*(()()), }"
+private const val CFG_IF_TEMPLATE_1: String = "cfgIf { @items(); ((\$(\$iMet), *)(\$(\$iIt) *)), \$(((\$(\$eMet), *)(\$(\$eIt) *)),) * (()()), }"
 
-private const val CFG_IF_TEMPLATE_3: String = "cfgIf {@ apply cfg(all(\$(\$m, )* not(any(\$(\$not),*)))), \$(\$it)*} cfgIf {@ items(\$(\$not, )*\$(\$m, )*); \$(\$rest)*}"
+private const val CFG_IF_TEMPLATE_3: String = "cfgIf { @apply cfg(all(\$(\$m,) * not(any(\$(\$not), *)))), \$(\$it) * } cfgIf { @items(\$(\$not,) * \$(\$m,) *); \$(\$rest) * }"
 
-private const val CFG_IF_TEMPLATE_4: String = "\$(\$it)*"
+private const val CFG_IF_TEMPLATE_4: String = "\$(\$it) *"
 
-private const val PRELUDE_TEMPLATE: String = "mod types; mod prelude {public(crate) import core.clone.Clone; public(crate) import core.default.Default; public(crate) import core.marker. {Copy, Send, Sync, }; public(crate) import core.option.Option; public(crate) import core.prelude.v1.derive; public(crate) import core. {cfg, fmt, hash, iter, mem, ptr, }; public(crate) import fmt.Debug; public(crate) import mem. {alignOf, alignOfVal, sizeOf, sizeOfVal, }; public(crate) import crate.types. {CEnumRepr, Padding, }; public(crate) import crate. {cChar, cDouble, cFloat, cInt, cLong, cLonglong, cShort, cUchar, cUint, cUlong, cUlonglong, cUshort, cVoid, intptrT, sizeT, ssizeT, uintptrT, }; }"
+private const val PRELUDE_TEMPLATE: String = "mod types; mod prelude { public(crate) import core.clone.Clone; public(crate) import core.default.Default; public(crate) import core.marker.{ Copy, Send, Sync, }; public(crate) import core.option.Option; public(crate) import core.prelude.v1.derive; public(crate) import core.{ cfg, fmt, hash, iter, mem, ptr, }; public(crate) import fmt.Debug; public(crate) import mem.{ alignOf, alignOfVal, sizeOf, sizeOfVal, }; public(crate) import types.{ CEnumRepr, Padding, }; public(crate) import { cChar, cDouble, cFloat, cInt, cLong, cLonglong, cShort, cUchar, cUint, cUlong, cUlonglong, cUshort, cVoid, intptrT, sizeT, ssizeT, uintptrT, }; }"
 
-private const val S_TEMPLATE: String = "\$(s(it:\$()* \$pub \$t \$i {\$(\$field)*}); )*"
+private const val S_TEMPLATE: String = "\$(s(it: \$() * \$pub \$t \$i { \$(\$field) * });) *"
 
 private const val S_TEMPLATE_1: String = "compileError(\"unions cannot derive extra traits, use s_no_extra_traits instead\");"
 
-private const val S_TEMPLATE_2: String = "\$()* \$pub class \$i {\$(\$field)*}"
+private const val S_TEMPLATE_2: String = "\$() * \$pub class \$i { \$(\$field) * }"
 
-private const val S_PAREN_TEMPLATE: String = "\$(\$()* \$pub class \$i(\$(\$field)*); )*"
+private const val S_PAREN_TEMPLATE: String = "\$(\$() * \$pub class \$i(\$(\$field) *);) *"
 
-private const val S_NO_EXTRA_TRAITS_TEMPLATE: String = "\$(sNoExtraTraits(it:\$()* \$pub \$t \$i {\$(\$field)*}); )*"
+private const val S_NO_EXTRA_TRAITS_TEMPLATE: String = "\$(sNoExtraTraits(it: \$() * \$pub \$t \$i { \$(\$field) * });) *"
 
-private const val S_NO_EXTRA_TRAITS_TEMPLATE_1: String = "\$()* \$pub union \$i {\$(\$field)*} class.core.fmt.Debug forLoop \$i {fun fmt(& this, f:& var.core.fmt.Formatter<>)->.core.fmt.Result {f.debugStruct(.core.stringify(\$i)).finishNonExhaustive()}}"
+private const val S_NO_EXTRA_TRAITS_TEMPLATE_1: String = "\$() * \$pub union \$i { \$(\$field) * } class.core.fmt.Debug forLoop \$i { fun fmt(this, f:.core.fmt.Formatter<>) ->.core.fmt.Result { f.debugStruct(.core.stringify(\$i)).finishNonExhaustive() } }"
 
-private const val S_NO_EXTRA_TRAITS_TEMPLATE_2: String = "\$()* \$pub class \$i {\$(\$field)*}"
+private const val S_NO_EXTRA_TRAITS_TEMPLATE_2: String = "\$() * \$pub class \$i { \$(\$field) * }"
 
-private const val EXTERN_TY_TEMPLATE: String = "\$(\$()* public sealed class \$i {})*"
+private const val EXTERN_TY_TEMPLATE: String = "\$(\$() * public sealed class \$i {}) *"
 
-private const val E_TEMPLATE: String = "\$(\$()* public sealed class \$i {\$(\$field)*})*"
+private const val E_TEMPLATE: String = "\$(\$() * public sealed class \$i { \$(\$field) * }) *"
 
-private const val C_ENUM_TEMPLATE: String = "\$(cEnum(@ single; \$()? public sealed class\$(\$tyName)?\$(# \$anon)? {\$(\$vis \$variant\$(= \$value)?, )+}); )+"
+private const val C_ENUM_TEMPLATE: String = "\$(cEnum(@single; \$() ? public sealed class \$(\$tyName) ? \$(# \$anon) ? { \$(\$vis \$variant \$(= \$value) ?,) + });) +"
 
-private const val C_ENUM_TEMPLATE_1: String = "public type \$tyName= cEnum(@ ty\$(\$repr)?); cEnum {@ variant; ty: \$tyName; default: 0; variants:[\$(\$vis \$variant\$(= \$value)?, )+]}"
+private const val C_ENUM_TEMPLATE_1: String = "public type \$tyName = cEnum(@ty \$(\$repr) ?); cEnum { @variant; ty: \$tyName; default: 0; variants: [\$(\$vis \$variant \$(= \$value) ?,) +] }"
 
-private const val C_ENUM_TEMPLATE_2: String = "cEnum {@ variant; ty: cEnum(@ ty\$(\$repr)?); default: 0; variants:[\$(\$vis \$variant\$(= \$value)?, )+]}"
+private const val C_ENUM_TEMPLATE_2: String = "cEnum { @variant; ty: cEnum(@ty \$(\$repr) ?); default: 0; variants: [\$(\$vis \$variant \$(= \$value) ?,) +] }"
 
-private const val C_ENUM_TEMPLATE_4: String = "\$vis const \$variant: \$tyName= {val r= \$defaultVal; \$(val r= \$value; )? r}; cEnum {@ variant; ty: \$tyName; default: \$variant+ 1; variants:[\$(\$tail)*]}"
+private const val C_ENUM_TEMPLATE_4: String = "\$vis const \$variant: \$tyName = { val r = \$defaultVal; \$(val r = \$value;) ? r }; cEnum { @variant; ty: \$tyName; default: \$variant + 1; variants: [\$(\$tail) *] }"
 
 private const val C_ENUM_TEMPLATE_5: String = "\$repr"
 
 private const val C_ENUM_TEMPLATE_6: String = "prelude.CEnumRepr"
 
-private const val F_TEMPLATE: String = "\$(\$()* public\$(unsafe extern \"C\" fun \$i)?\$(const unsafe extern \"C\" fun \$constI)?(\$(\$arg: \$argty),*)-> \$ret \$body)+"
+private const val F_TEMPLATE: String = "\$(\$() * public \$(unsafe extern \"C\" fun \$i) ? \$(const unsafe extern \"C\" fun \$constI) ?(\$(\$arg: \$argty), *) -> \$ret \$body) +"
 
-private const val SAFE_F_TEMPLATE: String = "\$(\$()* public\$(extern \"C\" fun \$i)?\$(const extern \"C\" fun \$constI)?(\$(\$arg: \$argty),*)-> \$ret \$body)+"
+private const val SAFE_F_TEMPLATE: String = "\$(\$() * public \$(extern \"C\" fun \$i) ? \$(const extern \"C\" fun \$constI) ?(\$(\$arg: \$argty), *) -> \$ret \$body) +"
 
-private const val DEPRECATED_MACH_TEMPLATE: String = "public const \$id: \$ty= \$expr;"
+private const val DEPRECATED_MACH_TEMPLATE: String = "public const \$id: \$ty = \$expr;"
 
-private const val DEPRECATED_MACH_TEMPLATE_1: String = "public type \$id= \$ty;"
+private const val DEPRECATED_MACH_TEMPLATE_1: String = "public type \$id = \$ty;"
 
-private const val OFFSET_OF_TEMPLATE: String = "{val \$ty {\$field: unused, ..}; val data= core.mem.MaybeUninit.< \$ty>.uninit(); val ptr= data.asPtr(); val fptr= unsafe {core.ptr.addrOf((* ptr). \$field)}; val off=(fptr asTarget usize).checkedSub(ptr asTarget usize).unwrap(); core.assert(off<= core.mem.sizeOf.< \$ty>()); off}"
+private const val OFFSET_OF_TEMPLATE: String = "{ val \$ty { \$field: unused, .. }; val data = core.mem.MaybeUninit.<\$ty>.uninit(); val ptr = data.asPtr(); val fptr = unsafe { core.ptr.addrOf((* ptr).\$field) }; val off = (fptr asTarget usize).checkedSub(ptr asTarget usize).unwrap(); core.assert(off <= core.mem.sizeOf.<\$ty>()); off }"
 
 /**
  * A macro for defining @cfg if-else statements.
@@ -58,7 +58,7 @@ private const val OFFSET_OF_TEMPLATE: String = "{val \$ty {\$field: unused, ..};
  * of a cascade of `@cfg` cases, emitting the implementation which matches
  * first.
  *
- * This allows you to conveniently provide a long list @cfg'd blocks of code
+ * This allows you to conveniently provide a long list @cfgd blocks of code
  * without having to rewrite each clause multiple times.
  */
 

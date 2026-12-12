@@ -1,8 +1,7 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.wasi
 
-import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CDouble
 import io.github.kotlinmania.libc.CFloat
 import io.github.kotlinmania.libc.CInt
@@ -31,6 +30,9 @@ import io.github.kotlinmania.libc.wasi.cinterop.libcWasiChmod
 import io.github.kotlinmania.libc.wasi.cinterop.libcWasiClearenv
 import io.github.kotlinmania.libc.wasi.cinterop.libcWasiClearerr
 import io.github.kotlinmania.libc.wasi.cinterop.libcWasiClock
+import io.github.kotlinmania.libc.wasi.cinterop.libcWasiClockGetres
+import io.github.kotlinmania.libc.wasi.cinterop.libcWasiClockGettime
+import io.github.kotlinmania.libc.wasi.cinterop.libcWasiClockNanosleep
 import io.github.kotlinmania.libc.wasi.cinterop.libcWasiClose
 import io.github.kotlinmania.libc.wasi.cinterop.libcWasiClosedir
 import io.github.kotlinmania.libc.wasi.cinterop.libcWasiCreat
@@ -298,9 +300,12 @@ import io.github.kotlinmania.libc.wasi.cinterop.libcWasiWasilibcUnlinkat
 import io.github.kotlinmania.libc.wasi.cinterop.libcWasiWasilibcUtimens
 import io.github.kotlinmania.libc.wasi.cinterop.libcWasiWrite
 import io.github.kotlinmania.libc.wasi.cinterop.libcWasiWritev
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
@@ -318,12 +323,12 @@ public actual val CLOCK_REALTIME1: UByte
 
 public actual fun exit(code: CInt): Nothing {
     libcWasiExit(code)
-    error("Unreachable noreturn C function exit")
+    kmAbort()
 }
 
 public actual fun abort(): Nothing {
     libcWasiAbort()
-    error("Unreachable noreturn C function abort")
+    kmAbort()
 }
 
 public actual fun alignedAlloc(a: SizeT, b: SizeT): MutPtr =
@@ -454,15 +459,15 @@ public actual fun srand(a: CUint) {
     libcWasiSrand(a)
 }
 
-public actual fun atexit(a: AtexitACallback): CInt =
-    libcWasiAtexit(0L.toCPointer<ByteVar>())
+public actual fun atexit(a: CFnPtr): CInt =
+    libcWasiAtexit(a.rawAddress.toCPointer<ByteVar>())
 
-public actual fun atQuickExit(a: AtexitACallback): CInt =
-    libcWasiAtQuickExit(0L.toCPointer<ByteVar>())
+public actual fun atQuickExit(a: CFnPtr): CInt =
+    libcWasiAtQuickExit(a.rawAddress.toCPointer<ByteVar>())
 
 public actual fun quickExit(a: CInt): Nothing {
     libcWasiQuickExit(a)
-    error("Unreachable noreturn C function quickExit")
+    kmAbort()
 }
 
 public actual fun posixMemalign(a: MutPtr, b: SizeT, c: SizeT): CInt =
@@ -518,13 +523,13 @@ public actual fun nanosleep(a: ConstPtr, b: MutPtr): CInt =
     libcWasiNanosleep(a.rawAddress.toCPointer<ByteVar>(), b.rawAddress.toCPointer<ByteVar>())
 
 public actual fun clockGetres(a: ClockidT, b: MutPtr): CInt =
-    0
+    libcWasiClockGetres(a.value.rawAddress.toCPointer<ByteVar>(), b.rawAddress.toCPointer<ByteVar>())
 
 public actual fun clockGettime(a: ClockidT, b: MutPtr): CInt =
-    0
+    libcWasiClockGettime(a.value.rawAddress.toCPointer<ByteVar>(), b.rawAddress.toCPointer<ByteVar>())
 
 public actual fun clockNanosleep(a: ClockidT, a2: CInt, b: ConstPtr, c: MutPtr): CInt =
-    0
+    libcWasiClockNanosleep(a.value.rawAddress.toCPointer<ByteVar>(), a2, b.rawAddress.toCPointer<ByteVar>(), c.rawAddress.toCPointer<ByteVar>())
 
 public actual fun isalnum(c: CInt): CInt =
     libcWasiIsalnum(c)
@@ -1077,8 +1082,8 @@ public actual fun realpath(pathname: ConstPtr, resolved: MutPtr): MutPtr =
 public actual fun pthreadSelf(): PthreadT =
     MutPtr(libcWasiPthreadSelf()?.toLong() ?: 0L)
 
-public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt =
-    libcWasiPthreadCreate(native.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
+public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
+    libcWasiPthreadCreate(native.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), f.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadEqual(t1: PthreadT, t2: PthreadT): CInt =
     libcWasiPthreadEqual(t1.rawAddress.toCPointer<ByteVar>(), t2.rawAddress.toCPointer<ByteVar>())
@@ -1104,8 +1109,8 @@ public actual fun pthreadAttrSetdetachstate(attr: MutPtr, state: CInt): CInt =
 public actual fun pthreadDetach(thread: PthreadT): CInt =
     libcWasiPthreadDetach(thread.rawAddress.toCPointer<ByteVar>())
 
-public actual fun pthreadKeyCreate(key: MutPtr, dtor: PthreadKeyCreateDtorCallback?): CInt =
-    libcWasiPthreadKeyCreate(key.rawAddress.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>())
+public actual fun pthreadKeyCreate(key: MutPtr, dtor: CFnPtr?): CInt =
+    libcWasiPthreadKeyCreate(key.rawAddress.toCPointer<ByteVar>(), (dtor?.rawAddress ?: 0L).toCPointer<ByteVar>())
 
 public actual fun pthreadKeyDelete(key: PthreadKeyT): CInt =
     libcWasiPthreadKeyDelete(key)

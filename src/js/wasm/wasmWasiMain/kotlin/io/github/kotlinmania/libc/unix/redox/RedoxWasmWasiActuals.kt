@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
+@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.unix.redox
 
@@ -8,21 +8,34 @@ import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-// The host must provide the C companion wrapper exports in import module libc.
+// The host provides the C wrapper as import module libc, over this module's linear memory.
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxErrnoLocation")
+private external fun wasiLibcUnixRedoxErrnoLocation(): Int
+
 public actual fun errnoLocation(): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxErrnoLocation")
+    MutPtr(wasiLibcUnixRedoxErrnoLocation().toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxStrerrorR")
+private external fun wasiLibcUnixRedoxStrerrorR(p0: Int, p1: Int, p2: Long): Int
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxStrerrorR")
+    wasiLibcUnixRedoxStrerrorR(errnum, buf.rawAddress.toInt(), buflen.toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxDirfd")
+private external fun wasiLibcUnixRedoxDirfd(p0: Int): Int
 
 public actual fun dirfd(dirp: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxDirfd")
+    wasiLibcUnixRedoxDirfd(dirp.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxPipe2")
+private external fun wasiLibcUnixRedoxPipe2(p0: Int, p1: Int): Int
 
 public actual fun pipe2(fds: MutPtr, flags: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxPipe2")
+    wasiLibcUnixRedoxPipe2(fds.rawAddress.toInt(), flags)
 
 @kotlin.wasm.WasmImport("libc", "libcUnixRedoxGetdtablesize")
 private external fun wasiLibcUnixRedoxGetdtablesize(): Int
@@ -30,235 +43,409 @@ private external fun wasiLibcUnixRedoxGetdtablesize(): Int
 public actual fun getdtablesize(): CInt =
     wasiLibcUnixRedoxGetdtablesize()
 
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxGetresgid")
+private external fun wasiLibcUnixRedoxGetresgid(p0: Int, p1: Int, p2: Int): Int
+
 public actual fun getresgid(rgid: MutPtr, egid: MutPtr, sgid: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxGetresgid")
+    wasiLibcUnixRedoxGetresgid(rgid.rawAddress.toInt(), egid.rawAddress.toInt(), sgid.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxGetresuid")
+private external fun wasiLibcUnixRedoxGetresuid(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun getresuid(ruid: MutPtr, euid: MutPtr, suid: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxGetresuid")
+    wasiLibcUnixRedoxGetresuid(ruid.rawAddress.toInt(), euid.rawAddress.toInt(), suid.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixRedoxSetresgid")
-private external fun wasiLibcUnixRedoxSetresgid(rgid: Int, egid: Int, sgid: Int): Int
+private external fun wasiLibcUnixRedoxSetresgid(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun setresgid(rgid: GidT, egid: GidT, sgid: GidT): CInt =
     wasiLibcUnixRedoxSetresgid(rgid, egid, sgid)
 
 @kotlin.wasm.WasmImport("libc", "libcUnixRedoxSetresuid")
-private external fun wasiLibcUnixRedoxSetresuid(ruid: Int, euid: Int, suid: Int): Int
+private external fun wasiLibcUnixRedoxSetresuid(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun setresuid(ruid: UidT, euid: UidT, suid: UidT): CInt =
     wasiLibcUnixRedoxSetresuid(ruid, euid, suid)
 
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxGetgrent")
+private external fun wasiLibcUnixRedoxGetgrent(): Int
+
 public actual fun getgrent(): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxGetgrent")
+    MutPtr(wasiLibcUnixRedoxGetgrent().toUInt().toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixRedoxSetgrent")
-private external fun wasiLibcUnixRedoxSetgrent(): Unit
+private external fun wasiLibcUnixRedoxSetgrent()
 
-public actual fun setgrent(): Unit =
+public actual fun setgrent() {
     wasiLibcUnixRedoxSetgrent()
+}
 
 @kotlin.wasm.WasmImport("libc", "libcUnixRedoxEndgrent")
-private external fun wasiLibcUnixRedoxEndgrent(): Unit
+private external fun wasiLibcUnixRedoxEndgrent()
 
-public actual fun endgrent(): Unit =
+public actual fun endgrent() {
     wasiLibcUnixRedoxEndgrent()
+}
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxGetgrgid")
+private external fun wasiLibcUnixRedoxGetgrgid(p0: Int): Int
 
 public actual fun getgrgid(gid: GidT): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxGetgrgid")
+    MutPtr(wasiLibcUnixRedoxGetgrgid(gid).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxGetgrgidR")
+private external fun wasiLibcUnixRedoxGetgrgidR(p0: Int, p1: Int, p2: Int, p3: Long, p4: Int): Int
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxGetgrgidR")
+    wasiLibcUnixRedoxGetgrgidR(gid, grp.rawAddress.toInt(), buf.rawAddress.toInt(), buflen.toLong(), result.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxGetgrnam")
+private external fun wasiLibcUnixRedoxGetgrnam(p0: Int): Int
 
 public actual fun getgrnam(name: ConstPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxGetgrnam")
+    MutPtr(wasiLibcUnixRedoxGetgrnam(name.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxGetgrnamR")
+private external fun wasiLibcUnixRedoxGetgrnamR(p0: Int, p1: Int, p2: Int, p3: Long, p4: Int): Int
 
 public actual fun getgrnamR(name: ConstPtr, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxGetgrnamR")
+    wasiLibcUnixRedoxGetgrnamR(name.rawAddress.toInt(), grp.rawAddress.toInt(), buf.rawAddress.toInt(), buflen.toLong(), result.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxGetgrouplist")
+private external fun wasiLibcUnixRedoxGetgrouplist(p0: Int, p1: Int, p2: Int, p3: Int): Int
 
 public actual fun getgrouplist(user: ConstPtr, group: GidT, groups: MutPtr, ngroups: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxGetgrouplist")
+    wasiLibcUnixRedoxGetgrouplist(user.rawAddress.toInt(), group, groups.rawAddress.toInt(), ngroups.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxMemalign")
+private external fun wasiLibcUnixRedoxMemalign(p0: Long, p1: Long): Int
 
 public actual fun memalign(align: SizeT, size: SizeT): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxMemalign")
+    MutPtr(wasiLibcUnixRedoxMemalign(align.toLong(), size.toLong()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxGetnameinfo")
+private external fun wasiLibcUnixRedoxGetnameinfo(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int): Int
 
 public actual fun getnameinfo(addr: ConstPtr, addrlen: SocklenT, host: MutPtr, hostlen: SocklenT, serv: MutPtr, servlen: SocklenT, flags: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxGetnameinfo")
+    wasiLibcUnixRedoxGetnameinfo(addr.rawAddress.toInt(), addrlen.toInt(), host.rawAddress.toInt(), hostlen.toInt(), serv.rawAddress.toInt(), servlen.toInt(), flags)
 
-public actual fun pthreadAtfork(prepare: SigactionSaRestorerCallback?, parent: SigactionSaRestorerCallback?, child: SigactionSaRestorerCallback?): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxPthreadAtfork")
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxPthreadAtfork")
+private external fun wasiLibcUnixRedoxPthreadAtfork(p0: Int, p1: Int, p2: Int): Int
 
-public actual fun pthreadCreate(tid: MutPtr, attr: ConstPtr, start: PthreadCreateStartCallback, arg: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxPthreadCreate")
+public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
+    wasiLibcUnixRedoxPthreadAtfork((prepare?.rawAddress ?: 0L).toInt(), (parent?.rawAddress ?: 0L).toInt(), (child?.rawAddress ?: 0L).toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxPthreadCreate")
+private external fun wasiLibcUnixRedoxPthreadCreate(p0: Int, p1: Int, p2: Int, p3: Int): Int
+
+public actual fun pthreadCreate(tid: MutPtr, attr: ConstPtr, start: CFnPtr, arg: MutPtr): CInt =
+    wasiLibcUnixRedoxPthreadCreate(tid.rawAddress.toInt(), attr.rawAddress.toInt(), start.rawAddress.toInt(), arg.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxPthreadCondattrSetclock")
+private external fun wasiLibcUnixRedoxPthreadCondattrSetclock(p0: Int, p1: Int): Int
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxPthreadCondattrSetclock")
+    wasiLibcUnixRedoxPthreadCondattrSetclock(attr.rawAddress.toInt(), clockId)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxOpenpty")
+private external fun wasiLibcUnixRedoxOpenpty(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int): Int
 
 public actual fun openpty(amaster: MutPtr, aslave: MutPtr, name: MutPtr, termp: ConstPtr, winp: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxOpenpty")
+    wasiLibcUnixRedoxOpenpty(amaster.rawAddress.toInt(), aslave.rawAddress.toInt(), name.rawAddress.toInt(), termp.rawAddress.toInt(), winp.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxGetpwent")
+private external fun wasiLibcUnixRedoxGetpwent(): Int
 
 public actual fun getpwent(): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxGetpwent")
+    MutPtr(wasiLibcUnixRedoxGetpwent().toUInt().toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixRedoxSetpwent")
-private external fun wasiLibcUnixRedoxSetpwent(): Unit
+private external fun wasiLibcUnixRedoxSetpwent()
 
-public actual fun setpwent(): Unit =
+public actual fun setpwent() {
     wasiLibcUnixRedoxSetpwent()
+}
 
 @kotlin.wasm.WasmImport("libc", "libcUnixRedoxEndpwent")
-private external fun wasiLibcUnixRedoxEndpwent(): Unit
+private external fun wasiLibcUnixRedoxEndpwent()
 
-public actual fun endpwent(): Unit =
+public actual fun endpwent() {
     wasiLibcUnixRedoxEndpwent()
+}
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxGetpwnamR")
+private external fun wasiLibcUnixRedoxGetpwnamR(p0: Int, p1: Int, p2: Int, p3: Long, p4: Int): Int
 
 public actual fun getpwnamR(name: ConstPtr, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxGetpwnamR")
+    wasiLibcUnixRedoxGetpwnamR(name.rawAddress.toInt(), pwd.rawAddress.toInt(), buf.rawAddress.toInt(), buflen.toLong(), result.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxGetpwuidR")
+private external fun wasiLibcUnixRedoxGetpwuidR(p0: Int, p1: Int, p2: Int, p3: Long, p4: Int): Int
 
 public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxGetpwuidR")
+    wasiLibcUnixRedoxGetpwuidR(uid, pwd.rawAddress.toInt(), buf.rawAddress.toInt(), buflen.toLong(), result.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxPthreadSigmask")
+private external fun wasiLibcUnixRedoxPthreadSigmask(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun pthreadSigmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxPthreadSigmask")
+    wasiLibcUnixRedoxPthreadSigmask(how, set.rawAddress.toInt(), oldset.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxPthreadCancel")
+private external fun wasiLibcUnixRedoxPthreadCancel(p0: Int): Int
 
 public actual fun pthreadCancel(thread: PthreadT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxPthreadCancel")
+    wasiLibcUnixRedoxPthreadCancel(thread.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxPthreadKill")
+private external fun wasiLibcUnixRedoxPthreadKill(p0: Int, p1: Int): Int
 
 public actual fun pthreadKill(thread: PthreadT, sig: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxPthreadKill")
+    wasiLibcUnixRedoxPthreadKill(thread.rawAddress.toInt(), sig)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxSigtimedwait")
+private external fun wasiLibcUnixRedoxSigtimedwait(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun sigtimedwait(set: ConstPtr, sig: MutPtr, timeout: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxSigtimedwait")
+    wasiLibcUnixRedoxSigtimedwait(set.rawAddress.toInt(), sig.rawAddress.toInt(), timeout.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxSigwait")
+private external fun wasiLibcUnixRedoxSigwait(p0: Int, p1: Int): Int
 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxSigwait")
+    wasiLibcUnixRedoxSigwait(set.rawAddress.toInt(), sig.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxGetsubopt")
+private external fun wasiLibcUnixRedoxGetsubopt(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun getsubopt(optionp: MutPtr, tokens: ConstPtr, valuep: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxGetsubopt")
+    wasiLibcUnixRedoxGetsubopt(optionp.rawAddress.toInt(), tokens.rawAddress.toInt(), valuep.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxMkostemp")
+private external fun wasiLibcUnixRedoxMkostemp(p0: Int, p1: Int): Int
 
 public actual fun mkostemp(template: MutPtr, flags: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxMkostemp")
+    wasiLibcUnixRedoxMkostemp(template.rawAddress.toInt(), flags)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxMkostemps")
+private external fun wasiLibcUnixRedoxMkostemps(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun mkostemps(template: MutPtr, suffixlen: CInt, flags: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxMkostemps")
+    wasiLibcUnixRedoxMkostemps(template.rawAddress.toInt(), suffixlen, flags)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxReallocarray")
+private external fun wasiLibcUnixRedoxReallocarray(p0: Int, p1: Long, p2: Long): Int
 
 public actual fun reallocarray(ptr: MutPtr, nmemb: SizeT, size: SizeT): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxReallocarray")
+    MutPtr(wasiLibcUnixRedoxReallocarray(ptr.rawAddress.toInt(), nmemb.toLong(), size.toLong()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxRenameat2")
+private external fun wasiLibcUnixRedoxRenameat2(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int): Int
 
 public actual fun renameat2(olddirfd: CInt, oldpath: ConstPtr, newdirfd: CInt, newpath: ConstPtr, flags: CUint): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxRenameat2")
+    wasiLibcUnixRedoxRenameat2(olddirfd, oldpath.rawAddress.toInt(), newdirfd, newpath.rawAddress.toInt(), flags.toInt())
 
-public actual fun explicitBzero(p: MutPtr, len: SizeT): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxExplicitBzero")
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxExplicitBzero")
+private external fun wasiLibcUnixRedoxExplicitBzero(p0: Int, p1: Long)
+
+public actual fun explicitBzero(p: MutPtr, len: SizeT) {
+    wasiLibcUnixRedoxExplicitBzero(p.rawAddress.toInt(), len.toLong())
+}
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxStrlcat")
+private external fun wasiLibcUnixRedoxStrlcat(p0: Int, p1: Int, p2: Long): Long
 
 public actual fun strlcat(dst: MutPtr, src: ConstPtr, siz: SizeT): SizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxStrlcat")
+    wasiLibcUnixRedoxStrlcat(dst.rawAddress.toInt(), src.rawAddress.toInt(), siz.toLong()).toULong()
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxStrlcpy")
+private external fun wasiLibcUnixRedoxStrlcpy(p0: Int, p1: Int, p2: Long): Long
 
 public actual fun strlcpy(dst: MutPtr, src: ConstPtr, siz: SizeT): SizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxStrlcpy")
+    wasiLibcUnixRedoxStrlcpy(dst.rawAddress.toInt(), src.rawAddress.toInt(), siz.toLong()).toULong()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixRedoxEpollCreate")
-private external fun wasiLibcUnixRedoxEpollCreate(size: Int): Int
+private external fun wasiLibcUnixRedoxEpollCreate(p0: Int): Int
 
 public actual fun epollCreate(size: CInt): CInt =
     wasiLibcUnixRedoxEpollCreate(size)
 
 @kotlin.wasm.WasmImport("libc", "libcUnixRedoxEpollCreate1")
-private external fun wasiLibcUnixRedoxEpollCreate1(flags: Int): Int
+private external fun wasiLibcUnixRedoxEpollCreate1(p0: Int): Int
 
 public actual fun epollCreate1(flags: CInt): CInt =
     wasiLibcUnixRedoxEpollCreate1(flags)
 
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxEpollWait")
+private external fun wasiLibcUnixRedoxEpollWait(p0: Int, p1: Int, p2: Int, p3: Int): Int
+
 public actual fun epollWait(epfd: CInt, events: MutPtr, maxevents: CInt, timeout: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxEpollWait")
+    wasiLibcUnixRedoxEpollWait(epfd, events.rawAddress.toInt(), maxevents, timeout)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxEpollCtl")
+private external fun wasiLibcUnixRedoxEpollCtl(p0: Int, p1: Int, p2: Int, p3: Int): Int
 
 public actual fun epollCtl(epfd: CInt, op: CInt, fd: CInt, event: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxEpollCtl")
+    wasiLibcUnixRedoxEpollCtl(epfd, op, fd, event.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxIoctl")
+private external fun wasiLibcUnixRedoxIoctl(p0: Int, p1: Long, p2: Int, p3: Long, p4: Long, p5: Long, p6: Long): Int
 
 public actual fun ioctl(fd: CInt, request: CUlong, vararg variadicArgs: Long): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxIoctl")
+    wasiLibcUnixRedoxIoctl(fd, request.toLong(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxMadvise")
+private external fun wasiLibcUnixRedoxMadvise(p0: Int, p1: Long, p2: Int): Int
 
 public actual fun madvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxMadvise")
+    wasiLibcUnixRedoxMadvise(addr.rawAddress.toInt(), len.toLong(), advice)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxMsync")
+private external fun wasiLibcUnixRedoxMsync(p0: Int, p1: Long, p2: Int): Int
 
 public actual fun msync(addr: MutPtr, len: SizeT, flags: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxMsync")
+    wasiLibcUnixRedoxMsync(addr.rawAddress.toInt(), len.toLong(), flags)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxMprotect")
+private external fun wasiLibcUnixRedoxMprotect(p0: Int, p1: Long, p2: Int): Int
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxMprotect")
+    wasiLibcUnixRedoxMprotect(addr.rawAddress.toInt(), len.toLong(), prot)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxShmOpen")
+private external fun wasiLibcUnixRedoxShmOpen(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun shmOpen(name: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxShmOpen")
+    wasiLibcUnixRedoxShmOpen(name.rawAddress.toInt(), oflag, mode)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxShmUnlink")
+private external fun wasiLibcUnixRedoxShmUnlink(p0: Int): Int
 
 public actual fun shmUnlink(name: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxShmUnlink")
+    wasiLibcUnixRedoxShmUnlink(name.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixRedoxGetpriority")
-private external fun wasiLibcUnixRedoxGetpriority(which: Int, who: Int): Int
+private external fun wasiLibcUnixRedoxGetpriority(p0: Int, p1: Int): Int
 
 public actual fun getpriority(which: CInt, who: IdT): CInt =
     wasiLibcUnixRedoxGetpriority(which, who.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixRedoxSetpriority")
-private external fun wasiLibcUnixRedoxSetpriority(which: Int, who: Int, prio: Int): Int
+private external fun wasiLibcUnixRedoxSetpriority(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun setpriority(which: CInt, who: IdT, prio: CInt): CInt =
     wasiLibcUnixRedoxSetpriority(which, who.toInt(), prio)
 
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxGetrlimit")
+private external fun wasiLibcUnixRedoxGetrlimit(p0: Int, p1: Int): Int
+
 public actual fun getrlimit(resource: CInt, rlim: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxGetrlimit")
+    wasiLibcUnixRedoxGetrlimit(resource, rlim.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxSetrlimit")
+private external fun wasiLibcUnixRedoxSetrlimit(p0: Int, p1: Int): Int
 
 public actual fun setrlimit(resource: CInt, rlim: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxSetrlimit")
+    wasiLibcUnixRedoxSetrlimit(resource, rlim.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxCmsgData")
+private external fun wasiLibcUnixRedoxCmsgData(p0: Int): Int
 
 public actual fun cmsgData(cmsg: ConstPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxCmsgData")
+    MutPtr(wasiLibcUnixRedoxCmsgData(cmsg.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxCmsgFirsthdr")
+private external fun wasiLibcUnixRedoxCmsgFirsthdr(p0: Int): Int
 
 public actual fun cmsgFirsthdr(mhdr: ConstPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxCmsgFirsthdr")
+    MutPtr(wasiLibcUnixRedoxCmsgFirsthdr(mhdr.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxCmsgNxthdr")
+private external fun wasiLibcUnixRedoxCmsgNxthdr(p0: Int, p1: Int): Int
 
 public actual fun cmsgNxthdr(mhdr: ConstPtr, cmsg: ConstPtr): MutPtr =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxCmsgNxthdr")
+    MutPtr(wasiLibcUnixRedoxCmsgNxthdr(mhdr.rawAddress.toInt(), cmsg.rawAddress.toInt()).toUInt().toLong())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxBind")
+private external fun wasiLibcUnixRedoxBind(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun bind(socket: CInt, address: ConstPtr, addressLen: SocklenT): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxBind")
+    wasiLibcUnixRedoxBind(socket, address.rawAddress.toInt(), addressLen.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxRecvfrom")
+private external fun wasiLibcUnixRedoxRecvfrom(p0: Int, p1: Int, p2: Long, p3: Int, p4: Int, p5: Int): Long
 
 public actual fun recvfrom(socket: CInt, buf: MutPtr, len: SizeT, flags: CInt, addr: MutPtr, addrlen: MutPtr): SsizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxRecvfrom")
+    wasiLibcUnixRedoxRecvfrom(socket, buf.rawAddress.toInt(), len.toLong(), flags, addr.rawAddress.toInt(), addrlen.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxRecvmsg")
+private external fun wasiLibcUnixRedoxRecvmsg(p0: Int, p1: Int, p2: Int): Long
 
 public actual fun recvmsg(socket: CInt, msg: MutPtr, flags: CInt): SsizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxRecvmsg")
+    wasiLibcUnixRedoxRecvmsg(socket, msg.rawAddress.toInt(), flags)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxSendmsg")
+private external fun wasiLibcUnixRedoxSendmsg(p0: Int, p1: Int, p2: Int): Long
 
 public actual fun sendmsg(socket: CInt, msg: ConstPtr, flags: CInt): SsizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxSendmsg")
+    wasiLibcUnixRedoxSendmsg(socket, msg.rawAddress.toInt(), flags)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxFutimens")
+private external fun wasiLibcUnixRedoxFutimens(p0: Int, p1: Int): Int
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxFutimens")
+    wasiLibcUnixRedoxFutimens(fd, times.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxPreadv")
+private external fun wasiLibcUnixRedoxPreadv(p0: Int, p1: Int, p2: Int, p3: Long): Long
 
 public actual fun preadv(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxPreadv")
+    wasiLibcUnixRedoxPreadv(fd, iov.rawAddress.toInt(), iovcnt, offset)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxPwritev")
+private external fun wasiLibcUnixRedoxPwritev(p0: Int, p1: Int, p2: Int, p3: Long): Long
 
 public actual fun pwritev(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxPwritev")
+    wasiLibcUnixRedoxPwritev(fd, iov.rawAddress.toInt(), iovcnt, offset)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxReadv")
+private external fun wasiLibcUnixRedoxReadv(p0: Int, p1: Int, p2: Int): Long
 
 public actual fun readv(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxReadv")
+    wasiLibcUnixRedoxReadv(fd, iov.rawAddress.toInt(), iovcnt)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxWritev")
+private external fun wasiLibcUnixRedoxWritev(p0: Int, p1: Int, p2: Int): Long
 
 public actual fun writev(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxWritev")
+    wasiLibcUnixRedoxWritev(fd, iov.rawAddress.toInt(), iovcnt)
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxUname")
+private external fun wasiLibcUnixRedoxUname(p0: Int): Int
 
 public actual fun uname(utsname: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxUname")
+    wasiLibcUnixRedoxUname(utsname.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxGettimeofday")
+private external fun wasiLibcUnixRedoxGettimeofday(p0: Int, p1: Int): Int
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxGettimeofday")
+    wasiLibcUnixRedoxGettimeofday(tp.rawAddress.toInt(), tz.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxClockGettime")
+private external fun wasiLibcUnixRedoxClockGettime(p0: Int, p1: Int): Int
 
 public actual fun clockGettime(clkId: ClockidT, tp: MutPtr): CInt =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxClockGettime")
+    wasiLibcUnixRedoxClockGettime(clkId, tp.rawAddress.toInt())
+
+@kotlin.wasm.WasmImport("libc", "libcUnixRedoxStrftime")
+private external fun wasiLibcUnixRedoxStrftime(p0: Int, p1: Long, p2: Int, p3: Int): Long
 
 public actual fun strftime(s: MutPtr, max: SizeT, format: ConstPtr, tm: ConstPtr): SizeT =
-    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixRedoxStrftime")
+    wasiLibcUnixRedoxStrftime(s.rawAddress.toInt(), max.toLong(), format.rawAddress.toInt(), tm.rawAddress.toInt()).toULong()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixRedoxLoginTty")
-private external fun wasiLibcUnixRedoxLoginTty(fd: Int): Int
+private external fun wasiLibcUnixRedoxLoginTty(p0: Int): Int
 
 public actual fun loginTty(fd: CInt): CInt =
     wasiLibcUnixRedoxLoginTty(fd)

@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.solid
 
@@ -10,6 +10,10 @@ import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
 import io.github.kotlinmania.libc.solid.aarch64.WcharT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
+import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -49,8 +53,25 @@ private object SolidJniBridge {
                 return
             }
         }
-        val resourcePath = "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName"
-        val stream = SolidJniBridge::class.java.classLoader?.getResourceAsStream(resourcePath)
+        val preferDebug =
+            System.getProperty("kotlinmania.ffi.debug", "").equals("true", ignoreCase = true) ||
+                System.getenv("KOTLINMANIA_FFI_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
+        val resourcePaths =
+            if (preferDebug) {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                )
+            } else {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                )
+            }
+        val stream =
+            resourcePaths.firstNotNullOfOrNull { path ->
+                SolidJniBridge::class.java.classLoader?.getResourceAsStream(path)
+            }
         if (stream != null) {
             val suffix = "." + libFileName.substringAfterLast('.')
             val extracted =
@@ -436,6 +457,9 @@ private object SolidJniBridge {
     external fun libcSolidCalloc(arg1: Long, arg2: Long): Long
 
     @JvmStatic
+    external fun libcSolidDiv(arg1: Int, arg2: Int, kmRetAddr: Long)
+
+    @JvmStatic
     external fun libcSolidFree(arg1: Long)
 
     @JvmStatic
@@ -443,6 +467,9 @@ private object SolidJniBridge {
 
     @JvmStatic
     external fun libcSolidLabs(arg1: Long): Long
+
+    @JvmStatic
+    external fun libcSolidLdiv(arg1: Long, arg2: Long, kmRetAddr: Long)
 
     @JvmStatic
     external fun libcSolidMalloc(arg1: Long): Long
@@ -547,6 +574,9 @@ private object SolidJniBridge {
     external fun libcSolidLlabs(arg1: Long): Long
 
     @JvmStatic
+    external fun libcSolidLldiv(arg1: Long, arg2: Long, kmRetAddr: Long)
+
+    @JvmStatic
     external fun libcSolidStrtoll(arg1: Long, arg2: Long, arg3: Int): Long
 
     @JvmStatic
@@ -611,6 +641,9 @@ private object SolidJniBridge {
 
     @JvmStatic
     external fun libcSolidL64aR(arg1: Long, arg2: Long, arg3: Int): Int
+
+    @JvmStatic
+    external fun libcSolidQdiv(arg1: Long, arg2: Long, kmRetAddr: Long)
 
     @JvmStatic
     external fun libcSolidStrtolL(arg1: Long, arg2: Long, arg3: Int, arg4: Long): Long
@@ -1305,19 +1338,19 @@ public actual fun strtoldL(arg1: ConstPtr, arg2: MutPtr, arg3: LocaleT): Double 
 
 public actual fun exit(arg1: CInt): Nothing {
     SolidJniBridge.libcSolidExit(arg1)
-    error("Unreachable noreturn C function exit")
+    kmAbort()
 }
 
 public actual fun abort(): Nothing {
     SolidJniBridge.libcSolidAbort()
-    error("Unreachable noreturn C function abort")
+    kmAbort()
 }
 
 public actual fun abs(arg1: CInt): CInt =
     SolidJniBridge.libcSolidAbs(arg1)
 
-public actual fun atexit(arg1: AtexitArg1Callback?): CInt =
-    SolidJniBridge.libcSolidAtexit(0L)
+public actual fun atexit(arg1: CFnPtr?): CInt =
+    SolidJniBridge.libcSolidAtexit((arg1?.rawAddress ?: 0L))
 
 public actual fun atoi(arg1: ConstPtr): CInt =
     SolidJniBridge.libcSolidAtoi(arg1.rawAddress)
@@ -1334,14 +1367,25 @@ public actual fun ltoa(arg1: CLong, arg2: MutPtr, arg3: CInt): MutPtr =
 public actual fun ultoa(arg1: CUlong, arg2: MutPtr, arg3: CInt): MutPtr =
     MutPtr(SolidJniBridge.libcSolidUltoa(arg1.toLong(), arg2.rawAddress, arg3))
 
-public actual fun bsearch(arg1: ConstPtr, arg2: ConstPtr, arg3: SizeT, arg4: SizeT, arg5: BsearchArg5Callback?): MutPtr =
-    MutPtr(SolidJniBridge.libcSolidBsearch(arg1.rawAddress, arg2.rawAddress, arg3.toLong(), arg4.toLong(), 0L))
+public actual fun bsearch(arg1: ConstPtr, arg2: ConstPtr, arg3: SizeT, arg4: SizeT, arg5: CFnPtr?): MutPtr =
+    MutPtr(SolidJniBridge.libcSolidBsearch(arg1.rawAddress, arg2.rawAddress, arg3.toLong(), arg4.toLong(), (arg5?.rawAddress ?: 0L)))
 
 public actual fun calloc(arg1: SizeT, arg2: SizeT): MutPtr =
     MutPtr(SolidJniBridge.libcSolidCalloc(arg1.toLong(), arg2.toLong()))
 
-public actual fun div(arg1: CInt, arg2: CInt): DivT =
-    DivT()
+public actual fun div(arg1: CInt, arg2: CInt): DivT {
+    val kmRetLayout = DivT.TYPE_LAYOUT
+    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
+    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
+    var kmRetAddr = 0L
+    try {
+        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
+        SolidJniBridge.libcSolidDiv(arg1, arg2, kmRetAddr)
+        return kmRetLayout.readNative(kmRetAddr)
+    } finally {
+        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
+    }
+}
 
 public actual fun free(arg1: MutPtr) {
     SolidJniBridge.libcSolidFree(arg1.rawAddress)
@@ -1353,14 +1397,25 @@ public actual fun getenv(arg1: ConstPtr): MutPtr =
 public actual fun labs(arg1: CLong): CLong =
     SolidJniBridge.libcSolidLabs(arg1)
 
-public actual fun ldiv(arg1: CLong, arg2: CLong): LdivT =
-    LdivT()
+public actual fun ldiv(arg1: CLong, arg2: CLong): LdivT {
+    val kmRetLayout = LdivT.TYPE_LAYOUT
+    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
+    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
+    var kmRetAddr = 0L
+    try {
+        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
+        SolidJniBridge.libcSolidLdiv(arg1, arg2, kmRetAddr)
+        return kmRetLayout.readNative(kmRetAddr)
+    } finally {
+        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
+    }
+}
 
 public actual fun malloc(arg1: SizeT): MutPtr =
     MutPtr(SolidJniBridge.libcSolidMalloc(arg1.toLong()))
 
-public actual fun qsort(arg1: MutPtr, arg2: SizeT, arg3: SizeT, arg4: BsearchArg5Callback?) {
-    SolidJniBridge.libcSolidQsort(arg1.rawAddress, arg2.toLong(), arg3.toLong(), 0L)
+public actual fun qsort(arg1: MutPtr, arg2: SizeT, arg3: SizeT, arg4: CFnPtr?) {
+    SolidJniBridge.libcSolidQsort(arg1.rawAddress, arg2.toLong(), arg3.toLong(), (arg4?.rawAddress ?: 0L))
 }
 
 public actual fun rand(): CInt =
@@ -1463,8 +1518,19 @@ public actual fun atoll(arg1: ConstPtr): CLonglong =
 public actual fun llabs(arg1: CLonglong): CLonglong =
     SolidJniBridge.libcSolidLlabs(arg1)
 
-public actual fun lldiv(arg1: CLonglong, arg2: CLonglong): LldivT =
-    LldivT()
+public actual fun lldiv(arg1: CLonglong, arg2: CLonglong): LldivT {
+    val kmRetLayout = LldivT.TYPE_LAYOUT
+    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
+    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
+    var kmRetAddr = 0L
+    try {
+        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
+        SolidJniBridge.libcSolidLldiv(arg1, arg2, kmRetAddr)
+        return kmRetLayout.readNative(kmRetAddr)
+    } finally {
+        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
+    }
+}
 
 public actual fun strtoll(arg1: ConstPtr, arg2: MutPtr, arg3: CInt): CLonglong =
     SolidJniBridge.libcSolidStrtoll(arg1.rawAddress, arg2.rawAddress, arg3)
@@ -1475,8 +1541,8 @@ public actual fun strtoull(arg1: ConstPtr, arg2: MutPtr, arg3: CInt): CUlonglong
 public actual fun alignedAlloc(arg1: SizeT, arg2: SizeT): MutPtr =
     MutPtr(SolidJniBridge.libcSolidAlignedAlloc(arg1.toLong(), arg2.toLong()))
 
-public actual fun atQuickExit(arg1: AtexitArg1Callback?): CInt =
-    SolidJniBridge.libcSolidAtQuickExit(0L)
+public actual fun atQuickExit(arg1: CFnPtr?): CInt =
+    SolidJniBridge.libcSolidAtQuickExit((arg1?.rawAddress ?: 0L))
 
 public actual fun quickExit(arg1: CInt) {
     SolidJniBridge.libcSolidQuickExit(arg1)
@@ -1497,11 +1563,11 @@ public actual fun dehumanizeNumber(arg1: ConstPtr, arg2: MutPtr): CInt =
 public actual fun getenvR(arg1: ConstPtr, arg2: MutPtr, arg3: SizeT): CInt =
     SolidJniBridge.libcSolidGetenvR(arg1.rawAddress, arg2.rawAddress, arg3.toLong())
 
-public actual fun heapsort(arg1: MutPtr, arg2: SizeT, arg3: SizeT, arg4: BsearchArg5Callback?): CInt =
-    SolidJniBridge.libcSolidHeapsort(arg1.rawAddress, arg2.toLong(), arg3.toLong(), 0L)
+public actual fun heapsort(arg1: MutPtr, arg2: SizeT, arg3: SizeT, arg4: CFnPtr?): CInt =
+    SolidJniBridge.libcSolidHeapsort(arg1.rawAddress, arg2.toLong(), arg3.toLong(), (arg4?.rawAddress ?: 0L))
 
-public actual fun mergesort(arg1: MutPtr, arg2: SizeT, arg3: SizeT, arg4: BsearchArg5Callback?): CInt =
-    SolidJniBridge.libcSolidMergesort(arg1.rawAddress, arg2.toLong(), arg3.toLong(), 0L)
+public actual fun mergesort(arg1: MutPtr, arg2: SizeT, arg3: SizeT, arg4: CFnPtr?): CInt =
+    SolidJniBridge.libcSolidMergesort(arg1.rawAddress, arg2.toLong(), arg3.toLong(), (arg4?.rawAddress ?: 0L))
 
 public actual fun radixsort(arg1: MutPtr, arg2: CInt, arg3: ConstPtr, arg4: CUint): CInt =
     SolidJniBridge.libcSolidRadixsort(arg1.rawAddress, arg2, arg3.rawAddress, arg4.toInt())
@@ -1534,8 +1600,19 @@ public actual fun strsuftollx(arg1: ConstPtr, arg2: ConstPtr, arg3: CLonglong, a
 public actual fun l64aR(arg1: CLong, arg2: MutPtr, arg3: CInt): CInt =
     SolidJniBridge.libcSolidL64aR(arg1, arg2.rawAddress, arg3)
 
-public actual fun qdiv(arg1: QuadT, arg2: QuadT): QdivT =
-    QdivT()
+public actual fun qdiv(arg1: QuadT, arg2: QuadT): QdivT {
+    val kmRetLayout = QdivT.TYPE_LAYOUT
+    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
+    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
+    var kmRetAddr = 0L
+    try {
+        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
+        SolidJniBridge.libcSolidQdiv(arg1, arg2, kmRetAddr)
+        return kmRetLayout.readNative(kmRetAddr)
+    } finally {
+        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
+    }
+}
 
 public actual fun strtolL(arg1: ConstPtr, arg2: MutPtr, arg3: CInt, arg4: LocaleT): CLong =
     SolidJniBridge.libcSolidStrtolL(arg1.rawAddress, arg2.rawAddress, arg3, arg4.toLong())
@@ -1722,10 +1799,10 @@ public actual fun popcountl(arg1: CUlong): CUint =
 public actual fun popcountll(arg1: CUlonglong): CUint =
     SolidJniBridge.libcSolidPopcountll(arg1.toLong()).toUInt()
 
-public actual fun popcount32(arg1: UInt): CUint =
+public actual fun popcount32(arg1: kotlin.UInt): CUint =
     SolidJniBridge.libcSolidPopcount32(arg1.toInt()).toUInt()
 
-public actual fun popcount64(arg1: ULong): CUint =
+public actual fun popcount64(arg1: kotlin.ULong): CUint =
     SolidJniBridge.libcSolidPopcount64(arg1.toLong()).toUInt()
 
 public actual fun rindex(arg1: ConstPtr, arg2: CInt): MutPtr =

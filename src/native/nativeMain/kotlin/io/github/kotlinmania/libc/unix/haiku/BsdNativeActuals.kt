@@ -1,4 +1,4 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.haiku
 
@@ -32,9 +32,11 @@ import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuBsdSlInit
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuBsdStrsep
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuBsdStrtonum
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuBsdWait4
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
@@ -99,8 +101,8 @@ public actual fun kqueue(): CInt =
 public actual fun kevent(kq: CInt, changelist: ConstPtr, nchanges: CInt, eventlist: MutPtr, nevents: CInt, timeout: ConstPtr): CInt =
     libcUnixHaikuBsdKevent(kq, changelist.rawAddress.toCPointer<ByteVar>(), nchanges, eventlist.rawAddress.toCPointer<ByteVar>(), nevents, timeout.rawAddress.toCPointer<ByteVar>())
 
-public actual fun dlIteratePhdr(callback: DlIteratePhdrCallbackCallback?, data: MutPtr): CInt =
-    libcUnixHaikuBsdDlIteratePhdr(0L.toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>())
+public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
+    libcUnixHaikuBsdDlIteratePhdr((callback?.rawAddress ?: 0L).toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>())
 
 public actual fun lutimes(file: ConstPtr, times: ConstPtr): CInt =
     libcUnixHaikuBsdLutimes(file.rawAddress.toCPointer<ByteVar>(), times.rawAddress.toCPointer<ByteVar>())

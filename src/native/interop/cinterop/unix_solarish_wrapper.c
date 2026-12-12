@@ -457,8 +457,8 @@ int32_t libcUnixSolarishStackGetbounds(void* sp) {
     return -1;
 }
 
-int32_t libcUnixSolarishGetgrouplist(const char* name, uint16_t basegid, void* groups, void* ngroups) {
-    typedef int32_t (*km_fn_t)(const char*, uint16_t, void*, void*);
+int32_t libcUnixSolarishGetgrouplist(const char* name, uint32_t basegid, void* groups, void* ngroups) {
+    typedef int32_t (*km_fn_t)(const char*, uint32_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -485,8 +485,8 @@ int32_t libcUnixSolarishGetgrouplist(const char* name, uint16_t basegid, void* g
     return -1;
 }
 
-int32_t libcUnixSolarishInitgroups(const char* name, uint16_t basegid) {
-    typedef int32_t (*km_fn_t)(const char*, uint16_t);
+int32_t libcUnixSolarishInitgroups(const char* name, uint32_t basegid) {
+    typedef int32_t (*km_fn_t)(const char*, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1481,8 +1481,8 @@ int32_t libcUnixSolarishPthreadMutexTimedlock(void* lock, void* abstime) {
     return ENOSYS;
 }
 
-int32_t libcUnixSolarishPthreadGetnameNp(void* tid, char* name, uint64_t len) {
-    typedef int32_t (*km_fn_t)(void*, char*, uint64_t);
+int32_t libcUnixSolarishPthreadGetnameNp(uint32_t tid, char* name, uint64_t len) {
+    typedef int32_t (*km_fn_t)(uint32_t, char*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1509,8 +1509,8 @@ int32_t libcUnixSolarishPthreadGetnameNp(void* tid, char* name, uint64_t len) {
     return ENOSYS;
 }
 
-int32_t libcUnixSolarishPthreadSetnameNp(void* tid, const char* name) {
-    typedef int32_t (*km_fn_t)(void*, const char*);
+int32_t libcUnixSolarishPthreadSetnameNp(uint32_t tid, const char* name) {
+    typedef int32_t (*km_fn_t)(uint32_t, const char*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3485,8 +3485,8 @@ int32_t libcUnixSolarishPortSendn(void* portList, void* errorList, uint32_t nent
     return -1;
 }
 
-int32_t libcUnixSolarishGetgrgidR(uint16_t gid, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint16_t, void*, char*, uint64_t, void*);
+int32_t libcUnixSolarishGetgrgidR(uint32_t gid, void* grp, char* buf, uint64_t buflen, void* result) {
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3653,8 +3653,8 @@ int32_t libcUnixSolarishGetgrnamR(const char* name, void* grp, char* buf, uint64
     return -1;
 }
 
-void* libcUnixSolarishThrSelf(void) {
-    typedef void* (*km_fn_t)(void);
+uint32_t libcUnixSolarishThrSelf(void) {
+    typedef uint32_t (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3678,7 +3678,7 @@ void* libcUnixSolarishThrSelf(void) {
         return km_fn_ptr();
     }
     errno = ENOSYS;
-    return NULL;
+    return 0;
 }
 
 int32_t libcUnixSolarishPthreadSigmask(int32_t how, void* set, void* oldset) {
@@ -3771,8 +3771,8 @@ void* libcUnixSolarishGetgrnam(const char* name) {
     return NULL;
 }
 
-int32_t libcUnixSolarishPthreadKill(void* thread, int32_t sig) {
-    typedef int32_t (*km_fn_t)(void*, int32_t);
+int32_t libcUnixSolarishPthreadKill(uint32_t thread, int32_t sig) {
+    typedef int32_t (*km_fn_t)(uint32_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4051,8 +4051,8 @@ int32_t libcUnixSolarishGetpwnamR(const char* name, void* pwd, char* buf, uint64
     return -1;
 }
 
-int32_t libcUnixSolarishGetpwuidR(uint16_t uid, void* pwd, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint16_t, void*, char*, uint64_t, void*);
+int32_t libcUnixSolarishGetpwuidR(uint32_t uid, void* pwd, char* buf, uint64_t buflen, void* result) {
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4191,8 +4191,8 @@ int32_t libcUnixSolarishPthreadAtfork(void* prepare, void* parent, void* child) 
     return ENOSYS;
 }
 
-void* libcUnixSolarishGetgrgid(uint16_t gid) {
-    typedef void* (*km_fn_t)(uint16_t);
+void* libcUnixSolarishGetgrgid(uint32_t gid) {
+    typedef void* (*km_fn_t)(uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5059,8 +5059,8 @@ int32_t libcUnixSolarishTimerCreate(int32_t clockId, void* evp, void* timerid) {
     return -1;
 }
 
-int32_t libcUnixSolarishTimerDelete(void* timerid) {
-    typedef int32_t (*km_fn_t)(void*);
+int32_t libcUnixSolarishTimerDelete(int32_t timerid) {
+    typedef int32_t (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5087,8 +5087,8 @@ int32_t libcUnixSolarishTimerDelete(void* timerid) {
     return -1;
 }
 
-int32_t libcUnixSolarishTimerGetoverrun(void* timerid) {
-    typedef int32_t (*km_fn_t)(void*);
+int32_t libcUnixSolarishTimerGetoverrun(int32_t timerid) {
+    typedef int32_t (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5115,8 +5115,8 @@ int32_t libcUnixSolarishTimerGetoverrun(void* timerid) {
     return -1;
 }
 
-int32_t libcUnixSolarishTimerGettime(void* timerid, void* value) {
-    typedef int32_t (*km_fn_t)(void*, void*);
+int32_t libcUnixSolarishTimerGettime(int32_t timerid, void* value) {
+    typedef int32_t (*km_fn_t)(int32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5143,8 +5143,8 @@ int32_t libcUnixSolarishTimerGettime(void* timerid, void* value) {
     return -1;
 }
 
-int32_t libcUnixSolarishTimerSettime(void* timerid, int32_t flags, void* value, void* ovalue) {
-    typedef int32_t (*km_fn_t)(void*, int32_t, void*, void*);
+int32_t libcUnixSolarishTimerSettime(int32_t timerid, int32_t flags, void* value, void* ovalue) {
+    typedef int32_t (*km_fn_t)(int32_t, int32_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5255,8 +5255,8 @@ void libcUnixSolarishUcredFree(void* ucred) {
     errno = ENOSYS;
 }
 
-uint16_t libcUnixSolarishUcredGeteuid(void* ucred) {
-    typedef uint16_t (*km_fn_t)(void*);
+uint32_t libcUnixSolarishUcredGeteuid(void* ucred) {
+    typedef uint32_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5283,8 +5283,8 @@ uint16_t libcUnixSolarishUcredGeteuid(void* ucred) {
     return 0;
 }
 
-uint16_t libcUnixSolarishUcredGetruid(void* ucred) {
-    typedef uint16_t (*km_fn_t)(void*);
+uint32_t libcUnixSolarishUcredGetruid(void* ucred) {
+    typedef uint32_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5311,8 +5311,8 @@ uint16_t libcUnixSolarishUcredGetruid(void* ucred) {
     return 0;
 }
 
-uint16_t libcUnixSolarishUcredGetsuid(void* ucred) {
-    typedef uint16_t (*km_fn_t)(void*);
+uint32_t libcUnixSolarishUcredGetsuid(void* ucred) {
+    typedef uint32_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5339,8 +5339,8 @@ uint16_t libcUnixSolarishUcredGetsuid(void* ucred) {
     return 0;
 }
 
-uint16_t libcUnixSolarishUcredGetegid(void* ucred) {
-    typedef uint16_t (*km_fn_t)(void*);
+uint32_t libcUnixSolarishUcredGetegid(void* ucred) {
+    typedef uint32_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5367,8 +5367,8 @@ uint16_t libcUnixSolarishUcredGetegid(void* ucred) {
     return 0;
 }
 
-uint16_t libcUnixSolarishUcredGetrgid(void* ucred) {
-    typedef uint16_t (*km_fn_t)(void*);
+uint32_t libcUnixSolarishUcredGetrgid(void* ucred) {
+    typedef uint32_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5395,8 +5395,8 @@ uint16_t libcUnixSolarishUcredGetrgid(void* ucred) {
     return 0;
 }
 
-uint16_t libcUnixSolarishUcredGetsgid(void* ucred) {
-    typedef uint16_t (*km_fn_t)(void*);
+uint32_t libcUnixSolarishUcredGetsgid(void* ucred) {
+    typedef uint32_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6655,7 +6655,7 @@ int32_t libcUnixSolarishLioListio(int32_t mode, void* aiocbList, int32_t nitems,
     return -1;
 }
 
-uint32_t libcUnixSolarishMajor(int32_t version, uint64_t devnum) {
+uint32_t libcUnixSolarishExternMajor(int32_t version, uint64_t devnum) {
     typedef uint32_t (*km_fn_t)(int32_t, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
@@ -6681,7 +6681,7 @@ uint32_t libcUnixSolarishMajor(int32_t version, uint64_t devnum) {
     return 0;
 }
 
-uint32_t libcUnixSolarishMinor(int32_t version, uint64_t devnum) {
+uint32_t libcUnixSolarishExternMinor(int32_t version, uint64_t devnum) {
     typedef uint32_t (*km_fn_t)(int32_t, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
@@ -6707,7 +6707,7 @@ uint32_t libcUnixSolarishMinor(int32_t version, uint64_t devnum) {
     return 0;
 }
 
-uint64_t libcUnixSolarishMakedev(int32_t version, uint32_t majdev, uint32_t mindev) {
+uint64_t libcUnixSolarishExternMakedev(int32_t version, uint32_t majdev, uint32_t mindev) {
     typedef uint64_t (*km_fn_t)(int32_t, uint32_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
@@ -6882,15 +6882,21 @@ int64_t libcUnixSolarishSendfile(int32_t outFd, int32_t inFd, void* off, uint64_
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "sendfile");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_sendfile");
+        HMODULE km_h_sendfile = GetModuleHandleA("sendfile.dll");
+        if (km_h_sendfile == NULL) km_h_sendfile = LoadLibraryA("sendfile.dll");
+        if (km_h_sendfile != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_sendfile, "sendfile");
+        if (km_fn_ptr == NULL && km_h_sendfile != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_sendfile, "_sendfile");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "sendfile");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_sendfile");
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "sendfile");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_sendfile");
+            if (km_fn_ptr == NULL) {
+                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "sendfile");
+                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_sendfile");
+            }
         }
     }
 #else
@@ -6931,15 +6937,21 @@ int64_t libcUnixSolarishSendfilev(int32_t fildes, void* vec, int32_t sfvcnt, voi
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "sendfilev");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_sendfilev");
+        HMODULE km_h_sendfile = GetModuleHandleA("sendfile.dll");
+        if (km_h_sendfile == NULL) km_h_sendfile = LoadLibraryA("sendfile.dll");
+        if (km_h_sendfile != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_sendfile, "sendfilev");
+        if (km_fn_ptr == NULL && km_h_sendfile != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_sendfile, "_sendfilev");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "sendfilev");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_sendfilev");
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "sendfilev");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_sendfilev");
+            if (km_fn_ptr == NULL) {
+                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "sendfilev");
+                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_sendfilev");
+            }
         }
     }
 #else
@@ -6980,15 +6992,21 @@ uint64_t libcUnixSolarishLgrpInit(uint32_t view) {
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_init");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_init");
+        HMODULE km_h_lgrp = GetModuleHandleA("lgrp.dll");
+        if (km_h_lgrp == NULL) km_h_lgrp = LoadLibraryA("lgrp.dll");
+        if (km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "lgrp_init");
+        if (km_fn_ptr == NULL && km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "_lgrp_init");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_init");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_init");
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_init");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_init");
+            if (km_fn_ptr == NULL) {
+                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_init");
+                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_init");
+            }
         }
     }
 #else
@@ -7029,15 +7047,21 @@ int32_t libcUnixSolarishLgrpFini(uint64_t cookie) {
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_fini");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_fini");
+        HMODULE km_h_lgrp = GetModuleHandleA("lgrp.dll");
+        if (km_h_lgrp == NULL) km_h_lgrp = LoadLibraryA("lgrp.dll");
+        if (km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "lgrp_fini");
+        if (km_fn_ptr == NULL && km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "_lgrp_fini");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_fini");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_fini");
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_fini");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_fini");
+            if (km_fn_ptr == NULL) {
+                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_fini");
+                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_fini");
+            }
         }
     }
 #else
@@ -7078,15 +7102,21 @@ int32_t libcUnixSolarishLgrpAffinityGet(uint32_t idtype, int32_t id, int32_t lgr
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_affinity_get");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_affinity_get");
+        HMODULE km_h_lgrp = GetModuleHandleA("lgrp.dll");
+        if (km_h_lgrp == NULL) km_h_lgrp = LoadLibraryA("lgrp.dll");
+        if (km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "lgrp_affinity_get");
+        if (km_fn_ptr == NULL && km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "_lgrp_affinity_get");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_affinity_get");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_affinity_get");
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_affinity_get");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_affinity_get");
+            if (km_fn_ptr == NULL) {
+                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_affinity_get");
+                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_affinity_get");
+            }
         }
     }
 #else
@@ -7127,15 +7157,21 @@ int32_t libcUnixSolarishLgrpAffinitySet(uint32_t idtype, int32_t id, int32_t lgr
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_affinity_set");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_affinity_set");
+        HMODULE km_h_lgrp = GetModuleHandleA("lgrp.dll");
+        if (km_h_lgrp == NULL) km_h_lgrp = LoadLibraryA("lgrp.dll");
+        if (km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "lgrp_affinity_set");
+        if (km_fn_ptr == NULL && km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "_lgrp_affinity_set");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_affinity_set");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_affinity_set");
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_affinity_set");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_affinity_set");
+            if (km_fn_ptr == NULL) {
+                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_affinity_set");
+                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_affinity_set");
+            }
         }
     }
 #else
@@ -7176,15 +7212,21 @@ int32_t libcUnixSolarishLgrpCpus(uint64_t cookie, int32_t lgrp, void* cpuids, ui
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_cpus");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_cpus");
+        HMODULE km_h_lgrp = GetModuleHandleA("lgrp.dll");
+        if (km_h_lgrp == NULL) km_h_lgrp = LoadLibraryA("lgrp.dll");
+        if (km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "lgrp_cpus");
+        if (km_fn_ptr == NULL && km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "_lgrp_cpus");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_cpus");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_cpus");
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_cpus");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_cpus");
+            if (km_fn_ptr == NULL) {
+                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_cpus");
+                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_cpus");
+            }
         }
     }
 #else
@@ -7225,15 +7267,21 @@ int64_t libcUnixSolarishLgrpMemSize(uint64_t cookie, int32_t lgrp, uint32_t tpe,
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_mem_size");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_mem_size");
+        HMODULE km_h_lgrp = GetModuleHandleA("lgrp.dll");
+        if (km_h_lgrp == NULL) km_h_lgrp = LoadLibraryA("lgrp.dll");
+        if (km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "lgrp_mem_size");
+        if (km_fn_ptr == NULL && km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "_lgrp_mem_size");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_mem_size");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_mem_size");
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_mem_size");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_mem_size");
+            if (km_fn_ptr == NULL) {
+                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_mem_size");
+                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_mem_size");
+            }
         }
     }
 #else
@@ -7274,15 +7322,21 @@ int32_t libcUnixSolarishLgrpNlgrps(uint64_t cookie) {
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_nlgrps");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_nlgrps");
+        HMODULE km_h_lgrp = GetModuleHandleA("lgrp.dll");
+        if (km_h_lgrp == NULL) km_h_lgrp = LoadLibraryA("lgrp.dll");
+        if (km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "lgrp_nlgrps");
+        if (km_fn_ptr == NULL && km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "_lgrp_nlgrps");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_nlgrps");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_nlgrps");
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_nlgrps");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_nlgrps");
+            if (km_fn_ptr == NULL) {
+                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_nlgrps");
+                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_nlgrps");
+            }
         }
     }
 #else
@@ -7323,15 +7377,21 @@ uint32_t libcUnixSolarishLgrpView(uint64_t cookie) {
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_view");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_view");
+        HMODULE km_h_lgrp = GetModuleHandleA("lgrp.dll");
+        if (km_h_lgrp == NULL) km_h_lgrp = LoadLibraryA("lgrp.dll");
+        if (km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "lgrp_view");
+        if (km_fn_ptr == NULL && km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "_lgrp_view");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_view");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_view");
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_view");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_view");
+            if (km_fn_ptr == NULL) {
+                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_view");
+                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_view");
+            }
         }
     }
 #else
@@ -7372,15 +7432,21 @@ int32_t libcUnixSolarishLgrpHome(uint32_t idtype, int32_t id) {
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_home");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_home");
+        HMODULE km_h_lgrp = GetModuleHandleA("lgrp.dll");
+        if (km_h_lgrp == NULL) km_h_lgrp = LoadLibraryA("lgrp.dll");
+        if (km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "lgrp_home");
+        if (km_fn_ptr == NULL && km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "_lgrp_home");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_home");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_home");
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_home");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_home");
+            if (km_fn_ptr == NULL) {
+                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_home");
+                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_home");
+            }
         }
     }
 #else
@@ -7421,15 +7487,21 @@ int32_t libcUnixSolarishLgrpVersion(int32_t version) {
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_version");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_version");
+        HMODULE km_h_lgrp = GetModuleHandleA("lgrp.dll");
+        if (km_h_lgrp == NULL) km_h_lgrp = LoadLibraryA("lgrp.dll");
+        if (km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "lgrp_version");
+        if (km_fn_ptr == NULL && km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "_lgrp_version");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_version");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_version");
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_version");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_version");
+            if (km_fn_ptr == NULL) {
+                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_version");
+                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_version");
+            }
         }
     }
 #else
@@ -7470,15 +7542,21 @@ int32_t libcUnixSolarishLgrpResources(uint64_t cookie, int32_t lgrp, void* lgrps
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_resources");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_resources");
+        HMODULE km_h_lgrp = GetModuleHandleA("lgrp.dll");
+        if (km_h_lgrp == NULL) km_h_lgrp = LoadLibraryA("lgrp.dll");
+        if (km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "lgrp_resources");
+        if (km_fn_ptr == NULL && km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "_lgrp_resources");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_resources");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_resources");
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_resources");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_resources");
+            if (km_fn_ptr == NULL) {
+                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_resources");
+                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_resources");
+            }
         }
     }
 #else
@@ -7519,15 +7597,21 @@ int32_t libcUnixSolarishLgrpRoot(uint64_t cookie) {
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_root");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_root");
+        HMODULE km_h_lgrp = GetModuleHandleA("lgrp.dll");
+        if (km_h_lgrp == NULL) km_h_lgrp = LoadLibraryA("lgrp.dll");
+        if (km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "lgrp_root");
+        if (km_fn_ptr == NULL && km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "_lgrp_root");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_root");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_root");
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_root");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_root");
+            if (km_fn_ptr == NULL) {
+                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_root");
+                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_root");
+            }
         }
     }
 #else

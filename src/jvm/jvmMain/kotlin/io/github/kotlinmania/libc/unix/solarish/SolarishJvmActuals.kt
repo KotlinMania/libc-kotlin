@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.solarish
 
@@ -16,8 +16,10 @@ import io.github.kotlinmania.libc.unix.UidT
 import io.github.kotlinmania.libc.unix.UintptrT
 import io.github.kotlinmania.libc.unix.solarish.illumos.LgrpAffinityT
 import io.github.kotlinmania.libc.unix.solarish.illumos.LgrpRsrcT
+import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
 
 private object UnixSolarishJniBridge {
     init {
@@ -55,8 +57,25 @@ private object UnixSolarishJniBridge {
                 return
             }
         }
-        val resourcePath = "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName"
-        val stream = UnixSolarishJniBridge::class.java.classLoader?.getResourceAsStream(resourcePath)
+        val preferDebug =
+            System.getProperty("kotlinmania.ffi.debug", "").equals("true", ignoreCase = true) ||
+                System.getenv("KOTLINMANIA_FFI_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
+        val resourcePaths =
+            if (preferDebug) {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                )
+            } else {
+                listOf(
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
+                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
+                )
+            }
+        val stream =
+            resourcePaths.firstNotNullOfOrNull { path ->
+                UnixSolarishJniBridge::class.java.classLoader?.getResourceAsStream(path)
+            }
         if (stream != null) {
             val suffix = "." + libFileName.substringAfterLast('.')
             val extracted =
@@ -130,10 +149,10 @@ private object UnixSolarishJniBridge {
     external fun libcUnixSolarishStackGetbounds(sp: Long): Int
 
     @JvmStatic
-    external fun libcUnixSolarishGetgrouplist(name: Long, basegid: Short, groups: Long, ngroups: Long): Int
+    external fun libcUnixSolarishGetgrouplist(name: Long, basegid: Int, groups: Long, ngroups: Long): Int
 
     @JvmStatic
-    external fun libcUnixSolarishInitgroups(name: Long, basegid: Short): Int
+    external fun libcUnixSolarishInitgroups(name: Long, basegid: Int): Int
 
     @JvmStatic
     external fun libcUnixSolarishSetgroups(ngroups: Int, ptr: Long): Int
@@ -241,10 +260,10 @@ private object UnixSolarishJniBridge {
     external fun libcUnixSolarishPthreadMutexTimedlock(lock: Long, abstime: Long): Int
 
     @JvmStatic
-    external fun libcUnixSolarishPthreadGetnameNp(tid: Long, name: Long, len: Long): Int
+    external fun libcUnixSolarishPthreadGetnameNp(tid: Int, name: Long, len: Long): Int
 
     @JvmStatic
-    external fun libcUnixSolarishPthreadSetnameNp(tid: Long, name: Long): Int
+    external fun libcUnixSolarishPthreadSetnameNp(tid: Int, name: Long): Int
 
     @JvmStatic
     external fun libcUnixSolarishWaitid(idtype: Int, id: Int, infop: Long, options: Int): Int
@@ -460,7 +479,7 @@ private object UnixSolarishJniBridge {
     external fun libcUnixSolarishPortSendn(portList: Long, errorList: Long, nent: Int, events: Int, user: Long): Int
 
     @JvmStatic
-    external fun libcUnixSolarishGetgrgidR(gid: Short, grp: Long, buf: Long, buflen: Long, result: Long): Int
+    external fun libcUnixSolarishGetgrgidR(gid: Int, grp: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
     external fun libcUnixSolarishSigaltstack(ss: Long, oss: Long): Int
@@ -478,7 +497,7 @@ private object UnixSolarishJniBridge {
     external fun libcUnixSolarishGetgrnamR(name: Long, grp: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
-    external fun libcUnixSolarishThrSelf(): Long
+    external fun libcUnixSolarishThrSelf(): Int
 
     @JvmStatic
     external fun libcUnixSolarishPthreadSigmask(how: Int, set: Long, oldset: Long): Int
@@ -490,7 +509,7 @@ private object UnixSolarishJniBridge {
     external fun libcUnixSolarishGetgrnam(name: Long): Long
 
     @JvmStatic
-    external fun libcUnixSolarishPthreadKill(thread: Long, sig: Int): Int
+    external fun libcUnixSolarishPthreadKill(thread: Int, sig: Int): Int
 
     @JvmStatic
     external fun libcUnixSolarishSchedGetPriorityMin(policy: Int): Int
@@ -520,7 +539,7 @@ private object UnixSolarishJniBridge {
     external fun libcUnixSolarishGetpwnamR(name: Long, pwd: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
-    external fun libcUnixSolarishGetpwuidR(uid: Short, pwd: Long, buf: Long, buflen: Long, result: Long): Int
+    external fun libcUnixSolarishGetpwuidR(uid: Int, pwd: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
     external fun libcUnixSolarishNativeGetpwentR(pwd: Long, buf: Long, buflen: Int): Long
@@ -535,7 +554,7 @@ private object UnixSolarishJniBridge {
     external fun libcUnixSolarishPthreadAtfork(prepare: Long, parent: Long, child: Long): Int
 
     @JvmStatic
-    external fun libcUnixSolarishGetgrgid(gid: Short): Long
+    external fun libcUnixSolarishGetgrgid(gid: Int): Long
 
     @JvmStatic
     external fun libcUnixSolarishSetgrent()
@@ -628,16 +647,16 @@ private object UnixSolarishJniBridge {
     external fun libcUnixSolarishTimerCreate(clockId: Int, evp: Long, timerid: Long): Int
 
     @JvmStatic
-    external fun libcUnixSolarishTimerDelete(timerid: Long): Int
+    external fun libcUnixSolarishTimerDelete(timerid: Int): Int
 
     @JvmStatic
-    external fun libcUnixSolarishTimerGetoverrun(timerid: Long): Int
+    external fun libcUnixSolarishTimerGetoverrun(timerid: Int): Int
 
     @JvmStatic
-    external fun libcUnixSolarishTimerGettime(timerid: Long, value: Long): Int
+    external fun libcUnixSolarishTimerGettime(timerid: Int, value: Long): Int
 
     @JvmStatic
-    external fun libcUnixSolarishTimerSettime(timerid: Long, flags: Int, value: Long, ovalue: Long): Int
+    external fun libcUnixSolarishTimerSettime(timerid: Int, flags: Int, value: Long, ovalue: Long): Int
 
     @JvmStatic
     external fun libcUnixSolarishUcredGet(pid: Int): Long
@@ -649,22 +668,22 @@ private object UnixSolarishJniBridge {
     external fun libcUnixSolarishUcredFree(ucred: Long)
 
     @JvmStatic
-    external fun libcUnixSolarishUcredGeteuid(ucred: Long): Short
+    external fun libcUnixSolarishUcredGeteuid(ucred: Long): Int
 
     @JvmStatic
-    external fun libcUnixSolarishUcredGetruid(ucred: Long): Short
+    external fun libcUnixSolarishUcredGetruid(ucred: Long): Int
 
     @JvmStatic
-    external fun libcUnixSolarishUcredGetsuid(ucred: Long): Short
+    external fun libcUnixSolarishUcredGetsuid(ucred: Long): Int
 
     @JvmStatic
-    external fun libcUnixSolarishUcredGetegid(ucred: Long): Short
+    external fun libcUnixSolarishUcredGetegid(ucred: Long): Int
 
     @JvmStatic
-    external fun libcUnixSolarishUcredGetrgid(ucred: Long): Short
+    external fun libcUnixSolarishUcredGetrgid(ucred: Long): Int
 
     @JvmStatic
-    external fun libcUnixSolarishUcredGetsgid(ucred: Long): Short
+    external fun libcUnixSolarishUcredGetsgid(ucred: Long): Int
 
     @JvmStatic
     external fun libcUnixSolarishUcredGetgroups(ucred: Long, groups: Long): Int
@@ -799,13 +818,13 @@ private object UnixSolarishJniBridge {
     external fun libcUnixSolarishLioListio(mode: Int, aiocbList: Long, nitems: Int, sevp: Long): Int
 
     @JvmStatic
-    external fun libcUnixSolarishMajor(version: Int, devnum: Long): Int
+    external fun libcUnixSolarishExternMajor(version: Int, devnum: Long): Int
 
     @JvmStatic
-    external fun libcUnixSolarishMinor(version: Int, devnum: Long): Int
+    external fun libcUnixSolarishExternMinor(version: Int, devnum: Long): Int
 
     @JvmStatic
-    external fun libcUnixSolarishMakedev(version: Int, majdev: Int, mindev: Int): Long
+    external fun libcUnixSolarishExternMakedev(version: Int, majdev: Int, mindev: Int): Long
 
     @JvmStatic
     external fun libcUnixSolarishArc4random(): Int
@@ -925,10 +944,10 @@ public actual fun stackGetbounds(sp: MutPtr): CInt =
     UnixSolarishJniBridge.libcUnixSolarishStackGetbounds(sp.rawAddress)
 
 public actual fun getgrouplist(name: ConstPtr, basegid: GidT, groups: MutPtr, ngroups: MutPtr): CInt =
-    UnixSolarishJniBridge.libcUnixSolarishGetgrouplist(name.rawAddress, basegid.toShort(), groups.rawAddress, ngroups.rawAddress)
+    UnixSolarishJniBridge.libcUnixSolarishGetgrouplist(name.rawAddress, basegid.toInt(), groups.rawAddress, ngroups.rawAddress)
 
 public actual fun initgroups(name: ConstPtr, basegid: GidT): CInt =
-    UnixSolarishJniBridge.libcUnixSolarishInitgroups(name.rawAddress, basegid.toShort())
+    UnixSolarishJniBridge.libcUnixSolarishInitgroups(name.rawAddress, basegid.toInt())
 
 public actual fun setgroups(ngroups: CInt, ptr: ConstPtr): CInt =
     UnixSolarishJniBridge.libcUnixSolarishSetgroups(ngroups, ptr.rawAddress)
@@ -1019,8 +1038,8 @@ public actual fun ifFreenameindex(ptr: MutPtr) {
     UnixSolarishJniBridge.libcUnixSolarishIfFreenameindex(ptr.rawAddress)
 }
 
-public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt =
-    UnixSolarishJniBridge.libcUnixSolarishPthreadCreate(native.rawAddress, attr.rawAddress, 0L, value.rawAddress)
+public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
+    UnixSolarishJniBridge.libcUnixSolarishPthreadCreate(native.rawAddress, attr.rawAddress, f.rawAddress, value.rawAddress)
 
 public actual fun pthreadAttrGetstack(attr: ConstPtr, stackaddr: MutPtr, stacksize: MutPtr): CInt =
     UnixSolarishJniBridge.libcUnixSolarishPthreadAttrGetstack(attr.rawAddress, stackaddr.rawAddress, stacksize.rawAddress)
@@ -1041,16 +1060,16 @@ public actual fun pthreadMutexTimedlock(lock: MutPtr, abstime: ConstPtr): CInt =
     UnixSolarishJniBridge.libcUnixSolarishPthreadMutexTimedlock(lock.rawAddress, abstime.rawAddress)
 
 public actual fun pthreadGetnameNp(tid: PthreadT, name: MutPtr, len: SizeT): CInt =
-    UnixSolarishJniBridge.libcUnixSolarishPthreadGetnameNp(tid.toLong(), name.rawAddress, len.toLong())
+    UnixSolarishJniBridge.libcUnixSolarishPthreadGetnameNp(tid.toInt(), name.rawAddress, len.toLong())
 
 public actual fun pthreadSetnameNp(tid: PthreadT, name: ConstPtr): CInt =
-    UnixSolarishJniBridge.libcUnixSolarishPthreadSetnameNp(tid.toLong(), name.rawAddress)
+    UnixSolarishJniBridge.libcUnixSolarishPthreadSetnameNp(tid.toInt(), name.rawAddress)
 
 public actual fun waitid(idtype: IdtypeT, id: IdT, infop: MutPtr, options: CInt): CInt =
     UnixSolarishJniBridge.libcUnixSolarishWaitid(idtype.toInt(), id, infop.rawAddress, options)
 
-public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: GlobErrfuncCallback?, pglob: MutPtr): CInt =
-    UnixSolarishJniBridge.libcUnixSolarishGlob(pattern.rawAddress, flags, 0L, pglob.rawAddress)
+public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
+    UnixSolarishJniBridge.libcUnixSolarishGlob(pattern.rawAddress, flags, (errfunc?.rawAddress ?: 0L), pglob.rawAddress)
 
 public actual fun globfree(pglob: MutPtr) {
     UnixSolarishJniBridge.libcUnixSolarishGlobfree(pglob.rawAddress)
@@ -1262,7 +1281,7 @@ public actual fun portSendn(portList: MutPtr, errorList: MutPtr, nent: CUint, ev
     UnixSolarishJniBridge.libcUnixSolarishPortSendn(portList.rawAddress, errorList.rawAddress, nent.toInt(), events, user.rawAddress)
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixSolarishJniBridge.libcUnixSolarishGetgrgidR(gid.toShort(), grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixSolarishJniBridge.libcUnixSolarishGetgrgidR(gid.toInt(), grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun sigaltstack(ss: ConstPtr, oss: MutPtr): CInt =
     UnixSolarishJniBridge.libcUnixSolarishSigaltstack(ss.rawAddress, oss.rawAddress)
@@ -1292,7 +1311,7 @@ public actual fun getgrnam(name: ConstPtr): MutPtr =
     MutPtr(UnixSolarishJniBridge.libcUnixSolarishGetgrnam(name.rawAddress))
 
 public actual fun pthreadKill(thread: PthreadT, sig: CInt): CInt =
-    UnixSolarishJniBridge.libcUnixSolarishPthreadKill(thread.toLong(), sig)
+    UnixSolarishJniBridge.libcUnixSolarishPthreadKill(thread.toInt(), sig)
 
 public actual fun schedGetPriorityMin(policy: CInt): CInt =
     UnixSolarishJniBridge.libcUnixSolarishSchedGetPriorityMin(policy)
@@ -1322,7 +1341,7 @@ public actual fun getpwnamR(name: ConstPtr, pwd: MutPtr, buf: MutPtr, buflen: Si
     UnixSolarishJniBridge.libcUnixSolarishGetpwnamR(name.rawAddress, pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixSolarishJniBridge.libcUnixSolarishGetpwuidR(uid.toShort(), pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixSolarishJniBridge.libcUnixSolarishGetpwuidR(uid.toInt(), pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun nativeGetpwentR(pwd: MutPtr, buf: MutPtr, buflen: CInt): MutPtr =
     MutPtr(UnixSolarishJniBridge.libcUnixSolarishNativeGetpwentR(pwd.rawAddress, buf.rawAddress, buflen))
@@ -1333,11 +1352,11 @@ public actual fun nativeGetgrentR(grp: MutPtr, buf: MutPtr, buflen: CInt): MutPt
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
     UnixSolarishJniBridge.libcUnixSolarishSigwait(set.rawAddress, sig.rawAddress)
 
-public actual fun pthreadAtfork(prepare: PthreadAtforkPrepareCallback?, parent: PthreadAtforkPrepareCallback?, child: PthreadAtforkPrepareCallback?): CInt =
-    UnixSolarishJniBridge.libcUnixSolarishPthreadAtfork(0L, 0L, 0L)
+public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
+    UnixSolarishJniBridge.libcUnixSolarishPthreadAtfork((prepare?.rawAddress ?: 0L), (parent?.rawAddress ?: 0L), (child?.rawAddress ?: 0L))
 
 public actual fun getgrgid(gid: GidT): MutPtr =
-    MutPtr(UnixSolarishJniBridge.libcUnixSolarishGetgrgid(gid.toShort()))
+    MutPtr(UnixSolarishJniBridge.libcUnixSolarishGetgrgid(gid.toInt()))
 
 public actual fun setgrent() {
     UnixSolarishJniBridge.libcUnixSolarishSetgrent()
@@ -1440,16 +1459,16 @@ public actual fun timerCreate(clockId: ClockidT, evp: MutPtr, timerid: MutPtr): 
     UnixSolarishJniBridge.libcUnixSolarishTimerCreate(clockId, evp.rawAddress, timerid.rawAddress)
 
 public actual fun timerDelete(timerid: TimerT): CInt =
-    UnixSolarishJniBridge.libcUnixSolarishTimerDelete(timerid.toLong())
+    UnixSolarishJniBridge.libcUnixSolarishTimerDelete(timerid)
 
 public actual fun timerGetoverrun(timerid: TimerT): CInt =
-    UnixSolarishJniBridge.libcUnixSolarishTimerGetoverrun(timerid.toLong())
+    UnixSolarishJniBridge.libcUnixSolarishTimerGetoverrun(timerid)
 
 public actual fun timerGettime(timerid: TimerT, value: MutPtr): CInt =
-    UnixSolarishJniBridge.libcUnixSolarishTimerGettime(timerid.toLong(), value.rawAddress)
+    UnixSolarishJniBridge.libcUnixSolarishTimerGettime(timerid, value.rawAddress)
 
 public actual fun timerSettime(timerid: TimerT, flags: CInt, value: ConstPtr, ovalue: MutPtr): CInt =
-    UnixSolarishJniBridge.libcUnixSolarishTimerSettime(timerid.toLong(), flags, value.rawAddress, ovalue.rawAddress)
+    UnixSolarishJniBridge.libcUnixSolarishTimerSettime(timerid, flags, value.rawAddress, ovalue.rawAddress)
 
 public actual fun ucredGet(pid: PidT): MutPtr =
     MutPtr(UnixSolarishJniBridge.libcUnixSolarishUcredGet(pid))
@@ -1462,22 +1481,22 @@ public actual fun ucredFree(ucred: MutPtr) {
 }
 
 public actual fun ucredGeteuid(ucred: ConstPtr): UidT =
-    UnixSolarishJniBridge.libcUnixSolarishUcredGeteuid(ucred.rawAddress).toUShort()
+    UnixSolarishJniBridge.libcUnixSolarishUcredGeteuid(ucred.rawAddress).toUInt()
 
 public actual fun ucredGetruid(ucred: ConstPtr): UidT =
-    UnixSolarishJniBridge.libcUnixSolarishUcredGetruid(ucred.rawAddress).toUShort()
+    UnixSolarishJniBridge.libcUnixSolarishUcredGetruid(ucred.rawAddress).toUInt()
 
 public actual fun ucredGetsuid(ucred: ConstPtr): UidT =
-    UnixSolarishJniBridge.libcUnixSolarishUcredGetsuid(ucred.rawAddress).toUShort()
+    UnixSolarishJniBridge.libcUnixSolarishUcredGetsuid(ucred.rawAddress).toUInt()
 
 public actual fun ucredGetegid(ucred: ConstPtr): GidT =
-    UnixSolarishJniBridge.libcUnixSolarishUcredGetegid(ucred.rawAddress).toUShort()
+    UnixSolarishJniBridge.libcUnixSolarishUcredGetegid(ucred.rawAddress).toUInt()
 
 public actual fun ucredGetrgid(ucred: ConstPtr): GidT =
-    UnixSolarishJniBridge.libcUnixSolarishUcredGetrgid(ucred.rawAddress).toUShort()
+    UnixSolarishJniBridge.libcUnixSolarishUcredGetrgid(ucred.rawAddress).toUInt()
 
 public actual fun ucredGetsgid(ucred: ConstPtr): GidT =
-    UnixSolarishJniBridge.libcUnixSolarishUcredGetsgid(ucred.rawAddress).toUShort()
+    UnixSolarishJniBridge.libcUnixSolarishUcredGetsgid(ucred.rawAddress).toUInt()
 
 public actual fun ucredGetgroups(ucred: ConstPtr, groups: MutPtr): CInt =
     UnixSolarishJniBridge.libcUnixSolarishUcredGetgroups(ucred.rawAddress, groups.rawAddress)
@@ -1548,8 +1567,8 @@ public actual fun sysinfo(command: CInt, buf: MutPtr, count: CLong): CInt =
 public actual fun faccessat(fd: CInt, path: ConstPtr, amode: CInt, flag: CInt): CInt =
     UnixSolarishJniBridge.libcUnixSolarishFaccessat(fd, path.rawAddress, amode, flag)
 
-public actual fun dlIteratePhdr(callback: DlIteratePhdrCallbackCallback?, data: MutPtr): CInt =
-    UnixSolarishJniBridge.libcUnixSolarishDlIteratePhdr(0L, data.rawAddress)
+public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
+    UnixSolarishJniBridge.libcUnixSolarishDlIteratePhdr((callback?.rawAddress ?: 0L), data.rawAddress)
 
 public actual fun getpagesize(): CInt =
     UnixSolarishJniBridge.libcUnixSolarishGetpagesize()
@@ -1613,14 +1632,14 @@ public actual fun aioWrite(aiocbp: MutPtr): CInt =
 public actual fun lioListio(mode: CInt, aiocbList: ConstPtr, nitems: CInt, sevp: MutPtr): CInt =
     UnixSolarishJniBridge.libcUnixSolarishLioListio(mode, aiocbList.rawAddress, nitems, sevp.rawAddress)
 
-public actual fun major(version: CInt, devnum: DevT): MajorT =
-    UnixSolarishJniBridge.libcUnixSolarishMajor(version, devnum.toLong()).toUInt()
+public actual fun externMajor(version: CInt, devnum: DevT): MajorT =
+    UnixSolarishJniBridge.libcUnixSolarishExternMajor(version, devnum.toLong()).toUInt()
 
-public actual fun minor(version: CInt, devnum: DevT): MinorT =
-    UnixSolarishJniBridge.libcUnixSolarishMinor(version, devnum.toLong()).toUInt()
+public actual fun externMinor(version: CInt, devnum: DevT): MinorT =
+    UnixSolarishJniBridge.libcUnixSolarishExternMinor(version, devnum.toLong()).toUInt()
 
-public actual fun makedev(version: CInt, majdev: MajorT, mindev: MinorT): DevT =
-    UnixSolarishJniBridge.libcUnixSolarishMakedev(version, majdev.toInt(), mindev.toInt()).toULong()
+public actual fun externMakedev(version: CInt, majdev: MajorT, mindev: MinorT): DevT =
+    UnixSolarishJniBridge.libcUnixSolarishExternMakedev(version, majdev.toInt(), mindev.toInt()).toULong()
 
 public actual fun arc4random(): UInt =
     UnixSolarishJniBridge.libcUnixSolarishArc4random().toUInt()

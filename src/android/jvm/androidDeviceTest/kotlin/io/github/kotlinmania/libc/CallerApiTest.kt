@@ -31,4 +31,6 @@ class CallerApiTest {
     @Test fun callerSocketpairCreatesPair() = verifyCallerSockets()
 
     @Test fun bionicAarJniSyscallsMacrosAndAliasesWork() = verifyAndroidBionicFfi()
+
+    @Test fun callerCFnPtrQsortAndBsearchInvokeCallback() = verifyCallerCFnPtrQsort()
 }

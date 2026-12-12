@@ -18,4 +18,4 @@ public val PT_GETFPREGS: CInt = PT_FIRSTMACH + 3
 
 public val PT_SETFPREGS: CInt = PT_FIRSTMACH + 4
 
-internal val ALIGNBYTES: Int = sizeOf<CLonglong>(typeLayoutT = PrimitiveLayouts.I64) - 1
+public val ALIGNBYTES: Int = sizeOf<CLonglong>(typeLayoutT = PrimitiveLayouts.I64) - 1

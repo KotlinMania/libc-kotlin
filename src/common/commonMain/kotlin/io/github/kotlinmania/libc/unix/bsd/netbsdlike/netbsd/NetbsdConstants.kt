@@ -888,9 +888,11 @@ public val PL_EVENT_SIGNAL: CInt = 1
 
 public val PL_EVENT_SUSPENDED: CInt = 2
 
-public val PTHREAD_COND_INITIALIZER: PthreadCondT = PthreadCondT(ptcMagic = 0x55550005u, ptcLock = 0u, ptcWaitersFirst = MutPtr(0L), ptcWaitersLast = MutPtr(0L), ptcMutex = MutPtr(0L), ptcPrivate = MutPtr(0L))
+public val PTHREAD_COND_INITIALIZER: PthreadCondT
+    get() = PthreadCondT(ptcMagic = 0x55550005u, ptcLock = 0u.toUByte(), ptcWaitersFirst = MutPtr(0L), ptcWaitersLast = MutPtr(0L), ptcMutex = MutPtr(0L), ptcPrivate = MutPtr(0L))
 
-public val PTHREAD_RWLOCK_INITIALIZER: PthreadRwlockT = PthreadRwlockT(ptrMagic = 0x99990009u, ptrInterlock = 0u, ptrRblockedFirst = MutPtr(0L), ptrRblockedLast = MutPtr(0L), ptrWblockedFirst = MutPtr(0L), ptrWblockedLast = MutPtr(0L), ptrNreaders = 0u, ptrOwner = 0uL, ptrPrivate = MutPtr(0L))
+public val PTHREAD_RWLOCK_INITIALIZER: PthreadRwlockT
+    get() = PthreadRwlockT(ptrMagic = 0x99990009u, ptrInterlock = 0u.toUByte(), ptrRblockedFirst = MutPtr(0L), ptrRblockedLast = MutPtr(0L), ptrWblockedFirst = MutPtr(0L), ptrWblockedLast = MutPtr(0L), ptrNreaders = 0u, ptrOwner = 0uL, ptrPrivate = MutPtr(0L))
 
 public val PTHREAD_MUTEX_NORMAL: CInt = 0
 
@@ -1423,7 +1425,7 @@ public val ONLRET: TcflagT = 0x40u
 
 public val CDTRCTS: TcflagT = 0x00020000u
 
-public val CHWFLOW: TcflagT = MDMBUF or CRTSCTS or CDTRCTS
+public val CHWFLOW: TcflagT = (MDMBUF or CRTSCTS.toULong()).toUInt() or CDTRCTS
 
 public val SOCK_CLOEXEC: CInt = 0x10000000
 
@@ -1656,4 +1658,5 @@ public val TFD_TIMER_ABSTIME: Int = O_WRONLY
 
 public val TFD_TIMER_CANCEL_ON_SET: Int = O_RDWR
 
-public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT = PthreadMutexT(ptmMagic = 0x33330003u, ptmErrorcheck = 0u, ptmPad1 = UByteArray(0), ptmUnused = 0u, ptmPad2 = UByteArray(0), ptmWaiters = MutPtr(0L), ptmOwner = 0uL, ptmRecursed = 0u, ptmSpare2 = MutPtr(0L))
+public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT
+    get() = PthreadMutexT(ptmMagic = 0x33330003u, ptmErrorcheck = 0u.toUByte(), ptmPad1 = UByteArray(0), ptmUnused = 0u.toUByte(), ptmPad2 = UByteArray(0), ptmWaiters = MutPtr(0L), ptmOwner = 0uL, ptmRecursed = 0u, ptmSpare2 = MutPtr(0L))

@@ -211,7 +211,7 @@ int32_t libcUnixHaikuNativeSetAreaProtection(int32_t id, uint32_t newProtection)
     return -1;
 }
 
-int32_t libcUnixHaikuNativeGetAreaInfo(int32_t id, void* areaInfo, uint64_t size) {
+int32_t libcUnixHaikuNativeExternGetAreaInfo(int32_t id, void* areaInfo, uint64_t size) {
     typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
@@ -237,7 +237,7 @@ int32_t libcUnixHaikuNativeGetAreaInfo(int32_t id, void* areaInfo, uint64_t size
     return -1;
 }
 
-int32_t libcUnixHaikuNativeGetNextAreaInfo(int32_t team, void* cookie, void* areaInfo, uint64_t size) {
+int32_t libcUnixHaikuNativeExternGetNextAreaInfo(int32_t team, void* cookie, void* areaInfo, uint64_t size) {
     typedef int32_t (*km_fn_t)(int32_t, void*, void*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
@@ -599,7 +599,7 @@ int32_t libcUnixHaikuNativeSetPortOwner(int32_t port, int32_t team) {
     return -1;
 }
 
-int32_t libcUnixHaikuNativeGetPortInfo(int32_t port, void* buf, uint64_t portInfoSize) {
+int32_t libcUnixHaikuNativeExternGetPortInfo(int32_t port, void* buf, uint64_t portInfoSize) {
     typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
@@ -625,7 +625,7 @@ int32_t libcUnixHaikuNativeGetPortInfo(int32_t port, void* buf, uint64_t portInf
     return -1;
 }
 
-int32_t libcUnixHaikuNativeGetNextPortInfo(int32_t port, void* cookie, void* portInfo, uint64_t portInfoSize) {
+int32_t libcUnixHaikuNativeExternGetNextPortInfo(int32_t port, void* cookie, void* portInfo, uint64_t portInfoSize) {
     typedef int32_t (*km_fn_t)(int32_t, void*, void*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
@@ -651,7 +651,7 @@ int32_t libcUnixHaikuNativeGetNextPortInfo(int32_t port, void* cookie, void* por
     return -1;
 }
 
-int32_t libcUnixHaikuNativeGetPortMessageInfoEtc(int32_t port, void* info, uint64_t infoSize, uint32_t flags, int64_t timeout) {
+int32_t libcUnixHaikuNativeExternGetPortMessageInfoEtc(int32_t port, void* info, uint64_t infoSize, uint32_t flags, int64_t timeout) {
     typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, uint32_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
@@ -957,7 +957,7 @@ int32_t libcUnixHaikuNativeSetSemOwner(int32_t id, int32_t team) {
     return -1;
 }
 
-int32_t libcUnixHaikuNativeGetSemInfo(int32_t id, void* info, uint64_t infoSize) {
+int32_t libcUnixHaikuNativeExternGetSemInfo(int32_t id, void* info, uint64_t infoSize) {
     typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
@@ -983,7 +983,7 @@ int32_t libcUnixHaikuNativeGetSemInfo(int32_t id, void* info, uint64_t infoSize)
     return -1;
 }
 
-int32_t libcUnixHaikuNativeGetNextSemInfo(int32_t team, void* cookie, void* info, uint64_t infoSize) {
+int32_t libcUnixHaikuNativeExternGetNextSemInfo(int32_t team, void* cookie, void* info, uint64_t infoSize) {
     typedef int32_t (*km_fn_t)(int32_t, void*, void*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
@@ -1037,7 +1037,7 @@ int32_t libcUnixHaikuNativeKillTeam(int32_t team) {
     return -1;
 }
 
-int32_t libcUnixHaikuNativeGetTeamInfo(int32_t team, void* info, uint64_t size) {
+int32_t libcUnixHaikuNativeExternGetTeamInfo(int32_t team, void* info, uint64_t size) {
     typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
@@ -1063,7 +1063,7 @@ int32_t libcUnixHaikuNativeGetTeamInfo(int32_t team, void* info, uint64_t size) 
     return -1;
 }
 
-int32_t libcUnixHaikuNativeGetNextTeamInfo(void* cookie, void* info, uint64_t size) {
+int32_t libcUnixHaikuNativeExternGetNextTeamInfo(void* cookie, void* info, uint64_t size) {
     typedef int32_t (*km_fn_t)(void*, void*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
@@ -1649,7 +1649,7 @@ int32_t libcUnixHaikuNativeSnoozeUntil(int64_t arg0Time, int32_t timeBase) {
     return -1;
 }
 
-int32_t libcUnixHaikuNativeGetThreadInfo(int32_t id, void* info, uint64_t size) {
+int32_t libcUnixHaikuNativeExternGetThreadInfo(int32_t id, void* info, uint64_t size) {
     typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
@@ -1675,7 +1675,7 @@ int32_t libcUnixHaikuNativeGetThreadInfo(int32_t id, void* info, uint64_t size) 
     return -1;
 }
 
-int32_t libcUnixHaikuNativeGetNextThreadInfo(int32_t team, void* cookie, void* info, uint64_t size) {
+int32_t libcUnixHaikuNativeExternGetNextThreadInfo(int32_t team, void* cookie, void* info, uint64_t size) {
     typedef int32_t (*km_fn_t)(int32_t, void*, void*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
@@ -1701,8 +1701,8 @@ int32_t libcUnixHaikuNativeGetNextThreadInfo(int32_t team, void* cookie, void* i
     return -1;
 }
 
-int32_t libcUnixHaikuNativeGetPthreadThreadId(void* thread) {
-    typedef int32_t (*km_fn_t)(void*);
+int32_t libcUnixHaikuNativeGetPthreadThreadId(uint64_t thread) {
+    typedef int32_t (*km_fn_t)(uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1729,7 +1729,7 @@ int32_t libcUnixHaikuNativeGetPthreadThreadId(void* thread) {
     return -1;
 }
 
-int32_t libcUnixHaikuNativeGetTeamUsageInfo(int32_t team, int32_t who, void* info, uint64_t size) {
+int32_t libcUnixHaikuNativeExternGetTeamUsageInfo(int32_t team, int32_t who, void* info, uint64_t size) {
     typedef int32_t (*km_fn_t)(int32_t, int32_t, void*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
@@ -3237,7 +3237,7 @@ void libcUnixHaikuNativeClearCaches(void* address, uint64_t length, uint32_t fla
     errno = ENOSYS;
 }
 
-int32_t libcUnixHaikuNativeGetImageInfo(int32_t image, void* info, uint64_t size) {
+int32_t libcUnixHaikuNativeExternGetImageInfo(int32_t image, void* info, uint64_t size) {
     typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
@@ -3263,7 +3263,7 @@ int32_t libcUnixHaikuNativeGetImageInfo(int32_t image, void* info, uint64_t size
     return -1;
 }
 
-int32_t libcUnixHaikuNativeGetNextImageInfo(int32_t team, void* cookie, void* info, uint64_t size) {
+int32_t libcUnixHaikuNativeExternGetNextImageInfo(int32_t team, void* cookie, void* info, uint64_t size) {
     typedef int32_t (*km_fn_t)(int32_t, void*, void*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32

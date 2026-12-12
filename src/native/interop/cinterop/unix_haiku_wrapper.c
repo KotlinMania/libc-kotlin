@@ -1294,8 +1294,8 @@ int32_t libcUnixHaikuSetgroups(int32_t ngroups, void* ptr) {
     return -1;
 }
 
-int32_t libcUnixHaikuInitgroups(const char* name, uint16_t basegid) {
-    typedef int32_t (*km_fn_t)(const char*, uint16_t);
+int32_t libcUnixHaikuInitgroups(const char* name, uint32_t basegid) {
+    typedef int32_t (*km_fn_t)(const char*, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1447,6 +1447,34 @@ int32_t libcUnixHaikuPthreadMutexTimedlock(void* lock, void* abstime) {
 #endif
     if (km_fn_ptr != NULL) {
         return km_fn_ptr(lock, abstime);
+    }
+    errno = ENOSYS;
+    return ENOSYS;
+}
+
+int32_t libcUnixHaikuPthreadSigqueue(uint64_t thread, int32_t sig, void* value) {
+    typedef int32_t (*km_fn_t)(uint64_t, int32_t, km_v_Sigval_t);
+    static km_fn_t km_fn_ptr = NULL;
+#ifdef _WIN32
+    if (km_fn_ptr == NULL) {
+        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "pthread_sigqueue");
+        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_pthread_sigqueue");
+        if (km_fn_ptr == NULL) {
+            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "pthread_sigqueue");
+            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_pthread_sigqueue");
+        }
+    }
+#else
+    if (km_fn_ptr == NULL) {
+        km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "pthread_sigqueue");
+    }
+#endif
+    if (km_fn_ptr != NULL) {
+        return km_fn_ptr(thread, sig, *(km_v_Sigval_t*)value);
     }
     errno = ENOSYS;
     return ENOSYS;
@@ -2144,8 +2172,8 @@ int32_t libcUnixHaikuExecvpe(const char* file, void* argv, void* environment) {
     return -1;
 }
 
-int32_t libcUnixHaikuGetgrgidR(uint16_t gid, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint16_t, void*, char*, uint64_t, void*);
+int32_t libcUnixHaikuGetgrgidR(uint32_t gid, void* grp, char* buf, uint64_t buflen, void* result) {
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2172,8 +2200,8 @@ int32_t libcUnixHaikuGetgrgidR(uint16_t gid, void* grp, char* buf, uint64_t bufl
     return -1;
 }
 
-int32_t libcUnixHaikuGetgrouplist(const char* user, uint16_t basegroup, void* grouplist, void* groupcount) {
-    typedef int32_t (*km_fn_t)(const char*, uint16_t, void*, void*);
+int32_t libcUnixHaikuGetgrouplist(const char* user, uint32_t basegroup, void* grouplist, void* groupcount) {
+    typedef int32_t (*km_fn_t)(const char*, uint32_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2430,8 +2458,8 @@ void* libcUnixHaikuGetgrnam(const char* name) {
     return NULL;
 }
 
-int32_t libcUnixHaikuPthreadKill(void* thread, int32_t sig) {
-    typedef int32_t (*km_fn_t)(void*, int32_t);
+int32_t libcUnixHaikuPthreadKill(uint64_t thread, int32_t sig) {
+    typedef int32_t (*km_fn_t)(uint64_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2514,8 +2542,8 @@ int32_t libcUnixHaikuGetpwnamR(const char* name, void* pwd, char* buf, uint64_t 
     return -1;
 }
 
-int32_t libcUnixHaikuGetpwuidR(uint16_t uid, void* pwd, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint16_t, void*, char*, uint64_t, void*);
+int32_t libcUnixHaikuGetpwuidR(uint32_t uid, void* pwd, char* buf, uint64_t buflen, void* result) {
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2766,8 +2794,8 @@ int32_t libcUnixHaikuPthreadAtfork(void* prepare, void* parent, void* child) {
     return ENOSYS;
 }
 
-void* libcUnixHaikuGetgrgid(uint16_t gid) {
-    typedef void* (*km_fn_t)(uint16_t);
+void* libcUnixHaikuGetgrgid(uint32_t gid) {
+    typedef void* (*km_fn_t)(uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3666,6 +3694,34 @@ void libcUnixHaikuHdestroy(void) {
         return;
     }
     errno = ENOSYS;
+}
+
+void* libcUnixHaikuHsearch(void* entry, int32_t action) {
+    typedef void* (*km_fn_t)(km_v_Entry_t, int32_t);
+    static km_fn_t km_fn_ptr = NULL;
+#ifdef _WIN32
+    if (km_fn_ptr == NULL) {
+        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "hsearch");
+        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_hsearch");
+        if (km_fn_ptr == NULL) {
+            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "hsearch");
+            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_hsearch");
+        }
+    }
+#else
+    if (km_fn_ptr == NULL) {
+        km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "hsearch");
+    }
+#endif
+    if (km_fn_ptr != NULL) {
+        return km_fn_ptr(*(km_v_Entry_t*)entry, action);
+    }
+    errno = ENOSYS;
+    return NULL;
 }
 
 double libcUnixHaikuDrand48(void) {
@@ -4681,15 +4737,21 @@ void* libcUnixHaikuMemmem(void* source, uint64_t sourceLength, void* search, uin
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "memmem");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_memmem");
+        HMODULE km_h_gnu = GetModuleHandleA("gnu.dll");
+        if (km_h_gnu == NULL) km_h_gnu = LoadLibraryA("gnu.dll");
+        if (km_h_gnu != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_gnu, "memmem");
+        if (km_fn_ptr == NULL && km_h_gnu != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_gnu, "_memmem");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "memmem");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_memmem");
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "memmem");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_memmem");
+            if (km_fn_ptr == NULL) {
+                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "memmem");
+                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_memmem");
+            }
         }
     }
 #else
@@ -4725,20 +4787,26 @@ void* libcUnixHaikuMemmem(void* source, uint64_t sourceLength, void* search, uin
     return NULL;
 }
 
-int32_t libcUnixHaikuPthreadGetattrNp(void* thread, void* attr) {
-    typedef int32_t (*km_fn_t)(void*, void*);
+int32_t libcUnixHaikuPthreadGetattrNp(uint64_t thread, void* attr) {
+    typedef int32_t (*km_fn_t)(uint64_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "pthread_getattr_np");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_pthread_getattr_np");
+        HMODULE km_h_gnu = GetModuleHandleA("gnu.dll");
+        if (km_h_gnu == NULL) km_h_gnu = LoadLibraryA("gnu.dll");
+        if (km_h_gnu != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_gnu, "pthread_getattr_np");
+        if (km_fn_ptr == NULL && km_h_gnu != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_gnu, "_pthread_getattr_np");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "pthread_getattr_np");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_pthread_getattr_np");
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "pthread_getattr_np");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_pthread_getattr_np");
+            if (km_fn_ptr == NULL) {
+                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "pthread_getattr_np");
+                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_pthread_getattr_np");
+            }
         }
     }
 #else
@@ -4774,20 +4842,26 @@ int32_t libcUnixHaikuPthreadGetattrNp(void* thread, void* attr) {
     return ENOSYS;
 }
 
-int32_t libcUnixHaikuPthreadGetnameNp(void* thread, char* buffer, uint64_t length) {
-    typedef int32_t (*km_fn_t)(void*, char*, uint64_t);
+int32_t libcUnixHaikuPthreadGetnameNp(uint64_t thread, char* buffer, uint64_t length) {
+    typedef int32_t (*km_fn_t)(uint64_t, char*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "pthread_getname_np");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_pthread_getname_np");
+        HMODULE km_h_gnu = GetModuleHandleA("gnu.dll");
+        if (km_h_gnu == NULL) km_h_gnu = LoadLibraryA("gnu.dll");
+        if (km_h_gnu != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_gnu, "pthread_getname_np");
+        if (km_fn_ptr == NULL && km_h_gnu != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_gnu, "_pthread_getname_np");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "pthread_getname_np");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_pthread_getname_np");
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "pthread_getname_np");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_pthread_getname_np");
+            if (km_fn_ptr == NULL) {
+                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "pthread_getname_np");
+                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_pthread_getname_np");
+            }
         }
     }
 #else
@@ -4823,20 +4897,26 @@ int32_t libcUnixHaikuPthreadGetnameNp(void* thread, char* buffer, uint64_t lengt
     return ENOSYS;
 }
 
-int32_t libcUnixHaikuPthreadSetnameNp(void* thread, const char* name) {
-    typedef int32_t (*km_fn_t)(void*, const char*);
+int32_t libcUnixHaikuPthreadSetnameNp(uint64_t thread, const char* name) {
+    typedef int32_t (*km_fn_t)(uint64_t, const char*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "pthread_setname_np");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_pthread_setname_np");
+        HMODULE km_h_gnu = GetModuleHandleA("gnu.dll");
+        if (km_h_gnu == NULL) km_h_gnu = LoadLibraryA("gnu.dll");
+        if (km_h_gnu != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_gnu, "pthread_setname_np");
+        if (km_fn_ptr == NULL && km_h_gnu != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_gnu, "_pthread_setname_np");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "pthread_setname_np");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_pthread_setname_np");
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "pthread_setname_np");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_pthread_setname_np");
+            if (km_fn_ptr == NULL) {
+                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "pthread_setname_np");
+                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_pthread_setname_np");
+            }
         }
     }
 #else
