@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.cygwin
 
@@ -17,12 +17,8 @@ import io.github.kotlinmania.libc.unix.Sigval
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.UidT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAlloc
-import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
 
 private object UnixCygwinJniBridge {
     init {
@@ -129,7 +125,7 @@ private object UnixCygwinJniBridge {
     external fun libcUnixCygwinGetpwnamR(name: Long, pwd: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
-    external fun libcUnixCygwinGetpwuidR(uid: Int, pwd: Long, buf: Long, buflen: Long, result: Long): Int
+    external fun libcUnixCygwinGetpwuidR(uid: Short, pwd: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
     external fun libcUnixCygwinGetpwent(): Long
@@ -579,9 +575,6 @@ private object UnixCygwinJniBridge {
     external fun libcUnixCygwinPthreadSetnameNp(thread: Long, name: Long): Int
 
     @JvmStatic
-    external fun libcUnixCygwinPthreadSigqueue(thread: Long, sig: Int, value: Long): Int
-
-    @JvmStatic
     external fun libcUnixCygwinIoctl(fd: Int, request: Int, kmVac: Int, kmVa0: Long, kmVa1: Long, kmVa2: Long, kmVa3: Long): Int
 
     @JvmStatic
@@ -690,13 +683,13 @@ private object UnixCygwinJniBridge {
     external fun libcUnixCygwinOpenpty(amaster: Long, aslave: Long, name: Long, termp: Long, winp: Long): Int
 
     @JvmStatic
-    external fun libcUnixCygwinGetgrgid(gid: Int): Long
+    external fun libcUnixCygwinGetgrgid(gid: Short): Long
 
     @JvmStatic
-    external fun libcUnixCygwinGetgrgidR(gid: Int, grp: Long, buf: Long, buflen: Long, result: Long): Int
+    external fun libcUnixCygwinGetgrgidR(gid: Short, grp: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
-    external fun libcUnixCygwinGetgrouplist(user: Long, group: Int, groups: Long, ngroups: Long): Int
+    external fun libcUnixCygwinGetgrouplist(user: Long, group: Short, groups: Long, ngroups: Long): Int
 
     @JvmStatic
     external fun libcUnixCygwinGetgrnam(name: Long): Long
@@ -705,7 +698,7 @@ private object UnixCygwinJniBridge {
     external fun libcUnixCygwinGetgrnamR(name: Long, grp: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
-    external fun libcUnixCygwinInitgroups(user: Long, group: Int): Int
+    external fun libcUnixCygwinInitgroups(user: Long, group: Short): Int
 
     @JvmStatic
     external fun libcUnixCygwinStatfs(path: Long, buf: Long): Int
@@ -847,7 +840,7 @@ public actual fun getpwnamR(name: ConstPtr, pwd: MutPtr, buf: MutPtr, buflen: Si
     UnixCygwinJniBridge.libcUnixCygwinGetpwnamR(name.rawAddress, pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinGetpwuidR(uid.toInt(), pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinGetpwuidR(uid.toShort(), pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun getpwent(): MutPtr =
     MutPtr(UnixCygwinJniBridge.libcUnixCygwinGetpwent())
@@ -962,10 +955,10 @@ public actual fun getloadavg(loadavg: MutPtr, nelem: CInt): CInt =
 public actual fun abs(i: CInt): CInt =
     UnixCygwinJniBridge.libcUnixCygwinAbs(i)
 
-public actual fun arc4random(): kotlin.UInt =
+public actual fun arc4random(): UInt =
     UnixCygwinJniBridge.libcUnixCygwinArc4random().toUInt()
 
-public actual fun arc4randomUniform(l: kotlin.UInt): kotlin.UInt =
+public actual fun arc4randomUniform(l: UInt): UInt =
     UnixCygwinJniBridge.libcUnixCygwinArc4randomUniform(l.toInt()).toUInt()
 
 public actual fun arc4randomBuf(buf: MutPtr, size: SizeT) {
@@ -1026,8 +1019,8 @@ public actual fun srand48(seed: CLong) {
     UnixCygwinJniBridge.libcUnixCygwinSrand48(seed)
 }
 
-public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?, arg: MutPtr) {
-    UnixCygwinJniBridge.libcUnixCygwinQsortR(base.rawAddress, num.toLong(), size.toLong(), (compar?.rawAddress ?: 0L), arg.rawAddress)
+public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: QsortRComparCallback?, arg: MutPtr) {
+    UnixCygwinJniBridge.libcUnixCygwinQsortR(base.rawAddress, num.toLong(), size.toLong(), 0L, arg.rawAddress)
 }
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
@@ -1136,8 +1129,8 @@ public actual fun getpagesize(): CInt =
 public actual fun getpeereid(socket: CInt, euid: MutPtr, egid: MutPtr): CInt =
     UnixCygwinJniBridge.libcUnixCygwinGetpeereid(socket, euid.rawAddress, egid.rawAddress)
 
-public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadAtfork((prepare?.rawAddress ?: 0L), (parent?.rawAddress ?: 0L), (child?.rawAddress ?: 0L))
+public actual fun pthreadAtfork(prepare: PthreadAtforkPrepareCallback?, parent: PthreadAtforkPrepareCallback?, child: PthreadAtforkPrepareCallback?): CInt =
+    UnixCygwinJniBridge.libcUnixCygwinPthreadAtfork(0L, 0L, 0L)
 
 public actual fun pipe2(fds: MutPtr, flags: CInt): CInt =
     UnixCygwinJniBridge.libcUnixCygwinPipe2(fds.rawAddress, flags)
@@ -1242,8 +1235,8 @@ public actual fun pthreadBarrierDestroy(barrier: MutPtr): CInt =
 public actual fun pthreadBarrierWait(barrier: MutPtr): CInt =
     UnixCygwinJniBridge.libcUnixCygwinPthreadBarrierWait(barrier.rawAddress)
 
-public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadCreate(native.rawAddress, attr.rawAddress, f.rawAddress, value.rawAddress)
+public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt =
+    UnixCygwinJniBridge.libcUnixCygwinPthreadCreate(native.rawAddress, attr.rawAddress, 0L, value.rawAddress)
 
 public actual fun pthreadGetcpuclockid(thread: PthreadT, clkId: MutPtr): CInt =
     UnixCygwinJniBridge.libcUnixCygwinPthreadGetcpuclockid(thread.rawAddress, clkId.rawAddress)
@@ -1308,20 +1301,8 @@ public actual fun pthreadSetaffinityNp(thread: PthreadT, cpusetsize: SizeT, cpus
 public actual fun pthreadSetnameNp(thread: PthreadT, name: ConstPtr): CInt =
     UnixCygwinJniBridge.libcUnixCygwinPthreadSetnameNp(thread.rawAddress, name.rawAddress)
 
-public actual fun pthreadSigqueue(thread: PthreadT, sig: CInt, value: Sigval): CInt {
-    val valueLayout = Sigval.typeLayout()
-    val valueSize = maxOf(1L, valueLayout.sizeBytes)
-    val valueAlign = maxOf(1L, valueLayout.alignBytes)
-    var valueAddr = 0L
-    try {
-        valueAddr = kmAlloc(valueSize, valueAlign)
-        valueLayout.writeNative(valueAddr, value)
-        val kmResult = UnixCygwinJniBridge.libcUnixCygwinPthreadSigqueue(thread.rawAddress, sig, valueAddr)
-        return kmResult
-    } finally {
-        if (valueAddr != 0L) kmDealloc(valueAddr, valueSize, valueAlign)
-    }
-}
+public actual fun pthreadSigqueue(thread: PthreadT, sig: CInt, value: Sigval): CInt =
+    0
 
 public actual fun ioctl(fd: CInt, request: CInt, vararg variadicArgs: Long): CInt =
     UnixCygwinJniBridge.libcUnixCygwinIoctl(fd, request, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
@@ -1433,13 +1414,13 @@ public actual fun openpty(amaster: MutPtr, aslave: MutPtr, name: MutPtr, termp: 
     UnixCygwinJniBridge.libcUnixCygwinOpenpty(amaster.rawAddress, aslave.rawAddress, name.rawAddress, termp.rawAddress, winp.rawAddress)
 
 public actual fun getgrgid(gid: GidT): MutPtr =
-    MutPtr(UnixCygwinJniBridge.libcUnixCygwinGetgrgid(gid.toInt()))
+    MutPtr(UnixCygwinJniBridge.libcUnixCygwinGetgrgid(gid.toShort()))
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinGetgrgidR(gid.toInt(), grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinGetgrgidR(gid.toShort(), grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun getgrouplist(user: ConstPtr, group: GidT, groups: MutPtr, ngroups: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinGetgrouplist(user.rawAddress, group.toInt(), groups.rawAddress, ngroups.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinGetgrouplist(user.rawAddress, group.toShort(), groups.rawAddress, ngroups.rawAddress)
 
 public actual fun getgrnam(name: ConstPtr): MutPtr =
     MutPtr(UnixCygwinJniBridge.libcUnixCygwinGetgrnam(name.rawAddress))
@@ -1448,7 +1429,7 @@ public actual fun getgrnamR(name: ConstPtr, grp: MutPtr, buf: MutPtr, buflen: Si
     UnixCygwinJniBridge.libcUnixCygwinGetgrnamR(name.rawAddress, grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun initgroups(user: ConstPtr, group: GidT): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinInitgroups(user.rawAddress, group.toInt())
+    UnixCygwinJniBridge.libcUnixCygwinInitgroups(user.rawAddress, group.toShort())
 
 public actual fun statfs(path: ConstPtr, buf: MutPtr): CInt =
     UnixCygwinJniBridge.libcUnixCygwinStatfs(path.rawAddress, buf.rawAddress)

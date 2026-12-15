@@ -1671,8 +1671,8 @@ int32_t libcUnixBsdApplePthreadSetnameNp(const char* name) {
     return ENOSYS;
 }
 
-int32_t libcUnixBsdApplePthreadGetnameNp(uint64_t thread, char* name, uint64_t len) {
-    typedef int32_t (*km_fn_t)(uint64_t, char*, uint64_t);
+int32_t libcUnixBsdApplePthreadGetnameNp(void* thread, char* name, uint64_t len) {
+    typedef int32_t (*km_fn_t)(void*, char*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1699,8 +1699,8 @@ int32_t libcUnixBsdApplePthreadGetnameNp(uint64_t thread, char* name, uint64_t l
     return ENOSYS;
 }
 
-uint32_t libcUnixBsdApplePthreadMachThreadNp(uint64_t thread) {
-    typedef uint32_t (*km_fn_t)(uint64_t);
+uint32_t libcUnixBsdApplePthreadMachThreadNp(void* thread) {
+    typedef uint32_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1727,8 +1727,8 @@ uint32_t libcUnixBsdApplePthreadMachThreadNp(uint64_t thread) {
     return 0;
 }
 
-uint64_t libcUnixBsdApplePthreadFromMachThreadNp(uint32_t port) {
-    typedef uint64_t (*km_fn_t)(uint32_t);
+void* libcUnixBsdApplePthreadFromMachThreadNp(uint32_t port) {
+    typedef void* (*km_fn_t)(uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1752,11 +1752,11 @@ uint64_t libcUnixBsdApplePthreadFromMachThreadNp(uint32_t port) {
         return km_fn_ptr(port);
     }
     errno = ENOSYS;
-    return 0;
+    return NULL;
 }
 
-void* libcUnixBsdApplePthreadGetStackaddrNp(uint64_t thread) {
-    typedef void* (*km_fn_t)(uint64_t);
+void* libcUnixBsdApplePthreadGetStackaddrNp(void* thread) {
+    typedef void* (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1783,8 +1783,8 @@ void* libcUnixBsdApplePthreadGetStackaddrNp(uint64_t thread) {
     return NULL;
 }
 
-uint64_t libcUnixBsdApplePthreadGetStacksizeNp(uint64_t thread) {
-    typedef uint64_t (*km_fn_t)(uint64_t);
+uint64_t libcUnixBsdApplePthreadGetStacksizeNp(void* thread) {
+    typedef uint64_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1839,8 +1839,8 @@ int32_t libcUnixBsdApplePthreadMainNp(void) {
     return ENOSYS;
 }
 
-int32_t libcUnixBsdApplePthreadThreadidNp(uint64_t thread, void* threadId) {
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+int32_t libcUnixBsdApplePthreadThreadidNp(void* thread, void* threadId) {
+    typedef int32_t (*km_fn_t)(void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2427,8 +2427,8 @@ bool libcUnixBsdAppleOsSignpostEnabled(void* arg0Log) {
     return false;
 }
 
-int32_t libcUnixBsdAppleThreadPolicySet(uint32_t thread, uint32_t flavor, void* policyInfo, uint32_t count) {
-    typedef int32_t (*km_fn_t)(uint32_t, uint32_t, void*, uint32_t);
+int32_t libcUnixBsdAppleThreadPolicySet(void* thread, uint32_t flavor, void* policyInfo, uint32_t count) {
+    typedef int32_t (*km_fn_t)(void*, uint32_t, void*, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2455,8 +2455,8 @@ int32_t libcUnixBsdAppleThreadPolicySet(uint32_t thread, uint32_t flavor, void* 
     return -1;
 }
 
-int32_t libcUnixBsdAppleThreadPolicyGet(uint32_t thread, uint32_t flavor, void* policyInfo, void* count, void* getDefault) {
-    typedef int32_t (*km_fn_t)(uint32_t, uint32_t, void*, void*, void*);
+int32_t libcUnixBsdAppleThreadPolicyGet(void* thread, uint32_t flavor, void* policyInfo, void* count, void* getDefault) {
+    typedef int32_t (*km_fn_t)(void*, uint32_t, void*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5209,34 +5209,6 @@ int64_t libcUnixBsdAppleStrtonum(const char* numstr, int64_t minval, int64_t max
     return -1;
 }
 
-void libcUnixBsdAppleMstats(void* km_ret) {
-    typedef km_v_Mstats_t (*km_fn_t)(void);
-    static km_fn_t km_fn_ptr = NULL;
-#ifdef _WIN32
-    if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "mstats");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_mstats");
-        if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "mstats");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_mstats");
-        }
-    }
-#else
-    if (km_fn_ptr == NULL) {
-        km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "mstats");
-    }
-#endif
-    if (km_fn_ptr != NULL) {
-        *(km_v_Mstats_t*)km_ret = km_fn_ptr();
-        return;
-    }
-    errno = ENOSYS;
-}
-
 void libcUnixBsdAppleMallocPrintf(const char* format, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
     typedef void (*km_fn_t)(const char*, ...);
     static km_fn_t km_fn_ptr = NULL;
@@ -6353,8 +6325,8 @@ void* libcUnixBsdAppleNsgetProgname(void) {
     return NULL;
 }
 
-int32_t libcUnixBsdAppleMachVmMap(uint32_t targetTask, void* address, uint64_t size, uint64_t mask, int32_t flags, uint32_t object, uint64_t offset, int32_t copy, int32_t curProtection, int32_t maxProtection, uint32_t inheritance) {
-    typedef int32_t (*km_fn_t)(uint32_t, void*, uint64_t, uint64_t, int32_t, uint32_t, uint64_t, int32_t, int32_t, int32_t, uint32_t);
+int32_t libcUnixBsdAppleMachVmMap(void* targetTask, void* address, uint64_t size, uint64_t mask, int32_t flags, uint32_t object, uint64_t offset, int32_t copy, int32_t curProtection, int32_t maxProtection, uint32_t inheritance) {
+    typedef int32_t (*km_fn_t)(void*, void*, uint64_t, uint64_t, int32_t, uint32_t, uint64_t, int32_t, int32_t, int32_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6381,8 +6353,8 @@ int32_t libcUnixBsdAppleMachVmMap(uint32_t targetTask, void* address, uint64_t s
     return -1;
 }
 
-int32_t libcUnixBsdAppleVmAllocate(uint32_t targetTask, void* address, uint64_t size, int32_t flags) {
-    typedef int32_t (*km_fn_t)(uint32_t, void*, uint64_t, int32_t);
+int32_t libcUnixBsdAppleVmAllocate(void* targetTask, void* address, uint64_t size, int32_t flags) {
+    typedef int32_t (*km_fn_t)(void*, void*, uint64_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6409,8 +6381,8 @@ int32_t libcUnixBsdAppleVmAllocate(uint32_t targetTask, void* address, uint64_t 
     return -1;
 }
 
-int32_t libcUnixBsdAppleVmDeallocate(uint32_t targetTask, uint64_t address, uint64_t size) {
-    typedef int32_t (*km_fn_t)(uint32_t, uint64_t, uint64_t);
+int32_t libcUnixBsdAppleVmDeallocate(void* targetTask, uint64_t address, uint64_t size) {
+    typedef int32_t (*km_fn_t)(void*, uint64_t, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6664,34 +6636,6 @@ int32_t libcUnixBsdAppleHostStatistics(uint32_t hostPriv, int32_t flavor, void* 
     }
     errno = ENOSYS;
     return -1;
-}
-
-uint32_t libcUnixBsdAppleSysdirStartSearchPathEnumeration(uint32_t dir, uint32_t domainMask) {
-    typedef uint32_t (*km_fn_t)(uint32_t, uint32_t);
-    static km_fn_t km_fn_ptr = NULL;
-#ifdef _WIN32
-    if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "sysdir_start_search_path_enumeration");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_sysdir_start_search_path_enumeration");
-        if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "sysdir_start_search_path_enumeration");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_sysdir_start_search_path_enumeration");
-        }
-    }
-#else
-    if (km_fn_ptr == NULL) {
-        km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "sysdir_start_search_path_enumeration");
-    }
-#endif
-    if (km_fn_ptr != NULL) {
-        return km_fn_ptr(dir, domainMask);
-    }
-    errno = ENOSYS;
-    return 0;
 }
 
 uint32_t libcUnixBsdAppleSysdirGetNextSearchPathEnumeration(uint32_t state, char* path) {
@@ -7259,21 +7203,15 @@ void* libcUnixBsdAppleIconvOpen(const char* tocode, const char* fromcode) {
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_iconv = GetModuleHandleA("iconv.dll");
-        if (km_h_iconv == NULL) km_h_iconv = LoadLibraryA("iconv.dll");
-        if (km_h_iconv != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_iconv, "iconv_open");
-        if (km_fn_ptr == NULL && km_h_iconv != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_iconv, "_iconv_open");
+        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "iconv_open");
+        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_iconv_open");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "iconv_open");
-            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_iconv_open");
-            if (km_fn_ptr == NULL) {
-                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "iconv_open");
-                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_iconv_open");
-            }
+            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "iconv_open");
+            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_iconv_open");
         }
     }
 #else
@@ -7314,21 +7252,15 @@ uint64_t libcUnixBsdAppleIconv(void* cd, void* inbuf, void* inbytesleft, void* o
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_iconv = GetModuleHandleA("iconv.dll");
-        if (km_h_iconv == NULL) km_h_iconv = LoadLibraryA("iconv.dll");
-        if (km_h_iconv != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_iconv, "iconv");
-        if (km_fn_ptr == NULL && km_h_iconv != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_iconv, "_iconv");
+        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "iconv");
+        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_iconv");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "iconv");
-            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_iconv");
-            if (km_fn_ptr == NULL) {
-                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "iconv");
-                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_iconv");
-            }
+            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "iconv");
+            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_iconv");
         }
     }
 #else
@@ -7369,21 +7301,15 @@ int32_t libcUnixBsdAppleIconvClose(void* cd) {
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_iconv = GetModuleHandleA("iconv.dll");
-        if (km_h_iconv == NULL) km_h_iconv = LoadLibraryA("iconv.dll");
-        if (km_h_iconv != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_iconv, "iconv_close");
-        if (km_fn_ptr == NULL && km_h_iconv != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_iconv, "_iconv_close");
+        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "iconv_close");
+        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_iconv_close");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "iconv_close");
-            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_iconv_close");
-            if (km_fn_ptr == NULL) {
-                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "iconv_close");
-                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_iconv_close");
-            }
+            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "iconv_close");
+            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_iconv_close");
         }
     }
 #else

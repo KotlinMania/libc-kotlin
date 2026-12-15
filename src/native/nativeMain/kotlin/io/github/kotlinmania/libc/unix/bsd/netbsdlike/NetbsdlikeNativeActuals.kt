@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.bsd.netbsdlike
 
@@ -98,7 +98,6 @@ import io.github.kotlinmania.libc.unix.bsd.netbsdlike.openbsd.DevT
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
-import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
@@ -206,10 +205,10 @@ public actual fun pthreadSpinUnlock(lock: MutPtr): CInt =
     libcUnixBsdNetbsdlikePthreadSpinUnlock(lock.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadSetschedparam(native: PthreadT, policy: CInt, param: ConstPtr): CInt =
-    libcUnixBsdNetbsdlikePthreadSetschedparam(native, policy, param.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdNetbsdlikePthreadSetschedparam(native.toLong().toCPointer<ByteVar>(), policy, param.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadGetschedparam(native: PthreadT, policy: MutPtr, param: MutPtr): CInt =
-    libcUnixBsdNetbsdlikePthreadGetschedparam(native, policy.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdNetbsdlikePthreadGetschedparam(native.toLong().toCPointer<ByteVar>(), policy.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pipe2(fds: MutPtr, flags: CInt): CInt =
     libcUnixBsdNetbsdlikePipe2(fds.rawAddress.toCPointer<ByteVar>(), flags)

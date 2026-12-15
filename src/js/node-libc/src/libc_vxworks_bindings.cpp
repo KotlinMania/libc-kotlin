@@ -31,7 +31,7 @@ extern KmNapiRegistrarNode* km_napi_registrar_head;
 
 namespace {
 
-[[maybe_unused]] static inline int64_t km_napi_arg_i64(const Napi::Value& v) {
+static int64_t km_napi_arg_i64(const Napi::Value& v) {
     if (v.IsNull() || v.IsUndefined()) return 0;
     if (v.IsString()) {
         std::string s = v.As<Napi::String>().Utf8Value();
@@ -41,7 +41,7 @@ namespace {
     return 0;
 }
 
-[[maybe_unused]] static inline uint64_t km_napi_arg_u64(const Napi::Value& v) {
+static uint64_t km_napi_arg_u64(const Napi::Value& v) {
     if (v.IsNull() || v.IsUndefined()) return 0;
     if (v.IsString()) {
         std::string s = v.As<Napi::String>().Utf8Value();
@@ -50,11 +50,6 @@ namespace {
     if (v.IsNumber()) return static_cast<uint64_t>(v.As<Napi::Number>().Int64Value());
     return 0;
 }
-
-typedef union km_v_Sigval {
-    int m0;
-    void* m1;
-} km_v_Sigval_t;
 
 static Napi::Value libcVxworksIsalnum_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
@@ -5287,9 +5282,9 @@ static Napi::Value libcVxworksPthreadAttrSetdetachstate_napi(const Napi::Callbac
 
 static Napi::Value libcVxworksPthreadEqual_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    uint64_t t1 = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
-    uint64_t t2 = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef int32_t (*km_fn_t)(uint64_t, uint64_t);
+    void* t1 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
+    void* t2 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
+    typedef int32_t (*km_fn_t)(void*, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -7379,10 +7374,10 @@ static Napi::Value libcVxworksPthreadCreate_napi(const Napi::CallbackInfo& km_in
 
 static Napi::Value libcVxworksPthreadSetschedparam_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    uint64_t native = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
+    void* native = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     int32_t policy = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     void* param = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef int32_t (*km_fn_t)(uint64_t, int32_t, void*);
+    typedef int32_t (*km_fn_t)(void*, int32_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -7414,10 +7409,10 @@ static Napi::Value libcVxworksPthreadSetschedparam_napi(const Napi::CallbackInfo
 
 static Napi::Value libcVxworksPthreadGetschedparam_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    uint64_t native = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
+    void* native = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* policy = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     void* param = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef int32_t (*km_fn_t)(uint64_t, void*, void*);
+    typedef int32_t (*km_fn_t)(void*, void*, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -7550,8 +7545,8 @@ static Napi::Value libcVxworksPthreadAttrDestroy_napi(const Napi::CallbackInfo& 
 
 static Napi::Value libcVxworksPthreadDetach_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    uint64_t thread = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
-    typedef int32_t (*km_fn_t)(uint64_t);
+    void* thread = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
+    typedef int32_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -8771,9 +8766,9 @@ static Napi::Value libcVxworksPthreadAttrGetname_napi(const Napi::CallbackInfo& 
 
 static Napi::Value libcVxworksPthreadJoin_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    uint64_t thread = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
+    void* thread = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* status = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -8805,7 +8800,7 @@ static Napi::Value libcVxworksPthreadJoin_napi(const Napi::CallbackInfo& km_info
 
 static Napi::Value libcVxworksPthreadSelf_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    typedef uint64_t (*km_fn_t)(void);
+    typedef void* (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -8825,14 +8820,14 @@ static Napi::Value libcVxworksPthreadSelf_napi(const Napi::CallbackInfo& km_info
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "pthread_self"));
     }
 #endif
-    uint64_t km_res;
+    void* km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr();
     } else {
         errno = ENOSYS;
-        km_res = 0;
+        km_res = nullptr;
     }
-    return Napi::String::New(km_env, std::to_string(static_cast<uint64_t>(km_res)));
+    return Napi::String::New(km_env, std::to_string(static_cast<int64_t>(reinterpret_cast<uintptr_t>(km_res))));
 }
 
 static Napi::Value libcVxworksClockGettime_napi(const Napi::CallbackInfo& km_info) {
@@ -9736,11 +9731,7 @@ static Napi::Value libcVxworksRead_napi(const Napi::CallbackInfo& km_info) {
     int32_t fd = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* buf = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t count = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-#ifdef _WIN32
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint32_t);
-#else
     typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t);
-#endif
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -9762,11 +9753,7 @@ static Napi::Value libcVxworksRead_napi(const Napi::CallbackInfo& km_info) {
 #endif
     int64_t km_res;
     if (km_fn_ptr != nullptr) {
-#ifdef _WIN32
-        km_res = static_cast<int64_t>(km_fn_ptr(fd, buf, static_cast<uint32_t>(count)));
-#else
         km_res = km_fn_ptr(fd, buf, count);
-#endif
     } else {
         errno = ENOSYS;
         km_res = -1;
@@ -9779,11 +9766,7 @@ static Napi::Value libcVxworksWrite_napi(const Napi::CallbackInfo& km_info) {
     int32_t fd = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* buf = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t count = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-#ifdef _WIN32
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint32_t);
-#else
     typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t);
-#endif
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -9805,11 +9788,7 @@ static Napi::Value libcVxworksWrite_napi(const Napi::CallbackInfo& km_info) {
 #endif
     int64_t km_res;
     if (km_fn_ptr != nullptr) {
-#ifdef _WIN32
-        km_res = static_cast<int64_t>(km_fn_ptr(fd, buf, static_cast<uint32_t>(count)));
-#else
         km_res = km_fn_ptr(fd, buf, count);
-#endif
     } else {
         errno = ENOSYS;
         km_res = -1;
@@ -9994,11 +9973,13 @@ static Napi::Value libcVxworksLseek_napi(const Napi::CallbackInfo& km_info) {
     if (km_fn_ptr == nullptr) {
         HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
         if (km_h_ucrt == nullptr) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-        if (km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "_lseeki64")));
+        if (km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "lseek")));
+        if (km_fn_ptr == nullptr && km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "_lseek")));
         if (km_fn_ptr == nullptr) {
             HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
             if (km_h_msvcrt == nullptr) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-            if (km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "_lseeki64")));
+            if (km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "lseek")));
+            if (km_fn_ptr == nullptr && km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "_lseek")));
         }
     }
 #else
@@ -11388,41 +11369,6 @@ static Napi::Value libcVxworksKill_napi(const Napi::CallbackInfo& km_info) {
     return Napi::Number::New(km_env, static_cast<int32_t>(km_res));
 }
 
-static Napi::Value libcVxworksSigqueue_napi(const Napi::CallbackInfo& km_info) {
-    Napi::Env km_env = km_info.Env();
-    int32_t pid = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    int32_t signo = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    void* value = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef int32_t (*km_fn_t)(int32_t, int32_t, km_v_Sigval_t);
-    static km_fn_t km_fn_ptr = nullptr;
-#ifdef _WIN32
-    if (km_fn_ptr == nullptr) {
-        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-        if (km_h_ucrt == nullptr) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-        if (km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "sigqueue")));
-        if (km_fn_ptr == nullptr && km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "_sigqueue")));
-        if (km_fn_ptr == nullptr) {
-            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-            if (km_h_msvcrt == nullptr) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-            if (km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "sigqueue")));
-            if (km_fn_ptr == nullptr && km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "_sigqueue")));
-        }
-    }
-#else
-    if (km_fn_ptr == nullptr) {
-        km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "sigqueue"));
-    }
-#endif
-    int32_t km_res;
-    if (km_fn_ptr != nullptr) {
-        km_res = km_fn_ptr(pid, signo, *(km_v_Sigval_t*)value);
-    } else {
-        errno = ENOSYS;
-        km_res = -1;
-    }
-    return Napi::Number::New(km_env, static_cast<int32_t>(km_res));
-}
-
 static Napi::Value libcVxworksTaskKill_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t taskId = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
@@ -11942,7 +11888,7 @@ static Napi::Value libcVxworksMqOpen_napi(const Napi::CallbackInfo& km_info) {
     int64_t km_va1 = km_info.Length() > 4 ? km_napi_arg_i64(km_info[4]) : 0;
     int64_t km_va2 = km_info.Length() > 5 ? km_napi_arg_i64(km_info[5]) : 0;
     int64_t km_va3 = km_info.Length() > 6 ? km_napi_arg_i64(km_info[6]) : 0;
-    typedef int32_t (*km_fn_t)(const char*, int32_t, ...);
+    typedef void* (*km_fn_t)(const char*, int32_t, ...);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -11962,7 +11908,7 @@ static Napi::Value libcVxworksMqOpen_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "mq_open"));
     }
 #endif
-    int32_t km_res = -1;
+    void* km_res = nullptr;
     if (km_fn_ptr != nullptr) {
         switch (km_vac) {
             case 0: km_res = km_fn_ptr(name, oflag); break;
@@ -11974,13 +11920,13 @@ static Napi::Value libcVxworksMqOpen_napi(const Napi::CallbackInfo& km_info) {
     } else {
         errno = ENOSYS;
     }
-    return Napi::Number::New(km_env, static_cast<int32_t>(km_res));
+    return Napi::String::New(km_env, std::to_string(static_cast<int64_t>(reinterpret_cast<uintptr_t>(km_res))));
 }
 
 static Napi::Value libcVxworksMqClose_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    int32_t mqd = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int32_t (*km_fn_t)(int32_t);
+    void* mqd = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
+    typedef int32_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -12045,11 +11991,11 @@ static Napi::Value libcVxworksMqUnlink_napi(const Napi::CallbackInfo& km_info) {
 
 static Napi::Value libcVxworksMqReceive_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    int32_t mqd = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
+    void* mqd = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     char* msgPtr = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t msgLen = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* msgPrio = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef int64_t (*km_fn_t)(int32_t, char*, uint64_t, void*);
+    typedef int64_t (*km_fn_t)(void*, char*, uint64_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -12081,12 +12027,12 @@ static Napi::Value libcVxworksMqReceive_napi(const Napi::CallbackInfo& km_info) 
 
 static Napi::Value libcVxworksMqTimedreceive_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    int32_t mqd = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
+    void* mqd = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     char* msgPtr = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t msgLen = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* msgPrio = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     void* absTimeout = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0));
-    typedef int64_t (*km_fn_t)(int32_t, char*, uint64_t, void*, void*);
+    typedef int64_t (*km_fn_t)(void*, char*, uint64_t, void*, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -12118,11 +12064,11 @@ static Napi::Value libcVxworksMqTimedreceive_napi(const Napi::CallbackInfo& km_i
 
 static Napi::Value libcVxworksMqSend_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    int32_t mqd = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
+    void* mqd = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     const char* msgPtr = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t msgLen = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     uint32_t msgPrio = static_cast<uint32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
-    typedef int32_t (*km_fn_t)(int32_t, const char*, uint64_t, uint32_t);
+    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t, uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -12154,12 +12100,12 @@ static Napi::Value libcVxworksMqSend_napi(const Napi::CallbackInfo& km_info) {
 
 static Napi::Value libcVxworksMqTimedsend_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    int32_t mqd = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
+    void* mqd = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     const char* msgPtr = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t msgLen = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     uint32_t msgPrio = static_cast<uint32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
     void* absTimeout = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0));
-    typedef int32_t (*km_fn_t)(int32_t, const char*, uint64_t, uint32_t, void*);
+    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t, uint32_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -12191,9 +12137,9 @@ static Napi::Value libcVxworksMqTimedsend_napi(const Napi::CallbackInfo& km_info
 
 static Napi::Value libcVxworksMqGetattr_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    int32_t mqd = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
+    void* mqd = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* attr = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
-    typedef int32_t (*km_fn_t)(int32_t, void*);
+    typedef int32_t (*km_fn_t)(void*, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -12225,10 +12171,10 @@ static Napi::Value libcVxworksMqGetattr_napi(const Napi::CallbackInfo& km_info) 
 
 static Napi::Value libcVxworksMqSetattr_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    int32_t mqd = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
+    void* mqd = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* newattr = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     void* oldattr = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef int32_t (*km_fn_t)(int32_t, void*, void*);
+    typedef int32_t (*km_fn_t)(void*, void*, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -12655,7 +12601,6 @@ static void register_vxworks_napi(Napi::Env env, Napi::Object exports) {
     exports.Set("libcVxworksSigismember", Napi::Function::New(env, libcVxworksSigismember_napi));
     exports.Set("libcVxworksPthreadSigmask", Napi::Function::New(env, libcVxworksPthreadSigmask_napi));
     exports.Set("libcVxworksKill", Napi::Function::New(env, libcVxworksKill_napi));
-    exports.Set("libcVxworksSigqueue", Napi::Function::New(env, libcVxworksSigqueue_napi));
     exports.Set("libcVxworksTaskKill", Napi::Function::New(env, libcVxworksTaskKill_napi));
     exports.Set("libcVxworksRaise", Napi::Function::New(env, libcVxworksRaise_napi));
     exports.Set("libcVxworksTaskIdSelf", Napi::Function::New(env, libcVxworksTaskIdSelf_napi));

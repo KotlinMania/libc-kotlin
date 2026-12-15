@@ -14,11 +14,18 @@ import io.github.kotlinmania.libc.new.qurt.DivT
 import io.github.kotlinmania.libc.new.qurt.LdivT
 import io.github.kotlinmania.libc.new.qurt.LldivT
 import io.github.kotlinmania.libc.new.qurt.SizeT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 // Header: `stdlib.h`
+
+public fun interface AtexitFunctionCallback {
+    public operator fun invoke()
+}
+
+public fun interface QsortComparCallback {
+    public operator fun invoke(arg0: ConstPtr, arg1: ConstPtr): CInt
+}
 
 // Exit status constants
 public val EXIT_SUCCESS: CInt = 0
@@ -42,7 +49,7 @@ public expect fun abort(): Nothing
 
 public expect fun exit(status: CInt): Nothing
 
-public expect fun atexit(function: CFnPtr): CInt
+public expect fun atexit(function: AtexitFunctionCallback): CInt
 
 // Environment
 public expect fun getenv(name: ConstPtr): MutPtr
@@ -76,9 +83,9 @@ public expect fun rand(): CInt
 public expect fun srand(seed: CUint)
 
 // Searching and sorting
-public expect fun qsort(base: MutPtr, nmemb: SizeT, size: SizeT, compar: CFnPtr)
+public expect fun qsort(base: MutPtr, nmemb: SizeT, size: SizeT, compar: QsortComparCallback)
 
-public expect fun bsearch(key: ConstPtr, base: ConstPtr, nmemb: SizeT, size: SizeT, compar: CFnPtr): MutPtr
+public expect fun bsearch(key: ConstPtr, base: ConstPtr, nmemb: SizeT, size: SizeT, compar: QsortComparCallback): MutPtr
 
 // Integer arithmetic
 public expect fun abs(j: CInt): CInt

@@ -1,13 +1,10 @@
-@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.unix.linuxlike.android.b32
 
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeAndroidB32Timegm64")
-private external fun wasiLibcUnixLinuxlikeAndroidB32Timegm64(p0: Int): Long
-
+// The host must provide the C companion wrapper exports in import module libc.
 public actual fun timegm64(tm: ConstPtr): Time64T =
-    wasiLibcUnixLinuxlikeAndroidB32Timegm64(tm.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeAndroidB32Timegm64")

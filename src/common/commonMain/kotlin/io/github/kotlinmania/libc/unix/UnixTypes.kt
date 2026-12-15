@@ -2,6 +2,7 @@ package io.github.kotlinmania.libc.unix
 
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CUchar
+import io.github.kotlinmania.libc.CUshort
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 public typealias IntmaxT = Long
@@ -28,11 +29,11 @@ public typealias SighandlerT = SizeT
 
 public typealias CcT = CUchar
 
-public typealias UidT = UInt
+public typealias UidT = CUshort
 
-public typealias GidT = UInt
+public typealias GidT = CUshort
 
-public open class DIR(
+public class DIR(
     public val handle: Long = -1L,
 ) {
     public val ptr: Long get() = handle
@@ -40,13 +41,13 @@ public open class DIR(
 
 public typealias LocaleT = MutPtr
 
-public open class FposT(
+public class FposT(
     public val handle: Long = -1L,
 ) {
     public val ptr: Long get() = handle
 }
 
-public open class FILE(
+public class FILE(
     public val handle: Long = -1L,
 ) {
     public val ptr: Long get() = handle

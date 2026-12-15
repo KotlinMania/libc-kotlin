@@ -13,7 +13,7 @@ import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 // Dummy functions, these don't really exist in VxWorks.
 // wait.h macros
-public open class DIR(
+public class DIR(
     public val handle: Long = -1L,
 ) {
     public val ptr: Long get() = handle
@@ -147,48 +147,32 @@ public typealias SaFamilyT = CUchar
 // mqueue.h
 public typealias MqdT = CInt
 
-public open class VxSemaphore(
+public class VxSemaphore(
     public val handle: Long = -1L,
 ) {
     public val ptr: Long get() = handle
 }
 
-public sealed class Nfsstat(
-    public val value: Int,
+public enum class Nfsstat(
+    public val value: UInt,
 ) {
-    public data object NfserrRemote : Nfsstat(71)
-    public data object NfserrWflush : Nfsstat(99)
-    public data object NfserrBadhandle : Nfsstat(10001)
-    public data object NfserrNotSync : Nfsstat(10002)
-    public data object NfserrBadCookie : Nfsstat(10003)
-    public data object NfserrToosmall : Nfsstat(10005)
-    public data object NfserrBadtype : Nfsstat(10007)
-    public data object NfserrJukebox : Nfsstat(10008)
-
-    public fun toByte(): Byte = value.toByte()
-
-    public fun toUByte(): UByte = value.toUByte()
-
-    public fun toShort(): Short = value.toShort()
-
-    public fun toUShort(): UShort = value.toUShort()
-
-    public fun toInt(): Int = value
-
-    public fun toUInt(): UInt = value.toUInt()
-
-    public fun toLong(): Long = value.toLong()
-
-    public fun toULong(): ULong = value.toULong()
+    NFSERR_REMOTE(71u),
+    NFSERR_WFLUSH(99u),
+    NFSERR_BADHANDLE(10001u),
+    NFSERR_NOT_SYNC(10002u),
+    NFSERR_BAD_COOKIE(10003u),
+    NFSERR_TOOSMALL(10005u),
+    NFSERR_BADTYPE(10007u),
+    NFSERR_JUKEBOX(10008u),
 }
 
-public open class FILE(
+public class FILE(
     public val handle: Long = -1L,
 ) {
     public val ptr: Long get() = handle
 }
 
-public open class FposT(
+public class FposT(
     public val handle: Long = -1L,
 ) {
     public val ptr: Long get() = handle

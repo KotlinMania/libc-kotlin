@@ -31,7 +31,7 @@ extern KmNapiRegistrarNode* km_napi_registrar_head;
 
 namespace {
 
-[[maybe_unused]] static inline int64_t km_napi_arg_i64(const Napi::Value& v) {
+static int64_t km_napi_arg_i64(const Napi::Value& v) {
     if (v.IsNull() || v.IsUndefined()) return 0;
     if (v.IsString()) {
         std::string s = v.As<Napi::String>().Utf8Value();
@@ -41,7 +41,7 @@ namespace {
     return 0;
 }
 
-[[maybe_unused]] static inline uint64_t km_napi_arg_u64(const Napi::Value& v) {
+static uint64_t km_napi_arg_u64(const Napi::Value& v) {
     if (v.IsNull() || v.IsUndefined()) return 0;
     if (v.IsString()) {
         std::string s = v.As<Napi::String>().Utf8Value();
@@ -2289,12 +2289,12 @@ static Napi::Value libcUnixLinuxlikeLinuxL4reSharedSigsuspend_napi(const Napi::C
 
 static Napi::Value libcUnixLinuxlikeLinuxL4reSharedGetgrgidR_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    uint32_t gid = static_cast<uint32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
+    uint16_t gid = static_cast<uint16_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* grp = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     char* buf = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t buflen = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
     void* result = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0));
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint16_t, void*, char*, uint64_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2397,8 +2397,8 @@ static Napi::Value libcUnixLinuxlikeLinuxL4reSharedGetgrnamR_napi(const Napi::Ca
 static Napi::Value libcUnixLinuxlikeLinuxL4reSharedInitgroups_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     const char* user = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
-    uint32_t group = static_cast<uint32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int32_t (*km_fn_t)(const char*, uint32_t);
+    uint16_t group = static_cast<uint16_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
+    typedef int32_t (*km_fn_t)(const char*, uint16_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2608,8 +2608,8 @@ static Napi::Value libcUnixLinuxlikeLinuxL4reSharedSigwait_napi(const Napi::Call
 
 static Napi::Value libcUnixLinuxlikeLinuxL4reSharedGetgrgid_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    uint32_t gid = static_cast<uint32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef void* (*km_fn_t)(uint32_t);
+    uint16_t gid = static_cast<uint16_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
+    typedef void* (*km_fn_t)(uint16_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {

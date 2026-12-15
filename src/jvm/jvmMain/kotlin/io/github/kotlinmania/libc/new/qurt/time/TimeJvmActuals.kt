@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.new.qurt.time
 
@@ -48,25 +48,8 @@ private object NewQurtTimeJniBridge {
                 return
             }
         }
-        val preferDebug =
-            System.getProperty("kotlinmania.ffi.debug", "").equals("true", ignoreCase = true) ||
-                System.getenv("KOTLINMANIA_FFI_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
-        val resourcePaths =
-            if (preferDebug) {
-                listOf(
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
-                )
-            } else {
-                listOf(
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
-                )
-            }
-        val stream =
-            resourcePaths.firstNotNullOfOrNull { path ->
-                NewQurtTimeJniBridge::class.java.classLoader?.getResourceAsStream(path)
-            }
+        val resourcePath = "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName"
+        val stream = NewQurtTimeJniBridge::class.java.classLoader?.getResourceAsStream(resourcePath)
         if (stream != null) {
             val suffix = "." + libFileName.substringAfterLast('.')
             val extracted =

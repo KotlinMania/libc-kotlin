@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.teeos
 
@@ -10,142 +10,71 @@ import io.github.kotlinmania.libc.CLong
 import io.github.kotlinmania.libc.CLonglong
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
-import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
-@kotlin.wasm.WasmImport("libc", "libcTeeosCalloc")
-private external fun wasiLibcTeeosCalloc(p0: Long, p1: Long): Int
-
+// The host must provide the C companion wrapper exports in import module libc.
 public actual fun calloc(nobj: SizeT, size: SizeT): MutPtr =
-    MutPtr(wasiLibcTeeosCalloc(nobj.toLong(), size.toLong()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosMalloc")
-private external fun wasiLibcTeeosMalloc(p0: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosCalloc")
 
 public actual fun malloc(size: SizeT): MutPtr =
-    MutPtr(wasiLibcTeeosMalloc(size.toLong()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosRealloc")
-private external fun wasiLibcTeeosRealloc(p0: Int, p1: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosMalloc")
 
 public actual fun realloc(p: MutPtr, size: SizeT): MutPtr =
-    MutPtr(wasiLibcTeeosRealloc(p.rawAddress.toInt(), size.toLong()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosAlignedAlloc")
-private external fun wasiLibcTeeosAlignedAlloc(p0: Long, p1: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosRealloc")
 
 public actual fun alignedAlloc(align: SizeT, len: SizeT): MutPtr =
-    MutPtr(wasiLibcTeeosAlignedAlloc(align.toLong(), len.toLong()).toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosAlignedAlloc")
 
-@kotlin.wasm.WasmImport("libc", "libcTeeosFree")
-private external fun wasiLibcTeeosFree(p0: Int)
-
-public actual fun free(p: MutPtr) {
-    wasiLibcTeeosFree(p.rawAddress.toInt())
-}
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPosixMemalign")
-private external fun wasiLibcTeeosPosixMemalign(p0: Int, p1: Long, p2: Long): Int
+public actual fun free(p: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosFree")
 
 public actual fun posixMemalign(memptr: MutPtr, align: SizeT, size: SizeT): CInt =
-    wasiLibcTeeosPosixMemalign(memptr.rawAddress.toInt(), align.toLong(), size.toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosMemchr")
-private external fun wasiLibcTeeosMemchr(p0: Int, p1: Int, p2: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPosixMemalign")
 
 public actual fun memchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(wasiLibcTeeosMemchr(cx.rawAddress.toInt(), c, n.toLong()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosWmemchr")
-private external fun wasiLibcTeeosWmemchr(p0: Int, p1: Int, p2: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosMemchr")
 
 public actual fun wmemchr(cx: ConstPtr, c: WcharT, n: SizeT): MutPtr =
-    MutPtr(wasiLibcTeeosWmemchr(cx.rawAddress.toInt(), c.toInt(), n.toLong()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosMemcmp")
-private external fun wasiLibcTeeosMemcmp(p0: Int, p1: Int, p2: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosWmemchr")
 
 public actual fun memcmp(cx: ConstPtr, ct: ConstPtr, n: SizeT): CInt =
-    wasiLibcTeeosMemcmp(cx.rawAddress.toInt(), ct.rawAddress.toInt(), n.toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosMemcpy")
-private external fun wasiLibcTeeosMemcpy(p0: Int, p1: Int, p2: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosMemcmp")
 
 public actual fun memcpy(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
-    MutPtr(wasiLibcTeeosMemcpy(dest.rawAddress.toInt(), src.rawAddress.toInt(), n.toLong()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosMemmove")
-private external fun wasiLibcTeeosMemmove(p0: Int, p1: Int, p2: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosMemcpy")
 
 public actual fun memmove(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
-    MutPtr(wasiLibcTeeosMemmove(dest.rawAddress.toInt(), src.rawAddress.toInt(), n.toLong()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosMemset")
-private external fun wasiLibcTeeosMemset(p0: Int, p1: Int, p2: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosMemmove")
 
 public actual fun memset(dest: MutPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(wasiLibcTeeosMemset(dest.rawAddress.toInt(), c, n.toLong()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadSelf")
-private external fun wasiLibcTeeosPthreadSelf(): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosMemset")
 
 public actual fun pthreadSelf(): PthreadT =
-    wasiLibcTeeosPthreadSelf().toULong()
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadJoin")
-private external fun wasiLibcTeeosPthreadJoin(p0: Long, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadSelf")
 
 public actual fun pthreadJoin(native: PthreadT, value: MutPtr): CInt =
-    wasiLibcTeeosPthreadJoin(native.toLong(), value.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadJoin")
 
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadExit")
-private external fun wasiLibcTeeosPthreadExit(p0: Int)
-
-public actual fun pthreadExit(value: MutPtr): Nothing {
-    wasiLibcTeeosPthreadExit(value.rawAddress.toInt())
-    kmAbort()
-}
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadAttrInit")
-private external fun wasiLibcTeeosPthreadAttrInit(p0: Int): Int
+public actual fun pthreadExit(value: MutPtr): Nothing =
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadExit")
 
 public actual fun pthreadAttrInit(attr: MutPtr): CInt =
-    wasiLibcTeeosPthreadAttrInit(attr.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadAttrDestroy")
-private external fun wasiLibcTeeosPthreadAttrDestroy(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadAttrInit")
 
 public actual fun pthreadAttrDestroy(attr: MutPtr): CInt =
-    wasiLibcTeeosPthreadAttrDestroy(attr.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadAttrGetstack")
-private external fun wasiLibcTeeosPthreadAttrGetstack(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadAttrDestroy")
 
 public actual fun pthreadAttrGetstack(attr: ConstPtr, stackaddr: MutPtr, stacksize: MutPtr): CInt =
-    wasiLibcTeeosPthreadAttrGetstack(attr.rawAddress.toInt(), stackaddr.rawAddress.toInt(), stacksize.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadAttrSetstacksize")
-private external fun wasiLibcTeeosPthreadAttrSetstacksize(p0: Int, p1: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadAttrGetstack")
 
 public actual fun pthreadAttrSetstacksize(attr: MutPtr, stackSize: SizeT): CInt =
-    wasiLibcTeeosPthreadAttrSetstacksize(attr.rawAddress.toInt(), stackSize.toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadAttrGetstacksize")
-private external fun wasiLibcTeeosPthreadAttrGetstacksize(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadAttrSetstacksize")
 
 public actual fun pthreadAttrGetstacksize(attr: ConstPtr, size: MutPtr): CInt =
-    wasiLibcTeeosPthreadAttrGetstacksize(attr.rawAddress.toInt(), size.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadAttrSettee")
-private external fun wasiLibcTeeosPthreadAttrSettee(p0: Int, p1: Int, p2: Int, p3: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadAttrGetstacksize")
 
 public actual fun pthreadAttrSettee(attr: MutPtr, ca: CInt, taskId: CInt, shadow: CInt): CInt =
-    wasiLibcTeeosPthreadAttrSettee(attr.rawAddress.toInt(), ca, taskId, shadow)
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadAttrSettee")
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosSchedYield")
 private external fun wasiLibcTeeosSchedYield(): Int
@@ -153,295 +82,160 @@ private external fun wasiLibcTeeosSchedYield(): Int
 public actual fun schedYield(): CInt =
     wasiLibcTeeosSchedYield()
 
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadKeyCreate")
-private external fun wasiLibcTeeosPthreadKeyCreate(p0: Int, p1: Int): Int
-
-public actual fun pthreadKeyCreate(key: MutPtr, dtor: CFnPtr?): CInt =
-    wasiLibcTeeosPthreadKeyCreate(key.rawAddress.toInt(), (dtor?.rawAddress ?: 0L).toInt())
+public actual fun pthreadKeyCreate(key: MutPtr, dtor: PthreadKeyCreateDtorCallback?): CInt =
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadKeyCreate")
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosPthreadKeyDelete")
-private external fun wasiLibcTeeosPthreadKeyDelete(p0: Int): Int
+private external fun wasiLibcTeeosPthreadKeyDelete(key: Int): Int
 
 public actual fun pthreadKeyDelete(key: PthreadKeyT): CInt =
     wasiLibcTeeosPthreadKeyDelete(key.toInt())
 
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadGetspecific")
-private external fun wasiLibcTeeosPthreadGetspecific(p0: Int): Int
-
 public actual fun pthreadGetspecific(key: PthreadKeyT): MutPtr =
-    MutPtr(wasiLibcTeeosPthreadGetspecific(key.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadSetspecific")
-private external fun wasiLibcTeeosPthreadSetspecific(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadGetspecific")
 
 public actual fun pthreadSetspecific(key: PthreadKeyT, value: ConstPtr): CInt =
-    wasiLibcTeeosPthreadSetspecific(key.toInt(), value.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadMutexDestroy")
-private external fun wasiLibcTeeosPthreadMutexDestroy(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadSetspecific")
 
 public actual fun pthreadMutexDestroy(lock: MutPtr): CInt =
-    wasiLibcTeeosPthreadMutexDestroy(lock.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadMutexInit")
-private external fun wasiLibcTeeosPthreadMutexInit(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadMutexDestroy")
 
 public actual fun pthreadMutexInit(lock: MutPtr, attr: ConstPtr): CInt =
-    wasiLibcTeeosPthreadMutexInit(lock.rawAddress.toInt(), attr.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadMutexLock")
-private external fun wasiLibcTeeosPthreadMutexLock(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadMutexInit")
 
 public actual fun pthreadMutexLock(lock: MutPtr): CInt =
-    wasiLibcTeeosPthreadMutexLock(lock.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadMutexTrylock")
-private external fun wasiLibcTeeosPthreadMutexTrylock(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadMutexLock")
 
 public actual fun pthreadMutexTrylock(lock: MutPtr): CInt =
-    wasiLibcTeeosPthreadMutexTrylock(lock.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadMutexUnlock")
-private external fun wasiLibcTeeosPthreadMutexUnlock(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadMutexTrylock")
 
 public actual fun pthreadMutexUnlock(lock: MutPtr): CInt =
-    wasiLibcTeeosPthreadMutexUnlock(lock.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadMutexattrDestroy")
-private external fun wasiLibcTeeosPthreadMutexattrDestroy(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadMutexUnlock")
 
 public actual fun pthreadMutexattrDestroy(attr: MutPtr): CInt =
-    wasiLibcTeeosPthreadMutexattrDestroy(attr.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadMutexattrInit")
-private external fun wasiLibcTeeosPthreadMutexattrInit(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadMutexattrDestroy")
 
 public actual fun pthreadMutexattrInit(attr: MutPtr): CInt =
-    wasiLibcTeeosPthreadMutexattrInit(attr.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadMutexattrSettype")
-private external fun wasiLibcTeeosPthreadMutexattrSettype(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadMutexattrInit")
 
 public actual fun pthreadMutexattrSettype(attr: MutPtr, type: CInt): CInt =
-    wasiLibcTeeosPthreadMutexattrSettype(attr.rawAddress.toInt(), type)
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadMutexattrSetpshared")
-private external fun wasiLibcTeeosPthreadMutexattrSetpshared(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadMutexattrSettype")
 
 public actual fun pthreadMutexattrSetpshared(attr: MutPtr, pshared: CInt): CInt =
-    wasiLibcTeeosPthreadMutexattrSetpshared(attr.rawAddress.toInt(), pshared)
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadCondBroadcast")
-private external fun wasiLibcTeeosPthreadCondBroadcast(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadMutexattrSetpshared")
 
 public actual fun pthreadCondBroadcast(cond: MutPtr): CInt =
-    wasiLibcTeeosPthreadCondBroadcast(cond.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadCondDestroy")
-private external fun wasiLibcTeeosPthreadCondDestroy(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadCondBroadcast")
 
 public actual fun pthreadCondDestroy(cond: MutPtr): CInt =
-    wasiLibcTeeosPthreadCondDestroy(cond.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadCondInit")
-private external fun wasiLibcTeeosPthreadCondInit(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadCondDestroy")
 
 public actual fun pthreadCondInit(cond: MutPtr, attr: ConstPtr): CInt =
-    wasiLibcTeeosPthreadCondInit(cond.rawAddress.toInt(), attr.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadCondSignal")
-private external fun wasiLibcTeeosPthreadCondSignal(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadCondInit")
 
 public actual fun pthreadCondSignal(cond: MutPtr): CInt =
-    wasiLibcTeeosPthreadCondSignal(cond.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadCondWait")
-private external fun wasiLibcTeeosPthreadCondWait(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadCondSignal")
 
 public actual fun pthreadCondWait(cond: MutPtr, lock: MutPtr): CInt =
-    wasiLibcTeeosPthreadCondWait(cond.rawAddress.toInt(), lock.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadCondTimedwait")
-private external fun wasiLibcTeeosPthreadCondTimedwait(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadCondWait")
 
 public actual fun pthreadCondTimedwait(cond: MutPtr, lock: MutPtr, abstime: ConstPtr): CInt =
-    wasiLibcTeeosPthreadCondTimedwait(cond.rawAddress.toInt(), lock.rawAddress.toInt(), abstime.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadMutexattrSetrobust")
-private external fun wasiLibcTeeosPthreadMutexattrSetrobust(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadCondTimedwait")
 
 public actual fun pthreadMutexattrSetrobust(attr: MutPtr, robustness: CInt): CInt =
-    wasiLibcTeeosPthreadMutexattrSetrobust(attr.rawAddress.toInt(), robustness)
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadMutexattrSetrobust")
 
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadCreate")
-private external fun wasiLibcTeeosPthreadCreate(p0: Int, p1: Int, p2: Int, p3: Int): Int
-
-public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    wasiLibcTeeosPthreadCreate(native.rawAddress.toInt(), attr.rawAddress.toInt(), f.rawAddress.toInt(), value.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadSpinInit")
-private external fun wasiLibcTeeosPthreadSpinInit(p0: Int, p1: Int): Int
+public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt =
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadCreate")
 
 public actual fun pthreadSpinInit(lock: MutPtr, pshared: CInt): CInt =
-    wasiLibcTeeosPthreadSpinInit(lock.rawAddress.toInt(), pshared)
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadSpinDestroy")
-private external fun wasiLibcTeeosPthreadSpinDestroy(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadSpinInit")
 
 public actual fun pthreadSpinDestroy(lock: MutPtr): CInt =
-    wasiLibcTeeosPthreadSpinDestroy(lock.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadSpinLock")
-private external fun wasiLibcTeeosPthreadSpinLock(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadSpinDestroy")
 
 public actual fun pthreadSpinLock(lock: MutPtr): CInt =
-    wasiLibcTeeosPthreadSpinLock(lock.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadSpinTrylock")
-private external fun wasiLibcTeeosPthreadSpinTrylock(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadSpinLock")
 
 public actual fun pthreadSpinTrylock(lock: MutPtr): CInt =
-    wasiLibcTeeosPthreadSpinTrylock(lock.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadSpinUnlock")
-private external fun wasiLibcTeeosPthreadSpinUnlock(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadSpinTrylock")
 
 public actual fun pthreadSpinUnlock(lock: MutPtr): CInt =
-    wasiLibcTeeosPthreadSpinUnlock(lock.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadSetschedprio")
-private external fun wasiLibcTeeosPthreadSetschedprio(p0: Long, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadSpinUnlock")
 
 public actual fun pthreadSetschedprio(native: PthreadT, priority: CInt): CInt =
-    wasiLibcTeeosPthreadSetschedprio(native.toLong(), priority)
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadSetschedprio")
 
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadOnce")
-private external fun wasiLibcTeeosPthreadOnce(p0: Int, p1: Int): Int
-
-public actual fun pthreadOnce(pot: MutPtr, f: CFnPtr?): CInt =
-    wasiLibcTeeosPthreadOnce(pot.rawAddress.toInt(), (f?.rawAddress ?: 0L).toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadEqual")
-private external fun wasiLibcTeeosPthreadEqual(p0: Long, p1: Long): Int
+public actual fun pthreadOnce(pot: MutPtr, f: OnceFn?): CInt =
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadOnce")
 
 public actual fun pthreadEqual(p1: PthreadT, p2: PthreadT): CInt =
-    wasiLibcTeeosPthreadEqual(p1.toLong(), p2.toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadMutexattrSetprotocol")
-private external fun wasiLibcTeeosPthreadMutexattrSetprotocol(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadEqual")
 
 public actual fun pthreadMutexattrSetprotocol(a: MutPtr, protocol: CInt): CInt =
-    wasiLibcTeeosPthreadMutexattrSetprotocol(a.rawAddress.toInt(), protocol)
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadAttrSetstack")
-private external fun wasiLibcTeeosPthreadAttrSetstack(p0: Int, p1: Int, p2: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadMutexattrSetprotocol")
 
 public actual fun pthreadAttrSetstack(attr: MutPtr, stack: MutPtr, size: SizeT): CInt =
-    wasiLibcTeeosPthreadAttrSetstack(attr.rawAddress.toInt(), stack.rawAddress.toInt(), size.toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadSetaffinityNp")
-private external fun wasiLibcTeeosPthreadSetaffinityNp(p0: Long, p1: Long, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadAttrSetstack")
 
 public actual fun pthreadSetaffinityNp(td: PthreadT, size: SizeT, set: ConstPtr): CInt =
-    wasiLibcTeeosPthreadSetaffinityNp(td.toLong(), size.toLong(), set.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPthreadGetaffinityNp")
-private external fun wasiLibcTeeosPthreadGetaffinityNp(p0: Long, p1: Long, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadSetaffinityNp")
 
 public actual fun pthreadGetaffinityNp(td: PthreadT, size: SizeT, set: MutPtr): CInt =
-    wasiLibcTeeosPthreadGetaffinityNp(td.toLong(), size.toLong(), set.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosPrintf")
-private external fun wasiLibcTeeosPrintf(p0: Int, p1: Int, p2: Long, p3: Long, p4: Long, p5: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPthreadGetaffinityNp")
 
 public actual fun printf(fmt: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasiLibcTeeosPrintf(fmt.rawAddress.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosScanf")
-private external fun wasiLibcTeeosScanf(p0: Int, p1: Int, p2: Long, p3: Long, p4: Long, p5: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosPrintf")
 
 public actual fun scanf(fmt: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasiLibcTeeosScanf(fmt.rawAddress.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosSnprintf")
-private external fun wasiLibcTeeosSnprintf(p0: Int, p1: Long, p2: Int, p3: Int, p4: Long, p5: Long, p6: Long, p7: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosScanf")
 
 public actual fun snprintf(s: MutPtr, n: SizeT, fmt: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasiLibcTeeosSnprintf(s.rawAddress.toInt(), n.toLong(), fmt.rawAddress.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosSprintf")
-private external fun wasiLibcTeeosSprintf(p0: Int, p1: Int, p2: Int, p3: Long, p4: Long, p5: Long, p6: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosSnprintf")
 
 public actual fun sprintf(s: MutPtr, fmt: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasiLibcTeeosSprintf(s.rawAddress.toInt(), fmt.rawAddress.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosVsnprintf")
-private external fun wasiLibcTeeosVsnprintf(p0: Int, p1: Long, p2: Int, p3: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosSprintf")
 
 public actual fun vsnprintf(s: MutPtr, n: SizeT, fmt: ConstPtr, ap: VaList): CInt =
-    wasiLibcTeeosVsnprintf(s.rawAddress.toInt(), n.toLong(), fmt.rawAddress.toInt(), ap.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosVsprintf")
-private external fun wasiLibcTeeosVsprintf(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosVsnprintf")
 
 public actual fun vsprintf(s: MutPtr, fmt: ConstPtr, ap: VaList): CInt =
-    wasiLibcTeeosVsprintf(s.rawAddress.toInt(), fmt.rawAddress.toInt(), ap.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosVsprintf")
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosAbort")
-private external fun wasiLibcTeeosAbort()
+private external fun wasiLibcTeeosAbort(): Unit
 
 public actual fun abort(): Nothing {
     wasiLibcTeeosAbort()
-    kmAbort()
+    error("C noreturn function libcTeeosAbort returned")
 }
 
-@kotlin.wasm.WasmImport("libc", "libcTeeosSchedGetaffinity")
-private external fun wasiLibcTeeosSchedGetaffinity(p0: Int, p1: Long, p2: Int): Int
-
 public actual fun schedGetaffinity(pid: PidT, cpusetsize: SizeT, cpuset: MutPtr): CInt =
-    wasiLibcTeeosSchedGetaffinity(pid, cpusetsize.toLong(), cpuset.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosSchedSetaffinity")
-private external fun wasiLibcTeeosSchedSetaffinity(p0: Int, p1: Long, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosSchedGetaffinity")
 
 public actual fun schedSetaffinity(pid: PidT, cpusetsize: SizeT, cpuset: ConstPtr): CInt =
-    wasiLibcTeeosSchedSetaffinity(pid, cpusetsize.toLong(), cpuset.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosSchedSetaffinity")
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosSysconf")
-private external fun wasiLibcTeeosSysconf(p0: Int): Long
+private external fun wasiLibcTeeosSysconf(name: Int): Long
 
 public actual fun sysconf(name: CInt): CLong =
     wasiLibcTeeosSysconf(name)
 
-@kotlin.wasm.WasmImport("libc", "libcTeeosMmap")
-private external fun wasiLibcTeeosMmap(p0: Int, p1: Long, p2: Int, p3: Int, p4: Int, p5: Long): Int
-
 public actual fun mmap(addr: MutPtr, len: SizeT, prot: CInt, flags: CInt, fd: CInt, offset: OffT): MutPtr =
-    MutPtr(wasiLibcTeeosMmap(addr.rawAddress.toInt(), len.toLong(), prot, flags, fd, offset).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosMunmap")
-private external fun wasiLibcTeeosMunmap(p0: Int, p1: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosMmap")
 
 public actual fun munmap(addr: MutPtr, len: SizeT): CInt =
-    wasiLibcTeeosMunmap(addr.rawAddress.toInt(), len.toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosErrnoLocation")
-private external fun wasiLibcTeeosErrnoLocation(): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosMunmap")
 
 public actual fun errnoLocation(): MutPtr =
-    MutPtr(wasiLibcTeeosErrnoLocation().toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosStrerror")
-private external fun wasiLibcTeeosStrerror(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosErrnoLocation")
 
 public actual fun strerror(e: CInt): MutPtr =
-    MutPtr(wasiLibcTeeosStrerror(e).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosClockGettime")
-private external fun wasiLibcTeeosClockGettime(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosStrerror")
 
 public actual fun clockGettime(clockId: ClockidT, tp: MutPtr): CInt =
-    wasiLibcTeeosClockGettime(clockId, tp.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosClockGettime")
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosGetpid")
 private external fun wasiLibcTeeosGetpid(): Int
@@ -449,132 +243,74 @@ private external fun wasiLibcTeeosGetpid(): Int
 public actual fun getpid(): PidT =
     wasiLibcTeeosGetpid()
 
-@kotlin.wasm.WasmImport("libc", "libcTeeosGettimeofday")
-private external fun wasiLibcTeeosGettimeofday(p0: Int, p1: Int): Int
-
 public actual fun gettimeofday(tv: MutPtr, tz: MutPtr): CInt =
-    wasiLibcTeeosGettimeofday(tv.rawAddress.toInt(), tz.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosGettimeofday")
 
-@kotlin.wasm.WasmImport("libc", "libcTeeosStrftime")
-private external fun wasiLibcTeeosStrftime(p0: Int, p1: Long, p2: Int, p3: Int): Long
-
-public actual fun strftime(restrict: MutPtr, sz: SizeT, restrict1: ConstPtr, restrict2: ConstPtr): SizeT =
-    wasiLibcTeeosStrftime(restrict.rawAddress.toInt(), sz.toLong(), restrict1.rawAddress.toInt(), restrict2.rawAddress.toInt()).toULong()
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosTime")
-private external fun wasiLibcTeeosTime(p0: Int): Long
+public actual fun strftime(restrict: MutPtr, sz: SizeT, restrict_2: ConstPtr, restrict_3: ConstPtr): SizeT =
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosStrftime")
 
 public actual fun time(t: MutPtr): TimeT =
-    wasiLibcTeeosTime(t.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosSemClose")
-private external fun wasiLibcTeeosSemClose(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosTime")
 
 public actual fun semClose(sem: MutPtr): CInt =
-    wasiLibcTeeosSemClose(sem.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosSemDestroy")
-private external fun wasiLibcTeeosSemDestroy(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosSemClose")
 
 public actual fun semDestroy(sem: MutPtr): CInt =
-    wasiLibcTeeosSemDestroy(sem.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosSemGetvalue")
-private external fun wasiLibcTeeosSemGetvalue(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosSemDestroy")
 
 public actual fun semGetvalue(sem: MutPtr, valp: MutPtr): CInt =
-    wasiLibcTeeosSemGetvalue(sem.rawAddress.toInt(), valp.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosSemInit")
-private external fun wasiLibcTeeosSemInit(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosSemGetvalue")
 
 public actual fun semInit(sem: MutPtr, pshared: CInt, value: CUint): CInt =
-    wasiLibcTeeosSemInit(sem.rawAddress.toInt(), pshared, value.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosSemOpen")
-private external fun wasiLibcTeeosSemOpen(p0: Int, p1: Int, p2: Int, p3: Long, p4: Long, p5: Long, p6: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosSemInit")
 
 public actual fun semOpen(name: ConstPtr, flags: CInt, vararg variadicArgs: Long): MutPtr =
-    MutPtr(wasiLibcTeeosSemOpen(name.rawAddress.toInt(), flags, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosSemPost")
-private external fun wasiLibcTeeosSemPost(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosSemOpen")
 
 public actual fun semPost(sem: MutPtr): CInt =
-    wasiLibcTeeosSemPost(sem.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosSemUnlink")
-private external fun wasiLibcTeeosSemUnlink(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosSemPost")
 
 public actual fun semUnlink(name: ConstPtr): CInt =
-    wasiLibcTeeosSemUnlink(name.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosSemWait")
-private external fun wasiLibcTeeosSemWait(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosSemUnlink")
 
 public actual fun semWait(sem: MutPtr): CInt =
-    wasiLibcTeeosSemWait(sem.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosSetlocale")
-private external fun wasiLibcTeeosSetlocale(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosSemWait")
 
 public actual fun setlocale(cat: CInt, name: ConstPtr): MutPtr =
-    MutPtr(wasiLibcTeeosSetlocale(cat, name.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosStrcoll")
-private external fun wasiLibcTeeosStrcoll(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosSetlocale")
 
 public actual fun strcoll(l: ConstPtr, r: ConstPtr): CInt =
-    wasiLibcTeeosStrcoll(l.rawAddress.toInt(), r.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosStrxfrm")
-private external fun wasiLibcTeeosStrxfrm(p0: Int, p1: Int, p2: Long): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosStrcoll")
 
 public actual fun strxfrm(dest: MutPtr, src: ConstPtr, n: SizeT): SizeT =
-    wasiLibcTeeosStrxfrm(dest.rawAddress.toInt(), src.rawAddress.toInt(), n.toLong()).toULong()
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosStrtod")
-private external fun wasiLibcTeeosStrtod(p0: Int, p1: Int): Double
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosStrxfrm")
 
 public actual fun strtod(s: ConstPtr, p: MutPtr): CDouble =
-    wasiLibcTeeosStrtod(s.rawAddress.toInt(), p.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosMbrtowc")
-private external fun wasiLibcTeeosMbrtowc(p0: Int, p1: Int, p2: Long, p3: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosStrtod")
 
 public actual fun mbrtowc(wc: MutPtr, src: ConstPtr, n: SizeT, st: MutPtr): SizeT =
-    wasiLibcTeeosMbrtowc(wc.rawAddress.toInt(), src.rawAddress.toInt(), n.toLong(), st.rawAddress.toInt()).toULong()
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosWcrtomb")
-private external fun wasiLibcTeeosWcrtomb(p0: Int, p1: Int, p2: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosMbrtowc")
 
 public actual fun wcrtomb(s: MutPtr, wc: WcharT, st: MutPtr): SizeT =
-    wasiLibcTeeosWcrtomb(s.rawAddress.toInt(), wc.toInt(), st.rawAddress.toInt()).toULong()
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosWcrtomb")
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosWctob")
-private external fun wasiLibcTeeosWctob(p0: Int): Int
+private external fun wasiLibcTeeosWctob(c: Int): Int
 
 public actual fun wctob(c: WintT): CInt =
     wasiLibcTeeosWctob(c.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosSrandom")
-private external fun wasiLibcTeeosSrandom(p0: Int)
+private external fun wasiLibcTeeosSrandom(seed: Int): Unit
 
-public actual fun srandom(seed: CUint) {
+public actual fun srandom(seed: CUint): Unit =
     wasiLibcTeeosSrandom(seed.toInt())
-}
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosInitstate")
-private external fun wasiLibcTeeosInitstate(p0: Int, p1: Int, p2: Long): Int
 
 public actual fun initstate(seed: CUint, state: MutPtr, size: SizeT): MutPtr =
-    MutPtr(wasiLibcTeeosInitstate(seed.toInt(), state.rawAddress.toInt(), size.toLong()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosSetstate")
-private external fun wasiLibcTeeosSetstate(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosInitstate")
 
 public actual fun setstate(state: MutPtr): MutPtr =
-    MutPtr(wasiLibcTeeosSetstate(state.rawAddress.toInt()).toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosSetstate")
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosRandom")
 private external fun wasiLibcTeeosRandom(): Long
@@ -582,320 +318,238 @@ private external fun wasiLibcTeeosRandom(): Long
 public actual fun random(): CLong =
     wasiLibcTeeosRandom()
 
-@kotlin.wasm.WasmImport("libc", "libcTeeosStrchr")
-private external fun wasiLibcTeeosStrchr(p0: Int, p1: Int): Int
-
 public actual fun strchr(s: ConstPtr, c: CInt): MutPtr =
-    MutPtr(wasiLibcTeeosStrchr(s.rawAddress.toInt(), c).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosStrlen")
-private external fun wasiLibcTeeosStrlen(p0: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosStrchr")
 
 public actual fun strlen(cs: ConstPtr): SizeT =
-    wasiLibcTeeosStrlen(cs.rawAddress.toInt()).toULong()
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosStrcmp")
-private external fun wasiLibcTeeosStrcmp(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosStrlen")
 
 public actual fun strcmp(l: ConstPtr, r: ConstPtr): CInt =
-    wasiLibcTeeosStrcmp(l.rawAddress.toInt(), r.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosStrcpy")
-private external fun wasiLibcTeeosStrcpy(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosStrcmp")
 
 public actual fun strcpy(dest: MutPtr, src: ConstPtr): MutPtr =
-    MutPtr(wasiLibcTeeosStrcpy(dest.rawAddress.toInt(), src.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosStrncmp")
-private external fun wasiLibcTeeosStrncmp(p0: Int, p1: Int, p2: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosStrcpy")
 
 public actual fun strncmp(l: ConstPtr, r: ConstPtr, n: SizeT): CInt =
-    wasiLibcTeeosStrncmp(l.rawAddress.toInt(), r.rawAddress.toInt(), n.toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosStrncpy")
-private external fun wasiLibcTeeosStrncpy(p0: Int, p1: Int, p2: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosStrncmp")
 
 public actual fun strncpy(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
-    MutPtr(wasiLibcTeeosStrncpy(dest.rawAddress.toInt(), src.rawAddress.toInt(), n.toLong()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosStrnlen")
-private external fun wasiLibcTeeosStrnlen(p0: Int, p1: Long): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosStrncpy")
 
 public actual fun strnlen(cs: ConstPtr, n: SizeT): SizeT =
-    wasiLibcTeeosStrnlen(cs.rawAddress.toInt(), n.toLong()).toULong()
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosStrrchr")
-private external fun wasiLibcTeeosStrrchr(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosStrnlen")
 
 public actual fun strrchr(s: ConstPtr, c: CInt): MutPtr =
-    MutPtr(wasiLibcTeeosStrrchr(s.rawAddress.toInt(), c).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosStrstr")
-private external fun wasiLibcTeeosStrstr(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosStrrchr")
 
 public actual fun strstr(h: ConstPtr, n: ConstPtr): MutPtr =
-    MutPtr(wasiLibcTeeosStrstr(h.rawAddress.toInt(), n.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosWcschr")
-private external fun wasiLibcTeeosWcschr(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosStrstr")
 
 public actual fun wcschr(s: ConstPtr, c: WcharT): MutPtr =
-    MutPtr(wasiLibcTeeosWcschr(s.rawAddress.toInt(), c.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosWcslen")
-private external fun wasiLibcTeeosWcslen(p0: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosWcschr")
 
 public actual fun wcslen(s: ConstPtr): SizeT =
-    wasiLibcTeeosWcslen(s.rawAddress.toInt()).toULong()
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosWcslen")
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosIsalpha")
-private external fun wasiLibcTeeosIsalpha(p0: Int): Int
+private external fun wasiLibcTeeosIsalpha(c: Int): Int
 
 public actual fun isalpha(c: CInt): CInt =
     wasiLibcTeeosIsalpha(c)
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosIsascii")
-private external fun wasiLibcTeeosIsascii(p0: Int): Int
+private external fun wasiLibcTeeosIsascii(c: Int): Int
 
 public actual fun isascii(c: CInt): CInt =
     wasiLibcTeeosIsascii(c)
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosIsdigit")
-private external fun wasiLibcTeeosIsdigit(p0: Int): Int
+private external fun wasiLibcTeeosIsdigit(c: Int): Int
 
 public actual fun isdigit(c: CInt): CInt =
     wasiLibcTeeosIsdigit(c)
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosIslower")
-private external fun wasiLibcTeeosIslower(p0: Int): Int
+private external fun wasiLibcTeeosIslower(c: Int): Int
 
 public actual fun islower(c: CInt): CInt =
     wasiLibcTeeosIslower(c)
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosIsprint")
-private external fun wasiLibcTeeosIsprint(p0: Int): Int
+private external fun wasiLibcTeeosIsprint(c: Int): Int
 
 public actual fun isprint(c: CInt): CInt =
     wasiLibcTeeosIsprint(c)
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosIsspace")
-private external fun wasiLibcTeeosIsspace(p0: Int): Int
+private external fun wasiLibcTeeosIsspace(c: Int): Int
 
 public actual fun isspace(c: CInt): CInt =
     wasiLibcTeeosIsspace(c)
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosIswctype")
-private external fun wasiLibcTeeosIswctype(p0: Int, p1: Long): Int
+private external fun wasiLibcTeeosIswctype(wc: Int, ttype: Long): Int
 
 public actual fun iswctype(wc: WintT, ttype: WctypeT): CInt =
     wasiLibcTeeosIswctype(wc.toInt(), ttype.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosIswdigit")
-private external fun wasiLibcTeeosIswdigit(p0: Int): Int
+private external fun wasiLibcTeeosIswdigit(wc: Int): Int
 
 public actual fun iswdigit(wc: WintT): CInt =
     wasiLibcTeeosIswdigit(wc.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosIswlower")
-private external fun wasiLibcTeeosIswlower(p0: Int): Int
+private external fun wasiLibcTeeosIswlower(wc: Int): Int
 
 public actual fun iswlower(wc: WintT): CInt =
     wasiLibcTeeosIswlower(wc.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosIswspace")
-private external fun wasiLibcTeeosIswspace(p0: Int): Int
+private external fun wasiLibcTeeosIswspace(wc: Int): Int
 
 public actual fun iswspace(wc: WintT): CInt =
     wasiLibcTeeosIswspace(wc.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosIswupper")
-private external fun wasiLibcTeeosIswupper(p0: Int): Int
+private external fun wasiLibcTeeosIswupper(wc: Int): Int
 
 public actual fun iswupper(wc: WintT): CInt =
     wasiLibcTeeosIswupper(wc.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosTowupper")
-private external fun wasiLibcTeeosTowupper(p0: Int): Int
+private external fun wasiLibcTeeosTowupper(wc: Int): Int
 
 public actual fun towupper(wc: WintT): WintT =
     wasiLibcTeeosTowupper(wc.toInt()).toUInt()
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosTowlower")
-private external fun wasiLibcTeeosTowlower(p0: Int): Int
+private external fun wasiLibcTeeosTowlower(wc: Int): Int
 
 public actual fun towlower(wc: WintT): WintT =
     wasiLibcTeeosTowlower(wc.toInt()).toUInt()
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosAtan")
-private external fun wasiLibcTeeosAtan(p0: Double): Double
+private external fun wasiLibcTeeosAtan(x: Double): Double
 
 public actual fun atan(x: CDouble): CDouble =
     wasiLibcTeeosAtan(x)
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosCeil")
-private external fun wasiLibcTeeosCeil(p0: Double): Double
+private external fun wasiLibcTeeosCeil(x: Double): Double
 
 public actual fun ceil(x: CDouble): CDouble =
     wasiLibcTeeosCeil(x)
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosCeilf")
-private external fun wasiLibcTeeosCeilf(p0: Float): Float
+private external fun wasiLibcTeeosCeilf(x: Float): Float
 
 public actual fun ceilf(x: CFloat): CFloat =
     wasiLibcTeeosCeilf(x)
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosExp")
-private external fun wasiLibcTeeosExp(p0: Double): Double
+private external fun wasiLibcTeeosExp(x: Double): Double
 
 public actual fun exp(x: CDouble): CDouble =
     wasiLibcTeeosExp(x)
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosFabs")
-private external fun wasiLibcTeeosFabs(p0: Double): Double
+private external fun wasiLibcTeeosFabs(x: Double): Double
 
 public actual fun fabs(x: CDouble): CDouble =
     wasiLibcTeeosFabs(x)
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosFloor")
-private external fun wasiLibcTeeosFloor(p0: Double): Double
+private external fun wasiLibcTeeosFloor(x: Double): Double
 
 public actual fun floor(x: CDouble): CDouble =
     wasiLibcTeeosFloor(x)
 
-@kotlin.wasm.WasmImport("libc", "libcTeeosFrexp")
-private external fun wasiLibcTeeosFrexp(p0: Double, p1: Int): Double
-
 public actual fun frexp(x: CDouble, e: MutPtr): CDouble =
-    wasiLibcTeeosFrexp(x, e.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosFrexp")
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosLog")
-private external fun wasiLibcTeeosLog(p0: Double): Double
+private external fun wasiLibcTeeosLog(x: Double): Double
 
 public actual fun log(x: CDouble): CDouble =
     wasiLibcTeeosLog(x)
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosLog2")
-private external fun wasiLibcTeeosLog2(p0: Double): Double
+private external fun wasiLibcTeeosLog2(x: Double): Double
 
 public actual fun log2(x: CDouble): CDouble =
     wasiLibcTeeosLog2(x)
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosPow")
-private external fun wasiLibcTeeosPow(p0: Double, p1: Double): Double
+private external fun wasiLibcTeeosPow(x: Double, y: Double): Double
 
 public actual fun pow(x: CDouble, y: CDouble): CDouble =
     wasiLibcTeeosPow(x, y)
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosRoundf")
-private external fun wasiLibcTeeosRoundf(p0: Float): Float
+private external fun wasiLibcTeeosRoundf(x: Float): Float
 
 public actual fun roundf(x: CFloat): CFloat =
     wasiLibcTeeosRoundf(x)
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosScalbn")
-private external fun wasiLibcTeeosScalbn(p0: Double, p1: Int): Double
+private external fun wasiLibcTeeosScalbn(x: Double, n: Int): Double
 
 public actual fun scalbn(x: CDouble, n: CInt): CDouble =
     wasiLibcTeeosScalbn(x, n)
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosSqrt")
-private external fun wasiLibcTeeosSqrt(p0: Double): Double
+private external fun wasiLibcTeeosSqrt(x: Double): Double
 
 public actual fun sqrt(x: CDouble): CDouble =
     wasiLibcTeeosSqrt(x)
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosAbs")
-private external fun wasiLibcTeeosAbs(p0: Int): Int
+private external fun wasiLibcTeeosAbs(x: Int): Int
 
 public actual fun abs(x: CInt): CInt =
     wasiLibcTeeosAbs(x)
 
-@kotlin.wasm.WasmImport("libc", "libcTeeosAtof")
-private external fun wasiLibcTeeosAtof(p0: Int): Double
-
 public actual fun atof(s: ConstPtr): CDouble =
-    wasiLibcTeeosAtof(s.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosAtoi")
-private external fun wasiLibcTeeosAtoi(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosAtof")
 
 public actual fun atoi(s: ConstPtr): CInt =
-    wasiLibcTeeosAtoi(s.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosAtol")
-private external fun wasiLibcTeeosAtol(p0: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosAtoi")
 
 public actual fun atol(s: ConstPtr): CLong =
-    wasiLibcTeeosAtol(s.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosAtoll")
-private external fun wasiLibcTeeosAtoll(p0: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosAtol")
 
 public actual fun atoll(s: ConstPtr): CLonglong =
-    wasiLibcTeeosAtoll(s.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosAtoll")
 
-@kotlin.wasm.WasmImport("libc", "libcTeeosBsearch")
-private external fun wasiLibcTeeosBsearch(p0: Int, p1: Int, p2: Long, p3: Long, p4: Int): Int
+public actual fun bsearch(key: ConstPtr, base: ConstPtr, nel: SizeT, width: SizeT, cmp: Cmpfunc): MutPtr =
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosBsearch")
 
-public actual fun bsearch(key: ConstPtr, base: ConstPtr, nel: SizeT, width: SizeT, cmp: CFnPtr): MutPtr =
-    MutPtr(wasiLibcTeeosBsearch(key.rawAddress.toInt(), base.rawAddress.toInt(), nel.toLong(), width.toLong(), cmp.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosDiv")
-private external fun wasiLibcTeeosDiv(p0: Int, p1: Int, p2: Int)
-
-public actual fun div(num: CInt, den: CInt): DivT {
-    val kmRetLayout = DivT.TYPE_LAYOUT
-    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
-    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
-    var kmRetAddr = 0L
-    try {
-        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        wasiLibcTeeosDiv(num, den, kmRetAddr.toInt())
-        return kmRetLayout.readNative(kmRetAddr)
-    } finally {
-        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
-    }
-}
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosEcvt")
-private external fun wasiLibcTeeosEcvt(p0: Double, p1: Int, p2: Int, p3: Int): Int
+public actual fun div(num: CInt, den: CInt): DivT =
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosDiv")
 
 public actual fun ecvt(x: CDouble, n: CInt, dp: MutPtr, sign: MutPtr): MutPtr =
-    MutPtr(wasiLibcTeeosEcvt(x, n, dp.rawAddress.toInt(), sign.rawAddress.toInt()).toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosEcvt")
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosImaxabs")
-private external fun wasiLibcTeeosImaxabs(p0: Long): Long
+private external fun wasiLibcTeeosImaxabs(a: Long): Long
 
 public actual fun imaxabs(a: IntmaxT): IntmaxT =
     wasiLibcTeeosImaxabs(a)
 
 @kotlin.wasm.WasmImport("libc", "libcTeeosLlabs")
-private external fun wasiLibcTeeosLlabs(p0: Long): Long
+private external fun wasiLibcTeeosLlabs(a: Long): Long
 
 public actual fun llabs(a: CLonglong): CLonglong =
     wasiLibcTeeosLlabs(a)
 
-@kotlin.wasm.WasmImport("libc", "libcTeeosQsort")
-private external fun wasiLibcTeeosQsort(p0: Int, p1: Long, p2: Long, p3: Int)
-
-public actual fun qsort(base: MutPtr, nel: SizeT, width: SizeT, cmp: CFnPtr) {
-    wasiLibcTeeosQsort(base.rawAddress.toInt(), nel.toLong(), width.toLong(), cmp.rawAddress.toInt())
-}
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosStrtoul")
-private external fun wasiLibcTeeosStrtoul(p0: Int, p1: Int, p2: Int): Long
+public actual fun qsort(base: MutPtr, nel: SizeT, width: SizeT, cmp: Cmpfunc): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosQsort")
 
 public actual fun strtoul(s: ConstPtr, p: MutPtr, base: CInt): CUlong =
-    wasiLibcTeeosStrtoul(s.rawAddress.toInt(), p.rawAddress.toInt(), base).toULong()
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosStrtol")
-private external fun wasiLibcTeeosStrtol(p0: Int, p1: Int, p2: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosStrtoul")
 
 public actual fun strtol(s: ConstPtr, p: MutPtr, base: CInt): CLong =
-    wasiLibcTeeosStrtol(s.rawAddress.toInt(), p.rawAddress.toInt(), base)
-
-@kotlin.wasm.WasmImport("libc", "libcTeeosWcstod")
-private external fun wasiLibcTeeosWcstod(p0: Int, p1: Int): Double
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosStrtol")
 
 public actual fun wcstod(s: ConstPtr, p: MutPtr): CDouble =
-    wasiLibcTeeosWcstod(s.rawAddress.toInt(), p.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcTeeosWcstod")

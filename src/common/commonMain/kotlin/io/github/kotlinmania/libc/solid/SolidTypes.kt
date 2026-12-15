@@ -11,7 +11,7 @@ import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 public typealias IntmaxT = Long
 
-public typealias UintmaxT = kotlin.ULong
+public typealias UintmaxT = ULong
 
 public typealias UintptrT = ULong
 
@@ -40,13 +40,13 @@ public typealias SighandlerT = SizeT
 // sys/ansi.h
 public typealias CaddrT = MutPtr
 
-public typealias GidT = kotlin.UInt
+public typealias GidT = UInt
 
-public typealias InAddrT = kotlin.UInt
+public typealias InAddrT = UInt
 
-public typealias InPortT = kotlin.UShort
+public typealias InPortT = UShort
 
-public typealias ModeT = kotlin.UInt
+public typealias ModeT = UInt
 
 public typealias OffT = Long
 
@@ -56,11 +56,11 @@ public typealias SaFamilyT = UByte
 
 public typealias SocklenT = CUint
 
-public typealias UidT = kotlin.UInt
+public typealias UidT = UInt
 
-public typealias FsblkcntT = kotlin.ULong
+public typealias FsblkcntT = ULong
 
-public typealias FsfilcntT = kotlin.ULong
+public typealias FsfilcntT = ULong
 
 // locale.h
 public typealias LocaleT = ULong
@@ -73,11 +73,11 @@ public typealias VaList = MutPtr
 
 public typealias UInt8T = UByte
 
-public typealias UInt16T = kotlin.UShort
+public typealias UInt16T = UShort
 
-public typealias UInt32T = kotlin.UInt
+public typealias UInt32T = UInt
 
-public typealias UInt64T = kotlin.ULong
+public typealias UInt64T = ULong
 
 public typealias UChar = CUchar
 
@@ -95,7 +95,7 @@ public typealias Uint = CUint
 
 public typealias Ulong = CUlong
 
-public typealias UQuadT = kotlin.ULong
+public typealias UQuadT = ULong
 
 public typealias QuadT = Long
 
@@ -103,7 +103,7 @@ public typealias QaddrT = MutPtr
 
 public typealias LonglongT = Long
 
-public typealias ULonglongT = kotlin.ULong
+public typealias ULonglongT = ULong
 
 public typealias BlkcntT = Long
 
@@ -111,23 +111,23 @@ public typealias BlksizeT = Int
 
 public typealias DaddrT = Long
 
-public typealias DevT = kotlin.ULong
+public typealias DevT = ULong
 
-public typealias FixptT = kotlin.UInt
+public typealias FixptT = UInt
 
 public typealias IdtypeT = CInt
 
-public typealias IdT = kotlin.UInt
+public typealias IdT = UInt
 
-public typealias InoT = kotlin.ULong
+public typealias InoT = ULong
 
 public typealias KeyT = CLong
 
-public typealias NlinkT = kotlin.UInt
+public typealias NlinkT = UInt
 
 public typealias LwpidT = Int
 
-public typealias RlimT = kotlin.ULong
+public typealias RlimT = ULong
 
 public typealias SegszT = Int
 
@@ -139,13 +139,13 @@ public typealias CpuidT = CUlong
 
 public typealias PsetidT = CInt
 
-public open class FILE(
+public class FILE(
     public val handle: Long = -1L,
 ) {
     public val ptr: Long get() = handle
 }
 
-public open class FposT(
+public class FposT(
     public val handle: Long = -1L,
 ) {
     public val ptr: Long get() = handle

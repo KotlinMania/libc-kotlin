@@ -40,11 +40,8 @@ public val UT_HOSTSIZE: Int = 256
 
 public val RTLD_DEFAULT: MutPtr = MutPtr(0L)
 
-public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT
-    get() = PthreadMutexT(value = 0, reserved = UByteArray(0))
+public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT = PthreadMutexT(value = 0, reserved = UByteArray(0))
 
-public val PTHREAD_COND_INITIALIZER: PthreadCondT
-    get() = PthreadCondT(value = 0, reserved = UByteArray(0))
+public val PTHREAD_COND_INITIALIZER: PthreadCondT = PthreadCondT(value = 0, reserved = UByteArray(0))
 
-public val PTHREAD_RWLOCK_INITIALIZER: PthreadRwlockT
-    get() = PthreadRwlockT(numLocks = 0, writerThreadId = 0, pendingReaders = 0, pendingWriters = 0, attr = 0, reserved = UByteArray(0))
+public val PTHREAD_RWLOCK_INITIALIZER: PthreadRwlockT = PthreadRwlockT(numLocks = 0, writerThreadId = 0, pendingReaders = 0, pendingWriters = 0, attr = 0, reserved = UByteArray(0))

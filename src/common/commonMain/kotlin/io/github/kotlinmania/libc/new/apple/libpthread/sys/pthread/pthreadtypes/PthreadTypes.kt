@@ -6,12 +6,8 @@ package io.github.kotlinmania.libc.new.apple.libpthread.sys.pthread.pthreadtypes
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CLong
 import io.github.kotlinmania.libc.CUlong
-import io.github.kotlinmania.rustlang.core.mem.FieldSpec
-import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
-import io.github.kotlinmania.rustlang.core.mem.ReprKind
-import io.github.kotlinmania.rustlang.core.mem.StructLayout
-import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
+import io.github.kotlinmania.rustlang.core.mem.TypeLayout
 
 // Header: `sys / _pthread / _pthread_types.h`
 //
@@ -39,291 +35,355 @@ public val PTHREAD_RWLOCK_SIZE: Int = 192
 
 public val PTHREAD_RWLOCKATTR_SIZE: Int = 16
 
-public open class PthreadAttrT(
-    public var sig: CLong,
-    public var opaque: UByteArray,
+public data class PthreadAttrT(
+    internal var sig: CLong = 0L,
+    internal var opaque: UByteArray = UByteArray(PTHREAD_ATTR_SIZE),
 ) {
-    public open fun clone(): PthreadAttrT = PthreadAttrT(sig, opaque)
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is PthreadAttrT) return false
+        if (this.sig != other.sig) return false
+        if (!this.opaque.contentEquals(other.opaque)) return false
+        return true
+    }
 
-    override fun toString(): String = "PthreadAttrT(sig=$sig, opaque=$opaque)"
+    override fun hashCode(): Int {
+        var result = this.sig.hashCode()
+        result = 31 * result + this.opaque.contentHashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<PthreadAttrT> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "PthreadAttrT",
-                    fields =
-                        listOf(
-                            FieldSpec("sig", 8L, 8L),
-                            FieldSpec("opaque", ((PTHREAD_ATTR_SIZE).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<PthreadAttrT> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<PthreadAttrT> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((8L + ((PTHREAD_ATTR_SIZE).toLong() * (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).strideBytes)), 8L)
+                override fun readNative(addr: Long): PthreadAttrT =
                     PthreadAttrT(
-                        (PrimitiveLayouts.I64).readNative(addr),
-                        (PrimitiveArrayLayouts.uByteArray(PTHREAD_ATTR_SIZE)).readNative(addr + 8L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem
+                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (PTHREAD_ATTR_SIZE))
+                        ).readNative(addr + 8L).toUByteArray(),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.I64).writeNative(addr, value.sig)
-                    (PrimitiveArrayLayouts.uByteArray(PTHREAD_ATTR_SIZE)).writeNative(addr + 8L, value.opaque)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<PthreadAttrT> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: PthreadAttrT) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr, value.sig)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (PTHREAD_ATTR_SIZE))
+                    ).writeNative(addr + 8L, value.opaque.toList())
+                }
+            }
     }
 }
 
-public open class PthreadCondT(
-    public var sig: CLong,
-    public var opaque: UByteArray,
+public data class PthreadCondT(
+    internal var sig: CLong = 0L,
+    internal var opaque: UByteArray = UByteArray(PTHREAD_COND_SIZE),
 ) {
-    public open fun clone(): PthreadCondT = PthreadCondT(sig, opaque)
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is PthreadCondT) return false
+        if (this.sig != other.sig) return false
+        if (!this.opaque.contentEquals(other.opaque)) return false
+        return true
+    }
 
-    override fun toString(): String = "PthreadCondT(sig=$sig, opaque=$opaque)"
+    override fun hashCode(): Int {
+        var result = this.sig.hashCode()
+        result = 31 * result + this.opaque.contentHashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<PthreadCondT> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "PthreadCondT",
-                    fields =
-                        listOf(
-                            FieldSpec("sig", 8L, 8L),
-                            FieldSpec("opaque", ((PTHREAD_COND_SIZE).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<PthreadCondT> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<PthreadCondT> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((8L + ((PTHREAD_COND_SIZE).toLong() * (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).strideBytes)), 8L)
+                override fun readNative(addr: Long): PthreadCondT =
                     PthreadCondT(
-                        (PrimitiveLayouts.I64).readNative(addr),
-                        (PrimitiveArrayLayouts.uByteArray(PTHREAD_COND_SIZE)).readNative(addr + 8L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem
+                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (PTHREAD_COND_SIZE))
+                        ).readNative(addr + 8L).toUByteArray(),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.I64).writeNative(addr, value.sig)
-                    (PrimitiveArrayLayouts.uByteArray(PTHREAD_COND_SIZE)).writeNative(addr + 8L, value.opaque)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<PthreadCondT> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: PthreadCondT) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr, value.sig)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (PTHREAD_COND_SIZE))
+                    ).writeNative(addr + 8L, value.opaque.toList())
+                }
+            }
     }
 }
 
-public open class PthreadCondattrT(
-    public var sig: CLong,
-    public var opaque: UByteArray,
+public data class PthreadCondattrT(
+    internal var sig: CLong = 0L,
+    internal var opaque: UByteArray = UByteArray(PTHREAD_CONDATTR_SIZE),
 ) {
-    public open fun clone(): PthreadCondattrT = PthreadCondattrT(sig, opaque)
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is PthreadCondattrT) return false
+        if (this.sig != other.sig) return false
+        if (!this.opaque.contentEquals(other.opaque)) return false
+        return true
+    }
 
-    override fun toString(): String = "PthreadCondattrT(sig=$sig, opaque=$opaque)"
+    override fun hashCode(): Int {
+        var result = this.sig.hashCode()
+        result = 31 * result + this.opaque.contentHashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<PthreadCondattrT> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "PthreadCondattrT",
-                    fields =
-                        listOf(
-                            FieldSpec("sig", 8L, 8L),
-                            FieldSpec("opaque", ((PTHREAD_CONDATTR_SIZE).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<PthreadCondattrT> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<PthreadCondattrT> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((8L + ((PTHREAD_CONDATTR_SIZE).toLong() * (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).strideBytes)), 8L)
+                override fun readNative(addr: Long): PthreadCondattrT =
                     PthreadCondattrT(
-                        (PrimitiveLayouts.I64).readNative(addr),
-                        (PrimitiveArrayLayouts.uByteArray(PTHREAD_CONDATTR_SIZE)).readNative(addr + 8L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem
+                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (PTHREAD_CONDATTR_SIZE))
+                        ).readNative(addr + 8L).toUByteArray(),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.I64).writeNative(addr, value.sig)
-                    (PrimitiveArrayLayouts.uByteArray(PTHREAD_CONDATTR_SIZE)).writeNative(addr + 8L, value.opaque)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<PthreadCondattrT> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: PthreadCondattrT) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr, value.sig)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (PTHREAD_CONDATTR_SIZE))
+                    ).writeNative(addr + 8L, value.opaque.toList())
+                }
+            }
     }
 }
 
-public open class PthreadMutexT(
-    public var sig: CLong,
-    public var opaque: UByteArray,
+public data class PthreadMutexT(
+    internal var sig: CLong = 0L,
+    internal var opaque: UByteArray = UByteArray(PTHREAD_MUTEX_SIZE),
 ) {
-    public open fun clone(): PthreadMutexT = PthreadMutexT(sig, opaque)
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is PthreadMutexT) return false
+        if (this.sig != other.sig) return false
+        if (!this.opaque.contentEquals(other.opaque)) return false
+        return true
+    }
 
-    override fun toString(): String = "PthreadMutexT(sig=$sig, opaque=$opaque)"
+    override fun hashCode(): Int {
+        var result = this.sig.hashCode()
+        result = 31 * result + this.opaque.contentHashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<PthreadMutexT> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "PthreadMutexT",
-                    fields =
-                        listOf(
-                            FieldSpec("sig", 8L, 8L),
-                            FieldSpec("opaque", ((PTHREAD_MUTEX_SIZE).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<PthreadMutexT> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<PthreadMutexT> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((8L + ((PTHREAD_MUTEX_SIZE).toLong() * (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).strideBytes)), 8L)
+                override fun readNative(addr: Long): PthreadMutexT =
                     PthreadMutexT(
-                        (PrimitiveLayouts.I64).readNative(addr),
-                        (PrimitiveArrayLayouts.uByteArray(PTHREAD_MUTEX_SIZE)).readNative(addr + 8L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem
+                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (PTHREAD_MUTEX_SIZE))
+                        ).readNative(addr + 8L).toUByteArray(),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.I64).writeNative(addr, value.sig)
-                    (PrimitiveArrayLayouts.uByteArray(PTHREAD_MUTEX_SIZE)).writeNative(addr + 8L, value.opaque)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<PthreadMutexT> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: PthreadMutexT) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr, value.sig)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (PTHREAD_MUTEX_SIZE))
+                    ).writeNative(addr + 8L, value.opaque.toList())
+                }
+            }
     }
 }
 
-public open class PthreadMutexattrT(
-    public var sig: CLong,
-    public var opaque: UByteArray,
+public data class PthreadMutexattrT(
+    internal var sig: CLong = 0L,
+    internal var opaque: UByteArray = UByteArray(PTHREAD_MUTEXATTR_SIZE),
 ) {
-    public open fun clone(): PthreadMutexattrT = PthreadMutexattrT(sig, opaque)
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is PthreadMutexattrT) return false
+        if (this.sig != other.sig) return false
+        if (!this.opaque.contentEquals(other.opaque)) return false
+        return true
+    }
 
-    override fun toString(): String = "PthreadMutexattrT(sig=$sig, opaque=$opaque)"
+    override fun hashCode(): Int {
+        var result = this.sig.hashCode()
+        result = 31 * result + this.opaque.contentHashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<PthreadMutexattrT> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "PthreadMutexattrT",
-                    fields =
-                        listOf(
-                            FieldSpec("sig", 8L, 8L),
-                            FieldSpec("opaque", ((PTHREAD_MUTEXATTR_SIZE).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<PthreadMutexattrT> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<PthreadMutexattrT> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((8L + ((PTHREAD_MUTEXATTR_SIZE).toLong() * (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).strideBytes)), 8L)
+                override fun readNative(addr: Long): PthreadMutexattrT =
                     PthreadMutexattrT(
-                        (PrimitiveLayouts.I64).readNative(addr),
-                        (PrimitiveArrayLayouts.uByteArray(PTHREAD_MUTEXATTR_SIZE)).readNative(addr + 8L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem
+                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (PTHREAD_MUTEXATTR_SIZE))
+                        ).readNative(addr + 8L).toUByteArray(),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.I64).writeNative(addr, value.sig)
-                    (PrimitiveArrayLayouts.uByteArray(PTHREAD_MUTEXATTR_SIZE)).writeNative(addr + 8L, value.opaque)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<PthreadMutexattrT> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: PthreadMutexattrT) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr, value.sig)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (PTHREAD_MUTEXATTR_SIZE))
+                    ).writeNative(addr + 8L, value.opaque.toList())
+                }
+            }
     }
 }
 
-public open class PthreadOnceT(
-    public var sig: CLong,
-    public var opaque: UByteArray,
+public data class PthreadOnceT(
+    internal var sig: CLong = 0L,
+    internal var opaque: UByteArray = UByteArray(PTHREAD_ONCE_SIZE),
 ) {
-    public open fun clone(): PthreadOnceT = PthreadOnceT(sig, opaque)
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is PthreadOnceT) return false
+        if (this.sig != other.sig) return false
+        if (!this.opaque.contentEquals(other.opaque)) return false
+        return true
+    }
 
-    override fun toString(): String = "PthreadOnceT(sig=$sig, opaque=$opaque)"
+    override fun hashCode(): Int {
+        var result = this.sig.hashCode()
+        result = 31 * result + this.opaque.contentHashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<PthreadOnceT> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "PthreadOnceT",
-                    fields =
-                        listOf(
-                            FieldSpec("sig", 8L, 8L),
-                            FieldSpec("opaque", ((PTHREAD_ONCE_SIZE).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<PthreadOnceT> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<PthreadOnceT> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((8L + ((PTHREAD_ONCE_SIZE).toLong() * (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).strideBytes)), 8L)
+                override fun readNative(addr: Long): PthreadOnceT =
                     PthreadOnceT(
-                        (PrimitiveLayouts.I64).readNative(addr),
-                        (PrimitiveArrayLayouts.uByteArray(PTHREAD_ONCE_SIZE)).readNative(addr + 8L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem
+                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (PTHREAD_ONCE_SIZE))
+                        ).readNative(addr + 8L).toUByteArray(),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.I64).writeNative(addr, value.sig)
-                    (PrimitiveArrayLayouts.uByteArray(PTHREAD_ONCE_SIZE)).writeNative(addr + 8L, value.opaque)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<PthreadOnceT> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: PthreadOnceT) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr, value.sig)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (PTHREAD_ONCE_SIZE))
+                    ).writeNative(addr + 8L, value.opaque.toList())
+                }
+            }
     }
 }
 
-public open class PthreadRwlockT(
-    public var sig: CLong,
-    public var opaque: UByteArray,
+public data class PthreadRwlockT(
+    internal var sig: CLong = 0L,
+    internal var opaque: UByteArray = UByteArray(PTHREAD_RWLOCK_SIZE),
 ) {
-    public open fun clone(): PthreadRwlockT = PthreadRwlockT(sig, opaque)
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is PthreadRwlockT) return false
+        if (this.sig != other.sig) return false
+        if (!this.opaque.contentEquals(other.opaque)) return false
+        return true
+    }
 
-    override fun toString(): String = "PthreadRwlockT(sig=$sig, opaque=$opaque)"
+    override fun hashCode(): Int {
+        var result = this.sig.hashCode()
+        result = 31 * result + this.opaque.contentHashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<PthreadRwlockT> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "PthreadRwlockT",
-                    fields =
-                        listOf(
-                            FieldSpec("sig", 8L, 8L),
-                            FieldSpec("opaque", ((PTHREAD_RWLOCK_SIZE).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<PthreadRwlockT> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<PthreadRwlockT> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((8L + ((PTHREAD_RWLOCK_SIZE).toLong() * (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).strideBytes)), 8L)
+                override fun readNative(addr: Long): PthreadRwlockT =
                     PthreadRwlockT(
-                        (PrimitiveLayouts.I64).readNative(addr),
-                        (PrimitiveArrayLayouts.uByteArray(PTHREAD_RWLOCK_SIZE)).readNative(addr + 8L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem
+                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (PTHREAD_RWLOCK_SIZE))
+                        ).readNative(addr + 8L).toUByteArray(),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.I64).writeNative(addr, value.sig)
-                    (PrimitiveArrayLayouts.uByteArray(PTHREAD_RWLOCK_SIZE)).writeNative(addr + 8L, value.opaque)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<PthreadRwlockT> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: PthreadRwlockT) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr, value.sig)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (PTHREAD_RWLOCK_SIZE))
+                    ).writeNative(addr + 8L, value.opaque.toList())
+                }
+            }
     }
 }
 
-public open class PthreadRwlockattrT(
-    public var sig: CLong,
-    public var opaque: UByteArray,
+public data class PthreadRwlockattrT(
+    internal var sig: CLong = 0L,
+    internal var opaque: UByteArray = UByteArray(PTHREAD_RWLOCKATTR_SIZE),
 ) {
-    public open fun clone(): PthreadRwlockattrT = PthreadRwlockattrT(sig, opaque)
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is PthreadRwlockattrT) return false
+        if (this.sig != other.sig) return false
+        if (!this.opaque.contentEquals(other.opaque)) return false
+        return true
+    }
 
-    override fun toString(): String = "PthreadRwlockattrT(sig=$sig, opaque=$opaque)"
+    override fun hashCode(): Int {
+        var result = this.sig.hashCode()
+        result = 31 * result + this.opaque.contentHashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<PthreadRwlockattrT> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "PthreadRwlockattrT",
-                    fields =
-                        listOf(
-                            FieldSpec("sig", 8L, 8L),
-                            FieldSpec("opaque", ((PTHREAD_RWLOCKATTR_SIZE).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<PthreadRwlockattrT> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<PthreadRwlockattrT> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((8L + ((PTHREAD_RWLOCKATTR_SIZE).toLong() * (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).strideBytes)), 8L)
+                override fun readNative(addr: Long): PthreadRwlockattrT =
                     PthreadRwlockattrT(
-                        (PrimitiveLayouts.I64).readNative(addr),
-                        (PrimitiveArrayLayouts.uByteArray(PTHREAD_RWLOCKATTR_SIZE)).readNative(addr + 8L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem
+                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (PTHREAD_RWLOCKATTR_SIZE))
+                        ).readNative(addr + 8L).toUByteArray(),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.I64).writeNative(addr, value.sig)
-                    (PrimitiveArrayLayouts.uByteArray(PTHREAD_RWLOCKATTR_SIZE)).writeNative(addr + 8L, value.opaque)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<PthreadRwlockattrT> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: PthreadRwlockattrT) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr, value.sig)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (PTHREAD_RWLOCKATTR_SIZE))
+                    ).writeNative(addr + 8L, value.opaque.toList())
+                }
+            }
     }
 }
 

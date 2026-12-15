@@ -17,62 +17,65 @@ import io.github.kotlinmania.libc.unix.Sigval
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.UidT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
 import io.github.kotlinmania.rustlang.core.mem.sizeOfVal
-import io.github.kotlinmania.rustlang.core.num.countOnes
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-import io.github.kotlinmania.rustlang.core.ptr.constptr.castMut
-import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
-import io.github.kotlinmania.rustlang.core.ptr.mutptr.cast
+
+public fun interface QsortRComparCallback {
+    public operator fun invoke(arg0: ConstPtr, arg1: ConstPtr, arg2: MutPtr): CInt
+}
+
+public fun interface PthreadAtforkPrepareCallback {
+    public operator fun invoke()
+}
+
+public fun interface PthreadCreateFCallback {
+    public operator fun invoke(arg0: MutPtr): MutPtr
+}
 
 public fun fdClr(fd: CInt, set: MutPtr) {
     val fd1 = fd
-    val size = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8
-    (set).let { targetPtr ->
-        val targetLayout = FdSet.typeLayout()
-        val currentValue = targetLayout.readNative(targetPtr.rawAddress)
-        currentValue.fdsBits[fd1 / size] = currentValue.fdsBits[fd1 / size] and ((1uL shl (fd1 % size)).inv())
-        targetLayout.writeNative(targetPtr.rawAddress, currentValue)
-    }
+    val size = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0], PrimitiveLayouts.U64) * 8
+    val cur = (FdSet.typeLayout()).readNative((set).rawAddress)
+    cur.fdsBits[fd1 / size] = cur.fdsBits[fd1 / size] and (1uL shl (fd1 % size)).inv()
+    (FdSet.typeLayout()).writeNative((set).rawAddress, cur)
 }
 
 public fun fdIsset(fd: CInt, set: ConstPtr): Boolean {
     val fd1 = fd
-    val size = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8
+    val size = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0], PrimitiveLayouts.U64) * 8
     return ((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[fd1 / size] and (1uL shl (fd1 % size))) != 0uL
 }
 
 public fun fdSet(fd: CInt, set: MutPtr) {
     val fd1 = fd
-    val size = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8
-    (set).let { targetPtr ->
-        val targetLayout = FdSet.typeLayout()
-        val currentValue = targetLayout.readNative(targetPtr.rawAddress)
-        currentValue.fdsBits[fd1 / size] = currentValue.fdsBits[fd1 / size] or (1uL shl (fd1 % size))
-        targetLayout.writeNative(targetPtr.rawAddress, currentValue)
-    }
+    val size = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0], PrimitiveLayouts.U64) * 8
+    val cur = (FdSet.typeLayout()).readNative((set).rawAddress)
+    cur.fdsBits[fd1 / size] = cur.fdsBits[fd1 / size] or (1uL shl (fd1 % size))
+    (FdSet.typeLayout()).writeNative((set).rawAddress, cur)
 }
 
 public fun fdZero(set: MutPtr) {
-    for (idx in ((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits).indices) {
-        ((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits)[idx] = 0uL
+    val cur = (FdSet.typeLayout()).readNative((set).rawAddress)
+    for (idx in cur.fdsBits.indices) {
+        cur.fdsBits[idx] = 0uL
     }
+    (FdSet.typeLayout()).writeNative((set).rawAddress, cur)
 }
 
 public fun cpuAllocSize(count: CInt): SizeT {
     val dummy: CpuSetT = CpuSetT(bits = ULongArray(16) { 0uL })
-    val sizeInBits = 8 * sizeOfVal(dummy.bits[0])
+    val sizeInBits = 8 * sizeOfVal(dummy.bits[0], PrimitiveLayouts.U64)
     return ((count.toULong() + sizeInBits.toULong() - 1uL) / 8uL)
 }
 
 public fun cpuCountS(size: Int, cpuset: CpuSetT): CInt {
-    var s: kotlin.UInt = 0u
-    val sizeOfMask = sizeOfVal(cpuset.bits[0])
-    for (i in ((cpuset.bits).sliceArray(0 until (size / sizeOfMask)))) {
-        s += i.countOnes()
+    var s: UInt = 0u
+    val sizeOfMask = sizeOfVal(cpuset.bits[0], PrimitiveLayouts.U64)
+    for (i in ((cpuset.bits).slice(0 until (size / sizeOfMask)))) {
+        s += i.countOneBits().toUInt()
     }
     return s.toInt()
 }
@@ -84,7 +87,7 @@ public fun cpuZero(cpuset: CpuSetT) {
 }
 
 public fun cpuSet(cpu: Int, cpuset: CpuSetT) {
-    val sizeInBits = 8 * sizeOfVal(cpuset.bits[0])
+    val sizeInBits = 8 * sizeOfVal(cpuset.bits[0], PrimitiveLayouts.U64)
     if (cpu < sizeInBits) {
         val (idx, offset) = Pair(cpu / sizeInBits, cpu % sizeInBits)
         cpuset.bits[idx] = cpuset.bits[idx] or (1uL shl offset)
@@ -92,7 +95,7 @@ public fun cpuSet(cpu: Int, cpuset: CpuSetT) {
 }
 
 public fun cpuClr(cpu: Int, cpuset: CpuSetT) {
-    val sizeInBits = 8 * sizeOfVal(cpuset.bits[0])
+    val sizeInBits = 8 * sizeOfVal(cpuset.bits[0], PrimitiveLayouts.U64)
     if (cpu < sizeInBits) {
         val (idx, offset) = Pair(cpu / sizeInBits, cpu % sizeInBits)
         cpuset.bits[idx] = cpuset.bits[idx] and (1uL shl offset).inv()
@@ -100,7 +103,7 @@ public fun cpuClr(cpu: Int, cpuset: CpuSetT) {
 }
 
 public fun cpuIsset(cpu: Int, cpuset: CpuSetT): Boolean {
-    val sizeInBits = 8 * sizeOfVal(cpuset.bits[0])
+    val sizeInBits = 8 * sizeOfVal(cpuset.bits[0], PrimitiveLayouts.U64)
     return if (cpu < sizeInBits) {
         val (idx, offset) = Pair(cpu / sizeInBits, cpu % sizeInBits)
         0uL != (cpuset.bits[idx] and (1uL shl offset))
@@ -119,7 +122,7 @@ public fun cmsgSpace(length: CUint): CUint = (cmsgAlign(length.toInt()) + cmsgAl
 
 public fun cmsgFirsthdr(mhdr: ConstPtr): MutPtr =
     if ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControllen >= sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())) {
-        ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControl).cast()
+        MutPtr(((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControl).rawAddress)
     } else {
         MutPtr(0L)
     }
@@ -134,7 +137,7 @@ public fun cmsgNxthdr(mhdr: ConstPtr, cmsg: ConstPtr): MutPtr {
     }
 }
 
-public fun cmsgData(cmsg: ConstPtr): MutPtr = cmsg.offset(1, Cmsghdr.typeLayout()).castMut().cast()
+public fun cmsgData(cmsg: ConstPtr): MutPtr = MutPtr((MutPtr((ConstPtr((cmsg).rawAddress + ((1).toLong() * (Cmsghdr.typeLayout()).strideBytes))).rawAddress)).rawAddress)
 
 public fun makedev(ma: CUint, mi: CUint): DevT {
     val ma1 = ma
@@ -162,7 +165,7 @@ public fun wstopsig(status: CInt): CInt = (status shr 8) and 0xff
 
 public fun wcoredump(status: CInt): Boolean = wifsignaled(status) && (status and 0x80) != 0
 
-internal fun cmsgAlign(len: Int): Int = len + sizeOf<Int>(typeLayoutT = PrimitiveLayouts.USIZE32) - 1 and (sizeOf<Int>(typeLayoutT = PrimitiveLayouts.USIZE32) - 1).inv()
+public fun cmsgAlign(len: Int): Int = len + sizeOf<Int>(typeLayoutT = PrimitiveLayouts.USIZE64) - 1 and (sizeOf<Int>(typeLayoutT = PrimitiveLayouts.USIZE64) - 1).inv()
 
 public expect fun sigwait(set: ConstPtr, sig: MutPtr): CInt
 
@@ -304,9 +307,9 @@ public expect fun getloadavg(loadavg: MutPtr, nelem: CInt): CInt
 
 public expect fun abs(i: CInt): CInt
 
-public expect fun arc4random(): kotlin.UInt
+public expect fun arc4random(): UInt
 
-public expect fun arc4randomUniform(l: kotlin.UInt): kotlin.UInt
+public expect fun arc4randomUniform(l: UInt): UInt
 
 public expect fun arc4randomBuf(buf: MutPtr, size: SizeT)
 
@@ -344,7 +347,7 @@ public expect fun seed48(xseed: MutPtr): MutPtr
 
 public expect fun srand48(seed: CLong)
 
-public expect fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?, arg: MutPtr)
+public expect fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: QsortRComparCallback?, arg: MutPtr)
 
 public expect fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt
 
@@ -416,7 +419,7 @@ public expect fun getpagesize(): CInt
 
 public expect fun getpeereid(socket: CInt, euid: MutPtr, egid: MutPtr): CInt
 
-public expect fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt
+public expect fun pthreadAtfork(prepare: PthreadAtforkPrepareCallback?, parent: PthreadAtforkPrepareCallback?, child: PthreadAtforkPrepareCallback?): CInt
 
 public expect fun pipe2(fds: MutPtr, flags: CInt): CInt
 
@@ -486,7 +489,7 @@ public expect fun pthreadBarrierDestroy(barrier: MutPtr): CInt
 
 public expect fun pthreadBarrierWait(barrier: MutPtr): CInt
 
-public expect fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt
+public expect fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt
 
 public expect fun pthreadGetcpuclockid(thread: PthreadT, clkId: MutPtr): CInt
 

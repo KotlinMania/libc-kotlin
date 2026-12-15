@@ -1024,7 +1024,7 @@ public val PTHREAD_CREATE_DETACHED: CInt = 0x40
 
 public val PTHREAD_PROCESS_SHARED: CInt = 1
 
-public val PTHREAD_PROCESS_PRIVATE: CUshort = 0u.toUShort()
+public val PTHREAD_PROCESS_PRIVATE: CUshort = 0u
 
 public val PTHREAD_STACK_MIN: SizeT = 4096uL
 
@@ -1601,7 +1601,7 @@ public val PC_XATTR_ENABLED: CInt = 100
 
 public val PC_XATTR_EXISTS: CInt = 101
 
-public val POSIX_VDISABLE: CcT = 0u.toUByte()
+public val POSIX_VDISABLE: CcT = 0u
 
 public val SC_ARG_MAX: CInt = 1
 
@@ -1905,27 +1905,24 @@ public val SC_RAW_SOCKETS: CInt = 763
 
 public val ST_FSTYPSZ: CInt = 16
 
-public val MUTEX_MAGIC: UShort = 0x4d58u.toUShort()
+public val MUTEX_MAGIC: UShort = 0x4d58u
 
 // MX
-public val COND_MAGIC: UShort = 0x4356u.toUShort()
+public val COND_MAGIC: UShort = 0x4356u
 
 // CV
-public val RWL_MAGIC: UShort = 0x5257u.toUShort()
+public val RWL_MAGIC: UShort = 0x5257u
 
 // RW
 public val NCCS: Int = 19
 
 public val LOG_CRON: CInt = 15 shl 3
 
-public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT
-    get() = PthreadMutexT(pthreadMutexFlag1 = 0u.toUShort(), pthreadMutexFlag2 = 0u.toUByte(), pthreadMutexCeiling = 0u.toUByte(), pthreadMutexType = PTHREAD_PROCESS_PRIVATE, pthreadMutexMagic = MUTEX_MAGIC, pthreadMutexLock = 0uL, pthreadMutexData = 0uL)
+public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT = PthreadMutexT(pthreadMutexFlag1 = 0u, pthreadMutexFlag2 = 0u, pthreadMutexCeiling = 0u, pthreadMutexType = PTHREAD_PROCESS_PRIVATE, pthreadMutexMagic = MUTEX_MAGIC, pthreadMutexLock = 0uL, pthreadMutexData = 0uL)
 
-public val PTHREAD_COND_INITIALIZER: PthreadCondT
-    get() = PthreadCondT(pthreadCondFlag = UByteArray(4) { 0u.toUByte() }, pthreadCondType = PTHREAD_PROCESS_PRIVATE, pthreadCondMagic = COND_MAGIC, pthreadCondData = 0uL)
+public val PTHREAD_COND_INITIALIZER: PthreadCondT = PthreadCondT(pthreadCondFlag = UByteArray(4) { 0u.toUByte() }, pthreadCondType = PTHREAD_PROCESS_PRIVATE, pthreadCondMagic = COND_MAGIC, pthreadCondData = 0uL)
 
-public val PTHREAD_RWLOCK_INITIALIZER: PthreadRwlockT
-    get() = PthreadRwlockT(pthreadRwlockReaders = 0, pthreadRwlockType = PTHREAD_PROCESS_PRIVATE, pthreadRwlockMagic = RWL_MAGIC, pthreadRwlockMutex = PTHREAD_MUTEX_INITIALIZER, pthreadRwlockReadercv = PTHREAD_COND_INITIALIZER, pthreadRwlockWritercv = PTHREAD_COND_INITIALIZER)
+public val PTHREAD_RWLOCK_INITIALIZER: PthreadRwlockT = PthreadRwlockT(pthreadRwlockReaders = 0, pthreadRwlockType = PTHREAD_PROCESS_PRIVATE, pthreadRwlockMagic = RWL_MAGIC, pthreadRwlockMutex = PTHREAD_MUTEX_INITIALIZER, pthreadRwlockReadercv = PTHREAD_COND_INITIALIZER, pthreadRwlockWritercv = PTHREAD_COND_INITIALIZER)
 
 public val PTHREAD_MUTEX_NORMAL: CInt = 0
 
@@ -2371,7 +2368,7 @@ public val VWERASE: Int = 14
 public val VLNEXT: Int = 15
 
 // <sys/stropts.h>
-public val STR: CInt = ((83u.toUByte()).toInt()) shl 8
+public val STR: CInt = (83u.toInt()) shl 8
 
 public val I_NREAD: CInt = STR or 1
 

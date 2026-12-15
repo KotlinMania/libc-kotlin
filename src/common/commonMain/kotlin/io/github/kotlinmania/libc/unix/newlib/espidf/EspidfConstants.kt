@@ -12,23 +12,23 @@ public val AF_INET6: CInt = 10
 
 public val FIONBIO: CUlong = 2147772030uL
 
-public val POLLIN: CShort = (1.toInt() shl 0).toShort()
+public val POLLIN: CShort = (1 shl 0).toShort()
 
-public val POLLRDNORM: CShort = (1.toInt() shl 1).toShort()
+public val POLLRDNORM: CShort = (1 shl 1).toShort()
 
-public val POLLRDBAND: CShort = (1.toInt() shl 2).toShort()
+public val POLLRDBAND: CShort = (1 shl 2).toShort()
 
 public val POLLPRI: CShort = POLLRDBAND
 
-public val POLLOUT: CShort = (1.toInt() shl 3).toShort()
+public val POLLOUT: CShort = (1 shl 3).toShort()
 
 public val POLLWRNORM: CShort = POLLOUT
 
-public val POLLWRBAND: CShort = (1.toInt() shl 4).toShort()
+public val POLLWRBAND: CShort = (1 shl 4).toShort()
 
-public val POLLERR: CShort = (1.toInt() shl 5).toShort()
+public val POLLERR: CShort = (1 shl 5).toShort()
 
-public val POLLHUP: CShort = (1.toInt() shl 6).toShort()
+public val POLLHUP: CShort = (1 shl 6).toShort()
 
 public val SOL_SOCKET: CInt = 0xfff
 

@@ -3,73 +3,58 @@
 package io.github.kotlinmania.libc.unix.bsd.apple.b64.aarch64
 
 import io.github.kotlinmania.libc.*
-import io.github.kotlinmania.rustlang.core.mem.FieldSpec
-import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
-import io.github.kotlinmania.rustlang.core.mem.ReprKind
-import io.github.kotlinmania.rustlang.core.mem.StructLayout
-import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
+import io.github.kotlinmania.rustlang.core.mem.TypeLayout
 
-public open class MallocZoneT(
-    public var private: ULongArray,
+public data class MallocZoneT(
+    public var private: ULongArray = ULongArray(18),
 ) {
-    public open fun clone(): MallocZoneT = MallocZoneT(private)
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is MallocZoneT) return false
+        if (!this.private.contentEquals(other.private)) return false
+        return true
+    }
 
-    override fun toString(): String = "MallocZoneT(private=$private)"
+    override fun hashCode(): Int = this.private.contentHashCode()
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<MallocZoneT> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "MallocZoneT",
-                    fields =
-                        listOf(
-                            FieldSpec("private", 144L, 8L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<MallocZoneT> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<MallocZoneT> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 144L
+                override fun readNative(addr: Long): MallocZoneT =
                     MallocZoneT(
-                        (PrimitiveArrayLayouts.uLongArray(18)).readNative(addr),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem
+                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64, (18).toInt())
+                        ).readNative(addr).toULongArray(),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveArrayLayouts.uLongArray(18)).writeNative(addr, value.private)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<MallocZoneT> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: MallocZoneT) {
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64, (18).toInt())
+                    ).writeNative(addr, value.private.toList())
+                }
+            }
     }
 }
 
-public open class MaxAlignT(
-    public var priv: Double,
+public data class MaxAlignT(
+    public var priv: Double = 0.0,
 ) {
-    public open fun clone(): MaxAlignT = MaxAlignT(priv)
-
-    override fun toString(): String = "MaxAlignT(priv=$priv)"
-
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<MaxAlignT> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "MaxAlignT",
-                    fields =
-                        listOf(
-                            FieldSpec("priv", 8L, 8L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<MaxAlignT> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<MaxAlignT> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 8L
+                override fun readNative(addr: Long): MaxAlignT =
                     MaxAlignT(
-                        (PrimitiveLayouts.F64).readNative(addr),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.F64).readNative(addr),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.F64).writeNative(addr, value.priv)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<MaxAlignT> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: MaxAlignT) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.F64).writeNative(addr, value.priv)
+                }
+            }
     }
 }

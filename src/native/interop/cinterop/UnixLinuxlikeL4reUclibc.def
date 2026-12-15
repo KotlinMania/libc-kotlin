@@ -3,4 +3,3 @@ headers = unix_linuxlike_l4re_uclibc_wrapper.h
 headerFilter = unix_linuxlike_l4re_uclibc_wrapper.h
 compilerOpts = -Isrc/native/interop/cinterop
 staticLibraries = unix_linuxlike_l4re_uclibc_wrapper.a
-noStringConversion = libcUnixLinuxlikeL4reUclibcOpenpty libcUnixLinuxlikeL4reUclibcGetnameinfo

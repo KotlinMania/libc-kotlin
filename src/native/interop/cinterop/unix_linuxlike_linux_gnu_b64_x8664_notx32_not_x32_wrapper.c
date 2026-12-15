@@ -1,7 +1,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "unix_linuxlike_linux_gnu_b64_x8664_not_x32_wrapper.h"
+#include "unix_linuxlike_linux_gnu_b64_x8664_notx32_not_x32_wrapper.h"
 #include <errno.h>
 #ifdef _WIN32
 #ifndef WIN32_LEAN_AND_MEAN
@@ -15,7 +15,7 @@
 #endif
 #endif
 
-int32_t libcUnixLinuxlikeLinuxGnuB64X8664NotX32Sysctl(void* name, int32_t namelen, void* oldp, void* oldlenp, void* newp, uint64_t newlen) {
+int32_t libcUnixLinuxlikeLinuxGnuB64X8664Notx32NotX32Sysctl(void* name, int32_t namelen, void* oldp, void* oldlenp, void* newp, uint64_t newlen) {
     typedef int32_t (*km_fn_t)(void*, int32_t, void*, void*, void*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32

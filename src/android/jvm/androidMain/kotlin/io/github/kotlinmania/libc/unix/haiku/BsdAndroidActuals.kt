@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.haiku
 
@@ -8,7 +8,6 @@ import io.github.kotlinmania.libc.CLonglong
 import io.github.kotlinmania.libc.unix.PidT
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -151,8 +150,8 @@ public actual fun kqueue(): CInt =
 public actual fun kevent(kq: CInt, changelist: ConstPtr, nchanges: CInt, eventlist: MutPtr, nevents: CInt, timeout: ConstPtr): CInt =
     UnixHaikuBsdJniBridge.libcUnixHaikuBsdKevent(kq, changelist.rawAddress, nchanges, eventlist.rawAddress, nevents, timeout.rawAddress)
 
-public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
-    UnixHaikuBsdJniBridge.libcUnixHaikuBsdDlIteratePhdr((callback?.rawAddress ?: 0L), data.rawAddress)
+public actual fun dlIteratePhdr(callback: DlIteratePhdrCallbackCallback?, data: MutPtr): CInt =
+    UnixHaikuBsdJniBridge.libcUnixHaikuBsdDlIteratePhdr(0L, data.rawAddress)
 
 public actual fun lutimes(file: ConstPtr, times: ConstPtr): CInt =
     UnixHaikuBsdJniBridge.libcUnixHaikuBsdLutimes(file.rawAddress, times.rawAddress)

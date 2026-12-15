@@ -1,42 +1,24 @@
-@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.unix.linuxlike.linux.uclibc.mips.mips32
 
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.unix.SizeT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxUclibcMipsMips32Sysctl")
-private external fun wasiLibcUnixLinuxlikeLinuxUclibcMipsMips32Sysctl(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Long): Int
-
+// The host must provide the C companion wrapper exports in import module libc.
 public actual fun sysctl(name: MutPtr, namelen: CInt, oldp: MutPtr, oldlenp: MutPtr, newp: MutPtr, newlen: SizeT): CInt =
-    wasiLibcUnixLinuxlikeLinuxUclibcMipsMips32Sysctl(name.rawAddress.toInt(), namelen, oldp.rawAddress.toInt(), oldlenp.rawAddress.toInt(), newp.rawAddress.toInt(), newlen.toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxUclibcMipsMips32Sysctl")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxUclibcMipsMips32Glob64")
-private external fun wasiLibcUnixLinuxlikeLinuxUclibcMipsMips32Glob64(p0: Int, p1: Int, p2: Int, p3: Int): Int
+public actual fun glob64(pattern: ConstPtr, flags: CInt, errfunc: Glob64ErrfuncCallback?, pglob: MutPtr): CInt =
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxUclibcMipsMips32Glob64")
 
-public actual fun glob64(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
-    wasiLibcUnixLinuxlikeLinuxUclibcMipsMips32Glob64(pattern.rawAddress.toInt(), flags, (errfunc?.rawAddress ?: 0L).toInt(), pglob.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxUclibcMipsMips32Globfree64")
-private external fun wasiLibcUnixLinuxlikeLinuxUclibcMipsMips32Globfree64(p0: Int)
-
-public actual fun globfree64(pglob: MutPtr) {
-    wasiLibcUnixLinuxlikeLinuxUclibcMipsMips32Globfree64(pglob.rawAddress.toInt())
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxUclibcMipsMips32PthreadAttrGetaffinityNp")
-private external fun wasiLibcUnixLinuxlikeLinuxUclibcMipsMips32PthreadAttrGetaffinityNp(p0: Int, p1: Long, p2: Int): Int
+public actual fun globfree64(pglob: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxUclibcMipsMips32Globfree64")
 
 public actual fun pthreadAttrGetaffinityNp(attr: ConstPtr, cpusetsize: SizeT, cpuset: MutPtr): CInt =
-    wasiLibcUnixLinuxlikeLinuxUclibcMipsMips32PthreadAttrGetaffinityNp(attr.rawAddress.toInt(), cpusetsize.toLong(), cpuset.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeLinuxUclibcMipsMips32PthreadAttrSetaffinityNp")
-private external fun wasiLibcUnixLinuxlikeLinuxUclibcMipsMips32PthreadAttrSetaffinityNp(p0: Int, p1: Long, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxUclibcMipsMips32PthreadAttrGetaffinityNp")
 
 public actual fun pthreadAttrSetaffinityNp(attr: MutPtr, cpusetsize: SizeT, cpuset: ConstPtr): CInt =
-    wasiLibcUnixLinuxlikeLinuxUclibcMipsMips32PthreadAttrSetaffinityNp(attr.rawAddress.toInt(), cpusetsize.toLong(), cpuset.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeLinuxUclibcMipsMips32PthreadAttrSetaffinityNp")

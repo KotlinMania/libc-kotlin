@@ -31,7 +31,7 @@ extern KmNapiRegistrarNode* km_napi_registrar_head;
 
 namespace {
 
-[[maybe_unused]] static inline int64_t km_napi_arg_i64(const Napi::Value& v) {
+static int64_t km_napi_arg_i64(const Napi::Value& v) {
     if (v.IsNull() || v.IsUndefined()) return 0;
     if (v.IsString()) {
         std::string s = v.As<Napi::String>().Utf8Value();
@@ -41,7 +41,7 @@ namespace {
     return 0;
 }
 
-[[maybe_unused]] static inline uint64_t km_napi_arg_u64(const Napi::Value& v) {
+static uint64_t km_napi_arg_u64(const Napi::Value& v) {
     if (v.IsNull() || v.IsUndefined()) return 0;
     if (v.IsString()) {
         std::string s = v.As<Napi::String>().Utf8Value();
@@ -51,7 +51,7 @@ namespace {
     return 0;
 }
 
-static Napi::Value libcNewAppleLibpthreadPthreadStackNpPthreadStackFrameDecodeNp_napi(const Napi::CallbackInfo& km_info) {
+static Napi::Value libcNewAppleLibpthreadPthreadStacknpStackNpPthreadStackFrameDecodeNp_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     uint64_t frameAddr = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     void* returnAddr = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
@@ -85,11 +85,11 @@ static Napi::Value libcNewAppleLibpthreadPthreadStackNpPthreadStackFrameDecodeNp
     return Napi::String::New(km_env, std::to_string(static_cast<uint64_t>(km_res)));
 }
 
-static void register_new_apple_libpthread_pthread_stack_np_napi(Napi::Env env, Napi::Object exports) {
-    exports.Set("libcNewAppleLibpthreadPthreadStackNpPthreadStackFrameDecodeNp", Napi::Function::New(env, libcNewAppleLibpthreadPthreadStackNpPthreadStackFrameDecodeNp_napi));
+static void register_new_apple_libpthread_pthread_stacknp_stack_np_napi(Napi::Env env, Napi::Object exports) {
+    exports.Set("libcNewAppleLibpthreadPthreadStacknpStackNpPthreadStackFrameDecodeNp", Napi::Function::New(env, libcNewAppleLibpthreadPthreadStacknpStackNpPthreadStackFrameDecodeNp_napi));
 }
 
-static KmNapiRegistrarNode registrar_node = { &register_new_apple_libpthread_pthread_stack_np_napi, nullptr };
+static KmNapiRegistrarNode registrar_node = { &register_new_apple_libpthread_pthread_stacknp_stack_np_napi, nullptr };
 struct KmNapiAutoRegister {
     KmNapiAutoRegister() {
         registrar_node.next = km_napi_registrar_head;

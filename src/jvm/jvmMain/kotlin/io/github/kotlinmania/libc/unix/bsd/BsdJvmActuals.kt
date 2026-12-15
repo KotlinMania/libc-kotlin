@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.bsd
 
@@ -15,9 +15,8 @@ import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.UidT
 import io.github.kotlinmania.libc.unix.bsd.apple.DevT
-import io.github.kotlinmania.libc.unix.bsd.apple.ModeT
-import io.github.kotlinmania.libc.unix.bsd.apple.NlItem
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.libc.unix.bsd.freebsdlike.ModeT
+import io.github.kotlinmania.libc.unix.bsd.freebsdlike.NlItem
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -57,25 +56,8 @@ private object UnixBsdJniBridge {
                 return
             }
         }
-        val preferDebug =
-            System.getProperty("kotlinmania.ffi.debug", "").equals("true", ignoreCase = true) ||
-                System.getenv("KOTLINMANIA_FFI_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
-        val resourcePaths =
-            if (preferDebug) {
-                listOf(
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
-                )
-            } else {
-                listOf(
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
-                )
-            }
-        val stream =
-            resourcePaths.firstNotNullOfOrNull { path ->
-                UnixBsdJniBridge::class.java.classLoader?.getResourceAsStream(path)
-            }
+        val resourcePath = "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName"
+        val stream = UnixBsdJniBridge::class.java.classLoader?.getResourceAsStream(resourcePath)
         if (stream != null) {
             val suffix = "." + libFileName.substringAfterLast('.')
             val extracted =
@@ -227,7 +209,7 @@ private object UnixBsdJniBridge {
     external fun libcUnixBsdSync()
 
     @JvmStatic
-    external fun libcUnixBsdGetgrgidR(gid: Int, grp: Long, buf: Long, buflen: Long, result: Long): Int
+    external fun libcUnixBsdGetgrgidR(gid: Short, grp: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
     external fun libcUnixBsdSigaltstack(ss: Long, oss: Long): Int
@@ -272,7 +254,7 @@ private object UnixBsdJniBridge {
     external fun libcUnixBsdGetpwnamR(name: Long, pwd: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
-    external fun libcUnixBsdGetpwuidR(uid: Int, pwd: Long, buf: Long, buflen: Long, result: Long): Int
+    external fun libcUnixBsdGetpwuidR(uid: Short, pwd: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
     external fun libcUnixBsdSigwait(set: Long, sig: Long): Int
@@ -281,7 +263,7 @@ private object UnixBsdJniBridge {
     external fun libcUnixBsdPthreadAtfork(prepare: Long, parent: Long, child: Long): Int
 
     @JvmStatic
-    external fun libcUnixBsdGetgrgid(gid: Int): Long
+    external fun libcUnixBsdGetgrgid(gid: Short): Long
 
     @JvmStatic
     external fun libcUnixBsdPopen(command: Long, mode: Long): Long
@@ -453,8 +435,8 @@ public actual fun ifFreenameindex(ptr: MutPtr) {
 public actual fun getpeereid(socket: CInt, euid: MutPtr, egid: MutPtr): CInt =
     UnixBsdJniBridge.libcUnixBsdGetpeereid(socket, euid.rawAddress, egid.rawAddress)
 
-public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdGlob(pattern.rawAddress, flags, (errfunc?.rawAddress ?: 0L), pglob.rawAddress)
+public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: GlobErrfuncCallback?, pglob: MutPtr): CInt =
+    UnixBsdJniBridge.libcUnixBsdGlob(pattern.rawAddress, flags, 0L, pglob.rawAddress)
 
 public actual fun globfree(pglob: MutPtr) {
     UnixBsdJniBridge.libcUnixBsdGlobfree(pglob.rawAddress)
@@ -511,7 +493,7 @@ public actual fun sync() {
 }
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdGetgrgidR(gid.toInt(), grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdGetgrgidR(gid.toShort(), grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun sigaltstack(ss: ConstPtr, oss: MutPtr): CInt =
     UnixBsdJniBridge.libcUnixBsdSigaltstack(ss.rawAddress, oss.rawAddress)
@@ -556,16 +538,16 @@ public actual fun getpwnamR(name: ConstPtr, pwd: MutPtr, buf: MutPtr, buflen: Si
     UnixBsdJniBridge.libcUnixBsdGetpwnamR(name.rawAddress, pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdGetpwuidR(uid.toInt(), pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdGetpwuidR(uid.toShort(), pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
     UnixBsdJniBridge.libcUnixBsdSigwait(set.rawAddress, sig.rawAddress)
 
-public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    UnixBsdJniBridge.libcUnixBsdPthreadAtfork((prepare?.rawAddress ?: 0L), (parent?.rawAddress ?: 0L), (child?.rawAddress ?: 0L))
+public actual fun pthreadAtfork(prepare: PthreadAtforkPrepareCallback?, parent: PthreadAtforkPrepareCallback?, child: PthreadAtforkPrepareCallback?): CInt =
+    UnixBsdJniBridge.libcUnixBsdPthreadAtfork(0L, 0L, 0L)
 
 public actual fun getgrgid(gid: GidT): MutPtr =
-    MutPtr(UnixBsdJniBridge.libcUnixBsdGetgrgid(gid.toInt()))
+    MutPtr(UnixBsdJniBridge.libcUnixBsdGetgrgid(gid.toShort()))
 
 public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
     MutPtr(UnixBsdJniBridge.libcUnixBsdPopen(command.rawAddress, mode.rawAddress))
@@ -573,8 +555,8 @@ public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
 public actual fun faccessat(dirfd: CInt, pathname: ConstPtr, mode: CInt, flags: CInt): CInt =
     UnixBsdJniBridge.libcUnixBsdFaccessat(dirfd, pathname.rawAddress, mode, flags)
 
-public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdPthreadCreate(native.rawAddress, attr.rawAddress, f.rawAddress, value.rawAddress)
+public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt =
+    UnixBsdJniBridge.libcUnixBsdPthreadCreate(native.rawAddress, attr.rawAddress, 0L, value.rawAddress)
 
 public actual fun acct(filename: ConstPtr): CInt =
     UnixBsdJniBridge.libcUnixBsdAcct(filename.rawAddress)

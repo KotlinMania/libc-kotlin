@@ -9,32 +9,6 @@
 extern "C" {
 #endif
 
-typedef struct km_c_Stringlist {
-    void* slStr;
-    uint64_t slMax;
-    uint64_t slCur;
-} km_c_Stringlist_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Stringlist_t) == 24, "km_c_Stringlist_t size mismatch");
-_Static_assert(offsetof(km_c_Stringlist_t, slStr) == 0, "km_c_Stringlist_t.slStr offset mismatch");
-_Static_assert(offsetof(km_c_Stringlist_t, slMax) == 8, "km_c_Stringlist_t.slMax offset mismatch");
-_Static_assert(offsetof(km_c_Stringlist_t, slCur) == 16, "km_c_Stringlist_t.slCur offset mismatch");
-#endif
-
-typedef struct km_c_DlPhdrInfo {
-    uint64_t dlpiAddr;
-    void* dlpiName;
-    void* dlpiPhdr;
-    uint16_t dlpiPhnum;
-} km_c_DlPhdrInfo_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_DlPhdrInfo_t) == 32, "km_c_DlPhdrInfo_t size mismatch");
-_Static_assert(offsetof(km_c_DlPhdrInfo_t, dlpiAddr) == 0, "km_c_DlPhdrInfo_t.dlpiAddr offset mismatch");
-_Static_assert(offsetof(km_c_DlPhdrInfo_t, dlpiName) == 8, "km_c_DlPhdrInfo_t.dlpiName offset mismatch");
-_Static_assert(offsetof(km_c_DlPhdrInfo_t, dlpiPhdr) == 16, "km_c_DlPhdrInfo_t.dlpiPhdr offset mismatch");
-_Static_assert(offsetof(km_c_DlPhdrInfo_t, dlpiPhnum) == 24, "km_c_DlPhdrInfo_t.dlpiPhnum offset mismatch");
-#endif
-
 int32_t libcUnixHaikuBsdDaemon(int32_t nochdir, int32_t noclose);
 const char* libcUnixHaikuBsdGetprogname(void);
 void libcUnixHaikuBsdSetprogname(const char* progname);

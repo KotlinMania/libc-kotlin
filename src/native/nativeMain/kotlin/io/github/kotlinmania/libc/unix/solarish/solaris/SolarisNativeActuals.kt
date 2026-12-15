@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.solarish.solaris
 
@@ -17,11 +17,9 @@ import io.github.kotlinmania.libc.unix.solarish.solaris.cinterop.libcUnixSolaris
 import io.github.kotlinmania.libc.unix.solarish.solaris.cinterop.libcUnixSolarishSolarisMincore
 import io.github.kotlinmania.libc.unix.solarish.solaris.cinterop.libcUnixSolarishSolarisOpenpty
 import io.github.kotlinmania.libc.unix.solarish.solaris.cinterop.libcUnixSolarishSolarisPthreadGetattrNp
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
-import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 
 public actual fun fexecve(fd: CInt, argv: ConstPtr, envp: ConstPtr): CInt =
@@ -36,14 +34,14 @@ public actual fun doorCall(d: CInt, params: MutPtr): CInt =
 public actual fun doorReturn(dataPtr: MutPtr, dataSize: SizeT, descPtr: MutPtr, numDesc: CUint): CInt =
     libcUnixSolarishSolarisDoorReturn(dataPtr.rawAddress.toCPointer<ByteVar>(), dataSize, descPtr.rawAddress.toCPointer<ByteVar>(), numDesc)
 
-public actual fun doorCreate(serverProcedure: CFnPtr, cookie: MutPtr, attributes: DoorAttrT): CInt =
-    libcUnixSolarishSolarisDoorCreate(serverProcedure.rawAddress.toCPointer<ByteVar>(), cookie.rawAddress.toCPointer<ByteVar>(), attributes)
+public actual fun doorCreate(serverProcedure: DoorCreateServerProcedureCallback, cookie: MutPtr, attributes: DoorAttrT): CInt =
+    libcUnixSolarishSolarisDoorCreate(0L.toCPointer<ByteVar>(), cookie.rawAddress.toCPointer<ByteVar>(), attributes)
 
 public actual fun fattach(fildes: CInt, path: ConstPtr): CInt =
     libcUnixSolarishSolarisFattach(fildes, path.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadGetattrNp(thread: PthreadT, attr: MutPtr): CInt =
-    libcUnixSolarishSolarisPthreadGetattrNp(thread, attr.rawAddress.toCPointer<ByteVar>())
+    libcUnixSolarishSolarisPthreadGetattrNp(thread.toLong().toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>())
 
 public actual fun euidaccess(path: ConstPtr, amode: CInt): CInt =
     libcUnixSolarishSolarisEuidaccess(path.rawAddress.toCPointer<ByteVar>(), amode)

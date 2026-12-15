@@ -31,7 +31,7 @@ extern KmNapiRegistrarNode* km_napi_registrar_head;
 
 namespace {
 
-[[maybe_unused]] static inline int64_t km_napi_arg_i64(const Napi::Value& v) {
+static int64_t km_napi_arg_i64(const Napi::Value& v) {
     if (v.IsNull() || v.IsUndefined()) return 0;
     if (v.IsString()) {
         std::string s = v.As<Napi::String>().Utf8Value();
@@ -41,7 +41,7 @@ namespace {
     return 0;
 }
 
-[[maybe_unused]] static inline uint64_t km_napi_arg_u64(const Napi::Value& v) {
+static uint64_t km_napi_arg_u64(const Napi::Value& v) {
     if (v.IsNull() || v.IsUndefined()) return 0;
     if (v.IsString()) {
         std::string s = v.As<Napi::String>().Utf8Value();
@@ -50,11 +50,6 @@ namespace {
     if (v.IsNumber()) return static_cast<uint64_t>(v.As<Napi::Number>().Int64Value());
     return 0;
 }
-
-typedef struct km_v_DivT {
-    int m0;
-    int m1;
-} km_v_DivT_t;
 
 static Napi::Value libcTeeosCalloc_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
@@ -469,7 +464,7 @@ static Napi::Value libcTeeosMemset_napi(const Napi::CallbackInfo& km_info) {
 
 static Napi::Value libcTeeosPthreadSelf_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    typedef uint64_t (*km_fn_t)(void);
+    typedef void* (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -489,21 +484,21 @@ static Napi::Value libcTeeosPthreadSelf_napi(const Napi::CallbackInfo& km_info) 
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "pthread_self"));
     }
 #endif
-    uint64_t km_res;
+    void* km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr();
     } else {
         errno = ENOSYS;
-        km_res = 0;
+        km_res = nullptr;
     }
-    return Napi::String::New(km_env, std::to_string(static_cast<uint64_t>(km_res)));
+    return Napi::String::New(km_env, std::to_string(static_cast<int64_t>(reinterpret_cast<uintptr_t>(km_res))));
 }
 
 static Napi::Value libcTeeosPthreadJoin_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    uint64_t native = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
+    void* native = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* value = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1675,9 +1670,9 @@ static Napi::Value libcTeeosPthreadSpinUnlock_napi(const Napi::CallbackInfo& km_
 
 static Napi::Value libcTeeosPthreadSetschedprio_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    uint64_t native = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
+    void* native = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     int32_t priority = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int32_t (*km_fn_t)(uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1743,9 +1738,9 @@ static Napi::Value libcTeeosPthreadOnce_napi(const Napi::CallbackInfo& km_info) 
 
 static Napi::Value libcTeeosPthreadEqual_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    uint64_t p1 = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
-    uint64_t p2 = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef int32_t (*km_fn_t)(uint64_t, uint64_t);
+    void* p1 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
+    void* p2 = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
+    typedef int32_t (*km_fn_t)(void*, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1846,10 +1841,10 @@ static Napi::Value libcTeeosPthreadAttrSetstack_napi(const Napi::CallbackInfo& k
 
 static Napi::Value libcTeeosPthreadSetaffinityNp_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    uint64_t td = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
+    void* td = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t size = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     void* set = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef int32_t (*km_fn_t)(uint64_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, uint64_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1881,10 +1876,10 @@ static Napi::Value libcTeeosPthreadSetaffinityNp_napi(const Napi::CallbackInfo& 
 
 static Napi::Value libcTeeosPthreadGetaffinityNp_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    uint64_t td = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
+    void* td = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t size = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     void* set = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef int32_t (*km_fn_t)(uint64_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, uint64_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4685,39 +4680,6 @@ static Napi::Value libcTeeosBsearch_napi(const Napi::CallbackInfo& km_info) {
     return Napi::String::New(km_env, std::to_string(static_cast<int64_t>(reinterpret_cast<uintptr_t>(km_res))));
 }
 
-static Napi::Value libcTeeosDiv_napi(const Napi::CallbackInfo& km_info) {
-    Napi::Env km_env = km_info.Env();
-    int32_t num = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    int32_t den = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    void* km_ret = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef km_v_DivT_t (*km_fn_t)(int32_t, int32_t);
-    static km_fn_t km_fn_ptr = nullptr;
-#ifdef _WIN32
-    if (km_fn_ptr == nullptr) {
-        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-        if (km_h_ucrt == nullptr) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-        if (km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "div")));
-        if (km_fn_ptr == nullptr && km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "_div")));
-        if (km_fn_ptr == nullptr) {
-            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-            if (km_h_msvcrt == nullptr) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-            if (km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "div")));
-            if (km_fn_ptr == nullptr && km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "_div")));
-        }
-    }
-#else
-    if (km_fn_ptr == nullptr) {
-        km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "div"));
-    }
-#endif
-    if (km_fn_ptr != nullptr) {
-        *(km_v_DivT_t*)km_ret = km_fn_ptr(num, den);
-    } else {
-        errno = ENOSYS;
-    }
-    return km_env.Undefined();
-}
-
 static Napi::Value libcTeeosEcvt_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     double x = km_info.Length() > 0 ? km_info[0].ToNumber().DoubleValue() : 0.0;
@@ -5095,7 +5057,6 @@ static void register_teeos_napi(Napi::Env env, Napi::Object exports) {
     exports.Set("libcTeeosAtol", Napi::Function::New(env, libcTeeosAtol_napi));
     exports.Set("libcTeeosAtoll", Napi::Function::New(env, libcTeeosAtoll_napi));
     exports.Set("libcTeeosBsearch", Napi::Function::New(env, libcTeeosBsearch_napi));
-    exports.Set("libcTeeosDiv", Napi::Function::New(env, libcTeeosDiv_napi));
     exports.Set("libcTeeosEcvt", Napi::Function::New(env, libcTeeosEcvt_napi));
     exports.Set("libcTeeosImaxabs", Napi::Function::New(env, libcTeeosImaxabs_napi));
     exports.Set("libcTeeosLlabs", Napi::Function::New(env, libcTeeosLlabs_napi));

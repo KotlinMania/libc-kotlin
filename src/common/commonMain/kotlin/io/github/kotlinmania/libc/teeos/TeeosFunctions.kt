@@ -8,13 +8,19 @@ import io.github.kotlinmania.libc.CLong
 import io.github.kotlinmania.libc.CLonglong
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.mem.NativeHandleTypeLayout
+import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
 import io.github.kotlinmania.rustlang.core.mem.sizeOfVal
-import io.github.kotlinmania.rustlang.core.num.countOnes
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+
+public fun interface PthreadKeyCreateDtorCallback {
+    public operator fun invoke(arg0: MutPtr)
+}
+
+public fun interface PthreadCreateFCallback {
+    public operator fun invoke(arg0: MutPtr): MutPtr
+}
 
 // ---- ALLOC -----------------------------------------------------------------------------
 public expect fun calloc(nobj: SizeT, size: SizeT): MutPtr
@@ -65,7 +71,7 @@ public expect fun pthreadAttrSettee(attr: MutPtr, ca: CInt, taskId: CInt, shadow
 // C-TA API do not include this interface, but TA can use.
 public expect fun schedYield(): CInt
 
-public expect fun pthreadKeyCreate(key: MutPtr, dtor: CFnPtr?): CInt
+public expect fun pthreadKeyCreate(key: MutPtr, dtor: PthreadKeyCreateDtorCallback?): CInt
 
 public expect fun pthreadKeyDelete(key: PthreadKeyT): CInt
 
@@ -105,7 +111,7 @@ public expect fun pthreadCondTimedwait(cond: MutPtr, lock: MutPtr, abstime: Cons
 
 public expect fun pthreadMutexattrSetrobust(attr: MutPtr, robustness: CInt): CInt
 
-public expect fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt
+public expect fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt
 
 public expect fun pthreadSpinInit(lock: MutPtr, pshared: CInt): CInt
 
@@ -119,7 +125,7 @@ public expect fun pthreadSpinUnlock(lock: MutPtr): CInt
 
 public expect fun pthreadSetschedprio(native: PthreadT, priority: CInt): CInt
 
-public expect fun pthreadOnce(pot: MutPtr, f: CFnPtr?): CInt
+public expect fun pthreadOnce(pot: MutPtr, f: OnceFn?): CInt
 
 public expect fun pthreadEqual(p1: PthreadT, p2: PthreadT): CInt
 
@@ -176,7 +182,7 @@ public expect fun getpid(): PidT
 // time
 public expect fun gettimeofday(tv: MutPtr, tz: MutPtr): CInt
 
-public expect fun strftime(restrict: MutPtr, sz: SizeT, restrict1: ConstPtr, restrict2: ConstPtr): SizeT
+public expect fun strftime(restrict: MutPtr, sz: SizeT, restrict_2: ConstPtr, restrict_3: ConstPtr): SizeT
 
 public expect fun time(t: MutPtr): TimeT
 
@@ -310,7 +316,7 @@ public expect fun atol(s: ConstPtr): CLong
 
 public expect fun atoll(s: ConstPtr): CLonglong
 
-public expect fun bsearch(key: ConstPtr, base: ConstPtr, nel: SizeT, width: SizeT, cmp: CFnPtr): MutPtr
+public expect fun bsearch(key: ConstPtr, base: ConstPtr, nel: SizeT, width: SizeT, cmp: Cmpfunc): MutPtr
 
 public expect fun div(num: CInt, den: CInt): DivT
 
@@ -320,7 +326,7 @@ public expect fun imaxabs(a: IntmaxT): IntmaxT
 
 public expect fun llabs(a: CLonglong): CLonglong
 
-public expect fun qsort(base: MutPtr, nel: SizeT, width: SizeT, cmp: CFnPtr)
+public expect fun qsort(base: MutPtr, nel: SizeT, width: SizeT, cmp: Cmpfunc)
 
 public expect fun strtoul(s: ConstPtr, p: MutPtr, base: CInt): CUlong
 
@@ -328,13 +334,13 @@ public expect fun strtol(s: ConstPtr, p: MutPtr, base: CInt): CLong
 
 public expect fun wcstod(s: ConstPtr, p: MutPtr): CDouble
 
-public fun errno(): CInt = (NativeHandleTypeLayout<CInt>()).readNative((errnoLocation()).rawAddress)
+public fun errno(): CInt = (PrimitiveLayouts.I32).readNative((errnoLocation()).rawAddress)
 
 public fun cpuCountS(size: Int, cpuset: CpuSetT): CInt {
     var s: UInt = 0u
-    val sizeOfMask = sizeOfVal(cpuset.bits[0])
-    for (i in ((cpuset.bits).sliceArray(0 until (size / sizeOfMask)))) {
-        s += i.countOnes()
+    val sizeOfMask = sizeOfVal(cpuset.bits[0], PrimitiveLayouts.U64)
+    for (i in ((cpuset.bits).slice(0 until (size / sizeOfMask)))) {
+        s += i.countOneBits().toUInt()
     }
     return s.toInt()
 }

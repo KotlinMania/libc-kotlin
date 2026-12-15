@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.new.musl.sys.socket
 
@@ -8,7 +8,6 @@ import io.github.kotlinmania.libc.new.musl.sys.socket.cinterop.libcNewMuslSysSoc
 import io.github.kotlinmania.libc.new.musl.sys.socket.cinterop.libcNewMuslSysSocketSendmmsg
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
-import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 
 public actual fun sendmmsg(sockfd: CInt, msgvec: MutPtr, vlen: CUint, flags: CUint): CInt =

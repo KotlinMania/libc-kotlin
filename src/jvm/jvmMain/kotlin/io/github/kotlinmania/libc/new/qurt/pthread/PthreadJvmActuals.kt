@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.new.qurt.pthread
 
@@ -8,8 +8,6 @@ import io.github.kotlinmania.libc.new.qurt.ClockidT
 import io.github.kotlinmania.libc.new.qurt.PthreadKeyT
 import io.github.kotlinmania.libc.new.qurt.PthreadT
 import io.github.kotlinmania.libc.new.qurt.SizeT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -49,25 +47,8 @@ private object NewQurtPthreadJniBridge {
                 return
             }
         }
-        val preferDebug =
-            System.getProperty("kotlinmania.ffi.debug", "").equals("true", ignoreCase = true) ||
-                System.getenv("KOTLINMANIA_FFI_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
-        val resourcePaths =
-            if (preferDebug) {
-                listOf(
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
-                )
-            } else {
-                listOf(
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
-                )
-            }
-        val stream =
-            resourcePaths.firstNotNullOfOrNull { path ->
-                NewQurtPthreadJniBridge::class.java.classLoader?.getResourceAsStream(path)
-            }
+        val resourcePath = "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName"
+        val stream = NewQurtPthreadJniBridge::class.java.classLoader?.getResourceAsStream(resourcePath)
         if (stream != null) {
             val suffix = "." + libFileName.substringAfterLast('.')
             val extracted =
@@ -90,19 +71,19 @@ private object NewQurtPthreadJniBridge {
     external fun libcNewQurtPthreadPthreadCreate(thread: Long, attr: Long, startRoutine: Long, arg: Long): Int
 
     @JvmStatic
-    external fun libcNewQurtPthreadPthreadJoin(thread: Int, retval: Long): Int
+    external fun libcNewQurtPthreadPthreadJoin(thread: Long, retval: Long): Int
 
     @JvmStatic
-    external fun libcNewQurtPthreadPthreadDetach(thread: Int): Int
+    external fun libcNewQurtPthreadPthreadDetach(thread: Long): Int
 
     @JvmStatic
     external fun libcNewQurtPthreadPthreadExit(retval: Long)
 
     @JvmStatic
-    external fun libcNewQurtPthreadPthreadSelf(): Int
+    external fun libcNewQurtPthreadPthreadSelf(): Long
 
     @JvmStatic
-    external fun libcNewQurtPthreadPthreadEqual(t1: Int, t2: Int): Int
+    external fun libcNewQurtPthreadPthreadEqual(t1: Long, t2: Long): Int
 
     @JvmStatic
     external fun libcNewQurtPthreadPthreadAttrInit(attr: Long): Int
@@ -192,7 +173,7 @@ private object NewQurtPthreadJniBridge {
     external fun libcNewQurtPthreadPthreadOnce(onceControl: Long, initRoutine: Long): Int
 
     @JvmStatic
-    external fun libcNewQurtPthreadPthreadGetnameNp(thread: Int, name: Long, len: Long): Int
+    external fun libcNewQurtPthreadPthreadGetnameNp(thread: Long, name: Long, len: Long): Int
 
     @JvmStatic
     external fun libcNewQurtPthreadPthreadAttrSetaffinityNp(attr: Long, cpusetsize: Long, cpuset: Long): Int
@@ -204,25 +185,25 @@ private object NewQurtPthreadJniBridge {
     external fun libcNewQurtPthreadPosixMemalign(memptr: Long, alignment: Long, size: Long): Int
 }
 
-public actual fun pthreadCreate(thread: MutPtr, attr: ConstPtr, startRoutine: CFnPtr, arg: MutPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadCreate(thread.rawAddress, attr.rawAddress, startRoutine.rawAddress, arg.rawAddress)
+public actual fun pthreadCreate(thread: MutPtr, attr: ConstPtr, startRoutine: PthreadCreateStartRoutineCallback, arg: MutPtr): CInt =
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadCreate(thread.rawAddress, attr.rawAddress, 0L, arg.rawAddress)
 
 public actual fun pthreadJoin(thread: PthreadT, retval: MutPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadJoin(thread.toInt(), retval.rawAddress)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadJoin(thread.toLong(), retval.rawAddress)
 
 public actual fun pthreadDetach(thread: PthreadT): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadDetach(thread.toInt())
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadDetach(thread.toLong())
 
 public actual fun pthreadExit(retval: MutPtr): Nothing {
     NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadExit(retval.rawAddress)
-    kmAbort()
+    error("Unreachable noreturn C function pthreadExit")
 }
 
 public actual fun pthreadSelf(): PthreadT =
     NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadSelf().toUInt()
 
 public actual fun pthreadEqual(t1: PthreadT, t2: PthreadT): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadEqual(t1.toInt(), t2.toInt())
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadEqual(t1.toLong(), t2.toLong())
 
 public actual fun pthreadAttrInit(attr: MutPtr): CInt =
     NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadAttrInit(attr.rawAddress)
@@ -296,8 +277,8 @@ public actual fun pthreadCondattrDestroy(attr: MutPtr): CInt =
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
     NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadCondattrSetclock(attr.rawAddress, clockId)
 
-public actual fun pthreadKeyCreate(key: MutPtr, destructor: CFnPtr?): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadKeyCreate(key.rawAddress, (destructor?.rawAddress ?: 0L))
+public actual fun pthreadKeyCreate(key: MutPtr, destructor: PthreadKeyCreateDestructorCallback?): CInt =
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadKeyCreate(key.rawAddress, 0L)
 
 public actual fun pthreadKeyDelete(key: PthreadKeyT): CInt =
     NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadKeyDelete(key)
@@ -308,11 +289,11 @@ public actual fun pthreadGetspecific(key: PthreadKeyT): MutPtr =
 public actual fun pthreadSetspecific(key: PthreadKeyT, value: ConstPtr): CInt =
     NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadSetspecific(key, value.rawAddress)
 
-public actual fun pthreadOnce(onceControl: MutPtr, initRoutine: CFnPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadOnce(onceControl.rawAddress, initRoutine.rawAddress)
+public actual fun pthreadOnce(onceControl: MutPtr, initRoutine: PthreadOnceInitRoutineCallback): CInt =
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadOnce(onceControl.rawAddress, 0L)
 
 public actual fun pthreadGetnameNp(thread: PthreadT, name: MutPtr, len: SizeT): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadGetnameNp(thread.toInt(), name.rawAddress, len.toLong())
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadGetnameNp(thread.toLong(), name.rawAddress, len.toLong())
 
 public actual fun pthreadAttrSetaffinityNp(attr: MutPtr, cpusetsize: SizeT, cpuset: ConstPtr): CInt =
     NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadAttrSetaffinityNp(attr.rawAddress, cpusetsize.toLong(), cpuset.rawAddress)

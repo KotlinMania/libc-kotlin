@@ -4,110 +4,43 @@ package io.github.kotlinmania.libc.new.linuxuapi.linux.can.bcm
 import io.github.kotlinmania.libc.CLong
 import io.github.kotlinmania.libc.new.linuxuapi.linux.can.CanFrame
 import io.github.kotlinmania.libc.new.linuxuapi.linux.can.CanidT
-import io.github.kotlinmania.rustlang.core.mem.FieldSpec
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
-import io.github.kotlinmania.rustlang.core.mem.ReprKind
-import io.github.kotlinmania.rustlang.core.mem.StructLayout
-import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
-import io.github.kotlinmania.rustlang.core.mem.fixedListTypeLayout
+import io.github.kotlinmania.rustlang.core.mem.TypeLayout
 
 // Header: `linux / can / bcm.h`
 
-public open class BcmTimeval(
-    public var tvSec: CLong,
-    public var tvUsec: CLong,
+public data class BcmTimeval(
+    public var tvSec: CLong = 0L,
+    public var tvUsec: CLong = 0L,
 ) {
-    public open fun clone(): BcmTimeval = BcmTimeval(tvSec, tvUsec)
-
-    override fun toString(): String = "BcmTimeval(tvSec=$tvSec, tvUsec=$tvUsec)"
-
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<BcmTimeval> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "BcmTimeval",
-                    fields =
-                        listOf(
-                            FieldSpec("tvSec", 8L, 8L),
-                            FieldSpec("tvUsec", 8L, 8L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<BcmTimeval> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<BcmTimeval> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 16L
+                override fun readNative(addr: Long): BcmTimeval =
                     BcmTimeval(
-                        (PrimitiveLayouts.I64).readNative(addr),
-                        (PrimitiveLayouts.I64).readNative(addr + 8L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr + 8L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.I64).writeNative(addr, value.tvSec)
-                    (PrimitiveLayouts.I64).writeNative(addr + 8L, value.tvUsec)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<BcmTimeval> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: BcmTimeval) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr, value.tvSec)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr + 8L, value.tvUsec)
+                }
+            }
     }
 }
 
-public open class BcmMsgHead(
-    public var opcode: UInt,
-    public var flags: UInt,
-    public var count: UInt,
-    public var ival1: BcmTimeval,
-    public var ival2: BcmTimeval,
-    public var canId: CanidT,
-    public var nframes: UInt,
-    public var frames: List<CanFrame>,
-) {
-    public open fun clone(): BcmMsgHead = BcmMsgHead(opcode, flags, count, ival1, ival2, canId, nframes, frames)
-
-    override fun toString(): String = "BcmMsgHead(opcode=$opcode, flags=$flags, count=$count, ival1=$ival1, ival2=$ival2, canId=$canId, nframes=$nframes, frames=$frames)"
-
-    public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<BcmMsgHead> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "BcmMsgHead",
-                    fields =
-                        listOf(
-                            FieldSpec("opcode", 4L, 4L),
-                            FieldSpec("flags", 4L, 4L),
-                            FieldSpec("count", 4L, 4L),
-                            FieldSpec("ival1", 16L, 8L),
-                            FieldSpec("ival2", 16L, 8L),
-                            FieldSpec("canId", 4L, 4L),
-                            FieldSpec("nframes", 4L, 4L),
-                            FieldSpec("frames", ((0).toLong() * (CanFrame.typeLayout()).strideBytes), CanFrame.typeLayout().alignBytes),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
-                    BcmMsgHead(
-                        (PrimitiveLayouts.U32).readNative(addr),
-                        (PrimitiveLayouts.U32).readNative(addr + 4L),
-                        (PrimitiveLayouts.U32).readNative(addr + 8L),
-                        (BcmTimeval.typeLayout()).readNative(addr + 16L),
-                        (BcmTimeval.typeLayout()).readNative(addr + 32L),
-                        (PrimitiveLayouts.U32).readNative(addr + 48L),
-                        (PrimitiveLayouts.U32).readNative(addr + 52L),
-                        (fixedListTypeLayout(CanFrame.typeLayout(), 0)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("frames")),
-                    )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.U32).writeNative(addr, value.opcode)
-                    (PrimitiveLayouts.U32).writeNative(addr + 4L, value.flags)
-                    (PrimitiveLayouts.U32).writeNative(addr + 8L, value.count)
-                    (BcmTimeval.typeLayout()).writeNative(addr + 16L, value.ival1)
-                    (BcmTimeval.typeLayout()).writeNative(addr + 32L, value.ival2)
-                    (PrimitiveLayouts.U32).writeNative(addr + 48L, value.canId)
-                    (PrimitiveLayouts.U32).writeNative(addr + 52L, value.nframes)
-                    (fixedListTypeLayout(CanFrame.typeLayout(), 0)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("frames"), value.frames)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<BcmMsgHead> = TYPE_LAYOUT
-    }
-}
+public data class BcmMsgHead(
+    public var opcode: UInt = 0u,
+    public var flags: UInt = 0u,
+    public var count: UInt = 0u,
+    public var ival1: BcmTimeval = BcmTimeval(),
+    public var ival2: BcmTimeval = BcmTimeval(),
+    public var canId: CanidT = 0u,
+    public var nframes: UInt = 0u,
+    public var frames: List<CanFrame> = List(0) { CanFrame() },
+)
 
 public val TX_SETUP: UInt = 1u
 

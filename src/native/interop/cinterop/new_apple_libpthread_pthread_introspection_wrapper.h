@@ -10,8 +10,8 @@ extern "C" {
 #endif
 
 void* libcNewAppleLibpthreadPthreadIntrospectionPthreadIntrospectionHookInstall(void* hook);
-int32_t libcNewAppleLibpthreadPthreadIntrospectionPthreadIntrospectionSetspecificNp(uint64_t thread, uint64_t key, void* value);
-void* libcNewAppleLibpthreadPthreadIntrospectionPthreadIntrospectionGetspecificNp(uint64_t thread, uint64_t key);
+int32_t libcNewAppleLibpthreadPthreadIntrospectionPthreadIntrospectionSetspecificNp(void* thread, uint64_t key, void* value);
+void* libcNewAppleLibpthreadPthreadIntrospectionPthreadIntrospectionGetspecificNp(void* thread, uint64_t key);
 
 #ifdef __cplusplus
 }

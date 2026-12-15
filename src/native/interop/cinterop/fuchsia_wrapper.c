@@ -3030,8 +3030,8 @@ int64_t libcFuchsiaTimes(void* buf) {
     return -1;
 }
 
-uint64_t libcFuchsiaPthreadSelf(void) {
-    typedef uint64_t (*km_fn_t)(void);
+void* libcFuchsiaPthreadSelf(void) {
+    typedef void* (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3055,11 +3055,11 @@ uint64_t libcFuchsiaPthreadSelf(void) {
         return km_fn_ptr();
     }
     errno = ENOSYS;
-    return 0;
+    return NULL;
 }
 
-int32_t libcFuchsiaPthreadJoin(uint64_t native, void* value) {
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+int32_t libcFuchsiaPthreadJoin(void* native, void* value) {
+    typedef int32_t (*km_fn_t)(void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3254,8 +3254,8 @@ int32_t libcFuchsiaPthreadAttrSetdetachstate(void* attr, int32_t state) {
     return ENOSYS;
 }
 
-int32_t libcFuchsiaPthreadDetach(uint64_t thread) {
-    typedef int32_t (*km_fn_t)(uint64_t);
+int32_t libcFuchsiaPthreadDetach(void* thread) {
+    typedef int32_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4122,8 +4122,8 @@ int32_t libcFuchsiaPthreadRwlockattrDestroy(void* attr) {
     return ENOSYS;
 }
 
-int32_t libcFuchsiaPthreadGetnameNp(uint64_t thread, char* name, uint64_t len) {
-    typedef int32_t (*km_fn_t)(uint64_t, char*, uint64_t);
+int32_t libcFuchsiaPthreadGetnameNp(void* thread, char* name, uint64_t len) {
+    typedef int32_t (*km_fn_t)(void*, char*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4150,8 +4150,8 @@ int32_t libcFuchsiaPthreadGetnameNp(uint64_t thread, char* name, uint64_t len) {
     return ENOSYS;
 }
 
-int32_t libcFuchsiaPthreadSetnameNp(uint64_t thread, const char* name) {
-    typedef int32_t (*km_fn_t)(uint64_t, const char*);
+int32_t libcFuchsiaPthreadSetnameNp(void* thread, const char* name) {
+    typedef int32_t (*km_fn_t)(void*, const char*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6152,8 +6152,8 @@ int32_t libcFuchsiaDirfd(void* dirp) {
     return -1;
 }
 
-int32_t libcFuchsiaPthreadGetattrNp(uint64_t native, void* attr) {
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+int32_t libcFuchsiaPthreadGetattrNp(void* native, void* attr) {
+    typedef int32_t (*km_fn_t)(void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -10104,8 +10104,8 @@ void* libcFuchsiaGetgrnam(const char* name) {
     return NULL;
 }
 
-int32_t libcFuchsiaPthreadCancel(uint64_t thread) {
-    typedef int32_t (*km_fn_t)(uint64_t);
+int32_t libcFuchsiaPthreadCancel(void* thread) {
+    typedef int32_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -10132,8 +10132,8 @@ int32_t libcFuchsiaPthreadCancel(uint64_t thread) {
     return ENOSYS;
 }
 
-int32_t libcFuchsiaPthreadKill(uint64_t thread, int32_t sig) {
-    typedef int32_t (*km_fn_t)(uint64_t, int32_t);
+int32_t libcFuchsiaPthreadKill(void* thread, int32_t sig) {
+    typedef int32_t (*km_fn_t)(void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

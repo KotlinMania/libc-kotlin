@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmJsInterop::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.js.ExperimentalWasmJsInterop::class)
 
 package io.github.kotlinmania.libc.unix.solarish
 
@@ -16,1619 +16,1709 @@ import io.github.kotlinmania.libc.unix.UidT
 import io.github.kotlinmania.libc.unix.UintptrT
 import io.github.kotlinmania.libc.unix.solarish.illumos.LgrpAffinityT
 import io.github.kotlinmania.libc.unix.solarish.illumos.LgrpRsrcT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
 
-@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
-private external fun loadUnixSolarishNapiAddon(): JsAny?
+@JsFun("() => { if (typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc !== null; if (typeof process === 'undefined' || !process.versions || !process.versions.node) { globalThis.__km_napi_libc = null; return false; } var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) { globalThis.__km_napi_libc = null; return false; } try { globalThis.__km_napi_libc = req('@kotlinmania/libc-native-bindings'); return true; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { globalThis.__km_napi_libc = req(c); return true; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } globalThis.__km_napi_libc = null; return false; }")
+private external fun initUnixSolarishNapiAddon(): Boolean
 
-private val unixSolarishNapiAddon: JsAny? = loadUnixSolarishNapiAddon()
+private val unixSolarishNapiAvailable: Boolean = initUnixSolarishNapiAddon()
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishGetrlimit(p0, p1)")
-private external fun wasmLibcUnixSolarishGetrlimit(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishGetrlimit(p0, p1)")
+private external fun wasmLibcUnixSolarishGetrlimit(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishSetrlimit(p0, p1)")
-private external fun wasmLibcUnixSolarishSetrlimit(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishSetrlimit(p0, p1)")
+private external fun wasmLibcUnixSolarishSetrlimit(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishStrerrorR(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishStrerrorR(addon: JsAny?, p0: Int, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishStrerrorR(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishStrerrorR(p0: Int, p1: String, p2: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishSemDestroy(p0)")
-private external fun wasmLibcUnixSolarishSemDestroy(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishSemDestroy(p0)")
+private external fun wasmLibcUnixSolarishSemDestroy(p0: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishSemInit(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishSemInit(addon: JsAny?, p0: String, p1: Int, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishSemInit(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishSemInit(p0: String, p1: Int, p2: Int): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishAbs(p0)")
-private external fun wasmLibcUnixSolarishAbs(addon: JsAny?, p0: Int): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishAbs(p0)")
+private external fun wasmLibcUnixSolarishAbs(p0: Int): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishAcct(p0)")
-private external fun wasmLibcUnixSolarishAcct(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishAcct(p0)")
+private external fun wasmLibcUnixSolarishAcct(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishDirfd(p0)")
-private external fun wasmLibcUnixSolarishDirfd(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishDirfd(p0)")
+private external fun wasmLibcUnixSolarishDirfd(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishLabs(p0)")
-private external fun wasmLibcUnixSolarishLabs(addon: JsAny?, p0: String): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishLabs(p0)")
+private external fun wasmLibcUnixSolarishLabs(p0: String): String
 
-@JsFun("(addon) => addon.libcUnixSolarishRand()")
-private external fun wasmLibcUnixSolarishRand(addon: JsAny?): Int
+@JsFun("() => globalThis.__km_napi_libc.libcUnixSolarishRand()")
+private external fun wasmLibcUnixSolarishRand(): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishSrand(p0)")
-private external fun wasmLibcUnixSolarishSrand(addon: JsAny?, p0: Int)
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishSrand(p0)")
+private external fun wasmLibcUnixSolarishSrand(p0: Int)
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishGetentropy(p0, p1)")
-private external fun wasmLibcUnixSolarishGetentropy(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishGetentropy(p0, p1)")
+private external fun wasmLibcUnixSolarishGetentropy(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishGetrandom(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishGetrandom(addon: JsAny?, p0: String, p1: String, p2: Int): String
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishGetrandom(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishGetrandom(p0: String, p1: String, p2: Int): String
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishGettimeofday(p0, p1)")
-private external fun wasmLibcUnixSolarishGettimeofday(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishGettimeofday(p0, p1)")
+private external fun wasmLibcUnixSolarishGettimeofday(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishSettimeofday(p0, p1)")
-private external fun wasmLibcUnixSolarishSettimeofday(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishSettimeofday(p0, p1)")
+private external fun wasmLibcUnixSolarishSettimeofday(p0: String, p1: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishGetifaddrs(p0)")
-private external fun wasmLibcUnixSolarishGetifaddrs(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishGetifaddrs(p0)")
+private external fun wasmLibcUnixSolarishGetifaddrs(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishFreeifaddrs(p0)")
-private external fun wasmLibcUnixSolarishFreeifaddrs(addon: JsAny?, p0: String)
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishFreeifaddrs(p0)")
+private external fun wasmLibcUnixSolarishFreeifaddrs(p0: String)
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishStackGetbounds(p0)")
-private external fun wasmLibcUnixSolarishStackGetbounds(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishStackGetbounds(p0)")
+private external fun wasmLibcUnixSolarishStackGetbounds(p0: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixSolarishGetgrouplist(p0, p1, p2, p3)")
-private external fun wasmLibcUnixSolarishGetgrouplist(addon: JsAny?, p0: String, p1: Int, p2: String, p3: String): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixSolarishGetgrouplist(p0, p1, p2, p3)")
+private external fun wasmLibcUnixSolarishGetgrouplist(p0: String, p1: Int, p2: String, p3: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishInitgroups(p0, p1)")
-private external fun wasmLibcUnixSolarishInitgroups(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishInitgroups(p0, p1)")
+private external fun wasmLibcUnixSolarishInitgroups(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishSetgroups(p0, p1)")
-private external fun wasmLibcUnixSolarishSetgroups(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishSetgroups(p0, p1)")
+private external fun wasmLibcUnixSolarishSetgroups(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcUnixSolarishIoctl(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcUnixSolarishIoctl(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: String, p4: String, p5: String, p6: String): Int
+@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcUnixSolarishIoctl(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcUnixSolarishIoctl(p0: Int, p1: Int, p2: Int, p3: String, p4: String, p5: String, p6: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishMprotect(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishMprotect(addon: JsAny?, p0: String, p1: String, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishMprotect(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishMprotect(p0: String, p1: String, p2: Int): Int
 
-@JsFun("(addon) => addon.libcUnixSolarishErrno()")
-private external fun wasmLibcUnixSolarishErrno(addon: JsAny?): String
+@JsFun("() => globalThis.__km_napi_libc.libcUnixSolarishErrno()")
+private external fun wasmLibcUnixSolarishErrno(): String
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishClockGetres(p0, p1)")
-private external fun wasmLibcUnixSolarishClockGetres(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishClockGetres(p0, p1)")
+private external fun wasmLibcUnixSolarishClockGetres(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishClockGettime(p0, p1)")
-private external fun wasmLibcUnixSolarishClockGettime(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishClockGettime(p0, p1)")
+private external fun wasmLibcUnixSolarishClockGettime(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixSolarishClockNanosleep(p0, p1, p2, p3)")
-private external fun wasmLibcUnixSolarishClockNanosleep(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixSolarishClockNanosleep(p0, p1, p2, p3)")
+private external fun wasmLibcUnixSolarishClockNanosleep(p0: Int, p1: Int, p2: String, p3: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishClockSettime(p0, p1)")
-private external fun wasmLibcUnixSolarishClockSettime(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishClockSettime(p0, p1)")
+private external fun wasmLibcUnixSolarishClockSettime(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcUnixSolarishGetnameinfo(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcUnixSolarishGetnameinfo(addon: JsAny?, p0: String, p1: Int, p2: String, p3: Int, p4: String, p5: Int, p6: Int): Int
+@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcUnixSolarishGetnameinfo(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcUnixSolarishGetnameinfo(p0: String, p1: Int, p2: String, p3: Int, p4: String, p5: Int, p6: Int): Int
 
-@JsFun("(addon) => addon.libcUnixSolarishSetpwent()")
-private external fun wasmLibcUnixSolarishSetpwent(addon: JsAny?)
+@JsFun("() => globalThis.__km_napi_libc.libcUnixSolarishSetpwent()")
+private external fun wasmLibcUnixSolarishSetpwent()
 
-@JsFun("(addon) => addon.libcUnixSolarishEndpwent()")
-private external fun wasmLibcUnixSolarishEndpwent(addon: JsAny?)
+@JsFun("() => globalThis.__km_napi_libc.libcUnixSolarishEndpwent()")
+private external fun wasmLibcUnixSolarishEndpwent()
 
-@JsFun("(addon) => addon.libcUnixSolarishGetpwent()")
-private external fun wasmLibcUnixSolarishGetpwent(addon: JsAny?): String
+@JsFun("() => globalThis.__km_napi_libc.libcUnixSolarishGetpwent()")
+private external fun wasmLibcUnixSolarishGetpwent(): String
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishFdatasync(p0)")
-private external fun wasmLibcUnixSolarishFdatasync(addon: JsAny?, p0: Int): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishFdatasync(p0)")
+private external fun wasmLibcUnixSolarishFdatasync(p0: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishNlLanginfoL(p0, p1)")
-private external fun wasmLibcUnixSolarishNlLanginfoL(addon: JsAny?, p0: Int, p1: String): String
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishNlLanginfoL(p0, p1)")
+private external fun wasmLibcUnixSolarishNlLanginfoL(p0: Int, p1: String): String
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishDuplocale(p0)")
-private external fun wasmLibcUnixSolarishDuplocale(addon: JsAny?, p0: String): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishDuplocale(p0)")
+private external fun wasmLibcUnixSolarishDuplocale(p0: String): String
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishFreelocale(p0)")
-private external fun wasmLibcUnixSolarishFreelocale(addon: JsAny?, p0: String)
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishFreelocale(p0)")
+private external fun wasmLibcUnixSolarishFreelocale(p0: String)
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishNewlocale(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishNewlocale(addon: JsAny?, p0: Int, p1: String, p2: String): String
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishNewlocale(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishNewlocale(p0: Int, p1: String, p2: String): String
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishUselocale(p0)")
-private external fun wasmLibcUnixSolarishUselocale(addon: JsAny?, p0: String): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishUselocale(p0)")
+private external fun wasmLibcUnixSolarishUselocale(p0: String): String
 
-@JsFun("(addon) => addon.libcUnixSolarishGetprogname()")
-private external fun wasmLibcUnixSolarishGetprogname(addon: JsAny?): String
+@JsFun("() => globalThis.__km_napi_libc.libcUnixSolarishGetprogname()")
+private external fun wasmLibcUnixSolarishGetprogname(): String
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishSetprogname(p0)")
-private external fun wasmLibcUnixSolarishSetprogname(addon: JsAny?, p0: String)
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishSetprogname(p0)")
+private external fun wasmLibcUnixSolarishSetprogname(p0: String)
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishGetloadavg(p0, p1)")
-private external fun wasmLibcUnixSolarishGetloadavg(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishGetloadavg(p0, p1)")
+private external fun wasmLibcUnixSolarishGetloadavg(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishGetpriority(p0, p1)")
-private external fun wasmLibcUnixSolarishGetpriority(addon: JsAny?, p0: Int, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishGetpriority(p0, p1)")
+private external fun wasmLibcUnixSolarishGetpriority(p0: Int, p1: Int): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishSetpriority(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishSetpriority(addon: JsAny?, p0: Int, p1: Int, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishSetpriority(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishSetpriority(p0: Int, p1: Int, p2: Int): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixSolarishMknodat(p0, p1, p2, p3)")
-private external fun wasmLibcUnixSolarishMknodat(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixSolarishMknodat(p0, p1, p2, p3)")
+private external fun wasmLibcUnixSolarishMknodat(p0: Int, p1: String, p2: Int, p3: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishMkfifoat(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishMkfifoat(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishMkfifoat(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishMkfifoat(p0: Int, p1: String, p2: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishSethostname(p0, p1)")
-private external fun wasmLibcUnixSolarishSethostname(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishSethostname(p0, p1)")
+private external fun wasmLibcUnixSolarishSethostname(p0: String, p1: Int): Int
 
-@JsFun("(addon) => addon.libcUnixSolarishIfNameindex()")
-private external fun wasmLibcUnixSolarishIfNameindex(addon: JsAny?): String
+@JsFun("() => globalThis.__km_napi_libc.libcUnixSolarishIfNameindex()")
+private external fun wasmLibcUnixSolarishIfNameindex(): String
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishIfFreenameindex(p0)")
-private external fun wasmLibcUnixSolarishIfFreenameindex(addon: JsAny?, p0: String)
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishIfFreenameindex(p0)")
+private external fun wasmLibcUnixSolarishIfFreenameindex(p0: String)
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixSolarishPthreadCreate(p0, p1, p2, p3)")
-private external fun wasmLibcUnixSolarishPthreadCreate(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixSolarishPthreadCreate(p0, p1, p2, p3)")
+private external fun wasmLibcUnixSolarishPthreadCreate(p0: String, p1: String, p2: String, p3: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishPthreadAttrGetstack(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishPthreadAttrGetstack(addon: JsAny?, p0: String, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishPthreadAttrGetstack(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishPthreadAttrGetstack(p0: String, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPthreadCondattrGetclock(p0, p1)")
-private external fun wasmLibcUnixSolarishPthreadCondattrGetclock(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPthreadCondattrGetclock(p0, p1)")
+private external fun wasmLibcUnixSolarishPthreadCondattrGetclock(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPthreadCondattrSetclock(p0, p1)")
-private external fun wasmLibcUnixSolarishPthreadCondattrSetclock(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPthreadCondattrSetclock(p0, p1)")
+private external fun wasmLibcUnixSolarishPthreadCondattrSetclock(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishSemTimedwait(p0, p1)")
-private external fun wasmLibcUnixSolarishSemTimedwait(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishSemTimedwait(p0, p1)")
+private external fun wasmLibcUnixSolarishSemTimedwait(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishSemGetvalue(p0, p1)")
-private external fun wasmLibcUnixSolarishSemGetvalue(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishSemGetvalue(p0, p1)")
+private external fun wasmLibcUnixSolarishSemGetvalue(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPthreadMutexTimedlock(p0, p1)")
-private external fun wasmLibcUnixSolarishPthreadMutexTimedlock(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPthreadMutexTimedlock(p0, p1)")
+private external fun wasmLibcUnixSolarishPthreadMutexTimedlock(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishPthreadGetnameNp(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishPthreadGetnameNp(addon: JsAny?, p0: Int, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishPthreadGetnameNp(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishPthreadGetnameNp(p0: String, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPthreadSetnameNp(p0, p1)")
-private external fun wasmLibcUnixSolarishPthreadSetnameNp(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPthreadSetnameNp(p0, p1)")
+private external fun wasmLibcUnixSolarishPthreadSetnameNp(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixSolarishWaitid(p0, p1, p2, p3)")
-private external fun wasmLibcUnixSolarishWaitid(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: Int): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixSolarishWaitid(p0, p1, p2, p3)")
+private external fun wasmLibcUnixSolarishWaitid(p0: Int, p1: Int, p2: String, p3: Int): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixSolarishGlob(p0, p1, p2, p3)")
-private external fun wasmLibcUnixSolarishGlob(addon: JsAny?, p0: String, p1: Int, p2: String, p3: String): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixSolarishGlob(p0, p1, p2, p3)")
+private external fun wasmLibcUnixSolarishGlob(p0: String, p1: Int, p2: String, p3: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishGlobfree(p0)")
-private external fun wasmLibcUnixSolarishGlobfree(addon: JsAny?, p0: String)
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishGlobfree(p0)")
+private external fun wasmLibcUnixSolarishGlobfree(p0: String)
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishPosixFallocate(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishPosixFallocate(addon: JsAny?, p0: Int, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishPosixFallocate(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishPosixFallocate(p0: Int, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishPosixMadvise(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishPosixMadvise(addon: JsAny?, p0: String, p1: String, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishPosixMadvise(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishPosixMadvise(p0: String, p1: String, p2: Int): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixSolarishPosixSpawn(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixSolarishPosixSpawn(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String, p5: String): Int
+@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixSolarishPosixSpawn(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixSolarishPosixSpawn(p0: String, p1: String, p2: String, p3: String, p4: String, p5: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixSolarishPosixSpawnp(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixSolarishPosixSpawnp(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String, p5: String): Int
+@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixSolarishPosixSpawnp(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixSolarishPosixSpawnp(p0: String, p1: String, p2: String, p3: String, p4: String, p5: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishPosixSpawnFileActionsInit(p0)")
-private external fun wasmLibcUnixSolarishPosixSpawnFileActionsInit(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishPosixSpawnFileActionsInit(p0)")
+private external fun wasmLibcUnixSolarishPosixSpawnFileActionsInit(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishPosixSpawnFileActionsDestroy(p0)")
-private external fun wasmLibcUnixSolarishPosixSpawnFileActionsDestroy(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishPosixSpawnFileActionsDestroy(p0)")
+private external fun wasmLibcUnixSolarishPosixSpawnFileActionsDestroy(p0: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixSolarishPosixSpawnFileActionsAddopen(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixSolarishPosixSpawnFileActionsAddopen(addon: JsAny?, p0: String, p1: Int, p2: String, p3: Int, p4: Int): Int
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixSolarishPosixSpawnFileActionsAddopen(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixSolarishPosixSpawnFileActionsAddopen(p0: String, p1: Int, p2: String, p3: Int, p4: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPosixSpawnFileActionsAddclose(p0, p1)")
-private external fun wasmLibcUnixSolarishPosixSpawnFileActionsAddclose(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPosixSpawnFileActionsAddclose(p0, p1)")
+private external fun wasmLibcUnixSolarishPosixSpawnFileActionsAddclose(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishPosixSpawnFileActionsAdddup2(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishPosixSpawnFileActionsAdddup2(addon: JsAny?, p0: String, p1: Int, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishPosixSpawnFileActionsAdddup2(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishPosixSpawnFileActionsAdddup2(p0: String, p1: Int, p2: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPosixSpawnFileActionsAddclosefromNp(p0, p1)")
-private external fun wasmLibcUnixSolarishPosixSpawnFileActionsAddclosefromNp(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPosixSpawnFileActionsAddclosefromNp(p0, p1)")
+private external fun wasmLibcUnixSolarishPosixSpawnFileActionsAddclosefromNp(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPosixSpawnFileActionsAddchdir(p0, p1)")
-private external fun wasmLibcUnixSolarishPosixSpawnFileActionsAddchdir(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPosixSpawnFileActionsAddchdir(p0, p1)")
+private external fun wasmLibcUnixSolarishPosixSpawnFileActionsAddchdir(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPosixSpawnFileActionsAddchdirNp(p0, p1)")
-private external fun wasmLibcUnixSolarishPosixSpawnFileActionsAddchdirNp(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPosixSpawnFileActionsAddchdirNp(p0, p1)")
+private external fun wasmLibcUnixSolarishPosixSpawnFileActionsAddchdirNp(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPosixSpawnFileActionsAddfchdir(p0, p1)")
-private external fun wasmLibcUnixSolarishPosixSpawnFileActionsAddfchdir(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPosixSpawnFileActionsAddfchdir(p0, p1)")
+private external fun wasmLibcUnixSolarishPosixSpawnFileActionsAddfchdir(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishPosixSpawnattrInit(p0)")
-private external fun wasmLibcUnixSolarishPosixSpawnattrInit(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishPosixSpawnattrInit(p0)")
+private external fun wasmLibcUnixSolarishPosixSpawnattrInit(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishPosixSpawnattrDestroy(p0)")
-private external fun wasmLibcUnixSolarishPosixSpawnattrDestroy(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishPosixSpawnattrDestroy(p0)")
+private external fun wasmLibcUnixSolarishPosixSpawnattrDestroy(p0: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPosixSpawnattrSetflags(p0, p1)")
-private external fun wasmLibcUnixSolarishPosixSpawnattrSetflags(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPosixSpawnattrSetflags(p0, p1)")
+private external fun wasmLibcUnixSolarishPosixSpawnattrSetflags(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPosixSpawnattrGetflags(p0, p1)")
-private external fun wasmLibcUnixSolarishPosixSpawnattrGetflags(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPosixSpawnattrGetflags(p0, p1)")
+private external fun wasmLibcUnixSolarishPosixSpawnattrGetflags(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPosixSpawnattrSetpgroup(p0, p1)")
-private external fun wasmLibcUnixSolarishPosixSpawnattrSetpgroup(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPosixSpawnattrSetpgroup(p0, p1)")
+private external fun wasmLibcUnixSolarishPosixSpawnattrSetpgroup(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPosixSpawnattrGetpgroup(p0, p1)")
-private external fun wasmLibcUnixSolarishPosixSpawnattrGetpgroup(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPosixSpawnattrGetpgroup(p0, p1)")
+private external fun wasmLibcUnixSolarishPosixSpawnattrGetpgroup(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPosixSpawnattrSetschedparam(p0, p1)")
-private external fun wasmLibcUnixSolarishPosixSpawnattrSetschedparam(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPosixSpawnattrSetschedparam(p0, p1)")
+private external fun wasmLibcUnixSolarishPosixSpawnattrSetschedparam(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPosixSpawnattrGetschedparam(p0, p1)")
-private external fun wasmLibcUnixSolarishPosixSpawnattrGetschedparam(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPosixSpawnattrGetschedparam(p0, p1)")
+private external fun wasmLibcUnixSolarishPosixSpawnattrGetschedparam(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPosixSpawnattrSetschedpolicy(p0, p1)")
-private external fun wasmLibcUnixSolarishPosixSpawnattrSetschedpolicy(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPosixSpawnattrSetschedpolicy(p0, p1)")
+private external fun wasmLibcUnixSolarishPosixSpawnattrSetschedpolicy(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPosixSpawnattrGetschedpolicy(p0, p1)")
-private external fun wasmLibcUnixSolarishPosixSpawnattrGetschedpolicy(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPosixSpawnattrGetschedpolicy(p0, p1)")
+private external fun wasmLibcUnixSolarishPosixSpawnattrGetschedpolicy(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPosixSpawnattrSetsigdefault(p0, p1)")
-private external fun wasmLibcUnixSolarishPosixSpawnattrSetsigdefault(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPosixSpawnattrSetsigdefault(p0, p1)")
+private external fun wasmLibcUnixSolarishPosixSpawnattrSetsigdefault(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPosixSpawnattrGetsigdefault(p0, p1)")
-private external fun wasmLibcUnixSolarishPosixSpawnattrGetsigdefault(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPosixSpawnattrGetsigdefault(p0, p1)")
+private external fun wasmLibcUnixSolarishPosixSpawnattrGetsigdefault(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPosixSpawnattrSetsigignoreNp(p0, p1)")
-private external fun wasmLibcUnixSolarishPosixSpawnattrSetsigignoreNp(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPosixSpawnattrSetsigignoreNp(p0, p1)")
+private external fun wasmLibcUnixSolarishPosixSpawnattrSetsigignoreNp(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPosixSpawnattrGetsigignoreNp(p0, p1)")
-private external fun wasmLibcUnixSolarishPosixSpawnattrGetsigignoreNp(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPosixSpawnattrGetsigignoreNp(p0, p1)")
+private external fun wasmLibcUnixSolarishPosixSpawnattrGetsigignoreNp(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPosixSpawnattrSetsigmask(p0, p1)")
-private external fun wasmLibcUnixSolarishPosixSpawnattrSetsigmask(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPosixSpawnattrSetsigmask(p0, p1)")
+private external fun wasmLibcUnixSolarishPosixSpawnattrSetsigmask(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPosixSpawnattrGetsigmask(p0, p1)")
-private external fun wasmLibcUnixSolarishPosixSpawnattrGetsigmask(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPosixSpawnattrGetsigmask(p0, p1)")
+private external fun wasmLibcUnixSolarishPosixSpawnattrGetsigmask(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishShmat(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishShmat(addon: JsAny?, p0: Int, p1: String, p2: Int): String
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishShmat(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishShmat(p0: Int, p1: String, p2: Int): String
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishShmctl(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishShmctl(addon: JsAny?, p0: Int, p1: Int, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishShmctl(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishShmctl(p0: Int, p1: Int, p2: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishShmdt(p0)")
-private external fun wasmLibcUnixSolarishShmdt(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishShmdt(p0)")
+private external fun wasmLibcUnixSolarishShmdt(p0: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishShmget(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishShmget(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishShmget(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishShmget(p0: Int, p1: String, p2: Int): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishShmOpen(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishShmOpen(addon: JsAny?, p0: String, p1: Int, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishShmOpen(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishShmOpen(p0: String, p1: Int, p2: Int): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishShmUnlink(p0)")
-private external fun wasmLibcUnixSolarishShmUnlink(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishShmUnlink(p0)")
+private external fun wasmLibcUnixSolarishShmUnlink(p0: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishSeekdir(p0, p1)")
-private external fun wasmLibcUnixSolarishSeekdir(addon: JsAny?, p0: String, p1: String)
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishSeekdir(p0, p1)")
+private external fun wasmLibcUnixSolarishSeekdir(p0: String, p1: String)
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishTelldir(p0)")
-private external fun wasmLibcUnixSolarishTelldir(addon: JsAny?, p0: String): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishTelldir(p0)")
+private external fun wasmLibcUnixSolarishTelldir(p0: String): String
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishMadvise(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishMadvise(addon: JsAny?, p0: String, p1: String, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishMadvise(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishMadvise(p0: String, p1: String, p2: Int): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishMsync(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishMsync(addon: JsAny?, p0: String, p1: String, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishMsync(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishMsync(p0: String, p1: String, p2: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishMemalign(p0, p1)")
-private external fun wasmLibcUnixSolarishMemalign(addon: JsAny?, p0: String, p1: String): String
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishMemalign(p0, p1)")
+private external fun wasmLibcUnixSolarishMemalign(p0: String, p1: String): String
 
-@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixSolarishRecvfrom(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixSolarishRecvfrom(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int, p4: String, p5: String): String
+@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixSolarishRecvfrom(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixSolarishRecvfrom(p0: Int, p1: String, p2: String, p3: Int, p4: String, p5: String): String
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishMkstemps(p0, p1)")
-private external fun wasmLibcUnixSolarishMkstemps(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishMkstemps(p0, p1)")
+private external fun wasmLibcUnixSolarishMkstemps(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishFutimesat(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishFutimesat(addon: JsAny?, p0: Int, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishFutimesat(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishFutimesat(p0: Int, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishFutimens(p0, p1)")
-private external fun wasmLibcUnixSolarishFutimens(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishFutimens(p0, p1)")
+private external fun wasmLibcUnixSolarishFutimens(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixSolarishUtimensat(p0, p1, p2, p3)")
-private external fun wasmLibcUnixSolarishUtimensat(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixSolarishUtimensat(p0, p1, p2, p3)")
+private external fun wasmLibcUnixSolarishUtimensat(p0: Int, p1: String, p2: String, p3: Int): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishNlLanginfo(p0)")
-private external fun wasmLibcUnixSolarishNlLanginfo(addon: JsAny?, p0: Int): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishNlLanginfo(p0)")
+private external fun wasmLibcUnixSolarishNlLanginfo(p0: Int): String
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishBind(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishBind(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishBind(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishBind(p0: Int, p1: String, p2: Int): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishWritev(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishWritev(addon: JsAny?, p0: Int, p1: String, p2: Int): String
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishWritev(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishWritev(p0: Int, p1: String, p2: Int): String
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishReadv(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishReadv(addon: JsAny?, p0: Int, p1: String, p2: Int): String
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishReadv(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishReadv(p0: Int, p1: String, p2: Int): String
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishSendmsg(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishSendmsg(addon: JsAny?, p0: Int, p1: String, p2: Int): String
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishSendmsg(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishSendmsg(p0: Int, p1: String, p2: Int): String
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishRecvmsg(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishRecvmsg(addon: JsAny?, p0: Int, p1: String, p2: Int): String
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishRecvmsg(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishRecvmsg(p0: Int, p1: String, p2: Int): String
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixSolarishAccept4(p0, p1, p2, p3)")
-private external fun wasmLibcUnixSolarishAccept4(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixSolarishAccept4(p0, p1, p2, p3)")
+private external fun wasmLibcUnixSolarishAccept4(p0: Int, p1: String, p2: String, p3: Int): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcUnixSolarishMqOpen(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcUnixSolarishMqOpen(addon: JsAny?, p0: String, p1: Int, p2: Int, p3: String, p4: String, p5: String, p6: String): String
+@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcUnixSolarishMqOpen(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcUnixSolarishMqOpen(p0: String, p1: Int, p2: Int, p3: String, p4: String, p5: String, p6: String): String
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishMqClose(p0)")
-private external fun wasmLibcUnixSolarishMqClose(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishMqClose(p0)")
+private external fun wasmLibcUnixSolarishMqClose(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishMqUnlink(p0)")
-private external fun wasmLibcUnixSolarishMqUnlink(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishMqUnlink(p0)")
+private external fun wasmLibcUnixSolarishMqUnlink(p0: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixSolarishMqReceive(p0, p1, p2, p3)")
-private external fun wasmLibcUnixSolarishMqReceive(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): String
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixSolarishMqReceive(p0, p1, p2, p3)")
+private external fun wasmLibcUnixSolarishMqReceive(p0: String, p1: String, p2: String, p3: String): String
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixSolarishMqTimedreceive(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixSolarishMqTimedreceive(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String): String
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixSolarishMqTimedreceive(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixSolarishMqTimedreceive(p0: String, p1: String, p2: String, p3: String, p4: String): String
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixSolarishMqSend(p0, p1, p2, p3)")
-private external fun wasmLibcUnixSolarishMqSend(addon: JsAny?, p0: String, p1: String, p2: String, p3: Int): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixSolarishMqSend(p0, p1, p2, p3)")
+private external fun wasmLibcUnixSolarishMqSend(p0: String, p1: String, p2: String, p3: Int): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixSolarishMqTimedsend(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixSolarishMqTimedsend(addon: JsAny?, p0: String, p1: String, p2: String, p3: Int, p4: String): Int
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixSolarishMqTimedsend(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixSolarishMqTimedsend(p0: String, p1: String, p2: String, p3: Int, p4: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishMqGetattr(p0, p1)")
-private external fun wasmLibcUnixSolarishMqGetattr(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishMqGetattr(p0, p1)")
+private external fun wasmLibcUnixSolarishMqGetattr(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishMqSetattr(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishMqSetattr(addon: JsAny?, p0: String, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishMqSetattr(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishMqSetattr(p0: String, p1: String, p2: String): Int
 
-@JsFun("(addon) => addon.libcUnixSolarishPortCreate()")
-private external fun wasmLibcUnixSolarishPortCreate(addon: JsAny?): Int
+@JsFun("() => globalThis.__km_napi_libc.libcUnixSolarishPortCreate()")
+private external fun wasmLibcUnixSolarishPortCreate(): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixSolarishPortAssociate(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixSolarishPortAssociate(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: Int, p4: String): Int
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixSolarishPortAssociate(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixSolarishPortAssociate(p0: Int, p1: Int, p2: String, p3: Int, p4: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishPortDissociate(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishPortDissociate(addon: JsAny?, p0: Int, p1: Int, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishPortDissociate(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishPortDissociate(p0: Int, p1: Int, p2: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishPortGet(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishPortGet(addon: JsAny?, p0: Int, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishPortGet(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishPortGet(p0: Int, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixSolarishPortGetn(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixSolarishPortGetn(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String, p4: String): Int
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixSolarishPortGetn(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixSolarishPortGetn(p0: Int, p1: String, p2: Int, p3: String, p4: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishPortSend(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishPortSend(addon: JsAny?, p0: Int, p1: Int, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishPortSend(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishPortSend(p0: Int, p1: Int, p2: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixSolarishPortSendn(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixSolarishPortSendn(addon: JsAny?, p0: String, p1: String, p2: Int, p3: Int, p4: String): Int
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixSolarishPortSendn(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixSolarishPortSendn(p0: String, p1: String, p2: Int, p3: Int, p4: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixSolarishGetgrgidR(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixSolarishGetgrgidR(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixSolarishGetgrgidR(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixSolarishGetgrgidR(p0: Int, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishSigaltstack(p0, p1)")
-private external fun wasmLibcUnixSolarishSigaltstack(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishSigaltstack(p0, p1)")
+private external fun wasmLibcUnixSolarishSigaltstack(p0: String, p1: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishSigsuspend(p0)")
-private external fun wasmLibcUnixSolarishSigsuspend(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishSigsuspend(p0)")
+private external fun wasmLibcUnixSolarishSigsuspend(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishSemClose(p0)")
-private external fun wasmLibcUnixSolarishSemClose(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishSemClose(p0)")
+private external fun wasmLibcUnixSolarishSemClose(p0: String): Int
 
-@JsFun("(addon) => addon.libcUnixSolarishGetdtablesize()")
-private external fun wasmLibcUnixSolarishGetdtablesize(addon: JsAny?): Int
+@JsFun("() => globalThis.__km_napi_libc.libcUnixSolarishGetdtablesize()")
+private external fun wasmLibcUnixSolarishGetdtablesize(): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixSolarishGetgrnamR(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixSolarishGetgrnamR(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixSolarishGetgrnamR(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixSolarishGetgrnamR(p0: String, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(addon) => addon.libcUnixSolarishThrSelf()")
-private external fun wasmLibcUnixSolarishThrSelf(addon: JsAny?): Int
+@JsFun("() => globalThis.__km_napi_libc.libcUnixSolarishThrSelf()")
+private external fun wasmLibcUnixSolarishThrSelf(): String
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishPthreadSigmask(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishPthreadSigmask(addon: JsAny?, p0: Int, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishPthreadSigmask(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishPthreadSigmask(p0: Int, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcUnixSolarishSemOpen(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcUnixSolarishSemOpen(addon: JsAny?, p0: String, p1: Int, p2: Int, p3: String, p4: String, p5: String, p6: String): String
+@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcUnixSolarishSemOpen(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcUnixSolarishSemOpen(p0: String, p1: Int, p2: Int, p3: String, p4: String, p5: String, p6: String): String
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishGetgrnam(p0)")
-private external fun wasmLibcUnixSolarishGetgrnam(addon: JsAny?, p0: String): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishGetgrnam(p0)")
+private external fun wasmLibcUnixSolarishGetgrnam(p0: String): String
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPthreadKill(p0, p1)")
-private external fun wasmLibcUnixSolarishPthreadKill(addon: JsAny?, p0: Int, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPthreadKill(p0, p1)")
+private external fun wasmLibcUnixSolarishPthreadKill(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishSchedGetPriorityMin(p0)")
-private external fun wasmLibcUnixSolarishSchedGetPriorityMin(addon: JsAny?, p0: Int): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishSchedGetPriorityMin(p0)")
+private external fun wasmLibcUnixSolarishSchedGetPriorityMin(p0: Int): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishSchedGetPriorityMax(p0)")
-private external fun wasmLibcUnixSolarishSchedGetPriorityMax(addon: JsAny?, p0: Int): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishSchedGetPriorityMax(p0)")
+private external fun wasmLibcUnixSolarishSchedGetPriorityMax(p0: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishSchedGetparam(p0, p1)")
-private external fun wasmLibcUnixSolarishSchedGetparam(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishSchedGetparam(p0, p1)")
+private external fun wasmLibcUnixSolarishSchedGetparam(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishSchedSetparam(p0, p1)")
-private external fun wasmLibcUnixSolarishSchedSetparam(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishSchedSetparam(p0, p1)")
+private external fun wasmLibcUnixSolarishSchedSetparam(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishSchedGetscheduler(p0)")
-private external fun wasmLibcUnixSolarishSchedGetscheduler(addon: JsAny?, p0: Int): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishSchedGetscheduler(p0)")
+private external fun wasmLibcUnixSolarishSchedGetscheduler(p0: Int): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishSchedSetscheduler(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishSchedSetscheduler(addon: JsAny?, p0: Int, p1: Int, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishSchedSetscheduler(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishSchedSetscheduler(p0: Int, p1: Int, p2: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishSemUnlink(p0)")
-private external fun wasmLibcUnixSolarishSemUnlink(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishSemUnlink(p0)")
+private external fun wasmLibcUnixSolarishSemUnlink(p0: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishDaemon(p0, p1)")
-private external fun wasmLibcUnixSolarishDaemon(addon: JsAny?, p0: Int, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishDaemon(p0, p1)")
+private external fun wasmLibcUnixSolarishDaemon(p0: Int, p1: Int): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixSolarishGetpwnamR(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixSolarishGetpwnamR(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixSolarishGetpwnamR(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixSolarishGetpwnamR(p0: String, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixSolarishGetpwuidR(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixSolarishGetpwuidR(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixSolarishGetpwuidR(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixSolarishGetpwuidR(p0: Int, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishNativeGetpwentR(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishNativeGetpwentR(addon: JsAny?, p0: String, p1: String, p2: Int): String
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishNativeGetpwentR(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishNativeGetpwentR(p0: String, p1: String, p2: Int): String
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishNativeGetgrentR(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishNativeGetgrentR(addon: JsAny?, p0: String, p1: String, p2: Int): String
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishNativeGetgrentR(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishNativeGetgrentR(p0: String, p1: String, p2: Int): String
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishSigwait(p0, p1)")
-private external fun wasmLibcUnixSolarishSigwait(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishSigwait(p0, p1)")
+private external fun wasmLibcUnixSolarishSigwait(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishPthreadAtfork(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishPthreadAtfork(addon: JsAny?, p0: String, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishPthreadAtfork(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishPthreadAtfork(p0: String, p1: String, p2: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishGetgrgid(p0)")
-private external fun wasmLibcUnixSolarishGetgrgid(addon: JsAny?, p0: Int): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishGetgrgid(p0)")
+private external fun wasmLibcUnixSolarishGetgrgid(p0: Int): String
 
-@JsFun("(addon) => addon.libcUnixSolarishSetgrent()")
-private external fun wasmLibcUnixSolarishSetgrent(addon: JsAny?)
+@JsFun("() => globalThis.__km_napi_libc.libcUnixSolarishSetgrent()")
+private external fun wasmLibcUnixSolarishSetgrent()
 
-@JsFun("(addon) => addon.libcUnixSolarishEndgrent()")
-private external fun wasmLibcUnixSolarishEndgrent(addon: JsAny?)
+@JsFun("() => globalThis.__km_napi_libc.libcUnixSolarishEndgrent()")
+private external fun wasmLibcUnixSolarishEndgrent()
 
-@JsFun("(addon) => addon.libcUnixSolarishGetgrent()")
-private external fun wasmLibcUnixSolarishGetgrent(addon: JsAny?): String
+@JsFun("() => globalThis.__km_napi_libc.libcUnixSolarishGetgrent()")
+private external fun wasmLibcUnixSolarishGetgrent(): String
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPopen(p0, p1)")
-private external fun wasmLibcUnixSolarishPopen(addon: JsAny?, p0: String, p1: String): String
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPopen(p0, p1)")
+private external fun wasmLibcUnixSolarishPopen(p0: String, p1: String): String
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishDup3(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishDup3(addon: JsAny?, p0: Int, p1: Int, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishDup3(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishDup3(p0: Int, p1: Int, p2: Int): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishUname(p0)")
-private external fun wasmLibcUnixSolarishUname(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishUname(p0)")
+private external fun wasmLibcUnixSolarishUname(p0: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPipe2(p0, p1)")
-private external fun wasmLibcUnixSolarishPipe2(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPipe2(p0, p1)")
+private external fun wasmLibcUnixSolarishPipe2(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishMakeutx(p0)")
-private external fun wasmLibcUnixSolarishMakeutx(addon: JsAny?, p0: String): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishMakeutx(p0)")
+private external fun wasmLibcUnixSolarishMakeutx(p0: String): String
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishModutx(p0)")
-private external fun wasmLibcUnixSolarishModutx(addon: JsAny?, p0: String): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishModutx(p0)")
+private external fun wasmLibcUnixSolarishModutx(p0: String): String
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishUpdwtmpx(p0, p1)")
-private external fun wasmLibcUnixSolarishUpdwtmpx(addon: JsAny?, p0: String, p1: String)
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishUpdwtmpx(p0, p1)")
+private external fun wasmLibcUnixSolarishUpdwtmpx(p0: String, p1: String)
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishUtmpxname(p0)")
-private external fun wasmLibcUnixSolarishUtmpxname(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishUtmpxname(p0)")
+private external fun wasmLibcUnixSolarishUtmpxname(p0: String): Int
 
-@JsFun("(addon) => addon.libcUnixSolarishGetutxent()")
-private external fun wasmLibcUnixSolarishGetutxent(addon: JsAny?): String
+@JsFun("() => globalThis.__km_napi_libc.libcUnixSolarishGetutxent()")
+private external fun wasmLibcUnixSolarishGetutxent(): String
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishGetutxid(p0)")
-private external fun wasmLibcUnixSolarishGetutxid(addon: JsAny?, p0: String): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishGetutxid(p0)")
+private external fun wasmLibcUnixSolarishGetutxid(p0: String): String
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishGetutxline(p0)")
-private external fun wasmLibcUnixSolarishGetutxline(addon: JsAny?, p0: String): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishGetutxline(p0)")
+private external fun wasmLibcUnixSolarishGetutxline(p0: String): String
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishPututxline(p0)")
-private external fun wasmLibcUnixSolarishPututxline(addon: JsAny?, p0: String): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishPututxline(p0)")
+private external fun wasmLibcUnixSolarishPututxline(p0: String): String
 
-@JsFun("(addon) => addon.libcUnixSolarishSetutxent()")
-private external fun wasmLibcUnixSolarishSetutxent(addon: JsAny?)
+@JsFun("() => globalThis.__km_napi_libc.libcUnixSolarishSetutxent()")
+private external fun wasmLibcUnixSolarishSetutxent()
 
-@JsFun("(addon) => addon.libcUnixSolarishEndutxent()")
-private external fun wasmLibcUnixSolarishEndutxent(addon: JsAny?)
+@JsFun("() => globalThis.__km_napi_libc.libcUnixSolarishEndutxent()")
+private external fun wasmLibcUnixSolarishEndutxent()
 
-@JsFun("(addon) => addon.libcUnixSolarishEndutent()")
-private external fun wasmLibcUnixSolarishEndutent(addon: JsAny?)
+@JsFun("() => globalThis.__km_napi_libc.libcUnixSolarishEndutent()")
+private external fun wasmLibcUnixSolarishEndutent()
 
-@JsFun("(addon) => addon.libcUnixSolarishGetutent()")
-private external fun wasmLibcUnixSolarishGetutent(addon: JsAny?): String
+@JsFun("() => globalThis.__km_napi_libc.libcUnixSolarishGetutent()")
+private external fun wasmLibcUnixSolarishGetutent(): String
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishGetutid(p0)")
-private external fun wasmLibcUnixSolarishGetutid(addon: JsAny?, p0: String): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishGetutid(p0)")
+private external fun wasmLibcUnixSolarishGetutid(p0: String): String
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishGetutline(p0)")
-private external fun wasmLibcUnixSolarishGetutline(addon: JsAny?, p0: String): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishGetutline(p0)")
+private external fun wasmLibcUnixSolarishGetutline(p0: String): String
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishPututline(p0)")
-private external fun wasmLibcUnixSolarishPututline(addon: JsAny?, p0: String): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishPututline(p0)")
+private external fun wasmLibcUnixSolarishPututline(p0: String): String
 
-@JsFun("(addon) => addon.libcUnixSolarishSetutent()")
-private external fun wasmLibcUnixSolarishSetutent(addon: JsAny?)
+@JsFun("() => globalThis.__km_napi_libc.libcUnixSolarishSetutent()")
+private external fun wasmLibcUnixSolarishSetutent()
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishUtmpname(p0)")
-private external fun wasmLibcUnixSolarishUtmpname(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishUtmpname(p0)")
+private external fun wasmLibcUnixSolarishUtmpname(p0: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishGetutmp(p0, p1)")
-private external fun wasmLibcUnixSolarishGetutmp(addon: JsAny?, p0: String, p1: String)
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishGetutmp(p0, p1)")
+private external fun wasmLibcUnixSolarishGetutmp(p0: String, p1: String)
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishGetutmpx(p0, p1)")
-private external fun wasmLibcUnixSolarishGetutmpx(addon: JsAny?, p0: String, p1: String)
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishGetutmpx(p0, p1)")
+private external fun wasmLibcUnixSolarishGetutmpx(p0: String, p1: String)
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishUpdwtmp(p0, p1)")
-private external fun wasmLibcUnixSolarishUpdwtmp(addon: JsAny?, p0: String, p1: String)
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishUpdwtmp(p0, p1)")
+private external fun wasmLibcUnixSolarishUpdwtmp(p0: String, p1: String)
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishNtpAdjtime(p0)")
-private external fun wasmLibcUnixSolarishNtpAdjtime(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishNtpAdjtime(p0)")
+private external fun wasmLibcUnixSolarishNtpAdjtime(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishNtpGettime(p0)")
-private external fun wasmLibcUnixSolarishNtpGettime(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishNtpGettime(p0)")
+private external fun wasmLibcUnixSolarishNtpGettime(p0: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishTimerCreate(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishTimerCreate(addon: JsAny?, p0: Int, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishTimerCreate(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishTimerCreate(p0: Int, p1: String, p2: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishTimerDelete(p0)")
-private external fun wasmLibcUnixSolarishTimerDelete(addon: JsAny?, p0: Int): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishTimerDelete(p0)")
+private external fun wasmLibcUnixSolarishTimerDelete(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishTimerGetoverrun(p0)")
-private external fun wasmLibcUnixSolarishTimerGetoverrun(addon: JsAny?, p0: Int): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishTimerGetoverrun(p0)")
+private external fun wasmLibcUnixSolarishTimerGetoverrun(p0: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishTimerGettime(p0, p1)")
-private external fun wasmLibcUnixSolarishTimerGettime(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishTimerGettime(p0, p1)")
+private external fun wasmLibcUnixSolarishTimerGettime(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixSolarishTimerSettime(p0, p1, p2, p3)")
-private external fun wasmLibcUnixSolarishTimerSettime(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixSolarishTimerSettime(p0, p1, p2, p3)")
+private external fun wasmLibcUnixSolarishTimerSettime(p0: String, p1: Int, p2: String, p3: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishUcredGet(p0)")
-private external fun wasmLibcUnixSolarishUcredGet(addon: JsAny?, p0: Int): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishUcredGet(p0)")
+private external fun wasmLibcUnixSolarishUcredGet(p0: Int): String
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishGetpeerucred(p0, p1)")
-private external fun wasmLibcUnixSolarishGetpeerucred(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishGetpeerucred(p0, p1)")
+private external fun wasmLibcUnixSolarishGetpeerucred(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishUcredFree(p0)")
-private external fun wasmLibcUnixSolarishUcredFree(addon: JsAny?, p0: String)
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishUcredFree(p0)")
+private external fun wasmLibcUnixSolarishUcredFree(p0: String)
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishUcredGeteuid(p0)")
-private external fun wasmLibcUnixSolarishUcredGeteuid(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishUcredGeteuid(p0)")
+private external fun wasmLibcUnixSolarishUcredGeteuid(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishUcredGetruid(p0)")
-private external fun wasmLibcUnixSolarishUcredGetruid(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishUcredGetruid(p0)")
+private external fun wasmLibcUnixSolarishUcredGetruid(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishUcredGetsuid(p0)")
-private external fun wasmLibcUnixSolarishUcredGetsuid(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishUcredGetsuid(p0)")
+private external fun wasmLibcUnixSolarishUcredGetsuid(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishUcredGetegid(p0)")
-private external fun wasmLibcUnixSolarishUcredGetegid(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishUcredGetegid(p0)")
+private external fun wasmLibcUnixSolarishUcredGetegid(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishUcredGetrgid(p0)")
-private external fun wasmLibcUnixSolarishUcredGetrgid(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishUcredGetrgid(p0)")
+private external fun wasmLibcUnixSolarishUcredGetrgid(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishUcredGetsgid(p0)")
-private external fun wasmLibcUnixSolarishUcredGetsgid(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishUcredGetsgid(p0)")
+private external fun wasmLibcUnixSolarishUcredGetsgid(p0: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishUcredGetgroups(p0, p1)")
-private external fun wasmLibcUnixSolarishUcredGetgroups(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishUcredGetgroups(p0, p1)")
+private external fun wasmLibcUnixSolarishUcredGetgroups(p0: String, p1: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishUcredGetpid(p0)")
-private external fun wasmLibcUnixSolarishUcredGetpid(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishUcredGetpid(p0)")
+private external fun wasmLibcUnixSolarishUcredGetpid(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishUcredGetprojid(p0)")
-private external fun wasmLibcUnixSolarishUcredGetprojid(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishUcredGetprojid(p0)")
+private external fun wasmLibcUnixSolarishUcredGetprojid(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishUcredGetzoneid(p0)")
-private external fun wasmLibcUnixSolarishUcredGetzoneid(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishUcredGetzoneid(p0)")
+private external fun wasmLibcUnixSolarishUcredGetzoneid(p0: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishUcredGetpflags(p0, p1)")
-private external fun wasmLibcUnixSolarishUcredGetpflags(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishUcredGetpflags(p0, p1)")
+private external fun wasmLibcUnixSolarishUcredGetpflags(p0: String, p1: Int): Int
 
-@JsFun("(addon) => addon.libcUnixSolarishUcredSize()")
-private external fun wasmLibcUnixSolarishUcredSize(addon: JsAny?): String
+@JsFun("() => globalThis.__km_napi_libc.libcUnixSolarishUcredSize()")
+private external fun wasmLibcUnixSolarishUcredSize(): String
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishPsetCreate(p0)")
-private external fun wasmLibcUnixSolarishPsetCreate(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishPsetCreate(p0)")
+private external fun wasmLibcUnixSolarishPsetCreate(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishPsetDestroy(p0)")
-private external fun wasmLibcUnixSolarishPsetDestroy(addon: JsAny?, p0: Int): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishPsetDestroy(p0)")
+private external fun wasmLibcUnixSolarishPsetDestroy(p0: Int): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishPsetAssign(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishPsetAssign(addon: JsAny?, p0: Int, p1: Int, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishPsetAssign(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishPsetAssign(p0: Int, p1: Int, p2: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixSolarishPsetInfo(p0, p1, p2, p3)")
-private external fun wasmLibcUnixSolarishPsetInfo(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixSolarishPsetInfo(p0, p1, p2, p3)")
+private external fun wasmLibcUnixSolarishPsetInfo(p0: Int, p1: String, p2: String, p3: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixSolarishPsetBind(p0, p1, p2, p3)")
-private external fun wasmLibcUnixSolarishPsetBind(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: String): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixSolarishPsetBind(p0, p1, p2, p3)")
+private external fun wasmLibcUnixSolarishPsetBind(p0: Int, p1: Int, p2: Int, p3: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPsetList(p0, p1)")
-private external fun wasmLibcUnixSolarishPsetList(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPsetList(p0, p1)")
+private external fun wasmLibcUnixSolarishPsetList(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPsetSetattr(p0, p1)")
-private external fun wasmLibcUnixSolarishPsetSetattr(addon: JsAny?, p0: Int, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPsetSetattr(p0, p1)")
+private external fun wasmLibcUnixSolarishPsetSetattr(p0: Int, p1: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPsetGetattr(p0, p1)")
-private external fun wasmLibcUnixSolarishPsetGetattr(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPsetGetattr(p0, p1)")
+private external fun wasmLibcUnixSolarishPsetGetattr(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixSolarishProcessorBind(p0, p1, p2, p3)")
-private external fun wasmLibcUnixSolarishProcessorBind(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: String): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixSolarishProcessorBind(p0, p1, p2, p3)")
+private external fun wasmLibcUnixSolarishProcessorBind(p0: Int, p1: Int, p2: Int, p3: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishPOnline(p0, p1)")
-private external fun wasmLibcUnixSolarishPOnline(addon: JsAny?, p0: Int, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishPOnline(p0, p1)")
+private external fun wasmLibcUnixSolarishPOnline(p0: Int, p1: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishProcessorInfo(p0, p1)")
-private external fun wasmLibcUnixSolarishProcessorInfo(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishProcessorInfo(p0, p1)")
+private external fun wasmLibcUnixSolarishProcessorInfo(p0: Int, p1: String): Int
 
-@JsFun("(addon) => addon.libcUnixSolarishGetexecname()")
-private external fun wasmLibcUnixSolarishGetexecname(addon: JsAny?): String
+@JsFun("() => globalThis.__km_napi_libc.libcUnixSolarishGetexecname()")
+private external fun wasmLibcUnixSolarishGetexecname(): String
 
-@JsFun("(addon) => addon.libcUnixSolarishGethostid()")
-private external fun wasmLibcUnixSolarishGethostid(addon: JsAny?): String
+@JsFun("() => globalThis.__km_napi_libc.libcUnixSolarishGethostid()")
+private external fun wasmLibcUnixSolarishGethostid(): String
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishGetpflags(p0)")
-private external fun wasmLibcUnixSolarishGetpflags(addon: JsAny?, p0: Int): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishGetpflags(p0)")
+private external fun wasmLibcUnixSolarishGetpflags(p0: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishSetpflags(p0, p1)")
-private external fun wasmLibcUnixSolarishSetpflags(addon: JsAny?, p0: Int, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishSetpflags(p0, p1)")
+private external fun wasmLibcUnixSolarishSetpflags(p0: Int, p1: Int): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishSysinfo(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishSysinfo(addon: JsAny?, p0: Int, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishSysinfo(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishSysinfo(p0: Int, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixSolarishFaccessat(p0, p1, p2, p3)")
-private external fun wasmLibcUnixSolarishFaccessat(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: Int): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixSolarishFaccessat(p0, p1, p2, p3)")
+private external fun wasmLibcUnixSolarishFaccessat(p0: Int, p1: String, p2: Int, p3: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishDlIteratePhdr(p0, p1)")
-private external fun wasmLibcUnixSolarishDlIteratePhdr(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishDlIteratePhdr(p0, p1)")
+private external fun wasmLibcUnixSolarishDlIteratePhdr(p0: String, p1: String): Int
 
-@JsFun("(addon) => addon.libcUnixSolarishGetpagesize()")
-private external fun wasmLibcUnixSolarishGetpagesize(addon: JsAny?): Int
+@JsFun("() => globalThis.__km_napi_libc.libcUnixSolarishGetpagesize()")
+private external fun wasmLibcUnixSolarishGetpagesize(): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishGetpagesizes(p0, p1)")
-private external fun wasmLibcUnixSolarishGetpagesizes(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishGetpagesizes(p0, p1)")
+private external fun wasmLibcUnixSolarishGetpagesizes(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixSolarishMmapobj(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixSolarishMmapobj(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String, p4: String): Int
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixSolarishMmapobj(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixSolarishMmapobj(p0: Int, p1: Int, p2: String, p3: String, p4: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixSolarishMeminfo(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixSolarishMeminfo(addon: JsAny?, p0: String, p1: Int, p2: String, p3: Int, p4: String, p5: String): Int
+@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixSolarishMeminfo(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixSolarishMeminfo(p0: String, p1: Int, p2: String, p3: Int, p4: String, p5: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishStrsep(p0, p1)")
-private external fun wasmLibcUnixSolarishStrsep(addon: JsAny?, p0: String, p1: String): String
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishStrsep(p0, p1)")
+private external fun wasmLibcUnixSolarishStrsep(p0: String, p1: String): String
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishGetisax(p0, p1)")
-private external fun wasmLibcUnixSolarishGetisax(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishGetisax(p0, p1)")
+private external fun wasmLibcUnixSolarishGetisax(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishBacktrace(p0, p1)")
-private external fun wasmLibcUnixSolarishBacktrace(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishBacktrace(p0, p1)")
+private external fun wasmLibcUnixSolarishBacktrace(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishBacktraceSymbols(p0, p1)")
-private external fun wasmLibcUnixSolarishBacktraceSymbols(addon: JsAny?, p0: String, p1: Int): String
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishBacktraceSymbols(p0, p1)")
+private external fun wasmLibcUnixSolarishBacktraceSymbols(p0: String, p1: Int): String
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishBacktraceSymbolsFd(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishBacktraceSymbolsFd(addon: JsAny?, p0: String, p1: Int, p2: Int)
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishBacktraceSymbolsFd(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishBacktraceSymbolsFd(p0: String, p1: Int, p2: Int)
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixSolarishGetoptLong(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixSolarishGetoptLong(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixSolarishGetoptLong(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixSolarishGetoptLong(p0: Int, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(addon) => addon.libcUnixSolarishSync()")
-private external fun wasmLibcUnixSolarishSync(addon: JsAny?)
+@JsFun("() => globalThis.__km_napi_libc.libcUnixSolarishSync()")
+private external fun wasmLibcUnixSolarishSync()
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishAioCancel(p0, p1)")
-private external fun wasmLibcUnixSolarishAioCancel(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishAioCancel(p0, p1)")
+private external fun wasmLibcUnixSolarishAioCancel(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishAioError(p0)")
-private external fun wasmLibcUnixSolarishAioError(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishAioError(p0)")
+private external fun wasmLibcUnixSolarishAioError(p0: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishAioFsync(p0, p1)")
-private external fun wasmLibcUnixSolarishAioFsync(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishAioFsync(p0, p1)")
+private external fun wasmLibcUnixSolarishAioFsync(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishAioRead(p0)")
-private external fun wasmLibcUnixSolarishAioRead(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishAioRead(p0)")
+private external fun wasmLibcUnixSolarishAioRead(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishAioReturn(p0)")
-private external fun wasmLibcUnixSolarishAioReturn(addon: JsAny?, p0: String): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishAioReturn(p0)")
+private external fun wasmLibcUnixSolarishAioReturn(p0: String): String
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishAioSuspend(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishAioSuspend(addon: JsAny?, p0: String, p1: Int, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishAioSuspend(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishAioSuspend(p0: String, p1: Int, p2: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixSolarishAioWaitn(p0, p1, p2, p3)")
-private external fun wasmLibcUnixSolarishAioWaitn(addon: JsAny?, p0: String, p1: Int, p2: String, p3: String): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixSolarishAioWaitn(p0, p1, p2, p3)")
+private external fun wasmLibcUnixSolarishAioWaitn(p0: String, p1: Int, p2: String, p3: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishAioWrite(p0)")
-private external fun wasmLibcUnixSolarishAioWrite(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishAioWrite(p0)")
+private external fun wasmLibcUnixSolarishAioWrite(p0: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixSolarishLioListio(p0, p1, p2, p3)")
-private external fun wasmLibcUnixSolarishLioListio(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixSolarishLioListio(p0, p1, p2, p3)")
+private external fun wasmLibcUnixSolarishLioListio(p0: Int, p1: String, p2: Int, p3: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishExternMajor(p0, p1)")
-private external fun wasmLibcUnixSolarishExternMajor(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishMajor(p0, p1)")
+private external fun wasmLibcUnixSolarishMajor(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishExternMinor(p0, p1)")
-private external fun wasmLibcUnixSolarishExternMinor(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishMinor(p0, p1)")
+private external fun wasmLibcUnixSolarishMinor(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishExternMakedev(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishExternMakedev(addon: JsAny?, p0: Int, p1: Int, p2: Int): String
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishMakedev(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishMakedev(p0: Int, p1: Int, p2: Int): String
 
-@JsFun("(addon) => addon.libcUnixSolarishArc4random()")
-private external fun wasmLibcUnixSolarishArc4random(addon: JsAny?): Int
+@JsFun("() => globalThis.__km_napi_libc.libcUnixSolarishArc4random()")
+private external fun wasmLibcUnixSolarishArc4random(): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishArc4randomBuf(p0, p1)")
-private external fun wasmLibcUnixSolarishArc4randomBuf(addon: JsAny?, p0: String, p1: String)
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishArc4randomBuf(p0, p1)")
+private external fun wasmLibcUnixSolarishArc4randomBuf(p0: String, p1: String)
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishArc4randomUniform(p0)")
-private external fun wasmLibcUnixSolarishArc4randomUniform(addon: JsAny?, p0: Int): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishArc4randomUniform(p0)")
+private external fun wasmLibcUnixSolarishArc4randomUniform(p0: Int): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishSecureGetenv(p0)")
-private external fun wasmLibcUnixSolarishSecureGetenv(addon: JsAny?, p0: String): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishSecureGetenv(p0)")
+private external fun wasmLibcUnixSolarishSecureGetenv(p0: String): String
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixSolarishStrftime(p0, p1, p2, p3)")
-private external fun wasmLibcUnixSolarishStrftime(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): String
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixSolarishStrftime(p0, p1, p2, p3)")
+private external fun wasmLibcUnixSolarishStrftime(p0: String, p1: String, p2: String, p3: String): String
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixSolarishStrftimeL(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixSolarishStrftimeL(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String): String
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixSolarishStrftimeL(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixSolarishStrftimeL(p0: String, p1: String, p2: String, p3: String, p4: String): String
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixSolarishSendfile(p0, p1, p2, p3)")
-private external fun wasmLibcUnixSolarishSendfile(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String): String
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixSolarishSendfile(p0, p1, p2, p3)")
+private external fun wasmLibcUnixSolarishSendfile(p0: Int, p1: Int, p2: String, p3: String): String
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixSolarishSendfilev(p0, p1, p2, p3)")
-private external fun wasmLibcUnixSolarishSendfilev(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String): String
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixSolarishSendfilev(p0, p1, p2, p3)")
+private external fun wasmLibcUnixSolarishSendfilev(p0: Int, p1: String, p2: Int, p3: String): String
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishLgrpInit(p0)")
-private external fun wasmLibcUnixSolarishLgrpInit(addon: JsAny?, p0: Int): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishLgrpInit(p0)")
+private external fun wasmLibcUnixSolarishLgrpInit(p0: Int): String
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishLgrpFini(p0)")
-private external fun wasmLibcUnixSolarishLgrpFini(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishLgrpFini(p0)")
+private external fun wasmLibcUnixSolarishLgrpFini(p0: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixSolarishLgrpAffinityGet(p0, p1, p2)")
-private external fun wasmLibcUnixSolarishLgrpAffinityGet(addon: JsAny?, p0: Int, p1: Int, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixSolarishLgrpAffinityGet(p0, p1, p2)")
+private external fun wasmLibcUnixSolarishLgrpAffinityGet(p0: Int, p1: Int, p2: Int): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixSolarishLgrpAffinitySet(p0, p1, p2, p3)")
-private external fun wasmLibcUnixSolarishLgrpAffinitySet(addon: JsAny?, p0: Int, p1: Int, p2: Int, p3: Int): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixSolarishLgrpAffinitySet(p0, p1, p2, p3)")
+private external fun wasmLibcUnixSolarishLgrpAffinitySet(p0: Int, p1: Int, p2: Int, p3: Int): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixSolarishLgrpCpus(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixSolarishLgrpCpus(addon: JsAny?, p0: String, p1: Int, p2: String, p3: Int, p4: Int): Int
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixSolarishLgrpCpus(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixSolarishLgrpCpus(p0: String, p1: Int, p2: String, p3: Int, p4: Int): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixSolarishLgrpMemSize(p0, p1, p2, p3)")
-private external fun wasmLibcUnixSolarishLgrpMemSize(addon: JsAny?, p0: String, p1: Int, p2: Int, p3: Int): String
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixSolarishLgrpMemSize(p0, p1, p2, p3)")
+private external fun wasmLibcUnixSolarishLgrpMemSize(p0: String, p1: Int, p2: Int, p3: Int): String
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishLgrpNlgrps(p0)")
-private external fun wasmLibcUnixSolarishLgrpNlgrps(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishLgrpNlgrps(p0)")
+private external fun wasmLibcUnixSolarishLgrpNlgrps(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishLgrpView(p0)")
-private external fun wasmLibcUnixSolarishLgrpView(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishLgrpView(p0)")
+private external fun wasmLibcUnixSolarishLgrpView(p0: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixSolarishLgrpHome(p0, p1)")
-private external fun wasmLibcUnixSolarishLgrpHome(addon: JsAny?, p0: Int, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixSolarishLgrpHome(p0, p1)")
+private external fun wasmLibcUnixSolarishLgrpHome(p0: Int, p1: Int): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishLgrpVersion(p0)")
-private external fun wasmLibcUnixSolarishLgrpVersion(addon: JsAny?, p0: Int): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishLgrpVersion(p0)")
+private external fun wasmLibcUnixSolarishLgrpVersion(p0: Int): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixSolarishLgrpResources(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixSolarishLgrpResources(addon: JsAny?, p0: String, p1: Int, p2: String, p3: Int, p4: Int): Int
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixSolarishLgrpResources(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixSolarishLgrpResources(p0: String, p1: Int, p2: String, p3: Int, p4: Int): Int
 
-@JsFun("(addon, p0) => addon.libcUnixSolarishLgrpRoot(p0)")
-private external fun wasmLibcUnixSolarishLgrpRoot(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixSolarishLgrpRoot(p0)")
+private external fun wasmLibcUnixSolarishLgrpRoot(p0: String): Int
 
 public actual fun getrlimit(resource: CInt, rlim: MutPtr): CInt =
-    wasmLibcUnixSolarishGetrlimit(unixSolarishNapiAddon, resource, rlim.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishGetrlimit(resource, rlim.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun setrlimit(resource: CInt, rlim: ConstPtr): CInt =
-    wasmLibcUnixSolarishSetrlimit(unixSolarishNapiAddon, resource, rlim.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishSetrlimit(resource, rlim.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    wasmLibcUnixSolarishStrerrorR(unixSolarishNapiAddon, errnum, buf.rawAddress.toString(), buflen.toLong().toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishStrerrorR(errnum, buf.rawAddress.toString(), buflen.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun semDestroy(sem: MutPtr): CInt =
-    wasmLibcUnixSolarishSemDestroy(unixSolarishNapiAddon, sem.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishSemDestroy(sem.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun semInit(sem: MutPtr, pshared: CInt, value: CUint): CInt =
-    wasmLibcUnixSolarishSemInit(unixSolarishNapiAddon, sem.rawAddress.toString(), pshared, value.toInt())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishSemInit(sem.rawAddress.toString(), pshared, value.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun abs(i: CInt): CInt =
-    wasmLibcUnixSolarishAbs(unixSolarishNapiAddon, i)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishAbs(i) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun acct(filename: ConstPtr): CInt =
-    wasmLibcUnixSolarishAcct(unixSolarishNapiAddon, filename.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishAcct(filename.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun dirfd(dirp: MutPtr): CInt =
-    wasmLibcUnixSolarishDirfd(unixSolarishNapiAddon, dirp.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishDirfd(dirp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun labs(i: CLong): CLong =
-    wasmLibcUnixSolarishLabs(unixSolarishNapiAddon, i.toString()).toLong()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishLabs(i.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun rand(): CInt =
-    wasmLibcUnixSolarishRand(unixSolarishNapiAddon)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishRand() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun srand(seed: CUint) {
-    wasmLibcUnixSolarishSrand(unixSolarishNapiAddon, seed.toInt())
+    if (unixSolarishNapiAvailable) {
+        wasmLibcUnixSolarishSrand(seed.toInt())
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun getentropy(buf: MutPtr, buflen: SizeT): CInt =
-    wasmLibcUnixSolarishGetentropy(unixSolarishNapiAddon, buf.rawAddress.toString(), buflen.toLong().toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishGetentropy(buf.rawAddress.toString(), buflen.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getrandom(bbuf: MutPtr, buflen: SizeT, flags: CUint): SsizeT =
-    wasmLibcUnixSolarishGetrandom(unixSolarishNapiAddon, bbuf.rawAddress.toString(), buflen.toLong().toString(), flags.toInt()).toLong()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishGetrandom(bbuf.rawAddress.toString(), buflen.toString(), flags.toInt()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    wasmLibcUnixSolarishGettimeofday(unixSolarishNapiAddon, tp.rawAddress.toString(), tz.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishGettimeofday(tp.rawAddress.toString(), tz.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun settimeofday(tp: ConstPtr, tz: ConstPtr): CInt =
-    wasmLibcUnixSolarishSettimeofday(unixSolarishNapiAddon, tp.rawAddress.toString(), tz.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishSettimeofday(tp.rawAddress.toString(), tz.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getifaddrs(ifap: MutPtr): CInt =
-    wasmLibcUnixSolarishGetifaddrs(unixSolarishNapiAddon, ifap.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishGetifaddrs(ifap.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun freeifaddrs(ifa: MutPtr) {
-    wasmLibcUnixSolarishFreeifaddrs(unixSolarishNapiAddon, ifa.rawAddress.toString())
+    if (unixSolarishNapiAvailable) {
+        wasmLibcUnixSolarishFreeifaddrs(ifa.rawAddress.toString())
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun stackGetbounds(sp: MutPtr): CInt =
-    wasmLibcUnixSolarishStackGetbounds(unixSolarishNapiAddon, sp.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishStackGetbounds(sp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getgrouplist(name: ConstPtr, basegid: GidT, groups: MutPtr, ngroups: MutPtr): CInt =
-    wasmLibcUnixSolarishGetgrouplist(unixSolarishNapiAddon, name.rawAddress.toString(), basegid.toInt(), groups.rawAddress.toString(), ngroups.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishGetgrouplist(name.rawAddress.toString(), basegid.toInt(), groups.rawAddress.toString(), ngroups.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun initgroups(name: ConstPtr, basegid: GidT): CInt =
-    wasmLibcUnixSolarishInitgroups(unixSolarishNapiAddon, name.rawAddress.toString(), basegid.toInt())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishInitgroups(name.rawAddress.toString(), basegid.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun setgroups(ngroups: CInt, ptr: ConstPtr): CInt =
-    wasmLibcUnixSolarishSetgroups(unixSolarishNapiAddon, ngroups, ptr.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishSetgroups(ngroups, ptr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ioctl(fildes: CInt, request: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcUnixSolarishIoctl(unixSolarishNapiAddon, fildes, request, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishIoctl(fildes, request, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    wasmLibcUnixSolarishMprotect(unixSolarishNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishMprotect(addr.rawAddress.toString(), len.toString(), prot) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun errno(): MutPtr =
-    MutPtr(wasmLibcUnixSolarishErrno(unixSolarishNapiAddon).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishErrno().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun clockGetres(clkId: ClockidT, tp: MutPtr): CInt =
-    wasmLibcUnixSolarishClockGetres(unixSolarishNapiAddon, clkId, tp.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishClockGetres(clkId, tp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun clockGettime(clkId: ClockidT, tp: MutPtr): CInt =
-    wasmLibcUnixSolarishClockGettime(unixSolarishNapiAddon, clkId, tp.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishClockGettime(clkId, tp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun clockNanosleep(clkId: ClockidT, flags: CInt, rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    wasmLibcUnixSolarishClockNanosleep(unixSolarishNapiAddon, clkId, flags, rqtp.rawAddress.toString(), rmtp.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishClockNanosleep(clkId, flags, rqtp.rawAddress.toString(), rmtp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun clockSettime(clkId: ClockidT, tp: ConstPtr): CInt =
-    wasmLibcUnixSolarishClockSettime(unixSolarishNapiAddon, clkId, tp.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishClockSettime(clkId, tp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostlen: SocklenT, serv: MutPtr, servlen: SocklenT, flags: CInt): CInt =
-    wasmLibcUnixSolarishGetnameinfo(unixSolarishNapiAddon, sa.rawAddress.toString(), salen.toInt(), host.rawAddress.toString(), hostlen.toInt(), serv.rawAddress.toString(), servlen.toInt(), flags)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishGetnameinfo(sa.rawAddress.toString(), salen.toInt(), host.rawAddress.toString(), hostlen.toInt(), serv.rawAddress.toString(), servlen.toInt(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun setpwent() {
-    wasmLibcUnixSolarishSetpwent(unixSolarishNapiAddon)
+    if (unixSolarishNapiAvailable) {
+        wasmLibcUnixSolarishSetpwent()
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun endpwent() {
-    wasmLibcUnixSolarishEndpwent(unixSolarishNapiAddon)
+    if (unixSolarishNapiAvailable) {
+        wasmLibcUnixSolarishEndpwent()
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun getpwent(): MutPtr =
-    MutPtr(wasmLibcUnixSolarishGetpwent(unixSolarishNapiAddon).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishGetpwent().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun fdatasync(fd: CInt): CInt =
-    wasmLibcUnixSolarishFdatasync(unixSolarishNapiAddon, fd)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishFdatasync(fd) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun nlLanginfoL(item: NlItem, locale: LocaleT): MutPtr =
-    MutPtr(wasmLibcUnixSolarishNlLanginfoL(unixSolarishNapiAddon, item, locale.rawAddress.toString()).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishNlLanginfoL(item, locale.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun duplocale(base: LocaleT): LocaleT =
-    MutPtr(wasmLibcUnixSolarishDuplocale(unixSolarishNapiAddon, base.rawAddress.toString()).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishDuplocale(base.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun freelocale(loc: LocaleT) {
-    wasmLibcUnixSolarishFreelocale(unixSolarishNapiAddon, loc.rawAddress.toString())
+    if (unixSolarishNapiAvailable) {
+        wasmLibcUnixSolarishFreelocale(loc.rawAddress.toString())
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun newlocale(mask: CInt, locale: ConstPtr, base: LocaleT): LocaleT =
-    MutPtr(wasmLibcUnixSolarishNewlocale(unixSolarishNapiAddon, mask, locale.rawAddress.toString(), base.rawAddress.toString()).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishNewlocale(mask, locale.rawAddress.toString(), base.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun uselocale(loc: LocaleT): LocaleT =
-    MutPtr(wasmLibcUnixSolarishUselocale(unixSolarishNapiAddon, loc.rawAddress.toString()).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishUselocale(loc.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getprogname(): ConstPtr =
-    ConstPtr(wasmLibcUnixSolarishGetprogname(unixSolarishNapiAddon).toLong())
+    if (unixSolarishNapiAvailable) ConstPtr(wasmLibcUnixSolarishGetprogname().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun setprogname(name: ConstPtr) {
-    wasmLibcUnixSolarishSetprogname(unixSolarishNapiAddon, name.rawAddress.toString())
+    if (unixSolarishNapiAvailable) {
+        wasmLibcUnixSolarishSetprogname(name.rawAddress.toString())
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun getloadavg(loadavg: MutPtr, nelem: CInt): CInt =
-    wasmLibcUnixSolarishGetloadavg(unixSolarishNapiAddon, loadavg.rawAddress.toString(), nelem)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishGetloadavg(loadavg.rawAddress.toString(), nelem) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getpriority(which: CInt, who: CInt): CInt =
-    wasmLibcUnixSolarishGetpriority(unixSolarishNapiAddon, which, who)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishGetpriority(which, who) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun setpriority(which: CInt, who: CInt, prio: CInt): CInt =
-    wasmLibcUnixSolarishSetpriority(unixSolarishNapiAddon, which, who, prio)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishSetpriority(which, who, prio) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mknodat(dirfd: CInt, pathname: ConstPtr, mode: ModeT, dev: DevT): CInt =
-    wasmLibcUnixSolarishMknodat(unixSolarishNapiAddon, dirfd, pathname.rawAddress.toString(), mode.toInt(), dev.toLong().toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishMknodat(dirfd, pathname.rawAddress.toString(), mode.toInt(), dev.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mkfifoat(dirfd: CInt, pathname: ConstPtr, mode: ModeT): CInt =
-    wasmLibcUnixSolarishMkfifoat(unixSolarishNapiAddon, dirfd, pathname.rawAddress.toString(), mode.toInt())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishMkfifoat(dirfd, pathname.rawAddress.toString(), mode.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun sethostname(name: ConstPtr, len: CInt): CInt =
-    wasmLibcUnixSolarishSethostname(unixSolarishNapiAddon, name.rawAddress.toString(), len)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishSethostname(name.rawAddress.toString(), len) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ifNameindex(): MutPtr =
-    MutPtr(wasmLibcUnixSolarishIfNameindex(unixSolarishNapiAddon).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishIfNameindex().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ifFreenameindex(ptr: MutPtr) {
-    wasmLibcUnixSolarishIfFreenameindex(unixSolarishNapiAddon, ptr.rawAddress.toString())
+    if (unixSolarishNapiAvailable) {
+        wasmLibcUnixSolarishIfFreenameindex(ptr.rawAddress.toString())
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
-public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    wasmLibcUnixSolarishPthreadCreate(unixSolarishNapiAddon, native.rawAddress.toString(), attr.rawAddress.toString(), f.rawAddress.toString(), value.rawAddress.toString())
+public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt =
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPthreadCreate(native.rawAddress.toString(), attr.rawAddress.toString(), 0L.toString(), value.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadAttrGetstack(attr: ConstPtr, stackaddr: MutPtr, stacksize: MutPtr): CInt =
-    wasmLibcUnixSolarishPthreadAttrGetstack(unixSolarishNapiAddon, attr.rawAddress.toString(), stackaddr.rawAddress.toString(), stacksize.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPthreadAttrGetstack(attr.rawAddress.toString(), stackaddr.rawAddress.toString(), stacksize.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadCondattrGetclock(attr: ConstPtr, clockId: MutPtr): CInt =
-    wasmLibcUnixSolarishPthreadCondattrGetclock(unixSolarishNapiAddon, attr.rawAddress.toString(), clockId.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPthreadCondattrGetclock(attr.rawAddress.toString(), clockId.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    wasmLibcUnixSolarishPthreadCondattrSetclock(unixSolarishNapiAddon, attr.rawAddress.toString(), clockId)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPthreadCondattrSetclock(attr.rawAddress.toString(), clockId) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun semTimedwait(sem: MutPtr, abstime: ConstPtr): CInt =
-    wasmLibcUnixSolarishSemTimedwait(unixSolarishNapiAddon, sem.rawAddress.toString(), abstime.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishSemTimedwait(sem.rawAddress.toString(), abstime.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun semGetvalue(sem: MutPtr, sval: MutPtr): CInt =
-    wasmLibcUnixSolarishSemGetvalue(unixSolarishNapiAddon, sem.rawAddress.toString(), sval.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishSemGetvalue(sem.rawAddress.toString(), sval.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadMutexTimedlock(lock: MutPtr, abstime: ConstPtr): CInt =
-    wasmLibcUnixSolarishPthreadMutexTimedlock(unixSolarishNapiAddon, lock.rawAddress.toString(), abstime.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPthreadMutexTimedlock(lock.rawAddress.toString(), abstime.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadGetnameNp(tid: PthreadT, name: MutPtr, len: SizeT): CInt =
-    wasmLibcUnixSolarishPthreadGetnameNp(unixSolarishNapiAddon, tid.toInt(), name.rawAddress.toString(), len.toLong().toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPthreadGetnameNp(tid.toLong().toString(), name.rawAddress.toString(), len.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadSetnameNp(tid: PthreadT, name: ConstPtr): CInt =
-    wasmLibcUnixSolarishPthreadSetnameNp(unixSolarishNapiAddon, tid.toInt(), name.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPthreadSetnameNp(tid.toLong().toString(), name.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun waitid(idtype: IdtypeT, id: IdT, infop: MutPtr, options: CInt): CInt =
-    wasmLibcUnixSolarishWaitid(unixSolarishNapiAddon, idtype.toInt(), id, infop.rawAddress.toString(), options)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishWaitid(idtype.toInt(), id, infop.rawAddress.toString(), options) else throw UnsupportedOperationException("Native FFI addon is not available")
 
-public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
-    wasmLibcUnixSolarishGlob(unixSolarishNapiAddon, pattern.rawAddress.toString(), flags, (errfunc?.rawAddress ?: 0L).toString(), pglob.rawAddress.toString())
+public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: GlobErrfuncCallback?, pglob: MutPtr): CInt =
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishGlob(pattern.rawAddress.toString(), flags, 0L.toString(), pglob.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun globfree(pglob: MutPtr) {
-    wasmLibcUnixSolarishGlobfree(unixSolarishNapiAddon, pglob.rawAddress.toString())
+    if (unixSolarishNapiAvailable) {
+        wasmLibcUnixSolarishGlobfree(pglob.rawAddress.toString())
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun posixFallocate(fd: CInt, offset: OffT, len: OffT): CInt =
-    wasmLibcUnixSolarishPosixFallocate(unixSolarishNapiAddon, fd, offset.toString(), len.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixFallocate(fd, offset.toString(), len.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixMadvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    wasmLibcUnixSolarishPosixMadvise(unixSolarishNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), advice)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixMadvise(addr.rawAddress.toString(), len.toString(), advice) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawn(pid: MutPtr, path: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcUnixSolarishPosixSpawn(unixSolarishNapiAddon, pid.rawAddress.toString(), path.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixSpawn(pid.rawAddress.toString(), path.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnp(pid: MutPtr, file: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcUnixSolarishPosixSpawnp(unixSolarishNapiAddon, pid.rawAddress.toString(), file.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixSpawnp(pid.rawAddress.toString(), file.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnFileActionsInit(fileActions: MutPtr): CInt =
-    wasmLibcUnixSolarishPosixSpawnFileActionsInit(unixSolarishNapiAddon, fileActions.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixSpawnFileActionsInit(fileActions.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnFileActionsDestroy(fileActions: MutPtr): CInt =
-    wasmLibcUnixSolarishPosixSpawnFileActionsDestroy(unixSolarishNapiAddon, fileActions.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixSpawnFileActionsDestroy(fileActions.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnFileActionsAddopen(fileActions: MutPtr, fildes: CInt, path: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    wasmLibcUnixSolarishPosixSpawnFileActionsAddopen(unixSolarishNapiAddon, fileActions.rawAddress.toString(), fildes, path.rawAddress.toString(), oflag, mode.toInt())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixSpawnFileActionsAddopen(fileActions.rawAddress.toString(), fildes, path.rawAddress.toString(), oflag, mode.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnFileActionsAddclose(fileActions: MutPtr, fildes: CInt): CInt =
-    wasmLibcUnixSolarishPosixSpawnFileActionsAddclose(unixSolarishNapiAddon, fileActions.rawAddress.toString(), fildes)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixSpawnFileActionsAddclose(fileActions.rawAddress.toString(), fildes) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnFileActionsAdddup2(fileActions: MutPtr, fildes: CInt, newfildes: CInt): CInt =
-    wasmLibcUnixSolarishPosixSpawnFileActionsAdddup2(unixSolarishNapiAddon, fileActions.rawAddress.toString(), fildes, newfildes)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixSpawnFileActionsAdddup2(fileActions.rawAddress.toString(), fildes, newfildes) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnFileActionsAddclosefromNp(fileActions: MutPtr, lowfiledes: CInt): CInt =
-    wasmLibcUnixSolarishPosixSpawnFileActionsAddclosefromNp(unixSolarishNapiAddon, fileActions.rawAddress.toString(), lowfiledes)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixSpawnFileActionsAddclosefromNp(fileActions.rawAddress.toString(), lowfiledes) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnFileActionsAddchdir(fileActions: MutPtr, path: ConstPtr): CInt =
-    wasmLibcUnixSolarishPosixSpawnFileActionsAddchdir(unixSolarishNapiAddon, fileActions.rawAddress.toString(), path.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixSpawnFileActionsAddchdir(fileActions.rawAddress.toString(), path.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnFileActionsAddchdirNp(fileActions: MutPtr, path: ConstPtr): CInt =
-    wasmLibcUnixSolarishPosixSpawnFileActionsAddchdirNp(unixSolarishNapiAddon, fileActions.rawAddress.toString(), path.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixSpawnFileActionsAddchdirNp(fileActions.rawAddress.toString(), path.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnFileActionsAddfchdir(fileActions: MutPtr, fd: CInt): CInt =
-    wasmLibcUnixSolarishPosixSpawnFileActionsAddfchdir(unixSolarishNapiAddon, fileActions.rawAddress.toString(), fd)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixSpawnFileActionsAddfchdir(fileActions.rawAddress.toString(), fd) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrInit(attr: MutPtr): CInt =
-    wasmLibcUnixSolarishPosixSpawnattrInit(unixSolarishNapiAddon, attr.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixSpawnattrInit(attr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrDestroy(attr: MutPtr): CInt =
-    wasmLibcUnixSolarishPosixSpawnattrDestroy(unixSolarishNapiAddon, attr.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixSpawnattrDestroy(attr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrSetflags(attr: MutPtr, flags: CShort): CInt =
-    wasmLibcUnixSolarishPosixSpawnattrSetflags(unixSolarishNapiAddon, attr.rawAddress.toString(), flags.toInt())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixSpawnattrSetflags(attr.rawAddress.toString(), flags.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrGetflags(attr: ConstPtr, flags: MutPtr): CInt =
-    wasmLibcUnixSolarishPosixSpawnattrGetflags(unixSolarishNapiAddon, attr.rawAddress.toString(), flags.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixSpawnattrGetflags(attr.rawAddress.toString(), flags.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrSetpgroup(attr: MutPtr, pgroup: PidT): CInt =
-    wasmLibcUnixSolarishPosixSpawnattrSetpgroup(unixSolarishNapiAddon, attr.rawAddress.toString(), pgroup)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixSpawnattrSetpgroup(attr.rawAddress.toString(), pgroup) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrGetpgroup(attr: ConstPtr, pgroup: MutPtr): CInt =
-    wasmLibcUnixSolarishPosixSpawnattrGetpgroup(unixSolarishNapiAddon, attr.rawAddress.toString(), pgroup.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixSpawnattrGetpgroup(attr.rawAddress.toString(), pgroup.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrSetschedparam(attr: MutPtr, param: ConstPtr): CInt =
-    wasmLibcUnixSolarishPosixSpawnattrSetschedparam(unixSolarishNapiAddon, attr.rawAddress.toString(), param.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixSpawnattrSetschedparam(attr.rawAddress.toString(), param.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrGetschedparam(attr: ConstPtr, param: MutPtr): CInt =
-    wasmLibcUnixSolarishPosixSpawnattrGetschedparam(unixSolarishNapiAddon, attr.rawAddress.toString(), param.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixSpawnattrGetschedparam(attr.rawAddress.toString(), param.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrSetschedpolicy(attr: MutPtr, policy: CInt): CInt =
-    wasmLibcUnixSolarishPosixSpawnattrSetschedpolicy(unixSolarishNapiAddon, attr.rawAddress.toString(), policy)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixSpawnattrSetschedpolicy(attr.rawAddress.toString(), policy) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrGetschedpolicy(attr: ConstPtr, policy: MutPtr): CInt =
-    wasmLibcUnixSolarishPosixSpawnattrGetschedpolicy(unixSolarishNapiAddon, attr.rawAddress.toString(), policy.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixSpawnattrGetschedpolicy(attr.rawAddress.toString(), policy.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrSetsigdefault(attr: MutPtr, sigdefault: ConstPtr): CInt =
-    wasmLibcUnixSolarishPosixSpawnattrSetsigdefault(unixSolarishNapiAddon, attr.rawAddress.toString(), sigdefault.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixSpawnattrSetsigdefault(attr.rawAddress.toString(), sigdefault.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrGetsigdefault(attr: ConstPtr, sigdefault: MutPtr): CInt =
-    wasmLibcUnixSolarishPosixSpawnattrGetsigdefault(unixSolarishNapiAddon, attr.rawAddress.toString(), sigdefault.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixSpawnattrGetsigdefault(attr.rawAddress.toString(), sigdefault.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrSetsigignoreNp(attr: MutPtr, sigignore: ConstPtr): CInt =
-    wasmLibcUnixSolarishPosixSpawnattrSetsigignoreNp(unixSolarishNapiAddon, attr.rawAddress.toString(), sigignore.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixSpawnattrSetsigignoreNp(attr.rawAddress.toString(), sigignore.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrGetsigignoreNp(attr: ConstPtr, sigignore: MutPtr): CInt =
-    wasmLibcUnixSolarishPosixSpawnattrGetsigignoreNp(unixSolarishNapiAddon, attr.rawAddress.toString(), sigignore.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixSpawnattrGetsigignoreNp(attr.rawAddress.toString(), sigignore.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrSetsigmask(attr: MutPtr, sigmask: ConstPtr): CInt =
-    wasmLibcUnixSolarishPosixSpawnattrSetsigmask(unixSolarishNapiAddon, attr.rawAddress.toString(), sigmask.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixSpawnattrSetsigmask(attr.rawAddress.toString(), sigmask.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrGetsigmask(attr: ConstPtr, sigmask: MutPtr): CInt =
-    wasmLibcUnixSolarishPosixSpawnattrGetsigmask(unixSolarishNapiAddon, attr.rawAddress.toString(), sigmask.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPosixSpawnattrGetsigmask(attr.rawAddress.toString(), sigmask.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun shmat(shmid: CInt, shmaddr: ConstPtr, shmflg: CInt): MutPtr =
-    MutPtr(wasmLibcUnixSolarishShmat(unixSolarishNapiAddon, shmid, shmaddr.rawAddress.toString(), shmflg).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishShmat(shmid, shmaddr.rawAddress.toString(), shmflg).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun shmctl(shmid: CInt, cmd: CInt, buf: MutPtr): CInt =
-    wasmLibcUnixSolarishShmctl(unixSolarishNapiAddon, shmid, cmd, buf.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishShmctl(shmid, cmd, buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun shmdt(shmaddr: ConstPtr): CInt =
-    wasmLibcUnixSolarishShmdt(unixSolarishNapiAddon, shmaddr.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishShmdt(shmaddr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun shmget(key: KeyT, size: SizeT, shmflg: CInt): CInt =
-    wasmLibcUnixSolarishShmget(unixSolarishNapiAddon, key, size.toLong().toString(), shmflg)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishShmget(key, size.toString(), shmflg) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun shmOpen(name: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    wasmLibcUnixSolarishShmOpen(unixSolarishNapiAddon, name.rawAddress.toString(), oflag, mode.toInt())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishShmOpen(name.rawAddress.toString(), oflag, mode.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun shmUnlink(name: ConstPtr): CInt =
-    wasmLibcUnixSolarishShmUnlink(unixSolarishNapiAddon, name.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishShmUnlink(name.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun seekdir(dirp: MutPtr, loc: CLong) {
-    wasmLibcUnixSolarishSeekdir(unixSolarishNapiAddon, dirp.rawAddress.toString(), loc.toString())
+    if (unixSolarishNapiAvailable) {
+        wasmLibcUnixSolarishSeekdir(dirp.rawAddress.toString(), loc.toString())
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun telldir(dirp: MutPtr): CLong =
-    wasmLibcUnixSolarishTelldir(unixSolarishNapiAddon, dirp.rawAddress.toString()).toLong()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishTelldir(dirp.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun madvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    wasmLibcUnixSolarishMadvise(unixSolarishNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), advice)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishMadvise(addr.rawAddress.toString(), len.toString(), advice) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun msync(addr: MutPtr, len: SizeT, flags: CInt): CInt =
-    wasmLibcUnixSolarishMsync(unixSolarishNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), flags)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishMsync(addr.rawAddress.toString(), len.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun memalign(align: SizeT, size: SizeT): MutPtr =
-    MutPtr(wasmLibcUnixSolarishMemalign(unixSolarishNapiAddon, align.toLong().toString(), size.toLong().toString()).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishMemalign(align.toString(), size.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun recvfrom(socket: CInt, buf: MutPtr, len: SizeT, flags: CInt, addr: MutPtr, addrlen: MutPtr): SsizeT =
-    wasmLibcUnixSolarishRecvfrom(unixSolarishNapiAddon, socket, buf.rawAddress.toString(), len.toLong().toString(), flags, addr.rawAddress.toString(), addrlen.rawAddress.toString()).toLong()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishRecvfrom(socket, buf.rawAddress.toString(), len.toString(), flags, addr.rawAddress.toString(), addrlen.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mkstemps(template: MutPtr, suffixlen: CInt): CInt =
-    wasmLibcUnixSolarishMkstemps(unixSolarishNapiAddon, template.rawAddress.toString(), suffixlen)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishMkstemps(template.rawAddress.toString(), suffixlen) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun futimesat(fd: CInt, path: ConstPtr, times: ConstPtr): CInt =
-    wasmLibcUnixSolarishFutimesat(unixSolarishNapiAddon, fd, path.rawAddress.toString(), times.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishFutimesat(fd, path.rawAddress.toString(), times.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun futimens(dirfd: CInt, times: ConstPtr): CInt =
-    wasmLibcUnixSolarishFutimens(unixSolarishNapiAddon, dirfd, times.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishFutimens(dirfd, times.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun utimensat(dirfd: CInt, path: ConstPtr, times: ConstPtr, flag: CInt): CInt =
-    wasmLibcUnixSolarishUtimensat(unixSolarishNapiAddon, dirfd, path.rawAddress.toString(), times.rawAddress.toString(), flag)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishUtimensat(dirfd, path.rawAddress.toString(), times.rawAddress.toString(), flag) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun nlLanginfo(item: NlItem): MutPtr =
-    MutPtr(wasmLibcUnixSolarishNlLanginfo(unixSolarishNapiAddon, item).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishNlLanginfo(item).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun bind(socket: CInt, address: ConstPtr, addressLen: SocklenT): CInt =
-    wasmLibcUnixSolarishBind(unixSolarishNapiAddon, socket, address.rawAddress.toString(), addressLen.toInt())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishBind(socket, address.rawAddress.toString(), addressLen.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun writev(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    wasmLibcUnixSolarishWritev(unixSolarishNapiAddon, fd, iov.rawAddress.toString(), iovcnt).toLong()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishWritev(fd, iov.rawAddress.toString(), iovcnt).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun readv(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    wasmLibcUnixSolarishReadv(unixSolarishNapiAddon, fd, iov.rawAddress.toString(), iovcnt).toLong()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishReadv(fd, iov.rawAddress.toString(), iovcnt).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun sendmsg(fd: CInt, msg: ConstPtr, flags: CInt): SsizeT =
-    wasmLibcUnixSolarishSendmsg(unixSolarishNapiAddon, fd, msg.rawAddress.toString(), flags).toLong()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishSendmsg(fd, msg.rawAddress.toString(), flags).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun recvmsg(fd: CInt, msg: MutPtr, flags: CInt): SsizeT =
-    wasmLibcUnixSolarishRecvmsg(unixSolarishNapiAddon, fd, msg.rawAddress.toString(), flags).toLong()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishRecvmsg(fd, msg.rawAddress.toString(), flags).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun accept4(fd: CInt, address: MutPtr, addressLen: MutPtr, flags: CInt): CInt =
-    wasmLibcUnixSolarishAccept4(unixSolarishNapiAddon, fd, address.rawAddress.toString(), addressLen.rawAddress.toString(), flags)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishAccept4(fd, address.rawAddress.toString(), addressLen.rawAddress.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mqOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MqdT =
-    MutPtr(wasmLibcUnixSolarishMqOpen(unixSolarishNapiAddon, name.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishMqOpen(name.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mqClose(mqd: MqdT): CInt =
-    wasmLibcUnixSolarishMqClose(unixSolarishNapiAddon, mqd.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishMqClose(mqd.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mqUnlink(name: ConstPtr): CInt =
-    wasmLibcUnixSolarishMqUnlink(unixSolarishNapiAddon, name.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishMqUnlink(name.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mqReceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr): SsizeT =
-    wasmLibcUnixSolarishMqReceive(unixSolarishNapiAddon, mqd.rawAddress.toString(), msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.rawAddress.toString()).toLong()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishMqReceive(mqd.rawAddress.toString(), msgPtr.rawAddress.toString(), msgLen.toString(), msgPrio.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mqTimedreceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr, absTimeout: ConstPtr): SsizeT =
-    wasmLibcUnixSolarishMqTimedreceive(unixSolarishNapiAddon, mqd.rawAddress.toString(), msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.rawAddress.toString(), absTimeout.rawAddress.toString()).toLong()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishMqTimedreceive(mqd.rawAddress.toString(), msgPtr.rawAddress.toString(), msgLen.toString(), msgPrio.rawAddress.toString(), absTimeout.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mqSend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint): CInt =
-    wasmLibcUnixSolarishMqSend(unixSolarishNapiAddon, mqd.rawAddress.toString(), msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.toInt())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishMqSend(mqd.rawAddress.toString(), msgPtr.rawAddress.toString(), msgLen.toString(), msgPrio.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mqTimedsend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint, absTimeout: ConstPtr): CInt =
-    wasmLibcUnixSolarishMqTimedsend(unixSolarishNapiAddon, mqd.rawAddress.toString(), msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.toInt(), absTimeout.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishMqTimedsend(mqd.rawAddress.toString(), msgPtr.rawAddress.toString(), msgLen.toString(), msgPrio.toInt(), absTimeout.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mqGetattr(mqd: MqdT, attr: MutPtr): CInt =
-    wasmLibcUnixSolarishMqGetattr(unixSolarishNapiAddon, mqd.rawAddress.toString(), attr.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishMqGetattr(mqd.rawAddress.toString(), attr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mqSetattr(mqd: MqdT, newattr: ConstPtr, oldattr: MutPtr): CInt =
-    wasmLibcUnixSolarishMqSetattr(unixSolarishNapiAddon, mqd.rawAddress.toString(), newattr.rawAddress.toString(), oldattr.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishMqSetattr(mqd.rawAddress.toString(), newattr.rawAddress.toString(), oldattr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun portCreate(): CInt =
-    wasmLibcUnixSolarishPortCreate(unixSolarishNapiAddon)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPortCreate() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun portAssociate(port: CInt, source: CInt, obj: UintptrT, events: CInt, user: MutPtr): CInt =
-    wasmLibcUnixSolarishPortAssociate(unixSolarishNapiAddon, port, source, obj.toLong().toString(), events, user.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPortAssociate(port, source, obj.toString(), events, user.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun portDissociate(port: CInt, source: CInt, obj: UintptrT): CInt =
-    wasmLibcUnixSolarishPortDissociate(unixSolarishNapiAddon, port, source, obj.toLong().toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPortDissociate(port, source, obj.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun portGet(port: CInt, pe: MutPtr, timeout: MutPtr): CInt =
-    wasmLibcUnixSolarishPortGet(unixSolarishNapiAddon, port, pe.rawAddress.toString(), timeout.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPortGet(port, pe.rawAddress.toString(), timeout.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun portGetn(port: CInt, peList: MutPtr, max: CUint, nget: MutPtr, timeout: MutPtr): CInt =
-    wasmLibcUnixSolarishPortGetn(unixSolarishNapiAddon, port, peList.rawAddress.toString(), max.toInt(), nget.rawAddress.toString(), timeout.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPortGetn(port, peList.rawAddress.toString(), max.toInt(), nget.rawAddress.toString(), timeout.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun portSend(port: CInt, events: CInt, user: MutPtr): CInt =
-    wasmLibcUnixSolarishPortSend(unixSolarishNapiAddon, port, events, user.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPortSend(port, events, user.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun portSendn(portList: MutPtr, errorList: MutPtr, nent: CUint, events: CInt, user: MutPtr): CInt =
-    wasmLibcUnixSolarishPortSendn(unixSolarishNapiAddon, portList.rawAddress.toString(), errorList.rawAddress.toString(), nent.toInt(), events, user.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPortSendn(portList.rawAddress.toString(), errorList.rawAddress.toString(), nent.toInt(), events, user.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixSolarishGetgrgidR(unixSolarishNapiAddon, gid.toInt(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishGetgrgidR(gid.toInt(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toString(), result.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun sigaltstack(ss: ConstPtr, oss: MutPtr): CInt =
-    wasmLibcUnixSolarishSigaltstack(unixSolarishNapiAddon, ss.rawAddress.toString(), oss.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishSigaltstack(ss.rawAddress.toString(), oss.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun sigsuspend(mask: ConstPtr): CInt =
-    wasmLibcUnixSolarishSigsuspend(unixSolarishNapiAddon, mask.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishSigsuspend(mask.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun semClose(sem: MutPtr): CInt =
-    wasmLibcUnixSolarishSemClose(unixSolarishNapiAddon, sem.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishSemClose(sem.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getdtablesize(): CInt =
-    wasmLibcUnixSolarishGetdtablesize(unixSolarishNapiAddon)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishGetdtablesize() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getgrnamR(name: ConstPtr, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixSolarishGetgrnamR(unixSolarishNapiAddon, name.rawAddress.toString(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishGetgrnamR(name.rawAddress.toString(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toString(), result.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun thrSelf(): ThreadT =
-    wasmLibcUnixSolarishThrSelf(unixSolarishNapiAddon).toUInt()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishThrSelf().toLong().toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadSigmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    wasmLibcUnixSolarishPthreadSigmask(unixSolarishNapiAddon, how, set.rawAddress.toString(), oldset.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPthreadSigmask(how, set.rawAddress.toString(), oldset.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun semOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MutPtr =
-    MutPtr(wasmLibcUnixSolarishSemOpen(unixSolarishNapiAddon, name.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishSemOpen(name.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getgrnam(name: ConstPtr): MutPtr =
-    MutPtr(wasmLibcUnixSolarishGetgrnam(unixSolarishNapiAddon, name.rawAddress.toString()).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishGetgrnam(name.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadKill(thread: PthreadT, sig: CInt): CInt =
-    wasmLibcUnixSolarishPthreadKill(unixSolarishNapiAddon, thread.toInt(), sig)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPthreadKill(thread.toLong().toString(), sig) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun schedGetPriorityMin(policy: CInt): CInt =
-    wasmLibcUnixSolarishSchedGetPriorityMin(unixSolarishNapiAddon, policy)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishSchedGetPriorityMin(policy) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun schedGetPriorityMax(policy: CInt): CInt =
-    wasmLibcUnixSolarishSchedGetPriorityMax(unixSolarishNapiAddon, policy)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishSchedGetPriorityMax(policy) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun schedGetparam(pid: PidT, param: MutPtr): CInt =
-    wasmLibcUnixSolarishSchedGetparam(unixSolarishNapiAddon, pid, param.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishSchedGetparam(pid, param.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun schedSetparam(pid: PidT, param: ConstPtr): CInt =
-    wasmLibcUnixSolarishSchedSetparam(unixSolarishNapiAddon, pid, param.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishSchedSetparam(pid, param.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun schedGetscheduler(pid: PidT): CInt =
-    wasmLibcUnixSolarishSchedGetscheduler(unixSolarishNapiAddon, pid)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishSchedGetscheduler(pid) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun schedSetscheduler(pid: PidT, policy: CInt, param: ConstPtr): CInt =
-    wasmLibcUnixSolarishSchedSetscheduler(unixSolarishNapiAddon, pid, policy, param.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishSchedSetscheduler(pid, policy, param.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun semUnlink(name: ConstPtr): CInt =
-    wasmLibcUnixSolarishSemUnlink(unixSolarishNapiAddon, name.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishSemUnlink(name.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun daemon(nochdir: CInt, noclose: CInt): CInt =
-    wasmLibcUnixSolarishDaemon(unixSolarishNapiAddon, nochdir, noclose)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishDaemon(nochdir, noclose) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getpwnamR(name: ConstPtr, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixSolarishGetpwnamR(unixSolarishNapiAddon, name.rawAddress.toString(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishGetpwnamR(name.rawAddress.toString(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toString(), result.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixSolarishGetpwuidR(unixSolarishNapiAddon, uid.toInt(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishGetpwuidR(uid.toInt(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toString(), result.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun nativeGetpwentR(pwd: MutPtr, buf: MutPtr, buflen: CInt): MutPtr =
-    MutPtr(wasmLibcUnixSolarishNativeGetpwentR(unixSolarishNapiAddon, pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishNativeGetpwentR(pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun nativeGetgrentR(grp: MutPtr, buf: MutPtr, buflen: CInt): MutPtr =
-    MutPtr(wasmLibcUnixSolarishNativeGetgrentR(unixSolarishNapiAddon, grp.rawAddress.toString(), buf.rawAddress.toString(), buflen).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishNativeGetgrentR(grp.rawAddress.toString(), buf.rawAddress.toString(), buflen).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
-    wasmLibcUnixSolarishSigwait(unixSolarishNapiAddon, set.rawAddress.toString(), sig.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishSigwait(set.rawAddress.toString(), sig.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
-public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    wasmLibcUnixSolarishPthreadAtfork(unixSolarishNapiAddon, (prepare?.rawAddress ?: 0L).toString(), (parent?.rawAddress ?: 0L).toString(), (child?.rawAddress ?: 0L).toString())
+public actual fun pthreadAtfork(prepare: PthreadAtforkPrepareCallback?, parent: PthreadAtforkPrepareCallback?, child: PthreadAtforkPrepareCallback?): CInt =
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPthreadAtfork(0L.toString(), 0L.toString(), 0L.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getgrgid(gid: GidT): MutPtr =
-    MutPtr(wasmLibcUnixSolarishGetgrgid(unixSolarishNapiAddon, gid.toInt()).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishGetgrgid(gid.toInt()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun setgrent() {
-    wasmLibcUnixSolarishSetgrent(unixSolarishNapiAddon)
+    if (unixSolarishNapiAvailable) {
+        wasmLibcUnixSolarishSetgrent()
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun endgrent() {
-    wasmLibcUnixSolarishEndgrent(unixSolarishNapiAddon)
+    if (unixSolarishNapiAvailable) {
+        wasmLibcUnixSolarishEndgrent()
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun getgrent(): MutPtr =
-    MutPtr(wasmLibcUnixSolarishGetgrent(unixSolarishNapiAddon).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishGetgrent().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
-    MutPtr(wasmLibcUnixSolarishPopen(unixSolarishNapiAddon, command.rawAddress.toString(), mode.rawAddress.toString()).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishPopen(command.rawAddress.toString(), mode.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun dup3(src: CInt, dst: CInt, flags: CInt): CInt =
-    wasmLibcUnixSolarishDup3(unixSolarishNapiAddon, src, dst, flags)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishDup3(src, dst, flags) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun uname(buf: MutPtr): CInt =
-    wasmLibcUnixSolarishUname(unixSolarishNapiAddon, buf.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishUname(buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pipe2(fds: MutPtr, flags: CInt): CInt =
-    wasmLibcUnixSolarishPipe2(unixSolarishNapiAddon, fds.rawAddress.toString(), flags)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPipe2(fds.rawAddress.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun makeutx(ux: ConstPtr): MutPtr =
-    MutPtr(wasmLibcUnixSolarishMakeutx(unixSolarishNapiAddon, ux.rawAddress.toString()).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishMakeutx(ux.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun modutx(ux: ConstPtr): MutPtr =
-    MutPtr(wasmLibcUnixSolarishModutx(unixSolarishNapiAddon, ux.rawAddress.toString()).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishModutx(ux.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun updwtmpx(file: ConstPtr, ut: MutPtr) {
-    wasmLibcUnixSolarishUpdwtmpx(unixSolarishNapiAddon, file.rawAddress.toString(), ut.rawAddress.toString())
+    if (unixSolarishNapiAvailable) {
+        wasmLibcUnixSolarishUpdwtmpx(file.rawAddress.toString(), ut.rawAddress.toString())
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun utmpxname(file: ConstPtr): CInt =
-    wasmLibcUnixSolarishUtmpxname(unixSolarishNapiAddon, file.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishUtmpxname(file.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getutxent(): MutPtr =
-    MutPtr(wasmLibcUnixSolarishGetutxent(unixSolarishNapiAddon).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishGetutxent().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getutxid(ut: ConstPtr): MutPtr =
-    MutPtr(wasmLibcUnixSolarishGetutxid(unixSolarishNapiAddon, ut.rawAddress.toString()).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishGetutxid(ut.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getutxline(ut: ConstPtr): MutPtr =
-    MutPtr(wasmLibcUnixSolarishGetutxline(unixSolarishNapiAddon, ut.rawAddress.toString()).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishGetutxline(ut.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pututxline(ut: ConstPtr): MutPtr =
-    MutPtr(wasmLibcUnixSolarishPututxline(unixSolarishNapiAddon, ut.rawAddress.toString()).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishPututxline(ut.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun setutxent() {
-    wasmLibcUnixSolarishSetutxent(unixSolarishNapiAddon)
+    if (unixSolarishNapiAvailable) {
+        wasmLibcUnixSolarishSetutxent()
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun endutxent() {
-    wasmLibcUnixSolarishEndutxent(unixSolarishNapiAddon)
+    if (unixSolarishNapiAvailable) {
+        wasmLibcUnixSolarishEndutxent()
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun endutent() {
-    wasmLibcUnixSolarishEndutent(unixSolarishNapiAddon)
+    if (unixSolarishNapiAvailable) {
+        wasmLibcUnixSolarishEndutent()
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun getutent(): MutPtr =
-    MutPtr(wasmLibcUnixSolarishGetutent(unixSolarishNapiAddon).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishGetutent().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getutid(u: ConstPtr): MutPtr =
-    MutPtr(wasmLibcUnixSolarishGetutid(unixSolarishNapiAddon, u.rawAddress.toString()).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishGetutid(u.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getutline(u: ConstPtr): MutPtr =
-    MutPtr(wasmLibcUnixSolarishGetutline(unixSolarishNapiAddon, u.rawAddress.toString()).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishGetutline(u.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pututline(u: ConstPtr): MutPtr =
-    MutPtr(wasmLibcUnixSolarishPututline(unixSolarishNapiAddon, u.rawAddress.toString()).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishPututline(u.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun setutent() {
-    wasmLibcUnixSolarishSetutent(unixSolarishNapiAddon)
+    if (unixSolarishNapiAvailable) {
+        wasmLibcUnixSolarishSetutent()
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun utmpname(file: ConstPtr): CInt =
-    wasmLibcUnixSolarishUtmpname(unixSolarishNapiAddon, file.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishUtmpname(file.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getutmp(ux: ConstPtr, u: MutPtr) {
-    wasmLibcUnixSolarishGetutmp(unixSolarishNapiAddon, ux.rawAddress.toString(), u.rawAddress.toString())
+    if (unixSolarishNapiAvailable) {
+        wasmLibcUnixSolarishGetutmp(ux.rawAddress.toString(), u.rawAddress.toString())
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun getutmpx(u: ConstPtr, ux: MutPtr) {
-    wasmLibcUnixSolarishGetutmpx(unixSolarishNapiAddon, u.rawAddress.toString(), ux.rawAddress.toString())
+    if (unixSolarishNapiAvailable) {
+        wasmLibcUnixSolarishGetutmpx(u.rawAddress.toString(), ux.rawAddress.toString())
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun updwtmp(file: ConstPtr, u: MutPtr) {
-    wasmLibcUnixSolarishUpdwtmp(unixSolarishNapiAddon, file.rawAddress.toString(), u.rawAddress.toString())
+    if (unixSolarishNapiAvailable) {
+        wasmLibcUnixSolarishUpdwtmp(file.rawAddress.toString(), u.rawAddress.toString())
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun ntpAdjtime(buf: MutPtr): CInt =
-    wasmLibcUnixSolarishNtpAdjtime(unixSolarishNapiAddon, buf.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishNtpAdjtime(buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ntpGettime(buf: MutPtr): CInt =
-    wasmLibcUnixSolarishNtpGettime(unixSolarishNapiAddon, buf.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishNtpGettime(buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun timerCreate(clockId: ClockidT, evp: MutPtr, timerid: MutPtr): CInt =
-    wasmLibcUnixSolarishTimerCreate(unixSolarishNapiAddon, clockId, evp.rawAddress.toString(), timerid.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishTimerCreate(clockId, evp.rawAddress.toString(), timerid.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun timerDelete(timerid: TimerT): CInt =
-    wasmLibcUnixSolarishTimerDelete(unixSolarishNapiAddon, timerid)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishTimerDelete(timerid.toLong().toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun timerGetoverrun(timerid: TimerT): CInt =
-    wasmLibcUnixSolarishTimerGetoverrun(unixSolarishNapiAddon, timerid)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishTimerGetoverrun(timerid.toLong().toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun timerGettime(timerid: TimerT, value: MutPtr): CInt =
-    wasmLibcUnixSolarishTimerGettime(unixSolarishNapiAddon, timerid, value.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishTimerGettime(timerid.toLong().toString(), value.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun timerSettime(timerid: TimerT, flags: CInt, value: ConstPtr, ovalue: MutPtr): CInt =
-    wasmLibcUnixSolarishTimerSettime(unixSolarishNapiAddon, timerid, flags, value.rawAddress.toString(), ovalue.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishTimerSettime(timerid.toLong().toString(), flags, value.rawAddress.toString(), ovalue.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ucredGet(pid: PidT): MutPtr =
-    MutPtr(wasmLibcUnixSolarishUcredGet(unixSolarishNapiAddon, pid).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishUcredGet(pid).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getpeerucred(fd: CInt, ucred: MutPtr): CInt =
-    wasmLibcUnixSolarishGetpeerucred(unixSolarishNapiAddon, fd, ucred.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishGetpeerucred(fd, ucred.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ucredFree(ucred: MutPtr) {
-    wasmLibcUnixSolarishUcredFree(unixSolarishNapiAddon, ucred.rawAddress.toString())
+    if (unixSolarishNapiAvailable) {
+        wasmLibcUnixSolarishUcredFree(ucred.rawAddress.toString())
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun ucredGeteuid(ucred: ConstPtr): UidT =
-    wasmLibcUnixSolarishUcredGeteuid(unixSolarishNapiAddon, ucred.rawAddress.toString()).toUInt()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishUcredGeteuid(ucred.rawAddress.toString()).toUShort() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ucredGetruid(ucred: ConstPtr): UidT =
-    wasmLibcUnixSolarishUcredGetruid(unixSolarishNapiAddon, ucred.rawAddress.toString()).toUInt()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishUcredGetruid(ucred.rawAddress.toString()).toUShort() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ucredGetsuid(ucred: ConstPtr): UidT =
-    wasmLibcUnixSolarishUcredGetsuid(unixSolarishNapiAddon, ucred.rawAddress.toString()).toUInt()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishUcredGetsuid(ucred.rawAddress.toString()).toUShort() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ucredGetegid(ucred: ConstPtr): GidT =
-    wasmLibcUnixSolarishUcredGetegid(unixSolarishNapiAddon, ucred.rawAddress.toString()).toUInt()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishUcredGetegid(ucred.rawAddress.toString()).toUShort() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ucredGetrgid(ucred: ConstPtr): GidT =
-    wasmLibcUnixSolarishUcredGetrgid(unixSolarishNapiAddon, ucred.rawAddress.toString()).toUInt()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishUcredGetrgid(ucred.rawAddress.toString()).toUShort() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ucredGetsgid(ucred: ConstPtr): GidT =
-    wasmLibcUnixSolarishUcredGetsgid(unixSolarishNapiAddon, ucred.rawAddress.toString()).toUInt()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishUcredGetsgid(ucred.rawAddress.toString()).toUShort() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ucredGetgroups(ucred: ConstPtr, groups: MutPtr): CInt =
-    wasmLibcUnixSolarishUcredGetgroups(unixSolarishNapiAddon, ucred.rawAddress.toString(), groups.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishUcredGetgroups(ucred.rawAddress.toString(), groups.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ucredGetpid(ucred: ConstPtr): PidT =
-    wasmLibcUnixSolarishUcredGetpid(unixSolarishNapiAddon, ucred.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishUcredGetpid(ucred.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ucredGetprojid(ucred: ConstPtr): ProjidT =
-    wasmLibcUnixSolarishUcredGetprojid(unixSolarishNapiAddon, ucred.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishUcredGetprojid(ucred.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ucredGetzoneid(ucred: ConstPtr): ZoneidT =
-    wasmLibcUnixSolarishUcredGetzoneid(unixSolarishNapiAddon, ucred.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishUcredGetzoneid(ucred.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ucredGetpflags(ucred: ConstPtr, flags: CUint): CUint =
-    wasmLibcUnixSolarishUcredGetpflags(unixSolarishNapiAddon, ucred.rawAddress.toString(), flags.toInt()).toUInt()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishUcredGetpflags(ucred.rawAddress.toString(), flags.toInt()).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ucredSize(): SizeT =
-    wasmLibcUnixSolarishUcredSize(unixSolarishNapiAddon).toULong()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishUcredSize().toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun psetCreate(newpset: MutPtr): CInt =
-    wasmLibcUnixSolarishPsetCreate(unixSolarishNapiAddon, newpset.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPsetCreate(newpset.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun psetDestroy(pset: PsetidT): CInt =
-    wasmLibcUnixSolarishPsetDestroy(unixSolarishNapiAddon, pset)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPsetDestroy(pset) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun psetAssign(pset: PsetidT, cpu: ProcessoridT, opset: MutPtr): CInt =
-    wasmLibcUnixSolarishPsetAssign(unixSolarishNapiAddon, pset, cpu, opset.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPsetAssign(pset, cpu, opset.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun psetInfo(pset: PsetidT, tpe: MutPtr, numcpus: MutPtr, cpulist: MutPtr): CInt =
-    wasmLibcUnixSolarishPsetInfo(unixSolarishNapiAddon, pset, tpe.rawAddress.toString(), numcpus.rawAddress.toString(), cpulist.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPsetInfo(pset, tpe.rawAddress.toString(), numcpus.rawAddress.toString(), cpulist.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun psetBind(pset: PsetidT, idtype: IdtypeT, id: IdT, opset: MutPtr): CInt =
-    wasmLibcUnixSolarishPsetBind(unixSolarishNapiAddon, pset, idtype.toInt(), id, opset.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPsetBind(pset, idtype.toInt(), id, opset.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun psetList(pset: MutPtr, numpsets: MutPtr): CInt =
-    wasmLibcUnixSolarishPsetList(unixSolarishNapiAddon, pset.rawAddress.toString(), numpsets.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPsetList(pset.rawAddress.toString(), numpsets.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun psetSetattr(pset: PsetidT, attr: CUint): CInt =
-    wasmLibcUnixSolarishPsetSetattr(unixSolarishNapiAddon, pset, attr.toInt())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPsetSetattr(pset, attr.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun psetGetattr(pset: PsetidT, attr: MutPtr): CInt =
-    wasmLibcUnixSolarishPsetGetattr(unixSolarishNapiAddon, pset, attr.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPsetGetattr(pset, attr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun processorBind(idtype: IdtypeT, id: IdT, newBinding: ProcessoridT, oldBinding: MutPtr): CInt =
-    wasmLibcUnixSolarishProcessorBind(unixSolarishNapiAddon, idtype.toInt(), id, newBinding, oldBinding.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishProcessorBind(idtype.toInt(), id, newBinding, oldBinding.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pOnline(processorid: ProcessoridT, flag: CInt): CInt =
-    wasmLibcUnixSolarishPOnline(unixSolarishNapiAddon, processorid, flag)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishPOnline(processorid, flag) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun processorInfo(processorid: ProcessoridT, infop: MutPtr): CInt =
-    wasmLibcUnixSolarishProcessorInfo(unixSolarishNapiAddon, processorid, infop.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishProcessorInfo(processorid, infop.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getexecname(): ConstPtr =
-    ConstPtr(wasmLibcUnixSolarishGetexecname(unixSolarishNapiAddon).toLong())
+    if (unixSolarishNapiAvailable) ConstPtr(wasmLibcUnixSolarishGetexecname().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun gethostid(): CLong =
-    wasmLibcUnixSolarishGethostid(unixSolarishNapiAddon).toLong()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishGethostid().toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getpflags(flags: CUint): CUint =
-    wasmLibcUnixSolarishGetpflags(unixSolarishNapiAddon, flags.toInt()).toUInt()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishGetpflags(flags.toInt()).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun setpflags(flags: CUint, value: CUint): CInt =
-    wasmLibcUnixSolarishSetpflags(unixSolarishNapiAddon, flags.toInt(), value.toInt())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishSetpflags(flags.toInt(), value.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun sysinfo(command: CInt, buf: MutPtr, count: CLong): CInt =
-    wasmLibcUnixSolarishSysinfo(unixSolarishNapiAddon, command, buf.rawAddress.toString(), count.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishSysinfo(command, buf.rawAddress.toString(), count.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun faccessat(fd: CInt, path: ConstPtr, amode: CInt, flag: CInt): CInt =
-    wasmLibcUnixSolarishFaccessat(unixSolarishNapiAddon, fd, path.rawAddress.toString(), amode, flag)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishFaccessat(fd, path.rawAddress.toString(), amode, flag) else throw UnsupportedOperationException("Native FFI addon is not available")
 
-public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
-    wasmLibcUnixSolarishDlIteratePhdr(unixSolarishNapiAddon, (callback?.rawAddress ?: 0L).toString(), data.rawAddress.toString())
+public actual fun dlIteratePhdr(callback: DlIteratePhdrCallbackCallback?, data: MutPtr): CInt =
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishDlIteratePhdr(0L.toString(), data.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getpagesize(): CInt =
-    wasmLibcUnixSolarishGetpagesize(unixSolarishNapiAddon)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishGetpagesize() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getpagesizes(pagesize: MutPtr, nelem: CInt): CInt =
-    wasmLibcUnixSolarishGetpagesizes(unixSolarishNapiAddon, pagesize.rawAddress.toString(), nelem)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishGetpagesizes(pagesize.rawAddress.toString(), nelem) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mmapobj(fd: CInt, flags: CUint, storage: MutPtr, elements: MutPtr, arg: MutPtr): CInt =
-    wasmLibcUnixSolarishMmapobj(unixSolarishNapiAddon, fd, flags.toInt(), storage.rawAddress.toString(), elements.rawAddress.toString(), arg.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishMmapobj(fd, flags.toInt(), storage.rawAddress.toString(), elements.rawAddress.toString(), arg.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun meminfo(inaddr: ConstPtr, addrCount: CInt, infoReq: ConstPtr, infoCount: CInt, outdata: MutPtr, validity: MutPtr): CInt =
-    wasmLibcUnixSolarishMeminfo(unixSolarishNapiAddon, inaddr.rawAddress.toString(), addrCount, infoReq.rawAddress.toString(), infoCount, outdata.rawAddress.toString(), validity.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishMeminfo(inaddr.rawAddress.toString(), addrCount, infoReq.rawAddress.toString(), infoCount, outdata.rawAddress.toString(), validity.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strsep(string: MutPtr, delim: ConstPtr): MutPtr =
-    MutPtr(wasmLibcUnixSolarishStrsep(unixSolarishNapiAddon, string.rawAddress.toString(), delim.rawAddress.toString()).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishStrsep(string.rawAddress.toString(), delim.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getisax(array: MutPtr, n: CUint): CUint =
-    wasmLibcUnixSolarishGetisax(unixSolarishNapiAddon, array.rawAddress.toString(), n.toInt()).toUInt()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishGetisax(array.rawAddress.toString(), n.toInt()).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun backtrace(buffer: MutPtr, size: CInt): CInt =
-    wasmLibcUnixSolarishBacktrace(unixSolarishNapiAddon, buffer.rawAddress.toString(), size)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishBacktrace(buffer.rawAddress.toString(), size) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun backtraceSymbols(buffer: ConstPtr, size: CInt): MutPtr =
-    MutPtr(wasmLibcUnixSolarishBacktraceSymbols(unixSolarishNapiAddon, buffer.rawAddress.toString(), size).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishBacktraceSymbols(buffer.rawAddress.toString(), size).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun backtraceSymbolsFd(buffer: ConstPtr, size: CInt, fd: CInt) {
-    wasmLibcUnixSolarishBacktraceSymbolsFd(unixSolarishNapiAddon, buffer.rawAddress.toString(), size, fd)
+    if (unixSolarishNapiAvailable) {
+        wasmLibcUnixSolarishBacktraceSymbolsFd(buffer.rawAddress.toString(), size, fd)
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun getoptLong(argc: CInt, argv: ConstPtr, optstring: ConstPtr, longopts: ConstPtr, longindex: MutPtr): CInt =
-    wasmLibcUnixSolarishGetoptLong(unixSolarishNapiAddon, argc, argv.rawAddress.toString(), optstring.rawAddress.toString(), longopts.rawAddress.toString(), longindex.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishGetoptLong(argc, argv.rawAddress.toString(), optstring.rawAddress.toString(), longopts.rawAddress.toString(), longindex.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun sync() {
-    wasmLibcUnixSolarishSync(unixSolarishNapiAddon)
+    if (unixSolarishNapiAvailable) {
+        wasmLibcUnixSolarishSync()
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun aioCancel(fd: CInt, aiocbp: MutPtr): CInt =
-    wasmLibcUnixSolarishAioCancel(unixSolarishNapiAddon, fd, aiocbp.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishAioCancel(fd, aiocbp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun aioError(aiocbp: ConstPtr): CInt =
-    wasmLibcUnixSolarishAioError(unixSolarishNapiAddon, aiocbp.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishAioError(aiocbp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun aioFsync(op: CInt, aiocbp: MutPtr): CInt =
-    wasmLibcUnixSolarishAioFsync(unixSolarishNapiAddon, op, aiocbp.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishAioFsync(op, aiocbp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun aioRead(aiocbp: MutPtr): CInt =
-    wasmLibcUnixSolarishAioRead(unixSolarishNapiAddon, aiocbp.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishAioRead(aiocbp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun aioReturn(aiocbp: MutPtr): SsizeT =
-    wasmLibcUnixSolarishAioReturn(unixSolarishNapiAddon, aiocbp.rawAddress.toString()).toLong()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishAioReturn(aiocbp.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun aioSuspend(aiocbList: ConstPtr, nitems: CInt, timeout: ConstPtr): CInt =
-    wasmLibcUnixSolarishAioSuspend(unixSolarishNapiAddon, aiocbList.rawAddress.toString(), nitems, timeout.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishAioSuspend(aiocbList.rawAddress.toString(), nitems, timeout.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun aioWaitn(aiocbList: MutPtr, nent: CUint, nwait: MutPtr, timeout: ConstPtr): CInt =
-    wasmLibcUnixSolarishAioWaitn(unixSolarishNapiAddon, aiocbList.rawAddress.toString(), nent.toInt(), nwait.rawAddress.toString(), timeout.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishAioWaitn(aiocbList.rawAddress.toString(), nent.toInt(), nwait.rawAddress.toString(), timeout.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun aioWrite(aiocbp: MutPtr): CInt =
-    wasmLibcUnixSolarishAioWrite(unixSolarishNapiAddon, aiocbp.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishAioWrite(aiocbp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun lioListio(mode: CInt, aiocbList: ConstPtr, nitems: CInt, sevp: MutPtr): CInt =
-    wasmLibcUnixSolarishLioListio(unixSolarishNapiAddon, mode, aiocbList.rawAddress.toString(), nitems, sevp.rawAddress.toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishLioListio(mode, aiocbList.rawAddress.toString(), nitems, sevp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
-public actual fun externMajor(version: CInt, devnum: DevT): MajorT =
-    wasmLibcUnixSolarishExternMajor(unixSolarishNapiAddon, version, devnum.toLong().toString()).toUInt()
+public actual fun major(version: CInt, devnum: DevT): MajorT =
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishMajor(version, devnum.toString()).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
 
-public actual fun externMinor(version: CInt, devnum: DevT): MinorT =
-    wasmLibcUnixSolarishExternMinor(unixSolarishNapiAddon, version, devnum.toLong().toString()).toUInt()
+public actual fun minor(version: CInt, devnum: DevT): MinorT =
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishMinor(version, devnum.toString()).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
 
-public actual fun externMakedev(version: CInt, majdev: MajorT, mindev: MinorT): DevT =
-    wasmLibcUnixSolarishExternMakedev(unixSolarishNapiAddon, version, majdev.toInt(), mindev.toInt()).toULong()
+public actual fun makedev(version: CInt, majdev: MajorT, mindev: MinorT): DevT =
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishMakedev(version, majdev.toInt(), mindev.toInt()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun arc4random(): UInt =
-    wasmLibcUnixSolarishArc4random(unixSolarishNapiAddon).toUInt()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishArc4random().toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun arc4randomBuf(buf: MutPtr, nbytes: SizeT) {
-    wasmLibcUnixSolarishArc4randomBuf(unixSolarishNapiAddon, buf.rawAddress.toString(), nbytes.toLong().toString())
+    if (unixSolarishNapiAvailable) {
+        wasmLibcUnixSolarishArc4randomBuf(buf.rawAddress.toString(), nbytes.toString())
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun arc4randomUniform(upperBound: UInt): UInt =
-    wasmLibcUnixSolarishArc4randomUniform(unixSolarishNapiAddon, upperBound.toInt()).toUInt()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishArc4randomUniform(upperBound.toInt()).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun secureGetenv(name: ConstPtr): MutPtr =
-    MutPtr(wasmLibcUnixSolarishSecureGetenv(unixSolarishNapiAddon, name.rawAddress.toString()).toLong())
+    if (unixSolarishNapiAvailable) MutPtr(wasmLibcUnixSolarishSecureGetenv(name.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strftime(s: MutPtr, maxsize: SizeT, format: ConstPtr, timeptr: ConstPtr): SizeT =
-    wasmLibcUnixSolarishStrftime(unixSolarishNapiAddon, s.rawAddress.toString(), maxsize.toLong().toString(), format.rawAddress.toString(), timeptr.rawAddress.toString()).toULong()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishStrftime(s.rawAddress.toString(), maxsize.toString(), format.rawAddress.toString(), timeptr.rawAddress.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strftimeL(s: MutPtr, maxsize: SizeT, format: ConstPtr, timeptr: ConstPtr, loc: LocaleT): SizeT =
-    wasmLibcUnixSolarishStrftimeL(unixSolarishNapiAddon, s.rawAddress.toString(), maxsize.toLong().toString(), format.rawAddress.toString(), timeptr.rawAddress.toString(), loc.rawAddress.toString()).toULong()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishStrftimeL(s.rawAddress.toString(), maxsize.toString(), format.rawAddress.toString(), timeptr.rawAddress.toString(), loc.rawAddress.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun sendfile(outFd: CInt, inFd: CInt, off: MutPtr, len: SizeT): SsizeT =
-    wasmLibcUnixSolarishSendfile(unixSolarishNapiAddon, outFd, inFd, off.rawAddress.toString(), len.toLong().toString()).toLong()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishSendfile(outFd, inFd, off.rawAddress.toString(), len.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun sendfilev(fildes: CInt, vec: ConstPtr, sfvcnt: CInt, xferred: MutPtr): SsizeT =
-    wasmLibcUnixSolarishSendfilev(unixSolarishNapiAddon, fildes, vec.rawAddress.toString(), sfvcnt, xferred.rawAddress.toString()).toLong()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishSendfilev(fildes, vec.rawAddress.toString(), sfvcnt, xferred.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun lgrpInit(view: LgrpViewT): LgrpCookieT =
-    wasmLibcUnixSolarishLgrpInit(unixSolarishNapiAddon, view.toInt()).toULong()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishLgrpInit(view.toInt()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun lgrpFini(cookie: LgrpCookieT): CInt =
-    wasmLibcUnixSolarishLgrpFini(unixSolarishNapiAddon, cookie.toLong().toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishLgrpFini(cookie.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun lgrpAffinityGet(idtype: IdtypeT, id: IdT, lgrp: LgrpIdT): LgrpAffinityT =
-    wasmLibcUnixSolarishLgrpAffinityGet(unixSolarishNapiAddon, idtype.toInt(), id, lgrp)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishLgrpAffinityGet(idtype.toInt(), id, lgrp) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun lgrpAffinitySet(idtype: IdtypeT, id: IdT, lgrp: LgrpIdT, aff: LgrpAffinityT): CInt =
-    wasmLibcUnixSolarishLgrpAffinitySet(unixSolarishNapiAddon, idtype.toInt(), id, lgrp, aff)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishLgrpAffinitySet(idtype.toInt(), id, lgrp, aff) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun lgrpCpus(cookie: LgrpCookieT, lgrp: LgrpIdT, cpuids: MutPtr, count: CUint, content: LgrpContentT): CInt =
-    wasmLibcUnixSolarishLgrpCpus(unixSolarishNapiAddon, cookie.toLong().toString(), lgrp, cpuids.rawAddress.toString(), count.toInt(), content.toInt())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishLgrpCpus(cookie.toString(), lgrp, cpuids.rawAddress.toString(), count.toInt(), content.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun lgrpMemSize(cookie: LgrpCookieT, lgrp: LgrpIdT, tpe: LgrpMemSizeFlagT, content: LgrpContentT): LgrpMemSizeT =
-    wasmLibcUnixSolarishLgrpMemSize(unixSolarishNapiAddon, cookie.toLong().toString(), lgrp, tpe.toInt(), content.toInt()).toLong()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishLgrpMemSize(cookie.toString(), lgrp, tpe.toInt(), content.toInt()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun lgrpNlgrps(cookie: LgrpCookieT): CInt =
-    wasmLibcUnixSolarishLgrpNlgrps(unixSolarishNapiAddon, cookie.toLong().toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishLgrpNlgrps(cookie.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun lgrpView(cookie: LgrpCookieT): LgrpViewT =
-    wasmLibcUnixSolarishLgrpView(unixSolarishNapiAddon, cookie.toLong().toString()).toUInt()
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishLgrpView(cookie.toString()).toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun lgrpHome(idtype: IdtypeT, id: IdT): LgrpIdT =
-    wasmLibcUnixSolarishLgrpHome(unixSolarishNapiAddon, idtype.toInt(), id)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishLgrpHome(idtype.toInt(), id) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun lgrpVersion(version: CInt): CInt =
-    wasmLibcUnixSolarishLgrpVersion(unixSolarishNapiAddon, version)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishLgrpVersion(version) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun lgrpResources(cookie: LgrpCookieT, lgrp: LgrpIdT, lgrps: MutPtr, count: CUint, tpe: LgrpRsrcT): CInt =
-    wasmLibcUnixSolarishLgrpResources(unixSolarishNapiAddon, cookie.toLong().toString(), lgrp, lgrps.rawAddress.toString(), count.toInt(), tpe)
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishLgrpResources(cookie.toString(), lgrp, lgrps.rawAddress.toString(), count.toInt(), tpe) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun lgrpRoot(cookie: LgrpCookieT): LgrpIdT =
-    wasmLibcUnixSolarishLgrpRoot(unixSolarishNapiAddon, cookie.toLong().toString())
+    if (unixSolarishNapiAvailable) wasmLibcUnixSolarishLgrpRoot(cookie.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")

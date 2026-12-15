@@ -1,44 +1,8 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
+#include <jni.h>
 #include <stdbool.h>
-#include <stdint.h>
-#if defined(__has_include)
-#  if __has_include(<jni.h>)
-#    include <jni.h>
-#    define KM_HAS_JNI_H 1
-#  endif
-#endif
-#ifndef KM_HAS_JNI_H
-typedef uint8_t jboolean;
-typedef int8_t jbyte;
-typedef uint16_t jchar;
-typedef int16_t jshort;
-typedef int32_t jint;
-typedef int64_t jlong;
-typedef float jfloat;
-typedef double jdouble;
-typedef jint jsize;
-typedef void* jobject;
-typedef jobject jclass;
-typedef jobject jstring;
-typedef jobject jthrowable;
-typedef jobject jarray;
-typedef jarray jbyteArray;
-struct JNINativeInterface_;
-typedef const struct JNINativeInterface_* JNIEnv;
-struct JNINativeInterface_ {
-    const char* (*GetStringUTFChars)(JNIEnv*, jstring, jboolean*);
-    void (*ReleaseStringUTFChars)(JNIEnv*, jstring, const char*);
-};
-#ifdef _WIN32
-#  define JNIEXPORT __declspec(dllexport)
-#  define JNICALL __stdcall
-#else
-#  define JNIEXPORT __attribute__((visibility("default")))
-#  define JNICALL
-#endif
-#endif
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -88,10 +52,10 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtP
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtPthreadJniBridge_libcNewQurtPthreadPthreadJoin(JNIEnv* km_env, jclass km_clazz, jint thread, jlong retval) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtPthreadJniBridge_libcNewQurtPthreadPthreadJoin(JNIEnv* km_env, jclass km_clazz, jlong thread, jlong retval) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint32_t, void*);
+    typedef int32_t (*km_fn_t)(void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -113,7 +77,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtP
 #endif
     int32_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((uint32_t)thread, (void*)(uintptr_t)retval);
+        km_res = km_fn_ptr((void*)(uintptr_t)thread, (void*)(uintptr_t)retval);
     } else {
         errno = ENOSYS;
         km_res = ENOSYS;
@@ -121,10 +85,10 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtP
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtPthreadJniBridge_libcNewQurtPthreadPthreadDetach(JNIEnv* km_env, jclass km_clazz, jint thread) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtPthreadJniBridge_libcNewQurtPthreadPthreadDetach(JNIEnv* km_env, jclass km_clazz, jlong thread) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint32_t);
+    typedef int32_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -146,7 +110,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtP
 #endif
     int32_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((uint32_t)thread);
+        km_res = km_fn_ptr((void*)(uintptr_t)thread);
     } else {
         errno = ENOSYS;
         km_res = ENOSYS;
@@ -184,10 +148,10 @@ JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtP
     }
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtPthreadJniBridge_libcNewQurtPthreadPthreadSelf(JNIEnv* km_env, jclass km_clazz) {
+JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtPthreadJniBridge_libcNewQurtPthreadPthreadSelf(JNIEnv* km_env, jclass km_clazz) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint32_t (*km_fn_t)(void);
+    typedef void* (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -207,20 +171,20 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtP
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "pthread_self");
     }
 #endif
-    uint32_t km_res;
+    void* km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr();
     } else {
         errno = ENOSYS;
-        km_res = 0;
+        km_res = NULL;
     }
-    return (jint)km_res;
+    return (jlong)(uintptr_t)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtPthreadJniBridge_libcNewQurtPthreadPthreadEqual(JNIEnv* km_env, jclass km_clazz, jint t1, jint t2) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtPthreadJniBridge_libcNewQurtPthreadPthreadEqual(JNIEnv* km_env, jclass km_clazz, jlong t1, jlong t2) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint32_t, uint32_t);
+    typedef int32_t (*km_fn_t)(void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -242,7 +206,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtP
 #endif
     int32_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((uint32_t)t1, (uint32_t)t2);
+        km_res = km_fn_ptr((void*)(uintptr_t)t1, (void*)(uintptr_t)t2);
     } else {
         errno = ENOSYS;
         km_res = -1;
@@ -1207,10 +1171,10 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtP
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtPthreadJniBridge_libcNewQurtPthreadPthreadGetnameNp(JNIEnv* km_env, jclass km_clazz, jint thread, jlong name, jlong len) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtPthreadJniBridge_libcNewQurtPthreadPthreadGetnameNp(JNIEnv* km_env, jclass km_clazz, jlong thread, jlong name, jlong len) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, char*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1232,7 +1196,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtP
 #endif
     int32_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((uint32_t)thread, (char*)(uintptr_t)name, (uint64_t)len);
+        km_res = km_fn_ptr((void*)(uintptr_t)thread, (char*)(uintptr_t)name, (uint64_t)len);
     } else {
         errno = ENOSYS;
         km_res = ENOSYS;

@@ -790,8 +790,8 @@ int32_t libcUnixBsdFreebsdlikeDragonflyUpdwtmpx(const char* file, void* ut) {
     return -1;
 }
 
-void* libcUnixBsdFreebsdlikeDragonflyGetlastlogx(const char* fname, uint32_t uid, void* ll) {
-    typedef void* (*km_fn_t)(const char*, uint32_t, void*);
+void* libcUnixBsdFreebsdlikeDragonflyGetlastlogx(const char* fname, uint16_t uid, void* ll) {
+    typedef void* (*km_fn_t)(const char*, uint16_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -818,8 +818,8 @@ void* libcUnixBsdFreebsdlikeDragonflyGetlastlogx(const char* fname, uint32_t uid
     return NULL;
 }
 
-int32_t libcUnixBsdFreebsdlikeDragonflyUpdlastlogx(const char* fname, uint32_t uid, void* ll) {
-    typedef int32_t (*km_fn_t)(const char*, uint32_t, void*);
+int32_t libcUnixBsdFreebsdlikeDragonflyUpdlastlogx(const char* fname, uint16_t uid, void* ll) {
+    typedef int32_t (*km_fn_t)(const char*, uint16_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -844,34 +844,6 @@ int32_t libcUnixBsdFreebsdlikeDragonflyUpdlastlogx(const char* fname, uint32_t u
     }
     errno = ENOSYS;
     return -1;
-}
-
-void libcUnixBsdFreebsdlikeDragonflyGetutxuser(const char* name, void* km_ret) {
-    typedef km_v_Utmpx_t (*km_fn_t)(const char*);
-    static km_fn_t km_fn_ptr = NULL;
-#ifdef _WIN32
-    if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "getutxuser");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_getutxuser");
-        if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "getutxuser");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_getutxuser");
-        }
-    }
-#else
-    if (km_fn_ptr == NULL) {
-        km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "getutxuser");
-    }
-#endif
-    if (km_fn_ptr != NULL) {
-        *(km_v_Utmpx_t*)km_ret = km_fn_ptr(name);
-        return;
-    }
-    errno = ENOSYS;
 }
 
 int32_t libcUnixBsdFreebsdlikeDragonflyUtmpxname(const char* file) {
@@ -1411,21 +1383,15 @@ void* libcUnixBsdFreebsdlikeDragonflyKvmVmMapEntryFirst(void* kvm, void* map, vo
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_kvm = GetModuleHandleA("kvm.dll");
-        if (km_h_kvm == NULL) km_h_kvm = LoadLibraryA("kvm.dll");
-        if (km_h_kvm != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_kvm, "kvm_vm_map_entry_first");
-        if (km_fn_ptr == NULL && km_h_kvm != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_kvm, "_kvm_vm_map_entry_first");
+        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "kvm_vm_map_entry_first");
+        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_kvm_vm_map_entry_first");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "kvm_vm_map_entry_first");
-            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_kvm_vm_map_entry_first");
-            if (km_fn_ptr == NULL) {
-                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "kvm_vm_map_entry_first");
-                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_kvm_vm_map_entry_first");
-            }
+            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "kvm_vm_map_entry_first");
+            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_kvm_vm_map_entry_first");
         }
     }
 #else
@@ -1466,21 +1432,15 @@ void* libcUnixBsdFreebsdlikeDragonflyKvmVmMapEntryNext(void* kvm, void* map, voi
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_kvm = GetModuleHandleA("kvm.dll");
-        if (km_h_kvm == NULL) km_h_kvm = LoadLibraryA("kvm.dll");
-        if (km_h_kvm != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_kvm, "kvm_vm_map_entry_next");
-        if (km_fn_ptr == NULL && km_h_kvm != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_kvm, "_kvm_vm_map_entry_next");
+        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "kvm_vm_map_entry_next");
+        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_kvm_vm_map_entry_next");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "kvm_vm_map_entry_next");
-            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_kvm_vm_map_entry_next");
-            if (km_fn_ptr == NULL) {
-                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "kvm_vm_map_entry_next");
-                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_kvm_vm_map_entry_next");
-            }
+            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "kvm_vm_map_entry_next");
+            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_kvm_vm_map_entry_next");
         }
     }
 #else

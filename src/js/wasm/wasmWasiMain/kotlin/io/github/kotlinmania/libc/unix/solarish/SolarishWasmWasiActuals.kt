@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.unix.solarish
 
@@ -16,62 +16,39 @@ import io.github.kotlinmania.libc.unix.UidT
 import io.github.kotlinmania.libc.unix.UintptrT
 import io.github.kotlinmania.libc.unix.solarish.illumos.LgrpAffinityT
 import io.github.kotlinmania.libc.unix.solarish.illumos.LgrpRsrcT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetrlimit")
-private external fun wasiLibcUnixSolarishGetrlimit(p0: Int, p1: Int): Int
-
+// The host must provide the C companion wrapper exports in import module libc.
 public actual fun getrlimit(resource: CInt, rlim: MutPtr): CInt =
-    wasiLibcUnixSolarishGetrlimit(resource, rlim.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishSetrlimit")
-private external fun wasiLibcUnixSolarishSetrlimit(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetrlimit")
 
 public actual fun setrlimit(resource: CInt, rlim: ConstPtr): CInt =
-    wasiLibcUnixSolarishSetrlimit(resource, rlim.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishStrerrorR")
-private external fun wasiLibcUnixSolarishStrerrorR(p0: Int, p1: Int, p2: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishSetrlimit")
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    wasiLibcUnixSolarishStrerrorR(errnum, buf.rawAddress.toInt(), buflen.toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishSemDestroy")
-private external fun wasiLibcUnixSolarishSemDestroy(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishStrerrorR")
 
 public actual fun semDestroy(sem: MutPtr): CInt =
-    wasiLibcUnixSolarishSemDestroy(sem.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishSemInit")
-private external fun wasiLibcUnixSolarishSemInit(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishSemDestroy")
 
 public actual fun semInit(sem: MutPtr, pshared: CInt, value: CUint): CInt =
-    wasiLibcUnixSolarishSemInit(sem.rawAddress.toInt(), pshared, value.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishSemInit")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishAbs")
-private external fun wasiLibcUnixSolarishAbs(p0: Int): Int
+private external fun wasiLibcUnixSolarishAbs(i: Int): Int
 
 public actual fun abs(i: CInt): CInt =
     wasiLibcUnixSolarishAbs(i)
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishAcct")
-private external fun wasiLibcUnixSolarishAcct(p0: Int): Int
-
 public actual fun acct(filename: ConstPtr): CInt =
-    wasiLibcUnixSolarishAcct(filename.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishDirfd")
-private external fun wasiLibcUnixSolarishDirfd(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishAcct")
 
 public actual fun dirfd(dirp: MutPtr): CInt =
-    wasiLibcUnixSolarishDirfd(dirp.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishDirfd")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishLabs")
-private external fun wasiLibcUnixSolarishLabs(p0: Long): Long
+private external fun wasiLibcUnixSolarishLabs(i: Long): Long
 
 public actual fun labs(i: CLong): CLong =
     wasiLibcUnixSolarishLabs(i)
@@ -83,679 +60,355 @@ public actual fun rand(): CInt =
     wasiLibcUnixSolarishRand()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishSrand")
-private external fun wasiLibcUnixSolarishSrand(p0: Int)
+private external fun wasiLibcUnixSolarishSrand(seed: Int): Unit
 
-public actual fun srand(seed: CUint) {
+public actual fun srand(seed: CUint): Unit =
     wasiLibcUnixSolarishSrand(seed.toInt())
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetentropy")
-private external fun wasiLibcUnixSolarishGetentropy(p0: Int, p1: Long): Int
 
 public actual fun getentropy(buf: MutPtr, buflen: SizeT): CInt =
-    wasiLibcUnixSolarishGetentropy(buf.rawAddress.toInt(), buflen.toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetrandom")
-private external fun wasiLibcUnixSolarishGetrandom(p0: Int, p1: Long, p2: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetentropy")
 
 public actual fun getrandom(bbuf: MutPtr, buflen: SizeT, flags: CUint): SsizeT =
-    wasiLibcUnixSolarishGetrandom(bbuf.rawAddress.toInt(), buflen.toLong(), flags.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGettimeofday")
-private external fun wasiLibcUnixSolarishGettimeofday(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetrandom")
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    wasiLibcUnixSolarishGettimeofday(tp.rawAddress.toInt(), tz.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishSettimeofday")
-private external fun wasiLibcUnixSolarishSettimeofday(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGettimeofday")
 
 public actual fun settimeofday(tp: ConstPtr, tz: ConstPtr): CInt =
-    wasiLibcUnixSolarishSettimeofday(tp.rawAddress.toInt(), tz.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetifaddrs")
-private external fun wasiLibcUnixSolarishGetifaddrs(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishSettimeofday")
 
 public actual fun getifaddrs(ifap: MutPtr): CInt =
-    wasiLibcUnixSolarishGetifaddrs(ifap.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetifaddrs")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishFreeifaddrs")
-private external fun wasiLibcUnixSolarishFreeifaddrs(p0: Int)
-
-public actual fun freeifaddrs(ifa: MutPtr) {
-    wasiLibcUnixSolarishFreeifaddrs(ifa.rawAddress.toInt())
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishStackGetbounds")
-private external fun wasiLibcUnixSolarishStackGetbounds(p0: Int): Int
+public actual fun freeifaddrs(ifa: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishFreeifaddrs")
 
 public actual fun stackGetbounds(sp: MutPtr): CInt =
-    wasiLibcUnixSolarishStackGetbounds(sp.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetgrouplist")
-private external fun wasiLibcUnixSolarishGetgrouplist(p0: Int, p1: Int, p2: Int, p3: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishStackGetbounds")
 
 public actual fun getgrouplist(name: ConstPtr, basegid: GidT, groups: MutPtr, ngroups: MutPtr): CInt =
-    wasiLibcUnixSolarishGetgrouplist(name.rawAddress.toInt(), basegid.toInt(), groups.rawAddress.toInt(), ngroups.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishInitgroups")
-private external fun wasiLibcUnixSolarishInitgroups(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetgrouplist")
 
 public actual fun initgroups(name: ConstPtr, basegid: GidT): CInt =
-    wasiLibcUnixSolarishInitgroups(name.rawAddress.toInt(), basegid.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishSetgroups")
-private external fun wasiLibcUnixSolarishSetgroups(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishInitgroups")
 
 public actual fun setgroups(ngroups: CInt, ptr: ConstPtr): CInt =
-    wasiLibcUnixSolarishSetgroups(ngroups, ptr.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishIoctl")
-private external fun wasiLibcUnixSolarishIoctl(p0: Int, p1: Int, p2: Int, p3: Long, p4: Long, p5: Long, p6: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishSetgroups")
 
 public actual fun ioctl(fildes: CInt, request: CInt, vararg variadicArgs: Long): CInt =
-    wasiLibcUnixSolarishIoctl(fildes, request, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishMprotect")
-private external fun wasiLibcUnixSolarishMprotect(p0: Int, p1: Long, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishIoctl")
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    wasiLibcUnixSolarishMprotect(addr.rawAddress.toInt(), len.toLong(), prot)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishErrno")
-private external fun wasiLibcUnixSolarishErrno(): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishMprotect")
 
 public actual fun errno(): MutPtr =
-    MutPtr(wasiLibcUnixSolarishErrno().toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishClockGetres")
-private external fun wasiLibcUnixSolarishClockGetres(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishErrno")
 
 public actual fun clockGetres(clkId: ClockidT, tp: MutPtr): CInt =
-    wasiLibcUnixSolarishClockGetres(clkId, tp.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishClockGettime")
-private external fun wasiLibcUnixSolarishClockGettime(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishClockGetres")
 
 public actual fun clockGettime(clkId: ClockidT, tp: MutPtr): CInt =
-    wasiLibcUnixSolarishClockGettime(clkId, tp.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishClockNanosleep")
-private external fun wasiLibcUnixSolarishClockNanosleep(p0: Int, p1: Int, p2: Int, p3: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishClockGettime")
 
 public actual fun clockNanosleep(clkId: ClockidT, flags: CInt, rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    wasiLibcUnixSolarishClockNanosleep(clkId, flags, rqtp.rawAddress.toInt(), rmtp.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishClockSettime")
-private external fun wasiLibcUnixSolarishClockSettime(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishClockNanosleep")
 
 public actual fun clockSettime(clkId: ClockidT, tp: ConstPtr): CInt =
-    wasiLibcUnixSolarishClockSettime(clkId, tp.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetnameinfo")
-private external fun wasiLibcUnixSolarishGetnameinfo(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishClockSettime")
 
 public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostlen: SocklenT, serv: MutPtr, servlen: SocklenT, flags: CInt): CInt =
-    wasiLibcUnixSolarishGetnameinfo(sa.rawAddress.toInt(), salen.toInt(), host.rawAddress.toInt(), hostlen.toInt(), serv.rawAddress.toInt(), servlen.toInt(), flags)
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetnameinfo")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishSetpwent")
-private external fun wasiLibcUnixSolarishSetpwent()
+private external fun wasiLibcUnixSolarishSetpwent(): Unit
 
-public actual fun setpwent() {
+public actual fun setpwent(): Unit =
     wasiLibcUnixSolarishSetpwent()
-}
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishEndpwent")
-private external fun wasiLibcUnixSolarishEndpwent()
+private external fun wasiLibcUnixSolarishEndpwent(): Unit
 
-public actual fun endpwent() {
+public actual fun endpwent(): Unit =
     wasiLibcUnixSolarishEndpwent()
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetpwent")
-private external fun wasiLibcUnixSolarishGetpwent(): Int
 
 public actual fun getpwent(): MutPtr =
-    MutPtr(wasiLibcUnixSolarishGetpwent().toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetpwent")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishFdatasync")
-private external fun wasiLibcUnixSolarishFdatasync(p0: Int): Int
+private external fun wasiLibcUnixSolarishFdatasync(fd: Int): Int
 
 public actual fun fdatasync(fd: CInt): CInt =
     wasiLibcUnixSolarishFdatasync(fd)
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishNlLanginfoL")
-private external fun wasiLibcUnixSolarishNlLanginfoL(p0: Int, p1: Int): Int
-
 public actual fun nlLanginfoL(item: NlItem, locale: LocaleT): MutPtr =
-    MutPtr(wasiLibcUnixSolarishNlLanginfoL(item, locale.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishDuplocale")
-private external fun wasiLibcUnixSolarishDuplocale(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishNlLanginfoL")
 
 public actual fun duplocale(base: LocaleT): LocaleT =
-    MutPtr(wasiLibcUnixSolarishDuplocale(base.rawAddress.toInt()).toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishDuplocale")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishFreelocale")
-private external fun wasiLibcUnixSolarishFreelocale(p0: Int)
-
-public actual fun freelocale(loc: LocaleT) {
-    wasiLibcUnixSolarishFreelocale(loc.rawAddress.toInt())
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishNewlocale")
-private external fun wasiLibcUnixSolarishNewlocale(p0: Int, p1: Int, p2: Int): Int
+public actual fun freelocale(loc: LocaleT): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishFreelocale")
 
 public actual fun newlocale(mask: CInt, locale: ConstPtr, base: LocaleT): LocaleT =
-    MutPtr(wasiLibcUnixSolarishNewlocale(mask, locale.rawAddress.toInt(), base.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishUselocale")
-private external fun wasiLibcUnixSolarishUselocale(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishNewlocale")
 
 public actual fun uselocale(loc: LocaleT): LocaleT =
-    MutPtr(wasiLibcUnixSolarishUselocale(loc.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetprogname")
-private external fun wasiLibcUnixSolarishGetprogname(): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishUselocale")
 
 public actual fun getprogname(): ConstPtr =
-    ConstPtr(wasiLibcUnixSolarishGetprogname().toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetprogname")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishSetprogname")
-private external fun wasiLibcUnixSolarishSetprogname(p0: Int)
-
-public actual fun setprogname(name: ConstPtr) {
-    wasiLibcUnixSolarishSetprogname(name.rawAddress.toInt())
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetloadavg")
-private external fun wasiLibcUnixSolarishGetloadavg(p0: Int, p1: Int): Int
+public actual fun setprogname(name: ConstPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishSetprogname")
 
 public actual fun getloadavg(loadavg: MutPtr, nelem: CInt): CInt =
-    wasiLibcUnixSolarishGetloadavg(loadavg.rawAddress.toInt(), nelem)
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetloadavg")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetpriority")
-private external fun wasiLibcUnixSolarishGetpriority(p0: Int, p1: Int): Int
+private external fun wasiLibcUnixSolarishGetpriority(which: Int, who: Int): Int
 
 public actual fun getpriority(which: CInt, who: CInt): CInt =
     wasiLibcUnixSolarishGetpriority(which, who)
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishSetpriority")
-private external fun wasiLibcUnixSolarishSetpriority(p0: Int, p1: Int, p2: Int): Int
+private external fun wasiLibcUnixSolarishSetpriority(which: Int, who: Int, prio: Int): Int
 
 public actual fun setpriority(which: CInt, who: CInt, prio: CInt): CInt =
     wasiLibcUnixSolarishSetpriority(which, who, prio)
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishMknodat")
-private external fun wasiLibcUnixSolarishMknodat(p0: Int, p1: Int, p2: Int, p3: Long): Int
-
 public actual fun mknodat(dirfd: CInt, pathname: ConstPtr, mode: ModeT, dev: DevT): CInt =
-    wasiLibcUnixSolarishMknodat(dirfd, pathname.rawAddress.toInt(), mode.toInt(), dev.toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishMkfifoat")
-private external fun wasiLibcUnixSolarishMkfifoat(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishMknodat")
 
 public actual fun mkfifoat(dirfd: CInt, pathname: ConstPtr, mode: ModeT): CInt =
-    wasiLibcUnixSolarishMkfifoat(dirfd, pathname.rawAddress.toInt(), mode.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishSethostname")
-private external fun wasiLibcUnixSolarishSethostname(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishMkfifoat")
 
 public actual fun sethostname(name: ConstPtr, len: CInt): CInt =
-    wasiLibcUnixSolarishSethostname(name.rawAddress.toInt(), len)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishIfNameindex")
-private external fun wasiLibcUnixSolarishIfNameindex(): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishSethostname")
 
 public actual fun ifNameindex(): MutPtr =
-    MutPtr(wasiLibcUnixSolarishIfNameindex().toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishIfNameindex")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishIfFreenameindex")
-private external fun wasiLibcUnixSolarishIfFreenameindex(p0: Int)
+public actual fun ifFreenameindex(ptr: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishIfFreenameindex")
 
-public actual fun ifFreenameindex(ptr: MutPtr) {
-    wasiLibcUnixSolarishIfFreenameindex(ptr.rawAddress.toInt())
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPthreadCreate")
-private external fun wasiLibcUnixSolarishPthreadCreate(p0: Int, p1: Int, p2: Int, p3: Int): Int
-
-public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    wasiLibcUnixSolarishPthreadCreate(native.rawAddress.toInt(), attr.rawAddress.toInt(), f.rawAddress.toInt(), value.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPthreadAttrGetstack")
-private external fun wasiLibcUnixSolarishPthreadAttrGetstack(p0: Int, p1: Int, p2: Int): Int
+public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt =
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPthreadCreate")
 
 public actual fun pthreadAttrGetstack(attr: ConstPtr, stackaddr: MutPtr, stacksize: MutPtr): CInt =
-    wasiLibcUnixSolarishPthreadAttrGetstack(attr.rawAddress.toInt(), stackaddr.rawAddress.toInt(), stacksize.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPthreadCondattrGetclock")
-private external fun wasiLibcUnixSolarishPthreadCondattrGetclock(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPthreadAttrGetstack")
 
 public actual fun pthreadCondattrGetclock(attr: ConstPtr, clockId: MutPtr): CInt =
-    wasiLibcUnixSolarishPthreadCondattrGetclock(attr.rawAddress.toInt(), clockId.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPthreadCondattrSetclock")
-private external fun wasiLibcUnixSolarishPthreadCondattrSetclock(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPthreadCondattrGetclock")
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    wasiLibcUnixSolarishPthreadCondattrSetclock(attr.rawAddress.toInt(), clockId)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishSemTimedwait")
-private external fun wasiLibcUnixSolarishSemTimedwait(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPthreadCondattrSetclock")
 
 public actual fun semTimedwait(sem: MutPtr, abstime: ConstPtr): CInt =
-    wasiLibcUnixSolarishSemTimedwait(sem.rawAddress.toInt(), abstime.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishSemGetvalue")
-private external fun wasiLibcUnixSolarishSemGetvalue(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishSemTimedwait")
 
 public actual fun semGetvalue(sem: MutPtr, sval: MutPtr): CInt =
-    wasiLibcUnixSolarishSemGetvalue(sem.rawAddress.toInt(), sval.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPthreadMutexTimedlock")
-private external fun wasiLibcUnixSolarishPthreadMutexTimedlock(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishSemGetvalue")
 
 public actual fun pthreadMutexTimedlock(lock: MutPtr, abstime: ConstPtr): CInt =
-    wasiLibcUnixSolarishPthreadMutexTimedlock(lock.rawAddress.toInt(), abstime.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPthreadGetnameNp")
-private external fun wasiLibcUnixSolarishPthreadGetnameNp(p0: Int, p1: Int, p2: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPthreadMutexTimedlock")
 
 public actual fun pthreadGetnameNp(tid: PthreadT, name: MutPtr, len: SizeT): CInt =
-    wasiLibcUnixSolarishPthreadGetnameNp(tid.toInt(), name.rawAddress.toInt(), len.toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPthreadSetnameNp")
-private external fun wasiLibcUnixSolarishPthreadSetnameNp(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPthreadGetnameNp")
 
 public actual fun pthreadSetnameNp(tid: PthreadT, name: ConstPtr): CInt =
-    wasiLibcUnixSolarishPthreadSetnameNp(tid.toInt(), name.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishWaitid")
-private external fun wasiLibcUnixSolarishWaitid(p0: Int, p1: Int, p2: Int, p3: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPthreadSetnameNp")
 
 public actual fun waitid(idtype: IdtypeT, id: IdT, infop: MutPtr, options: CInt): CInt =
-    wasiLibcUnixSolarishWaitid(idtype.toInt(), id, infop.rawAddress.toInt(), options)
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishWaitid")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGlob")
-private external fun wasiLibcUnixSolarishGlob(p0: Int, p1: Int, p2: Int, p3: Int): Int
+public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: GlobErrfuncCallback?, pglob: MutPtr): CInt =
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGlob")
 
-public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
-    wasiLibcUnixSolarishGlob(pattern.rawAddress.toInt(), flags, (errfunc?.rawAddress ?: 0L).toInt(), pglob.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGlobfree")
-private external fun wasiLibcUnixSolarishGlobfree(p0: Int)
-
-public actual fun globfree(pglob: MutPtr) {
-    wasiLibcUnixSolarishGlobfree(pglob.rawAddress.toInt())
-}
+public actual fun globfree(pglob: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGlobfree")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixFallocate")
-private external fun wasiLibcUnixSolarishPosixFallocate(p0: Int, p1: Long, p2: Long): Int
+private external fun wasiLibcUnixSolarishPosixFallocate(fd: Int, offset: Long, len: Long): Int
 
 public actual fun posixFallocate(fd: CInt, offset: OffT, len: OffT): CInt =
     wasiLibcUnixSolarishPosixFallocate(fd, offset, len)
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixMadvise")
-private external fun wasiLibcUnixSolarishPosixMadvise(p0: Int, p1: Long, p2: Int): Int
-
 public actual fun posixMadvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    wasiLibcUnixSolarishPosixMadvise(addr.rawAddress.toInt(), len.toLong(), advice)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixSpawn")
-private external fun wasiLibcUnixSolarishPosixSpawn(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixMadvise")
 
 public actual fun posixSpawn(pid: MutPtr, path: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasiLibcUnixSolarishPosixSpawn(pid.rawAddress.toInt(), path.rawAddress.toInt(), fileActions.rawAddress.toInt(), attrp.rawAddress.toInt(), argv.rawAddress.toInt(), envp.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixSpawnp")
-private external fun wasiLibcUnixSolarishPosixSpawnp(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixSpawn")
 
 public actual fun posixSpawnp(pid: MutPtr, file: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasiLibcUnixSolarishPosixSpawnp(pid.rawAddress.toInt(), file.rawAddress.toInt(), fileActions.rawAddress.toInt(), attrp.rawAddress.toInt(), argv.rawAddress.toInt(), envp.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixSpawnFileActionsInit")
-private external fun wasiLibcUnixSolarishPosixSpawnFileActionsInit(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixSpawnp")
 
 public actual fun posixSpawnFileActionsInit(fileActions: MutPtr): CInt =
-    wasiLibcUnixSolarishPosixSpawnFileActionsInit(fileActions.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixSpawnFileActionsDestroy")
-private external fun wasiLibcUnixSolarishPosixSpawnFileActionsDestroy(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixSpawnFileActionsInit")
 
 public actual fun posixSpawnFileActionsDestroy(fileActions: MutPtr): CInt =
-    wasiLibcUnixSolarishPosixSpawnFileActionsDestroy(fileActions.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixSpawnFileActionsAddopen")
-private external fun wasiLibcUnixSolarishPosixSpawnFileActionsAddopen(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixSpawnFileActionsDestroy")
 
 public actual fun posixSpawnFileActionsAddopen(fileActions: MutPtr, fildes: CInt, path: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    wasiLibcUnixSolarishPosixSpawnFileActionsAddopen(fileActions.rawAddress.toInt(), fildes, path.rawAddress.toInt(), oflag, mode.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixSpawnFileActionsAddclose")
-private external fun wasiLibcUnixSolarishPosixSpawnFileActionsAddclose(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixSpawnFileActionsAddopen")
 
 public actual fun posixSpawnFileActionsAddclose(fileActions: MutPtr, fildes: CInt): CInt =
-    wasiLibcUnixSolarishPosixSpawnFileActionsAddclose(fileActions.rawAddress.toInt(), fildes)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixSpawnFileActionsAdddup2")
-private external fun wasiLibcUnixSolarishPosixSpawnFileActionsAdddup2(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixSpawnFileActionsAddclose")
 
 public actual fun posixSpawnFileActionsAdddup2(fileActions: MutPtr, fildes: CInt, newfildes: CInt): CInt =
-    wasiLibcUnixSolarishPosixSpawnFileActionsAdddup2(fileActions.rawAddress.toInt(), fildes, newfildes)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixSpawnFileActionsAddclosefromNp")
-private external fun wasiLibcUnixSolarishPosixSpawnFileActionsAddclosefromNp(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixSpawnFileActionsAdddup2")
 
 public actual fun posixSpawnFileActionsAddclosefromNp(fileActions: MutPtr, lowfiledes: CInt): CInt =
-    wasiLibcUnixSolarishPosixSpawnFileActionsAddclosefromNp(fileActions.rawAddress.toInt(), lowfiledes)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixSpawnFileActionsAddchdir")
-private external fun wasiLibcUnixSolarishPosixSpawnFileActionsAddchdir(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixSpawnFileActionsAddclosefromNp")
 
 public actual fun posixSpawnFileActionsAddchdir(fileActions: MutPtr, path: ConstPtr): CInt =
-    wasiLibcUnixSolarishPosixSpawnFileActionsAddchdir(fileActions.rawAddress.toInt(), path.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixSpawnFileActionsAddchdirNp")
-private external fun wasiLibcUnixSolarishPosixSpawnFileActionsAddchdirNp(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixSpawnFileActionsAddchdir")
 
 public actual fun posixSpawnFileActionsAddchdirNp(fileActions: MutPtr, path: ConstPtr): CInt =
-    wasiLibcUnixSolarishPosixSpawnFileActionsAddchdirNp(fileActions.rawAddress.toInt(), path.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixSpawnFileActionsAddfchdir")
-private external fun wasiLibcUnixSolarishPosixSpawnFileActionsAddfchdir(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixSpawnFileActionsAddchdirNp")
 
 public actual fun posixSpawnFileActionsAddfchdir(fileActions: MutPtr, fd: CInt): CInt =
-    wasiLibcUnixSolarishPosixSpawnFileActionsAddfchdir(fileActions.rawAddress.toInt(), fd)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixSpawnattrInit")
-private external fun wasiLibcUnixSolarishPosixSpawnattrInit(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixSpawnFileActionsAddfchdir")
 
 public actual fun posixSpawnattrInit(attr: MutPtr): CInt =
-    wasiLibcUnixSolarishPosixSpawnattrInit(attr.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixSpawnattrDestroy")
-private external fun wasiLibcUnixSolarishPosixSpawnattrDestroy(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixSpawnattrInit")
 
 public actual fun posixSpawnattrDestroy(attr: MutPtr): CInt =
-    wasiLibcUnixSolarishPosixSpawnattrDestroy(attr.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixSpawnattrSetflags")
-private external fun wasiLibcUnixSolarishPosixSpawnattrSetflags(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixSpawnattrDestroy")
 
 public actual fun posixSpawnattrSetflags(attr: MutPtr, flags: CShort): CInt =
-    wasiLibcUnixSolarishPosixSpawnattrSetflags(attr.rawAddress.toInt(), flags.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixSpawnattrGetflags")
-private external fun wasiLibcUnixSolarishPosixSpawnattrGetflags(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixSpawnattrSetflags")
 
 public actual fun posixSpawnattrGetflags(attr: ConstPtr, flags: MutPtr): CInt =
-    wasiLibcUnixSolarishPosixSpawnattrGetflags(attr.rawAddress.toInt(), flags.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixSpawnattrSetpgroup")
-private external fun wasiLibcUnixSolarishPosixSpawnattrSetpgroup(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixSpawnattrGetflags")
 
 public actual fun posixSpawnattrSetpgroup(attr: MutPtr, pgroup: PidT): CInt =
-    wasiLibcUnixSolarishPosixSpawnattrSetpgroup(attr.rawAddress.toInt(), pgroup)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixSpawnattrGetpgroup")
-private external fun wasiLibcUnixSolarishPosixSpawnattrGetpgroup(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixSpawnattrSetpgroup")
 
 public actual fun posixSpawnattrGetpgroup(attr: ConstPtr, pgroup: MutPtr): CInt =
-    wasiLibcUnixSolarishPosixSpawnattrGetpgroup(attr.rawAddress.toInt(), pgroup.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixSpawnattrSetschedparam")
-private external fun wasiLibcUnixSolarishPosixSpawnattrSetschedparam(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixSpawnattrGetpgroup")
 
 public actual fun posixSpawnattrSetschedparam(attr: MutPtr, param: ConstPtr): CInt =
-    wasiLibcUnixSolarishPosixSpawnattrSetschedparam(attr.rawAddress.toInt(), param.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixSpawnattrGetschedparam")
-private external fun wasiLibcUnixSolarishPosixSpawnattrGetschedparam(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixSpawnattrSetschedparam")
 
 public actual fun posixSpawnattrGetschedparam(attr: ConstPtr, param: MutPtr): CInt =
-    wasiLibcUnixSolarishPosixSpawnattrGetschedparam(attr.rawAddress.toInt(), param.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixSpawnattrSetschedpolicy")
-private external fun wasiLibcUnixSolarishPosixSpawnattrSetschedpolicy(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixSpawnattrGetschedparam")
 
 public actual fun posixSpawnattrSetschedpolicy(attr: MutPtr, policy: CInt): CInt =
-    wasiLibcUnixSolarishPosixSpawnattrSetschedpolicy(attr.rawAddress.toInt(), policy)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixSpawnattrGetschedpolicy")
-private external fun wasiLibcUnixSolarishPosixSpawnattrGetschedpolicy(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixSpawnattrSetschedpolicy")
 
 public actual fun posixSpawnattrGetschedpolicy(attr: ConstPtr, policy: MutPtr): CInt =
-    wasiLibcUnixSolarishPosixSpawnattrGetschedpolicy(attr.rawAddress.toInt(), policy.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixSpawnattrSetsigdefault")
-private external fun wasiLibcUnixSolarishPosixSpawnattrSetsigdefault(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixSpawnattrGetschedpolicy")
 
 public actual fun posixSpawnattrSetsigdefault(attr: MutPtr, sigdefault: ConstPtr): CInt =
-    wasiLibcUnixSolarishPosixSpawnattrSetsigdefault(attr.rawAddress.toInt(), sigdefault.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixSpawnattrGetsigdefault")
-private external fun wasiLibcUnixSolarishPosixSpawnattrGetsigdefault(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixSpawnattrSetsigdefault")
 
 public actual fun posixSpawnattrGetsigdefault(attr: ConstPtr, sigdefault: MutPtr): CInt =
-    wasiLibcUnixSolarishPosixSpawnattrGetsigdefault(attr.rawAddress.toInt(), sigdefault.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixSpawnattrSetsigignoreNp")
-private external fun wasiLibcUnixSolarishPosixSpawnattrSetsigignoreNp(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixSpawnattrGetsigdefault")
 
 public actual fun posixSpawnattrSetsigignoreNp(attr: MutPtr, sigignore: ConstPtr): CInt =
-    wasiLibcUnixSolarishPosixSpawnattrSetsigignoreNp(attr.rawAddress.toInt(), sigignore.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixSpawnattrGetsigignoreNp")
-private external fun wasiLibcUnixSolarishPosixSpawnattrGetsigignoreNp(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixSpawnattrSetsigignoreNp")
 
 public actual fun posixSpawnattrGetsigignoreNp(attr: ConstPtr, sigignore: MutPtr): CInt =
-    wasiLibcUnixSolarishPosixSpawnattrGetsigignoreNp(attr.rawAddress.toInt(), sigignore.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixSpawnattrSetsigmask")
-private external fun wasiLibcUnixSolarishPosixSpawnattrSetsigmask(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixSpawnattrGetsigignoreNp")
 
 public actual fun posixSpawnattrSetsigmask(attr: MutPtr, sigmask: ConstPtr): CInt =
-    wasiLibcUnixSolarishPosixSpawnattrSetsigmask(attr.rawAddress.toInt(), sigmask.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPosixSpawnattrGetsigmask")
-private external fun wasiLibcUnixSolarishPosixSpawnattrGetsigmask(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixSpawnattrSetsigmask")
 
 public actual fun posixSpawnattrGetsigmask(attr: ConstPtr, sigmask: MutPtr): CInt =
-    wasiLibcUnixSolarishPosixSpawnattrGetsigmask(attr.rawAddress.toInt(), sigmask.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishShmat")
-private external fun wasiLibcUnixSolarishShmat(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPosixSpawnattrGetsigmask")
 
 public actual fun shmat(shmid: CInt, shmaddr: ConstPtr, shmflg: CInt): MutPtr =
-    MutPtr(wasiLibcUnixSolarishShmat(shmid, shmaddr.rawAddress.toInt(), shmflg).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishShmctl")
-private external fun wasiLibcUnixSolarishShmctl(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishShmat")
 
 public actual fun shmctl(shmid: CInt, cmd: CInt, buf: MutPtr): CInt =
-    wasiLibcUnixSolarishShmctl(shmid, cmd, buf.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishShmdt")
-private external fun wasiLibcUnixSolarishShmdt(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishShmctl")
 
 public actual fun shmdt(shmaddr: ConstPtr): CInt =
-    wasiLibcUnixSolarishShmdt(shmaddr.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishShmdt")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishShmget")
-private external fun wasiLibcUnixSolarishShmget(p0: Int, p1: Long, p2: Int): Int
+private external fun wasiLibcUnixSolarishShmget(key: Int, size: Long, shmflg: Int): Int
 
 public actual fun shmget(key: KeyT, size: SizeT, shmflg: CInt): CInt =
     wasiLibcUnixSolarishShmget(key, size.toLong(), shmflg)
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishShmOpen")
-private external fun wasiLibcUnixSolarishShmOpen(p0: Int, p1: Int, p2: Int): Int
-
 public actual fun shmOpen(name: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    wasiLibcUnixSolarishShmOpen(name.rawAddress.toInt(), oflag, mode.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishShmUnlink")
-private external fun wasiLibcUnixSolarishShmUnlink(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishShmOpen")
 
 public actual fun shmUnlink(name: ConstPtr): CInt =
-    wasiLibcUnixSolarishShmUnlink(name.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishShmUnlink")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishSeekdir")
-private external fun wasiLibcUnixSolarishSeekdir(p0: Int, p1: Long)
-
-public actual fun seekdir(dirp: MutPtr, loc: CLong) {
-    wasiLibcUnixSolarishSeekdir(dirp.rawAddress.toInt(), loc)
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishTelldir")
-private external fun wasiLibcUnixSolarishTelldir(p0: Int): Long
+public actual fun seekdir(dirp: MutPtr, loc: CLong): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishSeekdir")
 
 public actual fun telldir(dirp: MutPtr): CLong =
-    wasiLibcUnixSolarishTelldir(dirp.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishMadvise")
-private external fun wasiLibcUnixSolarishMadvise(p0: Int, p1: Long, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishTelldir")
 
 public actual fun madvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    wasiLibcUnixSolarishMadvise(addr.rawAddress.toInt(), len.toLong(), advice)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishMsync")
-private external fun wasiLibcUnixSolarishMsync(p0: Int, p1: Long, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishMadvise")
 
 public actual fun msync(addr: MutPtr, len: SizeT, flags: CInt): CInt =
-    wasiLibcUnixSolarishMsync(addr.rawAddress.toInt(), len.toLong(), flags)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishMemalign")
-private external fun wasiLibcUnixSolarishMemalign(p0: Long, p1: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishMsync")
 
 public actual fun memalign(align: SizeT, size: SizeT): MutPtr =
-    MutPtr(wasiLibcUnixSolarishMemalign(align.toLong(), size.toLong()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishRecvfrom")
-private external fun wasiLibcUnixSolarishRecvfrom(p0: Int, p1: Int, p2: Long, p3: Int, p4: Int, p5: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishMemalign")
 
 public actual fun recvfrom(socket: CInt, buf: MutPtr, len: SizeT, flags: CInt, addr: MutPtr, addrlen: MutPtr): SsizeT =
-    wasiLibcUnixSolarishRecvfrom(socket, buf.rawAddress.toInt(), len.toLong(), flags, addr.rawAddress.toInt(), addrlen.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishMkstemps")
-private external fun wasiLibcUnixSolarishMkstemps(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishRecvfrom")
 
 public actual fun mkstemps(template: MutPtr, suffixlen: CInt): CInt =
-    wasiLibcUnixSolarishMkstemps(template.rawAddress.toInt(), suffixlen)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishFutimesat")
-private external fun wasiLibcUnixSolarishFutimesat(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishMkstemps")
 
 public actual fun futimesat(fd: CInt, path: ConstPtr, times: ConstPtr): CInt =
-    wasiLibcUnixSolarishFutimesat(fd, path.rawAddress.toInt(), times.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishFutimens")
-private external fun wasiLibcUnixSolarishFutimens(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishFutimesat")
 
 public actual fun futimens(dirfd: CInt, times: ConstPtr): CInt =
-    wasiLibcUnixSolarishFutimens(dirfd, times.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishUtimensat")
-private external fun wasiLibcUnixSolarishUtimensat(p0: Int, p1: Int, p2: Int, p3: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishFutimens")
 
 public actual fun utimensat(dirfd: CInt, path: ConstPtr, times: ConstPtr, flag: CInt): CInt =
-    wasiLibcUnixSolarishUtimensat(dirfd, path.rawAddress.toInt(), times.rawAddress.toInt(), flag)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishNlLanginfo")
-private external fun wasiLibcUnixSolarishNlLanginfo(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishUtimensat")
 
 public actual fun nlLanginfo(item: NlItem): MutPtr =
-    MutPtr(wasiLibcUnixSolarishNlLanginfo(item).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishBind")
-private external fun wasiLibcUnixSolarishBind(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishNlLanginfo")
 
 public actual fun bind(socket: CInt, address: ConstPtr, addressLen: SocklenT): CInt =
-    wasiLibcUnixSolarishBind(socket, address.rawAddress.toInt(), addressLen.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishWritev")
-private external fun wasiLibcUnixSolarishWritev(p0: Int, p1: Int, p2: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishBind")
 
 public actual fun writev(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    wasiLibcUnixSolarishWritev(fd, iov.rawAddress.toInt(), iovcnt)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishReadv")
-private external fun wasiLibcUnixSolarishReadv(p0: Int, p1: Int, p2: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishWritev")
 
 public actual fun readv(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    wasiLibcUnixSolarishReadv(fd, iov.rawAddress.toInt(), iovcnt)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishSendmsg")
-private external fun wasiLibcUnixSolarishSendmsg(p0: Int, p1: Int, p2: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishReadv")
 
 public actual fun sendmsg(fd: CInt, msg: ConstPtr, flags: CInt): SsizeT =
-    wasiLibcUnixSolarishSendmsg(fd, msg.rawAddress.toInt(), flags)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishRecvmsg")
-private external fun wasiLibcUnixSolarishRecvmsg(p0: Int, p1: Int, p2: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishSendmsg")
 
 public actual fun recvmsg(fd: CInt, msg: MutPtr, flags: CInt): SsizeT =
-    wasiLibcUnixSolarishRecvmsg(fd, msg.rawAddress.toInt(), flags)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishAccept4")
-private external fun wasiLibcUnixSolarishAccept4(p0: Int, p1: Int, p2: Int, p3: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishRecvmsg")
 
 public actual fun accept4(fd: CInt, address: MutPtr, addressLen: MutPtr, flags: CInt): CInt =
-    wasiLibcUnixSolarishAccept4(fd, address.rawAddress.toInt(), addressLen.rawAddress.toInt(), flags)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishMqOpen")
-private external fun wasiLibcUnixSolarishMqOpen(p0: Int, p1: Int, p2: Int, p3: Long, p4: Long, p5: Long, p6: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishAccept4")
 
 public actual fun mqOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MqdT =
-    MutPtr(wasiLibcUnixSolarishMqOpen(name.rawAddress.toInt(), oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishMqClose")
-private external fun wasiLibcUnixSolarishMqClose(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishMqOpen")
 
 public actual fun mqClose(mqd: MqdT): CInt =
-    wasiLibcUnixSolarishMqClose(mqd.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishMqUnlink")
-private external fun wasiLibcUnixSolarishMqUnlink(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishMqClose")
 
 public actual fun mqUnlink(name: ConstPtr): CInt =
-    wasiLibcUnixSolarishMqUnlink(name.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishMqReceive")
-private external fun wasiLibcUnixSolarishMqReceive(p0: Int, p1: Int, p2: Long, p3: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishMqUnlink")
 
 public actual fun mqReceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr): SsizeT =
-    wasiLibcUnixSolarishMqReceive(mqd.rawAddress.toInt(), msgPtr.rawAddress.toInt(), msgLen.toLong(), msgPrio.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishMqTimedreceive")
-private external fun wasiLibcUnixSolarishMqTimedreceive(p0: Int, p1: Int, p2: Long, p3: Int, p4: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishMqReceive")
 
 public actual fun mqTimedreceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr, absTimeout: ConstPtr): SsizeT =
-    wasiLibcUnixSolarishMqTimedreceive(mqd.rawAddress.toInt(), msgPtr.rawAddress.toInt(), msgLen.toLong(), msgPrio.rawAddress.toInt(), absTimeout.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishMqSend")
-private external fun wasiLibcUnixSolarishMqSend(p0: Int, p1: Int, p2: Long, p3: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishMqTimedreceive")
 
 public actual fun mqSend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint): CInt =
-    wasiLibcUnixSolarishMqSend(mqd.rawAddress.toInt(), msgPtr.rawAddress.toInt(), msgLen.toLong(), msgPrio.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishMqTimedsend")
-private external fun wasiLibcUnixSolarishMqTimedsend(p0: Int, p1: Int, p2: Long, p3: Int, p4: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishMqSend")
 
 public actual fun mqTimedsend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint, absTimeout: ConstPtr): CInt =
-    wasiLibcUnixSolarishMqTimedsend(mqd.rawAddress.toInt(), msgPtr.rawAddress.toInt(), msgLen.toLong(), msgPrio.toInt(), absTimeout.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishMqGetattr")
-private external fun wasiLibcUnixSolarishMqGetattr(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishMqTimedsend")
 
 public actual fun mqGetattr(mqd: MqdT, attr: MutPtr): CInt =
-    wasiLibcUnixSolarishMqGetattr(mqd.rawAddress.toInt(), attr.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishMqSetattr")
-private external fun wasiLibcUnixSolarishMqSetattr(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishMqGetattr")
 
 public actual fun mqSetattr(mqd: MqdT, newattr: ConstPtr, oldattr: MutPtr): CInt =
-    wasiLibcUnixSolarishMqSetattr(mqd.rawAddress.toInt(), newattr.rawAddress.toInt(), oldattr.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishMqSetattr")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishPortCreate")
 private external fun wasiLibcUnixSolarishPortCreate(): Int
@@ -763,65 +416,38 @@ private external fun wasiLibcUnixSolarishPortCreate(): Int
 public actual fun portCreate(): CInt =
     wasiLibcUnixSolarishPortCreate()
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPortAssociate")
-private external fun wasiLibcUnixSolarishPortAssociate(p0: Int, p1: Int, p2: Long, p3: Int, p4: Int): Int
-
 public actual fun portAssociate(port: CInt, source: CInt, obj: UintptrT, events: CInt, user: MutPtr): CInt =
-    wasiLibcUnixSolarishPortAssociate(port, source, obj.toLong(), events, user.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPortAssociate")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishPortDissociate")
-private external fun wasiLibcUnixSolarishPortDissociate(p0: Int, p1: Int, p2: Long): Int
+private external fun wasiLibcUnixSolarishPortDissociate(port: Int, source: Int, obj: Long): Int
 
 public actual fun portDissociate(port: CInt, source: CInt, obj: UintptrT): CInt =
     wasiLibcUnixSolarishPortDissociate(port, source, obj.toLong())
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPortGet")
-private external fun wasiLibcUnixSolarishPortGet(p0: Int, p1: Int, p2: Int): Int
-
 public actual fun portGet(port: CInt, pe: MutPtr, timeout: MutPtr): CInt =
-    wasiLibcUnixSolarishPortGet(port, pe.rawAddress.toInt(), timeout.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPortGetn")
-private external fun wasiLibcUnixSolarishPortGetn(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPortGet")
 
 public actual fun portGetn(port: CInt, peList: MutPtr, max: CUint, nget: MutPtr, timeout: MutPtr): CInt =
-    wasiLibcUnixSolarishPortGetn(port, peList.rawAddress.toInt(), max.toInt(), nget.rawAddress.toInt(), timeout.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPortSend")
-private external fun wasiLibcUnixSolarishPortSend(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPortGetn")
 
 public actual fun portSend(port: CInt, events: CInt, user: MutPtr): CInt =
-    wasiLibcUnixSolarishPortSend(port, events, user.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPortSendn")
-private external fun wasiLibcUnixSolarishPortSendn(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPortSend")
 
 public actual fun portSendn(portList: MutPtr, errorList: MutPtr, nent: CUint, events: CInt, user: MutPtr): CInt =
-    wasiLibcUnixSolarishPortSendn(portList.rawAddress.toInt(), errorList.rawAddress.toInt(), nent.toInt(), events, user.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetgrgidR")
-private external fun wasiLibcUnixSolarishGetgrgidR(p0: Int, p1: Int, p2: Int, p3: Long, p4: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPortSendn")
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasiLibcUnixSolarishGetgrgidR(gid.toInt(), grp.rawAddress.toInt(), buf.rawAddress.toInt(), buflen.toLong(), result.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishSigaltstack")
-private external fun wasiLibcUnixSolarishSigaltstack(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetgrgidR")
 
 public actual fun sigaltstack(ss: ConstPtr, oss: MutPtr): CInt =
-    wasiLibcUnixSolarishSigaltstack(ss.rawAddress.toInt(), oss.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishSigsuspend")
-private external fun wasiLibcUnixSolarishSigsuspend(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishSigaltstack")
 
 public actual fun sigsuspend(mask: ConstPtr): CInt =
-    wasiLibcUnixSolarishSigsuspend(mask.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishSemClose")
-private external fun wasiLibcUnixSolarishSemClose(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishSigsuspend")
 
 public actual fun semClose(sem: MutPtr): CInt =
-    wasiLibcUnixSolarishSemClose(sem.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishSemClose")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetdtablesize")
 private external fun wasiLibcUnixSolarishGetdtablesize(): Int
@@ -829,430 +455,240 @@ private external fun wasiLibcUnixSolarishGetdtablesize(): Int
 public actual fun getdtablesize(): CInt =
     wasiLibcUnixSolarishGetdtablesize()
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetgrnamR")
-private external fun wasiLibcUnixSolarishGetgrnamR(p0: Int, p1: Int, p2: Int, p3: Long, p4: Int): Int
-
 public actual fun getgrnamR(name: ConstPtr, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasiLibcUnixSolarishGetgrnamR(name.rawAddress.toInt(), grp.rawAddress.toInt(), buf.rawAddress.toInt(), buflen.toLong(), result.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishThrSelf")
-private external fun wasiLibcUnixSolarishThrSelf(): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetgrnamR")
 
 public actual fun thrSelf(): ThreadT =
-    wasiLibcUnixSolarishThrSelf().toUInt()
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPthreadSigmask")
-private external fun wasiLibcUnixSolarishPthreadSigmask(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishThrSelf")
 
 public actual fun pthreadSigmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    wasiLibcUnixSolarishPthreadSigmask(how, set.rawAddress.toInt(), oldset.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishSemOpen")
-private external fun wasiLibcUnixSolarishSemOpen(p0: Int, p1: Int, p2: Int, p3: Long, p4: Long, p5: Long, p6: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPthreadSigmask")
 
 public actual fun semOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MutPtr =
-    MutPtr(wasiLibcUnixSolarishSemOpen(name.rawAddress.toInt(), oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetgrnam")
-private external fun wasiLibcUnixSolarishGetgrnam(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishSemOpen")
 
 public actual fun getgrnam(name: ConstPtr): MutPtr =
-    MutPtr(wasiLibcUnixSolarishGetgrnam(name.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPthreadKill")
-private external fun wasiLibcUnixSolarishPthreadKill(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetgrnam")
 
 public actual fun pthreadKill(thread: PthreadT, sig: CInt): CInt =
-    wasiLibcUnixSolarishPthreadKill(thread.toInt(), sig)
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPthreadKill")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishSchedGetPriorityMin")
-private external fun wasiLibcUnixSolarishSchedGetPriorityMin(p0: Int): Int
+private external fun wasiLibcUnixSolarishSchedGetPriorityMin(policy: Int): Int
 
 public actual fun schedGetPriorityMin(policy: CInt): CInt =
     wasiLibcUnixSolarishSchedGetPriorityMin(policy)
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishSchedGetPriorityMax")
-private external fun wasiLibcUnixSolarishSchedGetPriorityMax(p0: Int): Int
+private external fun wasiLibcUnixSolarishSchedGetPriorityMax(policy: Int): Int
 
 public actual fun schedGetPriorityMax(policy: CInt): CInt =
     wasiLibcUnixSolarishSchedGetPriorityMax(policy)
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishSchedGetparam")
-private external fun wasiLibcUnixSolarishSchedGetparam(p0: Int, p1: Int): Int
-
 public actual fun schedGetparam(pid: PidT, param: MutPtr): CInt =
-    wasiLibcUnixSolarishSchedGetparam(pid, param.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishSchedSetparam")
-private external fun wasiLibcUnixSolarishSchedSetparam(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishSchedGetparam")
 
 public actual fun schedSetparam(pid: PidT, param: ConstPtr): CInt =
-    wasiLibcUnixSolarishSchedSetparam(pid, param.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishSchedSetparam")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishSchedGetscheduler")
-private external fun wasiLibcUnixSolarishSchedGetscheduler(p0: Int): Int
+private external fun wasiLibcUnixSolarishSchedGetscheduler(pid: Int): Int
 
 public actual fun schedGetscheduler(pid: PidT): CInt =
     wasiLibcUnixSolarishSchedGetscheduler(pid)
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishSchedSetscheduler")
-private external fun wasiLibcUnixSolarishSchedSetscheduler(p0: Int, p1: Int, p2: Int): Int
-
 public actual fun schedSetscheduler(pid: PidT, policy: CInt, param: ConstPtr): CInt =
-    wasiLibcUnixSolarishSchedSetscheduler(pid, policy, param.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishSemUnlink")
-private external fun wasiLibcUnixSolarishSemUnlink(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishSchedSetscheduler")
 
 public actual fun semUnlink(name: ConstPtr): CInt =
-    wasiLibcUnixSolarishSemUnlink(name.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishSemUnlink")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishDaemon")
-private external fun wasiLibcUnixSolarishDaemon(p0: Int, p1: Int): Int
+private external fun wasiLibcUnixSolarishDaemon(nochdir: Int, noclose: Int): Int
 
 public actual fun daemon(nochdir: CInt, noclose: CInt): CInt =
     wasiLibcUnixSolarishDaemon(nochdir, noclose)
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetpwnamR")
-private external fun wasiLibcUnixSolarishGetpwnamR(p0: Int, p1: Int, p2: Int, p3: Long, p4: Int): Int
-
 public actual fun getpwnamR(name: ConstPtr, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasiLibcUnixSolarishGetpwnamR(name.rawAddress.toInt(), pwd.rawAddress.toInt(), buf.rawAddress.toInt(), buflen.toLong(), result.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetpwuidR")
-private external fun wasiLibcUnixSolarishGetpwuidR(p0: Int, p1: Int, p2: Int, p3: Long, p4: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetpwnamR")
 
 public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasiLibcUnixSolarishGetpwuidR(uid.toInt(), pwd.rawAddress.toInt(), buf.rawAddress.toInt(), buflen.toLong(), result.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishNativeGetpwentR")
-private external fun wasiLibcUnixSolarishNativeGetpwentR(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetpwuidR")
 
 public actual fun nativeGetpwentR(pwd: MutPtr, buf: MutPtr, buflen: CInt): MutPtr =
-    MutPtr(wasiLibcUnixSolarishNativeGetpwentR(pwd.rawAddress.toInt(), buf.rawAddress.toInt(), buflen).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishNativeGetgrentR")
-private external fun wasiLibcUnixSolarishNativeGetgrentR(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishNativeGetpwentR")
 
 public actual fun nativeGetgrentR(grp: MutPtr, buf: MutPtr, buflen: CInt): MutPtr =
-    MutPtr(wasiLibcUnixSolarishNativeGetgrentR(grp.rawAddress.toInt(), buf.rawAddress.toInt(), buflen).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishSigwait")
-private external fun wasiLibcUnixSolarishSigwait(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishNativeGetgrentR")
 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
-    wasiLibcUnixSolarishSigwait(set.rawAddress.toInt(), sig.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishSigwait")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPthreadAtfork")
-private external fun wasiLibcUnixSolarishPthreadAtfork(p0: Int, p1: Int, p2: Int): Int
-
-public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    wasiLibcUnixSolarishPthreadAtfork((prepare?.rawAddress ?: 0L).toInt(), (parent?.rawAddress ?: 0L).toInt(), (child?.rawAddress ?: 0L).toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetgrgid")
-private external fun wasiLibcUnixSolarishGetgrgid(p0: Int): Int
+public actual fun pthreadAtfork(prepare: PthreadAtforkPrepareCallback?, parent: PthreadAtforkPrepareCallback?, child: PthreadAtforkPrepareCallback?): CInt =
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPthreadAtfork")
 
 public actual fun getgrgid(gid: GidT): MutPtr =
-    MutPtr(wasiLibcUnixSolarishGetgrgid(gid.toInt()).toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetgrgid")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishSetgrent")
-private external fun wasiLibcUnixSolarishSetgrent()
+private external fun wasiLibcUnixSolarishSetgrent(): Unit
 
-public actual fun setgrent() {
+public actual fun setgrent(): Unit =
     wasiLibcUnixSolarishSetgrent()
-}
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishEndgrent")
-private external fun wasiLibcUnixSolarishEndgrent()
+private external fun wasiLibcUnixSolarishEndgrent(): Unit
 
-public actual fun endgrent() {
+public actual fun endgrent(): Unit =
     wasiLibcUnixSolarishEndgrent()
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetgrent")
-private external fun wasiLibcUnixSolarishGetgrent(): Int
 
 public actual fun getgrent(): MutPtr =
-    MutPtr(wasiLibcUnixSolarishGetgrent().toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPopen")
-private external fun wasiLibcUnixSolarishPopen(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetgrent")
 
 public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
-    MutPtr(wasiLibcUnixSolarishPopen(command.rawAddress.toInt(), mode.rawAddress.toInt()).toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPopen")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishDup3")
-private external fun wasiLibcUnixSolarishDup3(p0: Int, p1: Int, p2: Int): Int
+private external fun wasiLibcUnixSolarishDup3(src: Int, dst: Int, flags: Int): Int
 
 public actual fun dup3(src: CInt, dst: CInt, flags: CInt): CInt =
     wasiLibcUnixSolarishDup3(src, dst, flags)
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishUname")
-private external fun wasiLibcUnixSolarishUname(p0: Int): Int
-
 public actual fun uname(buf: MutPtr): CInt =
-    wasiLibcUnixSolarishUname(buf.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPipe2")
-private external fun wasiLibcUnixSolarishPipe2(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishUname")
 
 public actual fun pipe2(fds: MutPtr, flags: CInt): CInt =
-    wasiLibcUnixSolarishPipe2(fds.rawAddress.toInt(), flags)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishMakeutx")
-private external fun wasiLibcUnixSolarishMakeutx(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPipe2")
 
 public actual fun makeutx(ux: ConstPtr): MutPtr =
-    MutPtr(wasiLibcUnixSolarishMakeutx(ux.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishModutx")
-private external fun wasiLibcUnixSolarishModutx(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishMakeutx")
 
 public actual fun modutx(ux: ConstPtr): MutPtr =
-    MutPtr(wasiLibcUnixSolarishModutx(ux.rawAddress.toInt()).toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishModutx")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishUpdwtmpx")
-private external fun wasiLibcUnixSolarishUpdwtmpx(p0: Int, p1: Int)
-
-public actual fun updwtmpx(file: ConstPtr, ut: MutPtr) {
-    wasiLibcUnixSolarishUpdwtmpx(file.rawAddress.toInt(), ut.rawAddress.toInt())
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishUtmpxname")
-private external fun wasiLibcUnixSolarishUtmpxname(p0: Int): Int
+public actual fun updwtmpx(file: ConstPtr, ut: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishUpdwtmpx")
 
 public actual fun utmpxname(file: ConstPtr): CInt =
-    wasiLibcUnixSolarishUtmpxname(file.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetutxent")
-private external fun wasiLibcUnixSolarishGetutxent(): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishUtmpxname")
 
 public actual fun getutxent(): MutPtr =
-    MutPtr(wasiLibcUnixSolarishGetutxent().toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetutxid")
-private external fun wasiLibcUnixSolarishGetutxid(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetutxent")
 
 public actual fun getutxid(ut: ConstPtr): MutPtr =
-    MutPtr(wasiLibcUnixSolarishGetutxid(ut.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetutxline")
-private external fun wasiLibcUnixSolarishGetutxline(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetutxid")
 
 public actual fun getutxline(ut: ConstPtr): MutPtr =
-    MutPtr(wasiLibcUnixSolarishGetutxline(ut.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPututxline")
-private external fun wasiLibcUnixSolarishPututxline(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetutxline")
 
 public actual fun pututxline(ut: ConstPtr): MutPtr =
-    MutPtr(wasiLibcUnixSolarishPututxline(ut.rawAddress.toInt()).toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPututxline")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishSetutxent")
-private external fun wasiLibcUnixSolarishSetutxent()
+private external fun wasiLibcUnixSolarishSetutxent(): Unit
 
-public actual fun setutxent() {
+public actual fun setutxent(): Unit =
     wasiLibcUnixSolarishSetutxent()
-}
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishEndutxent")
-private external fun wasiLibcUnixSolarishEndutxent()
+private external fun wasiLibcUnixSolarishEndutxent(): Unit
 
-public actual fun endutxent() {
+public actual fun endutxent(): Unit =
     wasiLibcUnixSolarishEndutxent()
-}
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishEndutent")
-private external fun wasiLibcUnixSolarishEndutent()
+private external fun wasiLibcUnixSolarishEndutent(): Unit
 
-public actual fun endutent() {
+public actual fun endutent(): Unit =
     wasiLibcUnixSolarishEndutent()
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetutent")
-private external fun wasiLibcUnixSolarishGetutent(): Int
 
 public actual fun getutent(): MutPtr =
-    MutPtr(wasiLibcUnixSolarishGetutent().toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetutid")
-private external fun wasiLibcUnixSolarishGetutid(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetutent")
 
 public actual fun getutid(u: ConstPtr): MutPtr =
-    MutPtr(wasiLibcUnixSolarishGetutid(u.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetutline")
-private external fun wasiLibcUnixSolarishGetutline(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetutid")
 
 public actual fun getutline(u: ConstPtr): MutPtr =
-    MutPtr(wasiLibcUnixSolarishGetutline(u.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPututline")
-private external fun wasiLibcUnixSolarishPututline(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetutline")
 
 public actual fun pututline(u: ConstPtr): MutPtr =
-    MutPtr(wasiLibcUnixSolarishPututline(u.rawAddress.toInt()).toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPututline")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishSetutent")
-private external fun wasiLibcUnixSolarishSetutent()
+private external fun wasiLibcUnixSolarishSetutent(): Unit
 
-public actual fun setutent() {
+public actual fun setutent(): Unit =
     wasiLibcUnixSolarishSetutent()
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishUtmpname")
-private external fun wasiLibcUnixSolarishUtmpname(p0: Int): Int
 
 public actual fun utmpname(file: ConstPtr): CInt =
-    wasiLibcUnixSolarishUtmpname(file.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishUtmpname")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetutmp")
-private external fun wasiLibcUnixSolarishGetutmp(p0: Int, p1: Int)
+public actual fun getutmp(ux: ConstPtr, u: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetutmp")
 
-public actual fun getutmp(ux: ConstPtr, u: MutPtr) {
-    wasiLibcUnixSolarishGetutmp(ux.rawAddress.toInt(), u.rawAddress.toInt())
-}
+public actual fun getutmpx(u: ConstPtr, ux: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetutmpx")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetutmpx")
-private external fun wasiLibcUnixSolarishGetutmpx(p0: Int, p1: Int)
-
-public actual fun getutmpx(u: ConstPtr, ux: MutPtr) {
-    wasiLibcUnixSolarishGetutmpx(u.rawAddress.toInt(), ux.rawAddress.toInt())
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishUpdwtmp")
-private external fun wasiLibcUnixSolarishUpdwtmp(p0: Int, p1: Int)
-
-public actual fun updwtmp(file: ConstPtr, u: MutPtr) {
-    wasiLibcUnixSolarishUpdwtmp(file.rawAddress.toInt(), u.rawAddress.toInt())
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishNtpAdjtime")
-private external fun wasiLibcUnixSolarishNtpAdjtime(p0: Int): Int
+public actual fun updwtmp(file: ConstPtr, u: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishUpdwtmp")
 
 public actual fun ntpAdjtime(buf: MutPtr): CInt =
-    wasiLibcUnixSolarishNtpAdjtime(buf.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishNtpGettime")
-private external fun wasiLibcUnixSolarishNtpGettime(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishNtpAdjtime")
 
 public actual fun ntpGettime(buf: MutPtr): CInt =
-    wasiLibcUnixSolarishNtpGettime(buf.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishTimerCreate")
-private external fun wasiLibcUnixSolarishTimerCreate(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishNtpGettime")
 
 public actual fun timerCreate(clockId: ClockidT, evp: MutPtr, timerid: MutPtr): CInt =
-    wasiLibcUnixSolarishTimerCreate(clockId, evp.rawAddress.toInt(), timerid.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishTimerDelete")
-private external fun wasiLibcUnixSolarishTimerDelete(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishTimerCreate")
 
 public actual fun timerDelete(timerid: TimerT): CInt =
-    wasiLibcUnixSolarishTimerDelete(timerid)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishTimerGetoverrun")
-private external fun wasiLibcUnixSolarishTimerGetoverrun(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishTimerDelete")
 
 public actual fun timerGetoverrun(timerid: TimerT): CInt =
-    wasiLibcUnixSolarishTimerGetoverrun(timerid)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishTimerGettime")
-private external fun wasiLibcUnixSolarishTimerGettime(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishTimerGetoverrun")
 
 public actual fun timerGettime(timerid: TimerT, value: MutPtr): CInt =
-    wasiLibcUnixSolarishTimerGettime(timerid, value.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishTimerSettime")
-private external fun wasiLibcUnixSolarishTimerSettime(p0: Int, p1: Int, p2: Int, p3: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishTimerGettime")
 
 public actual fun timerSettime(timerid: TimerT, flags: CInt, value: ConstPtr, ovalue: MutPtr): CInt =
-    wasiLibcUnixSolarishTimerSettime(timerid, flags, value.rawAddress.toInt(), ovalue.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishUcredGet")
-private external fun wasiLibcUnixSolarishUcredGet(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishTimerSettime")
 
 public actual fun ucredGet(pid: PidT): MutPtr =
-    MutPtr(wasiLibcUnixSolarishUcredGet(pid).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetpeerucred")
-private external fun wasiLibcUnixSolarishGetpeerucred(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishUcredGet")
 
 public actual fun getpeerucred(fd: CInt, ucred: MutPtr): CInt =
-    wasiLibcUnixSolarishGetpeerucred(fd, ucred.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetpeerucred")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishUcredFree")
-private external fun wasiLibcUnixSolarishUcredFree(p0: Int)
-
-public actual fun ucredFree(ucred: MutPtr) {
-    wasiLibcUnixSolarishUcredFree(ucred.rawAddress.toInt())
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishUcredGeteuid")
-private external fun wasiLibcUnixSolarishUcredGeteuid(p0: Int): Int
+public actual fun ucredFree(ucred: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishUcredFree")
 
 public actual fun ucredGeteuid(ucred: ConstPtr): UidT =
-    wasiLibcUnixSolarishUcredGeteuid(ucred.rawAddress.toInt()).toUInt()
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishUcredGetruid")
-private external fun wasiLibcUnixSolarishUcredGetruid(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishUcredGeteuid")
 
 public actual fun ucredGetruid(ucred: ConstPtr): UidT =
-    wasiLibcUnixSolarishUcredGetruid(ucred.rawAddress.toInt()).toUInt()
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishUcredGetsuid")
-private external fun wasiLibcUnixSolarishUcredGetsuid(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishUcredGetruid")
 
 public actual fun ucredGetsuid(ucred: ConstPtr): UidT =
-    wasiLibcUnixSolarishUcredGetsuid(ucred.rawAddress.toInt()).toUInt()
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishUcredGetegid")
-private external fun wasiLibcUnixSolarishUcredGetegid(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishUcredGetsuid")
 
 public actual fun ucredGetegid(ucred: ConstPtr): GidT =
-    wasiLibcUnixSolarishUcredGetegid(ucred.rawAddress.toInt()).toUInt()
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishUcredGetrgid")
-private external fun wasiLibcUnixSolarishUcredGetrgid(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishUcredGetegid")
 
 public actual fun ucredGetrgid(ucred: ConstPtr): GidT =
-    wasiLibcUnixSolarishUcredGetrgid(ucred.rawAddress.toInt()).toUInt()
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishUcredGetsgid")
-private external fun wasiLibcUnixSolarishUcredGetsgid(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishUcredGetrgid")
 
 public actual fun ucredGetsgid(ucred: ConstPtr): GidT =
-    wasiLibcUnixSolarishUcredGetsgid(ucred.rawAddress.toInt()).toUInt()
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishUcredGetgroups")
-private external fun wasiLibcUnixSolarishUcredGetgroups(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishUcredGetsgid")
 
 public actual fun ucredGetgroups(ucred: ConstPtr, groups: MutPtr): CInt =
-    wasiLibcUnixSolarishUcredGetgroups(ucred.rawAddress.toInt(), groups.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishUcredGetpid")
-private external fun wasiLibcUnixSolarishUcredGetpid(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishUcredGetgroups")
 
 public actual fun ucredGetpid(ucred: ConstPtr): PidT =
-    wasiLibcUnixSolarishUcredGetpid(ucred.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishUcredGetprojid")
-private external fun wasiLibcUnixSolarishUcredGetprojid(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishUcredGetpid")
 
 public actual fun ucredGetprojid(ucred: ConstPtr): ProjidT =
-    wasiLibcUnixSolarishUcredGetprojid(ucred.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishUcredGetzoneid")
-private external fun wasiLibcUnixSolarishUcredGetzoneid(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishUcredGetprojid")
 
 public actual fun ucredGetzoneid(ucred: ConstPtr): ZoneidT =
-    wasiLibcUnixSolarishUcredGetzoneid(ucred.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishUcredGetpflags")
-private external fun wasiLibcUnixSolarishUcredGetpflags(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishUcredGetzoneid")
 
 public actual fun ucredGetpflags(ucred: ConstPtr, flags: CUint): CUint =
-    wasiLibcUnixSolarishUcredGetpflags(ucred.rawAddress.toInt(), flags.toInt()).toUInt()
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishUcredGetpflags")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishUcredSize")
 private external fun wasiLibcUnixSolarishUcredSize(): Long
@@ -1260,77 +696,50 @@ private external fun wasiLibcUnixSolarishUcredSize(): Long
 public actual fun ucredSize(): SizeT =
     wasiLibcUnixSolarishUcredSize().toULong()
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPsetCreate")
-private external fun wasiLibcUnixSolarishPsetCreate(p0: Int): Int
-
 public actual fun psetCreate(newpset: MutPtr): CInt =
-    wasiLibcUnixSolarishPsetCreate(newpset.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPsetCreate")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishPsetDestroy")
-private external fun wasiLibcUnixSolarishPsetDestroy(p0: Int): Int
+private external fun wasiLibcUnixSolarishPsetDestroy(pset: Int): Int
 
 public actual fun psetDestroy(pset: PsetidT): CInt =
     wasiLibcUnixSolarishPsetDestroy(pset)
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPsetAssign")
-private external fun wasiLibcUnixSolarishPsetAssign(p0: Int, p1: Int, p2: Int): Int
-
 public actual fun psetAssign(pset: PsetidT, cpu: ProcessoridT, opset: MutPtr): CInt =
-    wasiLibcUnixSolarishPsetAssign(pset, cpu, opset.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPsetInfo")
-private external fun wasiLibcUnixSolarishPsetInfo(p0: Int, p1: Int, p2: Int, p3: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPsetAssign")
 
 public actual fun psetInfo(pset: PsetidT, tpe: MutPtr, numcpus: MutPtr, cpulist: MutPtr): CInt =
-    wasiLibcUnixSolarishPsetInfo(pset, tpe.rawAddress.toInt(), numcpus.rawAddress.toInt(), cpulist.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPsetBind")
-private external fun wasiLibcUnixSolarishPsetBind(p0: Int, p1: Int, p2: Int, p3: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPsetInfo")
 
 public actual fun psetBind(pset: PsetidT, idtype: IdtypeT, id: IdT, opset: MutPtr): CInt =
-    wasiLibcUnixSolarishPsetBind(pset, idtype.toInt(), id, opset.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPsetList")
-private external fun wasiLibcUnixSolarishPsetList(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPsetBind")
 
 public actual fun psetList(pset: MutPtr, numpsets: MutPtr): CInt =
-    wasiLibcUnixSolarishPsetList(pset.rawAddress.toInt(), numpsets.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPsetList")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishPsetSetattr")
-private external fun wasiLibcUnixSolarishPsetSetattr(p0: Int, p1: Int): Int
+private external fun wasiLibcUnixSolarishPsetSetattr(pset: Int, attr: Int): Int
 
 public actual fun psetSetattr(pset: PsetidT, attr: CUint): CInt =
     wasiLibcUnixSolarishPsetSetattr(pset, attr.toInt())
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishPsetGetattr")
-private external fun wasiLibcUnixSolarishPsetGetattr(p0: Int, p1: Int): Int
-
 public actual fun psetGetattr(pset: PsetidT, attr: MutPtr): CInt =
-    wasiLibcUnixSolarishPsetGetattr(pset, attr.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishProcessorBind")
-private external fun wasiLibcUnixSolarishProcessorBind(p0: Int, p1: Int, p2: Int, p3: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishPsetGetattr")
 
 public actual fun processorBind(idtype: IdtypeT, id: IdT, newBinding: ProcessoridT, oldBinding: MutPtr): CInt =
-    wasiLibcUnixSolarishProcessorBind(idtype.toInt(), id, newBinding, oldBinding.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishProcessorBind")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishPOnline")
-private external fun wasiLibcUnixSolarishPOnline(p0: Int, p1: Int): Int
+private external fun wasiLibcUnixSolarishPOnline(processorid: Int, flag: Int): Int
 
 public actual fun pOnline(processorid: ProcessoridT, flag: CInt): CInt =
     wasiLibcUnixSolarishPOnline(processorid, flag)
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishProcessorInfo")
-private external fun wasiLibcUnixSolarishProcessorInfo(p0: Int, p1: Int): Int
-
 public actual fun processorInfo(processorid: ProcessoridT, infop: MutPtr): CInt =
-    wasiLibcUnixSolarishProcessorInfo(processorid, infop.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetexecname")
-private external fun wasiLibcUnixSolarishGetexecname(): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishProcessorInfo")
 
 public actual fun getexecname(): ConstPtr =
-    ConstPtr(wasiLibcUnixSolarishGetexecname().toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetexecname")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishGethostid")
 private external fun wasiLibcUnixSolarishGethostid(): Long
@@ -1339,34 +748,25 @@ public actual fun gethostid(): CLong =
     wasiLibcUnixSolarishGethostid()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetpflags")
-private external fun wasiLibcUnixSolarishGetpflags(p0: Int): Int
+private external fun wasiLibcUnixSolarishGetpflags(flags: Int): Int
 
 public actual fun getpflags(flags: CUint): CUint =
     wasiLibcUnixSolarishGetpflags(flags.toInt()).toUInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishSetpflags")
-private external fun wasiLibcUnixSolarishSetpflags(p0: Int, p1: Int): Int
+private external fun wasiLibcUnixSolarishSetpflags(flags: Int, value: Int): Int
 
 public actual fun setpflags(flags: CUint, value: CUint): CInt =
     wasiLibcUnixSolarishSetpflags(flags.toInt(), value.toInt())
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishSysinfo")
-private external fun wasiLibcUnixSolarishSysinfo(p0: Int, p1: Int, p2: Long): Int
-
 public actual fun sysinfo(command: CInt, buf: MutPtr, count: CLong): CInt =
-    wasiLibcUnixSolarishSysinfo(command, buf.rawAddress.toInt(), count)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishFaccessat")
-private external fun wasiLibcUnixSolarishFaccessat(p0: Int, p1: Int, p2: Int, p3: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishSysinfo")
 
 public actual fun faccessat(fd: CInt, path: ConstPtr, amode: CInt, flag: CInt): CInt =
-    wasiLibcUnixSolarishFaccessat(fd, path.rawAddress.toInt(), amode, flag)
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishFaccessat")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishDlIteratePhdr")
-private external fun wasiLibcUnixSolarishDlIteratePhdr(p0: Int, p1: Int): Int
-
-public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
-    wasiLibcUnixSolarishDlIteratePhdr((callback?.rawAddress ?: 0L).toInt(), data.rawAddress.toInt())
+public actual fun dlIteratePhdr(callback: DlIteratePhdrCallbackCallback?, data: MutPtr): CInt =
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishDlIteratePhdr")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetpagesize")
 private external fun wasiLibcUnixSolarishGetpagesize(): Int
@@ -1374,139 +774,82 @@ private external fun wasiLibcUnixSolarishGetpagesize(): Int
 public actual fun getpagesize(): CInt =
     wasiLibcUnixSolarishGetpagesize()
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetpagesizes")
-private external fun wasiLibcUnixSolarishGetpagesizes(p0: Int, p1: Int): Int
-
 public actual fun getpagesizes(pagesize: MutPtr, nelem: CInt): CInt =
-    wasiLibcUnixSolarishGetpagesizes(pagesize.rawAddress.toInt(), nelem)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishMmapobj")
-private external fun wasiLibcUnixSolarishMmapobj(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetpagesizes")
 
 public actual fun mmapobj(fd: CInt, flags: CUint, storage: MutPtr, elements: MutPtr, arg: MutPtr): CInt =
-    wasiLibcUnixSolarishMmapobj(fd, flags.toInt(), storage.rawAddress.toInt(), elements.rawAddress.toInt(), arg.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishMeminfo")
-private external fun wasiLibcUnixSolarishMeminfo(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishMmapobj")
 
 public actual fun meminfo(inaddr: ConstPtr, addrCount: CInt, infoReq: ConstPtr, infoCount: CInt, outdata: MutPtr, validity: MutPtr): CInt =
-    wasiLibcUnixSolarishMeminfo(inaddr.rawAddress.toInt(), addrCount, infoReq.rawAddress.toInt(), infoCount, outdata.rawAddress.toInt(), validity.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishStrsep")
-private external fun wasiLibcUnixSolarishStrsep(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishMeminfo")
 
 public actual fun strsep(string: MutPtr, delim: ConstPtr): MutPtr =
-    MutPtr(wasiLibcUnixSolarishStrsep(string.rawAddress.toInt(), delim.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetisax")
-private external fun wasiLibcUnixSolarishGetisax(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishStrsep")
 
 public actual fun getisax(array: MutPtr, n: CUint): CUint =
-    wasiLibcUnixSolarishGetisax(array.rawAddress.toInt(), n.toInt()).toUInt()
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishBacktrace")
-private external fun wasiLibcUnixSolarishBacktrace(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetisax")
 
 public actual fun backtrace(buffer: MutPtr, size: CInt): CInt =
-    wasiLibcUnixSolarishBacktrace(buffer.rawAddress.toInt(), size)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishBacktraceSymbols")
-private external fun wasiLibcUnixSolarishBacktraceSymbols(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishBacktrace")
 
 public actual fun backtraceSymbols(buffer: ConstPtr, size: CInt): MutPtr =
-    MutPtr(wasiLibcUnixSolarishBacktraceSymbols(buffer.rawAddress.toInt(), size).toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishBacktraceSymbols")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishBacktraceSymbolsFd")
-private external fun wasiLibcUnixSolarishBacktraceSymbolsFd(p0: Int, p1: Int, p2: Int)
-
-public actual fun backtraceSymbolsFd(buffer: ConstPtr, size: CInt, fd: CInt) {
-    wasiLibcUnixSolarishBacktraceSymbolsFd(buffer.rawAddress.toInt(), size, fd)
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishGetoptLong")
-private external fun wasiLibcUnixSolarishGetoptLong(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int): Int
+public actual fun backtraceSymbolsFd(buffer: ConstPtr, size: CInt, fd: CInt): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishBacktraceSymbolsFd")
 
 public actual fun getoptLong(argc: CInt, argv: ConstPtr, optstring: ConstPtr, longopts: ConstPtr, longindex: MutPtr): CInt =
-    wasiLibcUnixSolarishGetoptLong(argc, argv.rawAddress.toInt(), optstring.rawAddress.toInt(), longopts.rawAddress.toInt(), longindex.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishGetoptLong")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishSync")
-private external fun wasiLibcUnixSolarishSync()
+private external fun wasiLibcUnixSolarishSync(): Unit
 
-public actual fun sync() {
+public actual fun sync(): Unit =
     wasiLibcUnixSolarishSync()
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishAioCancel")
-private external fun wasiLibcUnixSolarishAioCancel(p0: Int, p1: Int): Int
 
 public actual fun aioCancel(fd: CInt, aiocbp: MutPtr): CInt =
-    wasiLibcUnixSolarishAioCancel(fd, aiocbp.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishAioError")
-private external fun wasiLibcUnixSolarishAioError(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishAioCancel")
 
 public actual fun aioError(aiocbp: ConstPtr): CInt =
-    wasiLibcUnixSolarishAioError(aiocbp.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishAioFsync")
-private external fun wasiLibcUnixSolarishAioFsync(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishAioError")
 
 public actual fun aioFsync(op: CInt, aiocbp: MutPtr): CInt =
-    wasiLibcUnixSolarishAioFsync(op, aiocbp.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishAioRead")
-private external fun wasiLibcUnixSolarishAioRead(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishAioFsync")
 
 public actual fun aioRead(aiocbp: MutPtr): CInt =
-    wasiLibcUnixSolarishAioRead(aiocbp.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishAioReturn")
-private external fun wasiLibcUnixSolarishAioReturn(p0: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishAioRead")
 
 public actual fun aioReturn(aiocbp: MutPtr): SsizeT =
-    wasiLibcUnixSolarishAioReturn(aiocbp.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishAioSuspend")
-private external fun wasiLibcUnixSolarishAioSuspend(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishAioReturn")
 
 public actual fun aioSuspend(aiocbList: ConstPtr, nitems: CInt, timeout: ConstPtr): CInt =
-    wasiLibcUnixSolarishAioSuspend(aiocbList.rawAddress.toInt(), nitems, timeout.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishAioWaitn")
-private external fun wasiLibcUnixSolarishAioWaitn(p0: Int, p1: Int, p2: Int, p3: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishAioSuspend")
 
 public actual fun aioWaitn(aiocbList: MutPtr, nent: CUint, nwait: MutPtr, timeout: ConstPtr): CInt =
-    wasiLibcUnixSolarishAioWaitn(aiocbList.rawAddress.toInt(), nent.toInt(), nwait.rawAddress.toInt(), timeout.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishAioWrite")
-private external fun wasiLibcUnixSolarishAioWrite(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishAioWaitn")
 
 public actual fun aioWrite(aiocbp: MutPtr): CInt =
-    wasiLibcUnixSolarishAioWrite(aiocbp.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishLioListio")
-private external fun wasiLibcUnixSolarishLioListio(p0: Int, p1: Int, p2: Int, p3: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishAioWrite")
 
 public actual fun lioListio(mode: CInt, aiocbList: ConstPtr, nitems: CInt, sevp: MutPtr): CInt =
-    wasiLibcUnixSolarishLioListio(mode, aiocbList.rawAddress.toInt(), nitems, sevp.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishLioListio")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishExternMajor")
-private external fun wasiLibcUnixSolarishExternMajor(p0: Int, p1: Long): Int
+@kotlin.wasm.WasmImport("libc", "libcUnixSolarishMajor")
+private external fun wasiLibcUnixSolarishMajor(version: Int, devnum: Long): Int
 
-public actual fun externMajor(version: CInt, devnum: DevT): MajorT =
-    wasiLibcUnixSolarishExternMajor(version, devnum.toLong()).toUInt()
+public actual fun major(version: CInt, devnum: DevT): MajorT =
+    wasiLibcUnixSolarishMajor(version, devnum.toLong()).toUInt()
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishExternMinor")
-private external fun wasiLibcUnixSolarishExternMinor(p0: Int, p1: Long): Int
+@kotlin.wasm.WasmImport("libc", "libcUnixSolarishMinor")
+private external fun wasiLibcUnixSolarishMinor(version: Int, devnum: Long): Int
 
-public actual fun externMinor(version: CInt, devnum: DevT): MinorT =
-    wasiLibcUnixSolarishExternMinor(version, devnum.toLong()).toUInt()
+public actual fun minor(version: CInt, devnum: DevT): MinorT =
+    wasiLibcUnixSolarishMinor(version, devnum.toLong()).toUInt()
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishExternMakedev")
-private external fun wasiLibcUnixSolarishExternMakedev(p0: Int, p1: Int, p2: Int): Long
+@kotlin.wasm.WasmImport("libc", "libcUnixSolarishMakedev")
+private external fun wasiLibcUnixSolarishMakedev(version: Int, majdev: Int, mindev: Int): Long
 
-public actual fun externMakedev(version: CInt, majdev: MajorT, mindev: MinorT): DevT =
-    wasiLibcUnixSolarishExternMakedev(version, majdev.toInt(), mindev.toInt()).toULong()
+public actual fun makedev(version: CInt, majdev: MajorT, mindev: MinorT): DevT =
+    wasiLibcUnixSolarishMakedev(version, majdev.toInt(), mindev.toInt()).toULong()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishArc4random")
 private external fun wasiLibcUnixSolarishArc4random(): Int
@@ -1514,117 +857,91 @@ private external fun wasiLibcUnixSolarishArc4random(): Int
 public actual fun arc4random(): UInt =
     wasiLibcUnixSolarishArc4random().toUInt()
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishArc4randomBuf")
-private external fun wasiLibcUnixSolarishArc4randomBuf(p0: Int, p1: Long)
-
-public actual fun arc4randomBuf(buf: MutPtr, nbytes: SizeT) {
-    wasiLibcUnixSolarishArc4randomBuf(buf.rawAddress.toInt(), nbytes.toLong())
-}
+public actual fun arc4randomBuf(buf: MutPtr, nbytes: SizeT): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishArc4randomBuf")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishArc4randomUniform")
-private external fun wasiLibcUnixSolarishArc4randomUniform(p0: Int): Int
+private external fun wasiLibcUnixSolarishArc4randomUniform(upperBound: Int): Int
 
 public actual fun arc4randomUniform(upperBound: UInt): UInt =
     wasiLibcUnixSolarishArc4randomUniform(upperBound.toInt()).toUInt()
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishSecureGetenv")
-private external fun wasiLibcUnixSolarishSecureGetenv(p0: Int): Int
-
 public actual fun secureGetenv(name: ConstPtr): MutPtr =
-    MutPtr(wasiLibcUnixSolarishSecureGetenv(name.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishStrftime")
-private external fun wasiLibcUnixSolarishStrftime(p0: Int, p1: Long, p2: Int, p3: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishSecureGetenv")
 
 public actual fun strftime(s: MutPtr, maxsize: SizeT, format: ConstPtr, timeptr: ConstPtr): SizeT =
-    wasiLibcUnixSolarishStrftime(s.rawAddress.toInt(), maxsize.toLong(), format.rawAddress.toInt(), timeptr.rawAddress.toInt()).toULong()
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishStrftimeL")
-private external fun wasiLibcUnixSolarishStrftimeL(p0: Int, p1: Long, p2: Int, p3: Int, p4: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishStrftime")
 
 public actual fun strftimeL(s: MutPtr, maxsize: SizeT, format: ConstPtr, timeptr: ConstPtr, loc: LocaleT): SizeT =
-    wasiLibcUnixSolarishStrftimeL(s.rawAddress.toInt(), maxsize.toLong(), format.rawAddress.toInt(), timeptr.rawAddress.toInt(), loc.rawAddress.toInt()).toULong()
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishSendfile")
-private external fun wasiLibcUnixSolarishSendfile(p0: Int, p1: Int, p2: Int, p3: Long): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishStrftimeL")
 
 public actual fun sendfile(outFd: CInt, inFd: CInt, off: MutPtr, len: SizeT): SsizeT =
-    wasiLibcUnixSolarishSendfile(outFd, inFd, off.rawAddress.toInt(), len.toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishSendfilev")
-private external fun wasiLibcUnixSolarishSendfilev(p0: Int, p1: Int, p2: Int, p3: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishSendfile")
 
 public actual fun sendfilev(fildes: CInt, vec: ConstPtr, sfvcnt: CInt, xferred: MutPtr): SsizeT =
-    wasiLibcUnixSolarishSendfilev(fildes, vec.rawAddress.toInt(), sfvcnt, xferred.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishSendfilev")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishLgrpInit")
-private external fun wasiLibcUnixSolarishLgrpInit(p0: Int): Long
+private external fun wasiLibcUnixSolarishLgrpInit(view: Int): Long
 
 public actual fun lgrpInit(view: LgrpViewT): LgrpCookieT =
     wasiLibcUnixSolarishLgrpInit(view.toInt()).toULong()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishLgrpFini")
-private external fun wasiLibcUnixSolarishLgrpFini(p0: Long): Int
+private external fun wasiLibcUnixSolarishLgrpFini(cookie: Long): Int
 
 public actual fun lgrpFini(cookie: LgrpCookieT): CInt =
     wasiLibcUnixSolarishLgrpFini(cookie.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishLgrpAffinityGet")
-private external fun wasiLibcUnixSolarishLgrpAffinityGet(p0: Int, p1: Int, p2: Int): Int
+private external fun wasiLibcUnixSolarishLgrpAffinityGet(idtype: Int, id: Int, lgrp: Int): Int
 
 public actual fun lgrpAffinityGet(idtype: IdtypeT, id: IdT, lgrp: LgrpIdT): LgrpAffinityT =
     wasiLibcUnixSolarishLgrpAffinityGet(idtype.toInt(), id, lgrp)
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishLgrpAffinitySet")
-private external fun wasiLibcUnixSolarishLgrpAffinitySet(p0: Int, p1: Int, p2: Int, p3: Int): Int
+private external fun wasiLibcUnixSolarishLgrpAffinitySet(idtype: Int, id: Int, lgrp: Int, aff: Int): Int
 
 public actual fun lgrpAffinitySet(idtype: IdtypeT, id: IdT, lgrp: LgrpIdT, aff: LgrpAffinityT): CInt =
     wasiLibcUnixSolarishLgrpAffinitySet(idtype.toInt(), id, lgrp, aff)
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishLgrpCpus")
-private external fun wasiLibcUnixSolarishLgrpCpus(p0: Long, p1: Int, p2: Int, p3: Int, p4: Int): Int
-
 public actual fun lgrpCpus(cookie: LgrpCookieT, lgrp: LgrpIdT, cpuids: MutPtr, count: CUint, content: LgrpContentT): CInt =
-    wasiLibcUnixSolarishLgrpCpus(cookie.toLong(), lgrp, cpuids.rawAddress.toInt(), count.toInt(), content.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishLgrpCpus")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishLgrpMemSize")
-private external fun wasiLibcUnixSolarishLgrpMemSize(p0: Long, p1: Int, p2: Int, p3: Int): Long
+private external fun wasiLibcUnixSolarishLgrpMemSize(cookie: Long, lgrp: Int, tpe: Int, content: Int): Long
 
 public actual fun lgrpMemSize(cookie: LgrpCookieT, lgrp: LgrpIdT, tpe: LgrpMemSizeFlagT, content: LgrpContentT): LgrpMemSizeT =
     wasiLibcUnixSolarishLgrpMemSize(cookie.toLong(), lgrp, tpe.toInt(), content.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishLgrpNlgrps")
-private external fun wasiLibcUnixSolarishLgrpNlgrps(p0: Long): Int
+private external fun wasiLibcUnixSolarishLgrpNlgrps(cookie: Long): Int
 
 public actual fun lgrpNlgrps(cookie: LgrpCookieT): CInt =
     wasiLibcUnixSolarishLgrpNlgrps(cookie.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishLgrpView")
-private external fun wasiLibcUnixSolarishLgrpView(p0: Long): Int
+private external fun wasiLibcUnixSolarishLgrpView(cookie: Long): Int
 
 public actual fun lgrpView(cookie: LgrpCookieT): LgrpViewT =
     wasiLibcUnixSolarishLgrpView(cookie.toLong()).toUInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishLgrpHome")
-private external fun wasiLibcUnixSolarishLgrpHome(p0: Int, p1: Int): Int
+private external fun wasiLibcUnixSolarishLgrpHome(idtype: Int, id: Int): Int
 
 public actual fun lgrpHome(idtype: IdtypeT, id: IdT): LgrpIdT =
     wasiLibcUnixSolarishLgrpHome(idtype.toInt(), id)
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishLgrpVersion")
-private external fun wasiLibcUnixSolarishLgrpVersion(p0: Int): Int
+private external fun wasiLibcUnixSolarishLgrpVersion(version: Int): Int
 
 public actual fun lgrpVersion(version: CInt): CInt =
     wasiLibcUnixSolarishLgrpVersion(version)
 
-@kotlin.wasm.WasmImport("libc", "libcUnixSolarishLgrpResources")
-private external fun wasiLibcUnixSolarishLgrpResources(p0: Long, p1: Int, p2: Int, p3: Int, p4: Int): Int
-
 public actual fun lgrpResources(cookie: LgrpCookieT, lgrp: LgrpIdT, lgrps: MutPtr, count: CUint, tpe: LgrpRsrcT): CInt =
-    wasiLibcUnixSolarishLgrpResources(cookie.toLong(), lgrp, lgrps.rawAddress.toInt(), count.toInt(), tpe)
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixSolarishLgrpResources")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixSolarishLgrpRoot")
-private external fun wasiLibcUnixSolarishLgrpRoot(p0: Long): Int
+private external fun wasiLibcUnixSolarishLgrpRoot(cookie: Long): Int
 
 public actual fun lgrpRoot(cookie: LgrpCookieT): LgrpIdT =
     wasiLibcUnixSolarishLgrpRoot(cookie.toLong())

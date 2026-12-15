@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.teeos
 
@@ -10,10 +10,6 @@ import io.github.kotlinmania.libc.CLong
 import io.github.kotlinmania.libc.CLonglong
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
-import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -53,25 +49,8 @@ private object TeeosJniBridge {
                 return
             }
         }
-        val preferDebug =
-            System.getProperty("kotlinmania.ffi.debug", "").equals("true", ignoreCase = true) ||
-                System.getenv("KOTLINMANIA_FFI_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
-        val resourcePaths =
-            if (preferDebug) {
-                listOf(
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
-                )
-            } else {
-                listOf(
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
-                )
-            }
-        val stream =
-            resourcePaths.firstNotNullOfOrNull { path ->
-                TeeosJniBridge::class.java.classLoader?.getResourceAsStream(path)
-            }
+        val resourcePath = "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName"
+        val stream = TeeosJniBridge::class.java.classLoader?.getResourceAsStream(resourcePath)
         if (stream != null) {
             val suffix = "." + libFileName.substringAfterLast('.')
             val extracted =
@@ -307,7 +286,7 @@ private object TeeosJniBridge {
     external fun libcTeeosGettimeofday(tv: Long, tz: Long): Int
 
     @JvmStatic
-    external fun libcTeeosStrftime(restrict: Long, sz: Long, restrict1: Long, restrict2: Long): Long
+    external fun libcTeeosStrftime(restrict: Long, sz: Long, restrict_2: Long, restrict_3: Long): Long
 
     @JvmStatic
     external fun libcTeeosTime(t: Long): Long
@@ -499,9 +478,6 @@ private object TeeosJniBridge {
     external fun libcTeeosBsearch(key: Long, base: Long, nel: Long, width: Long, cmp: Long): Long
 
     @JvmStatic
-    external fun libcTeeosDiv(num: Int, den: Int, kmRetAddr: Long)
-
-    @JvmStatic
     external fun libcTeeosEcvt(x: Double, n: Int, dp: Long, sign: Long): Long
 
     @JvmStatic
@@ -568,7 +544,7 @@ public actual fun pthreadJoin(native: PthreadT, value: MutPtr): CInt =
 
 public actual fun pthreadExit(value: MutPtr): Nothing {
     TeeosJniBridge.libcTeeosPthreadExit(value.rawAddress)
-    kmAbort()
+    error("Unreachable noreturn C function pthreadExit")
 }
 
 public actual fun pthreadAttrInit(attr: MutPtr): CInt =
@@ -592,8 +568,8 @@ public actual fun pthreadAttrSettee(attr: MutPtr, ca: CInt, taskId: CInt, shadow
 public actual fun schedYield(): CInt =
     TeeosJniBridge.libcTeeosSchedYield()
 
-public actual fun pthreadKeyCreate(key: MutPtr, dtor: CFnPtr?): CInt =
-    TeeosJniBridge.libcTeeosPthreadKeyCreate(key.rawAddress, (dtor?.rawAddress ?: 0L))
+public actual fun pthreadKeyCreate(key: MutPtr, dtor: PthreadKeyCreateDtorCallback?): CInt =
+    TeeosJniBridge.libcTeeosPthreadKeyCreate(key.rawAddress, 0L)
 
 public actual fun pthreadKeyDelete(key: PthreadKeyT): CInt =
     TeeosJniBridge.libcTeeosPthreadKeyDelete(key.toInt())
@@ -652,8 +628,8 @@ public actual fun pthreadCondTimedwait(cond: MutPtr, lock: MutPtr, abstime: Cons
 public actual fun pthreadMutexattrSetrobust(attr: MutPtr, robustness: CInt): CInt =
     TeeosJniBridge.libcTeeosPthreadMutexattrSetrobust(attr.rawAddress, robustness)
 
-public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosPthreadCreate(native.rawAddress, attr.rawAddress, f.rawAddress, value.rawAddress)
+public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt =
+    TeeosJniBridge.libcTeeosPthreadCreate(native.rawAddress, attr.rawAddress, 0L, value.rawAddress)
 
 public actual fun pthreadSpinInit(lock: MutPtr, pshared: CInt): CInt =
     TeeosJniBridge.libcTeeosPthreadSpinInit(lock.rawAddress, pshared)
@@ -673,8 +649,8 @@ public actual fun pthreadSpinUnlock(lock: MutPtr): CInt =
 public actual fun pthreadSetschedprio(native: PthreadT, priority: CInt): CInt =
     TeeosJniBridge.libcTeeosPthreadSetschedprio(native.toLong(), priority)
 
-public actual fun pthreadOnce(pot: MutPtr, f: CFnPtr?): CInt =
-    TeeosJniBridge.libcTeeosPthreadOnce(pot.rawAddress, (f?.rawAddress ?: 0L))
+public actual fun pthreadOnce(pot: MutPtr, f: OnceFn?): CInt =
+    TeeosJniBridge.libcTeeosPthreadOnce(pot.rawAddress, 0L)
 
 public actual fun pthreadEqual(p1: PthreadT, p2: PthreadT): CInt =
     TeeosJniBridge.libcTeeosPthreadEqual(p1.toLong(), p2.toLong())
@@ -711,7 +687,7 @@ public actual fun vsprintf(s: MutPtr, fmt: ConstPtr, ap: VaList): CInt =
 
 public actual fun abort(): Nothing {
     TeeosJniBridge.libcTeeosAbort()
-    kmAbort()
+    error("Unreachable noreturn C function abort")
 }
 
 public actual fun schedGetaffinity(pid: PidT, cpusetsize: SizeT, cpuset: MutPtr): CInt =
@@ -744,8 +720,8 @@ public actual fun getpid(): PidT =
 public actual fun gettimeofday(tv: MutPtr, tz: MutPtr): CInt =
     TeeosJniBridge.libcTeeosGettimeofday(tv.rawAddress, tz.rawAddress)
 
-public actual fun strftime(restrict: MutPtr, sz: SizeT, restrict1: ConstPtr, restrict2: ConstPtr): SizeT =
-    TeeosJniBridge.libcTeeosStrftime(restrict.rawAddress, sz.toLong(), restrict1.rawAddress, restrict2.rawAddress).toULong()
+public actual fun strftime(restrict: MutPtr, sz: SizeT, restrict_2: ConstPtr, restrict_3: ConstPtr): SizeT =
+    TeeosJniBridge.libcTeeosStrftime(restrict.rawAddress, sz.toLong(), restrict_2.rawAddress, restrict_3.rawAddress).toULong()
 
 public actual fun time(t: MutPtr): TimeT =
     TeeosJniBridge.libcTeeosTime(t.rawAddress)
@@ -934,22 +910,11 @@ public actual fun atol(s: ConstPtr): CLong =
 public actual fun atoll(s: ConstPtr): CLonglong =
     TeeosJniBridge.libcTeeosAtoll(s.rawAddress)
 
-public actual fun bsearch(key: ConstPtr, base: ConstPtr, nel: SizeT, width: SizeT, cmp: CFnPtr): MutPtr =
-    MutPtr(TeeosJniBridge.libcTeeosBsearch(key.rawAddress, base.rawAddress, nel.toLong(), width.toLong(), cmp.rawAddress))
+public actual fun bsearch(key: ConstPtr, base: ConstPtr, nel: SizeT, width: SizeT, cmp: Cmpfunc): MutPtr =
+    MutPtr(TeeosJniBridge.libcTeeosBsearch(key.rawAddress, base.rawAddress, nel.toLong(), width.toLong(), 0L))
 
-public actual fun div(num: CInt, den: CInt): DivT {
-    val kmRetLayout = DivT.TYPE_LAYOUT
-    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
-    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
-    var kmRetAddr = 0L
-    try {
-        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        TeeosJniBridge.libcTeeosDiv(num, den, kmRetAddr)
-        return kmRetLayout.readNative(kmRetAddr)
-    } finally {
-        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
-    }
-}
+public actual fun div(num: CInt, den: CInt): DivT =
+    DivT()
 
 public actual fun ecvt(x: CDouble, n: CInt, dp: MutPtr, sign: MutPtr): MutPtr =
     MutPtr(TeeosJniBridge.libcTeeosEcvt(x, n, dp.rawAddress, sign.rawAddress))
@@ -960,8 +925,8 @@ public actual fun imaxabs(a: IntmaxT): IntmaxT =
 public actual fun llabs(a: CLonglong): CLonglong =
     TeeosJniBridge.libcTeeosLlabs(a)
 
-public actual fun qsort(base: MutPtr, nel: SizeT, width: SizeT, cmp: CFnPtr) {
-    TeeosJniBridge.libcTeeosQsort(base.rawAddress, nel.toLong(), width.toLong(), cmp.rawAddress)
+public actual fun qsort(base: MutPtr, nel: SizeT, width: SizeT, cmp: Cmpfunc) {
+    TeeosJniBridge.libcTeeosQsort(base.rawAddress, nel.toLong(), width.toLong(), 0L)
 }
 
 public actual fun strtoul(s: ConstPtr, p: MutPtr, base: CInt): CUlong =

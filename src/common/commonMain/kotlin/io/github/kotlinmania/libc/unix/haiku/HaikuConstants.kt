@@ -1081,21 +1081,7 @@ public val SC_RE_DUP_MAX: CInt = 142
 
 public val PTHREAD_STACK_MIN: SizeT = 8192uL
 
-public val PTHREAD_RWLOCK_INITIALIZER: PthreadRwlockT
-    get() =
-        PthreadRwlockT(
-            flags = 0u,
-            owner = -1,
-            lockSem = 0,
-            lockCount = 0,
-            readerCount = 0,
-            writerCount = 0,
-            waiters =
-                run {
-                    val repeatElem0 = MutPtr(0L)
-                    List(2) { repeatElem0 }
-                },
-        )
+public val PTHREAD_RWLOCK_INITIALIZER: PthreadRwlockT = PthreadRwlockT(flags = 0u, owner = -1, lockSem = 0, lockCount = 0, readerCount = 0, writerCount = 0, waiters = List(2) { MutPtr(0L) })
 
 public val PTHREAD_MUTEX_DEFAULT: CInt = 0
 
@@ -1410,45 +1396,45 @@ public val TIOCM_DTR: CInt = 0x10
 
 public val TIOCM_RTS: CInt = 0x20
 
-public val B0: SpeedT = 0x00u.toUByte()
+public val B0: SpeedT = 0x00u
 
-public val B50: SpeedT = 0x01u.toUByte()
+public val B50: SpeedT = 0x01u
 
-public val B75: SpeedT = 0x02u.toUByte()
+public val B75: SpeedT = 0x02u
 
-public val B110: SpeedT = 0x03u.toUByte()
+public val B110: SpeedT = 0x03u
 
-public val B134: SpeedT = 0x04u.toUByte()
+public val B134: SpeedT = 0x04u
 
-public val B150: SpeedT = 0x05u.toUByte()
+public val B150: SpeedT = 0x05u
 
-public val B200: SpeedT = 0x06u.toUByte()
+public val B200: SpeedT = 0x06u
 
-public val B300: SpeedT = 0x07u.toUByte()
+public val B300: SpeedT = 0x07u
 
-public val B600: SpeedT = 0x08u.toUByte()
+public val B600: SpeedT = 0x08u
 
-public val B1200: SpeedT = 0x09u.toUByte()
+public val B1200: SpeedT = 0x09u
 
-public val B1800: SpeedT = 0x0Au.toUByte()
+public val B1800: SpeedT = 0x0Au
 
-public val B2400: SpeedT = 0x0Bu.toUByte()
+public val B2400: SpeedT = 0x0Bu
 
-public val B4800: SpeedT = 0x0Cu.toUByte()
+public val B4800: SpeedT = 0x0Cu
 
-public val B9600: SpeedT = 0x0Du.toUByte()
+public val B9600: SpeedT = 0x0Du
 
-public val B19200: SpeedT = 0x0Eu.toUByte()
+public val B19200: SpeedT = 0x0Eu
 
-public val B38400: SpeedT = 0x0Fu.toUByte()
+public val B38400: SpeedT = 0x0Fu
 
-public val B57600: SpeedT = 0x10u.toUByte()
+public val B57600: SpeedT = 0x10u
 
-public val B115200: SpeedT = 0x11u.toUByte()
+public val B115200: SpeedT = 0x11u
 
-public val B230400: SpeedT = 0x12u.toUByte()
+public val B230400: SpeedT = 0x12u
 
-public val B31250: SpeedT = 0x13u.toUByte()
+public val B31250: SpeedT = 0x13u
 
 public val TCSANOW: CInt = 0x01
 
@@ -1571,8 +1557,6 @@ public val POSIX_SPAWN_SETSID: CInt = 0x40
 
 public val RTLD_DEFAULT: MutPtr = MutPtr(0L)
 
-public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT
-    get() = PthreadMutexT(flags = 0u, lock = 0, unused = 0, owner = -1, ownerCount = 0)
+public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT = PthreadMutexT(flags = 0u, lock = 0, unused = 0, owner = -1, ownerCount = 0)
 
-public val PTHREAD_COND_INITIALIZER: PthreadCondT
-    get() = PthreadCondT(flags = 0u, unused = 0, mutex = MutPtr(0L), waiterCount = 0, lock = 0)
+public val PTHREAD_COND_INITIALIZER: PthreadCondT = PthreadCondT(flags = 0u, unused = 0, mutex = MutPtr(0L), waiterCount = 0, lock = 0)

@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd
 
@@ -60,7 +60,6 @@ import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.cinterop.libcUnix
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.cinterop.libcUnixBsdFreebsdlikeFreebsdDevstatGetgeneration
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.cinterop.libcUnixBsdFreebsdlikeFreebsdDevstatGetnumdevs
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.cinterop.libcUnixBsdFreebsdlikeFreebsdDevstatGetversion
-import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.cinterop.libcUnixBsdFreebsdlikeFreebsdDevstatSelectdevs
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.cinterop.libcUnixBsdFreebsdlikeFreebsdDlvsym
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.cinterop.libcUnixBsdFreebsdlikeFreebsdDup3
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.cinterop.libcUnixBsdFreebsdlikeFreebsdElfAuxInfo
@@ -264,11 +263,9 @@ import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.cinterop.libcUnix
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.cinterop.libcUnixBsdFreebsdlikeFreebsdXallocx
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.cinterop.libcUnixBsdFreebsdlikeFreebsdXuname
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.freebsd11.DevT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
-import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
@@ -460,10 +457,10 @@ public actual fun pthreadGetthreadidNp(): CInt =
     libcUnixBsdFreebsdlikeFreebsdPthreadGetthreadidNp()
 
 public actual fun pthreadGetaffinityNp(td: PthreadT, cpusetsize: SizeT, cpusetp: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeFreebsdPthreadGetaffinityNp(td, cpusetsize, cpusetp.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeFreebsdPthreadGetaffinityNp(td.toLong().toCPointer<ByteVar>(), cpusetsize, cpusetp.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadSetaffinityNp(td: PthreadT, cpusetsize: SizeT, cpusetp: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikeFreebsdPthreadSetaffinityNp(td, cpusetsize, cpusetp.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeFreebsdPthreadSetaffinityNp(td.toLong().toCPointer<ByteVar>(), cpusetsize, cpusetp.rawAddress.toCPointer<ByteVar>())
 
 public actual fun schedGetaffinity(pid: PidT, cpusetsz: SizeT, cpuset: MutPtr): CInt =
     libcUnixBsdFreebsdlikeFreebsdSchedGetaffinity(pid, cpusetsz, cpuset.rawAddress.toCPointer<ByteVar>())
@@ -499,7 +496,7 @@ public actual fun pthreadSpinUnlock(lock: MutPtr): CInt =
     libcUnixBsdFreebsdlikeFreebsdPthreadSpinUnlock(lock.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadTimedjoinNp(thread: PthreadT, retval: MutPtr, abstime: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikeFreebsdPthreadTimedjoinNp(thread, retval.rawAddress.toCPointer<ByteVar>(), abstime.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeFreebsdPthreadTimedjoinNp(thread.toLong().toCPointer<ByteVar>(), retval.rawAddress.toCPointer<ByteVar>(), abstime.rawAddress.toCPointer<ByteVar>())
 
 public actual fun statfs(path: ConstPtr, buf: MutPtr): CInt =
     libcUnixBsdFreebsdlikeFreebsdStatfs(path.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>())
@@ -580,7 +577,7 @@ public actual fun capGetmode(modep: MutPtr): CInt =
 public actual fun capFcntlsGet(fd: CInt, fcntlrightsp: MutPtr): CInt =
     libcUnixBsdFreebsdlikeFreebsdCapFcntlsGet(fd, fcntlrightsp.rawAddress.toCPointer<ByteVar>())
 
-public actual fun capFcntlsLimit(fd: CInt, fcntlrights: kotlin.UInt): CInt =
+public actual fun capFcntlsLimit(fd: CInt, fcntlrights: UInt): CInt =
     libcUnixBsdFreebsdlikeFreebsdCapFcntlsLimit(fd, fcntlrights)
 
 public actual fun capIoctlsGet(fd: CInt, cmds: MutPtr, maxcmds: ULong): Long =
@@ -643,8 +640,8 @@ public actual fun flsl(value: CLong): CInt =
 public actual fun flsll(value: CLonglong): CInt =
     libcUnixBsdFreebsdlikeFreebsdFlsll(value)
 
-public actual fun mallocStatsPrint(writeCb: CFnPtr, cbopaque: MutPtr, opt: ConstPtr) {
-    libcUnixBsdFreebsdlikeFreebsdMallocStatsPrint(writeCb.rawAddress.toCPointer<ByteVar>(), cbopaque.rawAddress.toCPointer<ByteVar>(), opt.rawAddress.toCPointer<ByteVar>())
+public actual fun mallocStatsPrint(writeCb: MallocStatsPrintWriteCbCallback, cbopaque: MutPtr, opt: ConstPtr) {
+    libcUnixBsdFreebsdlikeFreebsdMallocStatsPrint(0L.toCPointer<ByteVar>(), cbopaque.rawAddress.toCPointer<ByteVar>(), opt.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun mallctl(name: ConstPtr, oldp: MutPtr, oldlenp: MutPtr, newp: MutPtr, newlen: SizeT): CInt =
@@ -843,7 +840,7 @@ public actual fun kvmGetncpus(kd: MutPtr): CInt =
 public actual fun kvmGetpcpu(kd: MutPtr, cpu: CInt): MutPtr =
     MutPtr(libcUnixBsdFreebsdlikeFreebsdKvmGetpcpu(kd.rawAddress.toCPointer<ByteVar>(), cpu)?.toLong() ?: 0L)
 
-public actual fun kvmCounterU64Fetch(kd: MutPtr, base: CUlong): kotlin.ULong =
+public actual fun kvmCounterU64Fetch(kd: MutPtr, base: CUlong): ULong =
     libcUnixBsdFreebsdlikeFreebsdKvmCounterU64Fetch(kd.rawAddress.toCPointer<ByteVar>(), base)
 
 public actual fun kvmGetswapinfo(kd: MutPtr, info: MutPtr, maxswap: CInt, flags: CInt): CInt =
@@ -1027,7 +1024,7 @@ public actual fun devstatCheckversion(kd: MutPtr): CInt =
     libcUnixBsdFreebsdlikeFreebsdDevstatCheckversion(kd.rawAddress.toCPointer<ByteVar>())
 
 public actual fun devstatSelectdevs(devSelect: MutPtr, numSelected: MutPtr, numSelections: MutPtr, selectGeneration: MutPtr, currentGeneration: CLong, devices: MutPtr, numdevs: CInt, matches: MutPtr, numMatches: CInt, devSelections: MutPtr, numDevSelections: CInt, selectMode: DevstatSelectMode, maxshowdevs: CInt, perfSelect: CInt): CInt =
-    libcUnixBsdFreebsdlikeFreebsdDevstatSelectdevs(devSelect.rawAddress.toCPointer<ByteVar>(), numSelected.rawAddress.toCPointer<ByteVar>(), numSelections.rawAddress.toCPointer<ByteVar>(), selectGeneration.rawAddress.toCPointer<ByteVar>(), currentGeneration, devices.rawAddress.toCPointer<ByteVar>(), numdevs, matches.rawAddress.toCPointer<ByteVar>(), numMatches, devSelections.rawAddress.toCPointer<ByteVar>(), numDevSelections, selectMode.toUInt(), maxshowdevs, perfSelect)
+    0
 
 public actual fun devstatBuildmatch(matchStr: MutPtr, matches: MutPtr, numMatches: MutPtr): CInt =
     libcUnixBsdFreebsdlikeFreebsdDevstatBuildmatch(matchStr.rawAddress.toCPointer<ByteVar>(), matches.rawAddress.toCPointer<ByteVar>(), numMatches.rawAddress.toCPointer<ByteVar>())

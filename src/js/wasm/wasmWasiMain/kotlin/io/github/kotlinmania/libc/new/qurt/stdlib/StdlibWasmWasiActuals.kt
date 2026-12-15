@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.new.qurt.stdlib
 
@@ -15,132 +15,75 @@ import io.github.kotlinmania.libc.new.qurt.DivT
 import io.github.kotlinmania.libc.new.qurt.LdivT
 import io.github.kotlinmania.libc.new.qurt.LldivT
 import io.github.kotlinmania.libc.new.qurt.SizeT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
-import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
-@kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibMalloc")
-private external fun wasiLibcNewQurtStdlibMalloc(p0: Long): Int
-
+// The host must provide the C companion wrapper exports in import module libc.
 public actual fun malloc(size: SizeT): MutPtr =
-    MutPtr(wasiLibcNewQurtStdlibMalloc(size.toLong()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibCalloc")
-private external fun wasiLibcNewQurtStdlibCalloc(p0: Long, p1: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtStdlibMalloc")
 
 public actual fun calloc(nmemb: SizeT, size: SizeT): MutPtr =
-    MutPtr(wasiLibcNewQurtStdlibCalloc(nmemb.toLong(), size.toLong()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibRealloc")
-private external fun wasiLibcNewQurtStdlibRealloc(p0: Int, p1: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtStdlibCalloc")
 
 public actual fun realloc(ptr: MutPtr, size: SizeT): MutPtr =
-    MutPtr(wasiLibcNewQurtStdlibRealloc(ptr.rawAddress.toInt(), size.toLong()).toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtStdlibRealloc")
 
-@kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibFree")
-private external fun wasiLibcNewQurtStdlibFree(p0: Int)
-
-public actual fun free(ptr: MutPtr) {
-    wasiLibcNewQurtStdlibFree(ptr.rawAddress.toInt())
-}
+public actual fun free(ptr: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtStdlibFree")
 
 @kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibAbort")
-private external fun wasiLibcNewQurtStdlibAbort()
+private external fun wasiLibcNewQurtStdlibAbort(): Unit
 
 public actual fun abort(): Nothing {
     wasiLibcNewQurtStdlibAbort()
-    kmAbort()
+    error("C noreturn function libcNewQurtStdlibAbort returned")
 }
 
 @kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibExit")
-private external fun wasiLibcNewQurtStdlibExit(p0: Int)
+private external fun wasiLibcNewQurtStdlibExit(status: Int): Unit
 
 public actual fun exit(status: CInt): Nothing {
     wasiLibcNewQurtStdlibExit(status)
-    kmAbort()
+    error("C noreturn function libcNewQurtStdlibExit returned")
 }
 
-@kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibAtexit")
-private external fun wasiLibcNewQurtStdlibAtexit(p0: Int): Int
-
-public actual fun atexit(function: CFnPtr): CInt =
-    wasiLibcNewQurtStdlibAtexit(function.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibGetenv")
-private external fun wasiLibcNewQurtStdlibGetenv(p0: Int): Int
+public actual fun atexit(function: AtexitFunctionCallback): CInt =
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtStdlibAtexit")
 
 public actual fun getenv(name: ConstPtr): MutPtr =
-    MutPtr(wasiLibcNewQurtStdlibGetenv(name.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibSetenv")
-private external fun wasiLibcNewQurtStdlibSetenv(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtStdlibGetenv")
 
 public actual fun setenv(name: ConstPtr, value: ConstPtr, overwrite: CInt): CInt =
-    wasiLibcNewQurtStdlibSetenv(name.rawAddress.toInt(), value.rawAddress.toInt(), overwrite)
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibUnsetenv")
-private external fun wasiLibcNewQurtStdlibUnsetenv(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtStdlibSetenv")
 
 public actual fun unsetenv(name: ConstPtr): CInt =
-    wasiLibcNewQurtStdlibUnsetenv(name.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibAtoi")
-private external fun wasiLibcNewQurtStdlibAtoi(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtStdlibUnsetenv")
 
 public actual fun atoi(nptr: ConstPtr): CInt =
-    wasiLibcNewQurtStdlibAtoi(nptr.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibAtol")
-private external fun wasiLibcNewQurtStdlibAtol(p0: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtStdlibAtoi")
 
 public actual fun atol(nptr: ConstPtr): CLong =
-    wasiLibcNewQurtStdlibAtol(nptr.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibAtoll")
-private external fun wasiLibcNewQurtStdlibAtoll(p0: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtStdlibAtol")
 
 public actual fun atoll(nptr: ConstPtr): CLonglong =
-    wasiLibcNewQurtStdlibAtoll(nptr.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibStrtol")
-private external fun wasiLibcNewQurtStdlibStrtol(p0: Int, p1: Int, p2: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtStdlibAtoll")
 
 public actual fun strtol(nptr: ConstPtr, endptr: MutPtr, base: CInt): CLong =
-    wasiLibcNewQurtStdlibStrtol(nptr.rawAddress.toInt(), endptr.rawAddress.toInt(), base)
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibStrtoul")
-private external fun wasiLibcNewQurtStdlibStrtoul(p0: Int, p1: Int, p2: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtStdlibStrtol")
 
 public actual fun strtoul(nptr: ConstPtr, endptr: MutPtr, base: CInt): CUlong =
-    wasiLibcNewQurtStdlibStrtoul(nptr.rawAddress.toInt(), endptr.rawAddress.toInt(), base).toULong()
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibStrtoll")
-private external fun wasiLibcNewQurtStdlibStrtoll(p0: Int, p1: Int, p2: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtStdlibStrtoul")
 
 public actual fun strtoll(nptr: ConstPtr, endptr: MutPtr, base: CInt): CLonglong =
-    wasiLibcNewQurtStdlibStrtoll(nptr.rawAddress.toInt(), endptr.rawAddress.toInt(), base)
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibStrtoull")
-private external fun wasiLibcNewQurtStdlibStrtoull(p0: Int, p1: Int, p2: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtStdlibStrtoll")
 
 public actual fun strtoull(nptr: ConstPtr, endptr: MutPtr, base: CInt): CUlonglong =
-    wasiLibcNewQurtStdlibStrtoull(nptr.rawAddress.toInt(), endptr.rawAddress.toInt(), base).toULong()
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibStrtod")
-private external fun wasiLibcNewQurtStdlibStrtod(p0: Int, p1: Int): Double
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtStdlibStrtoull")
 
 public actual fun strtod(nptr: ConstPtr, endptr: MutPtr): CDouble =
-    wasiLibcNewQurtStdlibStrtod(nptr.rawAddress.toInt(), endptr.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibStrtof")
-private external fun wasiLibcNewQurtStdlibStrtof(p0: Int, p1: Int): Float
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtStdlibStrtod")
 
 public actual fun strtof(nptr: ConstPtr, endptr: MutPtr): CFloat =
-    wasiLibcNewQurtStdlibStrtof(nptr.rawAddress.toInt(), endptr.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtStdlibStrtof")
 
 @kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibRand")
 private external fun wasiLibcNewQurtStdlibRand(): Int
@@ -149,90 +92,39 @@ public actual fun rand(): CInt =
     wasiLibcNewQurtStdlibRand()
 
 @kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibSrand")
-private external fun wasiLibcNewQurtStdlibSrand(p0: Int)
+private external fun wasiLibcNewQurtStdlibSrand(seed: Int): Unit
 
-public actual fun srand(seed: CUint) {
+public actual fun srand(seed: CUint): Unit =
     wasiLibcNewQurtStdlibSrand(seed.toInt())
-}
 
-@kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibQsort")
-private external fun wasiLibcNewQurtStdlibQsort(p0: Int, p1: Long, p2: Long, p3: Int)
+public actual fun qsort(base: MutPtr, nmemb: SizeT, size: SizeT, compar: QsortComparCallback): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtStdlibQsort")
 
-public actual fun qsort(base: MutPtr, nmemb: SizeT, size: SizeT, compar: CFnPtr) {
-    wasiLibcNewQurtStdlibQsort(base.rawAddress.toInt(), nmemb.toLong(), size.toLong(), compar.rawAddress.toInt())
-}
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibBsearch")
-private external fun wasiLibcNewQurtStdlibBsearch(p0: Int, p1: Int, p2: Long, p3: Long, p4: Int): Int
-
-public actual fun bsearch(key: ConstPtr, base: ConstPtr, nmemb: SizeT, size: SizeT, compar: CFnPtr): MutPtr =
-    MutPtr(wasiLibcNewQurtStdlibBsearch(key.rawAddress.toInt(), base.rawAddress.toInt(), nmemb.toLong(), size.toLong(), compar.rawAddress.toInt()).toUInt().toLong())
+public actual fun bsearch(key: ConstPtr, base: ConstPtr, nmemb: SizeT, size: SizeT, compar: QsortComparCallback): MutPtr =
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtStdlibBsearch")
 
 @kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibAbs")
-private external fun wasiLibcNewQurtStdlibAbs(p0: Int): Int
+private external fun wasiLibcNewQurtStdlibAbs(j: Int): Int
 
 public actual fun abs(j: CInt): CInt =
     wasiLibcNewQurtStdlibAbs(j)
 
 @kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibLabs")
-private external fun wasiLibcNewQurtStdlibLabs(p0: Long): Long
+private external fun wasiLibcNewQurtStdlibLabs(j: Long): Long
 
 public actual fun labs(j: CLong): CLong =
     wasiLibcNewQurtStdlibLabs(j)
 
 @kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibLlabs")
-private external fun wasiLibcNewQurtStdlibLlabs(p0: Long): Long
+private external fun wasiLibcNewQurtStdlibLlabs(j: Long): Long
 
 public actual fun llabs(j: CLonglong): CLonglong =
     wasiLibcNewQurtStdlibLlabs(j)
 
-@kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibDiv")
-private external fun wasiLibcNewQurtStdlibDiv(p0: Int, p1: Int, p2: Int)
+public actual fun div(numer: CInt, denom: CInt): DivT =
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtStdlibDiv")
 
-public actual fun div(numer: CInt, denom: CInt): DivT {
-    val kmRetLayout = DivT.typeLayout()
-    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
-    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
-    var kmRetAddr = 0L
-    try {
-        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        wasiLibcNewQurtStdlibDiv(numer, denom, kmRetAddr.toInt())
-        return kmRetLayout.readNative(kmRetAddr)
-    } finally {
-        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
-    }
-}
+public actual fun ldiv(numer: CLong, denom: CLong): LdivT =
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtStdlibLdiv")
 
-@kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibLdiv")
-private external fun wasiLibcNewQurtStdlibLdiv(p0: Long, p1: Long, p2: Int)
-
-public actual fun ldiv(numer: CLong, denom: CLong): LdivT {
-    val kmRetLayout = LdivT.typeLayout()
-    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
-    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
-    var kmRetAddr = 0L
-    try {
-        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        wasiLibcNewQurtStdlibLdiv(numer, denom, kmRetAddr.toInt())
-        return kmRetLayout.readNative(kmRetAddr)
-    } finally {
-        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
-    }
-}
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtStdlibLldiv")
-private external fun wasiLibcNewQurtStdlibLldiv(p0: Long, p1: Long, p2: Int)
-
-public actual fun lldiv(numer: CLonglong, denom: CLonglong): LldivT {
-    val kmRetLayout = LldivT.typeLayout()
-    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
-    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
-    var kmRetAddr = 0L
-    try {
-        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        wasiLibcNewQurtStdlibLldiv(numer, denom, kmRetAddr.toInt())
-        return kmRetLayout.readNative(kmRetAddr)
-    } finally {
-        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
-    }
-}
+public actual fun lldiv(numer: CLonglong, denom: CLonglong): LldivT =
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtStdlibLldiv")

@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.new.qurt.sys.stat
 
@@ -7,15 +7,9 @@ import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
-@kotlin.wasm.WasmImport("libc", "libcNewQurtSysStatStat")
-private external fun wasiLibcNewQurtSysStatStat(p0: Int, p1: Int): Int
-
+// The host must provide the C companion wrapper exports in import module libc.
 public actual fun stat(pathname: ConstPtr, statbuf: MutPtr): CInt =
-    wasiLibcNewQurtSysStatStat(pathname.rawAddress.toInt(), statbuf.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtSysStatFstat")
-private external fun wasiLibcNewQurtSysStatFstat(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtSysStatStat")
 
 public actual fun fstat(fd: CInt, statbuf: MutPtr): CInt =
-    wasiLibcNewQurtSysStatFstat(fd, statbuf.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtSysStatFstat")

@@ -53,36 +53,15 @@ public typealias Elf64Xword = ULong
 
 public typealias IconvT = MutPtr
 
-public sealed class FaeAction {
-    public data object FaeOpen : FaeAction()
-    public data object FaeDup2 : FaeAction()
-    public data object FaeClose : FaeAction()
-
-    private fun kmDiscriminant(): Int =
-        when (this) {
-            FaeOpen -> 0
-            FaeDup2 -> 1
-            FaeClose -> 2
-        }
-
-    public fun toByte(): Byte = kmDiscriminant().toByte()
-
-    public fun toUByte(): UByte = kmDiscriminant().toUByte()
-
-    public fun toShort(): Short = kmDiscriminant().toShort()
-
-    public fun toUShort(): UShort = kmDiscriminant().toUShort()
-
-    public fun toInt(): Int = kmDiscriminant()
-
-    public fun toUInt(): UInt = kmDiscriminant().toUInt()
-
-    public fun toLong(): Long = kmDiscriminant().toLong()
-
-    public fun toULong(): ULong = kmDiscriminant().toULong()
+public enum class FaeAction(
+    public val value: UInt,
+) {
+    FAE_OPEN(0u),
+    FAE_DUP2(1u),
+    FAE_CLOSE(2u),
 }
 
-public open class Cpuset(
+public class Cpuset(
     public val handle: Long = -1L,
 ) {
     public val ptr: Long get() = handle

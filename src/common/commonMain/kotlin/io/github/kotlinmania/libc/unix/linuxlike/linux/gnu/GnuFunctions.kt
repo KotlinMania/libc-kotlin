@@ -16,17 +16,16 @@ import io.github.kotlinmania.libc.unix.linuxlike.linux.MqdT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.Off64T
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.OffT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.aarch64.SiginfoT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.mem.FieldSpec
-import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
-import io.github.kotlinmania.rustlang.core.mem.ReprKind
-import io.github.kotlinmania.rustlang.core.mem.StructLayout
-import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
-import io.github.kotlinmania.rustlang.core.mem.constPtrFromRustCast
-import io.github.kotlinmania.rustlang.core.mem.rustDerefPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-import io.github.kotlinmania.rustlang.core.ptr.constptr.cast
+
+public fun interface QsortRComparCallback {
+    public operator fun invoke(arg0: ConstPtr, arg1: ConstPtr, arg2: MutPtr): CInt
+}
+
+public fun interface Glob64ErrfuncCallback {
+    public operator fun invoke(epath: ConstPtr, errnum: CInt): CInt
+}
 
 public expect fun fgetspentR(fp: MutPtr, spbuf: MutPtr, buf: MutPtr, buflen: SizeT, spbufp: MutPtr): CInt
 
@@ -34,7 +33,7 @@ public expect fun sgetspentR(s: ConstPtr, spbuf: MutPtr, buf: MutPtr, buflen: Si
 
 public expect fun getspentR(spbuf: MutPtr, buf: MutPtr, buflen: SizeT, spbufp: MutPtr): CInt
 
-public expect fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?, arg: MutPtr)
+public expect fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: QsortRComparCallback?, arg: MutPtr)
 
 public expect fun sendmmsg(sockfd: CInt, msgvec: MutPtr, vlen: CUint, flags: CInt): CInt
 
@@ -114,7 +113,7 @@ public expect fun backtraceSymbols(buffer: ConstPtr, len: CInt): MutPtr
 
 public expect fun backtraceSymbolsFd(buffer: ConstPtr, len: CInt, fd: CInt)
 
-public expect fun glob64(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt
+public expect fun glob64(pattern: ConstPtr, flags: CInt, errfunc: Glob64ErrfuncCallback?, pglob: MutPtr): CInt
 
 public expect fun globfree64(pglob: MutPtr)
 
@@ -230,103 +229,57 @@ public expect fun mempcpy(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr
 public expect fun tgkill(tgid: PidT, tid: PidT, sig: CInt): CInt
 
 public fun SiginfoT.siAddr(): MutPtr {
-    open class SiginfoSigfault(
-        public var siSigno: CInt,
-        public var siErrno: CInt,
-        public var siCode: CInt,
-        public var siAddr: MutPtr,
-    )
-    fun localTypeLayoutL382C15(): StructTypeLayout<SiginfoSigfault> {
-        val structLayout =
-            StructLayout.compute(
-                name = "SiginfoSigfault",
-                fields =
-                    listOf(
-                        FieldSpec("siSigno", 4L, 4L),
-                        FieldSpec("siErrno", 4L, 4L),
-                        FieldSpec("siCode", 4L, 4L),
-                        FieldSpec("siAddr", 8L, 8L),
-                    ),
-                repr = ReprKind.C,
-            )
-        return StructTypeLayout(
-            structLayout,
-            { addr ->
-                SiginfoSigfault(
-                    (PrimitiveLayouts.I32).readNative(addr),
-                    (PrimitiveLayouts.I32).readNative(addr + 4L),
-                    (PrimitiveLayouts.I32).readNative(addr + 8L),
-                    (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 16L),
-                )
-            },
-            { addr, value ->
-                (PrimitiveLayouts.I32).writeNative(addr, value.siSigno)
-                (PrimitiveLayouts.I32).writeNative(addr + 4L, value.siErrno)
-                (PrimitiveLayouts.I32).writeNative(addr + 8L, value.siCode)
-                (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 16L, value.siAddr)
-            },
-        )
-    }
-    return (localTypeLayoutL382C15()).readNative(((constPtrFromRustCast(this)).cast()).rawAddress).siAddr
+    val sz = maxOf(64L, SiginfoT.typeLayout().sizeBytes)
+    val scratch =
+        io.github.kotlinmania.rustlang.core.intrinsics
+            .kmAlloc(sz, 8L)
+    SiginfoT.typeLayout().writeNative(scratch, this)
+    val out =
+        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+            .mutPtrLayout(64)
+            .readNative(scratch + 16L)
+    io.github.kotlinmania.rustlang.core.intrinsics
+        .kmDealloc(scratch, sz, 8L)
+    return out
 }
 
 public fun SiginfoT.siValue(): Sigval {
-    open class SiginfoTimer(
-        public var siSigno: CInt,
-        public var siErrno: CInt,
-        public var siCode: CInt,
-        public var siTid: CInt,
-        public var siOverrun: CInt,
-        public var siSigval: Sigval,
-    )
-    fun localTypeLayoutL393C15(): StructTypeLayout<SiginfoTimer> {
-        val structLayout =
-            StructLayout.compute(
-                name = "SiginfoTimer",
-                fields =
-                    listOf(
-                        FieldSpec("siSigno", 4L, 4L),
-                        FieldSpec("siErrno", 4L, 4L),
-                        FieldSpec("siCode", 4L, 4L),
-                        FieldSpec("siTid", 4L, 4L),
-                        FieldSpec("siOverrun", 4L, 4L),
-                        FieldSpec("siSigval", Sigval.typeLayout().sizeBytes, Sigval.typeLayout().alignBytes),
-                    ),
-                repr = ReprKind.C,
-            )
-        return StructTypeLayout(
-            structLayout,
-            { addr ->
-                SiginfoTimer(
-                    (PrimitiveLayouts.I32).readNative(addr),
-                    (PrimitiveLayouts.I32).readNative(addr + 4L),
-                    (PrimitiveLayouts.I32).readNative(addr + 8L),
-                    (PrimitiveLayouts.I32).readNative(addr + 12L),
-                    (PrimitiveLayouts.I32).readNative(addr + 16L),
-                    (Sigval.typeLayout()).readNative(addr + structLayout.offsetOf("siSigval")),
-                )
-            },
-            { addr, value ->
-                (PrimitiveLayouts.I32).writeNative(addr, value.siSigno)
-                (PrimitiveLayouts.I32).writeNative(addr + 4L, value.siErrno)
-                (PrimitiveLayouts.I32).writeNative(addr + 8L, value.siCode)
-                (PrimitiveLayouts.I32).writeNative(addr + 12L, value.siTid)
-                (PrimitiveLayouts.I32).writeNative(addr + 16L, value.siOverrun)
-                (Sigval.typeLayout()).writeNative(addr + structLayout.offsetOf("siSigval"), value.siSigval)
-            },
-        )
-    }
-    return (localTypeLayoutL393C15()).readNative(((constPtrFromRustCast(this)).cast()).rawAddress).siSigval
+    val sz = maxOf(64L, SiginfoT.typeLayout().sizeBytes)
+    val scratch =
+        io.github.kotlinmania.rustlang.core.intrinsics
+            .kmAlloc(sz, 8L)
+    SiginfoT.typeLayout().writeNative(scratch, this)
+    val out = Sigval.typeLayout().readNative(scratch + 24L)
+    io.github.kotlinmania.rustlang.core.intrinsics
+        .kmDealloc(scratch, sz, 8L)
+    return out
 }
 
-public fun SiginfoT.sifields(): Sifields = rustDerefPtr<SiginfoF>((constPtrFromRustCast(this)).cast()).sifields
+public fun SiginfoT.sifields(): Sifields {
+    val sz = maxOf(64L, SiginfoT.typeLayout().sizeBytes)
+    val scratch =
+        io.github.kotlinmania.rustlang.core.intrinsics
+            .kmAlloc(sz, 8L)
+    SiginfoT.typeLayout().writeNative(scratch, this)
+    val out =
+        Sifields(
+            alignPointerCtorArg =
+                io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                    .mutPtrLayout(64)
+                    .readNative(scratch + 16L),
+            sigchld = SifieldsSigchld.typeLayout().readNative(scratch + 16L),
+        )
+    io.github.kotlinmania.rustlang.core.intrinsics
+        .kmDealloc(scratch, sz, 8L)
+    return out
+}
 
-public fun SiginfoT.siPid(): PidT = (this.sifields().sigchld)!!.siPid
+public fun SiginfoT.siPid(): PidT = this.sifields().sigchld.siPid
 
-public fun SiginfoT.siUid(): UidT = (this.sifields().sigchld)!!.siUid
+public fun SiginfoT.siUid(): UidT = this.sifields().sigchld.siUid
 
-public fun SiginfoT.siStatus(): CInt = (this.sifields().sigchld)!!.siStatus
+public fun SiginfoT.siStatus(): CInt = this.sifields().sigchld.siStatus
 
-public fun SiginfoT.siUtime(): CLong = (this.sifields().sigchld)!!.siUtime
+public fun SiginfoT.siUtime(): CLong = this.sifields().sigchld.siUtime
 
-public fun SiginfoT.siStime(): CLong = (this.sifields().sigchld)!!.siStime
+public fun SiginfoT.siStime(): CLong = this.sifields().sigchld.siStime

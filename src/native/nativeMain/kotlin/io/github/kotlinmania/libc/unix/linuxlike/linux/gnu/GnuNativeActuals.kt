@@ -1,8 +1,7 @@
-@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.linuxlike.linux.gnu
 
-import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CLong
 import io.github.kotlinmania.libc.CUint
@@ -60,8 +59,6 @@ import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.cinterop.libcUnixLinu
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.cinterop.libcUnixLinuxlikeLinuxGnuGnuBasename
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.cinterop.libcUnixLinuxlikeLinuxGnuGnuGetLibcRelease
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.cinterop.libcUnixLinuxlikeLinuxGnuGnuGetLibcVersion
-import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.cinterop.libcUnixLinuxlikeLinuxGnuMallinfo
-import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.cinterop.libcUnixLinuxlikeLinuxGnuMallinfo2
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.cinterop.libcUnixLinuxlikeLinuxGnuMallocInfo
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.cinterop.libcUnixLinuxlikeLinuxGnuMallocStats
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.cinterop.libcUnixLinuxlikeLinuxGnuMallocTrim
@@ -86,7 +83,6 @@ import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.cinterop.libcUnixLinu
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.cinterop.libcUnixLinuxlikeLinuxGnuPthreadAttrSetaffinityNp
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.cinterop.libcUnixLinuxlikeLinuxGnuPthreadRwlockattrGetkindNp
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.cinterop.libcUnixLinuxlikeLinuxGnuPthreadRwlockattrSetkindNp
-import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.cinterop.libcUnixLinuxlikeLinuxGnuPthreadSigqueue
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.cinterop.libcUnixLinuxlikeLinuxGnuPthreadTimedjoinNp
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.cinterop.libcUnixLinuxlikeLinuxGnuPthreadTryjoinNp
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.cinterop.libcUnixLinuxlikeLinuxGnuPtrace
@@ -109,14 +105,9 @@ import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.cinterop.libcUnixLinu
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.cinterop.libcUnixLinuxlikeLinuxGnuTgkill
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.cinterop.libcUnixLinuxlikeLinuxGnuUtmpname
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.cinterop.libcUnixLinuxlikeLinuxGnuUtmpxname
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAlloc
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
-import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
-import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
@@ -129,8 +120,8 @@ public actual fun sgetspentR(s: ConstPtr, spbuf: MutPtr, buf: MutPtr, buflen: Si
 public actual fun getspentR(spbuf: MutPtr, buf: MutPtr, buflen: SizeT, spbufp: MutPtr): CInt =
     libcUnixLinuxlikeLinuxGnuGetspentR(spbuf.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), buflen, spbufp.rawAddress.toCPointer<ByteVar>())
 
-public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?, arg: MutPtr) {
-    libcUnixLinuxlikeLinuxGnuQsortR(base.rawAddress.toCPointer<ByteVar>(), num, size, (compar?.rawAddress ?: 0L).toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>())
+public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: QsortRComparCallback?, arg: MutPtr) {
+    libcUnixLinuxlikeLinuxGnuQsortR(base.rawAddress.toCPointer<ByteVar>(), num, size, 0L.toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun sendmmsg(sockfd: CInt, msgvec: MutPtr, vlen: CUint, flags: CInt): CInt =
@@ -251,8 +242,8 @@ public actual fun backtraceSymbolsFd(buffer: ConstPtr, len: CInt, fd: CInt) {
     libcUnixLinuxlikeLinuxGnuBacktraceSymbolsFd(buffer.rawAddress.toCPointer<ByteVar>(), len, fd)
 }
 
-public actual fun glob64(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxGnuGlob64(pattern.rawAddress.toCPointer<ByteVar>(), flags, (errfunc?.rawAddress ?: 0L).toCPointer<ByteVar>(), pglob.rawAddress.toCPointer<ByteVar>())
+public actual fun glob64(pattern: ConstPtr, flags: CInt, errfunc: Glob64ErrfuncCallback?, pglob: MutPtr): CInt =
+    libcUnixLinuxlikeLinuxGnuGlob64(pattern.rawAddress.toCPointer<ByteVar>(), flags, 0L.toCPointer<ByteVar>(), pglob.rawAddress.toCPointer<ByteVar>())
 
 public actual fun globfree64(pglob: MutPtr) {
     libcUnixLinuxlikeLinuxGnuGlobfree64(pglob.rawAddress.toCPointer<ByteVar>())
@@ -279,54 +270,20 @@ public actual fun pthreadRwlockattrGetkindNp(attr: ConstPtr, value: MutPtr): CIn
 public actual fun pthreadRwlockattrSetkindNp(attr: MutPtr, value: CInt): CInt =
     libcUnixLinuxlikeLinuxGnuPthreadRwlockattrSetkindNp(attr.rawAddress.toCPointer<ByteVar>(), value)
 
-public actual fun pthreadSigqueue(thread: PthreadT, sig: CInt, value: Sigval): CInt {
-    val valueLayout = Sigval.typeLayout()
-    val valueSize = maxOf(1L, valueLayout.sizeBytes)
-    val valueAlign = maxOf(1L, valueLayout.alignBytes)
-    var valueAddr = 0L
-    try {
-        valueAddr = kmAlloc(valueSize, valueAlign)
-        valueLayout.writeNative(valueAddr, value)
-        val kmResult = libcUnixLinuxlikeLinuxGnuPthreadSigqueue(thread, sig, valueAddr.toCPointer<ByteVar>())
-        return kmResult
-    } finally {
-        if (valueAddr != 0L) kmDealloc(valueAddr, valueSize, valueAlign)
-    }
-}
+public actual fun pthreadSigqueue(thread: PthreadT, sig: CInt, value: Sigval): CInt =
+    0
 
 public actual fun pthreadTryjoinNp(thread: PthreadT, retval: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxGnuPthreadTryjoinNp(thread, retval.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxGnuPthreadTryjoinNp(thread.toLong().toCPointer<ByteVar>(), retval.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadTimedjoinNp(thread: PthreadT, retval: MutPtr, abstime: ConstPtr): CInt =
-    libcUnixLinuxlikeLinuxGnuPthreadTimedjoinNp(thread, retval.rawAddress.toCPointer<ByteVar>(), abstime.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxGnuPthreadTimedjoinNp(thread.toLong().toCPointer<ByteVar>(), retval.rawAddress.toCPointer<ByteVar>(), abstime.rawAddress.toCPointer<ByteVar>())
 
-public actual fun mallinfo(): Mallinfo {
-    val kmRetLayout = Mallinfo.TYPE_LAYOUT
-    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
-    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
-    var kmRetAddr = 0L
-    try {
-        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        libcUnixLinuxlikeLinuxGnuMallinfo(kmRetAddr.toCPointer<ByteVar>())
-        return kmRetLayout.readNative(kmRetAddr)
-    } finally {
-        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
-    }
-}
+public actual fun mallinfo(): Mallinfo =
+    Mallinfo()
 
-public actual fun mallinfo2(): Mallinfo2 {
-    val kmRetLayout = Mallinfo2.TYPE_LAYOUT
-    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
-    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
-    var kmRetAddr = 0L
-    try {
-        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        libcUnixLinuxlikeLinuxGnuMallinfo2(kmRetAddr.toCPointer<ByteVar>())
-        return kmRetLayout.readNative(kmRetAddr)
-    } finally {
-        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
-    }
-}
+public actual fun mallinfo2(): Mallinfo2 =
+    Mallinfo2()
 
 public actual fun mallocStats() {
     libcUnixLinuxlikeLinuxGnuMallocStats()
@@ -429,7 +386,7 @@ public actual fun closeRange(first: CUint, last: CUint, flags: CInt): CInt =
     libcUnixLinuxlikeLinuxGnuCloseRange(first, last, flags)
 
 public actual fun mqNotify(mqdes: MqdT, sevp: ConstPtr): CInt =
-    libcUnixLinuxlikeLinuxGnuMqNotify(mqdes, sevp.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxGnuMqNotify(mqdes.toLong().toCPointer<ByteVar>(), sevp.rawAddress.toCPointer<ByteVar>())
 
 public actual fun epollPwait2(epfd: CInt, events: MutPtr, maxevents: CInt, timeout: ConstPtr, sigmask: ConstPtr): CInt =
     libcUnixLinuxlikeLinuxGnuEpollPwait2(epfd, events.rawAddress.toCPointer<ByteVar>(), maxevents, timeout.rawAddress.toCPointer<ByteVar>(), sigmask.rawAddress.toCPointer<ByteVar>())

@@ -1,41 +1,26 @@
-@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.new.common.linuxlike.pthread
 
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
-import io.github.kotlinmania.libc.unix.SizeT
-import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.PthreadT
+import io.github.kotlinmania.libc.new.qurt.PthreadT
+import io.github.kotlinmania.libc.new.qurt.SizeT
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
-@kotlin.wasm.WasmImport("libc", "libcNewCommonLinuxlikePthreadPthreadGetaffinityNp")
-private external fun wasiLibcNewCommonLinuxlikePthreadPthreadGetaffinityNp(p0: Long, p1: Long, p2: Int): Int
-
+// The host must provide the C companion wrapper exports in import module libc.
 public actual fun pthreadGetaffinityNp(thread: PthreadT, cpusetsize: SizeT, cpuset: MutPtr): CInt =
-    wasiLibcNewCommonLinuxlikePthreadPthreadGetaffinityNp(thread.toLong(), cpusetsize.toLong(), cpuset.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcNewCommonLinuxlikePthreadPthreadGetattrNp")
-private external fun wasiLibcNewCommonLinuxlikePthreadPthreadGetattrNp(p0: Long, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewCommonLinuxlikePthreadPthreadGetaffinityNp")
 
 public actual fun pthreadGetattrNp(native: PthreadT, attr: MutPtr): CInt =
-    wasiLibcNewCommonLinuxlikePthreadPthreadGetattrNp(native.toLong(), attr.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcNewCommonLinuxlikePthreadPthreadGetnameNp")
-private external fun wasiLibcNewCommonLinuxlikePthreadPthreadGetnameNp(p0: Long, p1: Int, p2: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewCommonLinuxlikePthreadPthreadGetattrNp")
 
 public actual fun pthreadGetnameNp(thread: PthreadT, name: MutPtr, len: SizeT): CInt =
-    wasiLibcNewCommonLinuxlikePthreadPthreadGetnameNp(thread.toLong(), name.rawAddress.toInt(), len.toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcNewCommonLinuxlikePthreadPthreadSetaffinityNp")
-private external fun wasiLibcNewCommonLinuxlikePthreadPthreadSetaffinityNp(p0: Long, p1: Long, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewCommonLinuxlikePthreadPthreadGetnameNp")
 
 public actual fun pthreadSetaffinityNp(thread: PthreadT, cpusetsize: SizeT, cpuset: ConstPtr): CInt =
-    wasiLibcNewCommonLinuxlikePthreadPthreadSetaffinityNp(thread.toLong(), cpusetsize.toLong(), cpuset.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcNewCommonLinuxlikePthreadPthreadSetnameNp")
-private external fun wasiLibcNewCommonLinuxlikePthreadPthreadSetnameNp(p0: Long, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewCommonLinuxlikePthreadPthreadSetaffinityNp")
 
 public actual fun pthreadSetnameNp(thread: PthreadT, name: ConstPtr): CInt =
-    wasiLibcNewCommonLinuxlikePthreadPthreadSetnameNp(thread.toLong(), name.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewCommonLinuxlikePthreadPthreadSetnameNp")

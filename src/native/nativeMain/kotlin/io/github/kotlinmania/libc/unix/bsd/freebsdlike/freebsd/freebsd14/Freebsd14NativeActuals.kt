@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.freebsd14
 
@@ -20,11 +20,9 @@ import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.freebsd14.cintero
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.freebsd14.cinterop.libcUnixBsdFreebsdlikeFreebsdFreebsd14Msgrcv
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.freebsd14.cinterop.libcUnixBsdFreebsdlikeFreebsdFreebsd14QsortR
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.freebsd14.cinterop.libcUnixBsdFreebsdlikeFreebsdFreebsd14Setgrent
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
-import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
@@ -54,8 +52,8 @@ public actual fun dirname(path: MutPtr): MutPtr =
 public actual fun basename(path: MutPtr): MutPtr =
     MutPtr(libcUnixBsdFreebsdlikeFreebsdFreebsd14Basename(path.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
-public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?, arg: MutPtr) {
-    libcUnixBsdFreebsdlikeFreebsdFreebsd14QsortR(base.rawAddress.toCPointer<ByteVar>(), num, size, (compar?.rawAddress ?: 0L).toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>())
+public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: QsortRComparCallback?, arg: MutPtr) {
+    libcUnixBsdFreebsdlikeFreebsdFreebsd14QsortR(base.rawAddress.toCPointer<ByteVar>(), num, size, 0L.toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun kvmKerndisp(kd: MutPtr): KssizeT =

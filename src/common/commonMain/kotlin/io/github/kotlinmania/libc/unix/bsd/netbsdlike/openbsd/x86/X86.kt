@@ -8,4 +8,4 @@ import io.github.kotlinmania.rustlang.core.mem.sizeOf
 
 public val MAX_PAGE_SHIFT: UInt = 12u
 
-public val ALIGNBYTES: Int = sizeOf<CInt>(typeLayoutT = PrimitiveLayouts.I32) - 1
+internal val ALIGNBYTES: Int = sizeOf<CInt>(typeLayoutT = PrimitiveLayouts.I32) - 1

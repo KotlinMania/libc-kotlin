@@ -1,44 +1,8 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
+#include <jni.h>
 #include <stdbool.h>
-#include <stdint.h>
-#if defined(__has_include)
-#  if __has_include(<jni.h>)
-#    include <jni.h>
-#    define KM_HAS_JNI_H 1
-#  endif
-#endif
-#ifndef KM_HAS_JNI_H
-typedef uint8_t jboolean;
-typedef int8_t jbyte;
-typedef uint16_t jchar;
-typedef int16_t jshort;
-typedef int32_t jint;
-typedef int64_t jlong;
-typedef float jfloat;
-typedef double jdouble;
-typedef jint jsize;
-typedef void* jobject;
-typedef jobject jclass;
-typedef jobject jstring;
-typedef jobject jthrowable;
-typedef jobject jarray;
-typedef jarray jbyteArray;
-struct JNINativeInterface_;
-typedef const struct JNINativeInterface_* JNIEnv;
-struct JNINativeInterface_ {
-    const char* (*GetStringUTFChars)(JNIEnv*, jstring, jboolean*);
-    void (*ReleaseStringUTFChars)(JNIEnv*, jstring, const char*);
-};
-#ifdef _WIN32
-#  define JNIEXPORT __declspec(dllexport)
-#  define JNICALL __stdcall
-#else
-#  define JNIEXPORT __attribute__((visibility("default")))
-#  define JNICALL
-#endif
-#endif
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -643,10 +607,10 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishGetgrouplist(JNIEnv* km_env, jclass km_clazz, jlong name, jint basegid, jlong groups, jlong ngroups) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishGetgrouplist(JNIEnv* km_env, jclass km_clazz, jlong name, jshort basegid, jlong groups, jlong ngroups) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(const char*, uint32_t, void*, void*);
+    typedef int32_t (*km_fn_t)(const char*, uint16_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -668,7 +632,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 #endif
     int32_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((const char*)(uintptr_t)name, (uint32_t)basegid, (void*)(uintptr_t)groups, (void*)(uintptr_t)ngroups);
+        km_res = km_fn_ptr((const char*)(uintptr_t)name, (uint16_t)basegid, (void*)(uintptr_t)groups, (void*)(uintptr_t)ngroups);
     } else {
         errno = ENOSYS;
         km_res = -1;
@@ -676,10 +640,10 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishInitgroups(JNIEnv* km_env, jclass km_clazz, jlong name, jint basegid) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishInitgroups(JNIEnv* km_env, jclass km_clazz, jlong name, jshort basegid) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(const char*, uint32_t);
+    typedef int32_t (*km_fn_t)(const char*, uint16_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -701,7 +665,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 #endif
     int32_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((const char*)(uintptr_t)name, (uint32_t)basegid);
+        km_res = km_fn_ptr((const char*)(uintptr_t)name, (uint16_t)basegid);
     } else {
         errno = ENOSYS;
         km_res = -1;
@@ -1852,10 +1816,10 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishPthreadGetnameNp(JNIEnv* km_env, jclass km_clazz, jint tid, jlong name, jlong len) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishPthreadGetnameNp(JNIEnv* km_env, jclass km_clazz, jlong tid, jlong name, jlong len) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, char*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1877,7 +1841,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 #endif
     int32_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((uint32_t)tid, (char*)(uintptr_t)name, (uint64_t)len);
+        km_res = km_fn_ptr((void*)(uintptr_t)tid, (char*)(uintptr_t)name, (uint64_t)len);
     } else {
         errno = ENOSYS;
         km_res = ENOSYS;
@@ -1885,10 +1849,10 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishPthreadSetnameNp(JNIEnv* km_env, jclass km_clazz, jint tid, jlong name) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishPthreadSetnameNp(JNIEnv* km_env, jclass km_clazz, jlong tid, jlong name) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint32_t, const char*);
+    typedef int32_t (*km_fn_t)(void*, const char*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1910,7 +1874,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 #endif
     int32_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((uint32_t)tid, (const char*)(uintptr_t)name);
+        km_res = km_fn_ptr((void*)(uintptr_t)tid, (const char*)(uintptr_t)name);
     } else {
         errno = ENOSYS;
         km_res = ENOSYS;
@@ -4254,10 +4218,10 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishGetgrgidR(JNIEnv* km_env, jclass km_clazz, jint gid, jlong grp, jlong buf, jlong buflen, jlong result) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishGetgrgidR(JNIEnv* km_env, jclass km_clazz, jshort gid, jlong grp, jlong buf, jlong buflen, jlong result) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint16_t, void*, char*, uint64_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4279,7 +4243,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 #endif
     int32_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((uint32_t)gid, (void*)(uintptr_t)grp, (char*)(uintptr_t)buf, (uint64_t)buflen, (void*)(uintptr_t)result);
+        km_res = km_fn_ptr((uint16_t)gid, (void*)(uintptr_t)grp, (char*)(uintptr_t)buf, (uint64_t)buflen, (void*)(uintptr_t)result);
     } else {
         errno = ENOSYS;
         km_res = -1;
@@ -4452,10 +4416,10 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishThrSelf(JNIEnv* km_env, jclass km_clazz) {
+JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishThrSelf(JNIEnv* km_env, jclass km_clazz) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint32_t (*km_fn_t)(void);
+    typedef void* (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4475,14 +4439,14 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "thr_self");
     }
 #endif
-    uint32_t km_res;
+    void* km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr();
     } else {
         errno = ENOSYS;
-        km_res = 0;
+        km_res = NULL;
     }
-    return (jint)km_res;
+    return (jlong)(uintptr_t)km_res;
 }
 
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishPthreadSigmask(JNIEnv* km_env, jclass km_clazz, jint how, jlong set, jlong oldset) {
@@ -4589,10 +4553,10 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
     return (jlong)(uintptr_t)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishPthreadKill(JNIEnv* km_env, jclass km_clazz, jint thread, jint sig) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishPthreadKill(JNIEnv* km_env, jclass km_clazz, jlong thread, jint sig) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint32_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4614,7 +4578,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 #endif
     int32_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((uint32_t)thread, (int32_t)sig);
+        km_res = km_fn_ptr((void*)(uintptr_t)thread, (int32_t)sig);
     } else {
         errno = ENOSYS;
         km_res = ENOSYS;
@@ -4919,10 +4883,10 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishGetpwuidR(JNIEnv* km_env, jclass km_clazz, jint uid, jlong pwd, jlong buf, jlong buflen, jlong result) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishGetpwuidR(JNIEnv* km_env, jclass km_clazz, jshort uid, jlong pwd, jlong buf, jlong buflen, jlong result) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint16_t, void*, char*, uint64_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4944,7 +4908,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 #endif
     int32_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((uint32_t)uid, (void*)(uintptr_t)pwd, (char*)(uintptr_t)buf, (uint64_t)buflen, (void*)(uintptr_t)result);
+        km_res = km_fn_ptr((uint16_t)uid, (void*)(uintptr_t)pwd, (char*)(uintptr_t)buf, (uint64_t)buflen, (void*)(uintptr_t)result);
     } else {
         errno = ENOSYS;
         km_res = -1;
@@ -5084,10 +5048,10 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
     return (jint)km_res;
 }
 
-JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishGetgrgid(JNIEnv* km_env, jclass km_clazz, jint gid) {
+JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishGetgrgid(JNIEnv* km_env, jclass km_clazz, jshort gid) {
     (void)km_env;
     (void)km_clazz;
-    typedef void* (*km_fn_t)(uint32_t);
+    typedef void* (*km_fn_t)(uint16_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5109,7 +5073,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
 #endif
     void* km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((uint32_t)gid);
+        km_res = km_fn_ptr((uint16_t)gid);
     } else {
         errno = ENOSYS;
         km_res = NULL;
@@ -6077,10 +6041,10 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishTimerDelete(JNIEnv* km_env, jclass km_clazz, jint timerid) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishTimerDelete(JNIEnv* km_env, jclass km_clazz, jlong timerid) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t);
+    typedef int32_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6102,7 +6066,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 #endif
     int32_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((int32_t)timerid);
+        km_res = km_fn_ptr((void*)(uintptr_t)timerid);
     } else {
         errno = ENOSYS;
         km_res = -1;
@@ -6110,10 +6074,10 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishTimerGetoverrun(JNIEnv* km_env, jclass km_clazz, jint timerid) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishTimerGetoverrun(JNIEnv* km_env, jclass km_clazz, jlong timerid) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t);
+    typedef int32_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6135,7 +6099,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 #endif
     int32_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((int32_t)timerid);
+        km_res = km_fn_ptr((void*)(uintptr_t)timerid);
     } else {
         errno = ENOSYS;
         km_res = -1;
@@ -6143,10 +6107,10 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishTimerGettime(JNIEnv* km_env, jclass km_clazz, jint timerid, jlong value) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishTimerGettime(JNIEnv* km_env, jclass km_clazz, jlong timerid, jlong value) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, void*);
+    typedef int32_t (*km_fn_t)(void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6168,7 +6132,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 #endif
     int32_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((int32_t)timerid, (void*)(uintptr_t)value);
+        km_res = km_fn_ptr((void*)(uintptr_t)timerid, (void*)(uintptr_t)value);
     } else {
         errno = ENOSYS;
         km_res = -1;
@@ -6176,10 +6140,10 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishTimerSettime(JNIEnv* km_env, jclass km_clazz, jint timerid, jint flags, jlong value, jlong ovalue) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishTimerSettime(JNIEnv* km_env, jclass km_clazz, jlong timerid, jint flags, jlong value, jlong ovalue) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, int32_t, void*, void*);
+    typedef int32_t (*km_fn_t)(void*, int32_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6201,7 +6165,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 #endif
     int32_t km_res;
     if (km_fn_ptr != NULL) {
-        km_res = km_fn_ptr((int32_t)timerid, (int32_t)flags, (void*)(uintptr_t)value, (void*)(uintptr_t)ovalue);
+        km_res = km_fn_ptr((void*)(uintptr_t)timerid, (int32_t)flags, (void*)(uintptr_t)value, (void*)(uintptr_t)ovalue);
     } else {
         errno = ENOSYS;
         km_res = -1;
@@ -6305,10 +6269,10 @@ JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
     }
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishUcredGeteuid(JNIEnv* km_env, jclass km_clazz, jlong ucred) {
+JNIEXPORT jshort JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishUcredGeteuid(JNIEnv* km_env, jclass km_clazz, jlong ucred) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint32_t (*km_fn_t)(void*);
+    typedef uint16_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6328,20 +6292,20 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "ucred_geteuid");
     }
 #endif
-    uint32_t km_res;
+    uint16_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((void*)(uintptr_t)ucred);
     } else {
         errno = ENOSYS;
         km_res = 0;
     }
-    return (jint)km_res;
+    return (jshort)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishUcredGetruid(JNIEnv* km_env, jclass km_clazz, jlong ucred) {
+JNIEXPORT jshort JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishUcredGetruid(JNIEnv* km_env, jclass km_clazz, jlong ucred) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint32_t (*km_fn_t)(void*);
+    typedef uint16_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6361,20 +6325,20 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "ucred_getruid");
     }
 #endif
-    uint32_t km_res;
+    uint16_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((void*)(uintptr_t)ucred);
     } else {
         errno = ENOSYS;
         km_res = 0;
     }
-    return (jint)km_res;
+    return (jshort)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishUcredGetsuid(JNIEnv* km_env, jclass km_clazz, jlong ucred) {
+JNIEXPORT jshort JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishUcredGetsuid(JNIEnv* km_env, jclass km_clazz, jlong ucred) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint32_t (*km_fn_t)(void*);
+    typedef uint16_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6394,20 +6358,20 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "ucred_getsuid");
     }
 #endif
-    uint32_t km_res;
+    uint16_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((void*)(uintptr_t)ucred);
     } else {
         errno = ENOSYS;
         km_res = 0;
     }
-    return (jint)km_res;
+    return (jshort)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishUcredGetegid(JNIEnv* km_env, jclass km_clazz, jlong ucred) {
+JNIEXPORT jshort JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishUcredGetegid(JNIEnv* km_env, jclass km_clazz, jlong ucred) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint32_t (*km_fn_t)(void*);
+    typedef uint16_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6427,20 +6391,20 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "ucred_getegid");
     }
 #endif
-    uint32_t km_res;
+    uint16_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((void*)(uintptr_t)ucred);
     } else {
         errno = ENOSYS;
         km_res = 0;
     }
-    return (jint)km_res;
+    return (jshort)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishUcredGetrgid(JNIEnv* km_env, jclass km_clazz, jlong ucred) {
+JNIEXPORT jshort JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishUcredGetrgid(JNIEnv* km_env, jclass km_clazz, jlong ucred) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint32_t (*km_fn_t)(void*);
+    typedef uint16_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6460,20 +6424,20 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "ucred_getrgid");
     }
 #endif
-    uint32_t km_res;
+    uint16_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((void*)(uintptr_t)ucred);
     } else {
         errno = ENOSYS;
         km_res = 0;
     }
-    return (jint)km_res;
+    return (jshort)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishUcredGetsgid(JNIEnv* km_env, jclass km_clazz, jlong ucred) {
+JNIEXPORT jshort JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishUcredGetsgid(JNIEnv* km_env, jclass km_clazz, jlong ucred) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint32_t (*km_fn_t)(void*);
+    typedef uint16_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6493,14 +6457,14 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "ucred_getsgid");
     }
 #endif
-    uint32_t km_res;
+    uint16_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((void*)(uintptr_t)ucred);
     } else {
         errno = ENOSYS;
         km_res = 0;
     }
-    return (jint)km_res;
+    return (jshort)km_res;
 }
 
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishUcredGetgroups(JNIEnv* km_env, jclass km_clazz, jlong ucred, jlong groups) {
@@ -7949,7 +7913,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishExternMajor(JNIEnv* km_env, jclass km_clazz, jint version, jlong devnum) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishMajor(JNIEnv* km_env, jclass km_clazz, jint version, jlong devnum) {
     (void)km_env;
     (void)km_clazz;
     typedef uint32_t (*km_fn_t)(int32_t, uint64_t);
@@ -7980,7 +7944,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
     return (jint)km_res;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishExternMinor(JNIEnv* km_env, jclass km_clazz, jint version, jlong devnum) {
+JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishMinor(JNIEnv* km_env, jclass km_clazz, jint version, jlong devnum) {
     (void)km_env;
     (void)km_clazz;
     typedef uint32_t (*km_fn_t)(int32_t, uint64_t);
@@ -8011,7 +7975,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
     return (jint)km_res;
 }
 
-JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishExternMakedev(JNIEnv* km_env, jclass km_clazz, jint version, jint majdev, jint mindev) {
+JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishMakedev(JNIEnv* km_env, jclass km_clazz, jint version, jint majdev, jint mindev) {
     (void)km_env;
     (void)km_clazz;
     typedef uint64_t (*km_fn_t)(int32_t, uint32_t, uint32_t);
@@ -8244,21 +8208,15 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_sendfile = GetModuleHandleA("sendfile.dll");
-        if (km_h_sendfile == NULL) km_h_sendfile = LoadLibraryA("sendfile.dll");
-        if (km_h_sendfile != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_sendfile, "sendfile");
-        if (km_fn_ptr == NULL && km_h_sendfile != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_sendfile, "_sendfile");
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "sendfile");
+        if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_sendfile");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "sendfile");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_sendfile");
-            if (km_fn_ptr == NULL) {
-                HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-                if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-                if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "sendfile");
-                if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_sendfile");
-            }
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "sendfile");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_sendfile");
         }
     }
 #else
@@ -8304,21 +8262,15 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_sendfile = GetModuleHandleA("sendfile.dll");
-        if (km_h_sendfile == NULL) km_h_sendfile = LoadLibraryA("sendfile.dll");
-        if (km_h_sendfile != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_sendfile, "sendfilev");
-        if (km_fn_ptr == NULL && km_h_sendfile != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_sendfile, "_sendfilev");
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "sendfilev");
+        if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_sendfilev");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "sendfilev");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_sendfilev");
-            if (km_fn_ptr == NULL) {
-                HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-                if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-                if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "sendfilev");
-                if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_sendfilev");
-            }
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "sendfilev");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_sendfilev");
         }
     }
 #else
@@ -8364,21 +8316,15 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_lgrp = GetModuleHandleA("lgrp.dll");
-        if (km_h_lgrp == NULL) km_h_lgrp = LoadLibraryA("lgrp.dll");
-        if (km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "lgrp_init");
-        if (km_fn_ptr == NULL && km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "_lgrp_init");
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_init");
+        if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_init");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_init");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_init");
-            if (km_fn_ptr == NULL) {
-                HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-                if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-                if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_init");
-                if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_init");
-            }
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_init");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_init");
         }
     }
 #else
@@ -8424,21 +8370,15 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_lgrp = GetModuleHandleA("lgrp.dll");
-        if (km_h_lgrp == NULL) km_h_lgrp = LoadLibraryA("lgrp.dll");
-        if (km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "lgrp_fini");
-        if (km_fn_ptr == NULL && km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "_lgrp_fini");
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_fini");
+        if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_fini");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_fini");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_fini");
-            if (km_fn_ptr == NULL) {
-                HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-                if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-                if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_fini");
-                if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_fini");
-            }
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_fini");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_fini");
         }
     }
 #else
@@ -8484,21 +8424,15 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_lgrp = GetModuleHandleA("lgrp.dll");
-        if (km_h_lgrp == NULL) km_h_lgrp = LoadLibraryA("lgrp.dll");
-        if (km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "lgrp_affinity_get");
-        if (km_fn_ptr == NULL && km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "_lgrp_affinity_get");
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_affinity_get");
+        if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_affinity_get");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_affinity_get");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_affinity_get");
-            if (km_fn_ptr == NULL) {
-                HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-                if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-                if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_affinity_get");
-                if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_affinity_get");
-            }
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_affinity_get");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_affinity_get");
         }
     }
 #else
@@ -8544,21 +8478,15 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_lgrp = GetModuleHandleA("lgrp.dll");
-        if (km_h_lgrp == NULL) km_h_lgrp = LoadLibraryA("lgrp.dll");
-        if (km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "lgrp_affinity_set");
-        if (km_fn_ptr == NULL && km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "_lgrp_affinity_set");
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_affinity_set");
+        if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_affinity_set");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_affinity_set");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_affinity_set");
-            if (km_fn_ptr == NULL) {
-                HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-                if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-                if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_affinity_set");
-                if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_affinity_set");
-            }
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_affinity_set");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_affinity_set");
         }
     }
 #else
@@ -8604,21 +8532,15 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_lgrp = GetModuleHandleA("lgrp.dll");
-        if (km_h_lgrp == NULL) km_h_lgrp = LoadLibraryA("lgrp.dll");
-        if (km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "lgrp_cpus");
-        if (km_fn_ptr == NULL && km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "_lgrp_cpus");
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_cpus");
+        if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_cpus");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_cpus");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_cpus");
-            if (km_fn_ptr == NULL) {
-                HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-                if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-                if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_cpus");
-                if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_cpus");
-            }
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_cpus");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_cpus");
         }
     }
 #else
@@ -8664,21 +8586,15 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_lgrp = GetModuleHandleA("lgrp.dll");
-        if (km_h_lgrp == NULL) km_h_lgrp = LoadLibraryA("lgrp.dll");
-        if (km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "lgrp_mem_size");
-        if (km_fn_ptr == NULL && km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "_lgrp_mem_size");
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_mem_size");
+        if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_mem_size");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_mem_size");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_mem_size");
-            if (km_fn_ptr == NULL) {
-                HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-                if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-                if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_mem_size");
-                if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_mem_size");
-            }
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_mem_size");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_mem_size");
         }
     }
 #else
@@ -8724,21 +8640,15 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_lgrp = GetModuleHandleA("lgrp.dll");
-        if (km_h_lgrp == NULL) km_h_lgrp = LoadLibraryA("lgrp.dll");
-        if (km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "lgrp_nlgrps");
-        if (km_fn_ptr == NULL && km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "_lgrp_nlgrps");
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_nlgrps");
+        if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_nlgrps");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_nlgrps");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_nlgrps");
-            if (km_fn_ptr == NULL) {
-                HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-                if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-                if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_nlgrps");
-                if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_nlgrps");
-            }
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_nlgrps");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_nlgrps");
         }
     }
 #else
@@ -8784,21 +8694,15 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_lgrp = GetModuleHandleA("lgrp.dll");
-        if (km_h_lgrp == NULL) km_h_lgrp = LoadLibraryA("lgrp.dll");
-        if (km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "lgrp_view");
-        if (km_fn_ptr == NULL && km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "_lgrp_view");
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_view");
+        if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_view");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_view");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_view");
-            if (km_fn_ptr == NULL) {
-                HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-                if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-                if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_view");
-                if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_view");
-            }
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_view");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_view");
         }
     }
 #else
@@ -8844,21 +8748,15 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_lgrp = GetModuleHandleA("lgrp.dll");
-        if (km_h_lgrp == NULL) km_h_lgrp = LoadLibraryA("lgrp.dll");
-        if (km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "lgrp_home");
-        if (km_fn_ptr == NULL && km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "_lgrp_home");
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_home");
+        if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_home");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_home");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_home");
-            if (km_fn_ptr == NULL) {
-                HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-                if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-                if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_home");
-                if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_home");
-            }
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_home");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_home");
         }
     }
 #else
@@ -8904,21 +8802,15 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_lgrp = GetModuleHandleA("lgrp.dll");
-        if (km_h_lgrp == NULL) km_h_lgrp = LoadLibraryA("lgrp.dll");
-        if (km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "lgrp_version");
-        if (km_fn_ptr == NULL && km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "_lgrp_version");
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_version");
+        if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_version");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_version");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_version");
-            if (km_fn_ptr == NULL) {
-                HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-                if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-                if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_version");
-                if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_version");
-            }
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_version");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_version");
         }
     }
 #else
@@ -8964,21 +8856,15 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_lgrp = GetModuleHandleA("lgrp.dll");
-        if (km_h_lgrp == NULL) km_h_lgrp = LoadLibraryA("lgrp.dll");
-        if (km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "lgrp_resources");
-        if (km_fn_ptr == NULL && km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "_lgrp_resources");
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_resources");
+        if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_resources");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_resources");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_resources");
-            if (km_fn_ptr == NULL) {
-                HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-                if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-                if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_resources");
-                if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_resources");
-            }
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_resources");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_resources");
         }
     }
 #else
@@ -9024,21 +8910,15 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_lgrp = GetModuleHandleA("lgrp.dll");
-        if (km_h_lgrp == NULL) km_h_lgrp = LoadLibraryA("lgrp.dll");
-        if (km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "lgrp_root");
-        if (km_fn_ptr == NULL && km_h_lgrp != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_lgrp, "_lgrp_root");
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_root");
+        if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_root");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lgrp_root");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lgrp_root");
-            if (km_fn_ptr == NULL) {
-                HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-                if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-                if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_root");
-                if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_root");
-            }
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lgrp_root");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lgrp_root");
         }
     }
 #else

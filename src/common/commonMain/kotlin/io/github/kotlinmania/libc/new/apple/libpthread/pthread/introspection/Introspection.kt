@@ -5,9 +5,8 @@ import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.new.apple.libpthread.sys.pthread.pthreadtypes.PthreadKeyT
-import io.github.kotlinmania.libc.unix.SizeT
-import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.PthreadT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.libc.new.qurt.PthreadT
+import io.github.kotlinmania.libc.new.qurt.SizeT
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -32,7 +31,7 @@ public fun interface PthreadIntrospectionHookT {
 }
 
 // Available from Big Sur
-public expect fun pthreadIntrospectionHookInstall(hook: CFnPtr): CFnPtr
+public expect fun pthreadIntrospectionHookInstall(hook: PthreadIntrospectionHookT): PthreadIntrospectionHookT
 
 public expect fun pthreadIntrospectionSetspecificNp(thread: PthreadT, key: PthreadKeyT, value: ConstPtr): CInt
 

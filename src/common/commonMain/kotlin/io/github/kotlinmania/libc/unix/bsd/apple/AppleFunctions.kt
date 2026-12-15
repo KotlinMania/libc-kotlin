@@ -19,40 +19,39 @@ import io.github.kotlinmania.libc.unix.bsd.PthreadT
 import io.github.kotlinmania.libc.unix.bsd.SocklenT
 import io.github.kotlinmania.libc.unix.bsd.apple.b64.aarch64.BooleanT
 import io.github.kotlinmania.libc.unix.bsd.cmsgFirsthdr
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.mem.NativeHandleTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
-import io.github.kotlinmania.rustlang.core.mem.rustDerefPtr
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-import io.github.kotlinmania.rustlang.core.ptr.constptr.isNull
-import io.github.kotlinmania.rustlang.core.ptr.mutptr.add
 
-internal fun darwinAlign32(p: Int): Int {
+public fun interface QsortRComparCallback {
+    public operator fun invoke(arg0: MutPtr, arg1: ConstPtr, arg2: ConstPtr): CInt
+}
+
+public fun darwinAlign32(p: Int): Int {
     val DARWIN_ALIGNBYTES32: Int = sizeOf<UInt>(typeLayoutT = PrimitiveLayouts.U32) - 1
     return (p + DARWIN_ALIGNBYTES32) and DARWIN_ALIGNBYTES32.inv()
 }
 
 public fun cmsgNxthdr(mhdr: ConstPtr, cmsg: ConstPtr): MutPtr {
-    if (cmsg.isNull()) {
+    if (((cmsg).rawAddress == 0L)) {
         return cmsgFirsthdr(mhdr)
     }
-    val cmsgLen = (rustDerefPtr<Cmsghdr>(cmsg).cmsgLen).toInt()
+    val cmsgLen = ((Cmsghdr.typeLayout()).readNative((cmsg).rawAddress).cmsgLen).toInt()
     val next = cmsg.rawAddress.toInt() + darwinAlign32(cmsgLen)
-    val max = (rustDerefPtr<Msghdr>(mhdr).msgControl).rawAddress.toInt() + (rustDerefPtr<Msghdr>(mhdr).msgControllen).toInt()
-    return if (next + darwinAlign32(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())) > max) {
+    val max = ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControl).rawAddress.toInt() + ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControllen).toInt()
+    return if (next + darwinAlign32(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())) > max) {
         MutPtr(0L)
     } else {
         MutPtr(next.toLong())
     }
 }
 
-public fun cmsgData(cmsg: ConstPtr): MutPtr = (MutPtr(cmsg.rawAddress, cmsg.rawMeta)).add(darwinAlign32(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())), PrimitiveLayouts.U8)
+public fun cmsgData(cmsg: ConstPtr): MutPtr = MutPtr(((MutPtr(cmsg.rawAddress, cmsg.rawMeta))).rawAddress + ((darwinAlign32(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout()))).toLong() * (PrimitiveLayouts.U8).strideBytes))
 
-public fun cmsgSpace(length: CUint): CUint = (darwinAlign32(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())) + darwinAlign32(length.toInt())).toUInt()
+public fun cmsgSpace(length: CUint): CUint = (darwinAlign32(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())) + darwinAlign32(length.toInt())).toUInt()
 
-public fun cmsgLen(length: CUint): CUint = (darwinAlign32(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())) + length.toInt()).toUInt()
+public fun cmsgLen(length: CUint): CUint = (darwinAlign32(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())) + length.toInt()).toUInt()
 
 public fun vmMakeTag(id: UByte): UInt = (id.toUInt()) shl 24u.toInt()
 
@@ -212,7 +211,7 @@ public expect fun pthreadJitWriteProtectSupportedNp(): CInt
 // static callbacks: [libc.pthreadJitWriteCallbackT; 2] = [nativeJitWriteCb,
 // std.mem.transmute::<libc.pthreadJitWriteCallbackT>(std.ptr.nullVal())];
 // (a handy PTHREAD_JIT_WRITE_CALLBACK_NP macro for other languages).
-public expect fun pthreadJitWriteWithCallbackNp(callback: CFnPtr?, ctx: MutPtr): CInt
+public expect fun pthreadJitWriteWithCallbackNp(callback: PthreadJitWriteCallbackT, ctx: MutPtr): CInt
 
 public expect fun pthreadJitWriteFreezeCallbacksNp()
 
@@ -607,7 +606,7 @@ public expect fun freadlink(fd: CInt, buf: MutPtr, size: SizeT): CInt
 
 public expect fun execvP(file: ConstPtr, searchPath: ConstPtr, argv: ConstPtr): CInt
 
-public expect fun qsortR(base: MutPtr, num: SizeT, size: SizeT, arg: MutPtr, compar: CFnPtr?)
+public expect fun qsortR(base: MutPtr, num: SizeT, size: SizeT, arg: MutPtr, compar: QsortRComparCallback?)
 
 public fun machTaskSelf(): MachPortT = MACH_TASK_SELF
 

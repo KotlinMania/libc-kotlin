@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.nto
 
@@ -7,7 +7,6 @@ import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CLong
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.unix.PidT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -47,25 +46,8 @@ private object UnixNtoNeutrinoJniBridge {
                 return
             }
         }
-        val preferDebug =
-            System.getProperty("kotlinmania.ffi.debug", "").equals("true", ignoreCase = true) ||
-                System.getenv("KOTLINMANIA_FFI_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
-        val resourcePaths =
-            if (preferDebug) {
-                listOf(
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
-                )
-            } else {
-                listOf(
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
-                )
-            }
-        val stream =
-            resourcePaths.firstNotNullOfOrNull { path ->
-                UnixNtoNeutrinoJniBridge::class.java.classLoader?.getResourceAsStream(path)
-            }
+        val resourcePath = "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName"
+        val stream = UnixNtoNeutrinoJniBridge::class.java.classLoader?.getResourceAsStream(resourcePath)
         if (stream != null) {
             val suffix = "." + libFileName.substringAfterLast('.')
             val extracted =
@@ -538,22 +520,22 @@ private object UnixNtoNeutrinoJniBridge {
     external fun libcUnixNtoNeutrinoTimerCreateR(id: Int, notify: Long): Int
 
     @JvmStatic
-    external fun libcUnixNtoNeutrinoTimerDestroy(id: Int): Int
+    external fun libcUnixNtoNeutrinoTimerDestroy(id: Long): Int
 
     @JvmStatic
-    external fun libcUnixNtoNeutrinoTimerDestroyR(id: Int): Int
+    external fun libcUnixNtoNeutrinoTimerDestroyR(id: Long): Int
 
     @JvmStatic
-    external fun libcUnixNtoNeutrinoTimerSettime(id: Int, flags: Int, itime: Long, oitime: Long): Int
+    external fun libcUnixNtoNeutrinoTimerSettime(id: Long, flags: Int, itime: Long, oitime: Long): Int
 
     @JvmStatic
-    external fun libcUnixNtoNeutrinoTimerSettimeR(id: Int, flags: Int, itime: Long, oitime: Long): Int
+    external fun libcUnixNtoNeutrinoTimerSettimeR(id: Long, flags: Int, itime: Long, oitime: Long): Int
 
     @JvmStatic
-    external fun libcUnixNtoNeutrinoTimerInfo(pid: Int, id: Int, flags: Int, info: Long): Int
+    external fun libcUnixNtoNeutrinoTimerInfo(pid: Int, id: Long, flags: Int, info: Long): Int
 
     @JvmStatic
-    external fun libcUnixNtoNeutrinoTimerInfoR(pid: Int, id: Int, flags: Int, info: Long): Int
+    external fun libcUnixNtoNeutrinoTimerInfoR(pid: Int, id: Long, flags: Int, info: Long): Int
 
     @JvmStatic
     external fun libcUnixNtoNeutrinoTimerAlarm(id: Int, itime: Long, otime: Long): Int
@@ -940,11 +922,11 @@ public actual fun signalReturn(info: MutPtr): CInt =
 public actual fun signalFault(sigcode: CUint, regs: MutPtr, refaddr: ULong): CInt =
     UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalFault(sigcode.toInt(), regs.rawAddress, refaddr.toLong())
 
-public actual fun signalAction(pid: PidT, sigstub: CFnPtr, signo: CInt, act: ConstPtr, oact: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalAction(pid, sigstub.rawAddress, signo, act.rawAddress, oact.rawAddress)
+public actual fun signalAction(pid: PidT, sigstub: SignalActionSigstubCallback, signo: CInt, act: ConstPtr, oact: MutPtr): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalAction(pid, 0L, signo, act.rawAddress, oact.rawAddress)
 
-public actual fun signalActionR(pid: PidT, sigstub: CFnPtr, signo: CInt, act: ConstPtr, oact: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalActionR(pid, sigstub.rawAddress, signo, act.rawAddress, oact.rawAddress)
+public actual fun signalActionR(pid: PidT, sigstub: SignalActionSigstubCallback, signo: CInt, act: ConstPtr, oact: MutPtr): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalActionR(pid, 0L, signo, act.rawAddress, oact.rawAddress)
 
 public actual fun signalProcmask(pid: PidT, tid: CInt, how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
     UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalProcmask(pid, tid, how, set.rawAddress, oldset.rawAddress)
@@ -970,11 +952,11 @@ public actual fun signalWaitinfoMask(set: ConstPtr, info: MutPtr, mask: ConstPtr
 public actual fun signalWaitinfoMaskR(set: ConstPtr, info: MutPtr, mask: ConstPtr): CInt =
     UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalWaitinfoMaskR(set.rawAddress, info.rawAddress, mask.rawAddress)
 
-public actual fun threadCreate(pid: PidT, func: CFnPtr, arg: MutPtr, attr: ConstPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadCreate(pid, func.rawAddress, arg.rawAddress, attr.rawAddress)
+public actual fun threadCreate(pid: PidT, func: ThreadCreateFuncCallback, arg: MutPtr, attr: ConstPtr): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadCreate(pid, 0L, arg.rawAddress, attr.rawAddress)
 
-public actual fun threadCreateR(pid: PidT, func: CFnPtr, arg: MutPtr, attr: ConstPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadCreateR(pid, func.rawAddress, arg.rawAddress, attr.rawAddress)
+public actual fun threadCreateR(pid: PidT, func: ThreadCreateFuncCallback, arg: MutPtr, attr: ConstPtr): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadCreateR(pid, 0L, arg.rawAddress, attr.rawAddress)
 
 public actual fun threadDestroy(tid: CInt, priority: CInt, status: MutPtr): CInt =
     UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadDestroy(tid, priority, status.rawAddress)
@@ -994,11 +976,11 @@ public actual fun threadJoin(tid: CInt, status: MutPtr): CInt =
 public actual fun threadJoinR(tid: CInt, status: MutPtr): CInt =
     UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadJoinR(tid, status.rawAddress)
 
-public actual fun threadCancel(tid: CInt, canstub: CFnPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadCancel(tid, canstub.rawAddress)
+public actual fun threadCancel(tid: CInt, canstub: SignalActionSigstubCallback): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadCancel(tid, 0L)
 
-public actual fun threadCancelR(tid: CInt, canstub: CFnPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadCancelR(tid, canstub.rawAddress)
+public actual fun threadCancelR(tid: CInt, canstub: SignalActionSigstubCallback): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadCancelR(tid, 0L)
 
 public actual fun threadCtl(cmd: CInt, data: MutPtr): CInt =
     UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadCtl(cmd, data.rawAddress)
@@ -1012,14 +994,14 @@ public actual fun threadCtlExt(pid: PidT, tid: CInt, cmd: CInt, data: MutPtr): C
 public actual fun threadCtlExtR(pid: PidT, tid: CInt, cmd: CInt, data: MutPtr): CInt =
     UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadCtlExtR(pid, tid, cmd, data.rawAddress)
 
-public actual fun interruptHookTrace(handler: CFnPtr?, flags: CUint): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptHookTrace((handler?.rawAddress ?: 0L), flags.toInt())
+public actual fun interruptHookTrace(handler: InterruptHookTraceHandlerCallback?, flags: CUint): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptHookTrace(0L, flags.toInt())
 
-public actual fun interruptHookIdle(handler: CFnPtr?, flags: CUint): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptHookIdle((handler?.rawAddress ?: 0L), flags.toInt())
+public actual fun interruptHookIdle(handler: InterruptHookIdleHandlerCallback?, flags: CUint): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptHookIdle(0L, flags.toInt())
 
-public actual fun interruptHookIdle2(handler: CFnPtr?, flags: CUint): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptHookIdle2((handler?.rawAddress ?: 0L), flags.toInt())
+public actual fun interruptHookIdle2(handler: InterruptHookIdle2HandlerCallback?, flags: CUint): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptHookIdle2(0L, flags.toInt())
 
 public actual fun interruptHookOverdriveEvent(event: ConstPtr, flags: CUint): CInt =
     UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptHookOverdriveEvent(event.rawAddress, flags.toInt())
@@ -1030,17 +1012,17 @@ public actual fun interruptAttachEvent(intr: CInt, event: ConstPtr, flags: CUint
 public actual fun interruptAttachEventR(intr: CInt, event: ConstPtr, flags: CUint): CInt =
     UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptAttachEventR(intr, event.rawAddress, flags.toInt())
 
-public actual fun interruptAttach(intr: CInt, handler: CFnPtr?, area: ConstPtr, size: CInt, flags: CUint): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptAttach(intr, (handler?.rawAddress ?: 0L), area.rawAddress, size, flags.toInt())
+public actual fun interruptAttach(intr: CInt, handler: InterruptAttachHandlerCallback?, area: ConstPtr, size: CInt, flags: CUint): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptAttach(intr, 0L, area.rawAddress, size, flags.toInt())
 
-public actual fun interruptAttachR(intr: CInt, handler: CFnPtr?, area: ConstPtr, size: CInt, flags: CUint): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptAttachR(intr, (handler?.rawAddress ?: 0L), area.rawAddress, size, flags.toInt())
+public actual fun interruptAttachR(intr: CInt, handler: InterruptAttachHandlerCallback?, area: ConstPtr, size: CInt, flags: CUint): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptAttachR(intr, 0L, area.rawAddress, size, flags.toInt())
 
-public actual fun interruptAttachArray(intr: CInt, handler: CFnPtr?, area: ConstPtr, size: CInt, flags: CUint): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptAttachArray(intr, (handler?.rawAddress ?: 0L), area.rawAddress, size, flags.toInt())
+public actual fun interruptAttachArray(intr: CInt, handler: InterruptAttachArrayHandlerCallback?, area: ConstPtr, size: CInt, flags: CUint): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptAttachArray(intr, 0L, area.rawAddress, size, flags.toInt())
 
-public actual fun interruptAttachArrayR(intr: CInt, handler: CFnPtr?, area: ConstPtr, size: CInt, flags: CUint): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptAttachArrayR(intr, (handler?.rawAddress ?: 0L), area.rawAddress, size, flags.toInt())
+public actual fun interruptAttachArrayR(intr: CInt, handler: InterruptAttachArrayHandlerCallback?, area: ConstPtr, size: CInt, flags: CUint): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptAttachArrayR(intr, 0L, area.rawAddress, size, flags.toInt())
 
 public actual fun interruptDetach(id: CInt): CInt =
     UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptDetach(id)
@@ -1118,22 +1100,22 @@ public actual fun timerCreateR(id: ClockidT, notify: ConstPtr): CInt =
     UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerCreateR(id, notify.rawAddress)
 
 public actual fun timerDestroy(id: TimerT): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerDestroy(id)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerDestroy(id.toLong())
 
 public actual fun timerDestroyR(id: TimerT): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerDestroyR(id)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerDestroyR(id.toLong())
 
 public actual fun timerSettime(id: TimerT, flags: CInt, itime: ConstPtr, oitime: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerSettime(id, flags, itime.rawAddress, oitime.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerSettime(id.toLong(), flags, itime.rawAddress, oitime.rawAddress)
 
 public actual fun timerSettimeR(id: TimerT, flags: CInt, itime: ConstPtr, oitime: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerSettimeR(id, flags, itime.rawAddress, oitime.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerSettimeR(id.toLong(), flags, itime.rawAddress, oitime.rawAddress)
 
 public actual fun timerInfo(pid: PidT, id: TimerT, flags: CInt, info: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerInfo(pid, id, flags, info.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerInfo(pid, id.toLong(), flags, info.rawAddress)
 
 public actual fun timerInfoR(pid: PidT, id: TimerT, flags: CInt, info: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerInfoR(pid, id, flags, info.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerInfoR(pid, id.toLong(), flags, info.rawAddress)
 
 public actual fun timerAlarm(id: ClockidT, itime: ConstPtr, otime: MutPtr): CInt =
     UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerAlarm(id, itime.rawAddress, otime.rawAddress)

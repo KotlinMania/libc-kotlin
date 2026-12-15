@@ -10,17 +10,26 @@ import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
 import io.github.kotlinmania.libc.vxworks.aarch64.WcharT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-import io.github.kotlinmania.rustlang.core.ptr.mutptr.isNull
-import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
+
+public fun interface AtexitCbCallback {
+    public operator fun invoke()
+}
+
+public fun interface PthreadCreateStartRoutineCallback {
+    public operator fun invoke(arg0: MutPtr): MutPtr
+}
+
+public fun interface PthreadKeyCreateDtorCallback {
+    public operator fun invoke(arg0: MutPtr)
+}
 
 // Dummy functions, these don't really exist in VxWorks.
 // wait.h macros
-public fun cmsgAlign(len: Int): Int = len + sizeOf<Int>(typeLayoutT = PrimitiveLayouts.USIZE32) - 1 and (sizeOf<Int>(typeLayoutT = PrimitiveLayouts.USIZE32) - 1).inv()
+public fun cmsgAlign(len: Int): Int = len + sizeOf<Int>(typeLayoutT = PrimitiveLayouts.USIZE64) - 1 and (sizeOf<Int>(typeLayoutT = PrimitiveLayouts.USIZE64) - 1).inv()
 
 public fun cmsgNxthdr(mhdr: ConstPtr, cmsg: ConstPtr): MutPtr {
     val next = cmsg.rawAddress.toInt() + cmsgAlign(((Cmsghdr.typeLayout()).readNative((cmsg).rawAddress).cmsgLen).toInt()) + cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout()))
@@ -34,12 +43,12 @@ public fun cmsgNxthdr(mhdr: ConstPtr, cmsg: ConstPtr): MutPtr {
 
 public fun cmsgFirsthdr(mhdr: ConstPtr): MutPtr =
     if (((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControllen).toInt() > 0) {
-        ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControl).let { ptrSrc -> MutPtr(ptrSrc.rawAddress, ptrSrc.rawMeta) }
+        MutPtr(((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControl).rawAddress, ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControl).rawMeta)
     } else {
         MutPtr(0L)
     }
 
-public fun cmsgData(cmsg: ConstPtr): MutPtr = (MutPtr(cmsg.rawAddress, cmsg.rawMeta)).offset(cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())), PrimitiveLayouts.U8)
+public fun cmsgData(cmsg: ConstPtr): MutPtr = MutPtr(((MutPtr(cmsg.rawAddress, cmsg.rawMeta))).rawAddress + ((cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout()))).toLong() * (PrimitiveLayouts.U8).strideBytes))
 
 public fun cmsgSpace(length: CUint): CUint = (cmsgAlign(length.toInt()) + cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout()))).toUInt()
 
@@ -159,7 +168,7 @@ public expect fun abort(): Nothing
 
 public expect fun exit(status: CInt): Nothing
 
-public expect fun atexit(cb: CFnPtr): CInt
+public expect fun atexit(cb: AtexitCbCallback): CInt
 
 public expect fun system(s: ConstPtr): CInt
 
@@ -494,7 +503,7 @@ public expect fun pthreadAttrGetstacksize(attr: ConstPtr, size: MutPtr): CInt
 public expect fun pthreadAttrInit(attr: MutPtr): CInt
 
 // pthread.h
-public expect fun pthreadCreate(pThread: MutPtr, pAttr: ConstPtr, startRoutine: CFnPtr, value: MutPtr): CInt
+public expect fun pthreadCreate(pThread: MutPtr, pAttr: ConstPtr, startRoutine: PthreadCreateStartRoutineCallback, value: MutPtr): CInt
 
 // pthread.h
 public expect fun pthreadSetschedparam(native: PthreadT, policy: CInt, param: ConstPtr): CInt
@@ -515,7 +524,7 @@ public expect fun pthreadAttrDestroy(thread: MutPtr): CInt
 public expect fun pthreadDetach(thread: PthreadT): CInt
 
 // int pthreadAtfork (void (*)(void), void (*)(void), void (*)(void));
-public expect fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt
+public expect fun pthreadAtfork(prepare: AtexitCbCallback?, parent: AtexitCbCallback?, child: AtexitCbCallback?): CInt
 
 // stat.h
 public expect fun fstat(fildes: CInt, buf: MutPtr): CInt
@@ -603,7 +612,7 @@ public expect fun pthreadRwlockTimedwrlock(attr: MutPtr, host: ConstPtr): CInt
 public expect fun pthreadRwlockUnlock(attr: MutPtr): CInt
 
 // pthread.h
-public expect fun pthreadKeyCreate(key: MutPtr, dtor: CFnPtr?): CInt
+public expect fun pthreadKeyCreate(key: MutPtr, dtor: PthreadKeyCreateDtorCallback?): CInt
 
 // pthread.h
 public expect fun pthreadKeyDelete(key: PthreadKeyT): CInt
@@ -949,7 +958,7 @@ public fun posixMemalign(memptr: MutPtr, align: SizeT, size: SizeT): CInt {
         val e = errnoGet()
         val temp = memalign(align, size)
         errnoSet(e)
-        if (temp.isNull()) {
+        if (((temp).rawAddress == 0L)) {
             ENOMEM
         } else {
             (PrimitiveLayouts.mutPtrLayout(64L)).writeNative((memptr1).rawAddress, temp)

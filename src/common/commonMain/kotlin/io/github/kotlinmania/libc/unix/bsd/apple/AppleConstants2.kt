@@ -704,7 +704,7 @@ public val COPYFILE_STATE_DST_BSIZE: CInt = 12
 public val COPYFILE_STATE_BSIZE: CInt = 13
 
 // <sys/attr.h>
-public val ATTR_BIT_MAP_COUNT: CUshort = 5u.toUShort()
+public val ATTR_BIT_MAP_COUNT: CUshort = 5u
 
 public val FSOPT_NOFOLLOW: UInt = 0x1u
 

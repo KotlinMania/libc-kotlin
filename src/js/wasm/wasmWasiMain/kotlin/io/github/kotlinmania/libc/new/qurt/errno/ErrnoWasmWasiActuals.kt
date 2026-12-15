@@ -1,13 +1,10 @@
-@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.new.qurt.errno
 
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
-@kotlin.wasm.WasmImport("libc", "libcNewQurtErrnoErrnoLocation")
-private external fun wasiLibcNewQurtErrnoErrnoLocation(): Int
-
+// The host must provide the C companion wrapper exports in import module libc.
 public actual fun errnoLocation(): MutPtr =
-    MutPtr(wasiLibcNewQurtErrnoErrnoLocation().toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtErrnoErrnoLocation")

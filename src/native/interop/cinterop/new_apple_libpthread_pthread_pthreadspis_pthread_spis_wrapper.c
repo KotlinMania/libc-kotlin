@@ -1,7 +1,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "new_apple_libpthread_pthread_pthread_spis_wrapper.h"
+#include "new_apple_libpthread_pthread_pthreadspis_pthread_spis_wrapper.h"
 #include <errno.h>
 #if !defined(_WIN32) && defined(__has_include) && __has_include(<pthread/pthread_spis.h>)
 #include <pthread/pthread_spis.h>
@@ -18,7 +18,7 @@
 #endif
 #endif
 
-int32_t libcNewAppleLibpthreadPthreadPthreadSpisPthreadCreateFromMachThread(void* thread, void* attr, void* f, void* value) {
+int32_t libcNewAppleLibpthreadPthreadPthreadspisPthreadSpisPthreadCreateFromMachThread(void* thread, void* attr, void* f, void* value) {
     typedef int32_t (*km_fn_t)(void*, void*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32

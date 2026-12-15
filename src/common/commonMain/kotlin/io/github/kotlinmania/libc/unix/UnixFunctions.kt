@@ -9,23 +9,32 @@ import io.github.kotlinmania.libc.CLonglong
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
+import io.github.kotlinmania.libc.unix.bsd.UsecondsT
 import io.github.kotlinmania.libc.unix.bsd.apple.DevT
-import io.github.kotlinmania.libc.unix.bsd.apple.SpeedT
+import io.github.kotlinmania.libc.unix.bsd.freebsdlike.PthreadKeyT
+import io.github.kotlinmania.libc.unix.bsd.freebsdlike.SpeedT
+import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.aarch64.ClockT
+import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.aarch64.TimeT
 import io.github.kotlinmania.libc.unix.linuxlike.android.b64.ModeT
 import io.github.kotlinmania.libc.unix.linuxlike.android.b64.SocklenT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.NfdsT
-import io.github.kotlinmania.libc.unix.linuxlike.linux.PthreadKeyT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.PthreadT
-import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.ClockT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.OffT
-import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.TimeT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.aarch64.WcharT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.num.fromBeUInt
-import io.github.kotlinmania.rustlang.core.num.fromBeUShort
-import io.github.kotlinmania.rustlang.core.num.toBe
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+
+public fun interface QsortComparCallback {
+    public operator fun invoke(arg0: ConstPtr, arg1: ConstPtr): CInt
+}
+
+public fun interface PthreadKeyCreateDtorCallback {
+    public operator fun invoke(arg0: MutPtr)
+}
+
+public fun interface AtexitCbCallback {
+    public operator fun invoke()
+}
 
 public expect val IN6ADDR_LOOPBACK: In6Addr
 
@@ -59,9 +68,9 @@ public expect fun tolower(c: CInt): CInt
 
 public expect fun toupper(c: CInt): CInt
 
-public expect fun qsort(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?)
+public expect fun qsort(base: MutPtr, num: SizeT, size: SizeT, compar: QsortComparCallback?)
 
-public expect fun bsearch(key: ConstPtr, base: ConstPtr, num: SizeT, size: SizeT, compar: CFnPtr?): MutPtr
+public expect fun bsearch(key: ConstPtr, base: ConstPtr, num: SizeT, size: SizeT, compar: QsortComparCallback?): MutPtr
 
 public expect fun fopen(filename: ConstPtr, mode: ConstPtr): MutPtr
 
@@ -496,7 +505,7 @@ public expect fun pthreadDetach(thread: PthreadT): CInt
 
 public expect fun schedYield(): CInt
 
-public expect fun pthreadKeyCreate(key: MutPtr, dtor: CFnPtr?): CInt
+public expect fun pthreadKeyCreate(key: MutPtr, dtor: PthreadKeyCreateDtorCallback?): CInt
 
 public expect fun pthreadKeyDelete(key: PthreadKeyT): CInt
 
@@ -614,7 +623,7 @@ public expect fun getprotobynumber(proto: CInt): MutPtr
 
 public expect fun chroot(name: ConstPtr): CInt
 
-public expect fun usleep(secs: CUint): CInt
+public expect fun usleep(secs: UsecondsT): CInt
 
 public expect fun send(socket: CInt, buf: ConstPtr, len: SizeT, flags: CInt): SsizeT
 
@@ -714,13 +723,13 @@ public expect fun getline(lineptr: MutPtr, n: MutPtr, stream: MutPtr): SsizeT
 
 public expect fun lockf(fd: CInt, cmd: CInt, len: OffT): CInt
 
-public fun htonl(hostlong: UInt): UInt = hostlong.toBe()
+public fun htonl(hostlong: UInt): UInt = ((((hostlong) shl 24)) or (((hostlong) and 0x0000FF00u) shl 8) or (((hostlong) shr 8) and 0x0000FF00u) or ((hostlong) shr 24))
 
-public fun htons(hostshort: UShort): UShort = hostshort.toBe()
+public fun htons(hostshort: UShort): UShort = (((((hostshort).toUInt() and 0xFFu) shl 8) or (((hostshort).toUInt() shr 8) and 0xFFu)).toUShort())
 
-public fun ntohl(netlong: UInt): UInt = fromBeUInt(netlong)
+public fun ntohl(netlong: UInt): UInt = ((((netlong) shl 24)) or (((netlong) and 0x0000FF00u) shl 8) or (((netlong) shr 8) and 0x0000FF00u) or ((netlong) shr 24))
 
-public fun ntohs(netshort: UShort): UShort = fromBeUShort(netshort)
+public fun ntohs(netshort: UShort): UShort = (((((netshort).toUInt() and 0xFFu) shl 8) or (((netshort).toUInt() shr 8) and 0xFFu)).toUShort())
 
 public expect fun adjtime(delta: ConstPtr, olddelta: MutPtr): CInt
 
@@ -758,21 +767,21 @@ public expect fun fdopendir(fd: CInt): MutPtr
  */
 public expect fun readdirR(dirp: MutPtr, entry: MutPtr, result: MutPtr): CInt
 
-public expect fun readlinkat(dirfd: CInt, pathname: ConstPtr, buf: MutPtr, bufsiz: SizeT): SsizeT
+public expect fun readlinkat(dirfd: CInt, pathname: ConstPtr, buf: MutPtr, bufsiz: SizeT): CInt
+
+public expect fun readlink(path: ConstPtr, buf: MutPtr, bufsz: SizeT): CInt
+
+public expect fun pselect(nfds: CInt, readfds: MutPtr, writefds: MutPtr, errorfds: MutPtr, timeout: MutPtr, sigmask: ConstPtr): CInt
+
+public expect fun sigaction(signum: CInt, act: ConstPtr, oldact: MutPtr): CInt
 
 public expect fun fmemopen(buf: MutPtr, size: SizeT, mode: ConstPtr): MutPtr
 
 public expect fun openMemstream(ptr: MutPtr, sizeloc: MutPtr): MutPtr
 
-public expect fun atexit(cb: CFnPtr): CInt
+public expect fun atexit(cb: AtexitCbCallback): CInt
 
-public expect fun sigaction(signum: CInt, act: ConstPtr, oldact: MutPtr): CInt
-
-public expect fun readlink(path: ConstPtr, buf: MutPtr, bufsz: SizeT): SsizeT
-
-public expect fun pselect(nfds: CInt, readfds: MutPtr, writefds: MutPtr, errorfds: MutPtr, timeout: ConstPtr, sigmask: ConstPtr): CInt
-
-public expect fun cfmakeraw(termios: MutPtr)
+public expect fun cfmakeraw(termios: MutPtr): CInt
 
 public expect fun cfsetspeed(termios: MutPtr, speed: SpeedT): CInt
 

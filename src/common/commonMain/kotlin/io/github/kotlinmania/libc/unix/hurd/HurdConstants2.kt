@@ -896,73 +896,73 @@ public val IPPROTO_DSTOPTS: CInt = 60
 
 public val IPPROTO_MH: CInt = 135
 
-public val IPPORT_ECHO: InPortT = 7u.toUShort()
+public val IPPORT_ECHO: InPortT = 7u
 
-public val IPPORT_DISCARD: InPortT = 9u.toUShort()
+public val IPPORT_DISCARD: InPortT = 9u
 
-public val IPPORT_SYSTAT: InPortT = 11u.toUShort()
+public val IPPORT_SYSTAT: InPortT = 11u
 
-public val IPPORT_DAYTIME: InPortT = 13u.toUShort()
+public val IPPORT_DAYTIME: InPortT = 13u
 
-public val IPPORT_NETSTAT: InPortT = 15u.toUShort()
+public val IPPORT_NETSTAT: InPortT = 15u
 
-public val IPPORT_FTP: InPortT = 21u.toUShort()
+public val IPPORT_FTP: InPortT = 21u
 
-public val IPPORT_TELNET: InPortT = 23u.toUShort()
+public val IPPORT_TELNET: InPortT = 23u
 
-public val IPPORT_SMTP: InPortT = 25u.toUShort()
+public val IPPORT_SMTP: InPortT = 25u
 
-public val IPPORT_TIMESERVER: InPortT = 37u.toUShort()
+public val IPPORT_TIMESERVER: InPortT = 37u
 
-public val IPPORT_NAMESERVER: InPortT = 42u.toUShort()
+public val IPPORT_NAMESERVER: InPortT = 42u
 
-public val IPPORT_WHOIS: InPortT = 43u.toUShort()
+public val IPPORT_WHOIS: InPortT = 43u
 
-public val IPPORT_MTP: InPortT = 57u.toUShort()
+public val IPPORT_MTP: InPortT = 57u
 
-public val IPPORT_TFTP: InPortT = 69u.toUShort()
+public val IPPORT_TFTP: InPortT = 69u
 
-public val IPPORT_RJE: InPortT = 77u.toUShort()
+public val IPPORT_RJE: InPortT = 77u
 
-public val IPPORT_FINGER: InPortT = 79u.toUShort()
+public val IPPORT_FINGER: InPortT = 79u
 
-public val IPPORT_TTYLINK: InPortT = 87u.toUShort()
+public val IPPORT_TTYLINK: InPortT = 87u
 
-public val IPPORT_SUPDUP: InPortT = 95u.toUShort()
+public val IPPORT_SUPDUP: InPortT = 95u
 
-public val IPPORT_EXECSERVER: InPortT = 512u.toUShort()
+public val IPPORT_EXECSERVER: InPortT = 512u
 
-public val IPPORT_LOGINSERVER: InPortT = 513u.toUShort()
+public val IPPORT_LOGINSERVER: InPortT = 513u
 
-public val IPPORT_CMDSERVER: InPortT = 514u.toUShort()
+public val IPPORT_CMDSERVER: InPortT = 514u
 
-public val IPPORT_EFSSERVER: InPortT = 520u.toUShort()
+public val IPPORT_EFSSERVER: InPortT = 520u
 
-public val IPPORT_BIFFUDP: InPortT = 512u.toUShort()
+public val IPPORT_BIFFUDP: InPortT = 512u
 
-public val IPPORT_WHOSERVER: InPortT = 513u.toUShort()
+public val IPPORT_WHOSERVER: InPortT = 513u
 
-public val IPPORT_ROUTESERVER: InPortT = 520u.toUShort()
+public val IPPORT_ROUTESERVER: InPortT = 520u
 
-public val IPPORT_USERRESERVED: InPortT = 5000u.toUShort()
+public val IPPORT_USERRESERVED: InPortT = 5000u
 
-public val DT_UNKNOWN: CUchar = 0u.toUByte()
+public val DT_UNKNOWN: CUchar = 0u
 
-public val DT_FIFO: CUchar = 1u.toUByte()
+public val DT_FIFO: CUchar = 1u
 
-public val DT_CHR: CUchar = 2u.toUByte()
+public val DT_CHR: CUchar = 2u
 
-public val DT_DIR: CUchar = 4u.toUByte()
+public val DT_DIR: CUchar = 4u
 
-public val DT_BLK: CUchar = 6u.toUByte()
+public val DT_BLK: CUchar = 6u
 
-public val DT_REG: CUchar = 8u.toUByte()
+public val DT_REG: CUchar = 8u
 
-public val DT_LNK: CUchar = 10u.toUByte()
+public val DT_LNK: CUchar = 10u
 
-public val DT_SOCK: CUchar = 12u.toUByte()
+public val DT_SOCK: CUchar = 12u
 
-public val DT_WHT: CUchar = 14u.toUByte()
+public val DT_WHT: CUchar = 14u
 
 public val ST_RDONLY: CUlong = 1uL
 

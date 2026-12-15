@@ -9,134 +9,6 @@
 extern "C" {
 #endif
 
-typedef struct km_c_Passwd {
-    void* pwName;
-    void* pwPasswd;
-    uint32_t pwUid;
-    uint32_t pwGid;
-    int64_t pwChange;
-    void* pwClass;
-    void* pwGecos;
-    void* pwDir;
-    void* pwShell;
-    int64_t pwExpire;
-    int32_t pwFields;
-} km_c_Passwd_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Passwd_t) == 80, "km_c_Passwd_t size mismatch");
-_Static_assert(offsetof(km_c_Passwd_t, pwName) == 0, "km_c_Passwd_t.pwName offset mismatch");
-_Static_assert(offsetof(km_c_Passwd_t, pwPasswd) == 8, "km_c_Passwd_t.pwPasswd offset mismatch");
-_Static_assert(offsetof(km_c_Passwd_t, pwUid) == 16, "km_c_Passwd_t.pwUid offset mismatch");
-_Static_assert(offsetof(km_c_Passwd_t, pwGid) == 20, "km_c_Passwd_t.pwGid offset mismatch");
-_Static_assert(offsetof(km_c_Passwd_t, pwChange) == 24, "km_c_Passwd_t.pwChange offset mismatch");
-_Static_assert(offsetof(km_c_Passwd_t, pwClass) == 32, "km_c_Passwd_t.pwClass offset mismatch");
-_Static_assert(offsetof(km_c_Passwd_t, pwGecos) == 40, "km_c_Passwd_t.pwGecos offset mismatch");
-_Static_assert(offsetof(km_c_Passwd_t, pwDir) == 48, "km_c_Passwd_t.pwDir offset mismatch");
-_Static_assert(offsetof(km_c_Passwd_t, pwShell) == 56, "km_c_Passwd_t.pwShell offset mismatch");
-_Static_assert(offsetof(km_c_Passwd_t, pwExpire) == 64, "km_c_Passwd_t.pwExpire offset mismatch");
-_Static_assert(offsetof(km_c_Passwd_t, pwFields) == 72, "km_c_Passwd_t.pwFields offset mismatch");
-#endif
-
-typedef struct km_c_Ifaddrs {
-    void* ifaNext;
-    void* ifaName;
-    uint32_t ifaFlags;
-    void* ifaAddr;
-    void* ifaNetmask;
-    void* ifaDstaddr;
-    void* ifaData;
-} km_c_Ifaddrs_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Ifaddrs_t) == 56, "km_c_Ifaddrs_t size mismatch");
-_Static_assert(offsetof(km_c_Ifaddrs_t, ifaNext) == 0, "km_c_Ifaddrs_t.ifaNext offset mismatch");
-_Static_assert(offsetof(km_c_Ifaddrs_t, ifaName) == 8, "km_c_Ifaddrs_t.ifaName offset mismatch");
-_Static_assert(offsetof(km_c_Ifaddrs_t, ifaFlags) == 16, "km_c_Ifaddrs_t.ifaFlags offset mismatch");
-_Static_assert(offsetof(km_c_Ifaddrs_t, ifaAddr) == 24, "km_c_Ifaddrs_t.ifaAddr offset mismatch");
-_Static_assert(offsetof(km_c_Ifaddrs_t, ifaNetmask) == 32, "km_c_Ifaddrs_t.ifaNetmask offset mismatch");
-_Static_assert(offsetof(km_c_Ifaddrs_t, ifaDstaddr) == 40, "km_c_Ifaddrs_t.ifaDstaddr offset mismatch");
-_Static_assert(offsetof(km_c_Ifaddrs_t, ifaData) == 48, "km_c_Ifaddrs_t.ifaData offset mismatch");
-#endif
-
-typedef struct km_c_Msghdr {
-    void* msgName;
-    uint32_t msgNamelen;
-    void* msgIov;
-    int32_t msgIovlen;
-    void* msgControl;
-    uint32_t msgControllen;
-    int32_t msgFlags;
-} km_c_Msghdr_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Msghdr_t) == 48, "km_c_Msghdr_t size mismatch");
-_Static_assert(offsetof(km_c_Msghdr_t, msgName) == 0, "km_c_Msghdr_t.msgName offset mismatch");
-_Static_assert(offsetof(km_c_Msghdr_t, msgNamelen) == 8, "km_c_Msghdr_t.msgNamelen offset mismatch");
-_Static_assert(offsetof(km_c_Msghdr_t, msgIov) == 16, "km_c_Msghdr_t.msgIov offset mismatch");
-_Static_assert(offsetof(km_c_Msghdr_t, msgIovlen) == 24, "km_c_Msghdr_t.msgIovlen offset mismatch");
-_Static_assert(offsetof(km_c_Msghdr_t, msgControl) == 32, "km_c_Msghdr_t.msgControl offset mismatch");
-_Static_assert(offsetof(km_c_Msghdr_t, msgControllen) == 40, "km_c_Msghdr_t.msgControllen offset mismatch");
-_Static_assert(offsetof(km_c_Msghdr_t, msgFlags) == 44, "km_c_Msghdr_t.msgFlags offset mismatch");
-#endif
-
-typedef struct km_c_Cmsghdr {
-    uint32_t cmsgLen;
-    int32_t cmsgLevel;
-    int32_t cmsgType;
-} km_c_Cmsghdr_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Cmsghdr_t) == 12, "km_c_Cmsghdr_t size mismatch");
-_Static_assert(offsetof(km_c_Cmsghdr_t, cmsgLen) == 0, "km_c_Cmsghdr_t.cmsgLen offset mismatch");
-_Static_assert(offsetof(km_c_Cmsghdr_t, cmsgLevel) == 4, "km_c_Cmsghdr_t.cmsgLevel offset mismatch");
-_Static_assert(offsetof(km_c_Cmsghdr_t, cmsgType) == 8, "km_c_Cmsghdr_t.cmsgType offset mismatch");
-#endif
-
-typedef struct km_c_IfNameindex {
-    uint32_t ifIndex;
-    void* ifName;
-} km_c_IfNameindex_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_IfNameindex_t) == 16, "km_c_IfNameindex_t size mismatch");
-_Static_assert(offsetof(km_c_IfNameindex_t, ifIndex) == 0, "km_c_IfNameindex_t.ifIndex offset mismatch");
-_Static_assert(offsetof(km_c_IfNameindex_t, ifName) == 8, "km_c_IfNameindex_t.ifName offset mismatch");
-#endif
-
-typedef struct km_c_RegexT {
-    int32_t reMagic;
-    uint64_t reNsub;
-    void* reEndp;
-    void* reG;
-} km_c_RegexT_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_RegexT_t) == 32, "km_c_RegexT_t size mismatch");
-_Static_assert(offsetof(km_c_RegexT_t, reMagic) == 0, "km_c_RegexT_t.reMagic offset mismatch");
-_Static_assert(offsetof(km_c_RegexT_t, reNsub) == 8, "km_c_RegexT_t.reNsub offset mismatch");
-_Static_assert(offsetof(km_c_RegexT_t, reEndp) == 16, "km_c_RegexT_t.reEndp offset mismatch");
-_Static_assert(offsetof(km_c_RegexT_t, reG) == 24, "km_c_RegexT_t.reG offset mismatch");
-#endif
-
-typedef struct km_c_RegmatchT {
-    int64_t rmSo;
-    int64_t rmEo;
-} km_c_RegmatchT_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_RegmatchT_t) == 16, "km_c_RegmatchT_t size mismatch");
-_Static_assert(offsetof(km_c_RegmatchT_t, rmSo) == 0, "km_c_RegmatchT_t.rmSo offset mismatch");
-_Static_assert(offsetof(km_c_RegmatchT_t, rmEo) == 8, "km_c_RegmatchT_t.rmEo offset mismatch");
-#endif
-
-typedef struct km_c_Option {
-    void* name;
-    int32_t hasArg;
-    void* flag;
-    int32_t value;
-} km_c_Option_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Option_t) == 32, "km_c_Option_t size mismatch");
-_Static_assert(offsetof(km_c_Option_t, name) == 0, "km_c_Option_t.name offset mismatch");
-_Static_assert(offsetof(km_c_Option_t, hasArg) == 8, "km_c_Option_t.hasArg offset mismatch");
-_Static_assert(offsetof(km_c_Option_t, flag) == 16, "km_c_Option_t.flag offset mismatch");
-_Static_assert(offsetof(km_c_Option_t, value) == 24, "km_c_Option_t.value offset mismatch");
-#endif
-
 int32_t libcUnixBsdGetrlimit(int32_t resource, void* rlim);
 int32_t libcUnixBsdSetrlimit(int32_t resource, void* rlim);
 int32_t libcUnixBsdStrerrorR(int32_t errnum, char* buf, uint64_t buflen);
@@ -181,7 +53,7 @@ int64_t libcUnixBsdReadv(int32_t fd, void* iov, int32_t iovcnt);
 int64_t libcUnixBsdSendmsg(int32_t fd, void* msg, int32_t flags);
 int64_t libcUnixBsdRecvmsg(int32_t fd, void* msg, int32_t flags);
 void libcUnixBsdSync(void);
-int32_t libcUnixBsdGetgrgidR(uint32_t gid, void* grp, char* buf, uint64_t buflen, void* result);
+int32_t libcUnixBsdGetgrgidR(uint16_t gid, void* grp, char* buf, uint64_t buflen, void* result);
 int32_t libcUnixBsdSigaltstack(void* ss, void* oss);
 int32_t libcUnixBsdSigsuspend(void* mask);
 int32_t libcUnixBsdSemClose(void* sem);
@@ -190,16 +62,16 @@ int32_t libcUnixBsdGetgrnamR(const char* name, void* grp, char* buf, uint64_t bu
 int32_t libcUnixBsdPthreadSigmask(int32_t how, void* set, void* oldset);
 void* libcUnixBsdSemOpen(const char* name, int32_t oflag, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3);
 void* libcUnixBsdGetgrnam(const char* name);
-int32_t libcUnixBsdPthreadCancel(uint64_t thread);
-int32_t libcUnixBsdPthreadKill(uint64_t thread, int32_t sig);
+int32_t libcUnixBsdPthreadCancel(void* thread);
+int32_t libcUnixBsdPthreadKill(void* thread, int32_t sig);
 int32_t libcUnixBsdSchedGetPriorityMin(int32_t policy);
 int32_t libcUnixBsdSchedGetPriorityMax(int32_t policy);
 int32_t libcUnixBsdSemUnlink(const char* name);
 int32_t libcUnixBsdGetpwnamR(const char* name, void* pwd, char* buf, uint64_t buflen, void* result);
-int32_t libcUnixBsdGetpwuidR(uint32_t uid, void* pwd, char* buf, uint64_t buflen, void* result);
+int32_t libcUnixBsdGetpwuidR(uint16_t uid, void* pwd, char* buf, uint64_t buflen, void* result);
 int32_t libcUnixBsdSigwait(void* set, void* sig);
 int32_t libcUnixBsdPthreadAtfork(void* prepare, void* parent, void* child);
-void* libcUnixBsdGetgrgid(uint32_t gid);
+void* libcUnixBsdGetgrgid(uint16_t gid);
 void* libcUnixBsdPopen(const char* command, const char* mode);
 int32_t libcUnixBsdFaccessat(int32_t dirfd, const char* pathname, int32_t mode, int32_t flags);
 int32_t libcUnixBsdPthreadCreate(void* native, void* attr, void* f, void* value);

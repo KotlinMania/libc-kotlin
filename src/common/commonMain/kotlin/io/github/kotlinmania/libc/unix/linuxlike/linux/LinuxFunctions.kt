@@ -17,14 +17,14 @@ import io.github.kotlinmania.libc.unix.linuxlike.SockFilter
 import io.github.kotlinmania.libc.unix.linuxlike.SockaddrUn
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.OffT
 import io.github.kotlinmania.libc.unix.strlen
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.mem.asPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-import io.github.kotlinmania.rustlang.core.ptr.MutRef
-import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
 
-internal fun issecureMask(x: CInt): CInt = 1 shl x
+public fun interface CloneCbCallback {
+    public operator fun invoke(arg0: MutPtr): CInt
+}
+
+public fun issecureMask(x: CInt): CInt = 1 shl x
 
 public fun futexOp(op: CInt, oparg: CInt, cmp: CInt, cmparg: CInt): CInt = ((op and 0xf) shl 28) or ((cmp and 0xf) shl 24) or ((oparg and 0xfff) shl 12) or (cmparg and 0xfff)
 
@@ -37,21 +37,13 @@ public fun sctpPrIndex(policy: CInt): CInt = policy shr (4 - 1).toInt()
 
 public fun sctpPrPolicy(policy: CInt): CInt = policy and SCTP_PR_SCTP_MASK
 
-public fun sctpPrSetPolicy(flags: MutRef<CInt>, policy: CInt) {
-    val flags1 = flags
-    (flags1).let { targetPlace ->
-        var currentValue = targetPlace.read()
-        currentValue = currentValue and (SCTP_PR_SCTP_MASK.inv())
-        targetPlace.write(currentValue)
-    }
-    (flags1).let { targetPlace ->
-        var currentValue = targetPlace.read()
-        currentValue = currentValue or (policy)
-        targetPlace.write(currentValue)
-    }
+public fun sctpPrSetPolicy(flags: CInt, policy: CInt) {
+    var flags1 = flags
+    flags1 = flags1 and SCTP_PR_SCTP_MASK.inv()
+    flags1 = flags1 or policy
 }
 
-public fun soEeOffender(ee: ConstPtr): MutPtr = (ee.offset(1, SockExtendedErr.typeLayout())).let { ptrSrc -> MutPtr(ptrSrc.rawAddress, ptrSrc.rawMeta) }
+public fun soEeOffender(ee: ConstPtr): MutPtr = MutPtr(ConstPtr((ee).rawAddress + ((1).toLong() * (SockExtendedErr.typeLayout()).strideBytes)).rawAddress, ConstPtr((ee).rawAddress + ((1).toLong() * (SockExtendedErr.typeLayout()).strideBytes)).rawMeta)
 
 public fun tpacketAlign(x: Int): Int = (x + TPACKET_ALIGNMENT - 1) and (TPACKET_ALIGNMENT - 1).inv()
 
@@ -69,11 +61,28 @@ public fun bpfRval(code: U32): U32 = code and 0x18u
 
 public fun bpfMiscop(code: U32): U32 = code and 0xf8u
 
-public fun bpfStmt(code: U16, k: U32): SockFilter = SockFilter(code = code, jt = 0u.toUByte(), jf = 0u.toUByte(), k = k)
+public fun bpfStmt(code: U16, k: U32): SockFilter = SockFilter(code = code, jt = 0u, jf = 0u, k = k)
 
 public fun bpfJump(code: U16, k: U32, jt: U8, jf: U8): SockFilter = SockFilter(code = code, jt = jt, jf = jf, k = k)
 
-public fun sunLen(s: SockaddrUn): Int = 0 + strlen(s.sunPath.asPtr()).toInt()
+public fun sunLen(s: SockaddrUn): Int {
+    val sunPathList = s.sunPath.toList()
+    val buf =
+        io.github.kotlinmania.rustlang.core.mem
+            .AddressableArrayLocal(
+                sunPathList,
+                io.github.kotlinmania.rustlang.core.mem.FixedArrayTypeLayout(
+                    io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8,
+                    sunPathList.size,
+                ),
+                sunPathList.size,
+                io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8.strideBytes,
+            )
+    val len = strlen(ConstPtr(buf.rawAddress)).toInt()
+    io.github.kotlinmania.rustlang.core.intrinsics
+        .kmDealloc(buf.rawAddress, maxOf(1L, buf.layout.sizeBytes), 1L)
+    return 2 + len
+}
 
 public fun sctpPrTtlEnabled(policy: CInt): Boolean = policy == SCTP_PR_SCTP_TTL
 
@@ -246,7 +255,7 @@ public expect fun personality(persona: CUlong): CInt
 
 public expect fun schedGetparam(pid: PidT, param: MutPtr): CInt
 
-public expect fun clone(cb: CFnPtr, childStack: MutPtr, flags: CInt, arg: MutPtr, vararg variadicArgs: Long): CInt
+public expect fun clone(cb: CloneCbCallback, childStack: MutPtr, flags: CInt, arg: MutPtr, vararg variadicArgs: Long): CInt
 
 public expect fun schedGetscheduler(pid: PidT): CInt
 

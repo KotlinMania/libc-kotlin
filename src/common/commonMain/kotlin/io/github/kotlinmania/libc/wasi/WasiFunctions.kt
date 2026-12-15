@@ -9,45 +9,41 @@ import io.github.kotlinmania.libc.CLonglong
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-import io.github.kotlinmania.rustlang.core.ptr.MutRef
+
+public fun interface AtexitACallback {
+    public operator fun invoke()
+}
+
+public fun interface PthreadCreateFCallback {
+    public operator fun invoke(arg0: MutPtr): MutPtr
+}
+
+public fun interface PthreadKeyCreateDtorCallback {
+    public operator fun invoke(arg0: MutPtr)
+}
 
 public fun fdIsset(fd: CInt, set: ConstPtr): Boolean {
     val set1 = (FdSet.typeLayout()).readNative((set).rawAddress)
     val n = set1.nfds
-    return ((set1.fds).sliceArray(0 until n)).any({ p -> p == fd })
+    return ((set1.fds).slice(0 until n)).any({ p -> p == fd })
 }
 
 public fun fdSet(fd: CInt, set: MutPtr) {
-    val set1 = MutRef((set).rawAddress, FdSet.typeLayout())
-    val n = (set1).read().nfds
-    if (!(((set1).read().fds).sliceArray(0 until n)).any({ p -> p == fd })) {
-        (n + 1).let { __rustFieldValue ->
-            (set1).let { targetPlace ->
-                val currentValue = targetPlace.read()
-                currentValue.nfds = __rustFieldValue
-                targetPlace.write(currentValue)
-            }
-        }
-        (fd).let { __rustFieldValue ->
-            (set1).let { targetPlace ->
-                val currentValue = targetPlace.read()
-                currentValue.fds[n] = __rustFieldValue
-                targetPlace.write(currentValue)
-            }
-        }
+    val set1 = (FdSet.typeLayout()).readNative((set).rawAddress)
+    val n = set1.nfds
+    if (!((set1.fds).slice(0 until n)).any { p -> p == fd }) {
+        set1.nfds = n + 1
+        set1.fds[n] = fd
+        (FdSet.typeLayout()).writeNative((set).rawAddress, set1)
     }
 }
 
 public fun fdZero(set: MutPtr) {
-    (set).let { targetPtr ->
-        val targetLayout = FdSet.typeLayout()
-        val currentValue = targetLayout.readNative(targetPtr.rawAddress)
-        currentValue.nfds = 0
-        targetLayout.writeNative(targetPtr.rawAddress, currentValue)
-    }
+    val set1 = (FdSet.typeLayout()).readNative((set).rawAddress)
+    set1.nfds = 0
+    (FdSet.typeLayout()).writeNative((set).rawAddress, set1)
     return
 }
 
@@ -139,9 +135,9 @@ public expect fun perror(a: ConstPtr)
 
 public expect fun srand(a: CUint)
 
-public expect fun atexit(a: CFnPtr): CInt
+public expect fun atexit(a: AtexitACallback): CInt
 
-public expect fun atQuickExit(a: CFnPtr): CInt
+public expect fun atQuickExit(a: AtexitACallback): CInt
 
 public expect fun quickExit(a: CInt): Nothing
 
@@ -553,7 +549,7 @@ public expect fun realpath(pathname: ConstPtr, resolved: MutPtr): MutPtr
 
 public expect fun pthreadSelf(): PthreadT
 
-public expect fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt
+public expect fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt
 
 public expect fun pthreadEqual(t1: PthreadT, t2: PthreadT): CInt
 
@@ -571,7 +567,7 @@ public expect fun pthreadAttrSetdetachstate(attr: MutPtr, state: CInt): CInt
 
 public expect fun pthreadDetach(thread: PthreadT): CInt
 
-public expect fun pthreadKeyCreate(key: MutPtr, dtor: CFnPtr?): CInt
+public expect fun pthreadKeyCreate(key: MutPtr, dtor: PthreadKeyCreateDtorCallback?): CInt
 
 public expect fun pthreadKeyDelete(key: PthreadKeyT): CInt
 

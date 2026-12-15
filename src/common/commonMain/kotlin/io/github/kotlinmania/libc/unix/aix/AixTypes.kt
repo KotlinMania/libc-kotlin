@@ -9,9 +9,6 @@ import io.github.kotlinmania.libc.CUchar
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
-import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
-import io.github.kotlinmania.rustlang.core.mem.TransparentTypeLayout
-import io.github.kotlinmania.rustlang.core.mem.TypeLayout
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 public typealias CaddrT = MutPtr
@@ -120,78 +117,19 @@ public typealias PosixSpawnFileActionsT = MutPtr
 
 public typealias IconvT = MutPtr
 
-public sealed class UioRw(
+public enum class UioRw(
     public val value: UInt,
 ) {
-    public data object UioRead : UioRw(0u)
-    public data object UioWrite : UioRw(UioRead.value + 1u)
-    public data object UioReadNoMove : UioRw(UioWrite.value + 1u)
-    public data object UioWriteNoMove : UioRw(UioReadNoMove.value + 1u)
-    public data object UioPwrite : UioRw(UioWriteNoMove.value + 1u)
-
-    public fun toByte(): Byte = value.toByte()
-
-    public fun toUByte(): UByte = value.toUByte()
-
-    public fun toShort(): Short = value.toShort()
-
-    public fun toUShort(): UShort = value.toUShort()
-
-    public fun toInt(): Int = value.toInt()
-
-    public fun toUInt(): UInt = value
-
-    public fun toLong(): Long = value.toLong()
-
-    public fun toULong(): ULong = value.toULong()
-
-    public companion object {
-        public fun fromValue(value: UInt): UioRw =
-            when (value) {
-                UioRw.UioRead.value -> UioRw.UioRead
-                UioRw.UioWrite.value -> UioRw.UioWrite
-                UioRw.UioReadNoMove.value -> UioRw.UioReadNoMove
-                UioRw.UioWriteNoMove.value -> UioRw.UioWriteNoMove
-                UioRw.UioPwrite.value -> UioRw.UioPwrite
-                else -> throw IllegalArgumentException("Invalid UioRw discriminant: " + value)
-            }
-
-        public fun typeLayout(): TypeLayout<UioRw> =
-            TransparentTypeLayout<UioRw, UInt>(PrimitiveLayouts.U32, ::fromValue, { it.value })
-    }
+    UIO_READ(0u),
+    UIO_WRITE(((0u) + 1u)),
+    UIO_READ_NO_MOVE(((0u) + 2u)),
+    UIO_WRITE_NO_MOVE(((0u) + 3u)),
+    UIO_PWRITE(((0u) + 4u)),
 }
 
-public sealed class Action(
+public enum class Action(
     public val value: UInt,
 ) {
-    public data object Find : Action(0u)
-    public data object Enter : Action(Find.value + 1u)
-
-    public fun toByte(): Byte = value.toByte()
-
-    public fun toUByte(): UByte = value.toUByte()
-
-    public fun toShort(): Short = value.toShort()
-
-    public fun toUShort(): UShort = value.toUShort()
-
-    public fun toInt(): Int = value.toInt()
-
-    public fun toUInt(): UInt = value
-
-    public fun toLong(): Long = value.toLong()
-
-    public fun toULong(): ULong = value.toULong()
-
-    public companion object {
-        public fun fromValue(value: UInt): Action =
-            when (value) {
-                Action.Find.value -> Action.Find
-                Action.Enter.value -> Action.Enter
-                else -> throw IllegalArgumentException("Invalid Action discriminant: " + value)
-            }
-
-        public fun typeLayout(): TypeLayout<Action> =
-            TransparentTypeLayout<Action, UInt>(PrimitiveLayouts.U32, ::fromValue, { it.value })
-    }
+    FIND(0u),
+    ENTER(((0u) + 1u)),
 }

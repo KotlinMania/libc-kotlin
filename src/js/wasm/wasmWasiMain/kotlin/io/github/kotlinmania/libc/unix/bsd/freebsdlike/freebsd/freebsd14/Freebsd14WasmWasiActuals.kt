@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.freebsd14
 
@@ -11,70 +11,37 @@ import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.IdT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.CpulevelT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.CpuwhichT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
+// The host must provide the C companion wrapper exports in import module libc.
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeFreebsdFreebsd14Setgrent")
-private external fun wasiLibcUnixBsdFreebsdlikeFreebsdFreebsd14Setgrent()
+private external fun wasiLibcUnixBsdFreebsdlikeFreebsdFreebsd14Setgrent(): Unit
 
-public actual fun setgrent() {
+public actual fun setgrent(): Unit =
     wasiLibcUnixBsdFreebsdlikeFreebsdFreebsd14Setgrent()
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeFreebsdFreebsd14Mprotect")
-private external fun wasiLibcUnixBsdFreebsdlikeFreebsdFreebsd14Mprotect(p0: Int, p1: Long, p2: Int): Int
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    wasiLibcUnixBsdFreebsdlikeFreebsdFreebsd14Mprotect(addr.rawAddress.toInt(), len.toLong(), prot)
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdFreebsdlikeFreebsdFreebsd14Mprotect")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeFreebsdFreebsd14Freelocale")
-private external fun wasiLibcUnixBsdFreebsdlikeFreebsdFreebsd14Freelocale(p0: Int)
-
-public actual fun freelocale(loc: LocaleT) {
-    wasiLibcUnixBsdFreebsdlikeFreebsdFreebsd14Freelocale(loc.rawAddress.toInt())
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeFreebsdFreebsd14Msgrcv")
-private external fun wasiLibcUnixBsdFreebsdlikeFreebsdFreebsd14Msgrcv(p0: Int, p1: Int, p2: Long, p3: Long, p4: Int): Long
+public actual fun freelocale(loc: LocaleT): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdFreebsdlikeFreebsdFreebsd14Freelocale")
 
 public actual fun msgrcv(msqid: CInt, msgp: MutPtr, msgsz: SizeT, msgtyp: CLong, msgflg: CInt): SsizeT =
-    wasiLibcUnixBsdFreebsdlikeFreebsdFreebsd14Msgrcv(msqid, msgp.rawAddress.toInt(), msgsz.toLong(), msgtyp, msgflg)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeFreebsdFreebsd14CpusetGetdomain")
-private external fun wasiLibcUnixBsdFreebsdlikeFreebsdFreebsd14CpusetGetdomain(p0: Int, p1: Int, p2: Long, p3: Long, p4: Int, p5: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdFreebsdlikeFreebsdFreebsd14Msgrcv")
 
 public actual fun cpusetGetdomain(level: CpulevelT, which: CpuwhichT, id: IdT, setsize: SizeT, mask: MutPtr, policy: MutPtr): CInt =
-    wasiLibcUnixBsdFreebsdlikeFreebsdFreebsd14CpusetGetdomain(level, which, id, setsize.toLong(), mask.rawAddress.toInt(), policy.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeFreebsdFreebsd14CpusetSetdomain")
-private external fun wasiLibcUnixBsdFreebsdlikeFreebsdFreebsd14CpusetSetdomain(p0: Int, p1: Int, p2: Long, p3: Long, p4: Int, p5: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdFreebsdlikeFreebsdFreebsd14CpusetGetdomain")
 
 public actual fun cpusetSetdomain(level: CpulevelT, which: CpuwhichT, id: IdT, setsize: SizeT, mask: ConstPtr, policy: CInt): CInt =
-    wasiLibcUnixBsdFreebsdlikeFreebsdFreebsd14CpusetSetdomain(level, which, id, setsize.toLong(), mask.rawAddress.toInt(), policy)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeFreebsdFreebsd14Dirname")
-private external fun wasiLibcUnixBsdFreebsdlikeFreebsdFreebsd14Dirname(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdFreebsdlikeFreebsdFreebsd14CpusetSetdomain")
 
 public actual fun dirname(path: MutPtr): MutPtr =
-    MutPtr(wasiLibcUnixBsdFreebsdlikeFreebsdFreebsd14Dirname(path.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeFreebsdFreebsd14Basename")
-private external fun wasiLibcUnixBsdFreebsdlikeFreebsdFreebsd14Basename(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdFreebsdlikeFreebsdFreebsd14Dirname")
 
 public actual fun basename(path: MutPtr): MutPtr =
-    MutPtr(wasiLibcUnixBsdFreebsdlikeFreebsdFreebsd14Basename(path.rawAddress.toInt()).toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdFreebsdlikeFreebsdFreebsd14Basename")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeFreebsdFreebsd14QsortR")
-private external fun wasiLibcUnixBsdFreebsdlikeFreebsdFreebsd14QsortR(p0: Int, p1: Long, p2: Long, p3: Int, p4: Int)
-
-public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?, arg: MutPtr) {
-    wasiLibcUnixBsdFreebsdlikeFreebsdFreebsd14QsortR(base.rawAddress.toInt(), num.toLong(), size.toLong(), (compar?.rawAddress ?: 0L).toInt(), arg.rawAddress.toInt())
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeFreebsdFreebsd14KvmKerndisp")
-private external fun wasiLibcUnixBsdFreebsdlikeFreebsdFreebsd14KvmKerndisp(p0: Int): Long
+public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: QsortRComparCallback?, arg: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdFreebsdlikeFreebsdFreebsd14QsortR")
 
 public actual fun kvmKerndisp(kd: MutPtr): KssizeT =
-    wasiLibcUnixBsdFreebsdlikeFreebsdFreebsd14KvmKerndisp(kd.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixBsdFreebsdlikeFreebsdFreebsd14KvmKerndisp")

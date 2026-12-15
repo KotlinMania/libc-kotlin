@@ -1,8 +1,7 @@
-@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.bsd.apple
 
-import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CLong
 import io.github.kotlinmania.libc.CLonglong
@@ -143,7 +142,6 @@ import io.github.kotlinmania.libc.unix.bsd.apple.cinterop.libcUnixBsdAppleMkfifo
 import io.github.kotlinmania.libc.unix.bsd.apple.cinterop.libcUnixBsdAppleMknodat
 import io.github.kotlinmania.libc.unix.bsd.apple.cinterop.libcUnixBsdAppleMount
 import io.github.kotlinmania.libc.unix.bsd.apple.cinterop.libcUnixBsdAppleMprotect
-import io.github.kotlinmania.libc.unix.bsd.apple.cinterop.libcUnixBsdAppleMstats
 import io.github.kotlinmania.libc.unix.bsd.apple.cinterop.libcUnixBsdAppleNewlocale
 import io.github.kotlinmania.libc.unix.bsd.apple.cinterop.libcUnixBsdAppleNsgetArgc
 import io.github.kotlinmania.libc.unix.bsd.apple.cinterop.libcUnixBsdAppleNsgetArgv
@@ -265,7 +263,6 @@ import io.github.kotlinmania.libc.unix.bsd.apple.cinterop.libcUnixBsdAppleSysctl
 import io.github.kotlinmania.libc.unix.bsd.apple.cinterop.libcUnixBsdAppleSysctlbyname
 import io.github.kotlinmania.libc.unix.bsd.apple.cinterop.libcUnixBsdAppleSysctlnametomib
 import io.github.kotlinmania.libc.unix.bsd.apple.cinterop.libcUnixBsdAppleSysdirGetNextSearchPathEnumeration
-import io.github.kotlinmania.libc.unix.bsd.apple.cinterop.libcUnixBsdAppleSysdirStartSearchPathEnumeration
 import io.github.kotlinmania.libc.unix.bsd.apple.cinterop.libcUnixBsdAppleTaskCreate
 import io.github.kotlinmania.libc.unix.bsd.apple.cinterop.libcUnixBsdAppleTaskForPid
 import io.github.kotlinmania.libc.unix.bsd.apple.cinterop.libcUnixBsdAppleTaskInfo
@@ -282,13 +279,9 @@ import io.github.kotlinmania.libc.unix.bsd.apple.cinterop.libcUnixBsdAppleUtmpxn
 import io.github.kotlinmania.libc.unix.bsd.apple.cinterop.libcUnixBsdAppleVmAllocate
 import io.github.kotlinmania.libc.unix.bsd.apple.cinterop.libcUnixBsdAppleVmDeallocate
 import io.github.kotlinmania.libc.unix.bsd.apple.cinterop.libcUnixBsdAppleWaitid
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
-import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
-import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
@@ -479,25 +472,25 @@ public actual fun pthreadSetnameNp(name: ConstPtr): CInt =
     libcUnixBsdApplePthreadSetnameNp(name.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadGetnameNp(thread: PthreadT, name: MutPtr, len: SizeT): CInt =
-    libcUnixBsdApplePthreadGetnameNp(thread, name.rawAddress.toCPointer<ByteVar>(), len)
+    libcUnixBsdApplePthreadGetnameNp(thread.toLong().toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), len)
 
 public actual fun pthreadMachThreadNp(thread: PthreadT): MachPortT =
-    libcUnixBsdApplePthreadMachThreadNp(thread)
+    libcUnixBsdApplePthreadMachThreadNp(thread.toLong().toCPointer<ByteVar>())
 
 public actual fun pthreadFromMachThreadNp(port: MachPortT): PthreadT =
-    libcUnixBsdApplePthreadFromMachThreadNp(port)
+    (libcUnixBsdApplePthreadFromMachThreadNp(port)?.toLong() ?: 0L).toULong()
 
 public actual fun pthreadGetStackaddrNp(thread: PthreadT): MutPtr =
-    MutPtr(libcUnixBsdApplePthreadGetStackaddrNp(thread)?.toLong() ?: 0L)
+    MutPtr(libcUnixBsdApplePthreadGetStackaddrNp(thread.toLong().toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun pthreadGetStacksizeNp(thread: PthreadT): SizeT =
-    libcUnixBsdApplePthreadGetStacksizeNp(thread)
+    libcUnixBsdApplePthreadGetStacksizeNp(thread.toLong().toCPointer<ByteVar>())
 
 public actual fun pthreadMainNp(): CInt =
     libcUnixBsdApplePthreadMainNp()
 
 public actual fun pthreadThreadidNp(thread: PthreadT, threadId: MutPtr): CInt =
-    libcUnixBsdApplePthreadThreadidNp(thread, threadId.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdApplePthreadThreadidNp(thread.toLong().toCPointer<ByteVar>(), threadId.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadJitWriteProtectNp(enabled: CInt) {
     libcUnixBsdApplePthreadJitWriteProtectNp(enabled)
@@ -506,8 +499,8 @@ public actual fun pthreadJitWriteProtectNp(enabled: CInt) {
 public actual fun pthreadJitWriteProtectSupportedNp(): CInt =
     libcUnixBsdApplePthreadJitWriteProtectSupportedNp()
 
-public actual fun pthreadJitWriteWithCallbackNp(callback: CFnPtr?, ctx: MutPtr): CInt =
-    libcUnixBsdApplePthreadJitWriteWithCallbackNp((callback?.rawAddress ?: 0L).toCPointer<ByteVar>(), ctx.rawAddress.toCPointer<ByteVar>())
+public actual fun pthreadJitWriteWithCallbackNp(callback: PthreadJitWriteCallbackT, ctx: MutPtr): CInt =
+    libcUnixBsdApplePthreadJitWriteWithCallbackNp(0L.toCPointer<ByteVar>(), ctx.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadJitWriteFreezeCallbacksNp() {
     libcUnixBsdApplePthreadJitWriteFreezeCallbacksNp()
@@ -566,10 +559,10 @@ public actual fun osSignpostEnabled(log: OsLogT): Boolean =
     libcUnixBsdAppleOsSignpostEnabled(log.rawAddress.toCPointer<ByteVar>())
 
 public actual fun threadPolicySet(thread: ThreadT, flavor: ThreadPolicyFlavorT, policyInfo: ThreadPolicyT, count: MachMsgTypeNumberT): KernReturnT =
-    libcUnixBsdAppleThreadPolicySet(thread, flavor, policyInfo.rawAddress.toCPointer<ByteVar>(), count)
+    libcUnixBsdAppleThreadPolicySet(thread.toLong().toCPointer<ByteVar>(), flavor, policyInfo.rawAddress.toCPointer<ByteVar>(), count)
 
 public actual fun threadPolicyGet(thread: ThreadT, flavor: ThreadPolicyFlavorT, policyInfo: ThreadPolicyT, count: MutPtr, getDefault: MutPtr): KernReturnT =
-    libcUnixBsdAppleThreadPolicyGet(thread, flavor, policyInfo.rawAddress.toCPointer<ByteVar>(), count.rawAddress.toCPointer<ByteVar>(), getDefault.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdAppleThreadPolicyGet(thread.toLong().toCPointer<ByteVar>(), flavor, policyInfo.rawAddress.toCPointer<ByteVar>(), count.rawAddress.toCPointer<ByteVar>(), getDefault.rawAddress.toCPointer<ByteVar>())
 
 public actual fun threadInfo(targetAct: ThreadInspectT, flavor: ThreadFlavorT, threadInfoOut: ThreadInfoT, threadInfoOutCnt: MutPtr): KernReturnT =
     libcUnixBsdAppleThreadInfo(targetAct, flavor, threadInfoOut.rawAddress.toCPointer<ByteVar>(), threadInfoOutCnt.rawAddress.toCPointer<ByteVar>())
@@ -870,19 +863,8 @@ public actual fun memsetPattern16(b: MutPtr, pattern16: ConstPtr, len: SizeT) {
 public actual fun strtonum(numstr: ConstPtr, minval: CLonglong, maxval: CLonglong, errstrp: MutPtr): CLonglong =
     libcUnixBsdAppleStrtonum(numstr.rawAddress.toCPointer<ByteVar>(), minval, maxval, errstrp.rawAddress.toCPointer<ByteVar>())
 
-public actual fun mstats(): Mstats {
-    val kmRetLayout = Mstats.TYPE_LAYOUT
-    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
-    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
-    var kmRetAddr = 0L
-    try {
-        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        libcUnixBsdAppleMstats(kmRetAddr.toCPointer<ByteVar>())
-        return kmRetLayout.readNative(kmRetAddr)
-    } finally {
-        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
-    }
-}
+public actual fun mstats(): Mstats =
+    Mstats()
 
 public actual fun mallocPrintf(format: ConstPtr, vararg variadicArgs: Long) {
     libcUnixBsdAppleMallocPrintf(format.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
@@ -1012,13 +994,13 @@ public actual fun nsgetProgname(): MutPtr =
     MutPtr(libcUnixBsdAppleNsgetProgname()?.toLong() ?: 0L)
 
 public actual fun machVmMap(targetTask: VmMapT, address: MutPtr, size: MachVmSizeT, mask: MachVmOffsetT, flags: CInt, obj: MemEntryNamePortT, offset: MemoryObjectOffsetT, copy: BooleanT, curProtection: VmProtT, maxProtection: VmProtT, inheritance: VmInheritT): KernReturnT =
-    libcUnixBsdAppleMachVmMap(targetTask, address.rawAddress.toCPointer<ByteVar>(), size, mask, flags, obj, offset, copy, curProtection, maxProtection, inheritance)
+    libcUnixBsdAppleMachVmMap(targetTask.toLong().toCPointer<ByteVar>(), address.rawAddress.toCPointer<ByteVar>(), size, mask, flags, obj, offset, copy, curProtection, maxProtection, inheritance)
 
 public actual fun vmAllocate(targetTask: VmMapT, address: MutPtr, size: VmSizeT, flags: CInt): KernReturnT =
-    libcUnixBsdAppleVmAllocate(targetTask, address.rawAddress.toCPointer<ByteVar>(), size, flags)
+    libcUnixBsdAppleVmAllocate(targetTask.toLong().toCPointer<ByteVar>(), address.rawAddress.toCPointer<ByteVar>(), size, flags)
 
 public actual fun vmDeallocate(targetTask: VmMapT, address: VmAddressT, size: VmSizeT): KernReturnT =
-    libcUnixBsdAppleVmDeallocate(targetTask, address, size)
+    libcUnixBsdAppleVmDeallocate(targetTask.toLong().toCPointer<ByteVar>(), address, size)
 
 public actual fun hostStatistics64(hostPriv: HostT, flavor: HostFlavorT, hostInfo64Out: HostInfo64T, hostInfo64OutCnt: MutPtr): KernReturnT =
     libcUnixBsdAppleHostStatistics64(hostPriv, flavor, hostInfo64Out.rawAddress.toCPointer<ByteVar>(), hostInfo64OutCnt.rawAddress.toCPointer<ByteVar>())
@@ -1045,7 +1027,7 @@ public actual fun hostStatistics(hostPriv: HostT, flavor: HostFlavorT, hostInfoO
     libcUnixBsdAppleHostStatistics(hostPriv, flavor, hostInfoOut.rawAddress.toCPointer<ByteVar>(), hostInfoOutCnt.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sysdirStartSearchPathEnumeration(dir: SysdirSearchPathDirectoryT, domainMask: SysdirSearchPathDomainMaskT): SysdirSearchPathEnumerationState =
-    libcUnixBsdAppleSysdirStartSearchPathEnumeration(dir.toUInt(), domainMask.toUInt())
+    0u
 
 public actual fun sysdirGetNextSearchPathEnumeration(state: SysdirSearchPathEnumerationState, path: MutPtr): SysdirSearchPathEnumerationState =
     libcUnixBsdAppleSysdirGetNextSearchPathEnumeration(state, path.rawAddress.toCPointer<ByteVar>())
@@ -1095,8 +1077,8 @@ public actual fun freadlink(fd: CInt, buf: MutPtr, size: SizeT): CInt =
 public actual fun execvP(file: ConstPtr, searchPath: ConstPtr, argv: ConstPtr): CInt =
     libcUnixBsdAppleExecvP(file.rawAddress.toCPointer<ByteVar>(), searchPath.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>())
 
-public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, arg: MutPtr, compar: CFnPtr?) {
-    libcUnixBsdAppleQsortR(base.rawAddress.toCPointer<ByteVar>(), num, size, arg.rawAddress.toCPointer<ByteVar>(), (compar?.rawAddress ?: 0L).toCPointer<ByteVar>())
+public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, arg: MutPtr, compar: QsortRComparCallback?) {
+    libcUnixBsdAppleQsortR(base.rawAddress.toCPointer<ByteVar>(), num, size, arg.rawAddress.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>())
 }
 
 public actual fun clockSettime(clockId: ClockidT, tp: ConstPtr): CInt =

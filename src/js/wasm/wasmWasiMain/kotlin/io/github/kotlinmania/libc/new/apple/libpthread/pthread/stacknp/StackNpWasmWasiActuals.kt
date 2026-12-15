@@ -1,14 +1,11 @@
-@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.new.apple.libpthread.pthread.stacknp
 
 import io.github.kotlinmania.libc.*
-import io.github.kotlinmania.libc.unix.UintptrT
+import io.github.kotlinmania.libc.new.qurt.UintptrT
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
-@kotlin.wasm.WasmImport("libc", "libcNewAppleLibpthreadPthreadStackNpPthreadStackFrameDecodeNp")
-private external fun wasiLibcNewAppleLibpthreadPthreadStackNpPthreadStackFrameDecodeNp(p0: Long, p1: Int): Long
-
+// The host must provide the C companion wrapper exports in import module libc.
 public actual fun pthreadStackFrameDecodeNp(frameAddr: UintptrT, returnAddr: MutPtr): UintptrT =
-    wasiLibcNewAppleLibpthreadPthreadStackNpPthreadStackFrameDecodeNp(frameAddr.toLong(), returnAddr.rawAddress.toInt()).toULong()
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewAppleLibpthreadPthreadStacknpStackNpPthreadStackFrameDecodeNp")

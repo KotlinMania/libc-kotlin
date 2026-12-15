@@ -230,8 +230,8 @@ int32_t libcUnixNuttxPthreadCondattrSetclock(void* attr, int32_t clockId) {
     return ENOSYS;
 }
 
-int32_t libcUnixNuttxPthreadSetnameNp(int32_t thread, const char* name) {
-    typedef int32_t (*km_fn_t)(int32_t, const char*);
+int32_t libcUnixNuttxPthreadSetnameNp(void* thread, const char* name) {
+    typedef int32_t (*km_fn_t)(void*, const char*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -258,8 +258,8 @@ int32_t libcUnixNuttxPthreadSetnameNp(int32_t thread, const char* name) {
     return ENOSYS;
 }
 
-int32_t libcUnixNuttxPthreadGetnameNp(int32_t thread, char* name, uint64_t len) {
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+int32_t libcUnixNuttxPthreadGetnameNp(void* thread, char* name, uint64_t len) {
+    typedef int32_t (*km_fn_t)(void*, char*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

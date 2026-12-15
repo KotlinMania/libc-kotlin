@@ -504,86 +504,86 @@ public val IPV6_RTHDR_STRICT: CInt = 1
 
 public val IPV6_RTHDR_TYPE_0: CInt = 0
 
-public val IN_CLASSA_NET: kotlin.UInt = 4278190080u
+public val IN_CLASSA_NET: UInt = 4278190080u
 
 public val IN_CLASSA_NSHIFT: Int = 24
 
-public val IN_CLASSA_HOST: kotlin.UInt = 16777215u
+public val IN_CLASSA_HOST: UInt = 16777215u
 
-public val IN_CLASSA_MAX: kotlin.UInt = 128u
+public val IN_CLASSA_MAX: UInt = 128u
 
-public val IN_CLASSB_NET: kotlin.UInt = 4294901760u
+public val IN_CLASSB_NET: UInt = 4294901760u
 
 public val IN_CLASSB_NSHIFT: Int = 16
 
-public val IN_CLASSB_HOST: kotlin.UInt = 65535u
+public val IN_CLASSB_HOST: UInt = 65535u
 
-public val IN_CLASSB_MAX: kotlin.UInt = 65536u
+public val IN_CLASSB_MAX: UInt = 65536u
 
-public val IN_CLASSC_NET: kotlin.UInt = 4294967040u
+public val IN_CLASSC_NET: UInt = 4294967040u
 
 public val IN_CLASSC_NSHIFT: Int = 8
 
-public val IN_CLASSC_HOST: kotlin.UInt = 255u
+public val IN_CLASSC_HOST: UInt = 255u
 
-public val IN_LOOPBACKNET: kotlin.UInt = 127u
+public val IN_LOOPBACKNET: UInt = 127u
 
 public val INET_ADDRSTRLEN: Int = 16
 
 public val INET6_ADDRSTRLEN: Int = 46
 
 // netinet/ip.h
-public val IPTOS_TOS_MASK: UByte = 0x1Eu.toUByte()
+public val IPTOS_TOS_MASK: UByte = 0x1Eu
 
-public val IPTOS_PREC_MASK: UByte = 0xE0u.toUByte()
+public val IPTOS_PREC_MASK: UByte = 0xE0u
 
-public val IPTOS_ECN_NOT_ECT: UByte = 0x00u.toUByte()
+public val IPTOS_ECN_NOT_ECT: UByte = 0x00u
 
-public val IPTOS_LOWDELAY: UByte = 0x10u.toUByte()
+public val IPTOS_LOWDELAY: UByte = 0x10u
 
-public val IPTOS_THROUGHPUT: UByte = 0x08u.toUByte()
+public val IPTOS_THROUGHPUT: UByte = 0x08u
 
-public val IPTOS_RELIABILITY: UByte = 0x04u.toUByte()
+public val IPTOS_RELIABILITY: UByte = 0x04u
 
-public val IPTOS_MINCOST: UByte = 0x02u.toUByte()
+public val IPTOS_MINCOST: UByte = 0x02u
 
-public val IPTOS_PREC_NETCONTROL: UByte = 0xe0u.toUByte()
+public val IPTOS_PREC_NETCONTROL: UByte = 0xe0u
 
-public val IPTOS_PREC_INTERNETCONTROL: UByte = 0xc0u.toUByte()
+public val IPTOS_PREC_INTERNETCONTROL: UByte = 0xc0u
 
-public val IPTOS_PREC_CRITIC_ECP: UByte = 0xa0u.toUByte()
+public val IPTOS_PREC_CRITIC_ECP: UByte = 0xa0u
 
-public val IPTOS_PREC_FLASHOVERRIDE: UByte = 0x80u.toUByte()
+public val IPTOS_PREC_FLASHOVERRIDE: UByte = 0x80u
 
-public val IPTOS_PREC_FLASH: UByte = 0x60u.toUByte()
+public val IPTOS_PREC_FLASH: UByte = 0x60u
 
-public val IPTOS_PREC_IMMEDIATE: UByte = 0x40u.toUByte()
+public val IPTOS_PREC_IMMEDIATE: UByte = 0x40u
 
-public val IPTOS_PREC_PRIORITY: UByte = 0x20u.toUByte()
+public val IPTOS_PREC_PRIORITY: UByte = 0x20u
 
-public val IPTOS_PREC_ROUTINE: UByte = 0x00u.toUByte()
+public val IPTOS_PREC_ROUTINE: UByte = 0x00u
 
-public val IPTOS_ECN_MASK: UByte = 0x03u.toUByte()
+public val IPTOS_ECN_MASK: UByte = 0x03u
 
-public val IPTOS_ECN_ECT1: UByte = 0x01u.toUByte()
+public val IPTOS_ECN_ECT1: UByte = 0x01u
 
-public val IPTOS_ECN_ECT0: UByte = 0x02u.toUByte()
+public val IPTOS_ECN_ECT0: UByte = 0x02u
 
-public val IPTOS_ECN_CE: UByte = 0x03u.toUByte()
+public val IPTOS_ECN_CE: UByte = 0x03u
 
-public val IPOPT_COPY: UByte = 0x80u.toUByte()
+public val IPOPT_COPY: UByte = 0x80u
 
-public val IPOPT_CLASS_MASK: UByte = 0x60u.toUByte()
+public val IPOPT_CLASS_MASK: UByte = 0x60u
 
-public val IPOPT_NUMBER_MASK: UByte = 0x1fu.toUByte()
+public val IPOPT_NUMBER_MASK: UByte = 0x1fu
 
-public val IPOPT_CONTROL: UByte = 0x00u.toUByte()
+public val IPOPT_CONTROL: UByte = 0x00u
 
-public val IPOPT_RESERVED1: UByte = 0x20u.toUByte()
+public val IPOPT_RESERVED1: UByte = 0x20u
 
-public val IPOPT_MEASUREMENT: UByte = 0x40u.toUByte()
+public val IPOPT_MEASUREMENT: UByte = 0x40u
 
-public val IPOPT_RESERVED2: UByte = 0x60u.toUByte()
+public val IPOPT_RESERVED2: UByte = 0x60u
 
 public val IPOPT_END: UByte = 0u.toUByte() or IPOPT_CONTROL
 
@@ -603,21 +603,21 @@ public val IPOPT_SSRR: UByte = 9u.toUByte() or IPOPT_CONTROL or IPOPT_COPY
 
 public val IPOPT_RA: UByte = 20u.toUByte() or IPOPT_CONTROL or IPOPT_COPY
 
-public val IPVERSION: UByte = 4u.toUByte()
+public val IPVERSION: UByte = 4u
 
-public val MAXTTL: UByte = 255u.toUByte()
+public val MAXTTL: UByte = 255u
 
-public val IPDEFTTL: UByte = 64u.toUByte()
+public val IPDEFTTL: UByte = 64u
 
-public val IPOPT_OPTVAL: UByte = 0u.toUByte()
+public val IPOPT_OPTVAL: UByte = 0u
 
-public val IPOPT_OLEN: UByte = 1u.toUByte()
+public val IPOPT_OLEN: UByte = 1u
 
-public val IPOPT_OFFSET: UByte = 2u.toUByte()
+public val IPOPT_OFFSET: UByte = 2u
 
-public val IPOPT_MINOFF: UByte = 4u.toUByte()
+public val IPOPT_MINOFF: UByte = 4u
 
-public val MAX_IPOPTLEN: UByte = 40u.toUByte()
+public val MAX_IPOPTLEN: UByte = 40u
 
 public val IPOPT_NOP: UByte = IPOPT_NOOP
 
@@ -625,34 +625,34 @@ public val IPOPT_EOL: UByte = IPOPT_END
 
 public val IPOPT_TS: UByte = IPOPT_TIMESTAMP
 
-public val IPOPT_TS_TSONLY: UByte = 0u.toUByte()
+public val IPOPT_TS_TSONLY: UByte = 0u
 
-public val IPOPT_TS_TSANDADDR: UByte = 1u.toUByte()
+public val IPOPT_TS_TSANDADDR: UByte = 1u
 
-public val IPOPT_TS_PRESPEC: UByte = 3u.toUByte()
+public val IPOPT_TS_PRESPEC: UByte = 3u
 
 // net/ifArp.h
-public val ARPOP_REQUEST: kotlin.UShort = 1u.toUShort()
+public val ARPOP_REQUEST: UShort = 1u
 
-public val ARPOP_REPLY: kotlin.UShort = 2u.toUShort()
+public val ARPOP_REPLY: UShort = 2u
 
-public val ARPOP_RREQUEST: kotlin.UShort = 3u.toUShort()
+public val ARPOP_RREQUEST: UShort = 3u
 
-public val ARPOP_RREPLY: kotlin.UShort = 4u.toUShort()
+public val ARPOP_RREPLY: UShort = 4u
 
-public val ARPOP_IN_REQUEST: kotlin.UShort = 8u.toUShort()
+public val ARPOP_IN_REQUEST: UShort = 8u
 
-public val ARPOP_IN_REPLY: kotlin.UShort = 9u.toUShort()
+public val ARPOP_IN_REPLY: UShort = 9u
 
-public val ARPOP_NAK: kotlin.UShort = 10u.toUShort()
+public val ARPOP_NAK: UShort = 10u
 
 public val MAX_ADDR_LEN: Int = 7
 
-public val ARPD_UPDATE: CUshort = 0x01u.toUShort()
+public val ARPD_UPDATE: CUshort = 0x01u
 
-public val ARPD_LOOKUP: CUshort = 0x02u.toUShort()
+public val ARPD_LOOKUP: CUshort = 0x02u
 
-public val ARPD_FLUSH: CUshort = 0x03u.toUShort()
+public val ARPD_FLUSH: CUshort = 0x03u
 
 public val ATF_MAGIC: CInt = 0x80
 
@@ -660,121 +660,121 @@ public val ATF_NETMASK: CInt = 0x20
 
 public val ATF_DONTPUB: CInt = 0x40
 
-public val ARPHRD_NETROM: kotlin.UShort = 0u.toUShort()
+public val ARPHRD_NETROM: UShort = 0u
 
-public val ARPHRD_ETHER: kotlin.UShort = 1u.toUShort()
+public val ARPHRD_ETHER: UShort = 1u
 
-public val ARPHRD_EETHER: kotlin.UShort = 2u.toUShort()
+public val ARPHRD_EETHER: UShort = 2u
 
-public val ARPHRD_AX25: kotlin.UShort = 3u.toUShort()
+public val ARPHRD_AX25: UShort = 3u
 
-public val ARPHRD_PRONET: kotlin.UShort = 4u.toUShort()
+public val ARPHRD_PRONET: UShort = 4u
 
-public val ARPHRD_CHAOS: kotlin.UShort = 5u.toUShort()
+public val ARPHRD_CHAOS: UShort = 5u
 
-public val ARPHRD_IEEE802: kotlin.UShort = 6u.toUShort()
+public val ARPHRD_IEEE802: UShort = 6u
 
-public val ARPHRD_ARCNET: kotlin.UShort = 7u.toUShort()
+public val ARPHRD_ARCNET: UShort = 7u
 
-public val ARPHRD_APPLETLK: kotlin.UShort = 8u.toUShort()
+public val ARPHRD_APPLETLK: UShort = 8u
 
-public val ARPHRD_DLCI: kotlin.UShort = 15u.toUShort()
+public val ARPHRD_DLCI: UShort = 15u
 
-public val ARPHRD_ATM: kotlin.UShort = 19u.toUShort()
+public val ARPHRD_ATM: UShort = 19u
 
-public val ARPHRD_METRICOM: kotlin.UShort = 23u.toUShort()
+public val ARPHRD_METRICOM: UShort = 23u
 
-public val ARPHRD_IEEE1394: kotlin.UShort = 24u.toUShort()
+public val ARPHRD_IEEE1394: UShort = 24u
 
-public val ARPHRD_EUI64: kotlin.UShort = 27u.toUShort()
+public val ARPHRD_EUI64: UShort = 27u
 
-public val ARPHRD_INFINIBAND: kotlin.UShort = 32u.toUShort()
+public val ARPHRD_INFINIBAND: UShort = 32u
 
-public val ARPHRD_SLIP: kotlin.UShort = 256u.toUShort()
+public val ARPHRD_SLIP: UShort = 256u
 
-public val ARPHRD_CSLIP: kotlin.UShort = 257u.toUShort()
+public val ARPHRD_CSLIP: UShort = 257u
 
-public val ARPHRD_SLIP6: kotlin.UShort = 258u.toUShort()
+public val ARPHRD_SLIP6: UShort = 258u
 
-public val ARPHRD_CSLIP6: kotlin.UShort = 259u.toUShort()
+public val ARPHRD_CSLIP6: UShort = 259u
 
-public val ARPHRD_RSRVD: kotlin.UShort = 260u.toUShort()
+public val ARPHRD_RSRVD: UShort = 260u
 
-public val ARPHRD_ADAPT: kotlin.UShort = 264u.toUShort()
+public val ARPHRD_ADAPT: UShort = 264u
 
-public val ARPHRD_ROSE: kotlin.UShort = 270u.toUShort()
+public val ARPHRD_ROSE: UShort = 270u
 
-public val ARPHRD_X25: kotlin.UShort = 271u.toUShort()
+public val ARPHRD_X25: UShort = 271u
 
-public val ARPHRD_HWX25: kotlin.UShort = 272u.toUShort()
+public val ARPHRD_HWX25: UShort = 272u
 
-public val ARPHRD_CAN: kotlin.UShort = 280u.toUShort()
+public val ARPHRD_CAN: UShort = 280u
 
-public val ARPHRD_PPP: kotlin.UShort = 512u.toUShort()
+public val ARPHRD_PPP: UShort = 512u
 
-public val ARPHRD_CISCO: kotlin.UShort = 513u.toUShort()
+public val ARPHRD_CISCO: UShort = 513u
 
-public val ARPHRD_HDLC: kotlin.UShort = ARPHRD_CISCO
+public val ARPHRD_HDLC: UShort = ARPHRD_CISCO
 
-public val ARPHRD_LAPB: kotlin.UShort = 516u.toUShort()
+public val ARPHRD_LAPB: UShort = 516u
 
-public val ARPHRD_DDCMP: kotlin.UShort = 517u.toUShort()
+public val ARPHRD_DDCMP: UShort = 517u
 
-public val ARPHRD_RAWHDLC: kotlin.UShort = 518u.toUShort()
+public val ARPHRD_RAWHDLC: UShort = 518u
 
-public val ARPHRD_TUNNEL: kotlin.UShort = 768u.toUShort()
+public val ARPHRD_TUNNEL: UShort = 768u
 
-public val ARPHRD_TUNNEL6: kotlin.UShort = 769u.toUShort()
+public val ARPHRD_TUNNEL6: UShort = 769u
 
-public val ARPHRD_FRAD: kotlin.UShort = 770u.toUShort()
+public val ARPHRD_FRAD: UShort = 770u
 
-public val ARPHRD_SKIP: kotlin.UShort = 771u.toUShort()
+public val ARPHRD_SKIP: UShort = 771u
 
-public val ARPHRD_LOOPBACK: kotlin.UShort = 772u.toUShort()
+public val ARPHRD_LOOPBACK: UShort = 772u
 
-public val ARPHRD_LOCALTLK: kotlin.UShort = 773u.toUShort()
+public val ARPHRD_LOCALTLK: UShort = 773u
 
-public val ARPHRD_FDDI: kotlin.UShort = 774u.toUShort()
+public val ARPHRD_FDDI: UShort = 774u
 
-public val ARPHRD_BIF: kotlin.UShort = 775u.toUShort()
+public val ARPHRD_BIF: UShort = 775u
 
-public val ARPHRD_SIT: kotlin.UShort = 776u.toUShort()
+public val ARPHRD_SIT: UShort = 776u
 
-public val ARPHRD_IPDDP: kotlin.UShort = 777u.toUShort()
+public val ARPHRD_IPDDP: UShort = 777u
 
-public val ARPHRD_IPGRE: kotlin.UShort = 778u.toUShort()
+public val ARPHRD_IPGRE: UShort = 778u
 
-public val ARPHRD_PIMREG: kotlin.UShort = 779u.toUShort()
+public val ARPHRD_PIMREG: UShort = 779u
 
-public val ARPHRD_HIPPI: kotlin.UShort = 780u.toUShort()
+public val ARPHRD_HIPPI: UShort = 780u
 
-public val ARPHRD_ASH: kotlin.UShort = 781u.toUShort()
+public val ARPHRD_ASH: UShort = 781u
 
-public val ARPHRD_ECONET: kotlin.UShort = 782u.toUShort()
+public val ARPHRD_ECONET: UShort = 782u
 
-public val ARPHRD_IRDA: kotlin.UShort = 783u.toUShort()
+public val ARPHRD_IRDA: UShort = 783u
 
-public val ARPHRD_FCPP: kotlin.UShort = 784u.toUShort()
+public val ARPHRD_FCPP: UShort = 784u
 
-public val ARPHRD_FCAL: kotlin.UShort = 785u.toUShort()
+public val ARPHRD_FCAL: UShort = 785u
 
-public val ARPHRD_FCPL: kotlin.UShort = 786u.toUShort()
+public val ARPHRD_FCPL: UShort = 786u
 
-public val ARPHRD_FCFABRIC: kotlin.UShort = 787u.toUShort()
+public val ARPHRD_FCFABRIC: UShort = 787u
 
-public val ARPHRD_IEEE802_TR: kotlin.UShort = 800u.toUShort()
+public val ARPHRD_IEEE802_TR: UShort = 800u
 
-public val ARPHRD_IEEE80211: kotlin.UShort = 801u.toUShort()
+public val ARPHRD_IEEE80211: UShort = 801u
 
-public val ARPHRD_IEEE80211_PRISM: kotlin.UShort = 802u.toUShort()
+public val ARPHRD_IEEE80211_PRISM: UShort = 802u
 
-public val ARPHRD_IEEE80211_RADIOTAP: kotlin.UShort = 803u.toUShort()
+public val ARPHRD_IEEE80211_RADIOTAP: UShort = 803u
 
-public val ARPHRD_IEEE802154: kotlin.UShort = 804u.toUShort()
+public val ARPHRD_IEEE802154: UShort = 804u
 
-public val ARPHRD_VOID: kotlin.UShort = 0xFFFFu.toUShort()
+public val ARPHRD_VOID: UShort = 0xFFFFu
 
-public val ARPHRD_NONE: kotlin.UShort = 0xFFFEu.toUShort()
+public val ARPHRD_NONE: UShort = 0xFFFEu
 
 // bits/posix1Lim.h
 public val POSIX_AIO_LISTIO_MAX: Int = 2
@@ -1546,13 +1546,13 @@ public val TTYDEF_SPEED: TcflagT = 9600u
 
 public val CEOL: UByte = 0u.toUByte()
 
-public val CERASE: UByte = 127u.toUByte()
+public val CERASE: UByte = 127u
 
-public val CMIN: UByte = 1u.toUByte()
+public val CMIN: UByte = 1u
 
-public val CQUIT: UByte = 28u.toUByte()
+public val CQUIT: UByte = 28u
 
-public val CTIME: UByte = 0u.toUByte()
+public val CTIME: UByte = 0u
 
 public val CBRK: UByte = 0u.toUByte()
 
@@ -1689,79 +1689,79 @@ public val SIG_UNBLOCK: CInt = 2
 public val SIG_SETMASK: CInt = 3
 
 // bits/sigcontext.h
-public val FPC_IE: kotlin.UShort = 1u.toUShort()
+public val FPC_IE: UShort = 1u
 
-public val FPC_IM: kotlin.UShort = 1u.toUShort()
+public val FPC_IM: UShort = 1u
 
-public val FPC_DE: kotlin.UShort = 2u.toUShort()
+public val FPC_DE: UShort = 2u
 
-public val FPC_DM: kotlin.UShort = 2u.toUShort()
+public val FPC_DM: UShort = 2u
 
-public val FPC_ZE: kotlin.UShort = 4u.toUShort()
+public val FPC_ZE: UShort = 4u
 
-public val FPC_ZM: kotlin.UShort = 4u.toUShort()
+public val FPC_ZM: UShort = 4u
 
-public val FPC_OE: kotlin.UShort = 8u.toUShort()
+public val FPC_OE: UShort = 8u
 
-public val FPC_OM: kotlin.UShort = 8u.toUShort()
+public val FPC_OM: UShort = 8u
 
-public val FPC_UE: kotlin.UShort = 16u.toUShort()
+public val FPC_UE: UShort = 16u
 
-public val FPC_PE: kotlin.UShort = 32u.toUShort()
+public val FPC_PE: UShort = 32u
 
-public val FPC_PC: kotlin.UShort = 768u.toUShort()
+public val FPC_PC: UShort = 768u
 
-public val FPC_PC_24: kotlin.UShort = 0u.toUShort()
+public val FPC_PC_24: UShort = 0u
 
-public val FPC_PC_53: kotlin.UShort = 512u.toUShort()
+public val FPC_PC_53: UShort = 512u
 
-public val FPC_PC_64: kotlin.UShort = 768u.toUShort()
+public val FPC_PC_64: UShort = 768u
 
-public val FPC_RC: kotlin.UShort = 3072u.toUShort()
+public val FPC_RC: UShort = 3072u
 
-public val FPC_RC_RN: kotlin.UShort = 0u.toUShort()
+public val FPC_RC_RN: UShort = 0u
 
-public val FPC_RC_RD: kotlin.UShort = 1024u.toUShort()
+public val FPC_RC_RD: UShort = 1024u
 
-public val FPC_RC_RU: kotlin.UShort = 2048u.toUShort()
+public val FPC_RC_RU: UShort = 2048u
 
-public val FPC_RC_CHOP: kotlin.UShort = 3072u.toUShort()
+public val FPC_RC_CHOP: UShort = 3072u
 
-public val FPC_IC: kotlin.UShort = 4096u.toUShort()
+public val FPC_IC: UShort = 4096u
 
-public val FPC_IC_PROJ: kotlin.UShort = 0u.toUShort()
+public val FPC_IC_PROJ: UShort = 0u
 
-public val FPC_IC_AFF: kotlin.UShort = 4096u.toUShort()
+public val FPC_IC_AFF: UShort = 4096u
 
-public val FPS_IE: kotlin.UShort = 1u.toUShort()
+public val FPS_IE: UShort = 1u
 
-public val FPS_DE: kotlin.UShort = 2u.toUShort()
+public val FPS_DE: UShort = 2u
 
-public val FPS_ZE: kotlin.UShort = 4u.toUShort()
+public val FPS_ZE: UShort = 4u
 
-public val FPS_OE: kotlin.UShort = 8u.toUShort()
+public val FPS_OE: UShort = 8u
 
-public val FPS_UE: kotlin.UShort = 16u.toUShort()
+public val FPS_UE: UShort = 16u
 
-public val FPS_PE: kotlin.UShort = 32u.toUShort()
+public val FPS_PE: UShort = 32u
 
-public val FPS_SF: kotlin.UShort = 64u.toUShort()
+public val FPS_SF: UShort = 64u
 
-public val FPS_ES: kotlin.UShort = 128u.toUShort()
+public val FPS_ES: UShort = 128u
 
-public val FPS_C0: kotlin.UShort = 256u.toUShort()
+public val FPS_C0: UShort = 256u
 
-public val FPS_C1: kotlin.UShort = 512u.toUShort()
+public val FPS_C1: UShort = 512u
 
-public val FPS_C2: kotlin.UShort = 1024u.toUShort()
+public val FPS_C2: UShort = 1024u
 
-public val FPS_TOS: kotlin.UShort = 14336u.toUShort()
+public val FPS_TOS: UShort = 14336u
 
-public val FPS_TOS_SHIFT: kotlin.UShort = 11u.toUShort()
+public val FPS_TOS_SHIFT: UShort = 11u
 
-public val FPS_C3: kotlin.UShort = 16384u.toUShort()
+public val FPS_C3: UShort = 16384u
 
-public val FPS_BUSY: kotlin.UShort = 32768u.toUShort()
+public val FPS_BUSY: UShort = 32768u
 
 public val FPE_INTOVF_TRAP: CInt = 1
 
@@ -2757,11 +2757,11 @@ public val INT16_MAX: Short = 32767
 
 public val INT32_MAX: Int = 2147483647
 
-public val UINT8_MAX: UByte = 255u.toUByte()
+public val UINT8_MAX: UByte = 255u
 
-public val UINT16_MAX: kotlin.UShort = 65535u.toUShort()
+public val UINT16_MAX: UShort = 65535u
 
-public val UINT32_MAX: kotlin.UInt = 4294967295u
+public val UINT32_MAX: UInt = 4294967295u
 
 public val INT_LEAST8_MIN: IntLeast8T = (-128).toByte()
 
@@ -2775,9 +2775,9 @@ public val INT_LEAST16_MAX: IntLeast16T = 32767
 
 public val INT_LEAST32_MAX: IntLeast32T = 2147483647
 
-public val UINT_LEAST8_MAX: UintLeast8T = 255u.toUByte()
+public val UINT_LEAST8_MAX: UintLeast8T = 255u
 
-public val UINT_LEAST16_MAX: UintLeast16T = 65535u.toUShort()
+public val UINT_LEAST16_MAX: UintLeast16T = 65535u
 
 public val UINT_LEAST32_MAX: UintLeast32T = 4294967295u
 
@@ -2793,7 +2793,7 @@ public val INT_FAST16_MAX: IntFast16T = 2147483647L
 
 public val INT_FAST32_MAX: IntFast32T = 2147483647L
 
-public val UINT_FAST8_MAX: UintFast8T = 255u.toUByte()
+public val UINT_FAST8_MAX: UintFast8T = 255u
 
 public val UINT_FAST16_MAX: UintFast16T = 4294967295uL
 
@@ -2885,43 +2885,43 @@ public val WCHAR_WIDTH: Int = 32
 
 public val WINT_WIDTH: Int = 32
 
-public val TH_FIN: UByte = 1u.toUByte()
+public val TH_FIN: UByte = 1u
 
-public val TH_SYN: UByte = 2u.toUByte()
+public val TH_SYN: UByte = 2u
 
-public val TH_RST: UByte = 4u.toUByte()
+public val TH_RST: UByte = 4u
 
-public val TH_PUSH: UByte = 8u.toUByte()
+public val TH_PUSH: UByte = 8u
 
-public val TH_ACK: UByte = 16u.toUByte()
+public val TH_ACK: UByte = 16u
 
-public val TH_URG: UByte = 32u.toUByte()
+public val TH_URG: UByte = 32u
 
-public val TCPOPT_EOL: UByte = 0u.toUByte()
+public val TCPOPT_EOL: UByte = 0u
 
-public val TCPOPT_NOP: UByte = 1u.toUByte()
+public val TCPOPT_NOP: UByte = 1u
 
-public val TCPOPT_MAXSEG: UByte = 2u.toUByte()
+public val TCPOPT_MAXSEG: UByte = 2u
 
-public val TCPOLEN_MAXSEG: UByte = 4u.toUByte()
+public val TCPOLEN_MAXSEG: UByte = 4u
 
-public val TCPOPT_WINDOW: UByte = 3u.toUByte()
+public val TCPOPT_WINDOW: UByte = 3u
 
-public val TCPOLEN_WINDOW: UByte = 3u.toUByte()
+public val TCPOLEN_WINDOW: UByte = 3u
 
-public val TCPOPT_SACK_PERMITTED: UByte = 4u.toUByte()
+public val TCPOPT_SACK_PERMITTED: UByte = 4u
 
-public val TCPOLEN_SACK_PERMITTED: UByte = 2u.toUByte()
+public val TCPOLEN_SACK_PERMITTED: UByte = 2u
 
-public val TCPOPT_SACK: UByte = 5u.toUByte()
+public val TCPOPT_SACK: UByte = 5u
 
-public val TCPOPT_TIMESTAMP: UByte = 8u.toUByte()
+public val TCPOPT_TIMESTAMP: UByte = 8u
 
-public val TCPOLEN_TIMESTAMP: UByte = 10u.toUByte()
+public val TCPOLEN_TIMESTAMP: UByte = 10u
 
-public val TCPOLEN_TSTAMP_APPA: UByte = 12u.toUByte()
+public val TCPOLEN_TSTAMP_APPA: UByte = 12u
 
-public val TCPOPT_TSTAMP_HDR: kotlin.UInt = 16844810u
+public val TCPOPT_TSTAMP_HDR: UInt = 16844810u
 
 public val TCP_MSS: Int = 512
 
@@ -2929,17 +2929,17 @@ public val TCP_MAXWIN: Int = 65535
 
 public val TCP_MAX_WINSHIFT: Int = 14
 
-public val TCPI_OPT_TIMESTAMPS: UByte = 1u.toUByte()
+public val TCPI_OPT_TIMESTAMPS: UByte = 1u
 
-public val TCPI_OPT_SACK: UByte = 2u.toUByte()
+public val TCPI_OPT_SACK: UByte = 2u
 
-public val TCPI_OPT_WSCALE: UByte = 4u.toUByte()
+public val TCPI_OPT_WSCALE: UByte = 4u
 
-public val TCPI_OPT_ECN: UByte = 8u.toUByte()
+public val TCPI_OPT_ECN: UByte = 8u
 
-public val TCPI_OPT_ECN_SEEN: UByte = 16u.toUByte()
+public val TCPI_OPT_ECN_SEEN: UByte = 16u
 
-public val TCPI_OPT_SYN_DATA: UByte = 32u.toUByte()
+public val TCPI_OPT_SYN_DATA: UByte = 32u
 
 public val TCP_MD5SIG_MAXKEYLEN: Int = 80
 

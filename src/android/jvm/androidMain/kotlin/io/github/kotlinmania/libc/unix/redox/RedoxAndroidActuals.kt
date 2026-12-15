@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.redox
 
@@ -8,7 +8,6 @@ import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -293,11 +292,11 @@ public actual fun memalign(align: SizeT, size: SizeT): MutPtr =
 public actual fun getnameinfo(addr: ConstPtr, addrlen: SocklenT, host: MutPtr, hostlen: SocklenT, serv: MutPtr, servlen: SocklenT, flags: CInt): CInt =
     UnixRedoxJniBridge.libcUnixRedoxGetnameinfo(addr.rawAddress, addrlen.toInt(), host.rawAddress, hostlen.toInt(), serv.rawAddress, servlen.toInt(), flags)
 
-public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxPthreadAtfork((prepare?.rawAddress ?: 0L), (parent?.rawAddress ?: 0L), (child?.rawAddress ?: 0L))
+public actual fun pthreadAtfork(prepare: SigactionSaRestorerCallback?, parent: SigactionSaRestorerCallback?, child: SigactionSaRestorerCallback?): CInt =
+    UnixRedoxJniBridge.libcUnixRedoxPthreadAtfork(0L, 0L, 0L)
 
-public actual fun pthreadCreate(tid: MutPtr, attr: ConstPtr, start: CFnPtr, arg: MutPtr): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxPthreadCreate(tid.rawAddress, attr.rawAddress, start.rawAddress, arg.rawAddress)
+public actual fun pthreadCreate(tid: MutPtr, attr: ConstPtr, start: PthreadCreateStartCallback, arg: MutPtr): CInt =
+    UnixRedoxJniBridge.libcUnixRedoxPthreadCreate(tid.rawAddress, attr.rawAddress, 0L, arg.rawAddress)
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
     UnixRedoxJniBridge.libcUnixRedoxPthreadCondattrSetclock(attr.rawAddress, clockId)

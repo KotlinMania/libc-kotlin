@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.bsd.freebsdlike
 
@@ -190,11 +190,9 @@ import io.github.kotlinmania.libc.unix.bsd.freebsdlike.cinterop.libcUnixBsdFreeb
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.ClockidT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.MqdT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.freebsd11.DevT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
-import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
@@ -235,7 +233,7 @@ public actual fun clockGetcpuclockid(pid: PidT, clkId: MutPtr): CInt =
     libcUnixBsdFreebsdlikeClockGetcpuclockid(pid, clkId.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadGetcpuclockid(thread: PthreadT, clkId: MutPtr): CInt =
-    libcUnixBsdFreebsdlikePthreadGetcpuclockid(thread, clkId.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePthreadGetcpuclockid(thread.toLong().toCPointer<ByteVar>(), clkId.rawAddress.toCPointer<ByteVar>())
 
 public actual fun dirfd(dirp: MutPtr): CInt =
     libcUnixBsdFreebsdlikeDirfd(dirp.rawAddress.toCPointer<ByteVar>())
@@ -338,7 +336,7 @@ public actual fun preadv(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): S
     libcUnixBsdFreebsdlikePreadv(fd, iov.rawAddress.toCPointer<ByteVar>(), iovcnt, offset)
 
 public actual fun pthreadAttrGetNp(tid: PthreadT, attr: MutPtr): CInt =
-    libcUnixBsdFreebsdlikePthreadAttrGetNp(tid, attr.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePthreadAttrGetNp(tid.toLong().toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadAttrGetguardsize(attr: ConstPtr, guardsize: MutPtr): CInt =
     libcUnixBsdFreebsdlikePthreadAttrGetguardsize(attr.rawAddress.toCPointer<ByteVar>(), guardsize.rawAddress.toCPointer<ByteVar>())
@@ -401,24 +399,24 @@ public actual fun pthreadBarrierWait(barrier: MutPtr): CInt =
     libcUnixBsdFreebsdlikePthreadBarrierWait(barrier.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadGetNameNp(tid: PthreadT, name: MutPtr, len: SizeT) {
-    libcUnixBsdFreebsdlikePthreadGetNameNp(tid, name.rawAddress.toCPointer<ByteVar>(), len)
+    libcUnixBsdFreebsdlikePthreadGetNameNp(tid.toLong().toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), len)
 }
 
 public actual fun pthreadSetNameNp(tid: PthreadT, name: ConstPtr) {
-    libcUnixBsdFreebsdlikePthreadSetNameNp(tid, name.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePthreadSetNameNp(tid.toLong().toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun pthreadGetnameNp(thread: PthreadT, buffer: MutPtr, length: SizeT): CInt =
-    libcUnixBsdFreebsdlikePthreadGetnameNp(thread, buffer.rawAddress.toCPointer<ByteVar>(), length)
+    libcUnixBsdFreebsdlikePthreadGetnameNp(thread.toLong().toCPointer<ByteVar>(), buffer.rawAddress.toCPointer<ByteVar>(), length)
 
 public actual fun pthreadSetnameNp(thread: PthreadT, name: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikePthreadSetnameNp(thread, name.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePthreadSetnameNp(thread.toLong().toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadSetschedparam(native: PthreadT, policy: CInt, param: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikePthreadSetschedparam(native, policy, param.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePthreadSetschedparam(native.toLong().toCPointer<ByteVar>(), policy, param.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadGetschedparam(native: PthreadT, policy: MutPtr, param: MutPtr): CInt =
-    libcUnixBsdFreebsdlikePthreadGetschedparam(native, policy.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePthreadGetschedparam(native.toLong().toCPointer<ByteVar>(), policy.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>())
 
 public actual fun ptrace(request: CInt, pid: PidT, addr: MutPtr, data: CInt): CInt =
     libcUnixBsdFreebsdlikePtrace(request, pid, addr.rawAddress.toCPointer<ByteVar>(), data)
@@ -514,8 +512,8 @@ public actual fun ntpAdjtime(buf: MutPtr): CInt =
 public actual fun ntpGettime(buf: MutPtr): CInt =
     libcUnixBsdFreebsdlikeNtpGettime(buf.rawAddress.toCPointer<ByteVar>())
 
-public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeDlIteratePhdr((callback?.rawAddress ?: 0L).toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>())
+public actual fun dlIteratePhdr(callback: DlIteratePhdrCallbackCallback?, data: MutPtr): CInt =
+    libcUnixBsdFreebsdlikeDlIteratePhdr(0L.toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>())
 
 public actual fun iconvOpen(tocode: ConstPtr, fromcode: ConstPtr): IconvT =
     MutPtr(libcUnixBsdFreebsdlikeIconvOpen(tocode.rawAddress.toCPointer<ByteVar>(), fromcode.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)

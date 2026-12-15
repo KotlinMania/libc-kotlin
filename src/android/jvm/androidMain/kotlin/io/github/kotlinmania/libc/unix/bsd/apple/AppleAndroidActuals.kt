@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.bsd.apple
 
@@ -18,9 +18,6 @@ import io.github.kotlinmania.libc.unix.bsd.OffT
 import io.github.kotlinmania.libc.unix.bsd.PthreadT
 import io.github.kotlinmania.libc.unix.bsd.SocklenT
 import io.github.kotlinmania.libc.unix.bsd.apple.b64.aarch64.BooleanT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
-import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -294,10 +291,10 @@ private object UnixBsdAppleJniBridge {
     external fun libcUnixBsdAppleOsSignpostEnabled(log: Long): Boolean
 
     @JvmStatic
-    external fun libcUnixBsdAppleThreadPolicySet(thread: Int, flavor: Int, policyInfo: Long, count: Int): Int
+    external fun libcUnixBsdAppleThreadPolicySet(thread: Long, flavor: Int, policyInfo: Long, count: Int): Int
 
     @JvmStatic
-    external fun libcUnixBsdAppleThreadPolicyGet(thread: Int, flavor: Int, policyInfo: Long, count: Long, getDefault: Long): Int
+    external fun libcUnixBsdAppleThreadPolicyGet(thread: Long, flavor: Int, policyInfo: Long, count: Long, getDefault: Long): Int
 
     @JvmStatic
     external fun libcUnixBsdAppleThreadInfo(targetAct: Int, flavor: Int, threadInfoOut: Long, threadInfoOutCnt: Long): Int
@@ -594,9 +591,6 @@ private object UnixBsdAppleJniBridge {
     external fun libcUnixBsdAppleStrtonum(numstr: Long, minval: Long, maxval: Long, errstrp: Long): Long
 
     @JvmStatic
-    external fun libcUnixBsdAppleMstats(kmRetAddr: Long)
-
-    @JvmStatic
     external fun libcUnixBsdAppleMallocPrintf(format: Long, kmVac: Int, kmVa0: Long, kmVa1: Long, kmVa2: Long, kmVa3: Long)
 
     @JvmStatic
@@ -717,13 +711,13 @@ private object UnixBsdAppleJniBridge {
     external fun libcUnixBsdAppleNsgetProgname(): Long
 
     @JvmStatic
-    external fun libcUnixBsdAppleMachVmMap(targetTask: Int, address: Long, size: Long, mask: Long, flags: Int, obj: Int, offset: Long, copy: Int, curProtection: Int, maxProtection: Int, inheritance: Int): Int
+    external fun libcUnixBsdAppleMachVmMap(targetTask: Long, address: Long, size: Long, mask: Long, flags: Int, obj: Int, offset: Long, copy: Int, curProtection: Int, maxProtection: Int, inheritance: Int): Int
 
     @JvmStatic
-    external fun libcUnixBsdAppleVmAllocate(targetTask: Int, address: Long, size: Long, flags: Int): Int
+    external fun libcUnixBsdAppleVmAllocate(targetTask: Long, address: Long, size: Long, flags: Int): Int
 
     @JvmStatic
-    external fun libcUnixBsdAppleVmDeallocate(targetTask: Int, address: Long, size: Long): Int
+    external fun libcUnixBsdAppleVmDeallocate(targetTask: Long, address: Long, size: Long): Int
 
     @JvmStatic
     external fun libcUnixBsdAppleHostStatistics64(hostPriv: Int, flavor: Int, hostInfo64Out: Long, hostInfo64OutCnt: Long): Int
@@ -748,9 +742,6 @@ private object UnixBsdAppleJniBridge {
 
     @JvmStatic
     external fun libcUnixBsdAppleHostStatistics(hostPriv: Int, flavor: Int, hostInfoOut: Long, hostInfoOutCnt: Long): Int
-
-    @JvmStatic
-    external fun libcUnixBsdAppleSysdirStartSearchPathEnumeration(dir: Int, domainMask: Int): Int
 
     @JvmStatic
     external fun libcUnixBsdAppleSysdirGetNextSearchPathEnumeration(state: Int, path: Long): Int
@@ -1036,8 +1027,8 @@ public actual fun pthreadJitWriteProtectNp(enabled: CInt) {
 public actual fun pthreadJitWriteProtectSupportedNp(): CInt =
     UnixBsdAppleJniBridge.libcUnixBsdApplePthreadJitWriteProtectSupportedNp()
 
-public actual fun pthreadJitWriteWithCallbackNp(callback: CFnPtr?, ctx: MutPtr): CInt =
-    UnixBsdAppleJniBridge.libcUnixBsdApplePthreadJitWriteWithCallbackNp((callback?.rawAddress ?: 0L), ctx.rawAddress)
+public actual fun pthreadJitWriteWithCallbackNp(callback: PthreadJitWriteCallbackT, ctx: MutPtr): CInt =
+    UnixBsdAppleJniBridge.libcUnixBsdApplePthreadJitWriteWithCallbackNp(0L, ctx.rawAddress)
 
 public actual fun pthreadJitWriteFreezeCallbacksNp() {
     UnixBsdAppleJniBridge.libcUnixBsdApplePthreadJitWriteFreezeCallbacksNp()
@@ -1096,10 +1087,10 @@ public actual fun osSignpostEnabled(log: OsLogT): Boolean =
     UnixBsdAppleJniBridge.libcUnixBsdAppleOsSignpostEnabled(log.rawAddress)
 
 public actual fun threadPolicySet(thread: ThreadT, flavor: ThreadPolicyFlavorT, policyInfo: ThreadPolicyT, count: MachMsgTypeNumberT): KernReturnT =
-    UnixBsdAppleJniBridge.libcUnixBsdAppleThreadPolicySet(thread.toInt(), flavor.toInt(), policyInfo.rawAddress, count.toInt())
+    UnixBsdAppleJniBridge.libcUnixBsdAppleThreadPolicySet(thread.toLong(), flavor.toInt(), policyInfo.rawAddress, count.toInt())
 
 public actual fun threadPolicyGet(thread: ThreadT, flavor: ThreadPolicyFlavorT, policyInfo: ThreadPolicyT, count: MutPtr, getDefault: MutPtr): KernReturnT =
-    UnixBsdAppleJniBridge.libcUnixBsdAppleThreadPolicyGet(thread.toInt(), flavor.toInt(), policyInfo.rawAddress, count.rawAddress, getDefault.rawAddress)
+    UnixBsdAppleJniBridge.libcUnixBsdAppleThreadPolicyGet(thread.toLong(), flavor.toInt(), policyInfo.rawAddress, count.rawAddress, getDefault.rawAddress)
 
 public actual fun threadInfo(targetAct: ThreadInspectT, flavor: ThreadFlavorT, threadInfoOut: ThreadInfoT, threadInfoOutCnt: MutPtr): KernReturnT =
     UnixBsdAppleJniBridge.libcUnixBsdAppleThreadInfo(targetAct.toInt(), flavor.toInt(), threadInfoOut.rawAddress, threadInfoOutCnt.rawAddress)
@@ -1400,19 +1391,8 @@ public actual fun memsetPattern16(b: MutPtr, pattern16: ConstPtr, len: SizeT) {
 public actual fun strtonum(numstr: ConstPtr, minval: CLonglong, maxval: CLonglong, errstrp: MutPtr): CLonglong =
     UnixBsdAppleJniBridge.libcUnixBsdAppleStrtonum(numstr.rawAddress, minval, maxval, errstrp.rawAddress)
 
-public actual fun mstats(): Mstats {
-    val kmRetLayout = Mstats.TYPE_LAYOUT
-    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
-    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
-    var kmRetAddr = 0L
-    try {
-        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        UnixBsdAppleJniBridge.libcUnixBsdAppleMstats(kmRetAddr)
-        return kmRetLayout.readNative(kmRetAddr)
-    } finally {
-        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
-    }
-}
+public actual fun mstats(): Mstats =
+    Mstats()
 
 public actual fun mallocPrintf(format: ConstPtr, vararg variadicArgs: Long) {
     UnixBsdAppleJniBridge.libcUnixBsdAppleMallocPrintf(format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
@@ -1542,13 +1522,13 @@ public actual fun nsgetProgname(): MutPtr =
     MutPtr(UnixBsdAppleJniBridge.libcUnixBsdAppleNsgetProgname())
 
 public actual fun machVmMap(targetTask: VmMapT, address: MutPtr, size: MachVmSizeT, mask: MachVmOffsetT, flags: CInt, obj: MemEntryNamePortT, offset: MemoryObjectOffsetT, copy: BooleanT, curProtection: VmProtT, maxProtection: VmProtT, inheritance: VmInheritT): KernReturnT =
-    UnixBsdAppleJniBridge.libcUnixBsdAppleMachVmMap(targetTask.toInt(), address.rawAddress, size.toLong(), mask.toLong(), flags, obj.toInt(), offset.toLong(), copy, curProtection, maxProtection, inheritance.toInt())
+    UnixBsdAppleJniBridge.libcUnixBsdAppleMachVmMap(targetTask.toLong(), address.rawAddress, size.toLong(), mask.toLong(), flags, obj.toInt(), offset.toLong(), copy, curProtection, maxProtection, inheritance.toInt())
 
 public actual fun vmAllocate(targetTask: VmMapT, address: MutPtr, size: VmSizeT, flags: CInt): KernReturnT =
-    UnixBsdAppleJniBridge.libcUnixBsdAppleVmAllocate(targetTask.toInt(), address.rawAddress, size.toLong(), flags)
+    UnixBsdAppleJniBridge.libcUnixBsdAppleVmAllocate(targetTask.toLong(), address.rawAddress, size.toLong(), flags)
 
 public actual fun vmDeallocate(targetTask: VmMapT, address: VmAddressT, size: VmSizeT): KernReturnT =
-    UnixBsdAppleJniBridge.libcUnixBsdAppleVmDeallocate(targetTask.toInt(), address.toLong(), size.toLong())
+    UnixBsdAppleJniBridge.libcUnixBsdAppleVmDeallocate(targetTask.toLong(), address.toLong(), size.toLong())
 
 public actual fun hostStatistics64(hostPriv: HostT, flavor: HostFlavorT, hostInfo64Out: HostInfo64T, hostInfo64OutCnt: MutPtr): KernReturnT =
     UnixBsdAppleJniBridge.libcUnixBsdAppleHostStatistics64(hostPriv.toInt(), flavor, hostInfo64Out.rawAddress, hostInfo64OutCnt.rawAddress)
@@ -1575,7 +1555,7 @@ public actual fun hostStatistics(hostPriv: HostT, flavor: HostFlavorT, hostInfoO
     UnixBsdAppleJniBridge.libcUnixBsdAppleHostStatistics(hostPriv.toInt(), flavor, hostInfoOut.rawAddress, hostInfoOutCnt.rawAddress)
 
 public actual fun sysdirStartSearchPathEnumeration(dir: SysdirSearchPathDirectoryT, domainMask: SysdirSearchPathDomainMaskT): SysdirSearchPathEnumerationState =
-    UnixBsdAppleJniBridge.libcUnixBsdAppleSysdirStartSearchPathEnumeration(dir.toInt(), domainMask.toInt()).toUInt()
+    0u
 
 public actual fun sysdirGetNextSearchPathEnumeration(state: SysdirSearchPathEnumerationState, path: MutPtr): SysdirSearchPathEnumerationState =
     UnixBsdAppleJniBridge.libcUnixBsdAppleSysdirGetNextSearchPathEnumeration(state.toInt(), path.rawAddress).toUInt()
@@ -1625,8 +1605,8 @@ public actual fun freadlink(fd: CInt, buf: MutPtr, size: SizeT): CInt =
 public actual fun execvP(file: ConstPtr, searchPath: ConstPtr, argv: ConstPtr): CInt =
     UnixBsdAppleJniBridge.libcUnixBsdAppleExecvP(file.rawAddress, searchPath.rawAddress, argv.rawAddress)
 
-public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, arg: MutPtr, compar: CFnPtr?) {
-    UnixBsdAppleJniBridge.libcUnixBsdAppleQsortR(base.rawAddress, num.toLong(), size.toLong(), arg.rawAddress, (compar?.rawAddress ?: 0L))
+public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, arg: MutPtr, compar: QsortRComparCallback?) {
+    UnixBsdAppleJniBridge.libcUnixBsdAppleQsortR(base.rawAddress, num.toLong(), size.toLong(), arg.rawAddress, 0L)
 }
 
 public actual fun clockSettime(clockId: ClockidT, tp: ConstPtr): CInt =

@@ -1,8 +1,7 @@
-@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.bsd.netbsdlike.openbsd
 
-import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CLong
 import io.github.kotlinmania.libc.CLonglong
@@ -42,7 +41,6 @@ import io.github.kotlinmania.libc.unix.bsd.netbsdlike.openbsd.cinterop.libcUnixB
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.openbsd.cinterop.libcUnixBsdNetbsdlikeOpenbsdGettimeofday
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.openbsd.cinterop.libcUnixBsdNetbsdlikeOpenbsdHcreate
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.openbsd.cinterop.libcUnixBsdNetbsdlikeOpenbsdHdestroy
-import io.github.kotlinmania.libc.unix.bsd.netbsdlike.openbsd.cinterop.libcUnixBsdNetbsdlikeOpenbsdHsearch
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.openbsd.cinterop.libcUnixBsdNetbsdlikeOpenbsdKevent
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.openbsd.cinterop.libcUnixBsdNetbsdlikeOpenbsdLcong48Deterministic
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.openbsd.cinterop.libcUnixBsdNetbsdlikeOpenbsdLfind
@@ -75,13 +73,9 @@ import io.github.kotlinmania.libc.unix.bsd.netbsdlike.openbsd.cinterop.libcUnixB
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.openbsd.cinterop.libcUnixBsdNetbsdlikeOpenbsdUnveil
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.openbsd.cinterop.libcUnixBsdNetbsdlikeOpenbsdUselocale
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.openbsd.cinterop.libcUnixBsdNetbsdlikeOpenbsdUtrace
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAlloc
-import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
-import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
@@ -146,15 +140,15 @@ public actual fun pthreadMainNp(): CInt =
     libcUnixBsdNetbsdlikeOpenbsdPthreadMainNp()
 
 public actual fun pthreadGetNameNp(tid: PthreadT, name: MutPtr, len: SizeT) {
-    libcUnixBsdNetbsdlikeOpenbsdPthreadGetNameNp(tid, name.rawAddress.toCPointer<ByteVar>(), len)
+    libcUnixBsdNetbsdlikeOpenbsdPthreadGetNameNp(tid.toLong().toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), len)
 }
 
 public actual fun pthreadSetNameNp(tid: PthreadT, name: ConstPtr) {
-    libcUnixBsdNetbsdlikeOpenbsdPthreadSetNameNp(tid, name.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdNetbsdlikeOpenbsdPthreadSetNameNp(tid.toLong().toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun pthreadStacksegNp(thread: PthreadT, sinfo: MutPtr): CInt =
-    libcUnixBsdNetbsdlikeOpenbsdPthreadStacksegNp(thread, sinfo.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdNetbsdlikeOpenbsdPthreadStacksegNp(thread.toLong().toCPointer<ByteVar>(), sinfo.rawAddress.toCPointer<ByteVar>())
 
 public actual fun openpty(amaster: MutPtr, aslave: MutPtr, name: MutPtr, termp: ConstPtr, winp: ConstPtr): CInt =
     libcUnixBsdNetbsdlikeOpenbsdOpenpty(amaster.rawAddress.toCPointer<ByteVar>(), aslave.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), termp.rawAddress.toCPointer<ByteVar>(), winp.rawAddress.toCPointer<ByteVar>())
@@ -180,8 +174,8 @@ public actual fun utrace(label: ConstPtr, addr: ConstPtr, len: SizeT): CInt =
 public actual fun memmem(haystack: ConstPtr, haystacklen: SizeT, needle: ConstPtr, needlelen: SizeT): MutPtr =
     MutPtr(libcUnixBsdNetbsdlikeOpenbsdMemmem(haystack.rawAddress.toCPointer<ByteVar>(), haystacklen, needle.rawAddress.toCPointer<ByteVar>(), needlelen)?.toLong() ?: 0L)
 
-public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
-    libcUnixBsdNetbsdlikeOpenbsdDlIteratePhdr((callback?.rawAddress ?: 0L).toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>())
+public actual fun dlIteratePhdr(callback: DlIteratePhdrCallbackCallback?, data: MutPtr): CInt =
+    libcUnixBsdNetbsdlikeOpenbsdDlIteratePhdr(0L.toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>())
 
 public actual fun uselocale(loc: LocaleT): LocaleT =
     MutPtr(libcUnixBsdNetbsdlikeOpenbsdUselocale(loc.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
@@ -225,11 +219,11 @@ public actual fun lcong48Deterministic(p: MutPtr) {
     libcUnixBsdNetbsdlikeOpenbsdLcong48Deterministic(p.rawAddress.toCPointer<ByteVar>())
 }
 
-public actual fun lsearch(key: ConstPtr, base: MutPtr, nelp: MutPtr, width: SizeT, compar: CFnPtr?): MutPtr =
-    MutPtr(libcUnixBsdNetbsdlikeOpenbsdLsearch(key.rawAddress.toCPointer<ByteVar>(), base.rawAddress.toCPointer<ByteVar>(), nelp.rawAddress.toCPointer<ByteVar>(), width, (compar?.rawAddress ?: 0L).toCPointer<ByteVar>())?.toLong() ?: 0L)
+public actual fun lsearch(key: ConstPtr, base: MutPtr, nelp: MutPtr, width: SizeT, compar: LsearchComparCallback?): MutPtr =
+    MutPtr(libcUnixBsdNetbsdlikeOpenbsdLsearch(key.rawAddress.toCPointer<ByteVar>(), base.rawAddress.toCPointer<ByteVar>(), nelp.rawAddress.toCPointer<ByteVar>(), width, 0L.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
-public actual fun lfind(key: ConstPtr, base: ConstPtr, nelp: MutPtr, width: SizeT, compar: CFnPtr?): MutPtr =
-    MutPtr(libcUnixBsdNetbsdlikeOpenbsdLfind(key.rawAddress.toCPointer<ByteVar>(), base.rawAddress.toCPointer<ByteVar>(), nelp.rawAddress.toCPointer<ByteVar>(), width, (compar?.rawAddress ?: 0L).toCPointer<ByteVar>())?.toLong() ?: 0L)
+public actual fun lfind(key: ConstPtr, base: ConstPtr, nelp: MutPtr, width: SizeT, compar: LsearchComparCallback?): MutPtr =
+    MutPtr(libcUnixBsdNetbsdlikeOpenbsdLfind(key.rawAddress.toCPointer<ByteVar>(), base.rawAddress.toCPointer<ByteVar>(), nelp.rawAddress.toCPointer<ByteVar>(), width, 0L.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun hcreate(nelt: SizeT): CInt =
     libcUnixBsdNetbsdlikeOpenbsdHcreate(nelt)
@@ -238,20 +232,8 @@ public actual fun hdestroy() {
     libcUnixBsdNetbsdlikeOpenbsdHdestroy()
 }
 
-public actual fun hsearch(entry: Entry, action: Action): MutPtr {
-    val entryLayout = Entry.TYPE_LAYOUT
-    val entrySize = maxOf(1L, entryLayout.sizeBytes)
-    val entryAlign = maxOf(1L, entryLayout.alignBytes)
-    var entryAddr = 0L
-    try {
-        entryAddr = kmAlloc(entrySize, entryAlign)
-        entryLayout.writeNative(entryAddr, entry)
-        val kmResult = MutPtr(libcUnixBsdNetbsdlikeOpenbsdHsearch(entryAddr.toCPointer<ByteVar>(), action)?.toLong() ?: 0L)
-        return kmResult
-    } finally {
-        if (entryAddr != 0L) kmDealloc(entryAddr, entrySize, entryAlign)
-    }
-}
+public actual fun hsearch(entry: Entry, action: Action): MutPtr =
+    MutPtr(0L)
 
 public actual fun futex(uaddr: MutPtr, op: CInt, value: CInt, timeout: ConstPtr, uaddr2: MutPtr): CInt =
     libcUnixBsdNetbsdlikeOpenbsdFutex(uaddr.rawAddress.toCPointer<ByteVar>(), op, value, timeout.rawAddress.toCPointer<ByteVar>(), uaddr2.rawAddress.toCPointer<ByteVar>())

@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.solarish.illumos
 
@@ -53,25 +53,8 @@ private object UnixSolarishIllumosJniBridge {
                 return
             }
         }
-        val preferDebug =
-            System.getProperty("kotlinmania.ffi.debug", "").equals("true", ignoreCase = true) ||
-                System.getenv("KOTLINMANIA_FFI_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
-        val resourcePaths =
-            if (preferDebug) {
-                listOf(
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
-                )
-            } else {
-                listOf(
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
-                )
-            }
-        val stream =
-            resourcePaths.firstNotNullOfOrNull { path ->
-                UnixSolarishIllumosJniBridge::class.java.classLoader?.getResourceAsStream(path)
-            }
+        val resourcePath = "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName"
+        val stream = UnixSolarishIllumosJniBridge::class.java.classLoader?.getResourceAsStream(resourcePath)
         if (stream != null) {
             val suffix = "." + libFileName.substringAfterLast('.')
             val extracted =
@@ -118,7 +101,7 @@ private object UnixSolarishIllumosJniBridge {
     external fun libcUnixSolarishIllumosPsetGetloadavg(pset: Int, load: Long, num: Int): Int
 
     @JvmStatic
-    external fun libcUnixSolarishIllumosPthreadAttrGetNp(thread: Int, attr: Long): Int
+    external fun libcUnixSolarishIllumosPthreadAttrGetNp(thread: Long, attr: Long): Int
 
     @JvmStatic
     external fun libcUnixSolarishIllumosPthreadAttrGetstackaddr(attr: Long, stackaddr: Long): Int
@@ -194,7 +177,7 @@ public actual fun psetGetloadavg(pset: PsetidT, load: MutPtr, num: CInt): CInt =
     UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosPsetGetloadavg(pset, load.rawAddress, num)
 
 public actual fun pthreadAttrGetNp(thread: PthreadT, attr: MutPtr): CInt =
-    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosPthreadAttrGetNp(thread.toInt(), attr.rawAddress)
+    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosPthreadAttrGetNp(thread.toLong(), attr.rawAddress)
 
 public actual fun pthreadAttrGetstackaddr(attr: ConstPtr, stackaddr: MutPtr): CInt =
     UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosPthreadAttrGetstackaddr(attr.rawAddress, stackaddr.rawAddress)

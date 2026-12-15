@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.bsd
 
@@ -14,8 +14,6 @@ import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.UidT
 import io.github.kotlinmania.libc.unix.bsd.apple.DevT
-import io.github.kotlinmania.libc.unix.bsd.apple.ModeT
-import io.github.kotlinmania.libc.unix.bsd.apple.NlItem
 import io.github.kotlinmania.libc.unix.bsd.cinterop.libcUnixBsdAbs
 import io.github.kotlinmania.libc.unix.bsd.cinterop.libcUnixBsdAcct
 import io.github.kotlinmania.libc.unix.bsd.cinterop.libcUnixBsdArc4random
@@ -107,11 +105,11 @@ import io.github.kotlinmania.libc.unix.bsd.cinterop.libcUnixBsdTelldir
 import io.github.kotlinmania.libc.unix.bsd.cinterop.libcUnixBsdUnmount
 import io.github.kotlinmania.libc.unix.bsd.cinterop.libcUnixBsdWait4
 import io.github.kotlinmania.libc.unix.bsd.cinterop.libcUnixBsdWritev
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.libc.unix.bsd.freebsdlike.ModeT
+import io.github.kotlinmania.libc.unix.bsd.freebsdlike.NlItem
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
-import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
@@ -200,8 +198,8 @@ public actual fun ifFreenameindex(ptr: MutPtr) {
 public actual fun getpeereid(socket: CInt, euid: MutPtr, egid: MutPtr): CInt =
     libcUnixBsdGetpeereid(socket, euid.rawAddress.toCPointer<ByteVar>(), egid.rawAddress.toCPointer<ByteVar>())
 
-public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
-    libcUnixBsdGlob(pattern.rawAddress.toCPointer<ByteVar>(), flags, (errfunc?.rawAddress ?: 0L).toCPointer<ByteVar>(), pglob.rawAddress.toCPointer<ByteVar>())
+public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: GlobErrfuncCallback?, pglob: MutPtr): CInt =
+    libcUnixBsdGlob(pattern.rawAddress.toCPointer<ByteVar>(), flags, 0L.toCPointer<ByteVar>(), pglob.rawAddress.toCPointer<ByteVar>())
 
 public actual fun globfree(pglob: MutPtr) {
     libcUnixBsdGlobfree(pglob.rawAddress.toCPointer<ByteVar>())
@@ -285,10 +283,10 @@ public actual fun getgrnam(name: ConstPtr): MutPtr =
     MutPtr(libcUnixBsdGetgrnam(name.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun pthreadCancel(thread: PthreadT): CInt =
-    libcUnixBsdPthreadCancel(thread)
+    libcUnixBsdPthreadCancel(thread.toLong().toCPointer<ByteVar>())
 
 public actual fun pthreadKill(thread: PthreadT, sig: CInt): CInt =
-    libcUnixBsdPthreadKill(thread, sig)
+    libcUnixBsdPthreadKill(thread.toLong().toCPointer<ByteVar>(), sig)
 
 public actual fun schedGetPriorityMin(policy: CInt): CInt =
     libcUnixBsdSchedGetPriorityMin(policy)
@@ -308,8 +306,8 @@ public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
     libcUnixBsdSigwait(set.rawAddress.toCPointer<ByteVar>(), sig.rawAddress.toCPointer<ByteVar>())
 
-public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    libcUnixBsdPthreadAtfork((prepare?.rawAddress ?: 0L).toCPointer<ByteVar>(), (parent?.rawAddress ?: 0L).toCPointer<ByteVar>(), (child?.rawAddress ?: 0L).toCPointer<ByteVar>())
+public actual fun pthreadAtfork(prepare: PthreadAtforkPrepareCallback?, parent: PthreadAtforkPrepareCallback?, child: PthreadAtforkPrepareCallback?): CInt =
+    libcUnixBsdPthreadAtfork(0L.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>())
 
 public actual fun getgrgid(gid: GidT): MutPtr =
     MutPtr(libcUnixBsdGetgrgid(gid)?.toLong() ?: 0L)
@@ -320,8 +318,8 @@ public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
 public actual fun faccessat(dirfd: CInt, pathname: ConstPtr, mode: CInt, flags: CInt): CInt =
     libcUnixBsdFaccessat(dirfd, pathname.rawAddress.toCPointer<ByteVar>(), mode, flags)
 
-public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    libcUnixBsdPthreadCreate(native.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), f.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
+public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt =
+    libcUnixBsdPthreadCreate(native.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
 
 public actual fun acct(filename: ConstPtr): CInt =
     libcUnixBsdAcct(filename.rawAddress.toCPointer<ByteVar>())

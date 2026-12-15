@@ -9,9 +9,20 @@ import io.github.kotlinmania.libc.CLonglong
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+
+public fun interface QsortComparCallback {
+    public operator fun invoke(arg0: ConstPtr, arg1: ConstPtr): CInt
+}
+
+public fun interface QsortSComparCallback {
+    public operator fun invoke(arg0: MutPtr, arg1: ConstPtr, arg2: ConstPtr): CInt
+}
+
+public fun interface AtexitCbCallback {
+    public operator fun invoke()
+}
 
 // Special handling for all print and scan type functions because of https://github.com/rust-lang/libc/issues/2860
 public expect fun printf(format: ConstPtr, vararg variadicArgs: Long): CInt
@@ -46,9 +57,9 @@ public expect fun tolower(c: CInt): CInt
 
 public expect fun toupper(c: CInt): CInt
 
-public expect fun qsort(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?)
+public expect fun qsort(base: MutPtr, num: SizeT, size: SizeT, compar: QsortComparCallback?)
 
-public expect fun qsortS(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?, arg: MutPtr)
+public expect fun qsortS(base: MutPtr, num: SizeT, size: SizeT, compar: QsortSComparCallback?, arg: MutPtr)
 
 public expect fun fopen(filename: ConstPtr, mode: ConstPtr): MutPtr
 
@@ -138,7 +149,7 @@ public expect fun abort(): Nothing
 
 public expect fun exit(status: CInt): Nothing
 
-public expect fun atexit(cb: CFnPtr): CInt
+public expect fun atexit(cb: AtexitCbCallback): CInt
 
 public expect fun system(s: ConstPtr): CInt
 

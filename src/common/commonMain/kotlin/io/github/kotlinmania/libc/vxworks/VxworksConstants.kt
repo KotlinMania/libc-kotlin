@@ -8,7 +8,6 @@ import io.github.kotlinmania.libc.CLong
 import io.github.kotlinmania.libc.CShort
 import io.github.kotlinmania.libc.CUchar
 import io.github.kotlinmania.libc.CUint
-import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
@@ -327,25 +326,25 @@ public val S_NFS_LIB_NFSERR_DQUOT: CInt = EDQUOT
 
 public val S_NFS_LIB_NFSERR_STALE: CInt = ESTALE
 
-public val S_NFS_LIB_NFSERR_WFLUSH: CInt = M_NFS_STAT or Nfsstat.NfserrWflush.value
+public val S_NFS_LIB_NFSERR_WFLUSH: CInt = M_NFS_STAT or Nfsstat.NFSERR_WFLUSH.value.toInt()
 
-public val S_NFS_LIB_NFSERR_REMOTE: CInt = M_NFS_STAT or Nfsstat.NfserrRemote.value
+public val S_NFS_LIB_NFSERR_REMOTE: CInt = M_NFS_STAT or Nfsstat.NFSERR_REMOTE.value.toInt()
 
-public val S_NFS_LIB_NFSERR_BADHANDLE: CInt = M_NFS_STAT or Nfsstat.NfserrBadhandle.value
+public val S_NFS_LIB_NFSERR_BADHANDLE: CInt = M_NFS_STAT or Nfsstat.NFSERR_BADHANDLE.value.toInt()
 
-public val S_NFS_LIB_NFSERR_NOT_SYNC: CInt = M_NFS_STAT or Nfsstat.NfserrNotSync.value
+public val S_NFS_LIB_NFSERR_NOT_SYNC: CInt = M_NFS_STAT or Nfsstat.NFSERR_NOT_SYNC.value.toInt()
 
-public val S_NFS_LIB_NFSERR_BAD_COOKIE: CInt = M_NFS_STAT or Nfsstat.NfserrBadCookie.value
+public val S_NFS_LIB_NFSERR_BAD_COOKIE: CInt = M_NFS_STAT or Nfsstat.NFSERR_BAD_COOKIE.value.toInt()
 
 public val S_NFS_LIB_NFSERR_NOTSUPP: CInt = EOPNOTSUPP
 
-public val S_NFS_LIB_NFSERR_TOOSMALL: CInt = M_NFS_STAT or Nfsstat.NfserrToosmall.value
+public val S_NFS_LIB_NFSERR_TOOSMALL: CInt = M_NFS_STAT or Nfsstat.NFSERR_TOOSMALL.value.toInt()
 
 public val S_NFS_LIB_NFSERR_SERVERFAULT: CInt = EIO
 
-public val S_NFS_LIB_NFSERR_BADTYPE: CInt = M_NFS_STAT or Nfsstat.NfserrBadtype.value
+public val S_NFS_LIB_NFSERR_BADTYPE: CInt = M_NFS_STAT or Nfsstat.NFSERR_BADTYPE.value.toInt()
 
-public val S_NFS_LIB_NFSERR_JUKEBOX: CInt = M_NFS_STAT or Nfsstat.NfserrJukebox.value
+public val S_NFS_LIB_NFSERR_JUKEBOX: CInt = M_NFS_STAT or Nfsstat.NFSERR_JUKEBOX.value.toInt()
 
 // internal offset values for below constants
 public val TASK_ERROR_BASE: CInt = 0x00030000
@@ -424,11 +423,9 @@ public val INADDR_BROADCAST: InAddrT = 4294967295u
 public val INADDR_NONE: InAddrT = 4294967295u
 
 // netinet6/in6.h
-public val IN6ADDR_LOOPBACK_INIT: In6Addr
-    get() = In6Addr(s6Addr = ubyteArrayOf(0u.toUByte(), 0u.toUByte(), 0u.toUByte(), 0u.toUByte(), 0u.toUByte(), 0u.toUByte(), 0u.toUByte(), 0u.toUByte(), 0u.toUByte(), 0u.toUByte(), 0u.toUByte(), 0u.toUByte(), 0u.toUByte(), 0u.toUByte(), 0u.toUByte(), 1u.toUByte()), fieldLayout = PrimitiveArrayLayouts.uByteArray(16))
+public val IN6ADDR_LOOPBACK_INIT: In6Addr = In6Addr(s6Addr = ubyteArrayOf(0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 1u))
 
-public val IN6ADDR_ANY_INIT: In6Addr
-    get() = In6Addr(s6Addr = ubyteArrayOf(0u.toUByte(), 0u.toUByte(), 0u.toUByte(), 0u.toUByte(), 0u.toUByte(), 0u.toUByte(), 0u.toUByte(), 0u.toUByte(), 0u.toUByte(), 0u.toUByte(), 0u.toUByte(), 0u.toUByte(), 0u.toUByte(), 0u.toUByte(), 0u.toUByte(), 0u.toUByte()), fieldLayout = PrimitiveArrayLayouts.uByteArray(16))
+public val IN6ADDR_ANY_INIT: In6Addr = In6Addr(s6Addr = ubyteArrayOf(0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u))
 
 // udp.h
 public val IPPROTO_UDP: CInt = 17
@@ -752,19 +749,19 @@ public val PARODD: TcflagT = 0x80u
 
 public val PARENB: TcflagT = 0x40u
 
-public val DT_FIFO: CUchar = 1u.toUByte()
+public val DT_FIFO: CUchar = 1u
 
-public val DT_CHR: CUchar = 2u.toUByte()
+public val DT_CHR: CUchar = 2u
 
-public val DT_DIR: CUchar = 4u.toUByte()
+public val DT_DIR: CUchar = 4u
 
-public val DT_BLK: CUchar = 6u.toUByte()
+public val DT_BLK: CUchar = 6u
 
-public val DT_REG: CUchar = 8u.toUByte()
+public val DT_REG: CUchar = 8u
 
-public val DT_LNK: CUchar = 10u.toUByte()
+public val DT_LNK: CUchar = 10u
 
-public val DT_SOCK: CUchar = 12u.toUByte()
+public val DT_SOCK: CUchar = 12u
 
 public val FNM_NOMATCH: CInt = 1
 
@@ -1124,14 +1121,11 @@ public val WUNTRACED: CInt = 0x02
 
 public val WCONTINUED: CInt = 0x04
 
-public val PTHREAD_MUTEXATTR_INITIALIZER: PthreadMutexattrT
-    get() = PthreadMutexattrT(mutexAttrStatus = PTHREAD_INITIALIZED_OBJ, mutexAttrProtocol = PTHREAD_PRIO_NONE, mutexAttrPrioceiling = 0, mutexAttrType = PTHREAD_MUTEX_DEFAULT, mutexAttrPshared = 1)
+public val PTHREAD_MUTEXATTR_INITIALIZER: PthreadMutexattrT = PthreadMutexattrT(mutexAttrStatus = PTHREAD_INITIALIZED_OBJ, mutexAttrProtocol = PTHREAD_PRIO_NONE, mutexAttrPrioceiling = 0, mutexAttrType = PTHREAD_MUTEX_DEFAULT, mutexAttrPshared = 1)
 
-public val PTHREAD_CONDATTR_INITIALIZER: PthreadCondattrT
-    get() = PthreadCondattrT(condAttrStatus = 0xf70990ef.toInt(), condAttrPshared = 1, condAttrClockId = CLOCK_REALTIME)
+public val PTHREAD_CONDATTR_INITIALIZER: PthreadCondattrT = PthreadCondattrT(condAttrStatus = 0xf70990ef.toInt(), condAttrPshared = 1, condAttrClockId = CLOCK_REALTIME)
 
-public val PTHREAD_RWLOCKATTR_INITIALIZER: PthreadRwlockattrT
-    get() = PthreadRwlockattrT(rwlockAttrStatus = PTHREAD_INITIALIZED_OBJ, rwlockAttrPshared = 1, rwlockAttrMaxReaders = 0u, rwlockAttrConformOpt = 1u)
+public val PTHREAD_RWLOCKATTR_INITIALIZER: PthreadRwlockattrT = PthreadRwlockattrT(rwlockAttrStatus = PTHREAD_INITIALIZED_OBJ, rwlockAttrPshared = 1, rwlockAttrMaxReaders = 0u, rwlockAttrConformOpt = 1u)
 
 public val SEEK_SET: CInt = 0
 
@@ -1242,11 +1236,8 @@ public val SS_PAD1SIZE: Int = SS_ALIGNSIZE - sizeOf<CUchar>(typeLayoutT = Primit
 
 public val SS_PAD2SIZE: Int = SS_MAXSIZE - sizeOf<CUchar>(typeLayoutT = PrimitiveLayouts.U8) - sizeOf<SaFamilyT>(typeLayoutT = PrimitiveLayouts.U8) - SS_PAD1SIZE - SS_ALIGNSIZE
 
-public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT
-    get() = PthreadMutexT(mutexSemId = MutPtr(0L), mutexValid = PTHREAD_VALID_OBJ, mutexInitted = PTHREAD_UNUSED_YET_OBJ, mutexCondRefCount = 0, mutexSavPriority = -1, mutexAttr = PTHREAD_MUTEXATTR_INITIALIZER, mutexSemName = UByteArray(PTHREAD_SHARED_SEM_NAME_MAX) { 0u.toUByte() })
+public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT = PthreadMutexT(mutexSemId = MutPtr(0L), mutexValid = PTHREAD_VALID_OBJ, mutexInitted = PTHREAD_UNUSED_YET_OBJ, mutexCondRefCount = 0, mutexSavPriority = -1, mutexAttr = PTHREAD_MUTEXATTR_INITIALIZER, mutexSemName = UByteArray(PTHREAD_SHARED_SEM_NAME_MAX) { 0u.toUByte() })
 
-public val PTHREAD_COND_INITIALIZER: PthreadCondT
-    get() = PthreadCondT(condSemId = MutPtr(0L), condValid = PTHREAD_VALID_OBJ, condInitted = PTHREAD_UNUSED_YET_OBJ, condRefCount = 0, condMutex = MutPtr(0L), condAttr = PTHREAD_CONDATTR_INITIALIZER, condSemName = UByteArray(PTHREAD_SHARED_SEM_NAME_MAX) { 0u.toUByte() })
+public val PTHREAD_COND_INITIALIZER: PthreadCondT = PthreadCondT(condSemId = MutPtr(0L), condValid = PTHREAD_VALID_OBJ, condInitted = PTHREAD_UNUSED_YET_OBJ, condRefCount = 0, condMutex = MutPtr(0L), condAttr = PTHREAD_CONDATTR_INITIALIZER, condSemName = UByteArray(PTHREAD_SHARED_SEM_NAME_MAX) { 0u.toUByte() })
 
-public val PTHREAD_RWLOCK_INITIALIZER: PthreadRwlockT
-    get() = PthreadRwlockT(rwlockSemId = MutPtr(0L), rwlockReadersRefCount = 0u, rwlockValid = PTHREAD_VALID_OBJ, rwlockInitted = PTHREAD_UNUSED_YET_OBJ, rwlockAttr = PTHREAD_RWLOCKATTR_INITIALIZER, rwlockSemName = UByteArray(PTHREAD_SHARED_SEM_NAME_MAX) { 0u.toUByte() })
+public val PTHREAD_RWLOCK_INITIALIZER: PthreadRwlockT = PthreadRwlockT(rwlockSemId = MutPtr(0L), rwlockReadersRefCount = 0u, rwlockValid = PTHREAD_VALID_OBJ, rwlockInitted = PTHREAD_UNUSED_YET_OBJ, rwlockAttr = PTHREAD_RWLOCKATTR_INITIALIZER, rwlockSemName = UByteArray(PTHREAD_SHARED_SEM_NAME_MAX) { 0u.toUByte() })

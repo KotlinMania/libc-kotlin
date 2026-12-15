@@ -46,8 +46,8 @@ void* libcNewAppleLibpthreadPthreadIntrospectionPthreadIntrospectionHookInstall(
     return NULL;
 }
 
-int32_t libcNewAppleLibpthreadPthreadIntrospectionPthreadIntrospectionSetspecificNp(uint64_t thread, uint64_t key, void* value) {
-    typedef int32_t (*km_fn_t)(uint64_t, uint64_t, void*);
+int32_t libcNewAppleLibpthreadPthreadIntrospectionPthreadIntrospectionSetspecificNp(void* thread, uint64_t key, void* value) {
+    typedef int32_t (*km_fn_t)(void*, uint64_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -74,8 +74,8 @@ int32_t libcNewAppleLibpthreadPthreadIntrospectionPthreadIntrospectionSetspecifi
     return ENOSYS;
 }
 
-void* libcNewAppleLibpthreadPthreadIntrospectionPthreadIntrospectionGetspecificNp(uint64_t thread, uint64_t key) {
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+void* libcNewAppleLibpthreadPthreadIntrospectionPthreadIntrospectionGetspecificNp(void* thread, uint64_t key) {
+    typedef void* (*km_fn_t)(void*, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

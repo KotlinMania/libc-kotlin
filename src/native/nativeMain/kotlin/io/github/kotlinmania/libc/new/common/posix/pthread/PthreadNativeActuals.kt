@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.new.common.posix.pthread
 
@@ -50,18 +50,16 @@ import io.github.kotlinmania.libc.new.common.posix.pthread.cinterop.libcNewCommo
 import io.github.kotlinmania.libc.new.common.posix.pthread.cinterop.libcNewCommonPosixPthreadPthreadSpinLock
 import io.github.kotlinmania.libc.new.common.posix.pthread.cinterop.libcNewCommonPosixPthreadPthreadSpinTrylock
 import io.github.kotlinmania.libc.new.common.posix.pthread.cinterop.libcNewCommonPosixPthreadPthreadSpinUnlock
-import io.github.kotlinmania.libc.unix.SizeT
-import io.github.kotlinmania.libc.unix.bsd.apple.ClockidT
-import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.PthreadT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.libc.new.qurt.ClockidT
+import io.github.kotlinmania.libc.new.qurt.PthreadT
+import io.github.kotlinmania.libc.new.qurt.SizeT
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
-import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 
-public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    libcNewCommonPosixPthreadPthreadAtfork((prepare?.rawAddress ?: 0L).toCPointer<ByteVar>(), (parent?.rawAddress ?: 0L).toCPointer<ByteVar>(), (child?.rawAddress ?: 0L).toCPointer<ByteVar>())
+public actual fun pthreadAtfork(prepare: PthreadAtforkPrepareCallback?, parent: PthreadAtforkPrepareCallback?, child: PthreadAtforkPrepareCallback?): CInt =
+    libcNewCommonPosixPthreadPthreadAtfork(0L.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>())
 
 public actual fun pthreadAttrGetguardsize(attr: ConstPtr, guardsize: MutPtr): CInt =
     libcNewCommonPosixPthreadPthreadAttrGetguardsize(attr.rawAddress.toCPointer<ByteVar>(), guardsize.rawAddress.toCPointer<ByteVar>())
@@ -115,7 +113,7 @@ public actual fun pthreadBarrierattrSetpshared(attr: MutPtr, shared: CInt): CInt
     libcNewCommonPosixPthreadPthreadBarrierattrSetpshared(attr.rawAddress.toCPointer<ByteVar>(), shared)
 
 public actual fun pthreadCancel(thread: PthreadT): CInt =
-    libcNewCommonPosixPthreadPthreadCancel(thread)
+    libcNewCommonPosixPthreadPthreadCancel(thread.toLong().toCPointer<ByteVar>())
 
 public actual fun pthreadCondattrGetclock(attr: ConstPtr, clockId: MutPtr): CInt =
     libcNewCommonPosixPthreadPthreadCondattrGetclock(attr.rawAddress.toCPointer<ByteVar>(), clockId.rawAddress.toCPointer<ByteVar>())
@@ -129,17 +127,17 @@ public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt
 public actual fun pthreadCondattrSetpshared(attr: MutPtr, pshared: CInt): CInt =
     libcNewCommonPosixPthreadPthreadCondattrSetpshared(attr.rawAddress.toCPointer<ByteVar>(), pshared)
 
-public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    libcNewCommonPosixPthreadPthreadCreate(native.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), f.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
+public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt =
+    libcNewCommonPosixPthreadPthreadCreate(native.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadGetcpuclockid(thread: PthreadT, clkId: MutPtr): CInt =
-    libcNewCommonPosixPthreadPthreadGetcpuclockid(thread, clkId.rawAddress.toCPointer<ByteVar>())
+    libcNewCommonPosixPthreadPthreadGetcpuclockid(thread.toLong().toCPointer<ByteVar>(), clkId.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadGetschedparam(native: PthreadT, policy: MutPtr, param: MutPtr): CInt =
-    libcNewCommonPosixPthreadPthreadGetschedparam(native, policy.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>())
+    libcNewCommonPosixPthreadPthreadGetschedparam(native.toLong().toCPointer<ByteVar>(), policy.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadKill(thread: PthreadT, sig: CInt): CInt =
-    libcNewCommonPosixPthreadPthreadKill(thread, sig)
+    libcNewCommonPosixPthreadPthreadKill(thread.toLong().toCPointer<ByteVar>(), sig)
 
 public actual fun pthreadMutexConsistent(mutex: MutPtr): CInt =
     libcNewCommonPosixPthreadPthreadMutexConsistent(mutex.rawAddress.toCPointer<ByteVar>())
@@ -171,14 +169,14 @@ public actual fun pthreadRwlockattrGetpshared(attr: ConstPtr, value: MutPtr): CI
 public actual fun pthreadRwlockattrSetpshared(attr: MutPtr, value: CInt): CInt =
     libcNewCommonPosixPthreadPthreadRwlockattrSetpshared(attr.rawAddress.toCPointer<ByteVar>(), value)
 
-public actual fun pthreadOnce(control: MutPtr, routine: CFnPtr): CInt =
-    libcNewCommonPosixPthreadPthreadOnce(control.rawAddress.toCPointer<ByteVar>(), routine.rawAddress.toCPointer<ByteVar>())
+public actual fun pthreadOnce(control: MutPtr, routine: PthreadAtforkPrepareCallback): CInt =
+    libcNewCommonPosixPthreadPthreadOnce(control.rawAddress.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>())
 
 public actual fun pthreadSetschedparam(native: PthreadT, policy: CInt, param: ConstPtr): CInt =
-    libcNewCommonPosixPthreadPthreadSetschedparam(native, policy, param.rawAddress.toCPointer<ByteVar>())
+    libcNewCommonPosixPthreadPthreadSetschedparam(native.toLong().toCPointer<ByteVar>(), policy, param.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadSetschedprio(native: PthreadT, priority: CInt): CInt =
-    libcNewCommonPosixPthreadPthreadSetschedprio(native, priority)
+    libcNewCommonPosixPthreadPthreadSetschedprio(native.toLong().toCPointer<ByteVar>(), priority)
 
 public actual fun pthreadSigmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
     libcNewCommonPosixPthreadPthreadSigmask(how, set.rawAddress.toCPointer<ByteVar>(), oldset.rawAddress.toCPointer<ByteVar>())

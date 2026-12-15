@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.redox
 
@@ -79,11 +79,9 @@ import io.github.kotlinmania.libc.unix.redox.cinterop.libcUnixRedoxStrlcat
 import io.github.kotlinmania.libc.unix.redox.cinterop.libcUnixRedoxStrlcpy
 import io.github.kotlinmania.libc.unix.redox.cinterop.libcUnixRedoxUname
 import io.github.kotlinmania.libc.unix.redox.cinterop.libcUnixRedoxWritev
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
-import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
@@ -146,11 +144,11 @@ public actual fun memalign(align: SizeT, size: SizeT): MutPtr =
 public actual fun getnameinfo(addr: ConstPtr, addrlen: SocklenT, host: MutPtr, hostlen: SocklenT, serv: MutPtr, servlen: SocklenT, flags: CInt): CInt =
     libcUnixRedoxGetnameinfo(addr.rawAddress.toCPointer<ByteVar>(), addrlen, host.rawAddress.toCPointer<ByteVar>(), hostlen, serv.rawAddress.toCPointer<ByteVar>(), servlen, flags)
 
-public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    libcUnixRedoxPthreadAtfork((prepare?.rawAddress ?: 0L).toCPointer<ByteVar>(), (parent?.rawAddress ?: 0L).toCPointer<ByteVar>(), (child?.rawAddress ?: 0L).toCPointer<ByteVar>())
+public actual fun pthreadAtfork(prepare: SigactionSaRestorerCallback?, parent: SigactionSaRestorerCallback?, child: SigactionSaRestorerCallback?): CInt =
+    libcUnixRedoxPthreadAtfork(0L.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>())
 
-public actual fun pthreadCreate(tid: MutPtr, attr: ConstPtr, start: CFnPtr, arg: MutPtr): CInt =
-    libcUnixRedoxPthreadCreate(tid.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), start.rawAddress.toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>())
+public actual fun pthreadCreate(tid: MutPtr, attr: ConstPtr, start: PthreadCreateStartCallback, arg: MutPtr): CInt =
+    libcUnixRedoxPthreadCreate(tid.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
     libcUnixRedoxPthreadCondattrSetclock(attr.rawAddress.toCPointer<ByteVar>(), clockId)

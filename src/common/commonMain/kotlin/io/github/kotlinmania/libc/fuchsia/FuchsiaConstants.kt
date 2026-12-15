@@ -21,21 +21,21 @@ public val SIG_IGN: SighandlerT = 1.toULong()
 
 public val SIG_ERR: SighandlerT = (0.inv()).toULong()
 
-public val DT_UNKNOWN: UByte = 0u.toUByte()
+public val DT_UNKNOWN: UByte = 0u
 
-public val DT_FIFO: UByte = 1u.toUByte()
+public val DT_FIFO: UByte = 1u
 
-public val DT_CHR: UByte = 2u.toUByte()
+public val DT_CHR: UByte = 2u
 
-public val DT_DIR: UByte = 4u.toUByte()
+public val DT_DIR: UByte = 4u
 
-public val DT_BLK: UByte = 6u.toUByte()
+public val DT_BLK: UByte = 6u
 
-public val DT_REG: UByte = 8u.toUByte()
+public val DT_REG: UByte = 8u
 
-public val DT_LNK: UByte = 10u.toUByte()
+public val DT_LNK: UByte = 10u
 
-public val DT_SOCK: UByte = 12u.toUByte()
+public val DT_SOCK: UByte = 12u
 
 public val FD_CLOEXEC: CInt = 0x1
 
@@ -1800,18 +1800,15 @@ public val TCP_MD5SIG: CInt = 14
 
 public val SIZEOF_PTHREAD_MUTEX_T: Int = 40
 
-public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT
-    get() = PthreadMutexT(size = UByteArray(SIZEOF_PTHREAD_MUTEX_T) { 0u.toUByte() })
+public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT = PthreadMutexT(size = UByteArray(SIZEOF_PTHREAD_MUTEX_T) { 0u.toUByte() })
 
 public val SIZEOF_PTHREAD_COND_T: Int = 48
 
-public val PTHREAD_COND_INITIALIZER: PthreadCondT
-    get() = PthreadCondT(size = UByteArray(SIZEOF_PTHREAD_COND_T) { 0u.toUByte() })
+public val PTHREAD_COND_INITIALIZER: PthreadCondT = PthreadCondT(size = UByteArray(SIZEOF_PTHREAD_COND_T) { 0u.toUByte() })
 
 public val SIZEOF_PTHREAD_RWLOCK_T: Int = 56
 
-public val PTHREAD_RWLOCK_INITIALIZER: PthreadRwlockT
-    get() = PthreadRwlockT(size = UByteArray(SIZEOF_PTHREAD_RWLOCK_T) { 0u.toUByte() })
+public val PTHREAD_RWLOCK_INITIALIZER: PthreadRwlockT = PthreadRwlockT(size = UByteArray(SIZEOF_PTHREAD_RWLOCK_T) { 0u.toUByte() })
 
 public val PTHREAD_MUTEX_NORMAL: CInt = 0
 
@@ -2343,7 +2340,7 @@ public val XATTR_CREATE: CInt = 0x1
 
 public val XATTR_REPLACE: CInt = 0x2
 
-public val POSIX_VDISABLE: CcT = 0u.toUByte()
+public val POSIX_VDISABLE: CcT = 0u
 
 public val FALLOC_FL_KEEP_SIZE: CInt = 0x01
 

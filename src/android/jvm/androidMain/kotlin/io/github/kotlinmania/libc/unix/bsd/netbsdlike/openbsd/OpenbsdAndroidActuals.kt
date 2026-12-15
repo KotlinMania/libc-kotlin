@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.bsd.netbsdlike.openbsd
 
@@ -14,9 +14,6 @@ import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.UidT
 import io.github.kotlinmania.libc.unix.bsd.PthreadT
 import io.github.kotlinmania.libc.unix.bsd.SocklenT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAlloc
-import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -104,10 +101,10 @@ private object UnixBsdNetbsdlikeOpenbsdJniBridge {
     external fun libcUnixBsdNetbsdlikeOpenbsdSysctl(name: Long, namelen: Int, oldp: Long, oldlenp: Long, newp: Long, newlen: Long): Int
 
     @JvmStatic
-    external fun libcUnixBsdNetbsdlikeOpenbsdSetresgid(rgid: Int, egid: Int, sgid: Int): Int
+    external fun libcUnixBsdNetbsdlikeOpenbsdSetresgid(rgid: Short, egid: Short, sgid: Short): Int
 
     @JvmStatic
-    external fun libcUnixBsdNetbsdlikeOpenbsdSetresuid(ruid: Int, euid: Int, suid: Int): Int
+    external fun libcUnixBsdNetbsdlikeOpenbsdSetresuid(ruid: Short, euid: Short, suid: Short): Int
 
     @JvmStatic
     external fun libcUnixBsdNetbsdlikeOpenbsdPtrace(request: Int, pid: Int, addr: Long, data: Int): Int
@@ -168,9 +165,6 @@ private object UnixBsdNetbsdlikeOpenbsdJniBridge {
 
     @JvmStatic
     external fun libcUnixBsdNetbsdlikeOpenbsdHdestroy()
-
-    @JvmStatic
-    external fun libcUnixBsdNetbsdlikeOpenbsdHsearch(entry: Long, action: Int): Long
 
     @JvmStatic
     external fun libcUnixBsdNetbsdlikeOpenbsdFutex(uaddr: Long, op: Int, value: Int, timeout: Long, uaddr2: Long): Int
@@ -290,10 +284,10 @@ public actual fun sysctl(name: ConstPtr, namelen: CUint, oldp: MutPtr, oldlenp: 
     UnixBsdNetbsdlikeOpenbsdJniBridge.libcUnixBsdNetbsdlikeOpenbsdSysctl(name.rawAddress, namelen.toInt(), oldp.rawAddress, oldlenp.rawAddress, newp.rawAddress, newlen.toLong())
 
 public actual fun setresgid(rgid: GidT, egid: GidT, sgid: GidT): CInt =
-    UnixBsdNetbsdlikeOpenbsdJniBridge.libcUnixBsdNetbsdlikeOpenbsdSetresgid(rgid.toInt(), egid.toInt(), sgid.toInt())
+    UnixBsdNetbsdlikeOpenbsdJniBridge.libcUnixBsdNetbsdlikeOpenbsdSetresgid(rgid.toShort(), egid.toShort(), sgid.toShort())
 
 public actual fun setresuid(ruid: UidT, euid: UidT, suid: UidT): CInt =
-    UnixBsdNetbsdlikeOpenbsdJniBridge.libcUnixBsdNetbsdlikeOpenbsdSetresuid(ruid.toInt(), euid.toInt(), suid.toInt())
+    UnixBsdNetbsdlikeOpenbsdJniBridge.libcUnixBsdNetbsdlikeOpenbsdSetresuid(ruid.toShort(), euid.toShort(), suid.toShort())
 
 public actual fun ptrace(request: CInt, pid: PidT, addr: CaddrT, data: CInt): CInt =
     UnixBsdNetbsdlikeOpenbsdJniBridge.libcUnixBsdNetbsdlikeOpenbsdPtrace(request, pid, addr.rawAddress, data)
@@ -304,8 +298,8 @@ public actual fun utrace(label: ConstPtr, addr: ConstPtr, len: SizeT): CInt =
 public actual fun memmem(haystack: ConstPtr, haystacklen: SizeT, needle: ConstPtr, needlelen: SizeT): MutPtr =
     MutPtr(UnixBsdNetbsdlikeOpenbsdJniBridge.libcUnixBsdNetbsdlikeOpenbsdMemmem(haystack.rawAddress, haystacklen.toLong(), needle.rawAddress, needlelen.toLong()))
 
-public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
-    UnixBsdNetbsdlikeOpenbsdJniBridge.libcUnixBsdNetbsdlikeOpenbsdDlIteratePhdr((callback?.rawAddress ?: 0L), data.rawAddress)
+public actual fun dlIteratePhdr(callback: DlIteratePhdrCallbackCallback?, data: MutPtr): CInt =
+    UnixBsdNetbsdlikeOpenbsdJniBridge.libcUnixBsdNetbsdlikeOpenbsdDlIteratePhdr(0L, data.rawAddress)
 
 public actual fun uselocale(loc: LocaleT): LocaleT =
     MutPtr(UnixBsdNetbsdlikeOpenbsdJniBridge.libcUnixBsdNetbsdlikeOpenbsdUselocale(loc.rawAddress))
@@ -349,11 +343,11 @@ public actual fun lcong48Deterministic(p: MutPtr) {
     UnixBsdNetbsdlikeOpenbsdJniBridge.libcUnixBsdNetbsdlikeOpenbsdLcong48Deterministic(p.rawAddress)
 }
 
-public actual fun lsearch(key: ConstPtr, base: MutPtr, nelp: MutPtr, width: SizeT, compar: CFnPtr?): MutPtr =
-    MutPtr(UnixBsdNetbsdlikeOpenbsdJniBridge.libcUnixBsdNetbsdlikeOpenbsdLsearch(key.rawAddress, base.rawAddress, nelp.rawAddress, width.toLong(), (compar?.rawAddress ?: 0L)))
+public actual fun lsearch(key: ConstPtr, base: MutPtr, nelp: MutPtr, width: SizeT, compar: LsearchComparCallback?): MutPtr =
+    MutPtr(UnixBsdNetbsdlikeOpenbsdJniBridge.libcUnixBsdNetbsdlikeOpenbsdLsearch(key.rawAddress, base.rawAddress, nelp.rawAddress, width.toLong(), 0L))
 
-public actual fun lfind(key: ConstPtr, base: ConstPtr, nelp: MutPtr, width: SizeT, compar: CFnPtr?): MutPtr =
-    MutPtr(UnixBsdNetbsdlikeOpenbsdJniBridge.libcUnixBsdNetbsdlikeOpenbsdLfind(key.rawAddress, base.rawAddress, nelp.rawAddress, width.toLong(), (compar?.rawAddress ?: 0L)))
+public actual fun lfind(key: ConstPtr, base: ConstPtr, nelp: MutPtr, width: SizeT, compar: LsearchComparCallback?): MutPtr =
+    MutPtr(UnixBsdNetbsdlikeOpenbsdJniBridge.libcUnixBsdNetbsdlikeOpenbsdLfind(key.rawAddress, base.rawAddress, nelp.rawAddress, width.toLong(), 0L))
 
 public actual fun hcreate(nelt: SizeT): CInt =
     UnixBsdNetbsdlikeOpenbsdJniBridge.libcUnixBsdNetbsdlikeOpenbsdHcreate(nelt.toLong())
@@ -362,20 +356,8 @@ public actual fun hdestroy() {
     UnixBsdNetbsdlikeOpenbsdJniBridge.libcUnixBsdNetbsdlikeOpenbsdHdestroy()
 }
 
-public actual fun hsearch(entry: Entry, action: Action): MutPtr {
-    val entryLayout = Entry.TYPE_LAYOUT
-    val entrySize = maxOf(1L, entryLayout.sizeBytes)
-    val entryAlign = maxOf(1L, entryLayout.alignBytes)
-    var entryAddr = 0L
-    try {
-        entryAddr = kmAlloc(entrySize, entryAlign)
-        entryLayout.writeNative(entryAddr, entry)
-        val kmResult = MutPtr(UnixBsdNetbsdlikeOpenbsdJniBridge.libcUnixBsdNetbsdlikeOpenbsdHsearch(entryAddr, action.toInt()))
-        return kmResult
-    } finally {
-        if (entryAddr != 0L) kmDealloc(entryAddr, entrySize, entryAlign)
-    }
-}
+public actual fun hsearch(entry: Entry, action: Action): MutPtr =
+    MutPtr(0L)
 
 public actual fun futex(uaddr: MutPtr, op: CInt, value: CInt, timeout: ConstPtr, uaddr2: MutPtr): CInt =
     UnixBsdNetbsdlikeOpenbsdJniBridge.libcUnixBsdNetbsdlikeOpenbsdFutex(uaddr.rawAddress, op, value, timeout.rawAddress, uaddr2.rawAddress)

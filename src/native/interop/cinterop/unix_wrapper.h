@@ -9,178 +9,6 @@
 extern "C" {
 #endif
 
-typedef struct km_c_Group {
-    void* grName;
-    void* grPasswd;
-    uint32_t grGid;
-    void* grMem;
-} km_c_Group_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Group_t) == 32, "km_c_Group_t size mismatch");
-_Static_assert(offsetof(km_c_Group_t, grName) == 0, "km_c_Group_t.grName offset mismatch");
-_Static_assert(offsetof(km_c_Group_t, grPasswd) == 8, "km_c_Group_t.grPasswd offset mismatch");
-_Static_assert(offsetof(km_c_Group_t, grGid) == 16, "km_c_Group_t.grGid offset mismatch");
-_Static_assert(offsetof(km_c_Group_t, grMem) == 24, "km_c_Group_t.grMem offset mismatch");
-#endif
-
-typedef struct km_c_Utimbuf {
-    int64_t actime;
-    int64_t modtime;
-} km_c_Utimbuf_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Utimbuf_t) == 16, "km_c_Utimbuf_t size mismatch");
-_Static_assert(offsetof(km_c_Utimbuf_t, actime) == 0, "km_c_Utimbuf_t.actime offset mismatch");
-_Static_assert(offsetof(km_c_Utimbuf_t, modtime) == 8, "km_c_Utimbuf_t.modtime offset mismatch");
-#endif
-
-typedef struct km_c_Timeval {
-    int64_t tvSec;
-    int64_t tvUsec;
-} km_c_Timeval_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Timeval_t) == 16, "km_c_Timeval_t size mismatch");
-_Static_assert(offsetof(km_c_Timeval_t, tvSec) == 0, "km_c_Timeval_t.tvSec offset mismatch");
-_Static_assert(offsetof(km_c_Timeval_t, tvUsec) == 8, "km_c_Timeval_t.tvUsec offset mismatch");
-#endif
-
-typedef struct km_c_Timespec {
-    int64_t tvSec;
-    int64_t tvNsec;
-    uint32_t pad0;
-} km_c_Timespec_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Timespec_t) == 24, "km_c_Timespec_t size mismatch");
-_Static_assert(offsetof(km_c_Timespec_t, tvSec) == 0, "km_c_Timespec_t.tvSec offset mismatch");
-_Static_assert(offsetof(km_c_Timespec_t, tvNsec) == 8, "km_c_Timespec_t.tvNsec offset mismatch");
-_Static_assert(offsetof(km_c_Timespec_t, pad0) == 16, "km_c_Timespec_t.pad0 offset mismatch");
-#endif
-
-typedef struct km_c_Rlimit {
-    uint64_t rlimCur;
-    uint64_t rlimMax;
-} km_c_Rlimit_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Rlimit_t) == 16, "km_c_Rlimit_t size mismatch");
-_Static_assert(offsetof(km_c_Rlimit_t, rlimCur) == 0, "km_c_Rlimit_t.rlimCur offset mismatch");
-_Static_assert(offsetof(km_c_Rlimit_t, rlimMax) == 8, "km_c_Rlimit_t.rlimMax offset mismatch");
-#endif
-
-typedef struct km_c_Hostent {
-    void* hName;
-    void* hAliases;
-    int32_t hAddrtype;
-    int32_t hLength;
-    void* hAddrList;
-} km_c_Hostent_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Hostent_t) == 32, "km_c_Hostent_t size mismatch");
-_Static_assert(offsetof(km_c_Hostent_t, hName) == 0, "km_c_Hostent_t.hName offset mismatch");
-_Static_assert(offsetof(km_c_Hostent_t, hAliases) == 8, "km_c_Hostent_t.hAliases offset mismatch");
-_Static_assert(offsetof(km_c_Hostent_t, hAddrtype) == 16, "km_c_Hostent_t.hAddrtype offset mismatch");
-_Static_assert(offsetof(km_c_Hostent_t, hLength) == 20, "km_c_Hostent_t.hLength offset mismatch");
-_Static_assert(offsetof(km_c_Hostent_t, hAddrList) == 24, "km_c_Hostent_t.hAddrList offset mismatch");
-#endif
-
-typedef struct km_c_Iovec {
-    void* iovBase;
-    uint64_t iovLen;
-} km_c_Iovec_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Iovec_t) == 16, "km_c_Iovec_t size mismatch");
-_Static_assert(offsetof(km_c_Iovec_t, iovBase) == 0, "km_c_Iovec_t.iovBase offset mismatch");
-_Static_assert(offsetof(km_c_Iovec_t, iovLen) == 8, "km_c_Iovec_t.iovLen offset mismatch");
-#endif
-
-typedef struct km_c_Pollfd {
-    int32_t fd;
-    int16_t events;
-    int16_t revents;
-} km_c_Pollfd_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Pollfd_t) == 8, "km_c_Pollfd_t size mismatch");
-_Static_assert(offsetof(km_c_Pollfd_t, fd) == 0, "km_c_Pollfd_t.fd offset mismatch");
-_Static_assert(offsetof(km_c_Pollfd_t, events) == 4, "km_c_Pollfd_t.events offset mismatch");
-_Static_assert(offsetof(km_c_Pollfd_t, revents) == 6, "km_c_Pollfd_t.revents offset mismatch");
-#endif
-
-typedef struct km_c_Winsize {
-    uint16_t wsRow;
-    uint16_t wsCol;
-    uint16_t wsXpixel;
-    uint16_t wsYpixel;
-} km_c_Winsize_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Winsize_t) == 8, "km_c_Winsize_t size mismatch");
-_Static_assert(offsetof(km_c_Winsize_t, wsRow) == 0, "km_c_Winsize_t.wsRow offset mismatch");
-_Static_assert(offsetof(km_c_Winsize_t, wsCol) == 2, "km_c_Winsize_t.wsCol offset mismatch");
-_Static_assert(offsetof(km_c_Winsize_t, wsXpixel) == 4, "km_c_Winsize_t.wsXpixel offset mismatch");
-_Static_assert(offsetof(km_c_Winsize_t, wsYpixel) == 6, "km_c_Winsize_t.wsYpixel offset mismatch");
-#endif
-
-typedef struct km_c_Linger {
-    int32_t lOnoff;
-    int32_t lLinger;
-} km_c_Linger_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Linger_t) == 8, "km_c_Linger_t size mismatch");
-_Static_assert(offsetof(km_c_Linger_t, lOnoff) == 0, "km_c_Linger_t.lOnoff offset mismatch");
-_Static_assert(offsetof(km_c_Linger_t, lLinger) == 4, "km_c_Linger_t.lLinger offset mismatch");
-#endif
-
-typedef struct km_c_Sigval {
-    void* sivalPtr;
-} km_c_Sigval_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Sigval_t) == 8, "km_c_Sigval_t size mismatch");
-_Static_assert(offsetof(km_c_Sigval_t, sivalPtr) == 0, "km_c_Sigval_t.sivalPtr offset mismatch");
-#endif
-
-typedef struct km_c_Tms {
-    int64_t tmsUtime;
-    int64_t tmsStime;
-    int64_t tmsCutime;
-    int64_t tmsCstime;
-} km_c_Tms_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Tms_t) == 32, "km_c_Tms_t size mismatch");
-_Static_assert(offsetof(km_c_Tms_t, tmsUtime) == 0, "km_c_Tms_t.tmsUtime offset mismatch");
-_Static_assert(offsetof(km_c_Tms_t, tmsStime) == 8, "km_c_Tms_t.tmsStime offset mismatch");
-_Static_assert(offsetof(km_c_Tms_t, tmsCutime) == 16, "km_c_Tms_t.tmsCutime offset mismatch");
-_Static_assert(offsetof(km_c_Tms_t, tmsCstime) == 24, "km_c_Tms_t.tmsCstime offset mismatch");
-#endif
-
-typedef struct km_c_Servent {
-    void* sName;
-    void* sAliases;
-    int32_t sPort;
-    void* sProto;
-} km_c_Servent_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Servent_t) == 32, "km_c_Servent_t size mismatch");
-_Static_assert(offsetof(km_c_Servent_t, sName) == 0, "km_c_Servent_t.sName offset mismatch");
-_Static_assert(offsetof(km_c_Servent_t, sAliases) == 8, "km_c_Servent_t.sAliases offset mismatch");
-_Static_assert(offsetof(km_c_Servent_t, sPort) == 16, "km_c_Servent_t.sPort offset mismatch");
-_Static_assert(offsetof(km_c_Servent_t, sProto) == 24, "km_c_Servent_t.sProto offset mismatch");
-#endif
-
-typedef struct km_c_Protoent {
-    void* pName;
-    void* pAliases;
-    int32_t pProto;
-} km_c_Protoent_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Protoent_t) == 24, "km_c_Protoent_t size mismatch");
-_Static_assert(offsetof(km_c_Protoent_t, pName) == 0, "km_c_Protoent_t.pName offset mismatch");
-_Static_assert(offsetof(km_c_Protoent_t, pAliases) == 8, "km_c_Protoent_t.pAliases offset mismatch");
-_Static_assert(offsetof(km_c_Protoent_t, pProto) == 16, "km_c_Protoent_t.pProto offset mismatch");
-#endif
-
-typedef struct km_v_Sigval {
-    void* m0;
-} km_v_Sigval_t;
-
-void* libcUnixGetIN6ADDRLOOPBACK(void);
-void* libcUnixGetIN6ADDRANY(void);
 int32_t libcUnixIsalnum(int32_t c);
 int32_t libcUnixIsalpha(int32_t c);
 int32_t libcUnixIscntrl(int32_t c);
@@ -278,7 +106,7 @@ void* libcUnixMemmove(void* dest, void* src, uint64_t n);
 void* libcUnixMemset(void* dest, int32_t c, uint64_t n);
 void* libcUnixMemccpy(void* dest, void* src, int32_t c, uint64_t n);
 void* libcUnixGetpwnam(const char* name);
-void* libcUnixGetpwuid(uint32_t uid);
+void* libcUnixGetpwuid(uint16_t uid);
 int32_t libcUnixFprintf(void* stream, const char* format, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3);
 int32_t libcUnixPrintf(const char* format, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3);
 int32_t libcUnixSnprintf(char* s, uint64_t n, const char* format, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3);
@@ -314,8 +142,8 @@ void* libcUnixReaddir(void* dirp);
 int32_t libcUnixClosedir(void* dirp);
 void libcUnixRewinddir(void* dirp);
 int32_t libcUnixFchmodat(int32_t dirfd, const char* pathname, uint32_t mode, int32_t flags);
-int32_t libcUnixFchown(int32_t fd, uint32_t owner, uint32_t group);
-int32_t libcUnixFchownat(int32_t dirfd, const char* pathname, uint32_t owner, uint32_t group, int32_t flags);
+int32_t libcUnixFchown(int32_t fd, uint16_t owner, uint16_t group);
+int32_t libcUnixFchownat(int32_t dirfd, const char* pathname, uint16_t owner, uint16_t group, int32_t flags);
 int32_t libcUnixFstatat(int32_t dirfd, const char* pathname, void* buf, int32_t flags);
 int32_t libcUnixLinkat(int32_t olddirfd, const char* oldpath, int32_t newdirfd, const char* newpath, int32_t flags);
 int32_t libcUnixRenameat(int32_t olddirfd, const char* oldpath, int32_t newdirfd, const char* newpath);
@@ -325,8 +153,8 @@ int32_t libcUnixAccess(const char* path, int32_t amode);
 uint32_t libcUnixAlarm(uint32_t seconds);
 int32_t libcUnixChdir(const char* dir);
 int32_t libcUnixFchdir(int32_t dirfd);
-int32_t libcUnixChown(const char* path, uint32_t uid, uint32_t gid);
-int32_t libcUnixLchown(const char* path, uint32_t uid, uint32_t gid);
+int32_t libcUnixChown(const char* path, uint16_t uid, uint16_t gid);
+int32_t libcUnixLchown(const char* path, uint16_t uid, uint16_t gid);
 int32_t libcUnixClose(int32_t fd);
 int32_t libcUnixDup(int32_t fd);
 int32_t libcUnixDup2(int32_t src, int32_t dst);
@@ -339,9 +167,9 @@ int32_t libcUnixExecvp(const char* c, void* argv);
 int32_t libcUnixFork(void);
 int64_t libcUnixFpathconf(int32_t filedes, int32_t name);
 char* libcUnixGetcwd(char* buf, uint64_t size);
-uint32_t libcUnixGetegid(void);
-uint32_t libcUnixGeteuid(void);
-uint32_t libcUnixGetgid(void);
+uint16_t libcUnixGetegid(void);
+uint16_t libcUnixGeteuid(void);
+uint16_t libcUnixGetgid(void);
 int32_t libcUnixGetgroups(int32_t ngroupsMax, void* groups);
 char* libcUnixGetlogin(void);
 int32_t libcUnixGetopt(int32_t argc, void* argv, const char* optstr);
@@ -349,7 +177,7 @@ int32_t libcUnixGetpgid(int32_t pid);
 int32_t libcUnixGetpgrp(void);
 int32_t libcUnixGetpid(void);
 int32_t libcUnixGetppid(void);
-uint32_t libcUnixGetuid(void);
+uint16_t libcUnixGetuid(void);
 int32_t libcUnixIsatty(int32_t fd);
 int32_t libcUnixLink(const char* src, const char* dst);
 int64_t libcUnixLseek(int32_t fd, int64_t offset, int32_t whence);
@@ -359,14 +187,14 @@ int32_t libcUnixPosixMemalign(void* memptr, uint64_t align, uint64_t size);
 void* libcUnixAlignedAlloc(uint64_t alignment, uint64_t size);
 int64_t libcUnixRead(int32_t fd, void* buf, uint64_t count);
 int32_t libcUnixRmdir(const char* path);
-int32_t libcUnixSeteuid(uint32_t uid);
-int32_t libcUnixSetegid(uint32_t gid);
-int32_t libcUnixSetgid(uint32_t gid);
+int32_t libcUnixSeteuid(uint16_t uid);
+int32_t libcUnixSetegid(uint16_t gid);
+int32_t libcUnixSetgid(uint16_t gid);
 int32_t libcUnixSetpgid(int32_t pid, int32_t pgid);
 int32_t libcUnixSetsid(void);
-int32_t libcUnixSetuid(uint32_t uid);
-int32_t libcUnixSetreuid(uint32_t ruid, uint32_t euid);
-int32_t libcUnixSetregid(uint32_t rgid, uint32_t egid);
+int32_t libcUnixSetuid(uint16_t uid);
+int32_t libcUnixSetreuid(uint16_t ruid, uint16_t euid);
+int32_t libcUnixSetregid(uint16_t rgid, uint16_t egid);
 uint32_t libcUnixSleep(uint32_t secs);
 int32_t libcUnixNanosleep(void* rqtp, void* rmtp);
 int32_t libcUnixTcgetpgrp(int32_t fd);
@@ -401,22 +229,22 @@ int32_t libcUnixFtruncate(int32_t fd, int64_t length);
 uint64_t libcUnixSignal(int32_t signum, uint64_t handler);
 int32_t libcUnixGetrusage(int32_t resource, void* usage);
 char* libcUnixRealpath(const char* pathname, char* resolved);
-int64_t libcUnixTimes(void* buf);
-uint64_t libcUnixPthreadSelf(void);
-int32_t libcUnixPthreadEqual(uint64_t t1, uint64_t t2);
-int32_t libcUnixPthreadJoin(uint64_t native, void* value);
+int32_t libcUnixTimes(void* buf);
+void* libcUnixPthreadSelf(void);
+int32_t libcUnixPthreadEqual(void* t1, void* t2);
+int32_t libcUnixPthreadJoin(void* native, void* value);
 void libcUnixPthreadExit(void* value);
 int32_t libcUnixPthreadAttrInit(void* attr);
 int32_t libcUnixPthreadAttrDestroy(void* attr);
 int32_t libcUnixPthreadAttrGetstacksize(void* attr, void* stacksize);
 int32_t libcUnixPthreadAttrSetstacksize(void* attr, uint64_t stackSize);
 int32_t libcUnixPthreadAttrSetdetachstate(void* attr, int32_t state);
-int32_t libcUnixPthreadDetach(uint64_t thread);
+int32_t libcUnixPthreadDetach(void* thread);
 int32_t libcUnixSchedYield(void);
 int32_t libcUnixPthreadKeyCreate(void* key, void* dtor);
-int32_t libcUnixPthreadKeyDelete(uint32_t key);
-void* libcUnixPthreadGetspecific(uint32_t key);
-int32_t libcUnixPthreadSetspecific(uint32_t key, void* value);
+int32_t libcUnixPthreadKeyDelete(int32_t key);
+void* libcUnixPthreadGetspecific(int32_t key);
+int32_t libcUnixPthreadSetspecific(int32_t key, void* value);
 int32_t libcUnixPthreadMutexInit(void* lock, void* attr);
 int32_t libcUnixPthreadMutexDestroy(void* lock);
 int32_t libcUnixPthreadMutexLock(void* lock);
@@ -497,10 +325,10 @@ int32_t libcUnixMkfifo(const char* path, uint32_t mode);
 int32_t libcUnixFseeko(void* stream, int64_t offset, int32_t whence);
 int64_t libcUnixFtello(void* stream);
 int32_t libcUnixTcdrain(int32_t fd);
-uint64_t libcUnixCfgetispeed(void* termios);
-uint64_t libcUnixCfgetospeed(void* termios);
-int32_t libcUnixCfsetispeed(void* termios, uint64_t speed);
-int32_t libcUnixCfsetospeed(void* termios, uint64_t speed);
+uint32_t libcUnixCfgetispeed(void* termios);
+uint32_t libcUnixCfgetospeed(void* termios);
+int32_t libcUnixCfsetispeed(void* termios, uint32_t speed);
+int32_t libcUnixCfsetospeed(void* termios, uint32_t speed);
 int32_t libcUnixTcgetattr(int32_t fd, void* termios);
 int32_t libcUnixTcsetattr(int32_t fd, int32_t optionalActions, void* termios);
 int32_t libcUnixTcflow(int32_t fd, int32_t action);
@@ -524,7 +352,6 @@ int64_t libcUnixGetline(void* lineptr, void* n, void* stream);
 int32_t libcUnixLockf(int32_t fd, int32_t cmd, int64_t len);
 int32_t libcUnixAdjtime(void* delta, void* olddelta);
 char* libcUnixStpncpy(char* dst, const char* src, uint64_t n);
-int32_t libcUnixSigqueue(int32_t pid, int32_t sig, void* value);
 uint64_t libcUnixConfstr(int32_t name, char* buf, uint64_t len);
 int32_t libcUnixDladdr(void* addr, void* info);
 int32_t libcUnixFlock(int32_t fd, int32_t operation);
@@ -535,15 +362,15 @@ int32_t libcUnixMkdirat(int32_t dirfd, const char* pathname, uint32_t mode);
 int32_t libcUnixOpenat(int32_t dirfd, const char* pathname, int32_t flags, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3);
 void* libcUnixFdopendir(int32_t fd);
 int32_t libcUnixReaddirR(void* dirp, void* entry, void* result);
-int64_t libcUnixReadlinkat(int32_t dirfd, const char* pathname, char* buf, uint64_t bufsiz);
+int32_t libcUnixReadlinkat(int32_t dirfd, const char* pathname, char* buf, uint64_t bufsiz);
+int32_t libcUnixReadlink(const char* path, char* buf, uint64_t bufsz);
+int32_t libcUnixPselect(int32_t nfds, void* readfds, void* writefds, void* errorfds, void* timeout, void* sigmask);
+int32_t libcUnixSigaction(int32_t signum, void* act, void* oldact);
 void* libcUnixFmemopen(void* buf, uint64_t size, const char* mode);
 void* libcUnixOpenMemstream(void* ptr, void* sizeloc);
 int32_t libcUnixAtexit(void* cb);
-int32_t libcUnixSigaction(int32_t signum, void* act, void* oldact);
-int64_t libcUnixReadlink(const char* path, char* buf, uint64_t bufsz);
-int32_t libcUnixPselect(int32_t nfds, void* readfds, void* writefds, void* errorfds, void* timeout, void* sigmask);
-void libcUnixCfmakeraw(void* termios);
-int32_t libcUnixCfsetspeed(void* termios, uint64_t speed);
+int32_t libcUnixCfmakeraw(void* termios);
+int32_t libcUnixCfsetspeed(void* termios, uint32_t speed);
 int32_t libcUnixFnmatch(const char* pattern, const char* name, int32_t flags);
 
 #ifdef __cplusplus

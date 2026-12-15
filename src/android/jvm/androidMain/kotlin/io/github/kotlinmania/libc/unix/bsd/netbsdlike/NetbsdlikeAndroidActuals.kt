@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.bsd.netbsdlike
 
@@ -139,10 +139,10 @@ private object UnixBsdNetbsdlikeJniBridge {
     external fun libcUnixBsdNetbsdlikePpoll(fds: Long, nfds: Int, ts: Long, sigmask: Long): Int
 
     @JvmStatic
-    external fun libcUnixBsdNetbsdlikeGetgrouplist(name: Long, basegid: Int, groups: Long, ngroups: Long): Int
+    external fun libcUnixBsdNetbsdlikeGetgrouplist(name: Long, basegid: Short, groups: Long, ngroups: Long): Int
 
     @JvmStatic
-    external fun libcUnixBsdNetbsdlikeInitgroups(name: Long, basegid: Int): Int
+    external fun libcUnixBsdNetbsdlikeInitgroups(name: Long, basegid: Short): Int
 
     @JvmStatic
     external fun libcUnixBsdNetbsdlikeGetdomainname(name: Long, len: Long): Int
@@ -381,10 +381,10 @@ public actual fun ppoll(fds: MutPtr, nfds: NfdsT, ts: ConstPtr, sigmask: ConstPt
     UnixBsdNetbsdlikeJniBridge.libcUnixBsdNetbsdlikePpoll(fds.rawAddress, nfds.toInt(), ts.rawAddress, sigmask.rawAddress)
 
 public actual fun getgrouplist(name: ConstPtr, basegid: GidT, groups: MutPtr, ngroups: MutPtr): CInt =
-    UnixBsdNetbsdlikeJniBridge.libcUnixBsdNetbsdlikeGetgrouplist(name.rawAddress, basegid.toInt(), groups.rawAddress, ngroups.rawAddress)
+    UnixBsdNetbsdlikeJniBridge.libcUnixBsdNetbsdlikeGetgrouplist(name.rawAddress, basegid.toShort(), groups.rawAddress, ngroups.rawAddress)
 
 public actual fun initgroups(name: ConstPtr, basegid: GidT): CInt =
-    UnixBsdNetbsdlikeJniBridge.libcUnixBsdNetbsdlikeInitgroups(name.rawAddress, basegid.toInt())
+    UnixBsdNetbsdlikeJniBridge.libcUnixBsdNetbsdlikeInitgroups(name.rawAddress, basegid.toShort())
 
 public actual fun getdomainname(name: MutPtr, len: SizeT): CInt =
     UnixBsdNetbsdlikeJniBridge.libcUnixBsdNetbsdlikeGetdomainname(name.rawAddress, len.toLong())

@@ -3,4 +3,3 @@ headers = psp_wrapper.h
 headerFilter = psp_wrapper.h
 compilerOpts = -Isrc/native/interop/cinterop
 staticLibraries = psp_wrapper.a
-noStringConversion = libcPspSceRtcFormatRFC3339 libcPspSceRtcFormatRFC3339LocalTime libcPspSceRtcFormatRFC2822 libcPspSceRtcFormatRFC2822LocalTime

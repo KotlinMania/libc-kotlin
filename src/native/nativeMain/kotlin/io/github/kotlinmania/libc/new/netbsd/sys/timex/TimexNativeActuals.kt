@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.new.netbsd.sys.timex
 
@@ -7,7 +7,6 @@ import io.github.kotlinmania.libc.new.netbsd.sys.timex.cinterop.libcNewNetbsdSys
 import io.github.kotlinmania.libc.new.netbsd.sys.timex.cinterop.libcNewNetbsdSysTimexNtpGettime
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
-import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 
 public actual fun ntpGettime(buf: MutPtr): CInt =

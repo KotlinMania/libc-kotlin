@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.new.qurt.unistd
 
@@ -13,60 +13,42 @@ import io.github.kotlinmania.libc.new.qurt.SsizeT
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
-@kotlin.wasm.WasmImport("libc", "libcNewQurtUnistdAccess")
-private external fun wasiLibcNewQurtUnistdAccess(p0: Int, p1: Int): Int
-
+// The host must provide the C companion wrapper exports in import module libc.
 public actual fun access(pathname: ConstPtr, mode: CInt): CInt =
-    wasiLibcNewQurtUnistdAccess(pathname.rawAddress.toInt(), mode)
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtUnistdAccess")
 
 @kotlin.wasm.WasmImport("libc", "libcNewQurtUnistdClose")
-private external fun wasiLibcNewQurtUnistdClose(p0: Int): Int
+private external fun wasiLibcNewQurtUnistdClose(fd: Int): Int
 
 public actual fun close(fd: CInt): CInt =
     wasiLibcNewQurtUnistdClose(fd)
 
 @kotlin.wasm.WasmImport("libc", "libcNewQurtUnistdLseek")
-private external fun wasiLibcNewQurtUnistdLseek(p0: Int, p1: Long, p2: Int): Long
+private external fun wasiLibcNewQurtUnistdLseek(fd: Int, offset: Long, whence: Int): Long
 
 public actual fun lseek(fd: CInt, offset: OffT, whence: CInt): OffT =
     wasiLibcNewQurtUnistdLseek(fd, offset, whence)
 
-@kotlin.wasm.WasmImport("libc", "libcNewQurtUnistdRead")
-private external fun wasiLibcNewQurtUnistdRead(p0: Int, p1: Int, p2: Long): Int
-
 public actual fun read(fd: CInt, buf: MutPtr, count: SizeT): SsizeT =
-    wasiLibcNewQurtUnistdRead(fd, buf.rawAddress.toInt(), count.toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtUnistdWrite")
-private external fun wasiLibcNewQurtUnistdWrite(p0: Int, p1: Int, p2: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtUnistdRead")
 
 public actual fun write(fd: CInt, buf: ConstPtr, count: SizeT): SsizeT =
-    wasiLibcNewQurtUnistdWrite(fd, buf.rawAddress.toInt(), count.toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtUnistdWrite")
 
 @kotlin.wasm.WasmImport("libc", "libcNewQurtUnistdFtruncate")
-private external fun wasiLibcNewQurtUnistdFtruncate(p0: Int, p1: Long): Int
+private external fun wasiLibcNewQurtUnistdFtruncate(fd: Int, length: Long): Int
 
 public actual fun ftruncate(fd: CInt, length: OffT): CInt =
     wasiLibcNewQurtUnistdFtruncate(fd, length)
 
-@kotlin.wasm.WasmImport("libc", "libcNewQurtUnistdUnlink")
-private external fun wasiLibcNewQurtUnistdUnlink(p0: Int): Int
-
 public actual fun unlink(pathname: ConstPtr): CInt =
-    wasiLibcNewQurtUnistdUnlink(pathname.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtUnistdGetcwd")
-private external fun wasiLibcNewQurtUnistdGetcwd(p0: Int, p1: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtUnistdUnlink")
 
 public actual fun getcwd(buf: MutPtr, size: SizeT): MutPtr =
-    MutPtr(wasiLibcNewQurtUnistdGetcwd(buf.rawAddress.toInt(), size.toLong()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtUnistdRmdir")
-private external fun wasiLibcNewQurtUnistdRmdir(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtUnistdGetcwd")
 
 public actual fun rmdir(pathname: ConstPtr): CInt =
-    wasiLibcNewQurtUnistdRmdir(pathname.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtUnistdRmdir")
 
 @kotlin.wasm.WasmImport("libc", "libcNewQurtUnistdGetpid")
 private external fun wasiLibcNewQurtUnistdGetpid(): Int
@@ -75,13 +57,13 @@ public actual fun getpid(): PidT =
     wasiLibcNewQurtUnistdGetpid()
 
 @kotlin.wasm.WasmImport("libc", "libcNewQurtUnistdSleep")
-private external fun wasiLibcNewQurtUnistdSleep(p0: Int): Int
+private external fun wasiLibcNewQurtUnistdSleep(seconds: Int): Int
 
 public actual fun sleep(seconds: CUint): CUint =
     wasiLibcNewQurtUnistdSleep(seconds.toInt()).toUInt()
 
 @kotlin.wasm.WasmImport("libc", "libcNewQurtUnistdSysconf")
-private external fun wasiLibcNewQurtUnistdSysconf(p0: Int): Long
+private external fun wasiLibcNewQurtUnistdSysconf(name: Int): Long
 
 public actual fun sysconf(name: CInt): CLong =
     wasiLibcNewQurtUnistdSysconf(name)

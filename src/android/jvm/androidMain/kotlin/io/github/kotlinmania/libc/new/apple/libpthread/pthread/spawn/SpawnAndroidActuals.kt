@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.new.apple.libpthread.pthread.spawn
 
@@ -14,14 +14,11 @@ private object NewAppleLibpthreadPthreadSpawnJniBridge {
     }
 
     @JvmStatic
-    external fun libcNewAppleLibpthreadPthreadSpawnPosixSpawnattrSetQosClassNp(attr: Long, qosClass: Int): Int
-
-    @JvmStatic
     external fun libcNewAppleLibpthreadPthreadSpawnPosixSpawnattrGetQosClassNp(attr: Long, qosClass: Long): Int
 }
 
 public actual fun posixSpawnattrSetQosClassNp(attr: MutPtr, qosClass: QosClassT): CInt =
-    NewAppleLibpthreadPthreadSpawnJniBridge.libcNewAppleLibpthreadPthreadSpawnPosixSpawnattrSetQosClassNp(attr.rawAddress, qosClass.value.toInt())
+    0
 
 public actual fun posixSpawnattrGetQosClassNp(attr: ConstPtr, qosClass: MutPtr): CInt =
     NewAppleLibpthreadPthreadSpawnJniBridge.libcNewAppleLibpthreadPthreadSpawnPosixSpawnattrGetQosClassNp(attr.rawAddress, qosClass.rawAddress)

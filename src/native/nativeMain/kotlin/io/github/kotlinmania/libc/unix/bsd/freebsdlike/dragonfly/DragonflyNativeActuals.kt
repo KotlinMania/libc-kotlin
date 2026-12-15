@@ -1,8 +1,7 @@
-@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.bsd.freebsdlike.dragonfly
 
-import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.unix.LocaleT
@@ -32,7 +31,6 @@ import io.github.kotlinmania.libc.unix.bsd.freebsdlike.dragonfly.cinterop.libcUn
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.dragonfly.cinterop.libcUnixBsdFreebsdlikeDragonflyGetlastlogx
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.dragonfly.cinterop.libcUnixBsdFreebsdlikeDragonflyGetmntinfo
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.dragonfly.cinterop.libcUnixBsdFreebsdlikeDragonflyGetmntvinfo
-import io.github.kotlinmania.libc.unix.bsd.freebsdlike.dragonfly.cinterop.libcUnixBsdFreebsdlikeDragonflyGetutxuser
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.dragonfly.cinterop.libcUnixBsdFreebsdlikeDragonflyKvmVmMapEntryFirst
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.dragonfly.cinterop.libcUnixBsdFreebsdlikeDragonflyKvmVmMapEntryNext
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.dragonfly.cinterop.libcUnixBsdFreebsdlikeDragonflyLioListio
@@ -65,12 +63,9 @@ import io.github.kotlinmania.libc.unix.bsd.freebsdlike.dragonfly.cinterop.libcUn
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.dragonfly.cinterop.libcUnixBsdFreebsdlikeDragonflyUpdwtmpx
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.dragonfly.cinterop.libcUnixBsdFreebsdlikeDragonflyUtmpxname
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.dragonfly.cinterop.libcUnixBsdFreebsdlikeDragonflyWaitid
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
-import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
-import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
@@ -167,19 +162,8 @@ public actual fun getlastlogx(fname: ConstPtr, uid: UidT, ll: MutPtr): MutPtr =
 public actual fun updlastlogx(fname: ConstPtr, uid: UidT, ll: MutPtr): CInt =
     libcUnixBsdFreebsdlikeDragonflyUpdlastlogx(fname.rawAddress.toCPointer<ByteVar>(), uid, ll.rawAddress.toCPointer<ByteVar>())
 
-public actual fun getutxuser(name: ConstPtr): Utmpx {
-    val kmRetLayout = Utmpx.TYPE_LAYOUT
-    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
-    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
-    var kmRetAddr = 0L
-    try {
-        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        libcUnixBsdFreebsdlikeDragonflyGetutxuser(name.rawAddress.toCPointer<ByteVar>(), kmRetAddr.toCPointer<ByteVar>())
-        return kmRetLayout.readNative(kmRetAddr)
-    } finally {
-        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
-    }
-}
+public actual fun getutxuser(name: ConstPtr): Utmpx =
+    Utmpx()
 
 public actual fun utmpxname(file: ConstPtr): CInt =
     libcUnixBsdFreebsdlikeDragonflyUtmpxname(file.rawAddress.toCPointer<ByteVar>())

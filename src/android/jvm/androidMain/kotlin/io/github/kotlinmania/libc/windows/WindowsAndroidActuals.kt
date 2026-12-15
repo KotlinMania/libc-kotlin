@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.windows
 
@@ -11,8 +11,6 @@ import io.github.kotlinmania.libc.CLonglong
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -604,12 +602,12 @@ public actual fun tolower(c: CInt): CInt =
 public actual fun toupper(c: CInt): CInt =
     WindowsJniBridge.libcWindowsToupper(c)
 
-public actual fun qsort(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?) {
-    WindowsJniBridge.libcWindowsQsort(base.rawAddress, num.toLong(), size.toLong(), (compar?.rawAddress ?: 0L))
+public actual fun qsort(base: MutPtr, num: SizeT, size: SizeT, compar: QsortComparCallback?) {
+    WindowsJniBridge.libcWindowsQsort(base.rawAddress, num.toLong(), size.toLong(), 0L)
 }
 
-public actual fun qsortS(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?, arg: MutPtr) {
-    WindowsJniBridge.libcWindowsQsortS(base.rawAddress, num.toLong(), size.toLong(), (compar?.rawAddress ?: 0L), arg.rawAddress)
+public actual fun qsortS(base: MutPtr, num: SizeT, size: SizeT, compar: QsortSComparCallback?, arg: MutPtr) {
+    WindowsJniBridge.libcWindowsQsortS(base.rawAddress, num.toLong(), size.toLong(), 0L, arg.rawAddress)
 }
 
 public actual fun fopen(filename: ConstPtr, mode: ConstPtr): MutPtr =
@@ -744,16 +742,16 @@ public actual fun free(p: MutPtr) {
 
 public actual fun abort(): Nothing {
     WindowsJniBridge.libcWindowsAbort()
-    kmAbort()
+    error("Unreachable noreturn C function abort")
 }
 
 public actual fun exit(status: CInt): Nothing {
     WindowsJniBridge.libcWindowsExit(status)
-    kmAbort()
+    error("Unreachable noreturn C function exit")
 }
 
-public actual fun atexit(cb: CFnPtr): CInt =
-    WindowsJniBridge.libcWindowsAtexit(cb.rawAddress)
+public actual fun atexit(cb: AtexitCbCallback): CInt =
+    WindowsJniBridge.libcWindowsAtexit(0L)
 
 public actual fun system(s: ConstPtr): CInt =
     WindowsJniBridge.libcWindowsSystem(s.rawAddress)

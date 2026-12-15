@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmJsInterop::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.js.ExperimentalWasmJsInterop::class)
 
 package io.github.kotlinmania.libc.unix.newlib
 
@@ -10,240 +10,243 @@ import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.unix.GidT
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.UidT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
-private external fun loadUnixNewlibNapiAddon(): JsAny?
+@JsFun("() => { if (typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc !== null; if (typeof process === 'undefined' || !process.versions || !process.versions.node) { globalThis.__km_napi_libc = null; return false; } var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) { globalThis.__km_napi_libc = null; return false; } try { globalThis.__km_napi_libc = req('@kotlinmania/libc-native-bindings'); return true; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { globalThis.__km_napi_libc = req(c); return true; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } globalThis.__km_napi_libc = null; return false; }")
+private external fun initUnixNewlibNapiAddon(): Boolean
 
-private val unixNewlibNapiAddon: JsAny? = loadUnixNewlibNapiAddon()
+private val unixNewlibNapiAvailable: Boolean = initUnixNewlibNapiAddon()
 
-@JsFun("(addon, p0, p1) => addon.libcUnixNewlibGetrlimit(p0, p1)")
-private external fun wasmLibcUnixNewlibGetrlimit(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixNewlibGetrlimit(p0, p1)")
+private external fun wasmLibcUnixNewlibGetrlimit(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixNewlibSetrlimit(p0, p1)")
-private external fun wasmLibcUnixNewlibSetrlimit(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixNewlibSetrlimit(p0, p1)")
+private external fun wasmLibcUnixNewlibSetrlimit(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixNewlibStrerrorR(p0, p1, p2)")
-private external fun wasmLibcUnixNewlibStrerrorR(addon: JsAny?, p0: Int, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixNewlibStrerrorR(p0, p1, p2)")
+private external fun wasmLibcUnixNewlibStrerrorR(p0: Int, p1: String, p2: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixNewlibSemDestroy(p0)")
-private external fun wasmLibcUnixNewlibSemDestroy(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixNewlibSemDestroy(p0)")
+private external fun wasmLibcUnixNewlibSemDestroy(p0: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixNewlibSemInit(p0, p1, p2)")
-private external fun wasmLibcUnixNewlibSemInit(addon: JsAny?, p0: String, p1: Int, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixNewlibSemInit(p0, p1, p2)")
+private external fun wasmLibcUnixNewlibSemInit(p0: String, p1: Int, p2: Int): Int
 
-@JsFun("(addon, p0) => addon.libcUnixNewlibAbs(p0)")
-private external fun wasmLibcUnixNewlibAbs(addon: JsAny?, p0: Int): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixNewlibAbs(p0)")
+private external fun wasmLibcUnixNewlibAbs(p0: Int): Int
 
-@JsFun("(addon, p0) => addon.libcUnixNewlibLabs(p0)")
-private external fun wasmLibcUnixNewlibLabs(addon: JsAny?, p0: String): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixNewlibLabs(p0)")
+private external fun wasmLibcUnixNewlibLabs(p0: String): String
 
-@JsFun("(addon) => addon.libcUnixNewlibRand()")
-private external fun wasmLibcUnixNewlibRand(addon: JsAny?): Int
+@JsFun("() => globalThis.__km_napi_libc.libcUnixNewlibRand()")
+private external fun wasmLibcUnixNewlibRand(): Int
 
-@JsFun("(addon, p0) => addon.libcUnixNewlibSrand(p0)")
-private external fun wasmLibcUnixNewlibSrand(addon: JsAny?, p0: Int)
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixNewlibSrand(p0)")
+private external fun wasmLibcUnixNewlibSrand(p0: Int)
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixNewlibBind(p0, p1, p2)")
-private external fun wasmLibcUnixNewlibBind(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixNewlibBind(p0, p1, p2)")
+private external fun wasmLibcUnixNewlibBind(p0: Int, p1: String, p2: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixNewlibClockSettime(p0, p1)")
-private external fun wasmLibcUnixNewlibClockSettime(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixNewlibClockSettime(p0, p1)")
+private external fun wasmLibcUnixNewlibClockSettime(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixNewlibClockGettime(p0, p1)")
-private external fun wasmLibcUnixNewlibClockGettime(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixNewlibClockGettime(p0, p1)")
+private external fun wasmLibcUnixNewlibClockGettime(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixNewlibClockGetres(p0, p1)")
-private external fun wasmLibcUnixNewlibClockGetres(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixNewlibClockGetres(p0, p1)")
+private external fun wasmLibcUnixNewlibClockGetres(p0: String, p1: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixNewlibClosesocket(p0)")
-private external fun wasmLibcUnixNewlibClosesocket(addon: JsAny?, p0: Int): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixNewlibClosesocket(p0)")
+private external fun wasmLibcUnixNewlibClosesocket(p0: Int): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcUnixNewlibIoctl(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcUnixNewlibIoctl(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): Int
+@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcUnixNewlibIoctl(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcUnixNewlibIoctl(p0: Int, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixNewlibRecvfrom(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixNewlibRecvfrom(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int, p4: String, p5: String): String
+@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixNewlibRecvfrom(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixNewlibRecvfrom(p0: Int, p1: String, p2: String, p3: Int, p4: String, p5: String): String
 
-@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcUnixNewlibGetnameinfo(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcUnixNewlibGetnameinfo(addon: JsAny?, p0: String, p1: Int, p2: String, p3: Int, p4: String, p5: Int, p6: Int): Int
+@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcUnixNewlibGetnameinfo(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcUnixNewlibGetnameinfo(p0: String, p1: Int, p2: String, p3: Int, p4: String, p5: Int, p6: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixNewlibMemalign(p0, p1)")
-private external fun wasmLibcUnixNewlibMemalign(addon: JsAny?, p0: String, p1: String): String
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixNewlibMemalign(p0, p1)")
+private external fun wasmLibcUnixNewlibMemalign(p0: String, p1: String): String
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixNewlibFexecve(p0, p1, p2)")
-private external fun wasmLibcUnixNewlibFexecve(addon: JsAny?, p0: Int, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixNewlibFexecve(p0, p1, p2)")
+private external fun wasmLibcUnixNewlibFexecve(p0: Int, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixNewlibGettimeofday(p0, p1)")
-private external fun wasmLibcUnixNewlibGettimeofday(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixNewlibGettimeofday(p0, p1)")
+private external fun wasmLibcUnixNewlibGettimeofday(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixNewlibGetgrgidR(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixNewlibGetgrgidR(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixNewlibGetgrgidR(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixNewlibGetgrgidR(p0: Int, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixNewlibSigaltstack(p0, p1)")
-private external fun wasmLibcUnixNewlibSigaltstack(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixNewlibSigaltstack(p0, p1)")
+private external fun wasmLibcUnixNewlibSigaltstack(p0: String, p1: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixNewlibSemClose(p0)")
-private external fun wasmLibcUnixNewlibSemClose(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixNewlibSemClose(p0)")
+private external fun wasmLibcUnixNewlibSemClose(p0: String): Int
 
-@JsFun("(addon) => addon.libcUnixNewlibGetdtablesize()")
-private external fun wasmLibcUnixNewlibGetdtablesize(addon: JsAny?): Int
+@JsFun("() => globalThis.__km_napi_libc.libcUnixNewlibGetdtablesize()")
+private external fun wasmLibcUnixNewlibGetdtablesize(): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixNewlibGetgrnamR(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixNewlibGetgrnamR(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixNewlibGetgrnamR(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixNewlibGetgrnamR(p0: String, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixNewlibPthreadSigmask(p0, p1, p2)")
-private external fun wasmLibcUnixNewlibPthreadSigmask(addon: JsAny?, p0: Int, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixNewlibPthreadSigmask(p0, p1, p2)")
+private external fun wasmLibcUnixNewlibPthreadSigmask(p0: Int, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcUnixNewlibSemOpen(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcUnixNewlibSemOpen(addon: JsAny?, p0: String, p1: Int, p2: Int, p3: String, p4: String, p5: String, p6: String): String
+@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcUnixNewlibSemOpen(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcUnixNewlibSemOpen(p0: String, p1: Int, p2: Int, p3: String, p4: String, p5: String, p6: String): String
 
-@JsFun("(addon, p0) => addon.libcUnixNewlibGetgrnam(p0)")
-private external fun wasmLibcUnixNewlibGetgrnam(addon: JsAny?, p0: String): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixNewlibGetgrnam(p0)")
+private external fun wasmLibcUnixNewlibGetgrnam(p0: String): String
 
-@JsFun("(addon, p0, p1) => addon.libcUnixNewlibPthreadKill(p0, p1)")
-private external fun wasmLibcUnixNewlibPthreadKill(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixNewlibPthreadKill(p0, p1)")
+private external fun wasmLibcUnixNewlibPthreadKill(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0) => addon.libcUnixNewlibSemUnlink(p0)")
-private external fun wasmLibcUnixNewlibSemUnlink(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixNewlibSemUnlink(p0)")
+private external fun wasmLibcUnixNewlibSemUnlink(p0: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixNewlibDaemon(p0, p1)")
-private external fun wasmLibcUnixNewlibDaemon(addon: JsAny?, p0: Int, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixNewlibDaemon(p0, p1)")
+private external fun wasmLibcUnixNewlibDaemon(p0: Int, p1: Int): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixNewlibGetpwnamR(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixNewlibGetpwnamR(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixNewlibGetpwnamR(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixNewlibGetpwnamR(p0: String, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixNewlibGetpwuidR(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixNewlibGetpwuidR(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixNewlibGetpwuidR(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixNewlibGetpwuidR(p0: Int, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixNewlibSigwait(p0, p1)")
-private external fun wasmLibcUnixNewlibSigwait(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixNewlibSigwait(p0, p1)")
+private external fun wasmLibcUnixNewlibSigwait(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixNewlibPthreadAtfork(p0, p1, p2)")
-private external fun wasmLibcUnixNewlibPthreadAtfork(addon: JsAny?, p0: String, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixNewlibPthreadAtfork(p0, p1, p2)")
+private external fun wasmLibcUnixNewlibPthreadAtfork(p0: String, p1: String, p2: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixNewlibGetgrgid(p0)")
-private external fun wasmLibcUnixNewlibGetgrgid(addon: JsAny?, p0: Int): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixNewlibGetgrgid(p0)")
+private external fun wasmLibcUnixNewlibGetgrgid(p0: Int): String
 
-@JsFun("(addon, p0, p1) => addon.libcUnixNewlibPopen(p0, p1)")
-private external fun wasmLibcUnixNewlibPopen(addon: JsAny?, p0: String, p1: String): String
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixNewlibPopen(p0, p1)")
+private external fun wasmLibcUnixNewlibPopen(p0: String, p1: String): String
 
-@JsFun("(addon, p0) => addon.libcUnixNewlibUname(p0)")
-private external fun wasmLibcUnixNewlibUname(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixNewlibUname(p0)")
+private external fun wasmLibcUnixNewlibUname(p0: String): Int
 
 public actual fun getrlimit(resource: CInt, rlim: MutPtr): CInt =
-    wasmLibcUnixNewlibGetrlimit(unixNewlibNapiAddon, resource, rlim.rawAddress.toString())
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibGetrlimit(resource, rlim.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun setrlimit(resource: CInt, rlim: ConstPtr): CInt =
-    wasmLibcUnixNewlibSetrlimit(unixNewlibNapiAddon, resource, rlim.rawAddress.toString())
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibSetrlimit(resource, rlim.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    wasmLibcUnixNewlibStrerrorR(unixNewlibNapiAddon, errnum, buf.rawAddress.toString(), buflen.toLong().toString())
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibStrerrorR(errnum, buf.rawAddress.toString(), buflen.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun semDestroy(sem: MutPtr): CInt =
-    wasmLibcUnixNewlibSemDestroy(unixNewlibNapiAddon, sem.rawAddress.toString())
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibSemDestroy(sem.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun semInit(sem: MutPtr, pshared: CInt, value: CUint): CInt =
-    wasmLibcUnixNewlibSemInit(unixNewlibNapiAddon, sem.rawAddress.toString(), pshared, value.toInt())
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibSemInit(sem.rawAddress.toString(), pshared, value.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun abs(i: CInt): CInt =
-    wasmLibcUnixNewlibAbs(unixNewlibNapiAddon, i)
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibAbs(i) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun labs(i: CLong): CLong =
-    wasmLibcUnixNewlibLabs(unixNewlibNapiAddon, i.toString()).toLong()
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibLabs(i.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun rand(): CInt =
-    wasmLibcUnixNewlibRand(unixNewlibNapiAddon)
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibRand() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun srand(seed: CUint) {
-    wasmLibcUnixNewlibSrand(unixNewlibNapiAddon, seed.toInt())
+    if (unixNewlibNapiAvailable) {
+        wasmLibcUnixNewlibSrand(seed.toInt())
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun bind(fd: CInt, addr: ConstPtr, len: SocklenT): CInt =
-    wasmLibcUnixNewlibBind(unixNewlibNapiAddon, fd, addr.rawAddress.toString(), len.toInt())
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibBind(fd, addr.rawAddress.toString(), len.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun clockSettime(clockId: ClockidT, tp: ConstPtr): CInt =
-    wasmLibcUnixNewlibClockSettime(unixNewlibNapiAddon, clockId.toLong().toString(), tp.rawAddress.toString())
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibClockSettime(clockId.toString(), tp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun clockGettime(clockId: ClockidT, tp: MutPtr): CInt =
-    wasmLibcUnixNewlibClockGettime(unixNewlibNapiAddon, clockId.toLong().toString(), tp.rawAddress.toString())
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibClockGettime(clockId.toString(), tp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun clockGetres(clockId: ClockidT, res: MutPtr): CInt =
-    wasmLibcUnixNewlibClockGetres(unixNewlibNapiAddon, clockId.toLong().toString(), res.rawAddress.toString())
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibClockGetres(clockId.toString(), res.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun closesocket(sockfd: CInt): CInt =
-    wasmLibcUnixNewlibClosesocket(unixNewlibNapiAddon, sockfd)
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibClosesocket(sockfd) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ioctl(fd: CInt, request: CUlong, vararg variadicArgs: Long): CInt =
-    wasmLibcUnixNewlibIoctl(unixNewlibNapiAddon, fd, request.toLong().toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibIoctl(fd, request.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun recvfrom(fd: CInt, buf: MutPtr, n: ULong, flags: CInt, addr: MutPtr, addrLen: MutPtr): Long =
-    wasmLibcUnixNewlibRecvfrom(unixNewlibNapiAddon, fd, buf.rawAddress.toString(), n.toLong().toString(), flags, addr.rawAddress.toString(), addrLen.rawAddress.toString()).toLong()
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibRecvfrom(fd, buf.rawAddress.toString(), n.toString(), flags, addr.rawAddress.toString(), addrLen.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostlen: SocklenT, serv: MutPtr, servlen: SocklenT, flags: CInt): CInt =
-    wasmLibcUnixNewlibGetnameinfo(unixNewlibNapiAddon, sa.rawAddress.toString(), salen.toInt(), host.rawAddress.toString(), hostlen.toInt(), serv.rawAddress.toString(), servlen.toInt(), flags)
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibGetnameinfo(sa.rawAddress.toString(), salen.toInt(), host.rawAddress.toString(), hostlen.toInt(), serv.rawAddress.toString(), servlen.toInt(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun memalign(align: SizeT, size: SizeT): MutPtr =
-    MutPtr(wasmLibcUnixNewlibMemalign(unixNewlibNapiAddon, align.toLong().toString(), size.toLong().toString()).toLong())
+    if (unixNewlibNapiAvailable) MutPtr(wasmLibcUnixNewlibMemalign(align.toString(), size.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun fexecve(fd: CInt, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcUnixNewlibFexecve(unixNewlibNapiAddon, fd, argv.rawAddress.toString(), envp.rawAddress.toString())
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibFexecve(fd, argv.rawAddress.toString(), envp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    wasmLibcUnixNewlibGettimeofday(unixNewlibNapiAddon, tp.rawAddress.toString(), tz.rawAddress.toString())
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibGettimeofday(tp.rawAddress.toString(), tz.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixNewlibGetgrgidR(unixNewlibNapiAddon, gid.toInt(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibGetgrgidR(gid.toInt(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toString(), result.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun sigaltstack(ss: ConstPtr, oss: MutPtr): CInt =
-    wasmLibcUnixNewlibSigaltstack(unixNewlibNapiAddon, ss.rawAddress.toString(), oss.rawAddress.toString())
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibSigaltstack(ss.rawAddress.toString(), oss.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun semClose(sem: MutPtr): CInt =
-    wasmLibcUnixNewlibSemClose(unixNewlibNapiAddon, sem.rawAddress.toString())
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibSemClose(sem.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getdtablesize(): CInt =
-    wasmLibcUnixNewlibGetdtablesize(unixNewlibNapiAddon)
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibGetdtablesize() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getgrnamR(name: ConstPtr, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixNewlibGetgrnamR(unixNewlibNapiAddon, name.rawAddress.toString(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibGetgrnamR(name.rawAddress.toString(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toString(), result.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadSigmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    wasmLibcUnixNewlibPthreadSigmask(unixNewlibNapiAddon, how, set.rawAddress.toString(), oldset.rawAddress.toString())
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibPthreadSigmask(how, set.rawAddress.toString(), oldset.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun semOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MutPtr =
-    MutPtr(wasmLibcUnixNewlibSemOpen(unixNewlibNapiAddon, name.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong())
+    if (unixNewlibNapiAvailable) MutPtr(wasmLibcUnixNewlibSemOpen(name.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getgrnam(name: ConstPtr): MutPtr =
-    MutPtr(wasmLibcUnixNewlibGetgrnam(unixNewlibNapiAddon, name.rawAddress.toString()).toLong())
+    if (unixNewlibNapiAvailable) MutPtr(wasmLibcUnixNewlibGetgrnam(name.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadKill(thread: PthreadT, sig: CInt): CInt =
-    wasmLibcUnixNewlibPthreadKill(unixNewlibNapiAddon, thread.toLong().toString(), sig)
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibPthreadKill(thread.toLong().toString(), sig) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun semUnlink(name: ConstPtr): CInt =
-    wasmLibcUnixNewlibSemUnlink(unixNewlibNapiAddon, name.rawAddress.toString())
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibSemUnlink(name.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun daemon(nochdir: CInt, noclose: CInt): CInt =
-    wasmLibcUnixNewlibDaemon(unixNewlibNapiAddon, nochdir, noclose)
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibDaemon(nochdir, noclose) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getpwnamR(name: ConstPtr, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixNewlibGetpwnamR(unixNewlibNapiAddon, name.rawAddress.toString(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibGetpwnamR(name.rawAddress.toString(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toString(), result.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixNewlibGetpwuidR(unixNewlibNapiAddon, uid.toInt(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibGetpwuidR(uid.toInt(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toString(), result.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
-    wasmLibcUnixNewlibSigwait(unixNewlibNapiAddon, set.rawAddress.toString(), sig.rawAddress.toString())
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibSigwait(set.rawAddress.toString(), sig.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
-public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    wasmLibcUnixNewlibPthreadAtfork(unixNewlibNapiAddon, (prepare?.rawAddress ?: 0L).toString(), (parent?.rawAddress ?: 0L).toString(), (child?.rawAddress ?: 0L).toString())
+public actual fun pthreadAtfork(prepare: PthreadAtforkPrepareCallback?, parent: PthreadAtforkPrepareCallback?, child: PthreadAtforkPrepareCallback?): CInt =
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibPthreadAtfork(0L.toString(), 0L.toString(), 0L.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getgrgid(gid: GidT): MutPtr =
-    MutPtr(wasmLibcUnixNewlibGetgrgid(unixNewlibNapiAddon, gid.toInt()).toLong())
+    if (unixNewlibNapiAvailable) MutPtr(wasmLibcUnixNewlibGetgrgid(gid.toInt()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
-    MutPtr(wasmLibcUnixNewlibPopen(unixNewlibNapiAddon, command.rawAddress.toString(), mode.rawAddress.toString()).toLong())
+    if (unixNewlibNapiAvailable) MutPtr(wasmLibcUnixNewlibPopen(command.rawAddress.toString(), mode.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun uname(buf: MutPtr): CInt =
-    wasmLibcUnixNewlibUname(unixNewlibNapiAddon, buf.rawAddress.toString())
+    if (unixNewlibNapiAvailable) wasmLibcUnixNewlibUname(buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")

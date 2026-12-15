@@ -31,7 +31,7 @@ extern KmNapiRegistrarNode* km_napi_registrar_head;
 
 namespace {
 
-[[maybe_unused]] static inline int64_t km_napi_arg_i64(const Napi::Value& v) {
+static int64_t km_napi_arg_i64(const Napi::Value& v) {
     if (v.IsNull() || v.IsUndefined()) return 0;
     if (v.IsString()) {
         std::string s = v.As<Napi::String>().Utf8Value();
@@ -41,7 +41,7 @@ namespace {
     return 0;
 }
 
-[[maybe_unused]] static inline uint64_t km_napi_arg_u64(const Napi::Value& v) {
+static uint64_t km_napi_arg_u64(const Napi::Value& v) {
     if (v.IsNull() || v.IsUndefined()) return 0;
     if (v.IsString()) {
         std::string s = v.As<Napi::String>().Utf8Value();
@@ -50,39 +50,6 @@ namespace {
     if (v.IsNumber()) return static_cast<uint64_t>(v.As<Napi::Number>().Int64Value());
     return 0;
 }
-
-typedef struct km_v_ExitStatus {
-    uint16_t m0;
-    uint16_t m1;
-} km_v_ExitStatus_t;
-
-typedef struct km_v_SockaddrStorage {
-    uint8_t m0;
-    uint8_t m1;
-    uint8_t m2[6];
-    int64_t m3;
-    uint8_t m4[112];
-} km_v_SockaddrStorage_t;
-
-typedef struct km_v_Timeval {
-    int64_t m0;
-    int64_t m1;
-} km_v_Timeval_t;
-
-typedef struct km_v_Utmpx {
-    uint8_t m0[32];
-    uint8_t m1[4];
-    uint8_t m2[32];
-    uint8_t m3[256];
-    uint8_t m4[16];
-    uint16_t m5;
-    uint16_t m6;
-    int32_t m7;
-    km_v_ExitStatus_t m8;
-    km_v_SockaddrStorage_t m9;
-    km_v_Timeval_t m10;
-    uint8_t m11[16];
-} km_v_Utmpx_t;
 
 static Napi::Value libcUnixBsdFreebsdlikeDragonflyErrnoLocation_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
@@ -1044,9 +1011,9 @@ static Napi::Value libcUnixBsdFreebsdlikeDragonflyUpdwtmpx_napi(const Napi::Call
 static Napi::Value libcUnixBsdFreebsdlikeDragonflyGetlastlogx_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     const char* fname = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
-    uint32_t uid = static_cast<uint32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
+    uint16_t uid = static_cast<uint16_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     void* ll = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef void* (*km_fn_t)(const char*, uint32_t, void*);
+    typedef void* (*km_fn_t)(const char*, uint16_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1079,9 +1046,9 @@ static Napi::Value libcUnixBsdFreebsdlikeDragonflyGetlastlogx_napi(const Napi::C
 static Napi::Value libcUnixBsdFreebsdlikeDragonflyUpdlastlogx_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     const char* fname = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
-    uint32_t uid = static_cast<uint32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
+    uint16_t uid = static_cast<uint16_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     void* ll = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef int32_t (*km_fn_t)(const char*, uint32_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, uint16_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1109,38 +1076,6 @@ static Napi::Value libcUnixBsdFreebsdlikeDragonflyUpdlastlogx_napi(const Napi::C
         km_res = -1;
     }
     return Napi::Number::New(km_env, static_cast<int32_t>(km_res));
-}
-
-static Napi::Value libcUnixBsdFreebsdlikeDragonflyGetutxuser_napi(const Napi::CallbackInfo& km_info) {
-    Napi::Env km_env = km_info.Env();
-    const char* name = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
-    void* km_ret = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
-    typedef km_v_Utmpx_t (*km_fn_t)(const char*);
-    static km_fn_t km_fn_ptr = nullptr;
-#ifdef _WIN32
-    if (km_fn_ptr == nullptr) {
-        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-        if (km_h_ucrt == nullptr) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-        if (km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "getutxuser")));
-        if (km_fn_ptr == nullptr && km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "_getutxuser")));
-        if (km_fn_ptr == nullptr) {
-            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-            if (km_h_msvcrt == nullptr) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-            if (km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "getutxuser")));
-            if (km_fn_ptr == nullptr && km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "_getutxuser")));
-        }
-    }
-#else
-    if (km_fn_ptr == nullptr) {
-        km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "getutxuser"));
-    }
-#endif
-    if (km_fn_ptr != nullptr) {
-        *(km_v_Utmpx_t*)km_ret = km_fn_ptr(name);
-    } else {
-        errno = ENOSYS;
-    }
-    return km_env.Undefined();
 }
 
 static Napi::Value libcUnixBsdFreebsdlikeDragonflyUtmpxname_napi(const Napi::CallbackInfo& km_info) {
@@ -1795,21 +1730,15 @@ static Napi::Value libcUnixBsdFreebsdlikeDragonflyKvmVmMapEntryFirst_napi(const 
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
-        HMODULE km_h_kvm = GetModuleHandleA("kvm.dll");
-        if (km_h_kvm == nullptr) km_h_kvm = LoadLibraryA("kvm.dll");
-        if (km_h_kvm != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_kvm, "kvm_vm_map_entry_first")));
-        if (km_fn_ptr == nullptr && km_h_kvm != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_kvm, "_kvm_vm_map_entry_first")));
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == nullptr) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "kvm_vm_map_entry_first")));
+        if (km_fn_ptr == nullptr && km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "_kvm_vm_map_entry_first")));
         if (km_fn_ptr == nullptr) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == nullptr) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "kvm_vm_map_entry_first")));
-            if (km_fn_ptr == nullptr && km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "_kvm_vm_map_entry_first")));
-            if (km_fn_ptr == nullptr) {
-                HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-                if (km_h_msvcrt == nullptr) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-                if (km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "kvm_vm_map_entry_first")));
-                if (km_fn_ptr == nullptr && km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "_kvm_vm_map_entry_first")));
-            }
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == nullptr) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "kvm_vm_map_entry_first")));
+            if (km_fn_ptr == nullptr && km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "_kvm_vm_map_entry_first")));
         }
     }
 #else
@@ -1857,21 +1786,15 @@ static Napi::Value libcUnixBsdFreebsdlikeDragonflyKvmVmMapEntryNext_napi(const N
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
-        HMODULE km_h_kvm = GetModuleHandleA("kvm.dll");
-        if (km_h_kvm == nullptr) km_h_kvm = LoadLibraryA("kvm.dll");
-        if (km_h_kvm != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_kvm, "kvm_vm_map_entry_next")));
-        if (km_fn_ptr == nullptr && km_h_kvm != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_kvm, "_kvm_vm_map_entry_next")));
+        HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+        if (km_h_ucrt == nullptr) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+        if (km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "kvm_vm_map_entry_next")));
+        if (km_fn_ptr == nullptr && km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "_kvm_vm_map_entry_next")));
         if (km_fn_ptr == nullptr) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == nullptr) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "kvm_vm_map_entry_next")));
-            if (km_fn_ptr == nullptr && km_h_ucrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_ucrt, "_kvm_vm_map_entry_next")));
-            if (km_fn_ptr == nullptr) {
-                HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-                if (km_h_msvcrt == nullptr) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-                if (km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "kvm_vm_map_entry_next")));
-                if (km_fn_ptr == nullptr && km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "_kvm_vm_map_entry_next")));
-            }
+            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+            if (km_h_msvcrt == nullptr) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+            if (km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "kvm_vm_map_entry_next")));
+            if (km_fn_ptr == nullptr && km_h_msvcrt != nullptr) km_fn_ptr = reinterpret_cast<km_fn_t>(reinterpret_cast<void*>(GetProcAddress(km_h_msvcrt, "_kvm_vm_map_entry_next")));
         }
     }
 #else
@@ -1941,7 +1864,6 @@ static void register_unix_bsd_freebsdlike_dragonfly_napi(Napi::Env env, Napi::Ob
     exports.Set("libcUnixBsdFreebsdlikeDragonflyUpdwtmpx", Napi::Function::New(env, libcUnixBsdFreebsdlikeDragonflyUpdwtmpx_napi));
     exports.Set("libcUnixBsdFreebsdlikeDragonflyGetlastlogx", Napi::Function::New(env, libcUnixBsdFreebsdlikeDragonflyGetlastlogx_napi));
     exports.Set("libcUnixBsdFreebsdlikeDragonflyUpdlastlogx", Napi::Function::New(env, libcUnixBsdFreebsdlikeDragonflyUpdlastlogx_napi));
-    exports.Set("libcUnixBsdFreebsdlikeDragonflyGetutxuser", Napi::Function::New(env, libcUnixBsdFreebsdlikeDragonflyGetutxuser_napi));
     exports.Set("libcUnixBsdFreebsdlikeDragonflyUtmpxname", Napi::Function::New(env, libcUnixBsdFreebsdlikeDragonflyUtmpxname_napi));
     exports.Set("libcUnixBsdFreebsdlikeDragonflySysCheckpoint", Napi::Function::New(env, libcUnixBsdFreebsdlikeDragonflySysCheckpoint_napi));
     exports.Set("libcUnixBsdFreebsdlikeDragonflyUmtxSleep", Napi::Function::New(env, libcUnixBsdFreebsdlikeDragonflyUmtxSleep_napi));

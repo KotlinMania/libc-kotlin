@@ -1034,8 +1034,8 @@ int32_t libcUnixHurdLioListio(int32_t mode, void* aiocbList, int32_t nitems, voi
     return -1;
 }
 
-int32_t libcUnixHurdMqOpen(const char* name, int32_t oflag, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef int32_t (*km_fn_t)(const char*, int32_t, ...);
+void* libcUnixHurdMqOpen(const char* name, int32_t oflag, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
+    typedef void* (*km_fn_t)(const char*, int32_t, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1065,11 +1065,11 @@ int32_t libcUnixHurdMqOpen(const char* name, int32_t oflag, int32_t km_vac, int6
         }
     }
     errno = ENOSYS;
-    return -1;
+    return NULL;
 }
 
-int32_t libcUnixHurdMqClose(int32_t mqd) {
-    typedef int32_t (*km_fn_t)(int32_t);
+int32_t libcUnixHurdMqClose(void* mqd) {
+    typedef int32_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1124,8 +1124,8 @@ int32_t libcUnixHurdMqUnlink(const char* name) {
     return -1;
 }
 
-int64_t libcUnixHurdMqReceive(int32_t mqd, char* msgPtr, uint64_t msgLen, void* msgPrio) {
-    typedef int64_t (*km_fn_t)(int32_t, char*, uint64_t, void*);
+int64_t libcUnixHurdMqReceive(void* mqd, char* msgPtr, uint64_t msgLen, void* msgPrio) {
+    typedef int64_t (*km_fn_t)(void*, char*, uint64_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1152,8 +1152,8 @@ int64_t libcUnixHurdMqReceive(int32_t mqd, char* msgPtr, uint64_t msgLen, void* 
     return -1;
 }
 
-int64_t libcUnixHurdMqTimedreceive(int32_t mqd, char* msgPtr, uint64_t msgLen, void* msgPrio, void* absTimeout) {
-    typedef int64_t (*km_fn_t)(int32_t, char*, uint64_t, void*, void*);
+int64_t libcUnixHurdMqTimedreceive(void* mqd, char* msgPtr, uint64_t msgLen, void* msgPrio, void* absTimeout) {
+    typedef int64_t (*km_fn_t)(void*, char*, uint64_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1180,8 +1180,8 @@ int64_t libcUnixHurdMqTimedreceive(int32_t mqd, char* msgPtr, uint64_t msgLen, v
     return -1;
 }
 
-int32_t libcUnixHurdMqSend(int32_t mqd, const char* msgPtr, uint64_t msgLen, uint32_t msgPrio) {
-    typedef int32_t (*km_fn_t)(int32_t, const char*, uint64_t, uint32_t);
+int32_t libcUnixHurdMqSend(void* mqd, const char* msgPtr, uint64_t msgLen, uint32_t msgPrio) {
+    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1208,8 +1208,8 @@ int32_t libcUnixHurdMqSend(int32_t mqd, const char* msgPtr, uint64_t msgLen, uin
     return -1;
 }
 
-int32_t libcUnixHurdMqTimedsend(int32_t mqd, const char* msgPtr, uint64_t msgLen, uint32_t msgPrio, void* absTimeout) {
-    typedef int32_t (*km_fn_t)(int32_t, const char*, uint64_t, uint32_t, void*);
+int32_t libcUnixHurdMqTimedsend(void* mqd, const char* msgPtr, uint64_t msgLen, uint32_t msgPrio, void* absTimeout) {
+    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t, uint32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1236,8 +1236,8 @@ int32_t libcUnixHurdMqTimedsend(int32_t mqd, const char* msgPtr, uint64_t msgLen
     return -1;
 }
 
-int32_t libcUnixHurdMqGetattr(int32_t mqd, void* attr) {
-    typedef int32_t (*km_fn_t)(int32_t, void*);
+int32_t libcUnixHurdMqGetattr(void* mqd, void* attr) {
+    typedef int32_t (*km_fn_t)(void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1264,8 +1264,8 @@ int32_t libcUnixHurdMqGetattr(int32_t mqd, void* attr) {
     return -1;
 }
 
-int32_t libcUnixHurdMqSetattr(int32_t mqd, void* newattr, void* oldattr) {
-    typedef int32_t (*km_fn_t)(int32_t, void*, void*);
+int32_t libcUnixHurdMqSetattr(void* mqd, void* newattr, void* oldattr) {
+    typedef int32_t (*km_fn_t)(void*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3326,8 +3326,8 @@ int32_t libcUnixHurdPthreadCreate(void* native, void* attr, void* f, void* value
     return ENOSYS;
 }
 
-int32_t libcUnixHurdPthreadKill(int64_t threadid, int32_t signo) {
-    typedef int32_t (*km_fn_t)(int64_t, int32_t);
+int32_t libcUnixHurdPthreadKill(void* threadid, int32_t signo) {
+    typedef int32_t (*km_fn_t)(void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3354,8 +3354,8 @@ int32_t libcUnixHurdPthreadKill(int64_t threadid, int32_t signo) {
     return ENOSYS;
 }
 
-int32_t libcUnixHurdPthreadCancel(int64_t thread) {
-    typedef int32_t (*km_fn_t)(int64_t);
+int32_t libcUnixHurdPthreadCancel(void* thread) {
+    typedef int32_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3382,8 +3382,8 @@ int32_t libcUnixHurdPthreadCancel(int64_t thread) {
     return ENOSYS;
 }
 
-int32_t libcUnixHurdPthreadEqual(int64_t t1, int64_t t2) {
-    typedef int32_t (*km_fn_t)(int64_t, int64_t);
+int32_t libcUnixHurdPthreadEqual(void* t1, void* t2) {
+    typedef int32_t (*km_fn_t)(void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3408,8 +3408,8 @@ int32_t libcUnixHurdPthreadEqual(int64_t t1, int64_t t2) {
     return -1;
 }
 
-int32_t libcUnixHurdPthreadGetattrNp(int64_t thr, void* attr) {
-    typedef int32_t (*km_fn_t)(int64_t, void*);
+int32_t libcUnixHurdPthreadGetattrNp(void* thr, void* attr) {
+    typedef int32_t (*km_fn_t)(void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4304,8 +4304,8 @@ int32_t libcUnixHurdSchedSetscheduler(int32_t pid, int32_t policy, void* param) 
     return -1;
 }
 
-int32_t libcUnixHurdPthreadGetschedparam(int64_t native, void* policy, void* param) {
-    typedef int32_t (*km_fn_t)(int64_t, void*, void*);
+int32_t libcUnixHurdPthreadGetschedparam(void* native, void* policy, void* param) {
+    typedef int32_t (*km_fn_t)(void*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4332,8 +4332,8 @@ int32_t libcUnixHurdPthreadGetschedparam(int64_t native, void* policy, void* par
     return ENOSYS;
 }
 
-int32_t libcUnixHurdPthreadSetschedparam(int64_t native, int32_t policy, void* param) {
-    typedef int32_t (*km_fn_t)(int64_t, int32_t, void*);
+int32_t libcUnixHurdPthreadSetschedparam(void* native, int32_t policy, void* param) {
+    typedef int32_t (*km_fn_t)(void*, int32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4360,8 +4360,8 @@ int32_t libcUnixHurdPthreadSetschedparam(int64_t native, int32_t policy, void* p
     return ENOSYS;
 }
 
-int32_t libcUnixHurdPthreadGetcpuclockid(int64_t thread, void* clkId) {
-    typedef int32_t (*km_fn_t)(int64_t, void*);
+int32_t libcUnixHurdPthreadGetcpuclockid(void* thread, void* clkId) {
+    typedef int32_t (*km_fn_t)(void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4812,8 +4812,8 @@ int32_t libcUnixHurdTimerCreate(int32_t clockid, void* sevp, void* timerid) {
     return -1;
 }
 
-int32_t libcUnixHurdTimerDelete(uint64_t timerid) {
-    typedef int32_t (*km_fn_t)(uint64_t);
+int32_t libcUnixHurdTimerDelete(void* timerid) {
+    typedef int32_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4840,8 +4840,8 @@ int32_t libcUnixHurdTimerDelete(uint64_t timerid) {
     return -1;
 }
 
-int32_t libcUnixHurdTimerGetoverrun(uint64_t timerid) {
-    typedef int32_t (*km_fn_t)(uint64_t);
+int32_t libcUnixHurdTimerGetoverrun(void* timerid) {
+    typedef int32_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4868,8 +4868,8 @@ int32_t libcUnixHurdTimerGetoverrun(uint64_t timerid) {
     return -1;
 }
 
-int32_t libcUnixHurdTimerGettime(uint64_t timerid, void* currValue) {
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+int32_t libcUnixHurdTimerGettime(void* timerid, void* currValue) {
+    typedef int32_t (*km_fn_t)(void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4896,8 +4896,8 @@ int32_t libcUnixHurdTimerGettime(uint64_t timerid, void* currValue) {
     return -1;
 }
 
-int32_t libcUnixHurdTimerSettime(uint64_t timerid, int32_t flags, void* newValue, void* oldValue) {
-    typedef int32_t (*km_fn_t)(uint64_t, int32_t, void*, void*);
+int32_t libcUnixHurdTimerSettime(void* timerid, int32_t flags, void* newValue, void* oldValue) {
+    typedef int32_t (*km_fn_t)(void*, int32_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8415,62 +8415,6 @@ int32_t libcUnixHurdMallopt(int32_t param, int32_t value) {
     }
     errno = ENOSYS;
     return -1;
-}
-
-void libcUnixHurdMallinfo(void* km_ret) {
-    typedef km_v_Mallinfo_t (*km_fn_t)(void);
-    static km_fn_t km_fn_ptr = NULL;
-#ifdef _WIN32
-    if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "mallinfo");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_mallinfo");
-        if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "mallinfo");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_mallinfo");
-        }
-    }
-#else
-    if (km_fn_ptr == NULL) {
-        km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "mallinfo");
-    }
-#endif
-    if (km_fn_ptr != NULL) {
-        *(km_v_Mallinfo_t*)km_ret = km_fn_ptr();
-        return;
-    }
-    errno = ENOSYS;
-}
-
-void libcUnixHurdMallinfo2(void* km_ret) {
-    typedef km_v_Mallinfo2_t (*km_fn_t)(void);
-    static km_fn_t km_fn_ptr = NULL;
-#ifdef _WIN32
-    if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "mallinfo2");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_mallinfo2");
-        if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "mallinfo2");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_mallinfo2");
-        }
-    }
-#else
-    if (km_fn_ptr == NULL) {
-        km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "mallinfo2");
-    }
-#endif
-    if (km_fn_ptr != NULL) {
-        *(km_v_Mallinfo2_t*)km_ret = km_fn_ptr();
-        return;
-    }
-    errno = ENOSYS;
 }
 
 int32_t libcUnixHurdMallocInfo(int32_t options, void* stream) {

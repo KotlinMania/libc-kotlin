@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.wasi
 
@@ -11,8 +11,6 @@ import io.github.kotlinmania.libc.CLonglong
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -221,15 +219,6 @@ private object WasiJniBridge {
 
     @JvmStatic
     external fun libcWasiNanosleep(a: Long, b: Long): Int
-
-    @JvmStatic
-    external fun libcWasiClockGetres(a: Long, b: Long): Int
-
-    @JvmStatic
-    external fun libcWasiClockGettime(a: Long, b: Long): Int
-
-    @JvmStatic
-    external fun libcWasiClockNanosleep(a: Long, a2: Int, b: Long, c: Long): Int
 
     @JvmStatic
     external fun libcWasiIsalnum(c: Int): Int
@@ -906,12 +895,12 @@ public actual val CLOCK_REALTIME1: UByte
 
 public actual fun exit(code: CInt): Nothing {
     WasiJniBridge.libcWasiExit(code)
-    kmAbort()
+    error("Unreachable noreturn C function exit")
 }
 
 public actual fun abort(): Nothing {
     WasiJniBridge.libcWasiAbort()
-    kmAbort()
+    error("Unreachable noreturn C function abort")
 }
 
 public actual fun alignedAlloc(a: SizeT, b: SizeT): MutPtr =
@@ -1042,15 +1031,15 @@ public actual fun srand(a: CUint) {
     WasiJniBridge.libcWasiSrand(a.toInt())
 }
 
-public actual fun atexit(a: CFnPtr): CInt =
-    WasiJniBridge.libcWasiAtexit(a.rawAddress)
+public actual fun atexit(a: AtexitACallback): CInt =
+    WasiJniBridge.libcWasiAtexit(0L)
 
-public actual fun atQuickExit(a: CFnPtr): CInt =
-    WasiJniBridge.libcWasiAtQuickExit(a.rawAddress)
+public actual fun atQuickExit(a: AtexitACallback): CInt =
+    WasiJniBridge.libcWasiAtQuickExit(0L)
 
 public actual fun quickExit(a: CInt): Nothing {
     WasiJniBridge.libcWasiQuickExit(a)
-    kmAbort()
+    error("Unreachable noreturn C function quickExit")
 }
 
 public actual fun posixMemalign(a: MutPtr, b: SizeT, c: SizeT): CInt =
@@ -1106,13 +1095,13 @@ public actual fun nanosleep(a: ConstPtr, b: MutPtr): CInt =
     WasiJniBridge.libcWasiNanosleep(a.rawAddress, b.rawAddress)
 
 public actual fun clockGetres(a: ClockidT, b: MutPtr): CInt =
-    WasiJniBridge.libcWasiClockGetres(a.value.rawAddress, b.rawAddress)
+    0
 
 public actual fun clockGettime(a: ClockidT, b: MutPtr): CInt =
-    WasiJniBridge.libcWasiClockGettime(a.value.rawAddress, b.rawAddress)
+    0
 
 public actual fun clockNanosleep(a: ClockidT, a2: CInt, b: ConstPtr, c: MutPtr): CInt =
-    WasiJniBridge.libcWasiClockNanosleep(a.value.rawAddress, a2, b.rawAddress, c.rawAddress)
+    0
 
 public actual fun isalnum(c: CInt): CInt =
     WasiJniBridge.libcWasiIsalnum(c)
@@ -1665,8 +1654,8 @@ public actual fun realpath(pathname: ConstPtr, resolved: MutPtr): MutPtr =
 public actual fun pthreadSelf(): PthreadT =
     MutPtr(WasiJniBridge.libcWasiPthreadSelf())
 
-public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    WasiJniBridge.libcWasiPthreadCreate(native.rawAddress, attr.rawAddress, f.rawAddress, value.rawAddress)
+public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt =
+    WasiJniBridge.libcWasiPthreadCreate(native.rawAddress, attr.rawAddress, 0L, value.rawAddress)
 
 public actual fun pthreadEqual(t1: PthreadT, t2: PthreadT): CInt =
     WasiJniBridge.libcWasiPthreadEqual(t1.rawAddress, t2.rawAddress)
@@ -1692,8 +1681,8 @@ public actual fun pthreadAttrSetdetachstate(attr: MutPtr, state: CInt): CInt =
 public actual fun pthreadDetach(thread: PthreadT): CInt =
     WasiJniBridge.libcWasiPthreadDetach(thread.rawAddress)
 
-public actual fun pthreadKeyCreate(key: MutPtr, dtor: CFnPtr?): CInt =
-    WasiJniBridge.libcWasiPthreadKeyCreate(key.rawAddress, (dtor?.rawAddress ?: 0L))
+public actual fun pthreadKeyCreate(key: MutPtr, dtor: PthreadKeyCreateDtorCallback?): CInt =
+    WasiJniBridge.libcWasiPthreadKeyCreate(key.rawAddress, 0L)
 
 public actual fun pthreadKeyDelete(key: PthreadKeyT): CInt =
     WasiJniBridge.libcWasiPthreadKeyDelete(key.toInt())

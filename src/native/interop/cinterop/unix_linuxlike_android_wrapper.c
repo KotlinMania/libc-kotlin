@@ -760,34 +760,6 @@ int32_t libcUnixLinuxlikeAndroidSchedGetcpu(void) {
     return -1;
 }
 
-void libcUnixLinuxlikeAndroidMallinfo(void* km_ret) {
-    typedef km_v_Mallinfo_t (*km_fn_t)(void);
-    static km_fn_t km_fn_ptr = NULL;
-#ifdef _WIN32
-    if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "mallinfo");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_mallinfo");
-        if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "mallinfo");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_mallinfo");
-        }
-    }
-#else
-    if (km_fn_ptr == NULL) {
-        km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "mallinfo");
-    }
-#endif
-    if (km_fn_ptr != NULL) {
-        *(km_v_Mallinfo_t*)km_ret = km_fn_ptr();
-        return;
-    }
-    errno = ENOSYS;
-}
-
 int32_t libcUnixLinuxlikeAndroidMallocInfo(int32_t options, void* stream) {
     typedef int32_t (*km_fn_t)(int32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
@@ -2603,8 +2575,8 @@ int64_t libcUnixLinuxlikeAndroidSendfile64(int32_t outFd, int32_t inFd, void* of
     return -1;
 }
 
-int32_t libcUnixLinuxlikeAndroidSetfsgid(uint32_t gid) {
-    typedef int32_t (*km_fn_t)(uint32_t);
+int32_t libcUnixLinuxlikeAndroidSetfsgid(uint16_t gid) {
+    typedef int32_t (*km_fn_t)(uint16_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2631,8 +2603,8 @@ int32_t libcUnixLinuxlikeAndroidSetfsgid(uint32_t gid) {
     return -1;
 }
 
-int32_t libcUnixLinuxlikeAndroidSetfsuid(uint32_t uid) {
-    typedef int32_t (*km_fn_t)(uint32_t);
+int32_t libcUnixLinuxlikeAndroidSetfsuid(uint16_t uid) {
+    typedef int32_t (*km_fn_t)(uint16_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2687,8 +2659,8 @@ int32_t libcUnixLinuxlikeAndroidSigsuspend(void* mask) {
     return -1;
 }
 
-int32_t libcUnixLinuxlikeAndroidGetgrgidR(uint32_t gid, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+int32_t libcUnixLinuxlikeAndroidGetgrgidR(uint16_t gid, void* grp, char* buf, uint64_t buflen, void* result) {
+    typedef int32_t (*km_fn_t)(uint16_t, void*, char*, uint64_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2973,8 +2945,8 @@ int32_t libcUnixLinuxlikeAndroidSigwait(void* set, void* sig) {
     return -1;
 }
 
-void* libcUnixLinuxlikeAndroidGetgrgid(uint32_t gid) {
-    typedef void* (*km_fn_t)(uint32_t);
+void* libcUnixLinuxlikeAndroidGetgrgid(uint16_t gid) {
+    typedef void* (*km_fn_t)(uint16_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3001,8 +2973,8 @@ void* libcUnixLinuxlikeAndroidGetgrgid(uint32_t gid) {
     return NULL;
 }
 
-int32_t libcUnixLinuxlikeAndroidGetgrouplist(const char* user, uint32_t group, void* groups, void* ngroups) {
-    typedef int32_t (*km_fn_t)(const char*, uint32_t, void*, void*);
+int32_t libcUnixLinuxlikeAndroidGetgrouplist(const char* user, uint16_t group, void* groups, void* ngroups) {
+    typedef int32_t (*km_fn_t)(const char*, uint16_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3029,8 +3001,8 @@ int32_t libcUnixLinuxlikeAndroidGetgrouplist(const char* user, uint32_t group, v
     return -1;
 }
 
-int32_t libcUnixLinuxlikeAndroidInitgroups(const char* user, uint32_t group) {
-    typedef int32_t (*km_fn_t)(const char*, uint32_t);
+int32_t libcUnixLinuxlikeAndroidInitgroups(const char* user, uint16_t group) {
+    typedef int32_t (*km_fn_t)(const char*, uint16_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

@@ -7,15 +7,11 @@ import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CUchar
 import io.github.kotlinmania.libc.CUint
+import io.github.kotlinmania.libc.U128
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.StackT
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.PT_FIRSTMACH
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.SigsetT
-import io.github.kotlinmania.rustlang.core.U128
-import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
-import io.github.kotlinmania.rustlang.core.mem.TypeLayout
-import io.github.kotlinmania.rustlang.core.mem.alignUpBytes
-import io.github.kotlinmania.rustlang.core.mem.fixedListTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -23,31 +19,35 @@ public typealias GregT = ULong
 
 public typealias CpuSimpleLockNvT = CUchar
 
-public open class Fregset(
-    public var qregs: List<CAnonymousFreg>,
-    public var fpcr: UInt,
-    public var fpsr: UInt,
+public data class Fregset(
+    public var qregs: List<CAnonymousFreg> = List(32) { CAnonymousFreg() },
+    public var fpcr: UInt = 0u,
+    public var fpsr: UInt = 0u,
+)
+
+public data class McontextT(
+    public var gregs: ULongArray = ULongArray(32),
+    public var fregs: Fregset = Fregset(),
+    public var spare: ULongArray = ULongArray(8),
 ) {
-    public open fun clone(): Fregset = Fregset(qregs, fpcr, fpsr)
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is McontextT) return false
+        if (!this.gregs.contentEquals(other.gregs)) return false
+        if (this.fregs != other.fregs) return false
+        if (!this.spare.contentEquals(other.spare)) return false
+        return true
+    }
 
-    override fun toString(): String = "Fregset(qregs=$qregs, fpcr=$fpcr, fpsr=$fpsr)"
-
-    public companion object
+    override fun hashCode(): Int {
+        var result = this.gregs.contentHashCode()
+        result = 31 * result + this.fregs.hashCode()
+        result = 31 * result + this.spare.contentHashCode()
+        return result
+    }
 }
 
-public open class McontextT(
-    public var gregs: ULongArray,
-    public var fregs: Fregset,
-    public var spare: ULongArray,
-) {
-    public open fun clone(): McontextT = McontextT(gregs, fregs, spare)
-
-    override fun toString(): String = "McontextT(gregs=$gregs, fregs=$fregs, spare=$spare)"
-
-    public companion object
-}
-
-public open class UcontextT internal constructor(
+public class UcontextT internal constructor(
     public var ucFlags: CUint,
     ucLinkCtorArg: MutPtr,
     public var ucSigmask: SigsetT,
@@ -60,17 +60,53 @@ public open class UcontextT internal constructor(
     public var ucMcontext: McontextT = ucMcontextCtorArg
         internal set
 
-    public open fun clone(): UcontextT = UcontextT(ucFlags, ucLink, ucSigmask, ucStack, ucMcontext)
+    public constructor() : this(
+        ucFlags = 0u,
+        ucLinkCtorArg = MutPtr(0L),
+        ucSigmask = SigsetT(),
+        ucStack = StackT(),
+        ucMcontextCtorArg = McontextT(),
+    )
 
-    override fun toString(): String = "UcontextT(ucFlags=$ucFlags, ucLink=$ucLink, ucSigmask=$ucSigmask, ucStack=$ucStack, ucMcontext=$ucMcontext)"
+    public operator fun component1(): CUint = this.ucFlags
+
+    public operator fun component2(): MutPtr = this.ucLink
+
+    public operator fun component3(): SigsetT = this.ucSigmask
+
+    public operator fun component4(): StackT = this.ucStack
+
+    public operator fun component5(): McontextT = this.ucMcontext
+
+    public fun copy(ucFlags: CUint = this.ucFlags, ucLink: MutPtr = this.ucLink, ucSigmask: SigsetT = this.ucSigmask, ucStack: StackT = this.ucStack, ucMcontext: McontextT = this.ucMcontext): UcontextT = UcontextT(ucFlags = ucFlags, ucLinkCtorArg = ucLink, ucSigmask = ucSigmask, ucStack = ucStack, ucMcontextCtorArg = ucMcontext)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is UcontextT) return false
+        if (this.ucFlags != other.ucFlags) return false
+        if (this.ucLink != other.ucLink) return false
+        if (this.ucSigmask != other.ucSigmask) return false
+        if (this.ucStack != other.ucStack) return false
+        if (this.ucMcontext != other.ucMcontext) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.ucFlags.hashCode()
+        result = 31 * result + this.ucLink.hashCode()
+        result = 31 * result + this.ucSigmask.hashCode()
+        result = 31 * result + this.ucStack.hashCode()
+        result = 31 * result + this.ucMcontext.hashCode()
+        return result
+    }
 
     public companion object {
         public operator fun invoke(
-            ucFlags: CUint,
-            ucLink: MutPtr,
-            ucSigmask: SigsetT,
-            ucStack: StackT,
-            ucMcontext: McontextT,
+            ucFlags: CUint = 0u,
+            ucLink: MutPtr = MutPtr(0L),
+            ucSigmask: SigsetT = SigsetT(),
+            ucStack: StackT = StackT(),
+            ucMcontext: McontextT = McontextT(),
         ): UcontextT =
             UcontextT(
                 ucFlags = ucFlags,
@@ -82,49 +118,34 @@ public open class UcontextT internal constructor(
     }
 }
 
-public open class CAnonymousFreg(
-    public var b8: UByteArray? = null,
-    public var h16: UShortArray? = null,
-    public var s32: UIntArray? = null,
-    public var d64: ULongArray? = null,
-    public var q128: List<U128>? = null,
+public data class CAnonymousFreg(
+    public var b8: UByteArray = UByteArray(16),
+    public var h16: UShortArray = UShortArray(8),
+    public var s32: UIntArray = UIntArray(4),
+    public var d64: ULongArray = ULongArray(2),
+    public var q128: List<U128> = List(1) { U128() },
 ) {
-    public open fun eq(other: CAnonymousFreg): Boolean = this.b8.contentEquals(other.b8) || this.h16.contentEquals(other.h16) || this.s32.contentEquals(other.s32) || this.d64.contentEquals(other.d64) || this.q128 == other.q128
-
-    public override fun hashCode(): Int {
-        var state = 0
-        run {
-            state = 31 * state + (this.b8!!).hashCode()
-            state = 31 * state + (this.h16!!).hashCode()
-            state = 31 * state + (this.s32!!).hashCode()
-            state = 31 * state + (this.d64!!).hashCode()
-            state = 31 * state + (this.q128!!).hashCode()
-        }
-        return state
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is CAnonymousFreg) return false
+        if (!this.b8.contentEquals(other.b8)) return false
+        if (!this.h16.contentEquals(other.h16)) return false
+        if (!this.s32.contentEquals(other.s32)) return false
+        if (!this.d64.contentEquals(other.d64)) return false
+        if (this.q128 != other.q128) return false
+        return true
     }
 
-    override fun equals(other: Any?): Boolean =
-        when (other) {
-            is CAnonymousFreg -> this.eq(other)
-            else -> false
-        }
-
-    public companion object {
-        public fun typeLayout(): TypeLayout<CAnonymousFreg> =
-            object : TypeLayout<CAnonymousFreg> {
-                override val alignBytes: Long = listOf((PrimitiveArrayLayouts.uByteArray(16)).alignBytes, (PrimitiveArrayLayouts.uShortArray(8)).alignBytes, (PrimitiveArrayLayouts.uIntArray(4)).alignBytes, (PrimitiveArrayLayouts.uLongArray(2)).alignBytes, (fixedListTypeLayout(PrimitiveLayouts.U128, 1)).alignBytes, 16L).max()
-                override val sizeBytes: Long = alignUpBytes(listOf((PrimitiveArrayLayouts.uByteArray(16)).sizeBytes, (PrimitiveArrayLayouts.uShortArray(8)).sizeBytes, (PrimitiveArrayLayouts.uIntArray(4)).sizeBytes, (PrimitiveArrayLayouts.uLongArray(2)).sizeBytes, (fixedListTypeLayout(PrimitiveLayouts.U128, 1)).sizeBytes).max(), alignBytes)
-                override fun readNative(addr: Long): CAnonymousFreg =
-                    CAnonymousFreg(b8 = (PrimitiveArrayLayouts.uByteArray(16)).readNative(addr), h16 = (PrimitiveArrayLayouts.uShortArray(8)).readNative(addr), s32 = (PrimitiveArrayLayouts.uIntArray(4)).readNative(addr), d64 = (PrimitiveArrayLayouts.uLongArray(2)).readNative(addr), q128 = (fixedListTypeLayout(PrimitiveLayouts.U128, 1)).readNative(addr))
-                override fun writeNative(addr: Long, value: CAnonymousFreg) {
-                    value.b8?.let { (PrimitiveArrayLayouts.uByteArray(16)).writeNative(addr, it) }
-                    value.h16?.let { (PrimitiveArrayLayouts.uShortArray(8)).writeNative(addr, it) }
-                    value.s32?.let { (PrimitiveArrayLayouts.uIntArray(4)).writeNative(addr, it) }
-                    value.d64?.let { (PrimitiveArrayLayouts.uLongArray(2)).writeNative(addr, it) }
-                    value.q128?.let { (fixedListTypeLayout(PrimitiveLayouts.U128, 1)).writeNative(addr, it) }
-                }
-            }
+    override fun hashCode(): Int {
+        var result = this.b8.contentHashCode()
+        result = 31 * result + this.h16.contentHashCode()
+        result = 31 * result + this.s32.contentHashCode()
+        result = 31 * result + this.d64.contentHashCode()
+        result = 31 * result + this.q128.hashCode()
+        return result
     }
+
+    public fun eq(other: CAnonymousFreg): Boolean = this.b8.contentEquals(other.b8) || this.h16.contentEquals(other.h16) || this.s32.contentEquals(other.s32) || this.d64.contentEquals(other.d64) || this.q128 == other.q128
 }
 
 public val PT_GETREGS: CInt = PT_FIRSTMACH + 0
@@ -249,4 +270,4 @@ public val REG_SP: CInt = REG_X31
 
 public val REG_PC: CInt = REG_ELR
 
-public val ALIGNBYTES: Int = sizeOf<CInt>(typeLayoutT = PrimitiveLayouts.I32) - 1
+internal val ALIGNBYTES: Int = sizeOf<CInt>(typeLayoutT = PrimitiveLayouts.I32) - 1

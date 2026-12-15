@@ -1,84 +1,47 @@
-@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.unix.nuttx
 
 import io.github.kotlinmania.libc.*
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
-@kotlin.wasm.WasmImport("libc", "libcUnixNuttxErrno")
-private external fun wasiLibcUnixNuttxErrno(): Int
-
+// The host must provide the C companion wrapper exports in import module libc.
 public actual fun errno(): MutPtr =
-    MutPtr(wasiLibcUnixNuttxErrno().toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixNuttxBind")
-private external fun wasiLibcUnixNuttxBind(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixNuttxErrno")
 
 public actual fun bind(sockfd: Int, addr: ConstPtr, addrlen: SocklenT): Int =
-    wasiLibcUnixNuttxBind(sockfd, addr.rawAddress.toInt(), addrlen.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixNuttxIoctl")
-private external fun wasiLibcUnixNuttxIoctl(p0: Int, p1: Int, p2: Int, p3: Long, p4: Long, p5: Long, p6: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixNuttxBind")
 
 public actual fun ioctl(fd: Int, request: Int, vararg variadicArgs: Long): Int =
-    wasiLibcUnixNuttxIoctl(fd, request, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixNuttxDirfd")
-private external fun wasiLibcUnixNuttxDirfd(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixNuttxIoctl")
 
 public actual fun dirfd(dirp: MutPtr): Int =
-    wasiLibcUnixNuttxDirfd(dirp.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixNuttxRecvfrom")
-private external fun wasiLibcUnixNuttxRecvfrom(p0: Int, p1: Int, p2: Long, p3: Int, p4: Int, p5: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixNuttxDirfd")
 
 public actual fun recvfrom(sockfd: Int, buf: MutPtr, len: ULong, flags: Int, srcAddr: MutPtr, addrlen: MutPtr): Int =
-    wasiLibcUnixNuttxRecvfrom(sockfd, buf.rawAddress.toInt(), len.toLong(), flags, srcAddr.rawAddress.toInt(), addrlen.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixNuttxRecvfrom")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixNuttxPthreadCreate")
-private external fun wasiLibcUnixNuttxPthreadCreate(p0: Int, p1: Int, p2: Int, p3: Int): Int
-
-public actual fun pthreadCreate(thread: MutPtr, attr: ConstPtr, startRoutine: CFnPtr, arg: MutPtr): Int =
-    wasiLibcUnixNuttxPthreadCreate(thread.rawAddress.toInt(), attr.rawAddress.toInt(), startRoutine.rawAddress.toInt(), arg.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixNuttxClockGettime")
-private external fun wasiLibcUnixNuttxClockGettime(p0: Int, p1: Int): Int
+public actual fun pthreadCreate(thread: MutPtr, attr: ConstPtr, startRoutine: PthreadCreateStartRoutineCallback, arg: MutPtr): Int =
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixNuttxPthreadCreate")
 
 public actual fun clockGettime(clockid: ClockidT, tp: MutPtr): Int =
-    wasiLibcUnixNuttxClockGettime(clockid, tp.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixNuttxFutimens")
-private external fun wasiLibcUnixNuttxFutimens(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixNuttxClockGettime")
 
 public actual fun futimens(fd: Int, times: ConstPtr): Int =
-    wasiLibcUnixNuttxFutimens(fd, times.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixNuttxPthreadCondattrSetclock")
-private external fun wasiLibcUnixNuttxPthreadCondattrSetclock(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixNuttxFutimens")
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): Int =
-    wasiLibcUnixNuttxPthreadCondattrSetclock(attr.rawAddress.toInt(), clockId)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixNuttxPthreadSetnameNp")
-private external fun wasiLibcUnixNuttxPthreadSetnameNp(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixNuttxPthreadCondattrSetclock")
 
 public actual fun pthreadSetnameNp(thread: PthreadT, name: ConstPtr): Int =
-    wasiLibcUnixNuttxPthreadSetnameNp(thread, name.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixNuttxPthreadGetnameNp")
-private external fun wasiLibcUnixNuttxPthreadGetnameNp(p0: Int, p1: Int, p2: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixNuttxPthreadSetnameNp")
 
 public actual fun pthreadGetnameNp(thread: PthreadT, name: MutPtr, len: ULong): Int =
-    wasiLibcUnixNuttxPthreadGetnameNp(thread, name.rawAddress.toInt(), len.toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixNuttxGetrandom")
-private external fun wasiLibcUnixNuttxGetrandom(p0: Int, p1: Long, p2: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixNuttxPthreadGetnameNp")
 
 public actual fun getrandom(buf: MutPtr, buflen: ULong, flags: UInt): Long =
-    wasiLibcUnixNuttxGetrandom(buf.rawAddress.toInt(), buflen.toLong(), flags.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixNuttxGetrandom")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixNuttxArc4random")
 private external fun wasiLibcUnixNuttxArc4random(): Int
@@ -86,9 +49,4 @@ private external fun wasiLibcUnixNuttxArc4random(): Int
 public actual fun arc4random(): UInt =
     wasiLibcUnixNuttxArc4random().toUInt()
 
-@kotlin.wasm.WasmImport("libc", "libcUnixNuttxArc4randomBuf")
-private external fun wasiLibcUnixNuttxArc4randomBuf(p0: Int, p1: Long)
-
-public actual fun arc4randomBuf(bytes: MutPtr, nbytes: ULong) {
-    wasiLibcUnixNuttxArc4randomBuf(bytes.rawAddress.toInt(), nbytes.toLong())
-}
+public actual fun arc4randomBuf(bytes: MutPtr, nbytes: ULong): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixNuttxArc4randomBuf")

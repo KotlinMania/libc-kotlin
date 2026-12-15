@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.solarish.illumos
 
@@ -41,7 +41,6 @@ import io.github.kotlinmania.libc.unix.solarish.illumos.cinterop.libcUnixSolaris
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
-import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 
 public actual fun eventfd(initval: CUint, flags: CInt): CInt =
@@ -72,7 +71,7 @@ public actual fun psetGetloadavg(pset: PsetidT, load: MutPtr, num: CInt): CInt =
     libcUnixSolarishIllumosPsetGetloadavg(pset, load.rawAddress.toCPointer<ByteVar>(), num)
 
 public actual fun pthreadAttrGetNp(thread: PthreadT, attr: MutPtr): CInt =
-    libcUnixSolarishIllumosPthreadAttrGetNp(thread, attr.rawAddress.toCPointer<ByteVar>())
+    libcUnixSolarishIllumosPthreadAttrGetNp(thread.toLong().toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadAttrGetstackaddr(attr: ConstPtr, stackaddr: MutPtr): CInt =
     libcUnixSolarishIllumosPthreadAttrGetstackaddr(attr.rawAddress.toCPointer<ByteVar>(), stackaddr.rawAddress.toCPointer<ByteVar>())

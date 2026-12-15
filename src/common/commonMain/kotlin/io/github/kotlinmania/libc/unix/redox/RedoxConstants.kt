@@ -9,7 +9,6 @@ import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.unix.CcT
 import io.github.kotlinmania.libc.unix.SizeT
-import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 public val PTHREAD_ATTR_SIZE: Int = 32
@@ -59,7 +58,7 @@ public val F_TEST: CInt = 3
 
 public val AT_FDCWD: CInt = -100
 
-// )
+// }
 // dlfcn.h
 public val RTLD_LAZY: CInt = 0x0001
 
@@ -476,10 +475,10 @@ public val F_GETFL: CInt = 3
 
 public val F_SETFL: CInt = 4
 
-// Note(redox): relibc (
+// Note(redox): relibc {
 public val F_DUPFD_CLOEXEC: CInt = F_DUPFD
 
-// )
+// }
 public val FD_CLOEXEC: CInt = 0x01000000
 
 public val O_RDONLY: CInt = 0x00010000
@@ -593,7 +592,7 @@ public val NI_NAMEREQD: CInt = 0x0008
 public val NI_DGRAM: CInt = 0x0010
 
 // netinet/in.h
-// Note(redox): relibc (
+// Note(redox): relibc {
 public val IP_TTL: CInt = 2
 
 public val IPV6_UNICAST_HOPS: CInt = 16
@@ -634,14 +633,14 @@ public val IPPROTO_RAW: CInt = 255
 
 public val IPPROTO_MAX: CInt = 255
 
-// )
+// }
 // netinet/tcp.h
 public val TCP_NODELAY: CInt = 1
 
-// Note(redox): relibc (
+// Note(redox): relibc {
 public val TCP_KEEPIDLE: CInt = 1
 
-// )
+// }
 // poll.h
 public val POLLIN: CShort = 0x001
 
@@ -676,14 +675,11 @@ public val PTHREAD_MUTEX_ROBUST: CInt = 0
 
 public val PTHREAD_MUTEX_STALLED: CInt = 1
 
-public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT
-    get() = PthreadMutexT(bytes = UByteArray(PTHREAD_MUTEX_SIZE) { 0u.toUByte() }, fieldLayout = PrimitiveArrayLayouts.uByteArray(PTHREAD_MUTEX_SIZE))
+public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT = PthreadMutexT(bytes = UByteArray(PTHREAD_MUTEX_SIZE) { 0u.toUByte() })
 
-public val PTHREAD_COND_INITIALIZER: PthreadCondT
-    get() = PthreadCondT(bytes = UByteArray(PTHREAD_COND_SIZE) { 0u.toUByte() }, fieldLayout = PrimitiveArrayLayouts.uByteArray(PTHREAD_COND_SIZE))
+public val PTHREAD_COND_INITIALIZER: PthreadCondT = PthreadCondT(bytes = UByteArray(PTHREAD_COND_SIZE) { 0u.toUByte() })
 
-public val PTHREAD_RWLOCK_INITIALIZER: PthreadRwlockT
-    get() = PthreadRwlockT(bytes = UByteArray(PTHREAD_RWLOCK_SIZE) { 0u.toUByte() }, fieldLayout = PrimitiveArrayLayouts.uByteArray(PTHREAD_RWLOCK_SIZE))
+public val PTHREAD_RWLOCK_INITIALIZER: PthreadRwlockT = PthreadRwlockT(bytes = UByteArray(PTHREAD_RWLOCK_SIZE) { 0u.toUByte() })
 
 public val PTHREAD_STACK_MIN: SizeT = 4096uL
 
@@ -872,14 +868,14 @@ public val EXIT_SUCCESS: CInt = 0
 public val EXIT_FAILURE: CInt = 1
 
 // sys/ioctl.h
-// Note(redox): relibc (
+// Note(redox): relibc {
 public val FIONREAD: CUlong = 0x541BuL
 
 public val FIONBIO: CUlong = 0x5421uL
 
 public val FIOCLEX: CUlong = 0x5451uL
 
-// )
+// }
 public val TCGETS: CUlong = 0x5401uL
 
 public val TCSETS: CUlong = 0x5402uL
@@ -1291,7 +1287,7 @@ public val TCSADRAIN: CInt = 1
 
 public val TCSAFLUSH: CInt = 2
 
-public val POSIX_VDISABLE: CcT = 0u.toUByte()
+public val POSIX_VDISABLE: CcT = 0u
 
 // sys/wait.h
 public val WNOHANG: CInt = 1
@@ -1322,7 +1318,7 @@ public val CLOCK_PROCESS_CPUTIME_ID: ClockidT = 2
 public val CLOCKS_PER_SEC: ClockT = 1000000L
 
 // unistd.h
-// POSIX.1 (
+// POSIX.1 {
 public val SC_ARG_MAX: CInt = 0
 
 public val SC_CHILD_MAX: CInt = 1
@@ -1371,7 +1367,7 @@ public val SC_SIGQUEUE_MAX: CInt = 190
 
 public val SC_REALTIME_SIGNALS: CInt = 191
 
-// ) POSIX.1
+// } POSIX.1
 // confstr
 public val CS_PATH: CInt = 0
 
@@ -1518,5 +1514,5 @@ public val PRIO_USER: CInt = 2
 
 public val RENAME_NOREPLACE: CUint = 1u
 
-// Note(redox): relibc (
+// Note(redox): relibc {
 public val RTLD_DEFAULT: MutPtr = MutPtr(0L)

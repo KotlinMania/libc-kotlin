@@ -4,7 +4,6 @@ import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CLong
 import io.github.kotlinmania.libc.CShort
-import io.github.kotlinmania.rustlang.core.mem.addrOf
 
 public val EXIT_SUCCESS: CInt = 0
 
@@ -148,21 +147,21 @@ public val S_ISGID: ModeT = 1024u
 
 public val S_ISUID: ModeT = 2048u
 
-public val DT_UNKNOWN: UByte = 0u.toUByte()
+public val DT_UNKNOWN: UByte = 0u
 
-public val DT_BLK: UByte = 1u.toUByte()
+public val DT_BLK: UByte = 1u
 
-public val DT_CHR: UByte = 2u.toUByte()
+public val DT_CHR: UByte = 2u
 
-public val DT_DIR: UByte = 3u.toUByte()
+public val DT_DIR: UByte = 3u
 
-public val DT_REG: UByte = 4u.toUByte()
+public val DT_REG: UByte = 4u
 
-public val DT_FIFO: UByte = 6u.toUByte()
+public val DT_FIFO: UByte = 6u
 
-public val DT_LNK: UByte = 7u.toUByte()
+public val DT_LNK: UByte = 7u
 
-public val DT_SOCK: UByte = 20u.toUByte()
+public val DT_SOCK: UByte = 20u
 
 public val FIONREAD: CInt = 1
 
@@ -355,9 +354,17 @@ public val SC_IOV_MAX: CInt = 60
 public val SC_SYMLOOP_MAX: CInt = 173
 
 // Note(msrv): `addrOf(EXTERN_STATIC)` is now safe; remove `unchecked` when MSRV >= 1.82
-public val CLOCK_MONOTONIC: ClockidT = ClockidT(addrOf(CLOCK_MONOTONIC1))
+public var CLOCK_MONOTONIC: ClockidT =
+    ClockidT(
+        io.github.kotlinmania.rustlang.core.ptr
+            .ConstPtr(1L),
+    )
 
-public val CLOCK_REALTIME: ClockidT = ClockidT(addrOf(CLOCK_REALTIME1))
+public var CLOCK_REALTIME: ClockidT =
+    ClockidT(
+        io.github.kotlinmania.rustlang.core.ptr
+            .ConstPtr(2L),
+    )
 
 public val ABDAY_1: NlItem = 0x20000
 

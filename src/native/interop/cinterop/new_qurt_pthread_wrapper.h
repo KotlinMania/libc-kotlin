@@ -10,11 +10,11 @@ extern "C" {
 #endif
 
 int32_t libcNewQurtPthreadPthreadCreate(void* thread, void* attr, void* startRoutine, void* arg);
-int32_t libcNewQurtPthreadPthreadJoin(uint32_t thread, void* retval);
-int32_t libcNewQurtPthreadPthreadDetach(uint32_t thread);
+int32_t libcNewQurtPthreadPthreadJoin(void* thread, void* retval);
+int32_t libcNewQurtPthreadPthreadDetach(void* thread);
 void libcNewQurtPthreadPthreadExit(void* retval);
-uint32_t libcNewQurtPthreadPthreadSelf(void);
-int32_t libcNewQurtPthreadPthreadEqual(uint32_t t1, uint32_t t2);
+void* libcNewQurtPthreadPthreadSelf(void);
+int32_t libcNewQurtPthreadPthreadEqual(void* t1, void* t2);
 int32_t libcNewQurtPthreadPthreadAttrInit(void* attr);
 int32_t libcNewQurtPthreadPthreadAttrDestroy(void* attr);
 int32_t libcNewQurtPthreadPthreadAttrSetstacksize(void* attr, uint64_t stacksize);
@@ -44,7 +44,7 @@ int32_t libcNewQurtPthreadPthreadKeyDelete(int32_t key);
 void* libcNewQurtPthreadPthreadGetspecific(int32_t key);
 int32_t libcNewQurtPthreadPthreadSetspecific(int32_t key, void* value);
 int32_t libcNewQurtPthreadPthreadOnce(void* onceControl, void* initRoutine);
-int32_t libcNewQurtPthreadPthreadGetnameNp(uint32_t thread, char* name, uint64_t len);
+int32_t libcNewQurtPthreadPthreadGetnameNp(void* thread, char* name, uint64_t len);
 int32_t libcNewQurtPthreadPthreadAttrSetaffinityNp(void* attr, uint64_t cpusetsize, void* cpuset);
 int32_t libcNewQurtPthreadPthreadAttrGetaffinityNp(void* attr, uint64_t cpusetsize, void* cpuset);
 int32_t libcNewQurtPthreadPosixMemalign(void* memptr, uint64_t alignment, uint64_t size);

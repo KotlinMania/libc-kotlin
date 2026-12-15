@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.bsd.freebsdlike.dragonfly
 
@@ -13,8 +13,6 @@ import io.github.kotlinmania.libc.unix.UidT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.IdT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.KeyT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.ModeT
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
-import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -54,25 +52,8 @@ private object UnixBsdFreebsdlikeDragonflyJniBridge {
                 return
             }
         }
-        val preferDebug =
-            System.getProperty("kotlinmania.ffi.debug", "").equals("true", ignoreCase = true) ||
-                System.getenv("KOTLINMANIA_FFI_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
-        val resourcePaths =
-            if (preferDebug) {
-                listOf(
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
-                )
-            } else {
-                listOf(
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
-                )
-            }
-        val stream =
-            resourcePaths.firstNotNullOfOrNull { path ->
-                UnixBsdFreebsdlikeDragonflyJniBridge::class.java.classLoader?.getResourceAsStream(path)
-            }
+        val resourcePath = "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName"
+        val stream = UnixBsdFreebsdlikeDragonflyJniBridge::class.java.classLoader?.getResourceAsStream(resourcePath)
         if (stream != null) {
             val suffix = "." + libFileName.substringAfterLast('.')
             val extracted =
@@ -176,13 +157,10 @@ private object UnixBsdFreebsdlikeDragonflyJniBridge {
     external fun libcUnixBsdFreebsdlikeDragonflyUpdwtmpx(file: Long, ut: Long): Int
 
     @JvmStatic
-    external fun libcUnixBsdFreebsdlikeDragonflyGetlastlogx(fname: Long, uid: Int, ll: Long): Long
+    external fun libcUnixBsdFreebsdlikeDragonflyGetlastlogx(fname: Long, uid: Short, ll: Long): Long
 
     @JvmStatic
-    external fun libcUnixBsdFreebsdlikeDragonflyUpdlastlogx(fname: Long, uid: Int, ll: Long): Int
-
-    @JvmStatic
-    external fun libcUnixBsdFreebsdlikeDragonflyGetutxuser(name: Long, kmRetAddr: Long)
+    external fun libcUnixBsdFreebsdlikeDragonflyUpdlastlogx(fname: Long, uid: Short, ll: Long): Int
 
     @JvmStatic
     external fun libcUnixBsdFreebsdlikeDragonflyUtmpxname(file: Long): Int
@@ -336,24 +314,13 @@ public actual fun updwtmpx(file: ConstPtr, ut: ConstPtr): CInt =
     UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyUpdwtmpx(file.rawAddress, ut.rawAddress)
 
 public actual fun getlastlogx(fname: ConstPtr, uid: UidT, ll: MutPtr): MutPtr =
-    MutPtr(UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyGetlastlogx(fname.rawAddress, uid.toInt(), ll.rawAddress))
+    MutPtr(UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyGetlastlogx(fname.rawAddress, uid.toShort(), ll.rawAddress))
 
 public actual fun updlastlogx(fname: ConstPtr, uid: UidT, ll: MutPtr): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyUpdlastlogx(fname.rawAddress, uid.toInt(), ll.rawAddress)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyUpdlastlogx(fname.rawAddress, uid.toShort(), ll.rawAddress)
 
-public actual fun getutxuser(name: ConstPtr): Utmpx {
-    val kmRetLayout = Utmpx.TYPE_LAYOUT
-    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
-    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
-    var kmRetAddr = 0L
-    try {
-        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyGetutxuser(name.rawAddress, kmRetAddr)
-        return kmRetLayout.readNative(kmRetAddr)
-    } finally {
-        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
-    }
-}
+public actual fun getutxuser(name: ConstPtr): Utmpx =
+    Utmpx()
 
 public actual fun utmpxname(file: ConstPtr): CInt =
     UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyUtmpxname(file.rawAddress)

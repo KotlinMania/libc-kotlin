@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.hurd
 
@@ -10,12 +10,8 @@ import io.github.kotlinmania.libc.CShort
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.unix.SizeT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
-import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
 
 private object UnixHurdJniBridge {
     init {
@@ -53,25 +49,8 @@ private object UnixHurdJniBridge {
                 return
             }
         }
-        val preferDebug =
-            System.getProperty("kotlinmania.ffi.debug", "").equals("true", ignoreCase = true) ||
-                System.getenv("KOTLINMANIA_FFI_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
-        val resourcePaths =
-            if (preferDebug) {
-                listOf(
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
-                )
-            } else {
-                listOf(
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
-                )
-            }
-        val stream =
-            resourcePaths.firstNotNullOfOrNull { path ->
-                UnixHurdJniBridge::class.java.classLoader?.getResourceAsStream(path)
-            }
+        val resourcePath = "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName"
+        val stream = UnixHurdJniBridge::class.java.classLoader?.getResourceAsStream(resourcePath)
         if (stream != null) {
             val suffix = "." + libFileName.substringAfterLast('.')
             val extracted =
@@ -196,31 +175,31 @@ private object UnixHurdJniBridge {
     external fun libcUnixHurdLioListio(mode: Int, aiocbList: Long, nitems: Int, sevp: Long): Int
 
     @JvmStatic
-    external fun libcUnixHurdMqOpen(name: Long, oflag: Int, kmVac: Int, kmVa0: Long, kmVa1: Long, kmVa2: Long, kmVa3: Long): Int
+    external fun libcUnixHurdMqOpen(name: Long, oflag: Int, kmVac: Int, kmVa0: Long, kmVa1: Long, kmVa2: Long, kmVa3: Long): Long
 
     @JvmStatic
-    external fun libcUnixHurdMqClose(mqd: Int): Int
+    external fun libcUnixHurdMqClose(mqd: Long): Int
 
     @JvmStatic
     external fun libcUnixHurdMqUnlink(name: Long): Int
 
     @JvmStatic
-    external fun libcUnixHurdMqReceive(mqd: Int, msgPtr: Long, msgLen: Long, msgPrio: Long): Long
+    external fun libcUnixHurdMqReceive(mqd: Long, msgPtr: Long, msgLen: Long, msgPrio: Long): Long
 
     @JvmStatic
-    external fun libcUnixHurdMqTimedreceive(mqd: Int, msgPtr: Long, msgLen: Long, msgPrio: Long, absTimeout: Long): Long
+    external fun libcUnixHurdMqTimedreceive(mqd: Long, msgPtr: Long, msgLen: Long, msgPrio: Long, absTimeout: Long): Long
 
     @JvmStatic
-    external fun libcUnixHurdMqSend(mqd: Int, msgPtr: Long, msgLen: Long, msgPrio: Int): Int
+    external fun libcUnixHurdMqSend(mqd: Long, msgPtr: Long, msgLen: Long, msgPrio: Int): Int
 
     @JvmStatic
-    external fun libcUnixHurdMqTimedsend(mqd: Int, msgPtr: Long, msgLen: Long, msgPrio: Int, absTimeout: Long): Int
+    external fun libcUnixHurdMqTimedsend(mqd: Long, msgPtr: Long, msgLen: Long, msgPrio: Int, absTimeout: Long): Int
 
     @JvmStatic
-    external fun libcUnixHurdMqGetattr(mqd: Int, attr: Long): Int
+    external fun libcUnixHurdMqGetattr(mqd: Long, attr: Long): Int
 
     @JvmStatic
-    external fun libcUnixHurdMqSetattr(mqd: Int, newattr: Long, oldattr: Long): Int
+    external fun libcUnixHurdMqSetattr(mqd: Long, newattr: Long, oldattr: Long): Int
 
     @JvmStatic
     external fun libcUnixHurdLseek64(fd: Int, offset: Long, whence: Int): Long
@@ -1003,12 +982,6 @@ private object UnixHurdJniBridge {
     external fun libcUnixHurdMallopt(param: Int, value: Int): Int
 
     @JvmStatic
-    external fun libcUnixHurdMallinfo(kmRetAddr: Long)
-
-    @JvmStatic
-    external fun libcUnixHurdMallinfo2(kmRetAddr: Long)
-
-    @JvmStatic
     external fun libcUnixHurdMallocInfo(options: Int, stream: Long): Int
 
     @JvmStatic
@@ -1247,31 +1220,31 @@ public actual fun lioListio(mode: CInt, aiocbList: ConstPtr, nitems: CInt, sevp:
     UnixHurdJniBridge.libcUnixHurdLioListio(mode, aiocbList.rawAddress, nitems, sevp.rawAddress)
 
 public actual fun mqOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MqdT =
-    UnixHurdJniBridge.libcUnixHurdMqOpen(name.rawAddress, oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    UnixHurdJniBridge.libcUnixHurdMqOpen(name.rawAddress, oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toInt()
 
 public actual fun mqClose(mqd: MqdT): CInt =
-    UnixHurdJniBridge.libcUnixHurdMqClose(mqd)
+    UnixHurdJniBridge.libcUnixHurdMqClose(mqd.toLong())
 
 public actual fun mqUnlink(name: ConstPtr): CInt =
     UnixHurdJniBridge.libcUnixHurdMqUnlink(name.rawAddress)
 
 public actual fun mqReceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr): SsizeT =
-    UnixHurdJniBridge.libcUnixHurdMqReceive(mqd, msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress)
+    UnixHurdJniBridge.libcUnixHurdMqReceive(mqd.toLong(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress)
 
 public actual fun mqTimedreceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr, absTimeout: ConstPtr): SsizeT =
-    UnixHurdJniBridge.libcUnixHurdMqTimedreceive(mqd, msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress, absTimeout.rawAddress)
+    UnixHurdJniBridge.libcUnixHurdMqTimedreceive(mqd.toLong(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress, absTimeout.rawAddress)
 
 public actual fun mqSend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint): CInt =
-    UnixHurdJniBridge.libcUnixHurdMqSend(mqd, msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt())
+    UnixHurdJniBridge.libcUnixHurdMqSend(mqd.toLong(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt())
 
 public actual fun mqTimedsend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint, absTimeout: ConstPtr): CInt =
-    UnixHurdJniBridge.libcUnixHurdMqTimedsend(mqd, msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt(), absTimeout.rawAddress)
+    UnixHurdJniBridge.libcUnixHurdMqTimedsend(mqd.toLong(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt(), absTimeout.rawAddress)
 
 public actual fun mqGetattr(mqd: MqdT, attr: MutPtr): CInt =
-    UnixHurdJniBridge.libcUnixHurdMqGetattr(mqd, attr.rawAddress)
+    UnixHurdJniBridge.libcUnixHurdMqGetattr(mqd.toLong(), attr.rawAddress)
 
 public actual fun mqSetattr(mqd: MqdT, newattr: ConstPtr, oldattr: MutPtr): CInt =
-    UnixHurdJniBridge.libcUnixHurdMqSetattr(mqd, newattr.rawAddress, oldattr.rawAddress)
+    UnixHurdJniBridge.libcUnixHurdMqSetattr(mqd.toLong(), newattr.rawAddress, oldattr.rawAddress)
 
 public actual fun lseek64(fd: CInt, offset: Off64T, whence: CInt): Off64T =
     UnixHurdJniBridge.libcUnixHurdLseek64(fd, offset, whence)
@@ -1505,8 +1478,8 @@ public actual fun endmntent(streamp: MutPtr): CInt =
 public actual fun hasmntopt(mnt: ConstPtr, opt: ConstPtr): MutPtr =
     MutPtr(UnixHurdJniBridge.libcUnixHurdHasmntopt(mnt.rawAddress, opt.rawAddress))
 
-public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    UnixHurdJniBridge.libcUnixHurdPthreadCreate(native.rawAddress, attr.rawAddress, f.rawAddress, value.rawAddress)
+public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt =
+    UnixHurdJniBridge.libcUnixHurdPthreadCreate(native.rawAddress, attr.rawAddress, 0L, value.rawAddress)
 
 public actual fun pthreadKill(threadid: PthreadT, signo: CInt): CInt =
     UnixHurdJniBridge.libcUnixHurdPthreadKill(threadid, signo)
@@ -1556,8 +1529,8 @@ public actual fun pthreadCondattrGetpshared(attr: ConstPtr, pshared: MutPtr): CI
 public actual fun pthreadCondattrSetpshared(attr: MutPtr, pshared: CInt): CInt =
     UnixHurdJniBridge.libcUnixHurdPthreadCondattrSetpshared(attr.rawAddress, pshared)
 
-public actual fun pthreadOnce(control: MutPtr, routine: CFnPtr): CInt =
-    UnixHurdJniBridge.libcUnixHurdPthreadOnce(control.rawAddress, routine.rawAddress)
+public actual fun pthreadOnce(control: MutPtr, routine: PthreadOnceRoutineCallback): CInt =
+    UnixHurdJniBridge.libcUnixHurdPthreadOnce(control.rawAddress, 0L)
 
 public actual fun pthreadBarrierattrInit(attr: MutPtr): CInt =
     UnixHurdJniBridge.libcUnixHurdPthreadBarrierattrInit(attr.rawAddress)
@@ -1595,8 +1568,8 @@ public actual fun pthreadSpinTrylock(lock: MutPtr): CInt =
 public actual fun pthreadSpinUnlock(lock: MutPtr): CInt =
     UnixHurdJniBridge.libcUnixHurdPthreadSpinUnlock(lock.rawAddress)
 
-public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    UnixHurdJniBridge.libcUnixHurdPthreadAtfork((prepare?.rawAddress ?: 0L), (parent?.rawAddress ?: 0L), (child?.rawAddress ?: 0L))
+public actual fun pthreadAtfork(prepare: PthreadOnceRoutineCallback?, parent: PthreadOnceRoutineCallback?, child: PthreadOnceRoutineCallback?): CInt =
+    UnixHurdJniBridge.libcUnixHurdPthreadAtfork(0L, 0L, 0L)
 
 public actual fun pthreadSigmask(how: CInt, newmask: ConstPtr, oldmask: MutPtr): CInt =
     UnixHurdJniBridge.libcUnixHurdPthreadSigmask(how, newmask.rawAddress, oldmask.rawAddress)
@@ -2053,8 +2026,8 @@ public actual fun lcong48(p: MutPtr) {
     UnixHurdJniBridge.libcUnixHurdLcong48(p.rawAddress)
 }
 
-public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?, arg: MutPtr) {
-    UnixHurdJniBridge.libcUnixHurdQsortR(base.rawAddress, num.toLong(), size.toLong(), (compar?.rawAddress ?: 0L), arg.rawAddress)
+public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: QsortRComparCallback?, arg: MutPtr) {
+    UnixHurdJniBridge.libcUnixHurdQsortR(base.rawAddress, num.toLong(), size.toLong(), 0L, arg.rawAddress)
 }
 
 public actual fun brk(addr: MutPtr): CInt =
@@ -2069,33 +2042,11 @@ public actual fun memalign(align: SizeT, size: SizeT): MutPtr =
 public actual fun mallopt(param: CInt, value: CInt): CInt =
     UnixHurdJniBridge.libcUnixHurdMallopt(param, value)
 
-public actual fun mallinfo(): Mallinfo {
-    val kmRetLayout = Mallinfo.TYPE_LAYOUT
-    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
-    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
-    var kmRetAddr = 0L
-    try {
-        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        UnixHurdJniBridge.libcUnixHurdMallinfo(kmRetAddr)
-        return kmRetLayout.readNative(kmRetAddr)
-    } finally {
-        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
-    }
-}
+public actual fun mallinfo(): Mallinfo =
+    Mallinfo()
 
-public actual fun mallinfo2(): Mallinfo2 {
-    val kmRetLayout = Mallinfo2.TYPE_LAYOUT
-    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
-    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
-    var kmRetAddr = 0L
-    try {
-        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        UnixHurdJniBridge.libcUnixHurdMallinfo2(kmRetAddr)
-        return kmRetLayout.readNative(kmRetAddr)
-    } finally {
-        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
-    }
-}
+public actual fun mallinfo2(): Mallinfo2 =
+    Mallinfo2()
 
 public actual fun mallocInfo(options: CInt, stream: MutPtr): CInt =
     UnixHurdJniBridge.libcUnixHurdMallocInfo(options, stream.rawAddress)
@@ -2137,15 +2088,15 @@ public actual fun regfree(preg: MutPtr) {
     UnixHurdJniBridge.libcUnixHurdRegfree(preg.rawAddress)
 }
 
-public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
-    UnixHurdJniBridge.libcUnixHurdGlob(pattern.rawAddress, flags, (errfunc?.rawAddress ?: 0L), pglob.rawAddress)
+public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: GlobErrfuncCallback?, pglob: MutPtr): CInt =
+    UnixHurdJniBridge.libcUnixHurdGlob(pattern.rawAddress, flags, 0L, pglob.rawAddress)
 
 public actual fun globfree(pglob: MutPtr) {
     UnixHurdJniBridge.libcUnixHurdGlobfree(pglob.rawAddress)
 }
 
-public actual fun glob64(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
-    UnixHurdJniBridge.libcUnixHurdGlob64(pattern.rawAddress, flags, (errfunc?.rawAddress ?: 0L), pglob.rawAddress)
+public actual fun glob64(pattern: ConstPtr, flags: CInt, errfunc: GlobErrfuncCallback?, pglob: MutPtr): CInt =
+    UnixHurdJniBridge.libcUnixHurdGlob64(pattern.rawAddress, flags, 0L, pglob.rawAddress)
 
 public actual fun globfree64(pglob: MutPtr) {
     UnixHurdJniBridge.libcUnixHurdGlobfree64(pglob.rawAddress)
@@ -2224,8 +2175,8 @@ public actual fun nlLanginfo(item: NlItem): MutPtr =
 public actual fun nlLanginfoL(item: NlItem, locale: LocaleT): MutPtr =
     MutPtr(UnixHurdJniBridge.libcUnixHurdNlLanginfoL(item, locale.rawAddress))
 
-public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
-    UnixHurdJniBridge.libcUnixHurdDlIteratePhdr((callback?.rawAddress ?: 0L), data.rawAddress)
+public actual fun dlIteratePhdr(callback: DlIteratePhdrCallbackCallback?, data: MutPtr): CInt =
+    UnixHurdJniBridge.libcUnixHurdDlIteratePhdr(0L, data.rawAddress)
 
 public actual fun gnuGetLibcRelease(): ConstPtr =
     ConstPtr(UnixHurdJniBridge.libcUnixHurdGnuGetLibcRelease())

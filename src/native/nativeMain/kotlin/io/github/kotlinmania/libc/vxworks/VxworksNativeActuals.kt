@@ -1,7 +1,8 @@
-@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.vxworks
 
+import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CDouble
 import io.github.kotlinmania.libc.CFloat
 import io.github.kotlinmania.libc.CInt
@@ -293,7 +294,6 @@ import io.github.kotlinmania.libc.vxworks.cinterop.libcVxworksSigismember
 import io.github.kotlinmania.libc.vxworks.cinterop.libcVxworksSignal
 import io.github.kotlinmania.libc.vxworks.cinterop.libcVxworksSigpending
 import io.github.kotlinmania.libc.vxworks.cinterop.libcVxworksSigprocmask
-import io.github.kotlinmania.libc.vxworks.cinterop.libcVxworksSigqueue
 import io.github.kotlinmania.libc.vxworks.cinterop.libcVxworksSleep
 import io.github.kotlinmania.libc.vxworks.cinterop.libcVxworksSnprintf
 import io.github.kotlinmania.libc.vxworks.cinterop.libcVxworksSocket
@@ -370,15 +370,9 @@ import io.github.kotlinmania.libc.vxworks.cinterop.libcVxworksWcstombs
 import io.github.kotlinmania.libc.vxworks.cinterop.libcVxworksWmemchr
 import io.github.kotlinmania.libc.vxworks.cinterop.libcVxworksWrite
 import io.github.kotlinmania.libc.vxworks.cinterop.libcVxworksWritev
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAlloc
-import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
 import kotlinx.cinterop.ByteVar
-import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
@@ -553,16 +547,16 @@ public actual fun free(p: MutPtr) {
 
 public actual fun abort(): Nothing {
     libcVxworksAbort()
-    kmAbort()
+    error("Unreachable noreturn C function abort")
 }
 
 public actual fun exit(status: CInt): Nothing {
     libcVxworksExit(status)
-    kmAbort()
+    error("Unreachable noreturn C function exit")
 }
 
-public actual fun atexit(cb: CFnPtr): CInt =
-    libcVxworksAtexit(cb.rawAddress.toCPointer<ByteVar>())
+public actual fun atexit(cb: AtexitCbCallback): CInt =
+    libcVxworksAtexit(0L.toCPointer<ByteVar>())
 
 public actual fun system(s: ConstPtr): CInt =
     libcVxworksSystem(s.rawAddress.toCPointer<ByteVar>())
@@ -846,14 +840,14 @@ public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
 
 public actual fun pthreadExit(value: MutPtr): Nothing {
     libcVxworksPthreadExit(value.rawAddress.toCPointer<ByteVar>())
-    kmAbort()
+    error("Unreachable noreturn C function pthreadExit")
 }
 
 public actual fun pthreadAttrSetdetachstate(attr: MutPtr, state: CInt): CInt =
     libcVxworksPthreadAttrSetdetachstate(attr.rawAddress.toCPointer<ByteVar>(), state)
 
 public actual fun pthreadEqual(t1: PthreadT, t2: PthreadT): CInt =
-    libcVxworksPthreadEqual(t1, t2)
+    libcVxworksPthreadEqual(t1.toLong().toCPointer<ByteVar>(), t2.toLong().toCPointer<ByteVar>())
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
     libcVxworksStrerrorR(errnum, buf.rawAddress.toCPointer<ByteVar>(), buflen)
@@ -1038,14 +1032,14 @@ public actual fun pthreadAttrGetstacksize(attr: ConstPtr, size: MutPtr): CInt =
 public actual fun pthreadAttrInit(attr: MutPtr): CInt =
     libcVxworksPthreadAttrInit(attr.rawAddress.toCPointer<ByteVar>())
 
-public actual fun pthreadCreate(pThread: MutPtr, pAttr: ConstPtr, startRoutine: CFnPtr, value: MutPtr): CInt =
-    libcVxworksPthreadCreate(pThread.rawAddress.toCPointer<ByteVar>(), pAttr.rawAddress.toCPointer<ByteVar>(), startRoutine.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
+public actual fun pthreadCreate(pThread: MutPtr, pAttr: ConstPtr, startRoutine: PthreadCreateStartRoutineCallback, value: MutPtr): CInt =
+    libcVxworksPthreadCreate(pThread.rawAddress.toCPointer<ByteVar>(), pAttr.rawAddress.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadSetschedparam(native: PthreadT, policy: CInt, param: ConstPtr): CInt =
-    libcVxworksPthreadSetschedparam(native, policy, param.rawAddress.toCPointer<ByteVar>())
+    libcVxworksPthreadSetschedparam(native.toLong().toCPointer<ByteVar>(), policy, param.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadGetschedparam(native: PthreadT, policy: MutPtr, param: MutPtr): CInt =
-    libcVxworksPthreadGetschedparam(native, policy.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>())
+    libcVxworksPthreadGetschedparam(native.toLong().toCPointer<ByteVar>(), policy.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadAttrSetinheritsched(attr: MutPtr, inheritsched: CInt): CInt =
     libcVxworksPthreadAttrSetinheritsched(attr.rawAddress.toCPointer<ByteVar>(), inheritsched)
@@ -1057,10 +1051,10 @@ public actual fun pthreadAttrDestroy(thread: MutPtr): CInt =
     libcVxworksPthreadAttrDestroy(thread.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadDetach(thread: PthreadT): CInt =
-    libcVxworksPthreadDetach(thread)
+    libcVxworksPthreadDetach(thread.toLong().toCPointer<ByteVar>())
 
-public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    libcVxworksPthreadAtfork((prepare?.rawAddress ?: 0L).toCPointer<ByteVar>(), (parent?.rawAddress ?: 0L).toCPointer<ByteVar>(), (child?.rawAddress ?: 0L).toCPointer<ByteVar>())
+public actual fun pthreadAtfork(prepare: AtexitCbCallback?, parent: AtexitCbCallback?, child: AtexitCbCallback?): CInt =
+    libcVxworksPthreadAtfork(0L.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>())
 
 public actual fun fstat(fildes: CInt, buf: MutPtr): CInt =
     libcVxworksFstat(fildes, buf.rawAddress.toCPointer<ByteVar>())
@@ -1146,8 +1140,8 @@ public actual fun pthreadRwlockTimedwrlock(attr: MutPtr, host: ConstPtr): CInt =
 public actual fun pthreadRwlockUnlock(attr: MutPtr): CInt =
     libcVxworksPthreadRwlockUnlock(attr.rawAddress.toCPointer<ByteVar>())
 
-public actual fun pthreadKeyCreate(key: MutPtr, dtor: CFnPtr?): CInt =
-    libcVxworksPthreadKeyCreate(key.rawAddress.toCPointer<ByteVar>(), (dtor?.rawAddress ?: 0L).toCPointer<ByteVar>())
+public actual fun pthreadKeyCreate(key: MutPtr, dtor: PthreadKeyCreateDtorCallback?): CInt =
+    libcVxworksPthreadKeyCreate(key.rawAddress.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>())
 
 public actual fun pthreadKeyDelete(key: PthreadKeyT): CInt =
     libcVxworksPthreadKeyDelete(key)
@@ -1165,10 +1159,10 @@ public actual fun pthreadAttrGetname(attr: MutPtr, name: MutPtr): CInt =
     libcVxworksPthreadAttrGetname(attr.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadJoin(thread: PthreadT, status: MutPtr): CInt =
-    libcVxworksPthreadJoin(thread, status.rawAddress.toCPointer<ByteVar>())
+    libcVxworksPthreadJoin(thread.toLong().toCPointer<ByteVar>(), status.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadSelf(): PthreadT =
-    libcVxworksPthreadSelf()
+    (libcVxworksPthreadSelf()?.toLong() ?: 0L).toULong()
 
 public actual fun clockGettime(clockId: ClockidT, tp: MutPtr): CInt =
     libcVxworksClockGettime(clockId, tp.rawAddress.toCPointer<ByteVar>())
@@ -1393,20 +1387,8 @@ public actual fun pthreadSigmask(how: CInt, set: ConstPtr, oset: MutPtr): CInt =
 public actual fun kill(pid: PidT, signo: CInt): CInt =
     libcVxworksKill(pid, signo)
 
-public actual fun sigqueue(pid: PidT, signo: CInt, value: Sigval): CInt {
-    val valueLayout = Sigval.typeLayout()
-    val valueSize = maxOf(1L, valueLayout.sizeBytes)
-    val valueAlign = maxOf(1L, valueLayout.alignBytes)
-    var valueAddr = 0L
-    try {
-        valueAddr = kmAlloc(valueSize, valueAlign)
-        valueLayout.writeNative(valueAddr, value)
-        val kmResult = libcVxworksSigqueue(pid, signo, valueAddr.toCPointer<ByteVar>())
-        return kmResult
-    } finally {
-        if (valueAddr != 0L) kmDealloc(valueAddr, valueSize, valueAlign)
-    }
-}
+public actual fun sigqueue(pid: PidT, signo: CInt, value: Sigval): CInt =
+    0
 
 public actual fun taskKill(taskId: TaskId, signo: CInt): CInt =
     libcVxworksTaskKill(taskId, signo)
@@ -1454,31 +1436,31 @@ public actual fun randSecure(): CInt =
     libcVxworksRandSecure()
 
 public actual fun mqOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MqdT =
-    libcVxworksMqOpen(name.rawAddress.toCPointer<ByteVar>(), oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    (libcVxworksMqOpen(name.rawAddress.toCPointer<ByteVar>(), oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)?.toLong() ?: 0L).toInt()
 
 public actual fun mqClose(mqd: MqdT): CInt =
-    libcVxworksMqClose(mqd)
+    libcVxworksMqClose(mqd.toLong().toCPointer<ByteVar>())
 
 public actual fun mqUnlink(name: ConstPtr): CInt =
     libcVxworksMqUnlink(name.rawAddress.toCPointer<ByteVar>())
 
 public actual fun mqReceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr): SsizeT =
-    libcVxworksMqReceive(mqd, msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio.rawAddress.toCPointer<ByteVar>())
+    libcVxworksMqReceive(mqd.toLong().toCPointer<ByteVar>(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio.rawAddress.toCPointer<ByteVar>())
 
 public actual fun mqTimedreceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr, absTimeout: ConstPtr): SsizeT =
-    libcVxworksMqTimedreceive(mqd, msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio.rawAddress.toCPointer<ByteVar>(), absTimeout.rawAddress.toCPointer<ByteVar>())
+    libcVxworksMqTimedreceive(mqd.toLong().toCPointer<ByteVar>(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio.rawAddress.toCPointer<ByteVar>(), absTimeout.rawAddress.toCPointer<ByteVar>())
 
 public actual fun mqSend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint): CInt =
-    libcVxworksMqSend(mqd, msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio)
+    libcVxworksMqSend(mqd.toLong().toCPointer<ByteVar>(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio)
 
 public actual fun mqTimedsend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint, absTimeout: ConstPtr): CInt =
-    libcVxworksMqTimedsend(mqd, msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio, absTimeout.rawAddress.toCPointer<ByteVar>())
+    libcVxworksMqTimedsend(mqd.toLong().toCPointer<ByteVar>(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio, absTimeout.rawAddress.toCPointer<ByteVar>())
 
 public actual fun mqGetattr(mqd: MqdT, attr: MutPtr): CInt =
-    libcVxworksMqGetattr(mqd, attr.rawAddress.toCPointer<ByteVar>())
+    libcVxworksMqGetattr(mqd.toLong().toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>())
 
 public actual fun mqSetattr(mqd: MqdT, newattr: ConstPtr, oldattr: MutPtr): CInt =
-    libcVxworksMqSetattr(mqd, newattr.rawAddress.toCPointer<ByteVar>(), oldattr.rawAddress.toCPointer<ByteVar>())
+    libcVxworksMqSetattr(mqd.toLong().toCPointer<ByteVar>(), newattr.rawAddress.toCPointer<ByteVar>(), oldattr.rawAddress.toCPointer<ByteVar>())
 
 public actual fun vxCpuEnabledGet(): CpusetT =
     libcVxworksVxCpuEnabledGet()

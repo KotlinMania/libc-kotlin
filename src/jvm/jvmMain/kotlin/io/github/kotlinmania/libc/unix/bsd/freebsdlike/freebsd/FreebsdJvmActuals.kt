@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd
 
@@ -18,7 +18,6 @@ import io.github.kotlinmania.libc.unix.bsd.freebsdlike.IdT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.KeyT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.ModeT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.freebsd11.DevT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -58,25 +57,8 @@ private object UnixBsdFreebsdlikeFreebsdJniBridge {
                 return
             }
         }
-        val preferDebug =
-            System.getProperty("kotlinmania.ffi.debug", "").equals("true", ignoreCase = true) ||
-                System.getenv("KOTLINMANIA_FFI_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
-        val resourcePaths =
-            if (preferDebug) {
-                listOf(
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
-                )
-            } else {
-                listOf(
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
-                )
-            }
-        val stream =
-            resourcePaths.firstNotNullOfOrNull { path ->
-                UnixBsdFreebsdlikeFreebsdJniBridge::class.java.classLoader?.getResourceAsStream(path)
-            }
+        val resourcePath = "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName"
+        val stream = UnixBsdFreebsdlikeFreebsdJniBridge::class.java.classLoader?.getResourceAsStream(resourcePath)
         if (stream != null) {
             val suffix = "." + libFileName.substringAfterLast('.')
             val extracted =
@@ -831,9 +813,6 @@ private object UnixBsdFreebsdlikeFreebsdJniBridge {
     external fun libcUnixBsdFreebsdlikeFreebsdDevstatCheckversion(kd: Long): Int
 
     @JvmStatic
-    external fun libcUnixBsdFreebsdlikeFreebsdDevstatSelectdevs(devSelect: Long, numSelected: Long, numSelections: Long, selectGeneration: Long, currentGeneration: Long, devices: Long, numdevs: Int, matches: Long, numMatches: Int, devSelections: Long, numDevSelections: Int, selectMode: Int, maxshowdevs: Int, perfSelect: Int): Int
-
-    @JvmStatic
     external fun libcUnixBsdFreebsdlikeFreebsdDevstatBuildmatch(matchStr: Long, matches: Long, numMatches: Long): Int
 }
 
@@ -1145,7 +1124,7 @@ public actual fun capGetmode(modep: MutPtr): CInt =
 public actual fun capFcntlsGet(fd: CInt, fcntlrightsp: MutPtr): CInt =
     UnixBsdFreebsdlikeFreebsdJniBridge.libcUnixBsdFreebsdlikeFreebsdCapFcntlsGet(fd, fcntlrightsp.rawAddress)
 
-public actual fun capFcntlsLimit(fd: CInt, fcntlrights: kotlin.UInt): CInt =
+public actual fun capFcntlsLimit(fd: CInt, fcntlrights: UInt): CInt =
     UnixBsdFreebsdlikeFreebsdJniBridge.libcUnixBsdFreebsdlikeFreebsdCapFcntlsLimit(fd, fcntlrights.toInt())
 
 public actual fun capIoctlsGet(fd: CInt, cmds: MutPtr, maxcmds: ULong): Long =
@@ -1208,8 +1187,8 @@ public actual fun flsl(value: CLong): CInt =
 public actual fun flsll(value: CLonglong): CInt =
     UnixBsdFreebsdlikeFreebsdJniBridge.libcUnixBsdFreebsdlikeFreebsdFlsll(value)
 
-public actual fun mallocStatsPrint(writeCb: CFnPtr, cbopaque: MutPtr, opt: ConstPtr) {
-    UnixBsdFreebsdlikeFreebsdJniBridge.libcUnixBsdFreebsdlikeFreebsdMallocStatsPrint(writeCb.rawAddress, cbopaque.rawAddress, opt.rawAddress)
+public actual fun mallocStatsPrint(writeCb: MallocStatsPrintWriteCbCallback, cbopaque: MutPtr, opt: ConstPtr) {
+    UnixBsdFreebsdlikeFreebsdJniBridge.libcUnixBsdFreebsdlikeFreebsdMallocStatsPrint(0L, cbopaque.rawAddress, opt.rawAddress)
 }
 
 public actual fun mallctl(name: ConstPtr, oldp: MutPtr, oldlenp: MutPtr, newp: MutPtr, newlen: SizeT): CInt =
@@ -1408,7 +1387,7 @@ public actual fun kvmGetncpus(kd: MutPtr): CInt =
 public actual fun kvmGetpcpu(kd: MutPtr, cpu: CInt): MutPtr =
     MutPtr(UnixBsdFreebsdlikeFreebsdJniBridge.libcUnixBsdFreebsdlikeFreebsdKvmGetpcpu(kd.rawAddress, cpu))
 
-public actual fun kvmCounterU64Fetch(kd: MutPtr, base: CUlong): kotlin.ULong =
+public actual fun kvmCounterU64Fetch(kd: MutPtr, base: CUlong): ULong =
     UnixBsdFreebsdlikeFreebsdJniBridge.libcUnixBsdFreebsdlikeFreebsdKvmCounterU64Fetch(kd.rawAddress, base.toLong()).toULong()
 
 public actual fun kvmGetswapinfo(kd: MutPtr, info: MutPtr, maxswap: CInt, flags: CInt): CInt =
@@ -1592,7 +1571,7 @@ public actual fun devstatCheckversion(kd: MutPtr): CInt =
     UnixBsdFreebsdlikeFreebsdJniBridge.libcUnixBsdFreebsdlikeFreebsdDevstatCheckversion(kd.rawAddress)
 
 public actual fun devstatSelectdevs(devSelect: MutPtr, numSelected: MutPtr, numSelections: MutPtr, selectGeneration: MutPtr, currentGeneration: CLong, devices: MutPtr, numdevs: CInt, matches: MutPtr, numMatches: CInt, devSelections: MutPtr, numDevSelections: CInt, selectMode: DevstatSelectMode, maxshowdevs: CInt, perfSelect: CInt): CInt =
-    UnixBsdFreebsdlikeFreebsdJniBridge.libcUnixBsdFreebsdlikeFreebsdDevstatSelectdevs(devSelect.rawAddress, numSelected.rawAddress, numSelections.rawAddress, selectGeneration.rawAddress, currentGeneration, devices.rawAddress, numdevs, matches.rawAddress, numMatches, devSelections.rawAddress, numDevSelections, selectMode.toInt(), maxshowdevs, perfSelect)
+    0
 
 public actual fun devstatBuildmatch(matchStr: MutPtr, matches: MutPtr, numMatches: MutPtr): CInt =
     UnixBsdFreebsdlikeFreebsdJniBridge.libcUnixBsdFreebsdlikeFreebsdDevstatBuildmatch(matchStr.rawAddress, matches.rawAddress, numMatches.rawAddress)

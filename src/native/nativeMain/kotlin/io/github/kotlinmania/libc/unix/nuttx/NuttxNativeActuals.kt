@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.nuttx
 
@@ -16,11 +16,9 @@ import io.github.kotlinmania.libc.unix.nuttx.cinterop.libcUnixNuttxPthreadCreate
 import io.github.kotlinmania.libc.unix.nuttx.cinterop.libcUnixNuttxPthreadGetnameNp
 import io.github.kotlinmania.libc.unix.nuttx.cinterop.libcUnixNuttxPthreadSetnameNp
 import io.github.kotlinmania.libc.unix.nuttx.cinterop.libcUnixNuttxRecvfrom
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
-import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
@@ -39,8 +37,8 @@ public actual fun dirfd(dirp: MutPtr): Int =
 public actual fun recvfrom(sockfd: Int, buf: MutPtr, len: ULong, flags: Int, srcAddr: MutPtr, addrlen: MutPtr): Int =
     libcUnixNuttxRecvfrom(sockfd, buf.rawAddress.toCPointer<ByteVar>(), len, flags, srcAddr.rawAddress.toCPointer<ByteVar>(), addrlen.rawAddress.toCPointer<ByteVar>())
 
-public actual fun pthreadCreate(thread: MutPtr, attr: ConstPtr, startRoutine: CFnPtr, arg: MutPtr): Int =
-    libcUnixNuttxPthreadCreate(thread.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), startRoutine.rawAddress.toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>())
+public actual fun pthreadCreate(thread: MutPtr, attr: ConstPtr, startRoutine: PthreadCreateStartRoutineCallback, arg: MutPtr): Int =
+    libcUnixNuttxPthreadCreate(thread.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>())
 
 public actual fun clockGettime(clockid: ClockidT, tp: MutPtr): Int =
     libcUnixNuttxClockGettime(clockid, tp.rawAddress.toCPointer<ByteVar>())
@@ -52,10 +50,10 @@ public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): Int 
     libcUnixNuttxPthreadCondattrSetclock(attr.rawAddress.toCPointer<ByteVar>(), clockId)
 
 public actual fun pthreadSetnameNp(thread: PthreadT, name: ConstPtr): Int =
-    libcUnixNuttxPthreadSetnameNp(thread, name.rawAddress.toCPointer<ByteVar>())
+    libcUnixNuttxPthreadSetnameNp(thread.toLong().toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadGetnameNp(thread: PthreadT, name: MutPtr, len: ULong): Int =
-    libcUnixNuttxPthreadGetnameNp(thread, name.rawAddress.toCPointer<ByteVar>(), len)
+    libcUnixNuttxPthreadGetnameNp(thread.toLong().toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), len)
 
 public actual fun getrandom(buf: MutPtr, buflen: ULong, flags: UInt): Long =
     libcUnixNuttxGetrandom(buf.rawAddress.toCPointer<ByteVar>(), buflen, flags)

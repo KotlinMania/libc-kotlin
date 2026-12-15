@@ -55,3 +55,75 @@ public val AV_386_PCLMULQDQ: UInt = 0x8000000u
 public val AV_386_XSAVE: UInt = 0x10000000u
 
 public val AV_386_AVX: UInt = 0x20000000u
+
+public val AV_386_VMX: UInt = 0x40000000u
+
+public val AV_386_AMD_SVM: UInt = 0x80000000u
+
+// AT_SUN_HWCAP2
+public val AV_386_2_F16C: UInt = 0x00000001u
+
+public val AV_386_2_RDRAND: UInt = 0x00000002u
+
+public val AV_386_2_BMI1: UInt = 0x00000004u
+
+public val AV_386_2_BMI2: UInt = 0x00000008u
+
+public val AV_386_2_FMA: UInt = 0x00000010u
+
+public val AV_386_2_AVX2: UInt = 0x00000020u
+
+public val AV_386_2_ADX: UInt = 0x00000040u
+
+public val AV_386_2_RDSEED: UInt = 0x00000080u
+
+public val AV_386_2_AVX512F: UInt = 0x00000100u
+
+public val AV_386_2_AVX512DQ: UInt = 0x00000200u
+
+public val AV_386_2_AVX512IFMA: UInt = 0x00000400u
+
+public val AV_386_2_AVX512PF: UInt = 0x00000800u
+
+public val AV_386_2_AVX512ER: UInt = 0x00001000u
+
+public val AV_386_2_AVX512CD: UInt = 0x00002000u
+
+public val AV_386_2_AVX512BW: UInt = 0x00004000u
+
+public val AV_386_2_AVX512VL: UInt = 0x00008000u
+
+public val AV_386_2_AVX512VBMI: UInt = 0x00010000u
+
+public val AV_386_2_AVX512VPOPCDQ: UInt = 0x00020000u
+
+public val AV_386_2_AVX512_4NNIW: UInt = 0x00040000u
+
+public val AV_386_2_AVX512_4FMAPS: UInt = 0x00080000u
+
+public val AV_386_2_SHA: UInt = 0x00100000u
+
+public val AV_386_2_FSGSBASE: UInt = 0x00200000u
+
+public val AV_386_2_CLFLUSHOPT: UInt = 0x00400000u
+
+public val AV_386_2_CLWB: UInt = 0x00800000u
+
+public val AV_386_2_MONITORX: UInt = 0x01000000u
+
+public val AV_386_2_CLZERO: UInt = 0x02000000u
+
+public val AV_386_2_AVX512_VNNI: UInt = 0x04000000u
+
+public val AV_386_2_VPCLMULQDQ: UInt = 0x08000000u
+
+public val AV_386_2_VAES: UInt = 0x10000000u
+
+// AT_SUN_FPTYPE
+public val AT_386_FPINFO_NONE: UInt = 0u
+
+public val AT_386_FPINFO_FXSAVE: UInt = 1u
+
+public val AT_386_FPINFO_XSAVE: UInt = 2u
+
+public val AT_386_FPINFO_XSAVE_AMD: UInt = 3u

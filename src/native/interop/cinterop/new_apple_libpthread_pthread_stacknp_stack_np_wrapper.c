@@ -1,7 +1,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "new_apple_libpthread_pthread_stack_np_wrapper.h"
+#include "new_apple_libpthread_pthread_stacknp_stack_np_wrapper.h"
 #include <errno.h>
 #if !defined(_WIN32) && defined(__has_include) && __has_include(<pthread/stack_np.h>)
 #include <pthread/stack_np.h>
@@ -18,7 +18,7 @@
 #endif
 #endif
 
-uint64_t libcNewAppleLibpthreadPthreadStackNpPthreadStackFrameDecodeNp(uint64_t frameAddr, void* returnAddr) {
+uint64_t libcNewAppleLibpthreadPthreadStacknpStackNpPthreadStackFrameDecodeNp(uint64_t frameAddr, void* returnAddr) {
     typedef uint64_t (*km_fn_t)(uint64_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32

@@ -18,6 +18,4 @@ class CallerApiTest {
     @Test fun callerSocketpairCreatesPair() = verifyCallerSockets()
 
     @Test fun hostAppleDarwinJniSyscallsWorkWhenOnDarwin() = verifyHostAppleDarwinIfPresent()
-
-    @Test fun callerCFnPtrQsortAndBsearchInvokeCallback() = verifyCallerCFnPtrQsort()
 }

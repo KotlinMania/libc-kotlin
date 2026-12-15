@@ -666,29 +666,29 @@ public val EVFILT_EXCEPT: Short = (-9).toShort()
 
 public val EVFILT_USER: Short = (-10).toShort()
 
-public val EV_ADD: UShort = 0x1u.toUShort()
+public val EV_ADD: UShort = 0x1u
 
-public val EV_DELETE: UShort = 0x2u.toUShort()
+public val EV_DELETE: UShort = 0x2u
 
-public val EV_ENABLE: UShort = 0x4u.toUShort()
+public val EV_ENABLE: UShort = 0x4u
 
-public val EV_DISABLE: UShort = 0x8u.toUShort()
+public val EV_DISABLE: UShort = 0x8u
 
-public val EV_ONESHOT: UShort = 0x10u.toUShort()
+public val EV_ONESHOT: UShort = 0x10u
 
-public val EV_CLEAR: UShort = 0x20u.toUShort()
+public val EV_CLEAR: UShort = 0x20u
 
-public val EV_RECEIPT: UShort = 0x40u.toUShort()
+public val EV_RECEIPT: UShort = 0x40u
 
-public val EV_DISPATCH: UShort = 0x80u.toUShort()
+public val EV_DISPATCH: UShort = 0x80u
 
-public val EV_FLAG1: UShort = 0x2000u.toUShort()
+public val EV_FLAG1: UShort = 0x2000u
 
-public val EV_ERROR: UShort = 0x4000u.toUShort()
+public val EV_ERROR: UShort = 0x4000u
 
-public val EV_EOF: UShort = 0x8000u.toUShort()
+public val EV_EOF: UShort = 0x8000u
 
-public val EV_SYSFLAGS: UShort = 0xf800u.toUShort()
+public val EV_SYSFLAGS: UShort = 0xf800u
 
 public val NOTE_TRIGGER: UInt = 0x01000000u
 
@@ -1058,7 +1058,7 @@ public val KVE_F_STATIC: CInt = 0x1
 
 public val KVE_F_KMEM: CInt = 0x2
 
-public val CHWFLOW: TcflagT = MDMBUF.toUInt() or CRTSCTS
+public val CHWFLOW: TcflagT = MDMBUF or CRTSCTS
 
 public val OLCUC: TcflagT = 0x20u
 

@@ -11,7 +11,9 @@ import io.github.kotlinmania.libc.CUchar
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUshort
+import io.github.kotlinmania.libc.new.openbsd.sys.ipc.IpcPerm
 import io.github.kotlinmania.libc.unix.GidT
+import io.github.kotlinmania.libc.unix.IFNAMSIZ
 import io.github.kotlinmania.libc.unix.InAddrT
 import io.github.kotlinmania.libc.unix.InPortT
 import io.github.kotlinmania.libc.unix.PidT
@@ -26,68 +28,66 @@ import io.github.kotlinmania.libc.unix.bsd.OffT
 import io.github.kotlinmania.libc.unix.bsd.SaFamilyT
 import io.github.kotlinmania.libc.unix.bsd.Sockaddr
 import io.github.kotlinmania.libc.unix.bsd.SocklenT
-import io.github.kotlinmania.libc.unix.bsd.freebsdlike.IpcPerm
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.InoT
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.ModeT
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.NlinkT
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.TimeT
-import io.github.kotlinmania.rustlang.core.fmt.DebugStruct
-import io.github.kotlinmania.rustlang.core.fmt.Error
-import io.github.kotlinmania.rustlang.core.mem.FieldSpec
-import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
-import io.github.kotlinmania.rustlang.core.mem.ReprKind
-import io.github.kotlinmania.rustlang.core.mem.StructLayout
-import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.TypeLayout
-import io.github.kotlinmania.rustlang.core.mem.alignUpBytes
-import io.github.kotlinmania.rustlang.core.mem.constPtrFromRustCast
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-import io.github.kotlinmania.rustlang.core.ptr.constptr.cast
-import io.github.kotlinmania.rustlang.core.result.Result
 
-public open class IpMreqn(
-    public var imrMultiaddr: InAddr,
-    public var imrAddress: InAddr,
-    public var imrIfindex: CInt,
+public class DebugStruct(
+    private val out: StringBuilder,
+    private val name: String,
 ) {
-    public open fun clone(): IpMreqn = IpMreqn(imrMultiaddr, imrAddress, imrIfindex)
+    private val fields: MutableList<String> = mutableListOf()
 
-    override fun toString(): String = "IpMreqn(imrMultiaddr=$imrMultiaddr, imrAddress=$imrAddress, imrIfindex=$imrIfindex)"
+    public fun field(name: String, value: Any?): DebugStruct =
+        apply {
+            fields.add("$name: $value")
+        }
 
-    public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<IpMreqn> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "IpMreqn",
-                    fields =
-                        listOf(
-                            FieldSpec("imrMultiaddr", 4L, 4L),
-                            FieldSpec("imrAddress", 4L, 4L),
-                            FieldSpec("imrIfindex", 4L, 4L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
-                    IpMreqn(
-                        (InAddr.typeLayout()).readNative(addr),
-                        (InAddr.typeLayout()).readNative(addr + 4L),
-                        (PrimitiveLayouts.I32).readNative(addr + 8L),
-                    )
-                },
-                { addr, value ->
-                    (InAddr.typeLayout()).writeNative(addr, value.imrMultiaddr)
-                    (InAddr.typeLayout()).writeNative(addr + 4L, value.imrAddress)
-                    (PrimitiveLayouts.I32).writeNative(addr + 8L, value.imrIfindex)
-                },
-            )
+    public fun finish() {
+        if (fields.isEmpty()) {
+            out.append(name)
+        } else {
+            out.append("$name { ${fields.joinToString(", ")} }")
+        }
+    }
 
-        public fun typeLayout(): StructTypeLayout<IpMreqn> = TYPE_LAYOUT
+    public fun finishNonExhaustive() {
+        fields.add("..")
+        finish()
     }
 }
 
-public open class GlobT internal constructor(
+public data class IpMreqn(
+    public var imrMultiaddr: InAddr = InAddr(),
+    public var imrAddress: InAddr = InAddr(),
+    public var imrIfindex: CInt = 0,
+) {
+    public companion object {
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<IpMreqn> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<IpMreqn> {
+                override val alignBytes: Long = 4L
+                override val sizeBytes: Long = 12L
+                override fun readNative(addr: Long): IpMreqn =
+                    IpMreqn(
+                        (InAddr.typeLayout()).readNative(addr),
+                        (InAddr.typeLayout()).readNative(addr + 4L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 8L),
+                    )
+                override fun writeNative(addr: Long, value: IpMreqn) {
+                    (InAddr.typeLayout()).writeNative(addr, value.imrMultiaddr)
+                    (InAddr.typeLayout()).writeNative(addr + 4L, value.imrAddress)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 8L, value.imrIfindex)
+                }
+            }
+    }
+}
+
+public class GlobT internal constructor(
     public var glPathc: SizeT,
     public var glMatchc: SizeT,
     public var glOffs: SizeT,
@@ -125,79 +125,178 @@ public open class GlobT internal constructor(
     public var unused7: MutPtr = unused7CtorArg
         internal set
 
-    public open fun clone(): GlobT = GlobT(glPathc, glMatchc, glOffs, glFlags, glPathv, unused1, unused2, unused3, unused4, unused5, unused6, unused7)
+    public constructor() : this(
+        glPathc = 0uL,
+        glMatchc = 0uL,
+        glOffs = 0uL,
+        glFlags = 0,
+        glPathvCtorArg = MutPtr(0L),
+        unused1CtorArg = MutPtr(0L),
+        unused2CtorArg = MutPtr(0L),
+        unused3CtorArg = MutPtr(0L),
+        unused4CtorArg = MutPtr(0L),
+        unused5CtorArg = MutPtr(0L),
+        unused6CtorArg = MutPtr(0L),
+        unused7CtorArg = MutPtr(0L),
+    )
 
-    override fun toString(): String = "GlobT(glPathc=$glPathc, glMatchc=$glMatchc, glOffs=$glOffs, glFlags=$glFlags, glPathv=$glPathv, unused1=$unused1, unused2=$unused2, unused3=$unused3, unused4=$unused4, unused5=$unused5, unused6=$unused6, unused7=$unused7)"
+    public operator fun component1(): SizeT = this.glPathc
+
+    public operator fun component2(): SizeT = this.glMatchc
+
+    public operator fun component3(): SizeT = this.glOffs
+
+    public operator fun component4(): CInt = this.glFlags
+
+    public operator fun component5(): MutPtr = this.glPathv
+
+    public operator fun component6(): MutPtr = this.unused1
+
+    public operator fun component7(): MutPtr = this.unused2
+
+    public operator fun component8(): MutPtr = this.unused3
+
+    public operator fun component9(): MutPtr = this.unused4
+
+    public operator fun component10(): MutPtr = this.unused5
+
+    public operator fun component11(): MutPtr = this.unused6
+
+    public operator fun component12(): MutPtr = this.unused7
+
+    public fun copy(glPathc: SizeT = this.glPathc, glMatchc: SizeT = this.glMatchc, glOffs: SizeT = this.glOffs, glFlags: CInt = this.glFlags, glPathv: MutPtr = this.glPathv, unused1: MutPtr = this.unused1, unused2: MutPtr = this.unused2, unused3: MutPtr = this.unused3, unused4: MutPtr = this.unused4, unused5: MutPtr = this.unused5, unused6: MutPtr = this.unused6, unused7: MutPtr = this.unused7): GlobT = GlobT(glPathc = glPathc, glMatchc = glMatchc, glOffs = glOffs, glFlags = glFlags, glPathvCtorArg = glPathv, unused1CtorArg = unused1, unused2CtorArg = unused2, unused3CtorArg = unused3, unused4CtorArg = unused4, unused5CtorArg = unused5, unused6CtorArg = unused6, unused7CtorArg = unused7)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is GlobT) return false
+        if (this.glPathc != other.glPathc) return false
+        if (this.glMatchc != other.glMatchc) return false
+        if (this.glOffs != other.glOffs) return false
+        if (this.glFlags != other.glFlags) return false
+        if (this.glPathv != other.glPathv) return false
+        if (this.unused1 != other.unused1) return false
+        if (this.unused2 != other.unused2) return false
+        if (this.unused3 != other.unused3) return false
+        if (this.unused4 != other.unused4) return false
+        if (this.unused5 != other.unused5) return false
+        if (this.unused6 != other.unused6) return false
+        if (this.unused7 != other.unused7) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.glPathc.hashCode()
+        result = 31 * result + this.glMatchc.hashCode()
+        result = 31 * result + this.glOffs.hashCode()
+        result = 31 * result + this.glFlags.hashCode()
+        result = 31 * result + this.glPathv.hashCode()
+        result = 31 * result + this.unused1.hashCode()
+        result = 31 * result + this.unused2.hashCode()
+        result = 31 * result + this.unused3.hashCode()
+        result = 31 * result + this.unused4.hashCode()
+        result = 31 * result + this.unused5.hashCode()
+        result = 31 * result + this.unused6.hashCode()
+        result = 31 * result + this.unused7.hashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<GlobT> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "GlobT",
-                    fields =
-                        listOf(
-                            FieldSpec("glPathc", 8L, 8L),
-                            FieldSpec("glMatchc", 8L, 8L),
-                            FieldSpec("glOffs", 8L, 8L),
-                            FieldSpec("glFlags", 4L, 4L),
-                            FieldSpec("glPathv", 8L, 8L),
-                            FieldSpec("unused1", 8L, 8L),
-                            FieldSpec("unused2", 8L, 8L),
-                            FieldSpec("unused3", 8L, 8L),
-                            FieldSpec("unused4", 8L, 8L),
-                            FieldSpec("unused5", 8L, 8L),
-                            FieldSpec("unused6", 8L, 8L),
-                            FieldSpec("unused7", 8L, 8L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<GlobT> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<GlobT> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 96L
+                override fun readNative(addr: Long): GlobT =
                     GlobT(
-                        (PrimitiveLayouts.U64).readNative(addr),
-                        (PrimitiveLayouts.U64).readNative(addr + 8L),
-                        (PrimitiveLayouts.U64).readNative(addr + 16L),
-                        (PrimitiveLayouts.I32).readNative(addr + 24L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 32L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 40L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 48L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 56L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 64L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 72L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 80L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 88L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 8L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 16L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 24L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 32L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 40L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 48L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 56L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 64L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 72L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 80L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 88L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.U64).writeNative(addr, value.glPathc)
-                    (PrimitiveLayouts.U64).writeNative(addr + 8L, value.glMatchc)
-                    (PrimitiveLayouts.U64).writeNative(addr + 16L, value.glOffs)
-                    (PrimitiveLayouts.I32).writeNative(addr + 24L, value.glFlags)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 32L, value.glPathv)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 40L, value.unused1)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 48L, value.unused2)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 56L, value.unused3)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 64L, value.unused4)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 72L, value.unused5)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 80L, value.unused6)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 88L, value.unused7)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<GlobT> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: GlobT) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr, value.glPathc)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 8L, value.glMatchc)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 16L, value.glOffs)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 24L, value.glFlags)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 32L, value.glPathv)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 40L, value.unused1)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 48L, value.unused2)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 56L, value.unused3)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 64L, value.unused4)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 72L, value.unused5)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 80L, value.unused6)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 88L, value.unused7)
+                }
+            }
 
         public operator fun invoke(
-            glPathc: SizeT,
-            glMatchc: SizeT,
-            glOffs: SizeT,
-            glFlags: CInt,
-            glPathv: MutPtr,
-            unused1: MutPtr,
-            unused2: MutPtr,
-            unused3: MutPtr,
-            unused4: MutPtr,
-            unused5: MutPtr,
-            unused6: MutPtr,
-            unused7: MutPtr,
+            glPathc: SizeT = 0uL,
+            glMatchc: SizeT = 0uL,
+            glOffs: SizeT = 0uL,
+            glFlags: CInt = 0,
+            glPathv: MutPtr = MutPtr(0L),
+            unused1: MutPtr = MutPtr(0L),
+            unused2: MutPtr = MutPtr(0L),
+            unused3: MutPtr = MutPtr(0L),
+            unused4: MutPtr = MutPtr(0L),
+            unused5: MutPtr = MutPtr(0L),
+            unused6: MutPtr = MutPtr(0L),
+            unused7: MutPtr = MutPtr(0L),
         ): GlobT =
             GlobT(
                 glPathc = glPathc,
@@ -216,7 +315,7 @@ public open class GlobT internal constructor(
     }
 }
 
-public open class Tm internal constructor(
+public class Tm internal constructor(
     public var tmSec: CInt,
     public var tmMin: CInt,
     public var tmHour: CInt,
@@ -232,75 +331,128 @@ public open class Tm internal constructor(
     public var tmZone: ConstPtr = tmZoneCtorArg
         internal set
 
-    public open fun clone(): Tm = Tm(tmSec, tmMin, tmHour, tmMday, tmMon, tmYear, tmWday, tmYday, tmIsdst, tmGmtoff, tmZone)
+    public constructor() : this(
+        tmSec = 0,
+        tmMin = 0,
+        tmHour = 0,
+        tmMday = 0,
+        tmMon = 0,
+        tmYear = 0,
+        tmWday = 0,
+        tmYday = 0,
+        tmIsdst = 0,
+        tmGmtoff = 0L,
+        tmZoneCtorArg = ConstPtr(0L),
+    )
 
-    override fun toString(): String = "Tm(tmSec=$tmSec, tmMin=$tmMin, tmHour=$tmHour, tmMday=$tmMday, tmMon=$tmMon, tmYear=$tmYear, tmWday=$tmWday, tmYday=$tmYday, tmIsdst=$tmIsdst, tmGmtoff=$tmGmtoff, tmZone=$tmZone)"
+    public operator fun component1(): CInt = this.tmSec
+
+    public operator fun component2(): CInt = this.tmMin
+
+    public operator fun component3(): CInt = this.tmHour
+
+    public operator fun component4(): CInt = this.tmMday
+
+    public operator fun component5(): CInt = this.tmMon
+
+    public operator fun component6(): CInt = this.tmYear
+
+    public operator fun component7(): CInt = this.tmWday
+
+    public operator fun component8(): CInt = this.tmYday
+
+    public operator fun component9(): CInt = this.tmIsdst
+
+    public operator fun component10(): CLong = this.tmGmtoff
+
+    public operator fun component11(): ConstPtr = this.tmZone
+
+    public fun copy(tmSec: CInt = this.tmSec, tmMin: CInt = this.tmMin, tmHour: CInt = this.tmHour, tmMday: CInt = this.tmMday, tmMon: CInt = this.tmMon, tmYear: CInt = this.tmYear, tmWday: CInt = this.tmWday, tmYday: CInt = this.tmYday, tmIsdst: CInt = this.tmIsdst, tmGmtoff: CLong = this.tmGmtoff, tmZone: ConstPtr = this.tmZone): Tm = Tm(tmSec = tmSec, tmMin = tmMin, tmHour = tmHour, tmMday = tmMday, tmMon = tmMon, tmYear = tmYear, tmWday = tmWday, tmYday = tmYday, tmIsdst = tmIsdst, tmGmtoff = tmGmtoff, tmZoneCtorArg = tmZone)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is Tm) return false
+        if (this.tmSec != other.tmSec) return false
+        if (this.tmMin != other.tmMin) return false
+        if (this.tmHour != other.tmHour) return false
+        if (this.tmMday != other.tmMday) return false
+        if (this.tmMon != other.tmMon) return false
+        if (this.tmYear != other.tmYear) return false
+        if (this.tmWday != other.tmWday) return false
+        if (this.tmYday != other.tmYday) return false
+        if (this.tmIsdst != other.tmIsdst) return false
+        if (this.tmGmtoff != other.tmGmtoff) return false
+        if (this.tmZone != other.tmZone) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.tmSec.hashCode()
+        result = 31 * result + this.tmMin.hashCode()
+        result = 31 * result + this.tmHour.hashCode()
+        result = 31 * result + this.tmMday.hashCode()
+        result = 31 * result + this.tmMon.hashCode()
+        result = 31 * result + this.tmYear.hashCode()
+        result = 31 * result + this.tmWday.hashCode()
+        result = 31 * result + this.tmYday.hashCode()
+        result = 31 * result + this.tmIsdst.hashCode()
+        result = 31 * result + this.tmGmtoff.hashCode()
+        result = 31 * result + this.tmZone.hashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<Tm> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "Tm",
-                    fields =
-                        listOf(
-                            FieldSpec("tmSec", 4L, 4L),
-                            FieldSpec("tmMin", 4L, 4L),
-                            FieldSpec("tmHour", 4L, 4L),
-                            FieldSpec("tmMday", 4L, 4L),
-                            FieldSpec("tmMon", 4L, 4L),
-                            FieldSpec("tmYear", 4L, 4L),
-                            FieldSpec("tmWday", 4L, 4L),
-                            FieldSpec("tmYday", 4L, 4L),
-                            FieldSpec("tmIsdst", 4L, 4L),
-                            FieldSpec("tmGmtoff", 8L, 8L),
-                            FieldSpec("tmZone", 8L, 8L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<Tm> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<Tm> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 56L
+                override fun readNative(addr: Long): Tm =
                     Tm(
-                        (PrimitiveLayouts.I32).readNative(addr),
-                        (PrimitiveLayouts.I32).readNative(addr + 4L),
-                        (PrimitiveLayouts.I32).readNative(addr + 8L),
-                        (PrimitiveLayouts.I32).readNative(addr + 12L),
-                        (PrimitiveLayouts.I32).readNative(addr + 16L),
-                        (PrimitiveLayouts.I32).readNative(addr + 20L),
-                        (PrimitiveLayouts.I32).readNative(addr + 24L),
-                        (PrimitiveLayouts.I32).readNative(addr + 28L),
-                        (PrimitiveLayouts.I32).readNative(addr + 32L),
-                        (PrimitiveLayouts.I64).readNative(addr + 40L),
-                        (PrimitiveLayouts.constPtrLayout(64)).readNative(addr + 48L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 4L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 8L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 12L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 16L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 20L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 24L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 28L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 32L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr + 40L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .constPtrLayout(64)
+                        ).readNative(addr + 48L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.I32).writeNative(addr, value.tmSec)
-                    (PrimitiveLayouts.I32).writeNative(addr + 4L, value.tmMin)
-                    (PrimitiveLayouts.I32).writeNative(addr + 8L, value.tmHour)
-                    (PrimitiveLayouts.I32).writeNative(addr + 12L, value.tmMday)
-                    (PrimitiveLayouts.I32).writeNative(addr + 16L, value.tmMon)
-                    (PrimitiveLayouts.I32).writeNative(addr + 20L, value.tmYear)
-                    (PrimitiveLayouts.I32).writeNative(addr + 24L, value.tmWday)
-                    (PrimitiveLayouts.I32).writeNative(addr + 28L, value.tmYday)
-                    (PrimitiveLayouts.I32).writeNative(addr + 32L, value.tmIsdst)
-                    (PrimitiveLayouts.I64).writeNative(addr + 40L, value.tmGmtoff)
-                    (PrimitiveLayouts.constPtrLayout(64)).writeNative(addr + 48L, value.tmZone)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<Tm> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: Tm) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr, value.tmSec)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 4L, value.tmMin)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 8L, value.tmHour)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 12L, value.tmMday)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 16L, value.tmMon)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 20L, value.tmYear)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 24L, value.tmWday)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 28L, value.tmYday)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 32L, value.tmIsdst)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr + 40L, value.tmGmtoff)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .constPtrLayout(64)
+                    ).writeNative(addr + 48L, value.tmZone)
+                }
+            }
 
         public operator fun invoke(
-            tmSec: CInt,
-            tmMin: CInt,
-            tmHour: CInt,
-            tmMday: CInt,
-            tmMon: CInt,
-            tmYear: CInt,
-            tmWday: CInt,
-            tmYday: CInt,
-            tmIsdst: CInt,
-            tmGmtoff: CLong,
-            tmZone: ConstPtr,
+            tmSec: CInt = 0,
+            tmMin: CInt = 0,
+            tmHour: CInt = 0,
+            tmMday: CInt = 0,
+            tmMon: CInt = 0,
+            tmYear: CInt = 0,
+            tmWday: CInt = 0,
+            tmYday: CInt = 0,
+            tmIsdst: CInt = 0,
+            tmGmtoff: CLong = 0L,
+            tmZone: ConstPtr = ConstPtr(0L),
         ): Tm =
             Tm(
                 tmSec = tmSec,
@@ -318,7 +470,7 @@ public open class Tm internal constructor(
     }
 }
 
-public open class Lconv internal constructor(
+public class Lconv internal constructor(
     decimalPointCtorArg: MutPtr,
     thousandsSepCtorArg: MutPtr,
     groupingCtorArg: MutPtr,
@@ -374,127 +526,178 @@ public open class Lconv internal constructor(
     public var negativeSign: MutPtr = negativeSignCtorArg
         internal set
 
-    public open fun clone(): Lconv = Lconv(decimalPoint, thousandsSep, grouping, intCurrSymbol, currencySymbol, monDecimalPoint, monThousandsSep, monGrouping, positiveSign, negativeSign, intFracDigits, fracDigits, pCsPrecedes, pSepBySpace, nCsPrecedes, nSepBySpace, pSignPosn, nSignPosn, intPCsPrecedes, intPSepBySpace, intNCsPrecedes, intNSepBySpace, intPSignPosn, intNSignPosn)
-
-    override fun toString(): String = "Lconv(decimalPoint=$decimalPoint, thousandsSep=$thousandsSep, grouping=$grouping, intCurrSymbol=$intCurrSymbol, currencySymbol=$currencySymbol, monDecimalPoint=$monDecimalPoint, monThousandsSep=$monThousandsSep, monGrouping=$monGrouping, positiveSign=$positiveSign, negativeSign=$negativeSign, intFracDigits=$intFracDigits, fracDigits=$fracDigits, pCsPrecedes=$pCsPrecedes, pSepBySpace=$pSepBySpace, nCsPrecedes=$nCsPrecedes, nSepBySpace=$nSepBySpace, pSignPosn=$pSignPosn, nSignPosn=$nSignPosn, intPCsPrecedes=$intPCsPrecedes, intPSepBySpace=$intPSepBySpace, intNCsPrecedes=$intNCsPrecedes, intNSepBySpace=$intNSepBySpace, intPSignPosn=$intPSignPosn, intNSignPosn=$intNSignPosn)"
+    public constructor() : this(
+        decimalPointCtorArg = MutPtr(0L),
+        thousandsSepCtorArg = MutPtr(0L),
+        groupingCtorArg = MutPtr(0L),
+        intCurrSymbolCtorArg = MutPtr(0L),
+        currencySymbolCtorArg = MutPtr(0L),
+        monDecimalPointCtorArg = MutPtr(0L),
+        monThousandsSepCtorArg = MutPtr(0L),
+        monGroupingCtorArg = MutPtr(0L),
+        positiveSignCtorArg = MutPtr(0L),
+        negativeSignCtorArg = MutPtr(0L),
+        intFracDigits = 0u,
+        fracDigits = 0u,
+        pCsPrecedes = 0u,
+        pSepBySpace = 0u,
+        nCsPrecedes = 0u,
+        nSepBySpace = 0u,
+        pSignPosn = 0u,
+        nSignPosn = 0u,
+        intPCsPrecedes = 0u,
+        intPSepBySpace = 0u,
+        intNCsPrecedes = 0u,
+        intNSepBySpace = 0u,
+        intPSignPosn = 0u,
+        intNSignPosn = 0u,
+    )
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<Lconv> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "Lconv",
-                    fields =
-                        listOf(
-                            FieldSpec("decimalPoint", 8L, 8L),
-                            FieldSpec("thousandsSep", 8L, 8L),
-                            FieldSpec("grouping", 8L, 8L),
-                            FieldSpec("intCurrSymbol", 8L, 8L),
-                            FieldSpec("currencySymbol", 8L, 8L),
-                            FieldSpec("monDecimalPoint", 8L, 8L),
-                            FieldSpec("monThousandsSep", 8L, 8L),
-                            FieldSpec("monGrouping", 8L, 8L),
-                            FieldSpec("positiveSign", 8L, 8L),
-                            FieldSpec("negativeSign", 8L, 8L),
-                            FieldSpec("intFracDigits", 1L, 1L),
-                            FieldSpec("fracDigits", 1L, 1L),
-                            FieldSpec("pCsPrecedes", 1L, 1L),
-                            FieldSpec("pSepBySpace", 1L, 1L),
-                            FieldSpec("nCsPrecedes", 1L, 1L),
-                            FieldSpec("nSepBySpace", 1L, 1L),
-                            FieldSpec("pSignPosn", 1L, 1L),
-                            FieldSpec("nSignPosn", 1L, 1L),
-                            FieldSpec("intPCsPrecedes", 1L, 1L),
-                            FieldSpec("intPSepBySpace", 1L, 1L),
-                            FieldSpec("intNCsPrecedes", 1L, 1L),
-                            FieldSpec("intNSepBySpace", 1L, 1L),
-                            FieldSpec("intPSignPosn", 1L, 1L),
-                            FieldSpec("intNSignPosn", 1L, 1L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<Lconv> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<Lconv> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 96L
+                override fun readNative(addr: Long): Lconv =
                     Lconv(
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 8L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 16L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 24L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 32L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 40L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 48L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 56L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 64L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 72L),
-                        (PrimitiveLayouts.U8).readNative(addr + 80L),
-                        (PrimitiveLayouts.U8).readNative(addr + 81L),
-                        (PrimitiveLayouts.U8).readNative(addr + 82L),
-                        (PrimitiveLayouts.U8).readNative(addr + 83L),
-                        (PrimitiveLayouts.U8).readNative(addr + 84L),
-                        (PrimitiveLayouts.U8).readNative(addr + 85L),
-                        (PrimitiveLayouts.U8).readNative(addr + 86L),
-                        (PrimitiveLayouts.U8).readNative(addr + 87L),
-                        (PrimitiveLayouts.U8).readNative(addr + 88L),
-                        (PrimitiveLayouts.U8).readNative(addr + 89L),
-                        (PrimitiveLayouts.U8).readNative(addr + 90L),
-                        (PrimitiveLayouts.U8).readNative(addr + 91L),
-                        (PrimitiveLayouts.U8).readNative(addr + 92L),
-                        (PrimitiveLayouts.U8).readNative(addr + 93L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 8L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 16L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 24L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 32L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 40L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 48L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 56L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 64L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 72L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 80L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 81L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 82L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 83L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 84L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 85L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 86L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 87L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 88L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 89L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 90L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 91L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 92L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 93L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr, value.decimalPoint)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 8L, value.thousandsSep)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 16L, value.grouping)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 24L, value.intCurrSymbol)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 32L, value.currencySymbol)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 40L, value.monDecimalPoint)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 48L, value.monThousandsSep)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 56L, value.monGrouping)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 64L, value.positiveSign)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 72L, value.negativeSign)
-                    (PrimitiveLayouts.U8).writeNative(addr + 80L, value.intFracDigits)
-                    (PrimitiveLayouts.U8).writeNative(addr + 81L, value.fracDigits)
-                    (PrimitiveLayouts.U8).writeNative(addr + 82L, value.pCsPrecedes)
-                    (PrimitiveLayouts.U8).writeNative(addr + 83L, value.pSepBySpace)
-                    (PrimitiveLayouts.U8).writeNative(addr + 84L, value.nCsPrecedes)
-                    (PrimitiveLayouts.U8).writeNative(addr + 85L, value.nSepBySpace)
-                    (PrimitiveLayouts.U8).writeNative(addr + 86L, value.pSignPosn)
-                    (PrimitiveLayouts.U8).writeNative(addr + 87L, value.nSignPosn)
-                    (PrimitiveLayouts.U8).writeNative(addr + 88L, value.intPCsPrecedes)
-                    (PrimitiveLayouts.U8).writeNative(addr + 89L, value.intPSepBySpace)
-                    (PrimitiveLayouts.U8).writeNative(addr + 90L, value.intNCsPrecedes)
-                    (PrimitiveLayouts.U8).writeNative(addr + 91L, value.intNSepBySpace)
-                    (PrimitiveLayouts.U8).writeNative(addr + 92L, value.intPSignPosn)
-                    (PrimitiveLayouts.U8).writeNative(addr + 93L, value.intNSignPosn)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<Lconv> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: Lconv) {
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr, value.decimalPoint)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 8L, value.thousandsSep)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 16L, value.grouping)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 24L, value.intCurrSymbol)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 32L, value.currencySymbol)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 40L, value.monDecimalPoint)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 48L, value.monThousandsSep)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 56L, value.monGrouping)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 64L, value.positiveSign)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 72L, value.negativeSign)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 80L, value.intFracDigits)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 81L, value.fracDigits)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 82L, value.pCsPrecedes)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 83L, value.pSepBySpace)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 84L, value.nCsPrecedes)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 85L, value.nSepBySpace)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 86L, value.pSignPosn)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 87L, value.nSignPosn)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 88L, value.intPCsPrecedes)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 89L, value.intPSepBySpace)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 90L, value.intNCsPrecedes)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 91L, value.intNSepBySpace)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 92L, value.intPSignPosn)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 93L, value.intNSignPosn)
+                }
+            }
 
         public operator fun invoke(
-            decimalPoint: MutPtr,
-            thousandsSep: MutPtr,
-            grouping: MutPtr,
-            intCurrSymbol: MutPtr,
-            currencySymbol: MutPtr,
-            monDecimalPoint: MutPtr,
-            monThousandsSep: MutPtr,
-            monGrouping: MutPtr,
-            positiveSign: MutPtr,
-            negativeSign: MutPtr,
-            intFracDigits: CChar,
-            fracDigits: CChar,
-            pCsPrecedes: CChar,
-            pSepBySpace: CChar,
-            nCsPrecedes: CChar,
-            nSepBySpace: CChar,
-            pSignPosn: CChar,
-            nSignPosn: CChar,
-            intPCsPrecedes: CChar,
-            intPSepBySpace: CChar,
-            intNCsPrecedes: CChar,
-            intNSepBySpace: CChar,
-            intPSignPosn: CChar,
-            intNSignPosn: CChar,
+            decimalPoint: MutPtr = MutPtr(0L),
+            thousandsSep: MutPtr = MutPtr(0L),
+            grouping: MutPtr = MutPtr(0L),
+            intCurrSymbol: MutPtr = MutPtr(0L),
+            currencySymbol: MutPtr = MutPtr(0L),
+            monDecimalPoint: MutPtr = MutPtr(0L),
+            monThousandsSep: MutPtr = MutPtr(0L),
+            monGrouping: MutPtr = MutPtr(0L),
+            positiveSign: MutPtr = MutPtr(0L),
+            negativeSign: MutPtr = MutPtr(0L),
+            intFracDigits: CChar = 0u,
+            fracDigits: CChar = 0u,
+            pCsPrecedes: CChar = 0u,
+            pSepBySpace: CChar = 0u,
+            nCsPrecedes: CChar = 0u,
+            nSepBySpace: CChar = 0u,
+            pSignPosn: CChar = 0u,
+            nSignPosn: CChar = 0u,
+            intPCsPrecedes: CChar = 0u,
+            intPSepBySpace: CChar = 0u,
+            intNCsPrecedes: CChar = 0u,
+            intNSepBySpace: CChar = 0u,
+            intPSignPosn: CChar = 0u,
+            intNSignPosn: CChar = 0u,
         ): Lconv =
             Lconv(
                 decimalPointCtorArg = decimalPoint,
@@ -525,46 +728,63 @@ public open class Lconv internal constructor(
     }
 }
 
-public open class UfsArgs internal constructor(
+public class UfsArgs internal constructor(
     fspecCtorArg: MutPtr,
     public var exportInfo: ExportArgs,
 ) {
     public var fspec: MutPtr = fspecCtorArg
         internal set
 
-    public open fun clone(): UfsArgs = UfsArgs(fspec, exportInfo)
+    public constructor() : this(
+        fspecCtorArg = MutPtr(0L),
+        exportInfo = ExportArgs(),
+    )
 
-    override fun toString(): String = "UfsArgs(fspec=$fspec, exportInfo=$exportInfo)"
+    public operator fun component1(): MutPtr = this.fspec
+
+    public operator fun component2(): ExportArgs = this.exportInfo
+
+    public fun copy(fspec: MutPtr = this.fspec, exportInfo: ExportArgs = this.exportInfo): UfsArgs = UfsArgs(fspecCtorArg = fspec, exportInfo = exportInfo)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is UfsArgs) return false
+        if (this.fspec != other.fspec) return false
+        if (this.exportInfo != other.exportInfo) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.fspec.hashCode()
+        result = 31 * result + this.exportInfo.hashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<UfsArgs> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "UfsArgs",
-                    fields =
-                        listOf(
-                            FieldSpec("fspec", 8L, 8L),
-                            FieldSpec("exportInfo", 120L, 8L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<UfsArgs> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<UfsArgs> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 88L
+                override fun readNative(addr: Long): UfsArgs =
                     UfsArgs(
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr),
                         (ExportArgs.typeLayout()).readNative(addr + 8L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr, value.fspec)
+                override fun writeNative(addr: Long, value: UfsArgs) {
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr, value.fspec)
                     (ExportArgs.typeLayout()).writeNative(addr + 8L, value.exportInfo)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<UfsArgs> = TYPE_LAYOUT
+                }
+            }
 
         public operator fun invoke(
-            fspec: MutPtr,
-            exportInfo: ExportArgs,
+            fspec: MutPtr = MutPtr(0L),
+            exportInfo: ExportArgs = ExportArgs(),
         ): UfsArgs =
             UfsArgs(
                 fspecCtorArg = fspec,
@@ -573,7 +793,7 @@ public open class UfsArgs internal constructor(
     }
 }
 
-public open class MfsArgs internal constructor(
+public class MfsArgs internal constructor(
     fspecCtorArg: MutPtr,
     public var exportInfo: ExportArgs,
     baseCtorArg: MutPtr,
@@ -586,47 +806,78 @@ public open class MfsArgs internal constructor(
     public var base: MutPtr = baseCtorArg
         internal set
 
-    public open fun clone(): MfsArgs = MfsArgs(fspec, exportInfo, base, size)
+    public constructor() : this(
+        fspecCtorArg = MutPtr(0L),
+        exportInfo = ExportArgs(),
+        baseCtorArg = MutPtr(0L),
+        size = 0uL,
+    )
 
-    override fun toString(): String = "MfsArgs(fspec=$fspec, exportInfo=$exportInfo, base=$base, size=$size)"
+    public operator fun component1(): MutPtr = this.fspec
+
+    public operator fun component2(): ExportArgs = this.exportInfo
+
+    public operator fun component3(): MutPtr = this.base
+
+    public operator fun component4(): CUlong = this.size
+
+    public fun copy(fspec: MutPtr = this.fspec, exportInfo: ExportArgs = this.exportInfo, base: MutPtr = this.base, size: CUlong = this.size): MfsArgs = MfsArgs(fspecCtorArg = fspec, exportInfo = exportInfo, baseCtorArg = base, size = size)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is MfsArgs) return false
+        if (this.fspec != other.fspec) return false
+        if (this.exportInfo != other.exportInfo) return false
+        if (this.base != other.base) return false
+        if (this.size != other.size) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.fspec.hashCode()
+        result = 31 * result + this.exportInfo.hashCode()
+        result = 31 * result + this.base.hashCode()
+        result = 31 * result + this.size.hashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<MfsArgs> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "MfsArgs",
-                    fields =
-                        listOf(
-                            FieldSpec("fspec", 8L, 8L),
-                            FieldSpec("exportInfo", 120L, 8L),
-                            FieldSpec("base", 8L, 8L),
-                            FieldSpec("size", 8L, 8L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<MfsArgs> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<MfsArgs> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 104L
+                override fun readNative(addr: Long): MfsArgs =
                     MfsArgs(
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr),
                         (ExportArgs.typeLayout()).readNative(addr + 8L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 128L),
-                        (PrimitiveLayouts.U64).readNative(addr + 136L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 88L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 96L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr, value.fspec)
+                override fun writeNative(addr: Long, value: MfsArgs) {
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr, value.fspec)
                     (ExportArgs.typeLayout()).writeNative(addr + 8L, value.exportInfo)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 128L, value.base)
-                    (PrimitiveLayouts.U64).writeNative(addr + 136L, value.size)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<MfsArgs> = TYPE_LAYOUT
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 88L, value.base)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 96L, value.size)
+                }
+            }
 
         public operator fun invoke(
-            fspec: MutPtr,
-            exportInfo: ExportArgs,
-            base: MutPtr,
-            size: CUlong,
+            fspec: MutPtr = MutPtr(0L),
+            exportInfo: ExportArgs = ExportArgs(),
+            base: MutPtr = MutPtr(0L),
+            size: CUlong = 0uL,
         ): MfsArgs =
             MfsArgs(
                 fspecCtorArg = fspec,
@@ -637,7 +888,7 @@ public open class MfsArgs internal constructor(
     }
 }
 
-public open class IsoArgs internal constructor(
+public class IsoArgs internal constructor(
     fspecCtorArg: MutPtr,
     public var exportInfo: ExportArgs,
     public var flags: CInt,
@@ -646,47 +897,72 @@ public open class IsoArgs internal constructor(
     public var fspec: MutPtr = fspecCtorArg
         internal set
 
-    public open fun clone(): IsoArgs = IsoArgs(fspec, exportInfo, flags, sess)
+    public constructor() : this(
+        fspecCtorArg = MutPtr(0L),
+        exportInfo = ExportArgs(),
+        flags = 0,
+        sess = 0,
+    )
 
-    override fun toString(): String = "IsoArgs(fspec=$fspec, exportInfo=$exportInfo, flags=$flags, sess=$sess)"
+    public operator fun component1(): MutPtr = this.fspec
+
+    public operator fun component2(): ExportArgs = this.exportInfo
+
+    public operator fun component3(): CInt = this.flags
+
+    public operator fun component4(): CInt = this.sess
+
+    public fun copy(fspec: MutPtr = this.fspec, exportInfo: ExportArgs = this.exportInfo, flags: CInt = this.flags, sess: CInt = this.sess): IsoArgs = IsoArgs(fspecCtorArg = fspec, exportInfo = exportInfo, flags = flags, sess = sess)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is IsoArgs) return false
+        if (this.fspec != other.fspec) return false
+        if (this.exportInfo != other.exportInfo) return false
+        if (this.flags != other.flags) return false
+        if (this.sess != other.sess) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.fspec.hashCode()
+        result = 31 * result + this.exportInfo.hashCode()
+        result = 31 * result + this.flags.hashCode()
+        result = 31 * result + this.sess.hashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<IsoArgs> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "IsoArgs",
-                    fields =
-                        listOf(
-                            FieldSpec("fspec", 8L, 8L),
-                            FieldSpec("exportInfo", 120L, 8L),
-                            FieldSpec("flags", 4L, 4L),
-                            FieldSpec("sess", 4L, 4L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<IsoArgs> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<IsoArgs> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 96L
+                override fun readNative(addr: Long): IsoArgs =
                     IsoArgs(
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr),
                         (ExportArgs.typeLayout()).readNative(addr + 8L),
-                        (PrimitiveLayouts.I32).readNative(addr + 128L),
-                        (PrimitiveLayouts.I32).readNative(addr + 132L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 88L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 92L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr, value.fspec)
+                override fun writeNative(addr: Long, value: IsoArgs) {
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr, value.fspec)
                     (ExportArgs.typeLayout()).writeNative(addr + 8L, value.exportInfo)
-                    (PrimitiveLayouts.I32).writeNative(addr + 128L, value.flags)
-                    (PrimitiveLayouts.I32).writeNative(addr + 132L, value.sess)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<IsoArgs> = TYPE_LAYOUT
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 88L, value.flags)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 92L, value.sess)
+                }
+            }
 
         public operator fun invoke(
-            fspec: MutPtr,
-            exportInfo: ExportArgs,
-            flags: CInt,
-            sess: CInt,
+            fspec: MutPtr = MutPtr(0L),
+            exportInfo: ExportArgs = ExportArgs(),
+            flags: CInt = 0,
+            sess: CInt = 0,
         ): IsoArgs =
             IsoArgs(
                 fspecCtorArg = fspec,
@@ -697,7 +973,7 @@ public open class IsoArgs internal constructor(
     }
 }
 
-public open class NfsArgs internal constructor(
+public class NfsArgs internal constructor(
     public var version: CInt,
     addrCtorArg: MutPtr,
     public var addrlen: CInt,
@@ -730,119 +1006,128 @@ public open class NfsArgs internal constructor(
     public var hostname: MutPtr = hostnameCtorArg
         internal set
 
-    public open fun clone(): NfsArgs = NfsArgs(version, addr, addrlen, sotype, proto, fh, fhsize, flags, wsize, rsize, readdirsize, timeo, retrans, maxgrouplist, readahead, leaseterm, deadthresh, hostname, acregmin, acregmax, acdirmin, acdirmax)
-
-    override fun toString(): String = "NfsArgs(version=$version, addr=$addr, addrlen=$addrlen, sotype=$sotype, proto=$proto, fh=$fh, fhsize=$fhsize, flags=$flags, wsize=$wsize, rsize=$rsize, readdirsize=$readdirsize, timeo=$timeo, retrans=$retrans, maxgrouplist=$maxgrouplist, readahead=$readahead, leaseterm=$leaseterm, deadthresh=$deadthresh, hostname=$hostname, acregmin=$acregmin, acregmax=$acregmax, acdirmin=$acdirmin, acdirmax=$acdirmax)"
+    public constructor() : this(
+        version = 0,
+        addrCtorArg = MutPtr(0L),
+        addrlen = 0,
+        sotype = 0,
+        proto = 0,
+        fhCtorArg = MutPtr(0L),
+        fhsize = 0,
+        flags = 0,
+        wsize = 0,
+        rsize = 0,
+        readdirsize = 0,
+        timeo = 0,
+        retrans = 0,
+        maxgrouplist = 0,
+        readahead = 0,
+        leaseterm = 0,
+        deadthresh = 0,
+        hostnameCtorArg = MutPtr(0L),
+        acregmin = 0,
+        acregmax = 0,
+        acdirmin = 0,
+        acdirmax = 0,
+    )
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<NfsArgs> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "NfsArgs",
-                    fields =
-                        listOf(
-                            FieldSpec("version", 4L, 4L),
-                            FieldSpec("addr", 8L, 8L),
-                            FieldSpec("addrlen", 4L, 4L),
-                            FieldSpec("sotype", 4L, 4L),
-                            FieldSpec("proto", 4L, 4L),
-                            FieldSpec("fh", 8L, 8L),
-                            FieldSpec("fhsize", 4L, 4L),
-                            FieldSpec("flags", 4L, 4L),
-                            FieldSpec("wsize", 4L, 4L),
-                            FieldSpec("rsize", 4L, 4L),
-                            FieldSpec("readdirsize", 4L, 4L),
-                            FieldSpec("timeo", 4L, 4L),
-                            FieldSpec("retrans", 4L, 4L),
-                            FieldSpec("maxgrouplist", 4L, 4L),
-                            FieldSpec("readahead", 4L, 4L),
-                            FieldSpec("leaseterm", 4L, 4L),
-                            FieldSpec("deadthresh", 4L, 4L),
-                            FieldSpec("hostname", 8L, 8L),
-                            FieldSpec("acregmin", 4L, 4L),
-                            FieldSpec("acregmax", 4L, 4L),
-                            FieldSpec("acdirmin", 4L, 4L),
-                            FieldSpec("acdirmax", 4L, 4L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<NfsArgs> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<NfsArgs> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 112L
+                override fun readNative(addr: Long): NfsArgs =
                     NfsArgs(
-                        (PrimitiveLayouts.I32).readNative(addr),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 8L),
-                        (PrimitiveLayouts.I32).readNative(addr + 16L),
-                        (PrimitiveLayouts.I32).readNative(addr + 20L),
-                        (PrimitiveLayouts.I32).readNative(addr + 24L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 32L),
-                        (PrimitiveLayouts.I32).readNative(addr + 40L),
-                        (PrimitiveLayouts.I32).readNative(addr + 44L),
-                        (PrimitiveLayouts.I32).readNative(addr + 48L),
-                        (PrimitiveLayouts.I32).readNative(addr + 52L),
-                        (PrimitiveLayouts.I32).readNative(addr + 56L),
-                        (PrimitiveLayouts.I32).readNative(addr + 60L),
-                        (PrimitiveLayouts.I32).readNative(addr + 64L),
-                        (PrimitiveLayouts.I32).readNative(addr + 68L),
-                        (PrimitiveLayouts.I32).readNative(addr + 72L),
-                        (PrimitiveLayouts.I32).readNative(addr + 76L),
-                        (PrimitiveLayouts.I32).readNative(addr + 80L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 88L),
-                        (PrimitiveLayouts.I32).readNative(addr + 96L),
-                        (PrimitiveLayouts.I32).readNative(addr + 100L),
-                        (PrimitiveLayouts.I32).readNative(addr + 104L),
-                        (PrimitiveLayouts.I32).readNative(addr + 108L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 8L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 16L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 20L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 24L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 32L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 40L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 44L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 48L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 52L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 56L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 60L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 64L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 68L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 72L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 76L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 80L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 88L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 96L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 100L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 104L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 108L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.I32).writeNative(addr, value.version)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 8L, value.addr)
-                    (PrimitiveLayouts.I32).writeNative(addr + 16L, value.addrlen)
-                    (PrimitiveLayouts.I32).writeNative(addr + 20L, value.sotype)
-                    (PrimitiveLayouts.I32).writeNative(addr + 24L, value.proto)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 32L, value.fh)
-                    (PrimitiveLayouts.I32).writeNative(addr + 40L, value.fhsize)
-                    (PrimitiveLayouts.I32).writeNative(addr + 44L, value.flags)
-                    (PrimitiveLayouts.I32).writeNative(addr + 48L, value.wsize)
-                    (PrimitiveLayouts.I32).writeNative(addr + 52L, value.rsize)
-                    (PrimitiveLayouts.I32).writeNative(addr + 56L, value.readdirsize)
-                    (PrimitiveLayouts.I32).writeNative(addr + 60L, value.timeo)
-                    (PrimitiveLayouts.I32).writeNative(addr + 64L, value.retrans)
-                    (PrimitiveLayouts.I32).writeNative(addr + 68L, value.maxgrouplist)
-                    (PrimitiveLayouts.I32).writeNative(addr + 72L, value.readahead)
-                    (PrimitiveLayouts.I32).writeNative(addr + 76L, value.leaseterm)
-                    (PrimitiveLayouts.I32).writeNative(addr + 80L, value.deadthresh)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 88L, value.hostname)
-                    (PrimitiveLayouts.I32).writeNative(addr + 96L, value.acregmin)
-                    (PrimitiveLayouts.I32).writeNative(addr + 100L, value.acregmax)
-                    (PrimitiveLayouts.I32).writeNative(addr + 104L, value.acdirmin)
-                    (PrimitiveLayouts.I32).writeNative(addr + 108L, value.acdirmax)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<NfsArgs> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: NfsArgs) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr, value.version)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 8L, value.addr)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 16L, value.addrlen)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 20L, value.sotype)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 24L, value.proto)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 32L, value.fh)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 40L, value.fhsize)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 44L, value.flags)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 48L, value.wsize)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 52L, value.rsize)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 56L, value.readdirsize)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 60L, value.timeo)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 64L, value.retrans)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 68L, value.maxgrouplist)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 72L, value.readahead)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 76L, value.leaseterm)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 80L, value.deadthresh)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 88L, value.hostname)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 96L, value.acregmin)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 100L, value.acregmax)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 104L, value.acdirmin)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 108L, value.acdirmax)
+                }
+            }
 
         public operator fun invoke(
-            version: CInt,
-            addr: MutPtr,
-            addrlen: CInt,
-            sotype: CInt,
-            proto: CInt,
-            fh: MutPtr,
-            fhsize: CInt,
-            flags: CInt,
-            wsize: CInt,
-            rsize: CInt,
-            readdirsize: CInt,
-            timeo: CInt,
-            retrans: CInt,
-            maxgrouplist: CInt,
-            readahead: CInt,
-            leaseterm: CInt,
-            deadthresh: CInt,
-            hostname: MutPtr,
-            acregmin: CInt,
-            acregmax: CInt,
-            acdirmin: CInt,
-            acdirmax: CInt,
+            version: CInt = 0,
+            addr: MutPtr = MutPtr(0L),
+            addrlen: CInt = 0,
+            sotype: CInt = 0,
+            proto: CInt = 0,
+            fh: MutPtr = MutPtr(0L),
+            fhsize: CInt = 0,
+            flags: CInt = 0,
+            wsize: CInt = 0,
+            rsize: CInt = 0,
+            readdirsize: CInt = 0,
+            timeo: CInt = 0,
+            retrans: CInt = 0,
+            maxgrouplist: CInt = 0,
+            readahead: CInt = 0,
+            leaseterm: CInt = 0,
+            deadthresh: CInt = 0,
+            hostname: MutPtr = MutPtr(0L),
+            acregmin: CInt = 0,
+            acregmax: CInt = 0,
+            acdirmin: CInt = 0,
+            acdirmax: CInt = 0,
         ): NfsArgs =
             NfsArgs(
                 version = version,
@@ -871,7 +1156,7 @@ public open class NfsArgs internal constructor(
     }
 }
 
-public open class MsdosfsArgs internal constructor(
+public class MsdosfsArgs internal constructor(
     fspecCtorArg: MutPtr,
     public var exportInfo: ExportArgs,
     public var uid: UidT,
@@ -882,55 +1167,88 @@ public open class MsdosfsArgs internal constructor(
     public var fspec: MutPtr = fspecCtorArg
         internal set
 
-    public open fun clone(): MsdosfsArgs = MsdosfsArgs(fspec, exportInfo, uid, gid, mask, flags)
+    public constructor() : this(
+        fspecCtorArg = MutPtr(0L),
+        exportInfo = ExportArgs(),
+        uid = 0u,
+        gid = 0u,
+        mask = 0u,
+        flags = 0,
+    )
 
-    override fun toString(): String = "MsdosfsArgs(fspec=$fspec, exportInfo=$exportInfo, uid=$uid, gid=$gid, mask=$mask, flags=$flags)"
+    public operator fun component1(): MutPtr = this.fspec
+
+    public operator fun component2(): ExportArgs = this.exportInfo
+
+    public operator fun component3(): UidT = this.uid
+
+    public operator fun component4(): GidT = this.gid
+
+    public operator fun component5(): ModeT = this.mask
+
+    public operator fun component6(): CInt = this.flags
+
+    public fun copy(fspec: MutPtr = this.fspec, exportInfo: ExportArgs = this.exportInfo, uid: UidT = this.uid, gid: GidT = this.gid, mask: ModeT = this.mask, flags: CInt = this.flags): MsdosfsArgs = MsdosfsArgs(fspecCtorArg = fspec, exportInfo = exportInfo, uid = uid, gid = gid, mask = mask, flags = flags)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is MsdosfsArgs) return false
+        if (this.fspec != other.fspec) return false
+        if (this.exportInfo != other.exportInfo) return false
+        if (this.uid != other.uid) return false
+        if (this.gid != other.gid) return false
+        if (this.mask != other.mask) return false
+        if (this.flags != other.flags) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.fspec.hashCode()
+        result = 31 * result + this.exportInfo.hashCode()
+        result = 31 * result + this.uid.hashCode()
+        result = 31 * result + this.gid.hashCode()
+        result = 31 * result + this.mask.hashCode()
+        result = 31 * result + this.flags.hashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<MsdosfsArgs> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "MsdosfsArgs",
-                    fields =
-                        listOf(
-                            FieldSpec("fspec", 8L, 8L),
-                            FieldSpec("exportInfo", 120L, 8L),
-                            FieldSpec("uid", 4L, 4L),
-                            FieldSpec("gid", 4L, 4L),
-                            FieldSpec("mask", 4L, 4L),
-                            FieldSpec("flags", 4L, 4L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<MsdosfsArgs> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<MsdosfsArgs> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 104L
+                override fun readNative(addr: Long): MsdosfsArgs =
                     MsdosfsArgs(
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr),
                         (ExportArgs.typeLayout()).readNative(addr + 8L),
-                        (PrimitiveLayouts.U32).readNative(addr + 128L),
-                        (PrimitiveLayouts.U32).readNative(addr + 132L),
-                        (PrimitiveLayouts.U32).readNative(addr + 136L),
-                        (PrimitiveLayouts.I32).readNative(addr + 140L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + 88L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + 90L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 92L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 96L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr, value.fspec)
+                override fun writeNative(addr: Long, value: MsdosfsArgs) {
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr, value.fspec)
                     (ExportArgs.typeLayout()).writeNative(addr + 8L, value.exportInfo)
-                    (PrimitiveLayouts.U32).writeNative(addr + 128L, value.uid)
-                    (PrimitiveLayouts.U32).writeNative(addr + 132L, value.gid)
-                    (PrimitiveLayouts.U32).writeNative(addr + 136L, value.mask)
-                    (PrimitiveLayouts.I32).writeNative(addr + 140L, value.flags)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<MsdosfsArgs> = TYPE_LAYOUT
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + 88L, value.uid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + 90L, value.gid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 92L, value.mask)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 96L, value.flags)
+                }
+            }
 
         public operator fun invoke(
-            fspec: MutPtr,
-            exportInfo: ExportArgs,
-            uid: UidT,
-            gid: GidT,
-            mask: ModeT,
-            flags: CInt,
+            fspec: MutPtr = MutPtr(0L),
+            exportInfo: ExportArgs = ExportArgs(),
+            uid: UidT = 0u,
+            gid: GidT = 0u,
+            mask: ModeT = 0u,
+            flags: CInt = 0,
         ): MsdosfsArgs =
             MsdosfsArgs(
                 fspecCtorArg = fspec,
@@ -943,7 +1261,7 @@ public open class MsdosfsArgs internal constructor(
     }
 }
 
-public open class NtfsArgs internal constructor(
+public class NtfsArgs internal constructor(
     fspecCtorArg: MutPtr,
     public var exportInfo: ExportArgs,
     public var uid: UidT,
@@ -954,55 +1272,88 @@ public open class NtfsArgs internal constructor(
     public var fspec: MutPtr = fspecCtorArg
         internal set
 
-    public open fun clone(): NtfsArgs = NtfsArgs(fspec, exportInfo, uid, gid, mode, flag)
+    public constructor() : this(
+        fspecCtorArg = MutPtr(0L),
+        exportInfo = ExportArgs(),
+        uid = 0u,
+        gid = 0u,
+        mode = 0u,
+        flag = 0uL,
+    )
 
-    override fun toString(): String = "NtfsArgs(fspec=$fspec, exportInfo=$exportInfo, uid=$uid, gid=$gid, mode=$mode, flag=$flag)"
+    public operator fun component1(): MutPtr = this.fspec
+
+    public operator fun component2(): ExportArgs = this.exportInfo
+
+    public operator fun component3(): UidT = this.uid
+
+    public operator fun component4(): GidT = this.gid
+
+    public operator fun component5(): ModeT = this.mode
+
+    public operator fun component6(): CUlong = this.flag
+
+    public fun copy(fspec: MutPtr = this.fspec, exportInfo: ExportArgs = this.exportInfo, uid: UidT = this.uid, gid: GidT = this.gid, mode: ModeT = this.mode, flag: CUlong = this.flag): NtfsArgs = NtfsArgs(fspecCtorArg = fspec, exportInfo = exportInfo, uid = uid, gid = gid, mode = mode, flag = flag)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is NtfsArgs) return false
+        if (this.fspec != other.fspec) return false
+        if (this.exportInfo != other.exportInfo) return false
+        if (this.uid != other.uid) return false
+        if (this.gid != other.gid) return false
+        if (this.mode != other.mode) return false
+        if (this.flag != other.flag) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.fspec.hashCode()
+        result = 31 * result + this.exportInfo.hashCode()
+        result = 31 * result + this.uid.hashCode()
+        result = 31 * result + this.gid.hashCode()
+        result = 31 * result + this.mode.hashCode()
+        result = 31 * result + this.flag.hashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<NtfsArgs> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "NtfsArgs",
-                    fields =
-                        listOf(
-                            FieldSpec("fspec", 8L, 8L),
-                            FieldSpec("exportInfo", 120L, 8L),
-                            FieldSpec("uid", 4L, 4L),
-                            FieldSpec("gid", 4L, 4L),
-                            FieldSpec("mode", 4L, 4L),
-                            FieldSpec("flag", 8L, 8L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<NtfsArgs> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<NtfsArgs> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 104L
+                override fun readNative(addr: Long): NtfsArgs =
                     NtfsArgs(
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr),
                         (ExportArgs.typeLayout()).readNative(addr + 8L),
-                        (PrimitiveLayouts.U32).readNative(addr + 128L),
-                        (PrimitiveLayouts.U32).readNative(addr + 132L),
-                        (PrimitiveLayouts.U32).readNative(addr + 136L),
-                        (PrimitiveLayouts.U64).readNative(addr + 144L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + 88L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + 90L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 92L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 96L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr, value.fspec)
+                override fun writeNative(addr: Long, value: NtfsArgs) {
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr, value.fspec)
                     (ExportArgs.typeLayout()).writeNative(addr + 8L, value.exportInfo)
-                    (PrimitiveLayouts.U32).writeNative(addr + 128L, value.uid)
-                    (PrimitiveLayouts.U32).writeNative(addr + 132L, value.gid)
-                    (PrimitiveLayouts.U32).writeNative(addr + 136L, value.mode)
-                    (PrimitiveLayouts.U64).writeNative(addr + 144L, value.flag)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<NtfsArgs> = TYPE_LAYOUT
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + 88L, value.uid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + 90L, value.gid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 92L, value.mode)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 96L, value.flag)
+                }
+            }
 
         public operator fun invoke(
-            fspec: MutPtr,
-            exportInfo: ExportArgs,
-            uid: UidT,
-            gid: GidT,
-            mode: ModeT,
-            flag: CUlong,
+            fspec: MutPtr = MutPtr(0L),
+            exportInfo: ExportArgs = ExportArgs(),
+            uid: UidT = 0u,
+            gid: GidT = 0u,
+            mode: ModeT = 0u,
+            flag: CUlong = 0uL,
         ): NtfsArgs =
             NtfsArgs(
                 fspecCtorArg = fspec,
@@ -1015,46 +1366,63 @@ public open class NtfsArgs internal constructor(
     }
 }
 
-public open class UdfArgs internal constructor(
+public class UdfArgs internal constructor(
     fspecCtorArg: MutPtr,
     public var lastblock: UInt,
 ) {
     public var fspec: MutPtr = fspecCtorArg
         internal set
 
-    public open fun clone(): UdfArgs = UdfArgs(fspec, lastblock)
+    public constructor() : this(
+        fspecCtorArg = MutPtr(0L),
+        lastblock = 0u,
+    )
 
-    override fun toString(): String = "UdfArgs(fspec=$fspec, lastblock=$lastblock)"
+    public operator fun component1(): MutPtr = this.fspec
+
+    public operator fun component2(): UInt = this.lastblock
+
+    public fun copy(fspec: MutPtr = this.fspec, lastblock: UInt = this.lastblock): UdfArgs = UdfArgs(fspecCtorArg = fspec, lastblock = lastblock)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is UdfArgs) return false
+        if (this.fspec != other.fspec) return false
+        if (this.lastblock != other.lastblock) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.fspec.hashCode()
+        result = 31 * result + this.lastblock.hashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<UdfArgs> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "UdfArgs",
-                    fields =
-                        listOf(
-                            FieldSpec("fspec", 8L, 8L),
-                            FieldSpec("lastblock", 4L, 4L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<UdfArgs> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<UdfArgs> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 16L
+                override fun readNative(addr: Long): UdfArgs =
                     UdfArgs(
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr),
-                        (PrimitiveLayouts.U32).readNative(addr + 8L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 8L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr, value.fspec)
-                    (PrimitiveLayouts.U32).writeNative(addr + 8L, value.lastblock)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<UdfArgs> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: UdfArgs) {
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr, value.fspec)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 8L, value.lastblock)
+                }
+            }
 
         public operator fun invoke(
-            fspec: MutPtr,
-            lastblock: UInt,
+            fspec: MutPtr = MutPtr(0L),
+            lastblock: UInt = 0u,
         ): UdfArgs =
             UdfArgs(
                 fspecCtorArg = fspec,
@@ -1063,59 +1431,41 @@ public open class UdfArgs internal constructor(
     }
 }
 
-public open class TmpfsArgs(
-    public var taVersion: CInt,
-    public var taNodesMax: InoT,
-    public var taSizeMax: OffT,
-    public var taRootUid: UidT,
-    public var taRootGid: GidT,
-    public var taRootMode: ModeT,
+public data class TmpfsArgs(
+    public var taVersion: CInt = 0,
+    public var taNodesMax: InoT = 0uL,
+    public var taSizeMax: OffT = 0L,
+    public var taRootUid: UidT = 0u,
+    public var taRootGid: GidT = 0u,
+    public var taRootMode: ModeT = 0u,
 ) {
-    public open fun clone(): TmpfsArgs = TmpfsArgs(taVersion, taNodesMax, taSizeMax, taRootUid, taRootGid, taRootMode)
-
-    override fun toString(): String = "TmpfsArgs(taVersion=$taVersion, taNodesMax=$taNodesMax, taSizeMax=$taSizeMax, taRootUid=$taRootUid, taRootGid=$taRootGid, taRootMode=$taRootMode)"
-
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<TmpfsArgs> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "TmpfsArgs",
-                    fields =
-                        listOf(
-                            FieldSpec("taVersion", 4L, 4L),
-                            FieldSpec("taNodesMax", 8L, 8L),
-                            FieldSpec("taSizeMax", 8L, 8L),
-                            FieldSpec("taRootUid", 4L, 4L),
-                            FieldSpec("taRootGid", 4L, 4L),
-                            FieldSpec("taRootMode", 4L, 4L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<TmpfsArgs> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<TmpfsArgs> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 32L
+                override fun readNative(addr: Long): TmpfsArgs =
                     TmpfsArgs(
-                        (PrimitiveLayouts.I32).readNative(addr),
-                        (PrimitiveLayouts.U64).readNative(addr + 8L),
-                        (PrimitiveLayouts.I64).readNative(addr + 16L),
-                        (PrimitiveLayouts.U32).readNative(addr + 24L),
-                        (PrimitiveLayouts.U32).readNative(addr + 28L),
-                        (PrimitiveLayouts.U32).readNative(addr + 32L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 8L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr + 16L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + 24L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + 26L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 28L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.I32).writeNative(addr, value.taVersion)
-                    (PrimitiveLayouts.U64).writeNative(addr + 8L, value.taNodesMax)
-                    (PrimitiveLayouts.I64).writeNative(addr + 16L, value.taSizeMax)
-                    (PrimitiveLayouts.U32).writeNative(addr + 24L, value.taRootUid)
-                    (PrimitiveLayouts.U32).writeNative(addr + 28L, value.taRootGid)
-                    (PrimitiveLayouts.U32).writeNative(addr + 32L, value.taRootMode)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<TmpfsArgs> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: TmpfsArgs) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr, value.taVersion)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 8L, value.taNodesMax)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr + 16L, value.taSizeMax)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + 24L, value.taRootUid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + 26L, value.taRootGid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 28L, value.taRootMode)
+                }
+            }
     }
 }
 
-public open class FusefsArgs internal constructor(
+public class FusefsArgs internal constructor(
     nameCtorArg: MutPtr,
     public var fd: CInt,
     public var maxRead: CInt,
@@ -1124,47 +1474,72 @@ public open class FusefsArgs internal constructor(
     public var name: MutPtr = nameCtorArg
         internal set
 
-    public open fun clone(): FusefsArgs = FusefsArgs(name, fd, maxRead, allowOther)
+    public constructor() : this(
+        nameCtorArg = MutPtr(0L),
+        fd = 0,
+        maxRead = 0,
+        allowOther = 0,
+    )
 
-    override fun toString(): String = "FusefsArgs(name=$name, fd=$fd, maxRead=$maxRead, allowOther=$allowOther)"
+    public operator fun component1(): MutPtr = this.name
+
+    public operator fun component2(): CInt = this.fd
+
+    public operator fun component3(): CInt = this.maxRead
+
+    public operator fun component4(): CInt = this.allowOther
+
+    public fun copy(name: MutPtr = this.name, fd: CInt = this.fd, maxRead: CInt = this.maxRead, allowOther: CInt = this.allowOther): FusefsArgs = FusefsArgs(nameCtorArg = name, fd = fd, maxRead = maxRead, allowOther = allowOther)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is FusefsArgs) return false
+        if (this.name != other.name) return false
+        if (this.fd != other.fd) return false
+        if (this.maxRead != other.maxRead) return false
+        if (this.allowOther != other.allowOther) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.name.hashCode()
+        result = 31 * result + this.fd.hashCode()
+        result = 31 * result + this.maxRead.hashCode()
+        result = 31 * result + this.allowOther.hashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<FusefsArgs> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "FusefsArgs",
-                    fields =
-                        listOf(
-                            FieldSpec("name", 8L, 8L),
-                            FieldSpec("fd", 4L, 4L),
-                            FieldSpec("maxRead", 4L, 4L),
-                            FieldSpec("allowOther", 4L, 4L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<FusefsArgs> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<FusefsArgs> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 24L
+                override fun readNative(addr: Long): FusefsArgs =
                     FusefsArgs(
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr),
-                        (PrimitiveLayouts.I32).readNative(addr + 8L),
-                        (PrimitiveLayouts.I32).readNative(addr + 12L),
-                        (PrimitiveLayouts.I32).readNative(addr + 16L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 8L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 12L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 16L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr, value.name)
-                    (PrimitiveLayouts.I32).writeNative(addr + 8L, value.fd)
-                    (PrimitiveLayouts.I32).writeNative(addr + 12L, value.maxRead)
-                    (PrimitiveLayouts.I32).writeNative(addr + 16L, value.allowOther)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<FusefsArgs> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: FusefsArgs) {
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr, value.name)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 8L, value.fd)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 12L, value.maxRead)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 16L, value.allowOther)
+                }
+            }
 
         public operator fun invoke(
-            name: MutPtr,
-            fd: CInt,
-            maxRead: CInt,
-            allowOther: CInt,
+            name: MutPtr = MutPtr(0L),
+            fd: CInt = 0,
+            maxRead: CInt = 0,
+            allowOther: CInt = 0,
         ): FusefsArgs =
             FusefsArgs(
                 nameCtorArg = name,
@@ -1175,52 +1550,60 @@ public open class FusefsArgs internal constructor(
     }
 }
 
-public open class Xucred(
-    public var crUid: UidT,
-    public var crGid: GidT,
-    public var crNgroups: CShort,
+public data class Xucred(
+    public var crUid: UidT = 0u,
+    public var crGid: GidT = 0u,
+    public var crNgroups: CShort = 0,
     // https://github.com/openbsd/src/blob/HEAD/sys/sys/syslimits.h#L44
-    public var crGroups: UIntArray,
+    public var crGroups: UShortArray = UShortArray(16),
 ) {
-    public open fun clone(): Xucred = Xucred(crUid, crGid, crNgroups, crGroups)
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is Xucred) return false
+        if (this.crUid != other.crUid) return false
+        if (this.crGid != other.crGid) return false
+        if (this.crNgroups != other.crNgroups) return false
+        if (!this.crGroups.contentEquals(other.crGroups)) return false
+        return true
+    }
 
-    override fun toString(): String = "Xucred(crUid=$crUid, crGid=$crGid, crNgroups=$crNgroups, crGroups=$crGroups)"
+    override fun hashCode(): Int {
+        var result = this.crUid.hashCode()
+        result = 31 * result + this.crGid.hashCode()
+        result = 31 * result + this.crNgroups.hashCode()
+        result = 31 * result + this.crGroups.contentHashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<Xucred> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "Xucred",
-                    fields =
-                        listOf(
-                            FieldSpec("crUid", 4L, 4L),
-                            FieldSpec("crGid", 4L, 4L),
-                            FieldSpec("crNgroups", 2L, 2L),
-                            FieldSpec("crGroups", 64L, 4L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<Xucred> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<Xucred> {
+                override val alignBytes: Long = 2L
+                override val sizeBytes: Long = 38L
+                override fun readNative(addr: Long): Xucred =
                     Xucred(
-                        (PrimitiveLayouts.U32).readNative(addr),
-                        (PrimitiveLayouts.U32).readNative(addr + 4L),
-                        (PrimitiveLayouts.I16).readNative(addr + 8L),
-                        (PrimitiveArrayLayouts.uIntArray(16)).readNative(addr + 12L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + 2L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I16).readNative(addr + 4L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem
+                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16, (16).toInt())
+                        ).readNative(addr + 6L).toUShortArray(),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.U32).writeNative(addr, value.crUid)
-                    (PrimitiveLayouts.U32).writeNative(addr + 4L, value.crGid)
-                    (PrimitiveLayouts.I16).writeNative(addr + 8L, value.crNgroups)
-                    (PrimitiveArrayLayouts.uIntArray(16)).writeNative(addr + 12L, value.crGroups)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<Xucred> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: Xucred) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr, value.crUid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + 2L, value.crGid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I16).writeNative(addr + 4L, value.crNgroups)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16, (16).toInt())
+                    ).writeNative(addr + 6L, value.crGroups.toList())
+                }
+            }
     }
 }
 
-public open class ExportArgs internal constructor(
+public class ExportArgs internal constructor(
     public var exFlags: CInt,
     public var exRoot: UidT,
     public var exAnon: Xucred,
@@ -1235,59 +1618,102 @@ public open class ExportArgs internal constructor(
     public var exMask: MutPtr = exMaskCtorArg
         internal set
 
-    public open fun clone(): ExportArgs = ExportArgs(exFlags, exRoot, exAnon, exAddr, exAddrlen, exMask, exMasklen)
+    public constructor() : this(
+        exFlags = 0,
+        exRoot = 0u,
+        exAnon = Xucred(),
+        exAddrCtorArg = MutPtr(0L),
+        exAddrlen = 0,
+        exMaskCtorArg = MutPtr(0L),
+        exMasklen = 0,
+    )
 
-    override fun toString(): String = "ExportArgs(exFlags=$exFlags, exRoot=$exRoot, exAnon=$exAnon, exAddr=$exAddr, exAddrlen=$exAddrlen, exMask=$exMask, exMasklen=$exMasklen)"
+    public operator fun component1(): CInt = this.exFlags
+
+    public operator fun component2(): UidT = this.exRoot
+
+    public operator fun component3(): Xucred = this.exAnon
+
+    public operator fun component4(): MutPtr = this.exAddr
+
+    public operator fun component5(): CInt = this.exAddrlen
+
+    public operator fun component6(): MutPtr = this.exMask
+
+    public operator fun component7(): CInt = this.exMasklen
+
+    public fun copy(exFlags: CInt = this.exFlags, exRoot: UidT = this.exRoot, exAnon: Xucred = this.exAnon, exAddr: MutPtr = this.exAddr, exAddrlen: CInt = this.exAddrlen, exMask: MutPtr = this.exMask, exMasklen: CInt = this.exMasklen): ExportArgs = ExportArgs(exFlags = exFlags, exRoot = exRoot, exAnon = exAnon, exAddrCtorArg = exAddr, exAddrlen = exAddrlen, exMaskCtorArg = exMask, exMasklen = exMasklen)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is ExportArgs) return false
+        if (this.exFlags != other.exFlags) return false
+        if (this.exRoot != other.exRoot) return false
+        if (this.exAnon != other.exAnon) return false
+        if (this.exAddr != other.exAddr) return false
+        if (this.exAddrlen != other.exAddrlen) return false
+        if (this.exMask != other.exMask) return false
+        if (this.exMasklen != other.exMasklen) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.exFlags.hashCode()
+        result = 31 * result + this.exRoot.hashCode()
+        result = 31 * result + this.exAnon.hashCode()
+        result = 31 * result + this.exAddr.hashCode()
+        result = 31 * result + this.exAddrlen.hashCode()
+        result = 31 * result + this.exMask.hashCode()
+        result = 31 * result + this.exMasklen.hashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<ExportArgs> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "ExportArgs",
-                    fields =
-                        listOf(
-                            FieldSpec("exFlags", 4L, 4L),
-                            FieldSpec("exRoot", 4L, 4L),
-                            FieldSpec("exAnon", 76L, 4L),
-                            FieldSpec("exAddr", 8L, 8L),
-                            FieldSpec("exAddrlen", 4L, 4L),
-                            FieldSpec("exMask", 8L, 8L),
-                            FieldSpec("exMasklen", 4L, 4L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<ExportArgs> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<ExportArgs> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 80L
+                override fun readNative(addr: Long): ExportArgs =
                     ExportArgs(
-                        (PrimitiveLayouts.I32).readNative(addr),
-                        (PrimitiveLayouts.U32).readNative(addr + 4L),
-                        (Xucred.typeLayout()).readNative(addr + 8L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 88L),
-                        (PrimitiveLayouts.I32).readNative(addr + 96L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 104L),
-                        (PrimitiveLayouts.I32).readNative(addr + 112L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + 4L),
+                        (Xucred.typeLayout()).readNative(addr + 6L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 48L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 56L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 64L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 72L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.I32).writeNative(addr, value.exFlags)
-                    (PrimitiveLayouts.U32).writeNative(addr + 4L, value.exRoot)
-                    (Xucred.typeLayout()).writeNative(addr + 8L, value.exAnon)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 88L, value.exAddr)
-                    (PrimitiveLayouts.I32).writeNative(addr + 96L, value.exAddrlen)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 104L, value.exMask)
-                    (PrimitiveLayouts.I32).writeNative(addr + 112L, value.exMasklen)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<ExportArgs> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: ExportArgs) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr, value.exFlags)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + 4L, value.exRoot)
+                    (Xucred.typeLayout()).writeNative(addr + 6L, value.exAnon)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 48L, value.exAddr)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 56L, value.exAddrlen)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 64L, value.exMask)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 72L, value.exMasklen)
+                }
+            }
 
         public operator fun invoke(
-            exFlags: CInt,
-            exRoot: UidT,
-            exAnon: Xucred,
-            exAddr: MutPtr,
-            exAddrlen: CInt,
-            exMask: MutPtr,
-            exMasklen: CInt,
+            exFlags: CInt = 0,
+            exRoot: UidT = 0u,
+            exAnon: Xucred = Xucred(),
+            exAddr: MutPtr = MutPtr(0L),
+            exAddrlen: CInt = 0,
+            exMask: MutPtr = MutPtr(0L),
+            exMasklen: CInt = 0,
         ): ExportArgs =
             ExportArgs(
                 exFlags = exFlags,
@@ -1301,163 +1727,111 @@ public open class ExportArgs internal constructor(
     }
 }
 
-public open class IpMreq(
-    public var imrMultiaddr: InAddr,
-    public var imrInterface: InAddr,
+public data class IpMreq(
+    public var imrMultiaddr: InAddr = InAddr(),
+    public var imrInterface: InAddr = InAddr(),
 ) {
-    public open fun clone(): IpMreq = IpMreq(imrMultiaddr, imrInterface)
-
-    override fun toString(): String = "IpMreq(imrMultiaddr=$imrMultiaddr, imrInterface=$imrInterface)"
-
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<IpMreq> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "IpMreq",
-                    fields =
-                        listOf(
-                            FieldSpec("imrMultiaddr", 4L, 4L),
-                            FieldSpec("imrInterface", 4L, 4L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<IpMreq> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<IpMreq> {
+                override val alignBytes: Long = 4L
+                override val sizeBytes: Long = 8L
+                override fun readNative(addr: Long): IpMreq =
                     IpMreq(
                         (InAddr.typeLayout()).readNative(addr),
                         (InAddr.typeLayout()).readNative(addr + 4L),
                     )
-                },
-                { addr, value ->
+                override fun writeNative(addr: Long, value: IpMreq) {
                     (InAddr.typeLayout()).writeNative(addr, value.imrMultiaddr)
                     (InAddr.typeLayout()).writeNative(addr + 4L, value.imrInterface)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<IpMreq> = TYPE_LAYOUT
+                }
+            }
     }
 }
 
-public open class InAddr(
-    public var sAddr: InAddrT,
+public data class InAddr(
+    public var sAddr: InAddrT = 0u,
 ) {
-    public open fun clone(): InAddr = InAddr(sAddr)
-
-    override fun toString(): String = "InAddr(sAddr=$sAddr)"
-
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<InAddr> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "InAddr",
-                    fields =
-                        listOf(
-                            FieldSpec("sAddr", 4L, 4L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<InAddr> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<InAddr> {
+                override val alignBytes: Long = 4L
+                override val sizeBytes: Long = 4L
+                override fun readNative(addr: Long): InAddr =
                     InAddr(
-                        (PrimitiveLayouts.U32).readNative(addr),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.U32).writeNative(addr, value.sAddr)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<InAddr> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: InAddr) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr, value.sAddr)
+                }
+            }
     }
 }
 
-public open class SockaddrIn(
-    public var sinLen: UByte,
-    public var sinFamily: SaFamilyT,
-    public var sinPort: InPortT,
-    public var sinAddr: InAddr,
-    public var sinZero: ByteArray,
+public data class SockaddrIn(
+    public var sinLen: UByte = 0u,
+    public var sinFamily: SaFamilyT = 0u,
+    public var sinPort: InPortT = 0u,
+    public var sinAddr: InAddr = InAddr(),
+    public var sinZero: ByteArray = ByteArray(8),
 ) {
-    public open fun clone(): SockaddrIn = SockaddrIn(sinLen, sinFamily, sinPort, sinAddr, sinZero)
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is SockaddrIn) return false
+        if (this.sinLen != other.sinLen) return false
+        if (this.sinFamily != other.sinFamily) return false
+        if (this.sinPort != other.sinPort) return false
+        if (this.sinAddr != other.sinAddr) return false
+        if (!this.sinZero.contentEquals(other.sinZero)) return false
+        return true
+    }
 
-    override fun toString(): String = "SockaddrIn(sinLen=$sinLen, sinFamily=$sinFamily, sinPort=$sinPort, sinAddr=$sinAddr, sinZero=$sinZero)"
+    override fun hashCode(): Int {
+        var result = this.sinLen.hashCode()
+        result = 31 * result + this.sinFamily.hashCode()
+        result = 31 * result + this.sinPort.hashCode()
+        result = 31 * result + this.sinAddr.hashCode()
+        result = 31 * result + this.sinZero.contentHashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<SockaddrIn> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "SockaddrIn",
-                    fields =
-                        listOf(
-                            FieldSpec("sinLen", 1L, 1L),
-                            FieldSpec("sinFamily", 1L, 1L),
-                            FieldSpec("sinPort", 2L, 2L),
-                            FieldSpec("sinAddr", 4L, 4L),
-                            FieldSpec("sinZero", 8L, 1L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<SockaddrIn> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<SockaddrIn> {
+                override val alignBytes: Long = 4L
+                override val sizeBytes: Long = 16L
+                override fun readNative(addr: Long): SockaddrIn =
                     SockaddrIn(
-                        (PrimitiveLayouts.U8).readNative(addr),
-                        (PrimitiveLayouts.U8).readNative(addr + 1L),
-                        (PrimitiveLayouts.U16).readNative(addr + 2L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 1L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + 2L),
                         (InAddr.typeLayout()).readNative(addr + 4L),
-                        (PrimitiveArrayLayouts.byteArray(8)).readNative(addr + 8L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem
+                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I8, (8).toInt())
+                        ).readNative(addr + 8L).toByteArray(),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.U8).writeNative(addr, value.sinLen)
-                    (PrimitiveLayouts.U8).writeNative(addr + 1L, value.sinFamily)
-                    (PrimitiveLayouts.U16).writeNative(addr + 2L, value.sinPort)
+                override fun writeNative(addr: Long, value: SockaddrIn) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr, value.sinLen)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 1L, value.sinFamily)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + 2L, value.sinPort)
                     (InAddr.typeLayout()).writeNative(addr + 4L, value.sinAddr)
-                    (PrimitiveArrayLayouts.byteArray(8)).writeNative(addr + 8L, value.sinZero)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<SockaddrIn> = TYPE_LAYOUT
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I8, (8).toInt())
+                    ).writeNative(addr + 8L, value.sinZero.toList())
+                }
+            }
     }
 }
 
-public open class Splice(
-    public var spFd: CInt,
-    public var spMax: OffT,
-    public var spIdle: Timeval,
-) {
-    public open fun clone(): Splice = Splice(spFd, spMax, spIdle)
+public data class Splice(
+    public var spFd: CInt = 0,
+    public var spMax: OffT = 0L,
+    public var spIdle: Timeval = Timeval(),
+)
 
-    override fun toString(): String = "Splice(spFd=$spFd, spMax=$spMax, spIdle=$spIdle)"
-
-    public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<Splice> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "Splice",
-                    fields =
-                        listOf(
-                            FieldSpec("spFd", 4L, 4L),
-                            FieldSpec("spMax", 8L, 8L),
-                            FieldSpec("spIdle", Timeval.typeLayout().sizeBytes, Timeval.typeLayout().alignBytes),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
-                    Splice(
-                        (PrimitiveLayouts.I32).readNative(addr),
-                        (PrimitiveLayouts.I64).readNative(addr + 8L),
-                        (Timeval.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("spIdle")),
-                    )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.I32).writeNative(addr, value.spFd)
-                    (PrimitiveLayouts.I64).writeNative(addr + 8L, value.spMax)
-                    (Timeval.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("spIdle"), value.spIdle)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<Splice> = TYPE_LAYOUT
-    }
-}
-
-public open class Kevent internal constructor(
+public class Kevent internal constructor(
     public var ident: UintptrT,
     public var filter: CShort,
     public var flags: CUshort,
@@ -1468,55 +1842,88 @@ public open class Kevent internal constructor(
     public var udata: MutPtr = udataCtorArg
         internal set
 
-    public open fun clone(): Kevent = Kevent(ident, filter, flags, fflags, data, udata)
+    public constructor() : this(
+        ident = 0uL,
+        filter = 0,
+        flags = 0u,
+        fflags = 0u,
+        data = 0L,
+        udataCtorArg = MutPtr(0L),
+    )
 
-    override fun toString(): String = "Kevent(ident=$ident, filter=$filter, flags=$flags, fflags=$fflags, data=$data, udata=$udata)"
+    public operator fun component1(): UintptrT = this.ident
+
+    public operator fun component2(): CShort = this.filter
+
+    public operator fun component3(): CUshort = this.flags
+
+    public operator fun component4(): CUint = this.fflags
+
+    public operator fun component5(): Long = this.data
+
+    public operator fun component6(): MutPtr = this.udata
+
+    public fun copy(ident: UintptrT = this.ident, filter: CShort = this.filter, flags: CUshort = this.flags, fflags: CUint = this.fflags, data: Long = this.data, udata: MutPtr = this.udata): Kevent = Kevent(ident = ident, filter = filter, flags = flags, fflags = fflags, data = data, udataCtorArg = udata)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is Kevent) return false
+        if (this.ident != other.ident) return false
+        if (this.filter != other.filter) return false
+        if (this.flags != other.flags) return false
+        if (this.fflags != other.fflags) return false
+        if (this.data != other.data) return false
+        if (this.udata != other.udata) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.ident.hashCode()
+        result = 31 * result + this.filter.hashCode()
+        result = 31 * result + this.flags.hashCode()
+        result = 31 * result + this.fflags.hashCode()
+        result = 31 * result + this.data.hashCode()
+        result = 31 * result + this.udata.hashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<Kevent> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "Kevent",
-                    fields =
-                        listOf(
-                            FieldSpec("ident", 8L, 8L),
-                            FieldSpec("filter", 2L, 2L),
-                            FieldSpec("flags", 2L, 2L),
-                            FieldSpec("fflags", 4L, 4L),
-                            FieldSpec("data", 8L, 8L),
-                            FieldSpec("udata", 8L, 8L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<Kevent> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<Kevent> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 32L
+                override fun readNative(addr: Long): Kevent =
                     Kevent(
-                        (PrimitiveLayouts.U64).readNative(addr),
-                        (PrimitiveLayouts.I16).readNative(addr + 8L),
-                        (PrimitiveLayouts.U16).readNative(addr + 10L),
-                        (PrimitiveLayouts.U32).readNative(addr + 12L),
-                        (PrimitiveLayouts.I64).readNative(addr + 16L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 24L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I16).readNative(addr + 8L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + 10L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 12L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr + 16L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 24L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.U64).writeNative(addr, value.ident)
-                    (PrimitiveLayouts.I16).writeNative(addr + 8L, value.filter)
-                    (PrimitiveLayouts.U16).writeNative(addr + 10L, value.flags)
-                    (PrimitiveLayouts.U32).writeNative(addr + 12L, value.fflags)
-                    (PrimitiveLayouts.I64).writeNative(addr + 16L, value.data)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 24L, value.udata)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<Kevent> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: Kevent) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr, value.ident)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I16).writeNative(addr + 8L, value.filter)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + 10L, value.flags)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 12L, value.fflags)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr + 16L, value.data)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 24L, value.udata)
+                }
+            }
 
         public operator fun invoke(
-            ident: UintptrT,
-            filter: CShort,
-            flags: CUshort,
-            fflags: CUint,
-            data: Long,
-            udata: MutPtr,
+            ident: UintptrT = 0uL,
+            filter: CShort = 0,
+            flags: CUshort = 0u,
+            fflags: CUint = 0u,
+            data: Long = 0L,
+            udata: MutPtr = MutPtr(0L),
         ): Kevent =
             Kevent(
                 ident = ident,
@@ -1529,187 +1936,132 @@ public open class Kevent internal constructor(
     }
 }
 
-public open class Stat(
-    public var stMode: ModeT,
-    public var stDev: DevT,
-    public var stIno: InoT,
-    public var stNlink: NlinkT,
-    public var stUid: UidT,
-    public var stGid: GidT,
-    public var stRdev: DevT,
-    public var stAtime: TimeT,
-    public var stAtimeNsec: CLong,
-    public var stMtime: TimeT,
-    public var stMtimeNsec: CLong,
-    public var stCtime: TimeT,
-    public var stCtimeNsec: CLong,
-    public var stSize: OffT,
-    public var stBlocks: BlkcntT,
-    public var stBlksize: BlksizeT,
-    public var stFlags: UInt,
-    public var stGen: UInt,
-    public var stBirthtime: TimeT,
-    public var stBirthtimeNsec: CLong,
+public class Stat(
+    public var stMode: ModeT = 0u,
+    public var stDev: DevT = 0,
+    public var stIno: InoT = 0uL,
+    public var stNlink: NlinkT = 0u,
+    public var stUid: UidT = 0u,
+    public var stGid: GidT = 0u,
+    public var stRdev: DevT = 0,
+    public var stAtime: TimeT = 0L,
+    public var stAtimeNsec: CLong = 0L,
+    public var stMtime: TimeT = 0L,
+    public var stMtimeNsec: CLong = 0L,
+    public var stCtime: TimeT = 0L,
+    public var stCtimeNsec: CLong = 0L,
+    public var stSize: OffT = 0L,
+    public var stBlocks: BlkcntT = 0L,
+    public var stBlksize: BlksizeT = 0,
+    public var stFlags: UInt = 0u,
+    public var stGen: UInt = 0u,
+    public var stBirthtime: TimeT = 0L,
+    public var stBirthtimeNsec: CLong = 0L,
 ) {
-    public open fun clone(): Stat = Stat(stMode, stDev, stIno, stNlink, stUid, stGid, stRdev, stAtime, stAtimeNsec, stMtime, stMtimeNsec, stCtime, stCtimeNsec, stSize, stBlocks, stBlksize, stFlags, stGen, stBirthtime, stBirthtimeNsec)
-
-    override fun toString(): String = "Stat(stMode=$stMode, stDev=$stDev, stIno=$stIno, stNlink=$stNlink, stUid=$stUid, stGid=$stGid, stRdev=$stRdev, stAtime=$stAtime, stAtimeNsec=$stAtimeNsec, stMtime=$stMtime, stMtimeNsec=$stMtimeNsec, stCtime=$stCtime, stCtimeNsec=$stCtimeNsec, stSize=$stSize, stBlocks=$stBlocks, stBlksize=$stBlksize, stFlags=$stFlags, stGen=$stGen, stBirthtime=$stBirthtime, stBirthtimeNsec=$stBirthtimeNsec)"
-
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<Stat> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "Stat",
-                    fields =
-                        listOf(
-                            FieldSpec("stMode", 4L, 4L),
-                            FieldSpec("stDev", 4L, 4L),
-                            FieldSpec("stIno", 8L, 8L),
-                            FieldSpec("stNlink", 4L, 4L),
-                            FieldSpec("stUid", 4L, 4L),
-                            FieldSpec("stGid", 4L, 4L),
-                            FieldSpec("stRdev", 4L, 4L),
-                            FieldSpec("stAtime", 8L, 8L),
-                            FieldSpec("stAtimeNsec", 8L, 8L),
-                            FieldSpec("stMtime", 8L, 8L),
-                            FieldSpec("stMtimeNsec", 8L, 8L),
-                            FieldSpec("stCtime", 8L, 8L),
-                            FieldSpec("stCtimeNsec", 8L, 8L),
-                            FieldSpec("stSize", 8L, 8L),
-                            FieldSpec("stBlocks", 8L, 8L),
-                            FieldSpec("stBlksize", 4L, 4L),
-                            FieldSpec("stFlags", 4L, 4L),
-                            FieldSpec("stGen", 4L, 4L),
-                            FieldSpec("stBirthtime", 8L, 8L),
-                            FieldSpec("stBirthtimeNsec", 8L, 8L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<Stat> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<Stat> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 128L
+                override fun readNative(addr: Long): Stat =
                     Stat(
-                        (PrimitiveLayouts.U32).readNative(addr),
-                        (PrimitiveLayouts.I32).readNative(addr + 4L),
-                        (PrimitiveLayouts.U64).readNative(addr + 8L),
-                        (PrimitiveLayouts.U32).readNative(addr + 16L),
-                        (PrimitiveLayouts.U32).readNative(addr + 20L),
-                        (PrimitiveLayouts.U32).readNative(addr + 24L),
-                        (PrimitiveLayouts.I32).readNative(addr + 28L),
-                        (PrimitiveLayouts.I64).readNative(addr + 32L),
-                        (PrimitiveLayouts.I64).readNative(addr + 40L),
-                        (PrimitiveLayouts.I64).readNative(addr + 48L),
-                        (PrimitiveLayouts.I64).readNative(addr + 56L),
-                        (PrimitiveLayouts.I64).readNative(addr + 64L),
-                        (PrimitiveLayouts.I64).readNative(addr + 72L),
-                        (PrimitiveLayouts.I64).readNative(addr + 80L),
-                        (PrimitiveLayouts.I64).readNative(addr + 88L),
-                        (PrimitiveLayouts.I32).readNative(addr + 96L),
-                        (PrimitiveLayouts.U32).readNative(addr + 100L),
-                        (PrimitiveLayouts.U32).readNative(addr + 104L),
-                        (PrimitiveLayouts.I64).readNative(addr + 112L),
-                        (PrimitiveLayouts.I64).readNative(addr + 120L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 4L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 8L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 16L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + 20L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + 22L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 24L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr + 32L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr + 40L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr + 48L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr + 56L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr + 64L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr + 72L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr + 80L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr + 88L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 96L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 100L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 104L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr + 112L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr + 120L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.U32).writeNative(addr, value.stMode)
-                    (PrimitiveLayouts.I32).writeNative(addr + 4L, value.stDev)
-                    (PrimitiveLayouts.U64).writeNative(addr + 8L, value.stIno)
-                    (PrimitiveLayouts.U32).writeNative(addr + 16L, value.stNlink)
-                    (PrimitiveLayouts.U32).writeNative(addr + 20L, value.stUid)
-                    (PrimitiveLayouts.U32).writeNative(addr + 24L, value.stGid)
-                    (PrimitiveLayouts.I32).writeNative(addr + 28L, value.stRdev)
-                    (PrimitiveLayouts.I64).writeNative(addr + 32L, value.stAtime)
-                    (PrimitiveLayouts.I64).writeNative(addr + 40L, value.stAtimeNsec)
-                    (PrimitiveLayouts.I64).writeNative(addr + 48L, value.stMtime)
-                    (PrimitiveLayouts.I64).writeNative(addr + 56L, value.stMtimeNsec)
-                    (PrimitiveLayouts.I64).writeNative(addr + 64L, value.stCtime)
-                    (PrimitiveLayouts.I64).writeNative(addr + 72L, value.stCtimeNsec)
-                    (PrimitiveLayouts.I64).writeNative(addr + 80L, value.stSize)
-                    (PrimitiveLayouts.I64).writeNative(addr + 88L, value.stBlocks)
-                    (PrimitiveLayouts.I32).writeNative(addr + 96L, value.stBlksize)
-                    (PrimitiveLayouts.U32).writeNative(addr + 100L, value.stFlags)
-                    (PrimitiveLayouts.U32).writeNative(addr + 104L, value.stGen)
-                    (PrimitiveLayouts.I64).writeNative(addr + 112L, value.stBirthtime)
-                    (PrimitiveLayouts.I64).writeNative(addr + 120L, value.stBirthtimeNsec)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<Stat> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: Stat) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr, value.stMode)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 4L, value.stDev)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 8L, value.stIno)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 16L, value.stNlink)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + 20L, value.stUid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + 22L, value.stGid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 24L, value.stRdev)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr + 32L, value.stAtime)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr + 40L, value.stAtimeNsec)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr + 48L, value.stMtime)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr + 56L, value.stMtimeNsec)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr + 64L, value.stCtime)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr + 72L, value.stCtimeNsec)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr + 80L, value.stSize)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr + 88L, value.stBlocks)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 96L, value.stBlksize)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 100L, value.stFlags)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 104L, value.stGen)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr + 112L, value.stBirthtime)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr + 120L, value.stBirthtimeNsec)
+                }
+            }
     }
 }
 
-public open class Statvfs(
-    public var fBsize: CUlong,
-    public var fFrsize: CUlong,
-    public var fBlocks: FsblkcntT,
-    public var fBfree: FsblkcntT,
-    public var fBavail: FsblkcntT,
-    public var fFiles: FsfilcntT,
-    public var fFfree: FsfilcntT,
-    public var fFavail: FsfilcntT,
-    public var fFsid: CUlong,
-    public var fFlag: CUlong,
-    public var fNamemax: CUlong,
+public data class Statvfs(
+    public var fBsize: CUlong = 0uL,
+    public var fFrsize: CUlong = 0uL,
+    public var fBlocks: FsblkcntT = 0uL,
+    public var fBfree: FsblkcntT = 0uL,
+    public var fBavail: FsblkcntT = 0uL,
+    public var fFiles: FsfilcntT = 0uL,
+    public var fFfree: FsfilcntT = 0uL,
+    public var fFavail: FsfilcntT = 0uL,
+    public var fFsid: CUlong = 0uL,
+    public var fFlag: CUlong = 0uL,
+    public var fNamemax: CUlong = 0uL,
 ) {
-    public open fun clone(): Statvfs = Statvfs(fBsize, fFrsize, fBlocks, fBfree, fBavail, fFiles, fFfree, fFavail, fFsid, fFlag, fNamemax)
-
-    override fun toString(): String = "Statvfs(fBsize=$fBsize, fFrsize=$fFrsize, fBlocks=$fBlocks, fBfree=$fBfree, fBavail=$fBavail, fFiles=$fFiles, fFfree=$fFfree, fFavail=$fFavail, fFsid=$fFsid, fFlag=$fFlag, fNamemax=$fNamemax)"
-
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<Statvfs> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "Statvfs",
-                    fields =
-                        listOf(
-                            FieldSpec("fBsize", 8L, 8L),
-                            FieldSpec("fFrsize", 8L, 8L),
-                            FieldSpec("fBlocks", 8L, 8L),
-                            FieldSpec("fBfree", 8L, 8L),
-                            FieldSpec("fBavail", 8L, 8L),
-                            FieldSpec("fFiles", 8L, 8L),
-                            FieldSpec("fFfree", 8L, 8L),
-                            FieldSpec("fFavail", 8L, 8L),
-                            FieldSpec("fFsid", 8L, 8L),
-                            FieldSpec("fFlag", 8L, 8L),
-                            FieldSpec("fNamemax", 8L, 8L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<Statvfs> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<Statvfs> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 88L
+                override fun readNative(addr: Long): Statvfs =
                     Statvfs(
-                        (PrimitiveLayouts.U64).readNative(addr),
-                        (PrimitiveLayouts.U64).readNative(addr + 8L),
-                        (PrimitiveLayouts.U64).readNative(addr + 16L),
-                        (PrimitiveLayouts.U64).readNative(addr + 24L),
-                        (PrimitiveLayouts.U64).readNative(addr + 32L),
-                        (PrimitiveLayouts.U64).readNative(addr + 40L),
-                        (PrimitiveLayouts.U64).readNative(addr + 48L),
-                        (PrimitiveLayouts.U64).readNative(addr + 56L),
-                        (PrimitiveLayouts.U64).readNative(addr + 64L),
-                        (PrimitiveLayouts.U64).readNative(addr + 72L),
-                        (PrimitiveLayouts.U64).readNative(addr + 80L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 8L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 16L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 24L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 32L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 40L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 48L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 56L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 64L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 72L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 80L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.U64).writeNative(addr, value.fBsize)
-                    (PrimitiveLayouts.U64).writeNative(addr + 8L, value.fFrsize)
-                    (PrimitiveLayouts.U64).writeNative(addr + 16L, value.fBlocks)
-                    (PrimitiveLayouts.U64).writeNative(addr + 24L, value.fBfree)
-                    (PrimitiveLayouts.U64).writeNative(addr + 32L, value.fBavail)
-                    (PrimitiveLayouts.U64).writeNative(addr + 40L, value.fFiles)
-                    (PrimitiveLayouts.U64).writeNative(addr + 48L, value.fFfree)
-                    (PrimitiveLayouts.U64).writeNative(addr + 56L, value.fFavail)
-                    (PrimitiveLayouts.U64).writeNative(addr + 64L, value.fFsid)
-                    (PrimitiveLayouts.U64).writeNative(addr + 72L, value.fFlag)
-                    (PrimitiveLayouts.U64).writeNative(addr + 80L, value.fNamemax)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<Statvfs> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: Statvfs) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr, value.fBsize)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 8L, value.fFrsize)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 16L, value.fBlocks)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 24L, value.fBfree)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 32L, value.fBavail)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 40L, value.fFiles)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 48L, value.fFfree)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 56L, value.fFavail)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 64L, value.fFsid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 72L, value.fFlag)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 80L, value.fNamemax)
+                }
+            }
     }
 }
 
-public open class Addrinfo internal constructor(
+public class Addrinfo internal constructor(
     public var aiFlags: CInt,
     public var aiFamily: CInt,
     public var aiSocktype: CInt,
@@ -1728,63 +2080,116 @@ public open class Addrinfo internal constructor(
     public var aiNext: MutPtr = aiNextCtorArg
         internal set
 
-    public open fun clone(): Addrinfo = Addrinfo(aiFlags, aiFamily, aiSocktype, aiProtocol, aiAddrlen, aiAddr, aiCanonname, aiNext)
+    public constructor() : this(
+        aiFlags = 0,
+        aiFamily = 0,
+        aiSocktype = 0,
+        aiProtocol = 0,
+        aiAddrlen = 0u,
+        aiAddrCtorArg = MutPtr(0L),
+        aiCanonnameCtorArg = MutPtr(0L),
+        aiNextCtorArg = MutPtr(0L),
+    )
 
-    override fun toString(): String = "Addrinfo(aiFlags=$aiFlags, aiFamily=$aiFamily, aiSocktype=$aiSocktype, aiProtocol=$aiProtocol, aiAddrlen=$aiAddrlen, aiAddr=$aiAddr, aiCanonname=$aiCanonname, aiNext=$aiNext)"
+    public operator fun component1(): CInt = this.aiFlags
+
+    public operator fun component2(): CInt = this.aiFamily
+
+    public operator fun component3(): CInt = this.aiSocktype
+
+    public operator fun component4(): CInt = this.aiProtocol
+
+    public operator fun component5(): SocklenT = this.aiAddrlen
+
+    public operator fun component6(): MutPtr = this.aiAddr
+
+    public operator fun component7(): MutPtr = this.aiCanonname
+
+    public operator fun component8(): MutPtr = this.aiNext
+
+    public fun copy(aiFlags: CInt = this.aiFlags, aiFamily: CInt = this.aiFamily, aiSocktype: CInt = this.aiSocktype, aiProtocol: CInt = this.aiProtocol, aiAddrlen: SocklenT = this.aiAddrlen, aiAddr: MutPtr = this.aiAddr, aiCanonname: MutPtr = this.aiCanonname, aiNext: MutPtr = this.aiNext): Addrinfo = Addrinfo(aiFlags = aiFlags, aiFamily = aiFamily, aiSocktype = aiSocktype, aiProtocol = aiProtocol, aiAddrlen = aiAddrlen, aiAddrCtorArg = aiAddr, aiCanonnameCtorArg = aiCanonname, aiNextCtorArg = aiNext)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is Addrinfo) return false
+        if (this.aiFlags != other.aiFlags) return false
+        if (this.aiFamily != other.aiFamily) return false
+        if (this.aiSocktype != other.aiSocktype) return false
+        if (this.aiProtocol != other.aiProtocol) return false
+        if (this.aiAddrlen != other.aiAddrlen) return false
+        if (this.aiAddr != other.aiAddr) return false
+        if (this.aiCanonname != other.aiCanonname) return false
+        if (this.aiNext != other.aiNext) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.aiFlags.hashCode()
+        result = 31 * result + this.aiFamily.hashCode()
+        result = 31 * result + this.aiSocktype.hashCode()
+        result = 31 * result + this.aiProtocol.hashCode()
+        result = 31 * result + this.aiAddrlen.hashCode()
+        result = 31 * result + this.aiAddr.hashCode()
+        result = 31 * result + this.aiCanonname.hashCode()
+        result = 31 * result + this.aiNext.hashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<Addrinfo> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "Addrinfo",
-                    fields =
-                        listOf(
-                            FieldSpec("aiFlags", 4L, 4L),
-                            FieldSpec("aiFamily", 4L, 4L),
-                            FieldSpec("aiSocktype", 4L, 4L),
-                            FieldSpec("aiProtocol", 4L, 4L),
-                            FieldSpec("aiAddrlen", 4L, 4L),
-                            FieldSpec("aiAddr", 8L, 8L),
-                            FieldSpec("aiCanonname", 8L, 8L),
-                            FieldSpec("aiNext", 8L, 8L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<Addrinfo> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<Addrinfo> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 48L
+                override fun readNative(addr: Long): Addrinfo =
                     Addrinfo(
-                        (PrimitiveLayouts.I32).readNative(addr),
-                        (PrimitiveLayouts.I32).readNative(addr + 4L),
-                        (PrimitiveLayouts.I32).readNative(addr + 8L),
-                        (PrimitiveLayouts.I32).readNative(addr + 12L),
-                        (PrimitiveLayouts.U32).readNative(addr + 16L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 24L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 32L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 40L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 4L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 8L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 12L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 16L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 24L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 32L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 40L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.I32).writeNative(addr, value.aiFlags)
-                    (PrimitiveLayouts.I32).writeNative(addr + 4L, value.aiFamily)
-                    (PrimitiveLayouts.I32).writeNative(addr + 8L, value.aiSocktype)
-                    (PrimitiveLayouts.I32).writeNative(addr + 12L, value.aiProtocol)
-                    (PrimitiveLayouts.U32).writeNative(addr + 16L, value.aiAddrlen)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 24L, value.aiAddr)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 32L, value.aiCanonname)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 40L, value.aiNext)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<Addrinfo> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: Addrinfo) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr, value.aiFlags)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 4L, value.aiFamily)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 8L, value.aiSocktype)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 12L, value.aiProtocol)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 16L, value.aiAddrlen)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 24L, value.aiAddr)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 32L, value.aiCanonname)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 40L, value.aiNext)
+                }
+            }
 
         public operator fun invoke(
-            aiFlags: CInt,
-            aiFamily: CInt,
-            aiSocktype: CInt,
-            aiProtocol: CInt,
-            aiAddrlen: SocklenT,
-            aiAddr: MutPtr,
-            aiCanonname: MutPtr,
-            aiNext: MutPtr,
+            aiFlags: CInt = 0,
+            aiFamily: CInt = 0,
+            aiSocktype: CInt = 0,
+            aiProtocol: CInt = 0,
+            aiAddrlen: SocklenT = 0u,
+            aiAddr: MutPtr = MutPtr(0L),
+            aiCanonname: MutPtr = MutPtr(0L),
+            aiNext: MutPtr = MutPtr(0L),
         ): Addrinfo =
             Addrinfo(
                 aiFlags = aiFlags,
@@ -1799,7 +2204,7 @@ public open class Addrinfo internal constructor(
     }
 }
 
-public open class DlInfo internal constructor(
+public class DlInfo internal constructor(
     dliFnameCtorArg: ConstPtr,
     dliFbaseCtorArg: MutPtr,
     dliSnameCtorArg: ConstPtr,
@@ -1817,47 +2222,90 @@ public open class DlInfo internal constructor(
     public var dliSaddr: MutPtr = dliSaddrCtorArg
         internal set
 
-    public open fun clone(): DlInfo = DlInfo(dliFname, dliFbase, dliSname, dliSaddr)
+    public constructor() : this(
+        dliFnameCtorArg = ConstPtr(0L),
+        dliFbaseCtorArg = MutPtr(0L),
+        dliSnameCtorArg = ConstPtr(0L),
+        dliSaddrCtorArg = MutPtr(0L),
+    )
 
-    override fun toString(): String = "DlInfo(dliFname=$dliFname, dliFbase=$dliFbase, dliSname=$dliSname, dliSaddr=$dliSaddr)"
+    public operator fun component1(): ConstPtr = this.dliFname
+
+    public operator fun component2(): MutPtr = this.dliFbase
+
+    public operator fun component3(): ConstPtr = this.dliSname
+
+    public operator fun component4(): MutPtr = this.dliSaddr
+
+    public fun copy(dliFname: ConstPtr = this.dliFname, dliFbase: MutPtr = this.dliFbase, dliSname: ConstPtr = this.dliSname, dliSaddr: MutPtr = this.dliSaddr): DlInfo = DlInfo(dliFnameCtorArg = dliFname, dliFbaseCtorArg = dliFbase, dliSnameCtorArg = dliSname, dliSaddrCtorArg = dliSaddr)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is DlInfo) return false
+        if (this.dliFname != other.dliFname) return false
+        if (this.dliFbase != other.dliFbase) return false
+        if (this.dliSname != other.dliSname) return false
+        if (this.dliSaddr != other.dliSaddr) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.dliFname.hashCode()
+        result = 31 * result + this.dliFbase.hashCode()
+        result = 31 * result + this.dliSname.hashCode()
+        result = 31 * result + this.dliSaddr.hashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<DlInfo> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "DlInfo",
-                    fields =
-                        listOf(
-                            FieldSpec("dliFname", 8L, 8L),
-                            FieldSpec("dliFbase", 8L, 8L),
-                            FieldSpec("dliSname", 8L, 8L),
-                            FieldSpec("dliSaddr", 8L, 8L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<DlInfo> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<DlInfo> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 32L
+                override fun readNative(addr: Long): DlInfo =
                     DlInfo(
-                        (PrimitiveLayouts.constPtrLayout(64)).readNative(addr),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 8L),
-                        (PrimitiveLayouts.constPtrLayout(64)).readNative(addr + 16L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 24L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .constPtrLayout(64)
+                        ).readNative(addr),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 8L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .constPtrLayout(64)
+                        ).readNative(addr + 16L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 24L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.constPtrLayout(64)).writeNative(addr, value.dliFname)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 8L, value.dliFbase)
-                    (PrimitiveLayouts.constPtrLayout(64)).writeNative(addr + 16L, value.dliSname)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 24L, value.dliSaddr)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<DlInfo> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: DlInfo) {
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .constPtrLayout(64)
+                    ).writeNative(addr, value.dliFname)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 8L, value.dliFbase)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .constPtrLayout(64)
+                    ).writeNative(addr + 16L, value.dliSname)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 24L, value.dliSaddr)
+                }
+            }
 
         public operator fun invoke(
-            dliFname: ConstPtr,
-            dliFbase: MutPtr,
-            dliSname: ConstPtr,
-            dliSaddr: MutPtr,
+            dliFname: ConstPtr = ConstPtr(0L),
+            dliFbase: MutPtr = MutPtr(0L),
+            dliSname: ConstPtr = ConstPtr(0L),
+            dliSaddr: MutPtr = MutPtr(0L),
         ): DlInfo =
             DlInfo(
                 dliFnameCtorArg = dliFname,
@@ -1868,347 +2316,175 @@ public open class DlInfo internal constructor(
     }
 }
 
-public open class IfData(
-    public var ifiType: CUchar,
-    public var ifiAddrlen: CUchar,
-    public var ifiHdrlen: CUchar,
-    public var ifiLinkState: CUchar,
-    public var ifiMtu: UInt,
-    public var ifiMetric: UInt,
-    public var ifiRdomain: UInt,
-    public var ifiBaudrate: ULong,
-    public var ifiIpackets: ULong,
-    public var ifiIerrors: ULong,
-    public var ifiOpackets: ULong,
-    public var ifiOerrors: ULong,
-    public var ifiCollisions: ULong,
-    public var ifiIbytes: ULong,
-    public var ifiObytes: ULong,
-    public var ifiImcasts: ULong,
-    public var ifiOmcasts: ULong,
-    public var ifiIqdrops: ULong,
-    public var ifiOqdrops: ULong,
-    public var ifiNoproto: ULong,
-    public var ifiCapabilities: UInt,
-    public var ifiLastchange: Timeval,
+public class IfData(
+    public var ifiType: CUchar = 0u,
+    public var ifiAddrlen: CUchar = 0u,
+    public var ifiHdrlen: CUchar = 0u,
+    public var ifiLinkState: CUchar = 0u,
+    public var ifiMtu: UInt = 0u,
+    public var ifiMetric: UInt = 0u,
+    public var ifiRdomain: UInt = 0u,
+    public var ifiBaudrate: ULong = 0uL,
+    public var ifiIpackets: ULong = 0uL,
+    public var ifiIerrors: ULong = 0uL,
+    public var ifiOpackets: ULong = 0uL,
+    public var ifiOerrors: ULong = 0uL,
+    public var ifiCollisions: ULong = 0uL,
+    public var ifiIbytes: ULong = 0uL,
+    public var ifiObytes: ULong = 0uL,
+    public var ifiImcasts: ULong = 0uL,
+    public var ifiOmcasts: ULong = 0uL,
+    public var ifiIqdrops: ULong = 0uL,
+    public var ifiOqdrops: ULong = 0uL,
+    public var ifiNoproto: ULong = 0uL,
+    public var ifiCapabilities: UInt = 0u,
+    public var ifiLastchange: Timeval = Timeval(),
+)
+
+public data class IfMsghdr(
+    public var ifmMsglen: CUshort = 0u,
+    public var ifmVersion: CUchar = 0u,
+    public var ifmType: CUchar = 0u,
+    public var ifmHdrlen: CUshort = 0u,
+    public var ifmIndex: CUshort = 0u,
+    public var ifmTableid: CUshort = 0u,
+    public var ifmPad1: CUchar = 0u,
+    public var ifmPad2: CUchar = 0u,
+    public var ifmAddrs: CInt = 0,
+    public var ifmFlags: CInt = 0,
+    public var ifmXflags: CInt = 0,
+    public var ifmData: IfData = IfData(),
+)
+
+public data class SockaddrDl(
+    public var sdlLen: CUchar = 0u,
+    public var sdlFamily: CUchar = 0u,
+    public var sdlIndex: CUshort = 0u,
+    public var sdlType: CUchar = 0u,
+    public var sdlNlen: CUchar = 0u,
+    public var sdlAlen: CUchar = 0u,
+    public var sdlSlen: CUchar = 0u,
+    public var sdlData: UByteArray = UByteArray(24),
 ) {
-    public open fun clone(): IfData = IfData(ifiType, ifiAddrlen, ifiHdrlen, ifiLinkState, ifiMtu, ifiMetric, ifiRdomain, ifiBaudrate, ifiIpackets, ifiIerrors, ifiOpackets, ifiOerrors, ifiCollisions, ifiIbytes, ifiObytes, ifiImcasts, ifiOmcasts, ifiIqdrops, ifiOqdrops, ifiNoproto, ifiCapabilities, ifiLastchange)
-
-    override fun toString(): String = "IfData(ifiType=$ifiType, ifiAddrlen=$ifiAddrlen, ifiHdrlen=$ifiHdrlen, ifiLinkState=$ifiLinkState, ifiMtu=$ifiMtu, ifiMetric=$ifiMetric, ifiRdomain=$ifiRdomain, ifiBaudrate=$ifiBaudrate, ifiIpackets=$ifiIpackets, ifiIerrors=$ifiIerrors, ifiOpackets=$ifiOpackets, ifiOerrors=$ifiOerrors, ifiCollisions=$ifiCollisions, ifiIbytes=$ifiIbytes, ifiObytes=$ifiObytes, ifiImcasts=$ifiImcasts, ifiOmcasts=$ifiOmcasts, ifiIqdrops=$ifiIqdrops, ifiOqdrops=$ifiOqdrops, ifiNoproto=$ifiNoproto, ifiCapabilities=$ifiCapabilities, ifiLastchange=$ifiLastchange)"
-
-    public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<IfData> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "IfData",
-                    fields =
-                        listOf(
-                            FieldSpec("ifiType", 1L, 1L),
-                            FieldSpec("ifiAddrlen", 1L, 1L),
-                            FieldSpec("ifiHdrlen", 1L, 1L),
-                            FieldSpec("ifiLinkState", 1L, 1L),
-                            FieldSpec("ifiMtu", 4L, 4L),
-                            FieldSpec("ifiMetric", 4L, 4L),
-                            FieldSpec("ifiRdomain", 4L, 4L),
-                            FieldSpec("ifiBaudrate", 8L, 8L),
-                            FieldSpec("ifiIpackets", 8L, 8L),
-                            FieldSpec("ifiIerrors", 8L, 8L),
-                            FieldSpec("ifiOpackets", 8L, 8L),
-                            FieldSpec("ifiOerrors", 8L, 8L),
-                            FieldSpec("ifiCollisions", 8L, 8L),
-                            FieldSpec("ifiIbytes", 8L, 8L),
-                            FieldSpec("ifiObytes", 8L, 8L),
-                            FieldSpec("ifiImcasts", 8L, 8L),
-                            FieldSpec("ifiOmcasts", 8L, 8L),
-                            FieldSpec("ifiIqdrops", 8L, 8L),
-                            FieldSpec("ifiOqdrops", 8L, 8L),
-                            FieldSpec("ifiNoproto", 8L, 8L),
-                            FieldSpec("ifiCapabilities", 4L, 4L),
-                            FieldSpec("ifiLastchange", Timeval.typeLayout().sizeBytes, Timeval.typeLayout().alignBytes),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
-                    IfData(
-                        (PrimitiveLayouts.U8).readNative(addr),
-                        (PrimitiveLayouts.U8).readNative(addr + 1L),
-                        (PrimitiveLayouts.U8).readNative(addr + 2L),
-                        (PrimitiveLayouts.U8).readNative(addr + 3L),
-                        (PrimitiveLayouts.U32).readNative(addr + 4L),
-                        (PrimitiveLayouts.U32).readNative(addr + 8L),
-                        (PrimitiveLayouts.U32).readNative(addr + 12L),
-                        (PrimitiveLayouts.U64).readNative(addr + 16L),
-                        (PrimitiveLayouts.U64).readNative(addr + 24L),
-                        (PrimitiveLayouts.U64).readNative(addr + 32L),
-                        (PrimitiveLayouts.U64).readNative(addr + 40L),
-                        (PrimitiveLayouts.U64).readNative(addr + 48L),
-                        (PrimitiveLayouts.U64).readNative(addr + 56L),
-                        (PrimitiveLayouts.U64).readNative(addr + 64L),
-                        (PrimitiveLayouts.U64).readNative(addr + 72L),
-                        (PrimitiveLayouts.U64).readNative(addr + 80L),
-                        (PrimitiveLayouts.U64).readNative(addr + 88L),
-                        (PrimitiveLayouts.U64).readNative(addr + 96L),
-                        (PrimitiveLayouts.U64).readNative(addr + 104L),
-                        (PrimitiveLayouts.U64).readNative(addr + 112L),
-                        (PrimitiveLayouts.U32).readNative(addr + 120L),
-                        (Timeval.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ifiLastchange")),
-                    )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.U8).writeNative(addr, value.ifiType)
-                    (PrimitiveLayouts.U8).writeNative(addr + 1L, value.ifiAddrlen)
-                    (PrimitiveLayouts.U8).writeNative(addr + 2L, value.ifiHdrlen)
-                    (PrimitiveLayouts.U8).writeNative(addr + 3L, value.ifiLinkState)
-                    (PrimitiveLayouts.U32).writeNative(addr + 4L, value.ifiMtu)
-                    (PrimitiveLayouts.U32).writeNative(addr + 8L, value.ifiMetric)
-                    (PrimitiveLayouts.U32).writeNative(addr + 12L, value.ifiRdomain)
-                    (PrimitiveLayouts.U64).writeNative(addr + 16L, value.ifiBaudrate)
-                    (PrimitiveLayouts.U64).writeNative(addr + 24L, value.ifiIpackets)
-                    (PrimitiveLayouts.U64).writeNative(addr + 32L, value.ifiIerrors)
-                    (PrimitiveLayouts.U64).writeNative(addr + 40L, value.ifiOpackets)
-                    (PrimitiveLayouts.U64).writeNative(addr + 48L, value.ifiOerrors)
-                    (PrimitiveLayouts.U64).writeNative(addr + 56L, value.ifiCollisions)
-                    (PrimitiveLayouts.U64).writeNative(addr + 64L, value.ifiIbytes)
-                    (PrimitiveLayouts.U64).writeNative(addr + 72L, value.ifiObytes)
-                    (PrimitiveLayouts.U64).writeNative(addr + 80L, value.ifiImcasts)
-                    (PrimitiveLayouts.U64).writeNative(addr + 88L, value.ifiOmcasts)
-                    (PrimitiveLayouts.U64).writeNative(addr + 96L, value.ifiIqdrops)
-                    (PrimitiveLayouts.U64).writeNative(addr + 104L, value.ifiOqdrops)
-                    (PrimitiveLayouts.U64).writeNative(addr + 112L, value.ifiNoproto)
-                    (PrimitiveLayouts.U32).writeNative(addr + 120L, value.ifiCapabilities)
-                    (Timeval.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ifiLastchange"), value.ifiLastchange)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<IfData> = TYPE_LAYOUT
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is SockaddrDl) return false
+        if (this.sdlLen != other.sdlLen) return false
+        if (this.sdlFamily != other.sdlFamily) return false
+        if (this.sdlIndex != other.sdlIndex) return false
+        if (this.sdlType != other.sdlType) return false
+        if (this.sdlNlen != other.sdlNlen) return false
+        if (this.sdlAlen != other.sdlAlen) return false
+        if (this.sdlSlen != other.sdlSlen) return false
+        if (!this.sdlData.contentEquals(other.sdlData)) return false
+        return true
     }
-}
 
-public open class IfMsghdr(
-    public var ifmMsglen: CUshort,
-    public var ifmVersion: CUchar,
-    public var ifmType: CUchar,
-    public var ifmHdrlen: CUshort,
-    public var ifmIndex: CUshort,
-    public var ifmTableid: CUshort,
-    public var ifmPad1: CUchar,
-    public var ifmPad2: CUchar,
-    public var ifmAddrs: CInt,
-    public var ifmFlags: CInt,
-    public var ifmXflags: CInt,
-    public var ifmData: IfData,
-) {
-    public open fun clone(): IfMsghdr = IfMsghdr(ifmMsglen, ifmVersion, ifmType, ifmHdrlen, ifmIndex, ifmTableid, ifmPad1, ifmPad2, ifmAddrs, ifmFlags, ifmXflags, ifmData)
-
-    override fun toString(): String = "IfMsghdr(ifmMsglen=$ifmMsglen, ifmVersion=$ifmVersion, ifmType=$ifmType, ifmHdrlen=$ifmHdrlen, ifmIndex=$ifmIndex, ifmTableid=$ifmTableid, ifmPad1=$ifmPad1, ifmPad2=$ifmPad2, ifmAddrs=$ifmAddrs, ifmFlags=$ifmFlags, ifmXflags=$ifmXflags, ifmData=$ifmData)"
-
-    public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<IfMsghdr> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "IfMsghdr",
-                    fields =
-                        listOf(
-                            FieldSpec("ifmMsglen", 2L, 2L),
-                            FieldSpec("ifmVersion", 1L, 1L),
-                            FieldSpec("ifmType", 1L, 1L),
-                            FieldSpec("ifmHdrlen", 2L, 2L),
-                            FieldSpec("ifmIndex", 2L, 2L),
-                            FieldSpec("ifmTableid", 2L, 2L),
-                            FieldSpec("ifmPad1", 1L, 1L),
-                            FieldSpec("ifmPad2", 1L, 1L),
-                            FieldSpec("ifmAddrs", 4L, 4L),
-                            FieldSpec("ifmFlags", 4L, 4L),
-                            FieldSpec("ifmXflags", 4L, 4L),
-                            FieldSpec("ifmData", IfData.typeLayout().sizeBytes, IfData.typeLayout().alignBytes),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
-                    IfMsghdr(
-                        (PrimitiveLayouts.U16).readNative(addr),
-                        (PrimitiveLayouts.U8).readNative(addr + 2L),
-                        (PrimitiveLayouts.U8).readNative(addr + 3L),
-                        (PrimitiveLayouts.U16).readNative(addr + 4L),
-                        (PrimitiveLayouts.U16).readNative(addr + 6L),
-                        (PrimitiveLayouts.U16).readNative(addr + 8L),
-                        (PrimitiveLayouts.U8).readNative(addr + 10L),
-                        (PrimitiveLayouts.U8).readNative(addr + 11L),
-                        (PrimitiveLayouts.I32).readNative(addr + 12L),
-                        (PrimitiveLayouts.I32).readNative(addr + 16L),
-                        (PrimitiveLayouts.I32).readNative(addr + 20L),
-                        (IfData.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ifmData")),
-                    )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.U16).writeNative(addr, value.ifmMsglen)
-                    (PrimitiveLayouts.U8).writeNative(addr + 2L, value.ifmVersion)
-                    (PrimitiveLayouts.U8).writeNative(addr + 3L, value.ifmType)
-                    (PrimitiveLayouts.U16).writeNative(addr + 4L, value.ifmHdrlen)
-                    (PrimitiveLayouts.U16).writeNative(addr + 6L, value.ifmIndex)
-                    (PrimitiveLayouts.U16).writeNative(addr + 8L, value.ifmTableid)
-                    (PrimitiveLayouts.U8).writeNative(addr + 10L, value.ifmPad1)
-                    (PrimitiveLayouts.U8).writeNative(addr + 11L, value.ifmPad2)
-                    (PrimitiveLayouts.I32).writeNative(addr + 12L, value.ifmAddrs)
-                    (PrimitiveLayouts.I32).writeNative(addr + 16L, value.ifmFlags)
-                    (PrimitiveLayouts.I32).writeNative(addr + 20L, value.ifmXflags)
-                    (IfData.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ifmData"), value.ifmData)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<IfMsghdr> = TYPE_LAYOUT
+    override fun hashCode(): Int {
+        var result = this.sdlLen.hashCode()
+        result = 31 * result + this.sdlFamily.hashCode()
+        result = 31 * result + this.sdlIndex.hashCode()
+        result = 31 * result + this.sdlType.hashCode()
+        result = 31 * result + this.sdlNlen.hashCode()
+        result = 31 * result + this.sdlAlen.hashCode()
+        result = 31 * result + this.sdlSlen.hashCode()
+        result = 31 * result + this.sdlData.contentHashCode()
+        return result
     }
-}
-
-public open class SockaddrDl(
-    public var sdlLen: CUchar,
-    public var sdlFamily: CUchar,
-    public var sdlIndex: CUshort,
-    public var sdlType: CUchar,
-    public var sdlNlen: CUchar,
-    public var sdlAlen: CUchar,
-    public var sdlSlen: CUchar,
-    public var sdlData: UByteArray,
-) {
-    public open fun clone(): SockaddrDl = SockaddrDl(sdlLen, sdlFamily, sdlIndex, sdlType, sdlNlen, sdlAlen, sdlSlen, sdlData)
-
-    override fun toString(): String = "SockaddrDl(sdlLen=$sdlLen, sdlFamily=$sdlFamily, sdlIndex=$sdlIndex, sdlType=$sdlType, sdlNlen=$sdlNlen, sdlAlen=$sdlAlen, sdlSlen=$sdlSlen, sdlData=$sdlData)"
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<SockaddrDl> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "SockaddrDl",
-                    fields =
-                        listOf(
-                            FieldSpec("sdlLen", 1L, 1L),
-                            FieldSpec("sdlFamily", 1L, 1L),
-                            FieldSpec("sdlIndex", 2L, 2L),
-                            FieldSpec("sdlType", 1L, 1L),
-                            FieldSpec("sdlNlen", 1L, 1L),
-                            FieldSpec("sdlAlen", 1L, 1L),
-                            FieldSpec("sdlSlen", 1L, 1L),
-                            FieldSpec("sdlData", 24L, 1L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<SockaddrDl> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<SockaddrDl> {
+                override val alignBytes: Long = 2L
+                override val sizeBytes: Long = 32L
+                override fun readNative(addr: Long): SockaddrDl =
                     SockaddrDl(
-                        (PrimitiveLayouts.U8).readNative(addr),
-                        (PrimitiveLayouts.U8).readNative(addr + 1L),
-                        (PrimitiveLayouts.U16).readNative(addr + 2L),
-                        (PrimitiveLayouts.U8).readNative(addr + 4L),
-                        (PrimitiveLayouts.U8).readNative(addr + 5L),
-                        (PrimitiveLayouts.U8).readNative(addr + 6L),
-                        (PrimitiveLayouts.U8).readNative(addr + 7L),
-                        (PrimitiveArrayLayouts.uByteArray(24)).readNative(addr + 8L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 1L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + 2L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 4L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 5L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 6L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 7L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem
+                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (24).toInt())
+                        ).readNative(addr + 8L).toUByteArray(),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.U8).writeNative(addr, value.sdlLen)
-                    (PrimitiveLayouts.U8).writeNative(addr + 1L, value.sdlFamily)
-                    (PrimitiveLayouts.U16).writeNative(addr + 2L, value.sdlIndex)
-                    (PrimitiveLayouts.U8).writeNative(addr + 4L, value.sdlType)
-                    (PrimitiveLayouts.U8).writeNative(addr + 5L, value.sdlNlen)
-                    (PrimitiveLayouts.U8).writeNative(addr + 6L, value.sdlAlen)
-                    (PrimitiveLayouts.U8).writeNative(addr + 7L, value.sdlSlen)
-                    (PrimitiveArrayLayouts.uByteArray(24)).writeNative(addr + 8L, value.sdlData)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<SockaddrDl> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: SockaddrDl) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr, value.sdlLen)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 1L, value.sdlFamily)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + 2L, value.sdlIndex)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 4L, value.sdlType)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 5L, value.sdlNlen)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 6L, value.sdlAlen)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 7L, value.sdlSlen)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (24).toInt())
+                    ).writeNative(addr + 8L, value.sdlData.toList())
+                }
+            }
     }
 }
 
-public open class Sockpeercred(
-    public var uid: UidT,
-    public var gid: GidT,
-    public var pid: PidT,
+public data class Sockpeercred(
+    public var uid: UidT = 0u,
+    public var gid: GidT = 0u,
+    public var pid: PidT = 0,
 ) {
-    public open fun clone(): Sockpeercred = Sockpeercred(uid, gid, pid)
-
-    override fun toString(): String = "Sockpeercred(uid=$uid, gid=$gid, pid=$pid)"
-
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<Sockpeercred> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "Sockpeercred",
-                    fields =
-                        listOf(
-                            FieldSpec("uid", 4L, 4L),
-                            FieldSpec("gid", 4L, 4L),
-                            FieldSpec("pid", 4L, 4L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<Sockpeercred> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<Sockpeercred> {
+                override val alignBytes: Long = 4L
+                override val sizeBytes: Long = 8L
+                override fun readNative(addr: Long): Sockpeercred =
                     Sockpeercred(
-                        (PrimitiveLayouts.U32).readNative(addr),
-                        (PrimitiveLayouts.U32).readNative(addr + 4L),
-                        (PrimitiveLayouts.I32).readNative(addr + 8L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + 2L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 4L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.U32).writeNative(addr, value.uid)
-                    (PrimitiveLayouts.U32).writeNative(addr + 4L, value.gid)
-                    (PrimitiveLayouts.I32).writeNative(addr + 8L, value.pid)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<Sockpeercred> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: Sockpeercred) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr, value.uid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + 2L, value.gid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 4L, value.pid)
+                }
+            }
     }
 }
 
-public open class Arphdr(
-    public var arHrd: UShort,
-    public var arPro: UShort,
-    public var arHln: UByte,
-    public var arPln: UByte,
-    public var arOp: UShort,
+public data class Arphdr(
+    public var arHrd: UShort = 0u,
+    public var arPro: UShort = 0u,
+    public var arHln: UByte = 0u,
+    public var arPln: UByte = 0u,
+    public var arOp: UShort = 0u,
 ) {
-    public open fun clone(): Arphdr = Arphdr(arHrd, arPro, arHln, arPln, arOp)
-
-    override fun toString(): String = "Arphdr(arHrd=$arHrd, arPro=$arPro, arHln=$arHln, arPln=$arPln, arOp=$arOp)"
-
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<Arphdr> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "Arphdr",
-                    fields =
-                        listOf(
-                            FieldSpec("arHrd", 2L, 2L),
-                            FieldSpec("arPro", 2L, 2L),
-                            FieldSpec("arHln", 1L, 1L),
-                            FieldSpec("arPln", 1L, 1L),
-                            FieldSpec("arOp", 2L, 2L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<Arphdr> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<Arphdr> {
+                override val alignBytes: Long = 2L
+                override val sizeBytes: Long = 8L
+                override fun readNative(addr: Long): Arphdr =
                     Arphdr(
-                        (PrimitiveLayouts.U16).readNative(addr),
-                        (PrimitiveLayouts.U16).readNative(addr + 2L),
-                        (PrimitiveLayouts.U8).readNative(addr + 4L),
-                        (PrimitiveLayouts.U8).readNative(addr + 5L),
-                        (PrimitiveLayouts.U16).readNative(addr + 6L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + 2L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 4L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 5L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + 6L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.U16).writeNative(addr, value.arHrd)
-                    (PrimitiveLayouts.U16).writeNative(addr + 2L, value.arPro)
-                    (PrimitiveLayouts.U8).writeNative(addr + 4L, value.arHln)
-                    (PrimitiveLayouts.U8).writeNative(addr + 5L, value.arPln)
-                    (PrimitiveLayouts.U16).writeNative(addr + 6L, value.arOp)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<Arphdr> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: Arphdr) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr, value.arHrd)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + 2L, value.arPro)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 4L, value.arHln)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 5L, value.arPln)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + 6L, value.arOp)
+                }
+            }
     }
 }
 
-public open class ShmidDs internal constructor(
+public class ShmidDs internal constructor(
     public var shmPerm: IpcPerm,
     public var shmSegsz: CInt,
     public var shmLpid: PidT,
@@ -2225,79 +2501,95 @@ public open class ShmidDs internal constructor(
     public var shmInternal: MutPtr = shmInternalCtorArg
         internal set
 
-    public open fun clone(): ShmidDs = ShmidDs(shmPerm, shmSegsz, shmLpid, shmCpid, shmNattch, shmAtime, shmAtimensec, shmDtime, shmDtimensec, shmCtime, shmCtimensec, shmInternal)
+    public constructor() : this(
+        shmPerm = IpcPerm(),
+        shmSegsz = 0,
+        shmLpid = 0,
+        shmCpid = 0,
+        shmNattch = 0,
+        shmAtime = 0L,
+        shmAtimensec = 0L,
+        shmDtime = 0L,
+        shmDtimensec = 0L,
+        shmCtime = 0L,
+        shmCtimensec = 0L,
+        shmInternalCtorArg = MutPtr(0L),
+    )
 
-    override fun toString(): String = "ShmidDs(shmPerm=$shmPerm, shmSegsz=$shmSegsz, shmLpid=$shmLpid, shmCpid=$shmCpid, shmNattch=$shmNattch, shmAtime=$shmAtime, shmAtimensec=$shmAtimensec, shmDtime=$shmDtime, shmDtimensec=$shmDtimensec, shmCtime=$shmCtime, shmCtimensec=$shmCtimensec, shmInternal=$shmInternal)"
+    public operator fun component1(): IpcPerm = this.shmPerm
+
+    public operator fun component2(): CInt = this.shmSegsz
+
+    public operator fun component3(): PidT = this.shmLpid
+
+    public operator fun component4(): PidT = this.shmCpid
+
+    public operator fun component5(): CShort = this.shmNattch
+
+    public operator fun component6(): TimeT = this.shmAtime
+
+    public operator fun component7(): CLong = this.shmAtimensec
+
+    public operator fun component8(): TimeT = this.shmDtime
+
+    public operator fun component9(): CLong = this.shmDtimensec
+
+    public operator fun component10(): TimeT = this.shmCtime
+
+    public operator fun component11(): CLong = this.shmCtimensec
+
+    public operator fun component12(): MutPtr = this.shmInternal
+
+    public fun copy(shmPerm: IpcPerm = this.shmPerm, shmSegsz: CInt = this.shmSegsz, shmLpid: PidT = this.shmLpid, shmCpid: PidT = this.shmCpid, shmNattch: CShort = this.shmNattch, shmAtime: TimeT = this.shmAtime, shmAtimensec: CLong = this.shmAtimensec, shmDtime: TimeT = this.shmDtime, shmDtimensec: CLong = this.shmDtimensec, shmCtime: TimeT = this.shmCtime, shmCtimensec: CLong = this.shmCtimensec, shmInternal: MutPtr = this.shmInternal): ShmidDs = ShmidDs(shmPerm = shmPerm, shmSegsz = shmSegsz, shmLpid = shmLpid, shmCpid = shmCpid, shmNattch = shmNattch, shmAtime = shmAtime, shmAtimensec = shmAtimensec, shmDtime = shmDtime, shmDtimensec = shmDtimensec, shmCtime = shmCtime, shmCtimensec = shmCtimensec, shmInternalCtorArg = shmInternal)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is ShmidDs) return false
+        if (this.shmPerm != other.shmPerm) return false
+        if (this.shmSegsz != other.shmSegsz) return false
+        if (this.shmLpid != other.shmLpid) return false
+        if (this.shmCpid != other.shmCpid) return false
+        if (this.shmNattch != other.shmNattch) return false
+        if (this.shmAtime != other.shmAtime) return false
+        if (this.shmAtimensec != other.shmAtimensec) return false
+        if (this.shmDtime != other.shmDtime) return false
+        if (this.shmDtimensec != other.shmDtimensec) return false
+        if (this.shmCtime != other.shmCtime) return false
+        if (this.shmCtimensec != other.shmCtimensec) return false
+        if (this.shmInternal != other.shmInternal) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.shmPerm.hashCode()
+        result = 31 * result + this.shmSegsz.hashCode()
+        result = 31 * result + this.shmLpid.hashCode()
+        result = 31 * result + this.shmCpid.hashCode()
+        result = 31 * result + this.shmNattch.hashCode()
+        result = 31 * result + this.shmAtime.hashCode()
+        result = 31 * result + this.shmAtimensec.hashCode()
+        result = 31 * result + this.shmDtime.hashCode()
+        result = 31 * result + this.shmDtimensec.hashCode()
+        result = 31 * result + this.shmCtime.hashCode()
+        result = 31 * result + this.shmCtimensec.hashCode()
+        result = 31 * result + this.shmInternal.hashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<ShmidDs> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "ShmidDs",
-                    fields =
-                        listOf(
-                            FieldSpec("shmPerm", IpcPerm.typeLayout().sizeBytes, IpcPerm.typeLayout().alignBytes),
-                            FieldSpec("shmSegsz", 4L, 4L),
-                            FieldSpec("shmLpid", 4L, 4L),
-                            FieldSpec("shmCpid", 4L, 4L),
-                            FieldSpec("shmNattch", 2L, 2L),
-                            FieldSpec("shmAtime", 8L, 8L),
-                            FieldSpec("shmAtimensec", 8L, 8L),
-                            FieldSpec("shmDtime", 8L, 8L),
-                            FieldSpec("shmDtimensec", 8L, 8L),
-                            FieldSpec("shmCtime", 8L, 8L),
-                            FieldSpec("shmCtimensec", 8L, 8L),
-                            FieldSpec("shmInternal", 8L, 8L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
-                    ShmidDs(
-                        (IpcPerm.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmPerm")),
-                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmSegsz")),
-                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmLpid")),
-                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmCpid")),
-                        (PrimitiveLayouts.I16).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmNattch")),
-                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmAtime")),
-                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmAtimensec")),
-                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmDtime")),
-                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmDtimensec")),
-                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmCtime")),
-                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmCtimensec")),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmInternal")),
-                    )
-                },
-                { addr, value ->
-                    (IpcPerm.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmPerm"), value.shmPerm)
-                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmSegsz"), value.shmSegsz)
-                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmLpid"), value.shmLpid)
-                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmCpid"), value.shmCpid)
-                    (PrimitiveLayouts.I16).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmNattch"), value.shmNattch)
-                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmAtime"), value.shmAtime)
-                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmAtimensec"), value.shmAtimensec)
-                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmDtime"), value.shmDtime)
-                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmDtimensec"), value.shmDtimensec)
-                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmCtime"), value.shmCtime)
-                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmCtimensec"), value.shmCtimensec)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmInternal"), value.shmInternal)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<ShmidDs> = TYPE_LAYOUT
-
         public operator fun invoke(
-            shmPerm: IpcPerm,
-            shmSegsz: CInt,
-            shmLpid: PidT,
-            shmCpid: PidT,
-            shmNattch: CShort,
-            shmAtime: TimeT,
-            shmAtimensec: CLong,
-            shmDtime: TimeT,
-            shmDtimensec: CLong,
-            shmCtime: TimeT,
-            shmCtimensec: CLong,
-            shmInternal: MutPtr,
+            shmPerm: IpcPerm = IpcPerm(),
+            shmSegsz: CInt = 0,
+            shmLpid: PidT = 0,
+            shmCpid: PidT = 0,
+            shmNattch: CShort = 0,
+            shmAtime: TimeT = 0L,
+            shmAtimensec: CLong = 0L,
+            shmDtime: TimeT = 0L,
+            shmDtimensec: CLong = 0L,
+            shmCtime: TimeT = 0L,
+            shmCtimensec: CLong = 0L,
+            shmInternal: MutPtr = MutPtr(0L),
         ): ShmidDs =
             ShmidDs(
                 shmPerm = shmPerm,
@@ -2317,128 +2609,88 @@ public open class ShmidDs internal constructor(
 }
 
 // elf.h
-public open class Elf32Phdr(
-    public var pType: Elf32Word,
-    public var pOffset: Elf32Off,
-    public var pVaddr: Elf32Addr,
-    public var pPaddr: Elf32Addr,
-    public var pFilesz: Elf32Word,
-    public var pMemsz: Elf32Word,
-    public var pFlags: Elf32Word,
-    public var pAlign: Elf32Word,
+public data class Elf32Phdr(
+    public var pType: Elf32Word = 0u,
+    public var pOffset: Elf32Off = 0u,
+    public var pVaddr: Elf32Addr = 0u,
+    public var pPaddr: Elf32Addr = 0u,
+    public var pFilesz: Elf32Word = 0u,
+    public var pMemsz: Elf32Word = 0u,
+    public var pFlags: Elf32Word = 0u,
+    public var pAlign: Elf32Word = 0u,
 ) {
-    public open fun clone(): Elf32Phdr = Elf32Phdr(pType, pOffset, pVaddr, pPaddr, pFilesz, pMemsz, pFlags, pAlign)
-
-    override fun toString(): String = "Elf32Phdr(pType=$pType, pOffset=$pOffset, pVaddr=$pVaddr, pPaddr=$pPaddr, pFilesz=$pFilesz, pMemsz=$pMemsz, pFlags=$pFlags, pAlign=$pAlign)"
-
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<Elf32Phdr> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "Elf32Phdr",
-                    fields =
-                        listOf(
-                            FieldSpec("pType", 4L, 4L),
-                            FieldSpec("pOffset", 4L, 4L),
-                            FieldSpec("pVaddr", 4L, 4L),
-                            FieldSpec("pPaddr", 4L, 4L),
-                            FieldSpec("pFilesz", 4L, 4L),
-                            FieldSpec("pMemsz", 4L, 4L),
-                            FieldSpec("pFlags", 4L, 4L),
-                            FieldSpec("pAlign", 4L, 4L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<Elf32Phdr> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<Elf32Phdr> {
+                override val alignBytes: Long = 4L
+                override val sizeBytes: Long = 32L
+                override fun readNative(addr: Long): Elf32Phdr =
                     Elf32Phdr(
-                        (PrimitiveLayouts.U32).readNative(addr),
-                        (PrimitiveLayouts.U32).readNative(addr + 4L),
-                        (PrimitiveLayouts.U32).readNative(addr + 8L),
-                        (PrimitiveLayouts.U32).readNative(addr + 12L),
-                        (PrimitiveLayouts.U32).readNative(addr + 16L),
-                        (PrimitiveLayouts.U32).readNative(addr + 20L),
-                        (PrimitiveLayouts.U32).readNative(addr + 24L),
-                        (PrimitiveLayouts.U32).readNative(addr + 28L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 4L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 8L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 12L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 16L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 20L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 24L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 28L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.U32).writeNative(addr, value.pType)
-                    (PrimitiveLayouts.U32).writeNative(addr + 4L, value.pOffset)
-                    (PrimitiveLayouts.U32).writeNative(addr + 8L, value.pVaddr)
-                    (PrimitiveLayouts.U32).writeNative(addr + 12L, value.pPaddr)
-                    (PrimitiveLayouts.U32).writeNative(addr + 16L, value.pFilesz)
-                    (PrimitiveLayouts.U32).writeNative(addr + 20L, value.pMemsz)
-                    (PrimitiveLayouts.U32).writeNative(addr + 24L, value.pFlags)
-                    (PrimitiveLayouts.U32).writeNative(addr + 28L, value.pAlign)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<Elf32Phdr> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: Elf32Phdr) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr, value.pType)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 4L, value.pOffset)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 8L, value.pVaddr)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 12L, value.pPaddr)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 16L, value.pFilesz)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 20L, value.pMemsz)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 24L, value.pFlags)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 28L, value.pAlign)
+                }
+            }
     }
 }
 
-public open class Elf64Phdr(
-    public var pType: Elf64Word,
-    public var pFlags: Elf64Word,
-    public var pOffset: Elf64Off,
-    public var pVaddr: Elf64Addr,
-    public var pPaddr: Elf64Addr,
-    public var pFilesz: Elf64Xword,
-    public var pMemsz: Elf64Xword,
-    public var pAlign: Elf64Xword,
+public data class Elf64Phdr(
+    public var pType: Elf64Word = 0u,
+    public var pFlags: Elf64Word = 0u,
+    public var pOffset: Elf64Off = 0uL,
+    public var pVaddr: Elf64Addr = 0uL,
+    public var pPaddr: Elf64Addr = 0uL,
+    public var pFilesz: Elf64Xword = 0uL,
+    public var pMemsz: Elf64Xword = 0uL,
+    public var pAlign: Elf64Xword = 0uL,
 ) {
-    public open fun clone(): Elf64Phdr = Elf64Phdr(pType, pFlags, pOffset, pVaddr, pPaddr, pFilesz, pMemsz, pAlign)
-
-    override fun toString(): String = "Elf64Phdr(pType=$pType, pFlags=$pFlags, pOffset=$pOffset, pVaddr=$pVaddr, pPaddr=$pPaddr, pFilesz=$pFilesz, pMemsz=$pMemsz, pAlign=$pAlign)"
-
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<Elf64Phdr> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "Elf64Phdr",
-                    fields =
-                        listOf(
-                            FieldSpec("pType", 4L, 4L),
-                            FieldSpec("pFlags", 4L, 4L),
-                            FieldSpec("pOffset", 8L, 8L),
-                            FieldSpec("pVaddr", 8L, 8L),
-                            FieldSpec("pPaddr", 8L, 8L),
-                            FieldSpec("pFilesz", 8L, 8L),
-                            FieldSpec("pMemsz", 8L, 8L),
-                            FieldSpec("pAlign", 8L, 8L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<Elf64Phdr> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<Elf64Phdr> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 56L
+                override fun readNative(addr: Long): Elf64Phdr =
                     Elf64Phdr(
-                        (PrimitiveLayouts.U32).readNative(addr),
-                        (PrimitiveLayouts.U32).readNative(addr + 4L),
-                        (PrimitiveLayouts.U64).readNative(addr + 8L),
-                        (PrimitiveLayouts.U64).readNative(addr + 16L),
-                        (PrimitiveLayouts.U64).readNative(addr + 24L),
-                        (PrimitiveLayouts.U64).readNative(addr + 32L),
-                        (PrimitiveLayouts.U64).readNative(addr + 40L),
-                        (PrimitiveLayouts.U64).readNative(addr + 48L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 4L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 8L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 16L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 24L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 32L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 40L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 48L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.U32).writeNative(addr, value.pType)
-                    (PrimitiveLayouts.U32).writeNative(addr + 4L, value.pFlags)
-                    (PrimitiveLayouts.U64).writeNative(addr + 8L, value.pOffset)
-                    (PrimitiveLayouts.U64).writeNative(addr + 16L, value.pVaddr)
-                    (PrimitiveLayouts.U64).writeNative(addr + 24L, value.pPaddr)
-                    (PrimitiveLayouts.U64).writeNative(addr + 32L, value.pFilesz)
-                    (PrimitiveLayouts.U64).writeNative(addr + 40L, value.pMemsz)
-                    (PrimitiveLayouts.U64).writeNative(addr + 48L, value.pAlign)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<Elf64Phdr> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: Elf64Phdr) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr, value.pType)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 4L, value.pFlags)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 8L, value.pOffset)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 16L, value.pVaddr)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 24L, value.pPaddr)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 32L, value.pFilesz)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 40L, value.pMemsz)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 48L, value.pAlign)
+                }
+            }
     }
 }
 
 // link.h
-public open class DlPhdrInfo internal constructor(
+public class DlPhdrInfo internal constructor(
     public var dlpiAddr: ElfAddr,
     dlpiNameCtorArg: ConstPtr,
     dlpiPhdrCtorArg: ConstPtr,
@@ -2450,47 +2702,78 @@ public open class DlPhdrInfo internal constructor(
     public var dlpiPhdr: ConstPtr = dlpiPhdrCtorArg
         internal set
 
-    public open fun clone(): DlPhdrInfo = DlPhdrInfo(dlpiAddr, dlpiName, dlpiPhdr, dlpiPhnum)
+    public constructor() : this(
+        dlpiAddr = 0u,
+        dlpiNameCtorArg = ConstPtr(0L),
+        dlpiPhdrCtorArg = ConstPtr(0L),
+        dlpiPhnum = 0u,
+    )
 
-    override fun toString(): String = "DlPhdrInfo(dlpiAddr=$dlpiAddr, dlpiName=$dlpiName, dlpiPhdr=$dlpiPhdr, dlpiPhnum=$dlpiPhnum)"
+    public operator fun component1(): ElfAddr = this.dlpiAddr
+
+    public operator fun component2(): ConstPtr = this.dlpiName
+
+    public operator fun component3(): ConstPtr = this.dlpiPhdr
+
+    public operator fun component4(): ElfHalf = this.dlpiPhnum
+
+    public fun copy(dlpiAddr: ElfAddr = this.dlpiAddr, dlpiName: ConstPtr = this.dlpiName, dlpiPhdr: ConstPtr = this.dlpiPhdr, dlpiPhnum: ElfHalf = this.dlpiPhnum): DlPhdrInfo = DlPhdrInfo(dlpiAddr = dlpiAddr, dlpiNameCtorArg = dlpiName, dlpiPhdrCtorArg = dlpiPhdr, dlpiPhnum = dlpiPhnum)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is DlPhdrInfo) return false
+        if (this.dlpiAddr != other.dlpiAddr) return false
+        if (this.dlpiName != other.dlpiName) return false
+        if (this.dlpiPhdr != other.dlpiPhdr) return false
+        if (this.dlpiPhnum != other.dlpiPhnum) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.dlpiAddr.hashCode()
+        result = 31 * result + this.dlpiName.hashCode()
+        result = 31 * result + this.dlpiPhdr.hashCode()
+        result = 31 * result + this.dlpiPhnum.hashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<DlPhdrInfo> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "DlPhdrInfo",
-                    fields =
-                        listOf(
-                            FieldSpec("dlpiAddr", 8L, 8L),
-                            FieldSpec("dlpiName", 8L, 8L),
-                            FieldSpec("dlpiPhdr", 8L, 8L),
-                            FieldSpec("dlpiPhnum", 2L, 2L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<DlPhdrInfo> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<DlPhdrInfo> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 32L
+                override fun readNative(addr: Long): DlPhdrInfo =
                     DlPhdrInfo(
-                        (PrimitiveLayouts.U64).readNative(addr),
-                        (PrimitiveLayouts.constPtrLayout(64)).readNative(addr + 8L),
-                        (PrimitiveLayouts.constPtrLayout(64)).readNative(addr + 16L),
-                        (PrimitiveLayouts.U16).readNative(addr + 24L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .constPtrLayout(64)
+                        ).readNative(addr + 8L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .constPtrLayout(64)
+                        ).readNative(addr + 16L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + 24L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.U64).writeNative(addr, value.dlpiAddr)
-                    (PrimitiveLayouts.constPtrLayout(64)).writeNative(addr + 8L, value.dlpiName)
-                    (PrimitiveLayouts.constPtrLayout(64)).writeNative(addr + 16L, value.dlpiPhdr)
-                    (PrimitiveLayouts.U16).writeNative(addr + 24L, value.dlpiPhnum)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<DlPhdrInfo> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: DlPhdrInfo) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr, value.dlpiAddr)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .constPtrLayout(64)
+                    ).writeNative(addr + 8L, value.dlpiName)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .constPtrLayout(64)
+                    ).writeNative(addr + 16L, value.dlpiPhdr)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + 24L, value.dlpiPhnum)
+                }
+            }
 
         public operator fun invoke(
-            dlpiAddr: ElfAddr,
-            dlpiName: ConstPtr,
-            dlpiPhdr: ConstPtr,
-            dlpiPhnum: ElfHalf,
+            dlpiAddr: ElfAddr = 0u,
+            dlpiName: ConstPtr = ConstPtr(0L),
+            dlpiPhdr: ConstPtr = ConstPtr(0L),
+            dlpiPhnum: ElfHalf = 0u,
         ): DlPhdrInfo =
             DlPhdrInfo(
                 dlpiAddr = dlpiAddr,
@@ -2502,572 +2785,781 @@ public open class DlPhdrInfo internal constructor(
 }
 
 // sys/sysctl.h
-public open class KinfoProc(
-    public var pForw: ULong,
-    public var pBack: ULong,
-    public var pPaddr: ULong,
-    public var pAddr: ULong,
-    public var pFd: ULong,
-    public var pStats: ULong,
-    public var pLimit: ULong,
-    public var pVmspace: ULong,
-    public var pSigacts: ULong,
-    public var pSess: ULong,
-    public var pTsess: ULong,
-    public var pRu: ULong,
-    public var pEflag: Int,
-    public var pExitsig: Int,
-    public var pFlag: Int,
-    public var pPid: Int,
-    public var pPpid: Int,
-    public var pSid: Int,
-    public var pPgid: Int,
-    public var pTpgid: Int,
-    public var pUid: UInt,
-    public var pRuid: UInt,
-    public var pGid: UInt,
-    public var pRgid: UInt,
-    public var pGroups: UIntArray,
-    public var pNgroups: Short,
-    public var pJobc: Short,
-    public var pTdev: UInt,
-    public var pEstcpu: UInt,
-    public var pRtimeSec: UInt,
-    public var pRtimeUsec: UInt,
-    public var pCpticks: Int,
-    public var pPctcpu: UInt,
-    public var pSwtime: UInt,
-    public var pSlptime: UInt,
-    public var pSchedflags: Int,
-    public var pUticks: ULong,
-    public var pSticks: ULong,
-    public var pIticks: ULong,
-    public var pTracep: ULong,
-    public var pTraceflag: Int,
-    public var pHoldcnt: Int,
-    public var pSiglist: Int,
-    public var pSigmask: UInt,
-    public var pSigignore: UInt,
-    public var pSigcatch: UInt,
-    public var pStat: Byte,
-    public var pPriority: UByte,
-    public var pUsrpri: UByte,
-    public var pNice: UByte,
-    public var pXstat: UShort,
-    public var pSpare: UShort,
-    public var pComm: UByteArray,
-    public var pWmesg: UByteArray,
-    public var pWchan: ULong,
-    public var pLogin: UByteArray,
-    public var pVmRssize: Int,
-    public var pVmTsize: Int,
-    public var pVmDsize: Int,
-    public var pVmSsize: Int,
-    public var pUvalid: Long,
-    public var pUstartSec: ULong,
-    public var pUstartUsec: UInt,
-    public var pUutimeSec: UInt,
-    public var pUutimeUsec: UInt,
-    public var pUstimeSec: UInt,
-    public var pUstimeUsec: UInt,
-    public var pUruMaxrss: ULong,
-    public var pUruIxrss: ULong,
-    public var pUruIdrss: ULong,
-    public var pUruIsrss: ULong,
-    public var pUruMinflt: ULong,
-    public var pUruMajflt: ULong,
-    public var pUruNswap: ULong,
-    public var pUruInblock: ULong,
-    public var pUruOublock: ULong,
-    public var pUruMsgsnd: ULong,
-    public var pUruMsgrcv: ULong,
-    public var pUruNsignals: ULong,
-    public var pUruNvcsw: ULong,
-    public var pUruNivcsw: ULong,
-    public var pUctimeSec: UInt,
-    public var pUctimeUsec: UInt,
-    public var pPsflags: UInt,
-    public var pAcflag: UInt,
-    public var pSvuid: UInt,
-    public var pSvgid: UInt,
-    public var pEmul: UByteArray,
-    public var pRlimRssCur: ULong,
-    public var pCpuid: ULong,
-    public var pVmMapSize: ULong,
-    public var pTid: Int,
-    public var pRtableid: UInt,
-    public var pPledge: ULong,
-    public var pName: UByteArray,
-) {
-    public open fun clone(): KinfoProc = KinfoProc(pForw, pBack, pPaddr, pAddr, pFd, pStats, pLimit, pVmspace, pSigacts, pSess, pTsess, pRu, pEflag, pExitsig, pFlag, pPid, pPpid, pSid, pPgid, pTpgid, pUid, pRuid, pGid, pRgid, pGroups, pNgroups, pJobc, pTdev, pEstcpu, pRtimeSec, pRtimeUsec, pCpticks, pPctcpu, pSwtime, pSlptime, pSchedflags, pUticks, pSticks, pIticks, pTracep, pTraceflag, pHoldcnt, pSiglist, pSigmask, pSigignore, pSigcatch, pStat, pPriority, pUsrpri, pNice, pXstat, pSpare, pComm, pWmesg, pWchan, pLogin, pVmRssize, pVmTsize, pVmDsize, pVmSsize, pUvalid, pUstartSec, pUstartUsec, pUutimeSec, pUutimeUsec, pUstimeSec, pUstimeUsec, pUruMaxrss, pUruIxrss, pUruIdrss, pUruIsrss, pUruMinflt, pUruMajflt, pUruNswap, pUruInblock, pUruOublock, pUruMsgsnd, pUruMsgrcv, pUruNsignals, pUruNvcsw, pUruNivcsw, pUctimeSec, pUctimeUsec, pPsflags, pAcflag, pSvuid, pSvgid, pEmul, pRlimRssCur, pCpuid, pVmMapSize, pTid, pRtableid, pPledge, pName)
+public class KinfoProc {
+    public var pForw: ULong = 0uL
 
-    override fun toString(): String = "KinfoProc(pForw=$pForw, pBack=$pBack, pPaddr=$pPaddr, pAddr=$pAddr, pFd=$pFd, pStats=$pStats, pLimit=$pLimit, pVmspace=$pVmspace, pSigacts=$pSigacts, pSess=$pSess, pTsess=$pTsess, pRu=$pRu, pEflag=$pEflag, pExitsig=$pExitsig, pFlag=$pFlag, pPid=$pPid, pPpid=$pPpid, pSid=$pSid, pPgid=$pPgid, pTpgid=$pTpgid, pUid=$pUid, pRuid=$pRuid, pGid=$pGid, pRgid=$pRgid, pGroups=$pGroups, pNgroups=$pNgroups, pJobc=$pJobc, pTdev=$pTdev, pEstcpu=$pEstcpu, pRtimeSec=$pRtimeSec, pRtimeUsec=$pRtimeUsec, pCpticks=$pCpticks, pPctcpu=$pPctcpu, pSwtime=$pSwtime, pSlptime=$pSlptime, pSchedflags=$pSchedflags, pUticks=$pUticks, pSticks=$pSticks, pIticks=$pIticks, pTracep=$pTracep, pTraceflag=$pTraceflag, pHoldcnt=$pHoldcnt, pSiglist=$pSiglist, pSigmask=$pSigmask, pSigignore=$pSigignore, pSigcatch=$pSigcatch, pStat=$pStat, pPriority=$pPriority, pUsrpri=$pUsrpri, pNice=$pNice, pXstat=$pXstat, pSpare=$pSpare, pComm=$pComm, pWmesg=$pWmesg, pWchan=$pWchan, pLogin=$pLogin, pVmRssize=$pVmRssize, pVmTsize=$pVmTsize, pVmDsize=$pVmDsize, pVmSsize=$pVmSsize, pUvalid=$pUvalid, pUstartSec=$pUstartSec, pUstartUsec=$pUstartUsec, pUutimeSec=$pUutimeSec, pUutimeUsec=$pUutimeUsec, pUstimeSec=$pUstimeSec, pUstimeUsec=$pUstimeUsec, pUruMaxrss=$pUruMaxrss, pUruIxrss=$pUruIxrss, pUruIdrss=$pUruIdrss, pUruIsrss=$pUruIsrss, pUruMinflt=$pUruMinflt, pUruMajflt=$pUruMajflt, pUruNswap=$pUruNswap, pUruInblock=$pUruInblock, pUruOublock=$pUruOublock, pUruMsgsnd=$pUruMsgsnd, pUruMsgrcv=$pUruMsgrcv, pUruNsignals=$pUruNsignals, pUruNvcsw=$pUruNvcsw, pUruNivcsw=$pUruNivcsw, pUctimeSec=$pUctimeSec, pUctimeUsec=$pUctimeUsec, pPsflags=$pPsflags, pAcflag=$pAcflag, pSvuid=$pSvuid, pSvgid=$pSvgid, pEmul=$pEmul, pRlimRssCur=$pRlimRssCur, pCpuid=$pCpuid, pVmMapSize=$pVmMapSize, pTid=$pTid, pRtableid=$pRtableid, pPledge=$pPledge, pName=$pName)"
+    public var pBack: ULong = 0uL
+
+    public var pPaddr: ULong = 0uL
+
+    public var pAddr: ULong = 0uL
+
+    public var pFd: ULong = 0uL
+
+    public var pStats: ULong = 0uL
+
+    public var pLimit: ULong = 0uL
+
+    public var pVmspace: ULong = 0uL
+
+    public var pSigacts: ULong = 0uL
+
+    public var pSess: ULong = 0uL
+
+    public var pTsess: ULong = 0uL
+
+    public var pRu: ULong = 0uL
+
+    public var pEflag: Int = 0
+
+    public var pExitsig: Int = 0
+
+    public var pFlag: Int = 0
+
+    public var pPid: Int = 0
+
+    public var pPpid: Int = 0
+
+    public var pSid: Int = 0
+
+    public var pPgid: Int = 0
+
+    public var pTpgid: Int = 0
+
+    public var pUid: UInt = 0u
+
+    public var pRuid: UInt = 0u
+
+    public var pGid: UInt = 0u
+
+    public var pRgid: UInt = 0u
+
+    public var pGroups: UIntArray = UIntArray(KI_NGROUPS)
+
+    public var pNgroups: Short = 0
+
+    public var pJobc: Short = 0
+
+    public var pTdev: UInt = 0u
+
+    public var pEstcpu: UInt = 0u
+
+    public var pRtimeSec: UInt = 0u
+
+    public var pRtimeUsec: UInt = 0u
+
+    public var pCpticks: Int = 0
+
+    public var pPctcpu: UInt = 0u
+
+    public var pSwtime: UInt = 0u
+
+    public var pSlptime: UInt = 0u
+
+    public var pSchedflags: Int = 0
+
+    public var pUticks: ULong = 0uL
+
+    public var pSticks: ULong = 0uL
+
+    public var pIticks: ULong = 0uL
+
+    public var pTracep: ULong = 0uL
+
+    public var pTraceflag: Int = 0
+
+    public var pHoldcnt: Int = 0
+
+    public var pSiglist: Int = 0
+
+    public var pSigmask: UInt = 0u
+
+    public var pSigignore: UInt = 0u
+
+    public var pSigcatch: UInt = 0u
+
+    public var pStat: Byte = 0
+
+    public var pPriority: UByte = 0u
+
+    public var pUsrpri: UByte = 0u
+
+    public var pNice: UByte = 0u
+
+    public var pXstat: UShort = 0u
+
+    public var pSpare: UShort = 0u
+
+    public var pComm: UByteArray = UByteArray(KI_MAXCOMLEN)
+
+    public var pWmesg: UByteArray = UByteArray(KI_WMESGLEN)
+
+    public var pWchan: ULong = 0uL
+
+    public var pLogin: UByteArray = UByteArray(KI_MAXLOGNAME)
+
+    public var pVmRssize: Int = 0
+
+    public var pVmTsize: Int = 0
+
+    public var pVmDsize: Int = 0
+
+    public var pVmSsize: Int = 0
+
+    public var pUvalid: Long = 0L
+
+    public var pUstartSec: ULong = 0uL
+
+    public var pUstartUsec: UInt = 0u
+
+    public var pUutimeSec: UInt = 0u
+
+    public var pUutimeUsec: UInt = 0u
+
+    public var pUstimeSec: UInt = 0u
+
+    public var pUstimeUsec: UInt = 0u
+
+    public var pUruMaxrss: ULong = 0uL
+
+    public var pUruIxrss: ULong = 0uL
+
+    public var pUruIdrss: ULong = 0uL
+
+    public var pUruIsrss: ULong = 0uL
+
+    public var pUruMinflt: ULong = 0uL
+
+    public var pUruMajflt: ULong = 0uL
+
+    public var pUruNswap: ULong = 0uL
+
+    public var pUruInblock: ULong = 0uL
+
+    public var pUruOublock: ULong = 0uL
+
+    public var pUruMsgsnd: ULong = 0uL
+
+    public var pUruMsgrcv: ULong = 0uL
+
+    public var pUruNsignals: ULong = 0uL
+
+    public var pUruNvcsw: ULong = 0uL
+
+    public var pUruNivcsw: ULong = 0uL
+
+    public var pUctimeSec: UInt = 0u
+
+    public var pUctimeUsec: UInt = 0u
+
+    public var pPsflags: UInt = 0u
+
+    public var pAcflag: UInt = 0u
+
+    public var pSvuid: UInt = 0u
+
+    public var pSvgid: UInt = 0u
+
+    public var pEmul: UByteArray = UByteArray(KI_EMULNAMELEN)
+
+    public var pRlimRssCur: ULong = 0uL
+
+    public var pCpuid: ULong = 0uL
+
+    public var pVmMapSize: ULong = 0uL
+
+    public var pTid: Int = 0
+
+    public var pRtableid: UInt = 0u
+
+    public var pPledge: ULong = 0uL
+
+    public var pName: UByteArray = UByteArray(KI_MAXCOMLEN)
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<KinfoProc> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "KinfoProc",
-                    fields =
-                        listOf(
-                            FieldSpec("pForw", 8L, 8L),
-                            FieldSpec("pBack", 8L, 8L),
-                            FieldSpec("pPaddr", 8L, 8L),
-                            FieldSpec("pAddr", 8L, 8L),
-                            FieldSpec("pFd", 8L, 8L),
-                            FieldSpec("pStats", 8L, 8L),
-                            FieldSpec("pLimit", 8L, 8L),
-                            FieldSpec("pVmspace", 8L, 8L),
-                            FieldSpec("pSigacts", 8L, 8L),
-                            FieldSpec("pSess", 8L, 8L),
-                            FieldSpec("pTsess", 8L, 8L),
-                            FieldSpec("pRu", 8L, 8L),
-                            FieldSpec("pEflag", 4L, 4L),
-                            FieldSpec("pExitsig", 4L, 4L),
-                            FieldSpec("pFlag", 4L, 4L),
-                            FieldSpec("pPid", 4L, 4L),
-                            FieldSpec("pPpid", 4L, 4L),
-                            FieldSpec("pSid", 4L, 4L),
-                            FieldSpec("pPgid", 4L, 4L),
-                            FieldSpec("pTpgid", 4L, 4L),
-                            FieldSpec("pUid", 4L, 4L),
-                            FieldSpec("pRuid", 4L, 4L),
-                            FieldSpec("pGid", 4L, 4L),
-                            FieldSpec("pRgid", 4L, 4L),
-                            FieldSpec("pGroups", ((KI_NGROUPS).toLong() * (PrimitiveLayouts.U32).strideBytes), 4L),
-                            FieldSpec("pNgroups", 2L, 2L),
-                            FieldSpec("pJobc", 2L, 2L),
-                            FieldSpec("pTdev", 4L, 4L),
-                            FieldSpec("pEstcpu", 4L, 4L),
-                            FieldSpec("pRtimeSec", 4L, 4L),
-                            FieldSpec("pRtimeUsec", 4L, 4L),
-                            FieldSpec("pCpticks", 4L, 4L),
-                            FieldSpec("pPctcpu", 4L, 4L),
-                            FieldSpec("pSwtime", 4L, 4L),
-                            FieldSpec("pSlptime", 4L, 4L),
-                            FieldSpec("pSchedflags", 4L, 4L),
-                            FieldSpec("pUticks", 8L, 8L),
-                            FieldSpec("pSticks", 8L, 8L),
-                            FieldSpec("pIticks", 8L, 8L),
-                            FieldSpec("pTracep", 8L, 8L),
-                            FieldSpec("pTraceflag", 4L, 4L),
-                            FieldSpec("pHoldcnt", 4L, 4L),
-                            FieldSpec("pSiglist", 4L, 4L),
-                            FieldSpec("pSigmask", 4L, 4L),
-                            FieldSpec("pSigignore", 4L, 4L),
-                            FieldSpec("pSigcatch", 4L, 4L),
-                            FieldSpec("pStat", 1L, 1L),
-                            FieldSpec("pPriority", 1L, 1L),
-                            FieldSpec("pUsrpri", 1L, 1L),
-                            FieldSpec("pNice", 1L, 1L),
-                            FieldSpec("pXstat", 2L, 2L),
-                            FieldSpec("pSpare", 2L, 2L),
-                            FieldSpec("pComm", ((KI_MAXCOMLEN).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                            FieldSpec("pWmesg", ((KI_WMESGLEN).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                            FieldSpec("pWchan", 8L, 8L),
-                            FieldSpec("pLogin", ((KI_MAXLOGNAME).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                            FieldSpec("pVmRssize", 4L, 4L),
-                            FieldSpec("pVmTsize", 4L, 4L),
-                            FieldSpec("pVmDsize", 4L, 4L),
-                            FieldSpec("pVmSsize", 4L, 4L),
-                            FieldSpec("pUvalid", 8L, 8L),
-                            FieldSpec("pUstartSec", 8L, 8L),
-                            FieldSpec("pUstartUsec", 4L, 4L),
-                            FieldSpec("pUutimeSec", 4L, 4L),
-                            FieldSpec("pUutimeUsec", 4L, 4L),
-                            FieldSpec("pUstimeSec", 4L, 4L),
-                            FieldSpec("pUstimeUsec", 4L, 4L),
-                            FieldSpec("pUruMaxrss", 8L, 8L),
-                            FieldSpec("pUruIxrss", 8L, 8L),
-                            FieldSpec("pUruIdrss", 8L, 8L),
-                            FieldSpec("pUruIsrss", 8L, 8L),
-                            FieldSpec("pUruMinflt", 8L, 8L),
-                            FieldSpec("pUruMajflt", 8L, 8L),
-                            FieldSpec("pUruNswap", 8L, 8L),
-                            FieldSpec("pUruInblock", 8L, 8L),
-                            FieldSpec("pUruOublock", 8L, 8L),
-                            FieldSpec("pUruMsgsnd", 8L, 8L),
-                            FieldSpec("pUruMsgrcv", 8L, 8L),
-                            FieldSpec("pUruNsignals", 8L, 8L),
-                            FieldSpec("pUruNvcsw", 8L, 8L),
-                            FieldSpec("pUruNivcsw", 8L, 8L),
-                            FieldSpec("pUctimeSec", 4L, 4L),
-                            FieldSpec("pUctimeUsec", 4L, 4L),
-                            FieldSpec("pPsflags", 4L, 4L),
-                            FieldSpec("pAcflag", 4L, 4L),
-                            FieldSpec("pSvuid", 4L, 4L),
-                            FieldSpec("pSvgid", 4L, 4L),
-                            FieldSpec("pEmul", ((KI_EMULNAMELEN).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                            FieldSpec("pRlimRssCur", 8L, 8L),
-                            FieldSpec("pCpuid", 8L, 8L),
-                            FieldSpec("pVmMapSize", 8L, 8L),
-                            FieldSpec("pTid", 4L, 4L),
-                            FieldSpec("pRtableid", 4L, 4L),
-                            FieldSpec("pPledge", 8L, 8L),
-                            FieldSpec("pName", ((KI_MAXCOMLEN).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
-                    KinfoProc(
-                        (PrimitiveLayouts.U64).readNative(addr),
-                        (PrimitiveLayouts.U64).readNative(addr + 8L),
-                        (PrimitiveLayouts.U64).readNative(addr + 16L),
-                        (PrimitiveLayouts.U64).readNative(addr + 24L),
-                        (PrimitiveLayouts.U64).readNative(addr + 32L),
-                        (PrimitiveLayouts.U64).readNative(addr + 40L),
-                        (PrimitiveLayouts.U64).readNative(addr + 48L),
-                        (PrimitiveLayouts.U64).readNative(addr + 56L),
-                        (PrimitiveLayouts.U64).readNative(addr + 64L),
-                        (PrimitiveLayouts.U64).readNative(addr + 72L),
-                        (PrimitiveLayouts.U64).readNative(addr + 80L),
-                        (PrimitiveLayouts.U64).readNative(addr + 88L),
-                        (PrimitiveLayouts.I32).readNative(addr + 96L),
-                        (PrimitiveLayouts.I32).readNative(addr + 100L),
-                        (PrimitiveLayouts.I32).readNative(addr + 104L),
-                        (PrimitiveLayouts.I32).readNative(addr + 108L),
-                        (PrimitiveLayouts.I32).readNative(addr + 112L),
-                        (PrimitiveLayouts.I32).readNative(addr + 116L),
-                        (PrimitiveLayouts.I32).readNative(addr + 120L),
-                        (PrimitiveLayouts.I32).readNative(addr + 124L),
-                        (PrimitiveLayouts.U32).readNative(addr + 128L),
-                        (PrimitiveLayouts.U32).readNative(addr + 132L),
-                        (PrimitiveLayouts.U32).readNative(addr + 136L),
-                        (PrimitiveLayouts.U32).readNative(addr + 140L),
-                        (PrimitiveArrayLayouts.uIntArray(KI_NGROUPS)).readNative(addr + 144L),
-                        (PrimitiveLayouts.I16).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pNgroups")),
-                        (PrimitiveLayouts.I16).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pJobc")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pTdev")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pEstcpu")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pRtimeSec")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pRtimeUsec")),
-                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pCpticks")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pPctcpu")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pSwtime")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pSlptime")),
-                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pSchedflags")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUticks")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pSticks")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pIticks")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pTracep")),
-                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pTraceflag")),
-                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pHoldcnt")),
-                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pSiglist")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pSigmask")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pSigignore")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pSigcatch")),
-                        (PrimitiveLayouts.I8).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pStat")),
-                        (PrimitiveLayouts.U8).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pPriority")),
-                        (PrimitiveLayouts.U8).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUsrpri")),
-                        (PrimitiveLayouts.U8).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pNice")),
-                        (PrimitiveLayouts.U16).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pXstat")),
-                        (PrimitiveLayouts.U16).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pSpare")),
-                        (PrimitiveArrayLayouts.uByteArray(KI_MAXCOMLEN)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pComm")),
-                        (PrimitiveArrayLayouts.uByteArray(KI_WMESGLEN)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pWmesg")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pWchan")),
-                        (PrimitiveArrayLayouts.uByteArray(KI_MAXLOGNAME)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pLogin")),
-                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pVmRssize")),
-                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pVmTsize")),
-                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pVmDsize")),
-                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pVmSsize")),
-                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUvalid")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUstartSec")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUstartUsec")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUutimeSec")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUutimeUsec")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUstimeSec")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUstimeUsec")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruMaxrss")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruIxrss")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruIdrss")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruIsrss")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruMinflt")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruMajflt")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruNswap")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruInblock")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruOublock")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruMsgsnd")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruMsgrcv")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruNsignals")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruNvcsw")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruNivcsw")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUctimeSec")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUctimeUsec")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pPsflags")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pAcflag")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pSvuid")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pSvgid")),
-                        (PrimitiveArrayLayouts.uByteArray(KI_EMULNAMELEN)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pEmul")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pRlimRssCur")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pCpuid")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pVmMapSize")),
-                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pTid")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pRtableid")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pPledge")),
-                        (PrimitiveArrayLayouts.uByteArray(KI_MAXCOMLEN)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pName")),
-                    )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.U64).writeNative(addr, value.pForw)
-                    (PrimitiveLayouts.U64).writeNative(addr + 8L, value.pBack)
-                    (PrimitiveLayouts.U64).writeNative(addr + 16L, value.pPaddr)
-                    (PrimitiveLayouts.U64).writeNative(addr + 24L, value.pAddr)
-                    (PrimitiveLayouts.U64).writeNative(addr + 32L, value.pFd)
-                    (PrimitiveLayouts.U64).writeNative(addr + 40L, value.pStats)
-                    (PrimitiveLayouts.U64).writeNative(addr + 48L, value.pLimit)
-                    (PrimitiveLayouts.U64).writeNative(addr + 56L, value.pVmspace)
-                    (PrimitiveLayouts.U64).writeNative(addr + 64L, value.pSigacts)
-                    (PrimitiveLayouts.U64).writeNative(addr + 72L, value.pSess)
-                    (PrimitiveLayouts.U64).writeNative(addr + 80L, value.pTsess)
-                    (PrimitiveLayouts.U64).writeNative(addr + 88L, value.pRu)
-                    (PrimitiveLayouts.I32).writeNative(addr + 96L, value.pEflag)
-                    (PrimitiveLayouts.I32).writeNative(addr + 100L, value.pExitsig)
-                    (PrimitiveLayouts.I32).writeNative(addr + 104L, value.pFlag)
-                    (PrimitiveLayouts.I32).writeNative(addr + 108L, value.pPid)
-                    (PrimitiveLayouts.I32).writeNative(addr + 112L, value.pPpid)
-                    (PrimitiveLayouts.I32).writeNative(addr + 116L, value.pSid)
-                    (PrimitiveLayouts.I32).writeNative(addr + 120L, value.pPgid)
-                    (PrimitiveLayouts.I32).writeNative(addr + 124L, value.pTpgid)
-                    (PrimitiveLayouts.U32).writeNative(addr + 128L, value.pUid)
-                    (PrimitiveLayouts.U32).writeNative(addr + 132L, value.pRuid)
-                    (PrimitiveLayouts.U32).writeNative(addr + 136L, value.pGid)
-                    (PrimitiveLayouts.U32).writeNative(addr + 140L, value.pRgid)
-                    (PrimitiveArrayLayouts.uIntArray(KI_NGROUPS)).writeNative(addr + 144L, value.pGroups)
-                    (PrimitiveLayouts.I16).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pNgroups"), value.pNgroups)
-                    (PrimitiveLayouts.I16).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pJobc"), value.pJobc)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pTdev"), value.pTdev)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pEstcpu"), value.pEstcpu)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pRtimeSec"), value.pRtimeSec)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pRtimeUsec"), value.pRtimeUsec)
-                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pCpticks"), value.pCpticks)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pPctcpu"), value.pPctcpu)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pSwtime"), value.pSwtime)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pSlptime"), value.pSlptime)
-                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pSchedflags"), value.pSchedflags)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUticks"), value.pUticks)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pSticks"), value.pSticks)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pIticks"), value.pIticks)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pTracep"), value.pTracep)
-                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pTraceflag"), value.pTraceflag)
-                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pHoldcnt"), value.pHoldcnt)
-                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pSiglist"), value.pSiglist)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pSigmask"), value.pSigmask)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pSigignore"), value.pSigignore)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pSigcatch"), value.pSigcatch)
-                    (PrimitiveLayouts.I8).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pStat"), value.pStat)
-                    (PrimitiveLayouts.U8).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pPriority"), value.pPriority)
-                    (PrimitiveLayouts.U8).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUsrpri"), value.pUsrpri)
-                    (PrimitiveLayouts.U8).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pNice"), value.pNice)
-                    (PrimitiveLayouts.U16).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pXstat"), value.pXstat)
-                    (PrimitiveLayouts.U16).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pSpare"), value.pSpare)
-                    (PrimitiveArrayLayouts.uByteArray(KI_MAXCOMLEN)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pComm"), value.pComm)
-                    (PrimitiveArrayLayouts.uByteArray(KI_WMESGLEN)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pWmesg"), value.pWmesg)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pWchan"), value.pWchan)
-                    (PrimitiveArrayLayouts.uByteArray(KI_MAXLOGNAME)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pLogin"), value.pLogin)
-                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pVmRssize"), value.pVmRssize)
-                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pVmTsize"), value.pVmTsize)
-                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pVmDsize"), value.pVmDsize)
-                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pVmSsize"), value.pVmSsize)
-                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUvalid"), value.pUvalid)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUstartSec"), value.pUstartSec)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUstartUsec"), value.pUstartUsec)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUutimeSec"), value.pUutimeSec)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUutimeUsec"), value.pUutimeUsec)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUstimeSec"), value.pUstimeSec)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUstimeUsec"), value.pUstimeUsec)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruMaxrss"), value.pUruMaxrss)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruIxrss"), value.pUruIxrss)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruIdrss"), value.pUruIdrss)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruIsrss"), value.pUruIsrss)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruMinflt"), value.pUruMinflt)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruMajflt"), value.pUruMajflt)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruNswap"), value.pUruNswap)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruInblock"), value.pUruInblock)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruOublock"), value.pUruOublock)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruMsgsnd"), value.pUruMsgsnd)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruMsgrcv"), value.pUruMsgrcv)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruNsignals"), value.pUruNsignals)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruNvcsw"), value.pUruNvcsw)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUruNivcsw"), value.pUruNivcsw)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUctimeSec"), value.pUctimeSec)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pUctimeUsec"), value.pUctimeUsec)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pPsflags"), value.pPsflags)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pAcflag"), value.pAcflag)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pSvuid"), value.pSvuid)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pSvgid"), value.pSvgid)
-                    (PrimitiveArrayLayouts.uByteArray(KI_EMULNAMELEN)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pEmul"), value.pEmul)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pRlimRssCur"), value.pRlimRssCur)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pCpuid"), value.pCpuid)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pVmMapSize"), value.pVmMapSize)
-                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pTid"), value.pTid)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pRtableid"), value.pRtableid)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pPledge"), value.pPledge)
-                    (PrimitiveArrayLayouts.uByteArray(KI_MAXCOMLEN)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pName"), value.pName)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<KinfoProc> = TYPE_LAYOUT
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<KinfoProc> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<KinfoProc> {
+                override val alignBytes: Long = 8L
+                private val off25: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((144L + ((KI_NGROUPS).toLong() * (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).strideBytes)), 2L)
+                private val off26: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off25 + 2L), 2L)
+                private val off27: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off26 + 2L), 4L)
+                private val off28: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off27 + 4L), 4L)
+                private val off29: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off28 + 4L), 4L)
+                private val off30: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off29 + 4L), 4L)
+                private val off31: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off30 + 4L), 4L)
+                private val off32: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off31 + 4L), 4L)
+                private val off33: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off32 + 4L), 4L)
+                private val off34: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off33 + 4L), 4L)
+                private val off35: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off34 + 4L), 4L)
+                private val off36: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off35 + 4L), 8L)
+                private val off37: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off36 + 8L), 8L)
+                private val off38: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off37 + 8L), 8L)
+                private val off39: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off38 + 8L), 8L)
+                private val off40: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off39 + 8L), 4L)
+                private val off41: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off40 + 4L), 4L)
+                private val off42: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off41 + 4L), 4L)
+                private val off43: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off42 + 4L), 4L)
+                private val off44: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off43 + 4L), 4L)
+                private val off45: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off44 + 4L), 4L)
+                private val off46: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off45 + 4L), 1L)
+                private val off47: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off46 + 1L), 1L)
+                private val off48: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off47 + 1L), 1L)
+                private val off49: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off48 + 1L), 1L)
+                private val off50: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off49 + 1L), 2L)
+                private val off51: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off50 + 2L), 2L)
+                private val off52: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off51 + 2L), 1L)
+                private val off53: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off52 + ((KI_MAXCOMLEN).toLong() * (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).strideBytes)), 1L)
+                private val off54: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off53 + ((KI_WMESGLEN).toLong() * (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).strideBytes)), 8L)
+                private val off55: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off54 + 8L), 1L)
+                private val off56: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off55 + ((KI_MAXLOGNAME).toLong() * (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).strideBytes)), 4L)
+                private val off57: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off56 + 4L), 4L)
+                private val off58: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off57 + 4L), 4L)
+                private val off59: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off58 + 4L), 4L)
+                private val off60: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off59 + 4L), 8L)
+                private val off61: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off60 + 8L), 8L)
+                private val off62: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off61 + 8L), 4L)
+                private val off63: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off62 + 4L), 4L)
+                private val off64: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off63 + 4L), 4L)
+                private val off65: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off64 + 4L), 4L)
+                private val off66: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off65 + 4L), 4L)
+                private val off67: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off66 + 4L), 8L)
+                private val off68: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off67 + 8L), 8L)
+                private val off69: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off68 + 8L), 8L)
+                private val off70: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off69 + 8L), 8L)
+                private val off71: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off70 + 8L), 8L)
+                private val off72: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off71 + 8L), 8L)
+                private val off73: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off72 + 8L), 8L)
+                private val off74: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off73 + 8L), 8L)
+                private val off75: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off74 + 8L), 8L)
+                private val off76: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off75 + 8L), 8L)
+                private val off77: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off76 + 8L), 8L)
+                private val off78: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off77 + 8L), 8L)
+                private val off79: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off78 + 8L), 8L)
+                private val off80: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off79 + 8L), 8L)
+                private val off81: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off80 + 8L), 4L)
+                private val off82: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off81 + 4L), 4L)
+                private val off83: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off82 + 4L), 4L)
+                private val off84: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off83 + 4L), 4L)
+                private val off85: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off84 + 4L), 4L)
+                private val off86: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off85 + 4L), 4L)
+                private val off87: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off86 + 4L), 1L)
+                private val off88: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off87 + ((KI_EMULNAMELEN).toLong() * (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).strideBytes)), 8L)
+                private val off89: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off88 + 8L), 8L)
+                private val off90: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off89 + 8L), 8L)
+                private val off91: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off90 + 8L), 4L)
+                private val off92: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off91 + 4L), 4L)
+                private val off93: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off92 + 4L), 8L)
+                private val off94: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off93 + 8L), 1L)
+                override val sizeBytes: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off94 + ((KI_MAXCOMLEN).toLong() * (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).strideBytes)), 8L)
+                override fun readNative(addr: Long): KinfoProc =
+                    KinfoProc().apply {
+                        this.pForw = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr)
+                        this.pBack = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 8L)
+                        this.pPaddr = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 16L)
+                        this.pAddr = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 24L)
+                        this.pFd = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 32L)
+                        this.pStats = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 40L)
+                        this.pLimit = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 48L)
+                        this.pVmspace = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 56L)
+                        this.pSigacts = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 64L)
+                        this.pSess = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 72L)
+                        this.pTsess = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 80L)
+                        this.pRu = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 88L)
+                        this.pEflag = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 96L)
+                        this.pExitsig = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 100L)
+                        this.pFlag = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 104L)
+                        this.pPid = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 108L)
+                        this.pPpid = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 112L)
+                        this.pSid = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 116L)
+                        this.pPgid = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 120L)
+                        this.pTpgid = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 124L)
+                        this.pUid = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 128L)
+                        this.pRuid = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 132L)
+                        this.pGid = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 136L)
+                        this.pRgid = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 140L)
+                        this.pGroups =
+                            (
+                                io.github.kotlinmania.rustlang.core.mem
+                                    .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32, (KI_NGROUPS))
+                            ).readNative(addr + 144L).toUIntArray()
+                        this.pNgroups = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I16).readNative(addr + off25)
+                        this.pJobc = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I16).readNative(addr + off26)
+                        this.pTdev = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + off27)
+                        this.pEstcpu = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + off28)
+                        this.pRtimeSec = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + off29)
+                        this.pRtimeUsec = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + off30)
+                        this.pCpticks = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + off31)
+                        this.pPctcpu = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + off32)
+                        this.pSwtime = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + off33)
+                        this.pSlptime = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + off34)
+                        this.pSchedflags = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + off35)
+                        this.pUticks = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + off36)
+                        this.pSticks = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + off37)
+                        this.pIticks = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + off38)
+                        this.pTracep = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + off39)
+                        this.pTraceflag = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + off40)
+                        this.pHoldcnt = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + off41)
+                        this.pSiglist = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + off42)
+                        this.pSigmask = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + off43)
+                        this.pSigignore = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + off44)
+                        this.pSigcatch = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + off45)
+                        this.pStat = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I8).readNative(addr + off46)
+                        this.pPriority = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + off47)
+                        this.pUsrpri = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + off48)
+                        this.pNice = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + off49)
+                        this.pXstat = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + off50)
+                        this.pSpare = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + off51)
+                        this.pComm =
+                            (
+                                io.github.kotlinmania.rustlang.core.mem
+                                    .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (KI_MAXCOMLEN))
+                            ).readNative(addr + off52).toUByteArray()
+                        this.pWmesg =
+                            (
+                                io.github.kotlinmania.rustlang.core.mem
+                                    .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (KI_WMESGLEN))
+                            ).readNative(addr + off53).toUByteArray()
+                        this.pWchan = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + off54)
+                        this.pLogin =
+                            (
+                                io.github.kotlinmania.rustlang.core.mem
+                                    .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (KI_MAXLOGNAME))
+                            ).readNative(addr + off55).toUByteArray()
+                        this.pVmRssize = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + off56)
+                        this.pVmTsize = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + off57)
+                        this.pVmDsize = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + off58)
+                        this.pVmSsize = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + off59)
+                        this.pUvalid = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr + off60)
+                        this.pUstartSec = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + off61)
+                        this.pUstartUsec = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + off62)
+                        this.pUutimeSec = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + off63)
+                        this.pUutimeUsec = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + off64)
+                        this.pUstimeSec = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + off65)
+                        this.pUstimeUsec = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + off66)
+                        this.pUruMaxrss = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + off67)
+                        this.pUruIxrss = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + off68)
+                        this.pUruIdrss = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + off69)
+                        this.pUruIsrss = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + off70)
+                        this.pUruMinflt = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + off71)
+                        this.pUruMajflt = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + off72)
+                        this.pUruNswap = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + off73)
+                        this.pUruInblock = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + off74)
+                        this.pUruOublock = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + off75)
+                        this.pUruMsgsnd = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + off76)
+                        this.pUruMsgrcv = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + off77)
+                        this.pUruNsignals = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + off78)
+                        this.pUruNvcsw = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + off79)
+                        this.pUruNivcsw = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + off80)
+                        this.pUctimeSec = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + off81)
+                        this.pUctimeUsec = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + off82)
+                        this.pPsflags = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + off83)
+                        this.pAcflag = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + off84)
+                        this.pSvuid = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + off85)
+                        this.pSvgid = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + off86)
+                        this.pEmul =
+                            (
+                                io.github.kotlinmania.rustlang.core.mem
+                                    .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (KI_EMULNAMELEN))
+                            ).readNative(addr + off87).toUByteArray()
+                        this.pRlimRssCur = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + off88)
+                        this.pCpuid = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + off89)
+                        this.pVmMapSize = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + off90)
+                        this.pTid = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + off91)
+                        this.pRtableid = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + off92)
+                        this.pPledge = (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + off93)
+                        this.pName =
+                            (
+                                io.github.kotlinmania.rustlang.core.mem
+                                    .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (KI_MAXCOMLEN))
+                            ).readNative(addr + off94).toUByteArray()
+                    }
+                override fun writeNative(addr: Long, value: KinfoProc) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr, value.pForw)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 8L, value.pBack)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 16L, value.pPaddr)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 24L, value.pAddr)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 32L, value.pFd)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 40L, value.pStats)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 48L, value.pLimit)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 56L, value.pVmspace)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 64L, value.pSigacts)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 72L, value.pSess)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 80L, value.pTsess)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 88L, value.pRu)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 96L, value.pEflag)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 100L, value.pExitsig)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 104L, value.pFlag)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 108L, value.pPid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 112L, value.pPpid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 116L, value.pSid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 120L, value.pPgid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 124L, value.pTpgid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 128L, value.pUid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 132L, value.pRuid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 136L, value.pGid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 140L, value.pRgid)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32, (KI_NGROUPS))
+                    ).writeNative(addr + 144L, value.pGroups.toList())
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I16).writeNative(addr + off25, value.pNgroups)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I16).writeNative(addr + off26, value.pJobc)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + off27, value.pTdev)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + off28, value.pEstcpu)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + off29, value.pRtimeSec)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + off30, value.pRtimeUsec)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + off31, value.pCpticks)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + off32, value.pPctcpu)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + off33, value.pSwtime)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + off34, value.pSlptime)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + off35, value.pSchedflags)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + off36, value.pUticks)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + off37, value.pSticks)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + off38, value.pIticks)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + off39, value.pTracep)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + off40, value.pTraceflag)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + off41, value.pHoldcnt)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + off42, value.pSiglist)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + off43, value.pSigmask)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + off44, value.pSigignore)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + off45, value.pSigcatch)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I8).writeNative(addr + off46, value.pStat)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + off47, value.pPriority)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + off48, value.pUsrpri)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + off49, value.pNice)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + off50, value.pXstat)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + off51, value.pSpare)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (KI_MAXCOMLEN))
+                    ).writeNative(addr + off52, value.pComm.toList())
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (KI_WMESGLEN))
+                    ).writeNative(addr + off53, value.pWmesg.toList())
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + off54, value.pWchan)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (KI_MAXLOGNAME))
+                    ).writeNative(addr + off55, value.pLogin.toList())
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + off56, value.pVmRssize)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + off57, value.pVmTsize)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + off58, value.pVmDsize)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + off59, value.pVmSsize)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr + off60, value.pUvalid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + off61, value.pUstartSec)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + off62, value.pUstartUsec)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + off63, value.pUutimeSec)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + off64, value.pUutimeUsec)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + off65, value.pUstimeSec)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + off66, value.pUstimeUsec)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + off67, value.pUruMaxrss)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + off68, value.pUruIxrss)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + off69, value.pUruIdrss)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + off70, value.pUruIsrss)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + off71, value.pUruMinflt)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + off72, value.pUruMajflt)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + off73, value.pUruNswap)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + off74, value.pUruInblock)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + off75, value.pUruOublock)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + off76, value.pUruMsgsnd)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + off77, value.pUruMsgrcv)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + off78, value.pUruNsignals)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + off79, value.pUruNvcsw)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + off80, value.pUruNivcsw)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + off81, value.pUctimeSec)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + off82, value.pUctimeUsec)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + off83, value.pPsflags)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + off84, value.pAcflag)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + off85, value.pSvuid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + off86, value.pSvgid)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (KI_EMULNAMELEN))
+                    ).writeNative(addr + off87, value.pEmul.toList())
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + off88, value.pRlimRssCur)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + off89, value.pCpuid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + off90, value.pVmMapSize)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + off91, value.pTid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + off92, value.pRtableid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + off93, value.pPledge)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (KI_MAXCOMLEN))
+                    ).writeNative(addr + off94, value.pName.toList())
+                }
+            }
     }
 }
 
-public open class KinfoVmentry(
-    public var kveStart: CUlong,
-    public var kveEnd: CUlong,
-    public var kveGuard: CUlong,
-    public var kveFspace: CUlong,
-    public var kveFspaceAugment: CUlong,
-    public var kveOffset: ULong,
-    public var kveWiredCount: CInt,
-    public var kveEtype: CInt,
-    public var kveProtection: CInt,
-    public var kveMaxProtection: CInt,
-    public var kveAdvice: CInt,
-    public var kveInheritance: CInt,
-    public var kveFlags: UByte,
+public data class KinfoVmentry(
+    public var kveStart: CUlong = 0uL,
+    public var kveEnd: CUlong = 0uL,
+    public var kveGuard: CUlong = 0uL,
+    public var kveFspace: CUlong = 0uL,
+    public var kveFspaceAugment: CUlong = 0uL,
+    public var kveOffset: ULong = 0uL,
+    public var kveWiredCount: CInt = 0,
+    public var kveEtype: CInt = 0,
+    public var kveProtection: CInt = 0,
+    public var kveMaxProtection: CInt = 0,
+    public var kveAdvice: CInt = 0,
+    public var kveInheritance: CInt = 0,
+    public var kveFlags: UByte = 0u,
 ) {
-    public open fun clone(): KinfoVmentry = KinfoVmentry(kveStart, kveEnd, kveGuard, kveFspace, kveFspaceAugment, kveOffset, kveWiredCount, kveEtype, kveProtection, kveMaxProtection, kveAdvice, kveInheritance, kveFlags)
-
-    override fun toString(): String = "KinfoVmentry(kveStart=$kveStart, kveEnd=$kveEnd, kveGuard=$kveGuard, kveFspace=$kveFspace, kveFspaceAugment=$kveFspaceAugment, kveOffset=$kveOffset, kveWiredCount=$kveWiredCount, kveEtype=$kveEtype, kveProtection=$kveProtection, kveMaxProtection=$kveMaxProtection, kveAdvice=$kveAdvice, kveInheritance=$kveInheritance, kveFlags=$kveFlags)"
-
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<KinfoVmentry> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "KinfoVmentry",
-                    fields =
-                        listOf(
-                            FieldSpec("kveStart", 8L, 8L),
-                            FieldSpec("kveEnd", 8L, 8L),
-                            FieldSpec("kveGuard", 8L, 8L),
-                            FieldSpec("kveFspace", 8L, 8L),
-                            FieldSpec("kveFspaceAugment", 8L, 8L),
-                            FieldSpec("kveOffset", 8L, 8L),
-                            FieldSpec("kveWiredCount", 4L, 4L),
-                            FieldSpec("kveEtype", 4L, 4L),
-                            FieldSpec("kveProtection", 4L, 4L),
-                            FieldSpec("kveMaxProtection", 4L, 4L),
-                            FieldSpec("kveAdvice", 4L, 4L),
-                            FieldSpec("kveInheritance", 4L, 4L),
-                            FieldSpec("kveFlags", 1L, 1L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<KinfoVmentry> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<KinfoVmentry> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 80L
+                override fun readNative(addr: Long): KinfoVmentry =
                     KinfoVmentry(
-                        (PrimitiveLayouts.U64).readNative(addr),
-                        (PrimitiveLayouts.U64).readNative(addr + 8L),
-                        (PrimitiveLayouts.U64).readNative(addr + 16L),
-                        (PrimitiveLayouts.U64).readNative(addr + 24L),
-                        (PrimitiveLayouts.U64).readNative(addr + 32L),
-                        (PrimitiveLayouts.U64).readNative(addr + 40L),
-                        (PrimitiveLayouts.I32).readNative(addr + 48L),
-                        (PrimitiveLayouts.I32).readNative(addr + 52L),
-                        (PrimitiveLayouts.I32).readNative(addr + 56L),
-                        (PrimitiveLayouts.I32).readNative(addr + 60L),
-                        (PrimitiveLayouts.I32).readNative(addr + 64L),
-                        (PrimitiveLayouts.I32).readNative(addr + 68L),
-                        (PrimitiveLayouts.U8).readNative(addr + 72L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 8L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 16L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 24L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 32L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr + 40L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 48L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 52L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 56L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 60L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 64L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 68L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 72L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.U64).writeNative(addr, value.kveStart)
-                    (PrimitiveLayouts.U64).writeNative(addr + 8L, value.kveEnd)
-                    (PrimitiveLayouts.U64).writeNative(addr + 16L, value.kveGuard)
-                    (PrimitiveLayouts.U64).writeNative(addr + 24L, value.kveFspace)
-                    (PrimitiveLayouts.U64).writeNative(addr + 32L, value.kveFspaceAugment)
-                    (PrimitiveLayouts.U64).writeNative(addr + 40L, value.kveOffset)
-                    (PrimitiveLayouts.I32).writeNative(addr + 48L, value.kveWiredCount)
-                    (PrimitiveLayouts.I32).writeNative(addr + 52L, value.kveEtype)
-                    (PrimitiveLayouts.I32).writeNative(addr + 56L, value.kveProtection)
-                    (PrimitiveLayouts.I32).writeNative(addr + 60L, value.kveMaxProtection)
-                    (PrimitiveLayouts.I32).writeNative(addr + 64L, value.kveAdvice)
-                    (PrimitiveLayouts.I32).writeNative(addr + 68L, value.kveInheritance)
-                    (PrimitiveLayouts.U8).writeNative(addr + 72L, value.kveFlags)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<KinfoVmentry> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: KinfoVmentry) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr, value.kveStart)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 8L, value.kveEnd)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 16L, value.kveGuard)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 24L, value.kveFspace)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 32L, value.kveFspaceAugment)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr + 40L, value.kveOffset)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 48L, value.kveWiredCount)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 52L, value.kveEtype)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 56L, value.kveProtection)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 60L, value.kveMaxProtection)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 64L, value.kveAdvice)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 68L, value.kveInheritance)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 72L, value.kveFlags)
+                }
+            }
     }
 }
 
-public open class PtraceState(
-    public var peReportEvent: CInt,
-    public var peOtherPid: PidT,
-    public var peTid: PidT,
+public data class PtraceState(
+    public var peReportEvent: CInt = 0,
+    public var peOtherPid: PidT = 0,
+    public var peTid: PidT = 0,
 ) {
-    public open fun clone(): PtraceState = PtraceState(peReportEvent, peOtherPid, peTid)
-
-    override fun toString(): String = "PtraceState(peReportEvent=$peReportEvent, peOtherPid=$peOtherPid, peTid=$peTid)"
-
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<PtraceState> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "PtraceState",
-                    fields =
-                        listOf(
-                            FieldSpec("peReportEvent", 4L, 4L),
-                            FieldSpec("peOtherPid", 4L, 4L),
-                            FieldSpec("peTid", 4L, 4L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<PtraceState> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<PtraceState> {
+                override val alignBytes: Long = 4L
+                override val sizeBytes: Long = 12L
+                override fun readNative(addr: Long): PtraceState =
                     PtraceState(
-                        (PrimitiveLayouts.I32).readNative(addr),
-                        (PrimitiveLayouts.I32).readNative(addr + 4L),
-                        (PrimitiveLayouts.I32).readNative(addr + 8L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 4L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 8L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.I32).writeNative(addr, value.peReportEvent)
-                    (PrimitiveLayouts.I32).writeNative(addr + 4L, value.peOtherPid)
-                    (PrimitiveLayouts.I32).writeNative(addr + 8L, value.peTid)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<PtraceState> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: PtraceState) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr, value.peReportEvent)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 4L, value.peOtherPid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 8L, value.peTid)
+                }
+            }
     }
 }
 
-public open class PtraceThreadState(
-    public var ptsTid: PidT,
-    public var ptsName: UByteArray,
+public data class PtraceThreadState(
+    public var ptsTid: PidT = 0,
+    public var ptsName: UByteArray = UByteArray(PT_PTS_NAMELEN),
 ) {
-    public open fun clone(): PtraceThreadState = PtraceThreadState(ptsTid, ptsName)
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is PtraceThreadState) return false
+        if (this.ptsTid != other.ptsTid) return false
+        if (!this.ptsName.contentEquals(other.ptsName)) return false
+        return true
+    }
 
-    override fun toString(): String = "PtraceThreadState(ptsTid=$ptsTid, ptsName=$ptsName)"
+    override fun hashCode(): Int {
+        var result = this.ptsTid.hashCode()
+        result = 31 * result + this.ptsName.contentHashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<PtraceThreadState> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "PtraceThreadState",
-                    fields =
-                        listOf(
-                            FieldSpec("ptsTid", 4L, 4L),
-                            FieldSpec("ptsName", ((PT_PTS_NAMELEN).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<PtraceThreadState> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<PtraceThreadState> {
+                override val alignBytes: Long = 4L
+                override val sizeBytes: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((4L + ((PT_PTS_NAMELEN).toLong() * (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).strideBytes)), 4L)
+                override fun readNative(addr: Long): PtraceThreadState =
                     PtraceThreadState(
-                        (PrimitiveLayouts.I32).readNative(addr),
-                        (PrimitiveArrayLayouts.uByteArray(PT_PTS_NAMELEN)).readNative(addr + 4L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem
+                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (PT_PTS_NAMELEN))
+                        ).readNative(addr + 4L).toUByteArray(),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.I32).writeNative(addr, value.ptsTid)
-                    (PrimitiveArrayLayouts.uByteArray(PT_PTS_NAMELEN)).writeNative(addr + 4L, value.ptsName)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<PtraceThreadState> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: PtraceThreadState) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr, value.ptsTid)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (PT_PTS_NAMELEN))
+                    ).writeNative(addr + 4L, value.ptsName.toList())
+                }
+            }
     }
 }
 
 // search.h
-public open class Entry internal constructor(
+public class Entry internal constructor(
     keyCtorArg: MutPtr,
     dataCtorArg: MutPtr,
 ) {
@@ -3077,39 +3569,62 @@ public open class Entry internal constructor(
     public var data: MutPtr = dataCtorArg
         internal set
 
-    public open fun clone(): Entry = Entry(key, data)
+    public constructor() : this(
+        keyCtorArg = MutPtr(0L),
+        dataCtorArg = MutPtr(0L),
+    )
 
-    override fun toString(): String = "Entry(key=$key, data=$data)"
+    public operator fun component1(): MutPtr = this.key
+
+    public operator fun component2(): MutPtr = this.data
+
+    public fun copy(key: MutPtr = this.key, data: MutPtr = this.data): Entry = Entry(keyCtorArg = key, dataCtorArg = data)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is Entry) return false
+        if (this.key != other.key) return false
+        if (this.data != other.data) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.key.hashCode()
+        result = 31 * result + this.data.hashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<Entry> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "Entry",
-                    fields =
-                        listOf(
-                            FieldSpec("key", 8L, 8L),
-                            FieldSpec("data", 8L, 8L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<Entry> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<Entry> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 16L
+                override fun readNative(addr: Long): Entry =
                     Entry(
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 8L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 8L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr, value.key)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 8L, value.data)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<Entry> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: Entry) {
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr, value.key)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 8L, value.data)
+                }
+            }
 
         public operator fun invoke(
-            key: MutPtr,
-            data: MutPtr,
+            key: MutPtr = MutPtr(0L),
+            data: MutPtr = MutPtr(0L),
         ): Entry =
             Entry(
                 keyCtorArg = key,
@@ -3118,880 +3633,809 @@ public open class Entry internal constructor(
     }
 }
 
-public open class Ifreq(
-    public var ifrName: UByteArray,
-    public var ifrIfru: CAnonymousIfrIfru,
+public data class Ifreq(
+    public var ifrName: UByteArray = UByteArray(IFNAMSIZ.toInt()),
+    public var ifrIfru: CAnonymousIfrIfru = CAnonymousIfrIfru(),
 ) {
-    public open fun clone(): Ifreq = Ifreq(ifrName, ifrIfru)
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is Ifreq) return false
+        if (!this.ifrName.contentEquals(other.ifrName)) return false
+        if (this.ifrIfru != other.ifrIfru) return false
+        return true
+    }
 
-    override fun toString(): String = "Ifreq(ifrName=$ifrName, ifrIfru=$ifrIfru)"
-
-    public companion object
+    override fun hashCode(): Int {
+        var result = this.ifrName.contentHashCode()
+        result = 31 * result + this.ifrIfru.hashCode()
+        return result
+    }
 }
 
-public open class TcpInfo(
-    public var tcpiState: UByte,
-    public var tcpiCaState: UByte,
-    public var tcpiRetransmits: UByte,
-    public var tcpiProbes: UByte,
-    public var tcpiBackoff: UByte,
-    public var tcpiOptions: UByte,
-    public var tcpiSndWscale: UByte,
-    public var tcpiRcvWscale: UByte,
-    public var tcpiRto: UInt,
-    public var tcpiAto: UInt,
-    public var tcpiSndMss: UInt,
-    public var tcpiRcvMss: UInt,
-    public var tcpiUnacked: UInt,
-    public var tcpiSacked: UInt,
-    public var tcpiLost: UInt,
-    public var tcpiRetrans: UInt,
-    public var tcpiFackets: UInt,
-    public var tcpiLastDataSent: UInt,
-    public var tcpiLastAckSent: UInt,
-    public var tcpiLastDataRecv: UInt,
-    public var tcpiLastAckRecv: UInt,
-    public var tcpiPmtu: UInt,
-    public var tcpiRcvSsthresh: UInt,
-    public var tcpiRtt: UInt,
-    public var tcpiRttvar: UInt,
-    public var tcpiSndSsthresh: UInt,
-    public var tcpiSndCwnd: UInt,
-    public var tcpiAdvmss: UInt,
-    public var tcpiReordering: UInt,
-    public var tcpiRcvRtt: UInt,
-    public var tcpiRcvSpace: UInt,
-    public var tcpiSndWnd: UInt,
-    public var tcpiSndNxt: UInt,
-    public var tcpiRcvNxt: UInt,
-    public var tcpiToeTid: UInt,
-    public var tcpiSndRexmitpack: UInt,
-    public var tcpiRcvOoopack: UInt,
-    public var tcpiSndZerowin: UInt,
-    public var tcpiRttmin: UInt,
-    public var tcpiMaxSndwnd: UInt,
-    public var tcpiRcvAdv: UInt,
-    public var tcpiRcvUp: UInt,
-    public var tcpiSndUna: UInt,
-    public var tcpiSndUp: UInt,
-    public var tcpiSndWl1: UInt,
-    public var tcpiSndWl2: UInt,
-    public var tcpiSndMax: UInt,
-    public var tcpiTsRecent: UInt,
-    public var tcpiTsRecentAge: UInt,
-    public var tcpiRfbufCnt: UInt,
-    public var tcpiRfbufTs: UInt,
-    public var tcpiSoRcvSbCc: UInt,
-    public var tcpiSoRcvSbHiwat: UInt,
-    public var tcpiSoRcvSbLowat: UInt,
-    public var tcpiSoRcvSbWat: UInt,
-    public var tcpiSoSndSbCc: UInt,
-    public var tcpiSoSndSbHiwat: UInt,
-    public var tcpiSoSndSbLowat: UInt,
-    public var tcpiSoSndSbWat: UInt,
+public class TcpInfo(
+    public var tcpiState: UByte = 0u,
+    public var tcpiCaState: UByte = 0u,
+    public var tcpiRetransmits: UByte = 0u,
+    public var tcpiProbes: UByte = 0u,
+    public var tcpiBackoff: UByte = 0u,
+    public var tcpiOptions: UByte = 0u,
+    public var tcpiSndWscale: UByte = 0u,
+    public var tcpiRcvWscale: UByte = 0u,
+    public var tcpiRto: UInt = 0u,
+    public var tcpiAto: UInt = 0u,
+    public var tcpiSndMss: UInt = 0u,
+    public var tcpiRcvMss: UInt = 0u,
+    public var tcpiUnacked: UInt = 0u,
+    public var tcpiSacked: UInt = 0u,
+    public var tcpiLost: UInt = 0u,
+    public var tcpiRetrans: UInt = 0u,
+    public var tcpiFackets: UInt = 0u,
+    public var tcpiLastDataSent: UInt = 0u,
+    public var tcpiLastAckSent: UInt = 0u,
+    public var tcpiLastDataRecv: UInt = 0u,
+    public var tcpiLastAckRecv: UInt = 0u,
+    public var tcpiPmtu: UInt = 0u,
+    public var tcpiRcvSsthresh: UInt = 0u,
+    public var tcpiRtt: UInt = 0u,
+    public var tcpiRttvar: UInt = 0u,
+    public var tcpiSndSsthresh: UInt = 0u,
+    public var tcpiSndCwnd: UInt = 0u,
+    public var tcpiAdvmss: UInt = 0u,
+    public var tcpiReordering: UInt = 0u,
+    public var tcpiRcvRtt: UInt = 0u,
+    public var tcpiRcvSpace: UInt = 0u,
+    public var tcpiSndWnd: UInt = 0u,
+    public var tcpiSndNxt: UInt = 0u,
+    public var tcpiRcvNxt: UInt = 0u,
+    public var tcpiToeTid: UInt = 0u,
+    public var tcpiSndRexmitpack: UInt = 0u,
+    public var tcpiRcvOoopack: UInt = 0u,
+    public var tcpiSndZerowin: UInt = 0u,
+    public var tcpiRttmin: UInt = 0u,
+    public var tcpiMaxSndwnd: UInt = 0u,
+    public var tcpiRcvAdv: UInt = 0u,
+    public var tcpiRcvUp: UInt = 0u,
+    public var tcpiSndUna: UInt = 0u,
+    public var tcpiSndUp: UInt = 0u,
+    public var tcpiSndWl1: UInt = 0u,
+    public var tcpiSndWl2: UInt = 0u,
+    public var tcpiSndMax: UInt = 0u,
+    public var tcpiTsRecent: UInt = 0u,
+    public var tcpiTsRecentAge: UInt = 0u,
+    public var tcpiRfbufCnt: UInt = 0u,
+    public var tcpiRfbufTs: UInt = 0u,
+    public var tcpiSoRcvSbCc: UInt = 0u,
+    public var tcpiSoRcvSbHiwat: UInt = 0u,
+    public var tcpiSoRcvSbLowat: UInt = 0u,
+    public var tcpiSoRcvSbWat: UInt = 0u,
+    public var tcpiSoSndSbCc: UInt = 0u,
+    public var tcpiSoSndSbHiwat: UInt = 0u,
+    public var tcpiSoSndSbLowat: UInt = 0u,
+    public var tcpiSoSndSbWat: UInt = 0u,
 ) {
-    public open fun clone(): TcpInfo = TcpInfo(tcpiState, tcpiCaState, tcpiRetransmits, tcpiProbes, tcpiBackoff, tcpiOptions, tcpiSndWscale, tcpiRcvWscale, tcpiRto, tcpiAto, tcpiSndMss, tcpiRcvMss, tcpiUnacked, tcpiSacked, tcpiLost, tcpiRetrans, tcpiFackets, tcpiLastDataSent, tcpiLastAckSent, tcpiLastDataRecv, tcpiLastAckRecv, tcpiPmtu, tcpiRcvSsthresh, tcpiRtt, tcpiRttvar, tcpiSndSsthresh, tcpiSndCwnd, tcpiAdvmss, tcpiReordering, tcpiRcvRtt, tcpiRcvSpace, tcpiSndWnd, tcpiSndNxt, tcpiRcvNxt, tcpiToeTid, tcpiSndRexmitpack, tcpiRcvOoopack, tcpiSndZerowin, tcpiRttmin, tcpiMaxSndwnd, tcpiRcvAdv, tcpiRcvUp, tcpiSndUna, tcpiSndUp, tcpiSndWl1, tcpiSndWl2, tcpiSndMax, tcpiTsRecent, tcpiTsRecentAge, tcpiRfbufCnt, tcpiRfbufTs, tcpiSoRcvSbCc, tcpiSoRcvSbHiwat, tcpiSoRcvSbLowat, tcpiSoRcvSbWat, tcpiSoSndSbCc, tcpiSoSndSbHiwat, tcpiSoSndSbLowat, tcpiSoSndSbWat)
-
-    override fun toString(): String = "TcpInfo(tcpiState=$tcpiState, tcpiCaState=$tcpiCaState, tcpiRetransmits=$tcpiRetransmits, tcpiProbes=$tcpiProbes, tcpiBackoff=$tcpiBackoff, tcpiOptions=$tcpiOptions, tcpiSndWscale=$tcpiSndWscale, tcpiRcvWscale=$tcpiRcvWscale, tcpiRto=$tcpiRto, tcpiAto=$tcpiAto, tcpiSndMss=$tcpiSndMss, tcpiRcvMss=$tcpiRcvMss, tcpiUnacked=$tcpiUnacked, tcpiSacked=$tcpiSacked, tcpiLost=$tcpiLost, tcpiRetrans=$tcpiRetrans, tcpiFackets=$tcpiFackets, tcpiLastDataSent=$tcpiLastDataSent, tcpiLastAckSent=$tcpiLastAckSent, tcpiLastDataRecv=$tcpiLastDataRecv, tcpiLastAckRecv=$tcpiLastAckRecv, tcpiPmtu=$tcpiPmtu, tcpiRcvSsthresh=$tcpiRcvSsthresh, tcpiRtt=$tcpiRtt, tcpiRttvar=$tcpiRttvar, tcpiSndSsthresh=$tcpiSndSsthresh, tcpiSndCwnd=$tcpiSndCwnd, tcpiAdvmss=$tcpiAdvmss, tcpiReordering=$tcpiReordering, tcpiRcvRtt=$tcpiRcvRtt, tcpiRcvSpace=$tcpiRcvSpace, tcpiSndWnd=$tcpiSndWnd, tcpiSndNxt=$tcpiSndNxt, tcpiRcvNxt=$tcpiRcvNxt, tcpiToeTid=$tcpiToeTid, tcpiSndRexmitpack=$tcpiSndRexmitpack, tcpiRcvOoopack=$tcpiRcvOoopack, tcpiSndZerowin=$tcpiSndZerowin, tcpiRttmin=$tcpiRttmin, tcpiMaxSndwnd=$tcpiMaxSndwnd, tcpiRcvAdv=$tcpiRcvAdv, tcpiRcvUp=$tcpiRcvUp, tcpiSndUna=$tcpiSndUna, tcpiSndUp=$tcpiSndUp, tcpiSndWl1=$tcpiSndWl1, tcpiSndWl2=$tcpiSndWl2, tcpiSndMax=$tcpiSndMax, tcpiTsRecent=$tcpiTsRecent, tcpiTsRecentAge=$tcpiTsRecentAge, tcpiRfbufCnt=$tcpiRfbufCnt, tcpiRfbufTs=$tcpiRfbufTs, tcpiSoRcvSbCc=$tcpiSoRcvSbCc, tcpiSoRcvSbHiwat=$tcpiSoRcvSbHiwat, tcpiSoRcvSbLowat=$tcpiSoRcvSbLowat, tcpiSoRcvSbWat=$tcpiSoRcvSbWat, tcpiSoSndSbCc=$tcpiSoSndSbCc, tcpiSoSndSbHiwat=$tcpiSoSndSbHiwat, tcpiSoSndSbLowat=$tcpiSoSndSbLowat, tcpiSoSndSbWat=$tcpiSoSndSbWat)"
-
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<TcpInfo> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "TcpInfo",
-                    fields =
-                        listOf(
-                            FieldSpec("tcpiState", 1L, 1L),
-                            FieldSpec("tcpiCaState", 1L, 1L),
-                            FieldSpec("tcpiRetransmits", 1L, 1L),
-                            FieldSpec("tcpiProbes", 1L, 1L),
-                            FieldSpec("tcpiBackoff", 1L, 1L),
-                            FieldSpec("tcpiOptions", 1L, 1L),
-                            FieldSpec("tcpiSndWscale", 1L, 1L),
-                            FieldSpec("tcpiRcvWscale", 1L, 1L),
-                            FieldSpec("tcpiRto", 4L, 4L),
-                            FieldSpec("tcpiAto", 4L, 4L),
-                            FieldSpec("tcpiSndMss", 4L, 4L),
-                            FieldSpec("tcpiRcvMss", 4L, 4L),
-                            FieldSpec("tcpiUnacked", 4L, 4L),
-                            FieldSpec("tcpiSacked", 4L, 4L),
-                            FieldSpec("tcpiLost", 4L, 4L),
-                            FieldSpec("tcpiRetrans", 4L, 4L),
-                            FieldSpec("tcpiFackets", 4L, 4L),
-                            FieldSpec("tcpiLastDataSent", 4L, 4L),
-                            FieldSpec("tcpiLastAckSent", 4L, 4L),
-                            FieldSpec("tcpiLastDataRecv", 4L, 4L),
-                            FieldSpec("tcpiLastAckRecv", 4L, 4L),
-                            FieldSpec("tcpiPmtu", 4L, 4L),
-                            FieldSpec("tcpiRcvSsthresh", 4L, 4L),
-                            FieldSpec("tcpiRtt", 4L, 4L),
-                            FieldSpec("tcpiRttvar", 4L, 4L),
-                            FieldSpec("tcpiSndSsthresh", 4L, 4L),
-                            FieldSpec("tcpiSndCwnd", 4L, 4L),
-                            FieldSpec("tcpiAdvmss", 4L, 4L),
-                            FieldSpec("tcpiReordering", 4L, 4L),
-                            FieldSpec("tcpiRcvRtt", 4L, 4L),
-                            FieldSpec("tcpiRcvSpace", 4L, 4L),
-                            FieldSpec("tcpiSndWnd", 4L, 4L),
-                            FieldSpec("tcpiSndNxt", 4L, 4L),
-                            FieldSpec("tcpiRcvNxt", 4L, 4L),
-                            FieldSpec("tcpiToeTid", 4L, 4L),
-                            FieldSpec("tcpiSndRexmitpack", 4L, 4L),
-                            FieldSpec("tcpiRcvOoopack", 4L, 4L),
-                            FieldSpec("tcpiSndZerowin", 4L, 4L),
-                            FieldSpec("tcpiRttmin", 4L, 4L),
-                            FieldSpec("tcpiMaxSndwnd", 4L, 4L),
-                            FieldSpec("tcpiRcvAdv", 4L, 4L),
-                            FieldSpec("tcpiRcvUp", 4L, 4L),
-                            FieldSpec("tcpiSndUna", 4L, 4L),
-                            FieldSpec("tcpiSndUp", 4L, 4L),
-                            FieldSpec("tcpiSndWl1", 4L, 4L),
-                            FieldSpec("tcpiSndWl2", 4L, 4L),
-                            FieldSpec("tcpiSndMax", 4L, 4L),
-                            FieldSpec("tcpiTsRecent", 4L, 4L),
-                            FieldSpec("tcpiTsRecentAge", 4L, 4L),
-                            FieldSpec("tcpiRfbufCnt", 4L, 4L),
-                            FieldSpec("tcpiRfbufTs", 4L, 4L),
-                            FieldSpec("tcpiSoRcvSbCc", 4L, 4L),
-                            FieldSpec("tcpiSoRcvSbHiwat", 4L, 4L),
-                            FieldSpec("tcpiSoRcvSbLowat", 4L, 4L),
-                            FieldSpec("tcpiSoRcvSbWat", 4L, 4L),
-                            FieldSpec("tcpiSoSndSbCc", 4L, 4L),
-                            FieldSpec("tcpiSoSndSbHiwat", 4L, 4L),
-                            FieldSpec("tcpiSoSndSbLowat", 4L, 4L),
-                            FieldSpec("tcpiSoSndSbWat", 4L, 4L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<TcpInfo> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<TcpInfo> {
+                override val alignBytes: Long = 4L
+                override val sizeBytes: Long = 212L
+                override fun readNative(addr: Long): TcpInfo =
                     TcpInfo(
-                        (PrimitiveLayouts.U8).readNative(addr),
-                        (PrimitiveLayouts.U8).readNative(addr + 1L),
-                        (PrimitiveLayouts.U8).readNative(addr + 2L),
-                        (PrimitiveLayouts.U8).readNative(addr + 3L),
-                        (PrimitiveLayouts.U8).readNative(addr + 4L),
-                        (PrimitiveLayouts.U8).readNative(addr + 5L),
-                        (PrimitiveLayouts.U8).readNative(addr + 6L),
-                        (PrimitiveLayouts.U8).readNative(addr + 7L),
-                        (PrimitiveLayouts.U32).readNative(addr + 8L),
-                        (PrimitiveLayouts.U32).readNative(addr + 12L),
-                        (PrimitiveLayouts.U32).readNative(addr + 16L),
-                        (PrimitiveLayouts.U32).readNative(addr + 20L),
-                        (PrimitiveLayouts.U32).readNative(addr + 24L),
-                        (PrimitiveLayouts.U32).readNative(addr + 28L),
-                        (PrimitiveLayouts.U32).readNative(addr + 32L),
-                        (PrimitiveLayouts.U32).readNative(addr + 36L),
-                        (PrimitiveLayouts.U32).readNative(addr + 40L),
-                        (PrimitiveLayouts.U32).readNative(addr + 44L),
-                        (PrimitiveLayouts.U32).readNative(addr + 48L),
-                        (PrimitiveLayouts.U32).readNative(addr + 52L),
-                        (PrimitiveLayouts.U32).readNative(addr + 56L),
-                        (PrimitiveLayouts.U32).readNative(addr + 60L),
-                        (PrimitiveLayouts.U32).readNative(addr + 64L),
-                        (PrimitiveLayouts.U32).readNative(addr + 68L),
-                        (PrimitiveLayouts.U32).readNative(addr + 72L),
-                        (PrimitiveLayouts.U32).readNative(addr + 76L),
-                        (PrimitiveLayouts.U32).readNative(addr + 80L),
-                        (PrimitiveLayouts.U32).readNative(addr + 84L),
-                        (PrimitiveLayouts.U32).readNative(addr + 88L),
-                        (PrimitiveLayouts.U32).readNative(addr + 92L),
-                        (PrimitiveLayouts.U32).readNative(addr + 96L),
-                        (PrimitiveLayouts.U32).readNative(addr + 100L),
-                        (PrimitiveLayouts.U32).readNative(addr + 104L),
-                        (PrimitiveLayouts.U32).readNative(addr + 108L),
-                        (PrimitiveLayouts.U32).readNative(addr + 112L),
-                        (PrimitiveLayouts.U32).readNative(addr + 116L),
-                        (PrimitiveLayouts.U32).readNative(addr + 120L),
-                        (PrimitiveLayouts.U32).readNative(addr + 124L),
-                        (PrimitiveLayouts.U32).readNative(addr + 128L),
-                        (PrimitiveLayouts.U32).readNative(addr + 132L),
-                        (PrimitiveLayouts.U32).readNative(addr + 136L),
-                        (PrimitiveLayouts.U32).readNative(addr + 140L),
-                        (PrimitiveLayouts.U32).readNative(addr + 144L),
-                        (PrimitiveLayouts.U32).readNative(addr + 148L),
-                        (PrimitiveLayouts.U32).readNative(addr + 152L),
-                        (PrimitiveLayouts.U32).readNative(addr + 156L),
-                        (PrimitiveLayouts.U32).readNative(addr + 160L),
-                        (PrimitiveLayouts.U32).readNative(addr + 164L),
-                        (PrimitiveLayouts.U32).readNative(addr + 168L),
-                        (PrimitiveLayouts.U32).readNative(addr + 172L),
-                        (PrimitiveLayouts.U32).readNative(addr + 176L),
-                        (PrimitiveLayouts.U32).readNative(addr + 180L),
-                        (PrimitiveLayouts.U32).readNative(addr + 184L),
-                        (PrimitiveLayouts.U32).readNative(addr + 188L),
-                        (PrimitiveLayouts.U32).readNative(addr + 192L),
-                        (PrimitiveLayouts.U32).readNative(addr + 196L),
-                        (PrimitiveLayouts.U32).readNative(addr + 200L),
-                        (PrimitiveLayouts.U32).readNative(addr + 204L),
-                        (PrimitiveLayouts.U32).readNative(addr + 208L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 1L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 2L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 3L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 4L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 5L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 6L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 7L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 8L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 12L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 16L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 20L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 24L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 28L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 32L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 36L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 40L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 44L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 48L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 52L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 56L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 60L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 64L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 68L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 72L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 76L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 80L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 84L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 88L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 92L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 96L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 100L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 104L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 108L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 112L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 116L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 120L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 124L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 128L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 132L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 136L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 140L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 144L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 148L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 152L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 156L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 160L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 164L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 168L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 172L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 176L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 180L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 184L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 188L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 192L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 196L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 200L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 204L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).readNative(addr + 208L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.U8).writeNative(addr, value.tcpiState)
-                    (PrimitiveLayouts.U8).writeNative(addr + 1L, value.tcpiCaState)
-                    (PrimitiveLayouts.U8).writeNative(addr + 2L, value.tcpiRetransmits)
-                    (PrimitiveLayouts.U8).writeNative(addr + 3L, value.tcpiProbes)
-                    (PrimitiveLayouts.U8).writeNative(addr + 4L, value.tcpiBackoff)
-                    (PrimitiveLayouts.U8).writeNative(addr + 5L, value.tcpiOptions)
-                    (PrimitiveLayouts.U8).writeNative(addr + 6L, value.tcpiSndWscale)
-                    (PrimitiveLayouts.U8).writeNative(addr + 7L, value.tcpiRcvWscale)
-                    (PrimitiveLayouts.U32).writeNative(addr + 8L, value.tcpiRto)
-                    (PrimitiveLayouts.U32).writeNative(addr + 12L, value.tcpiAto)
-                    (PrimitiveLayouts.U32).writeNative(addr + 16L, value.tcpiSndMss)
-                    (PrimitiveLayouts.U32).writeNative(addr + 20L, value.tcpiRcvMss)
-                    (PrimitiveLayouts.U32).writeNative(addr + 24L, value.tcpiUnacked)
-                    (PrimitiveLayouts.U32).writeNative(addr + 28L, value.tcpiSacked)
-                    (PrimitiveLayouts.U32).writeNative(addr + 32L, value.tcpiLost)
-                    (PrimitiveLayouts.U32).writeNative(addr + 36L, value.tcpiRetrans)
-                    (PrimitiveLayouts.U32).writeNative(addr + 40L, value.tcpiFackets)
-                    (PrimitiveLayouts.U32).writeNative(addr + 44L, value.tcpiLastDataSent)
-                    (PrimitiveLayouts.U32).writeNative(addr + 48L, value.tcpiLastAckSent)
-                    (PrimitiveLayouts.U32).writeNative(addr + 52L, value.tcpiLastDataRecv)
-                    (PrimitiveLayouts.U32).writeNative(addr + 56L, value.tcpiLastAckRecv)
-                    (PrimitiveLayouts.U32).writeNative(addr + 60L, value.tcpiPmtu)
-                    (PrimitiveLayouts.U32).writeNative(addr + 64L, value.tcpiRcvSsthresh)
-                    (PrimitiveLayouts.U32).writeNative(addr + 68L, value.tcpiRtt)
-                    (PrimitiveLayouts.U32).writeNative(addr + 72L, value.tcpiRttvar)
-                    (PrimitiveLayouts.U32).writeNative(addr + 76L, value.tcpiSndSsthresh)
-                    (PrimitiveLayouts.U32).writeNative(addr + 80L, value.tcpiSndCwnd)
-                    (PrimitiveLayouts.U32).writeNative(addr + 84L, value.tcpiAdvmss)
-                    (PrimitiveLayouts.U32).writeNative(addr + 88L, value.tcpiReordering)
-                    (PrimitiveLayouts.U32).writeNative(addr + 92L, value.tcpiRcvRtt)
-                    (PrimitiveLayouts.U32).writeNative(addr + 96L, value.tcpiRcvSpace)
-                    (PrimitiveLayouts.U32).writeNative(addr + 100L, value.tcpiSndWnd)
-                    (PrimitiveLayouts.U32).writeNative(addr + 104L, value.tcpiSndNxt)
-                    (PrimitiveLayouts.U32).writeNative(addr + 108L, value.tcpiRcvNxt)
-                    (PrimitiveLayouts.U32).writeNative(addr + 112L, value.tcpiToeTid)
-                    (PrimitiveLayouts.U32).writeNative(addr + 116L, value.tcpiSndRexmitpack)
-                    (PrimitiveLayouts.U32).writeNative(addr + 120L, value.tcpiRcvOoopack)
-                    (PrimitiveLayouts.U32).writeNative(addr + 124L, value.tcpiSndZerowin)
-                    (PrimitiveLayouts.U32).writeNative(addr + 128L, value.tcpiRttmin)
-                    (PrimitiveLayouts.U32).writeNative(addr + 132L, value.tcpiMaxSndwnd)
-                    (PrimitiveLayouts.U32).writeNative(addr + 136L, value.tcpiRcvAdv)
-                    (PrimitiveLayouts.U32).writeNative(addr + 140L, value.tcpiRcvUp)
-                    (PrimitiveLayouts.U32).writeNative(addr + 144L, value.tcpiSndUna)
-                    (PrimitiveLayouts.U32).writeNative(addr + 148L, value.tcpiSndUp)
-                    (PrimitiveLayouts.U32).writeNative(addr + 152L, value.tcpiSndWl1)
-                    (PrimitiveLayouts.U32).writeNative(addr + 156L, value.tcpiSndWl2)
-                    (PrimitiveLayouts.U32).writeNative(addr + 160L, value.tcpiSndMax)
-                    (PrimitiveLayouts.U32).writeNative(addr + 164L, value.tcpiTsRecent)
-                    (PrimitiveLayouts.U32).writeNative(addr + 168L, value.tcpiTsRecentAge)
-                    (PrimitiveLayouts.U32).writeNative(addr + 172L, value.tcpiRfbufCnt)
-                    (PrimitiveLayouts.U32).writeNative(addr + 176L, value.tcpiRfbufTs)
-                    (PrimitiveLayouts.U32).writeNative(addr + 180L, value.tcpiSoRcvSbCc)
-                    (PrimitiveLayouts.U32).writeNative(addr + 184L, value.tcpiSoRcvSbHiwat)
-                    (PrimitiveLayouts.U32).writeNative(addr + 188L, value.tcpiSoRcvSbLowat)
-                    (PrimitiveLayouts.U32).writeNative(addr + 192L, value.tcpiSoRcvSbWat)
-                    (PrimitiveLayouts.U32).writeNative(addr + 196L, value.tcpiSoSndSbCc)
-                    (PrimitiveLayouts.U32).writeNative(addr + 200L, value.tcpiSoSndSbHiwat)
-                    (PrimitiveLayouts.U32).writeNative(addr + 204L, value.tcpiSoSndSbLowat)
-                    (PrimitiveLayouts.U32).writeNative(addr + 208L, value.tcpiSoSndSbWat)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<TcpInfo> = TYPE_LAYOUT
-    }
-}
-
-public open class Dirent(
-    public var dFileno: InoT,
-    public var dOff: OffT,
-    public var dReclen: UShort,
-    public var dType: UByte,
-    public var dNamlen: UByte,
-    public var dPadding: UByteArray,
-    public var dName: UByteArray,
-) {
-    public open fun clone(): Dirent = Dirent(dFileno, dOff, dReclen, dType, dNamlen, dPadding, dName)
-
-    override fun toString(): String = "Dirent(dFileno=$dFileno, dOff=$dOff, dReclen=$dReclen, dType=$dType, dNamlen=$dNamlen, dPadding=$dPadding, dName=$dName)"
-
-    public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<Dirent> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "Dirent",
-                    fields =
-                        listOf(
-                            FieldSpec("dFileno", 8L, 8L),
-                            FieldSpec("dOff", 8L, 8L),
-                            FieldSpec("dReclen", 2L, 2L),
-                            FieldSpec("dType", 1L, 1L),
-                            FieldSpec("dNamlen", 1L, 1L),
-                            FieldSpec("dPadding", 4L, 1L),
-                            FieldSpec("dName", 256L, 1L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
-                    Dirent(
-                        (PrimitiveLayouts.U64).readNative(addr),
-                        (PrimitiveLayouts.I64).readNative(addr + 8L),
-                        (PrimitiveLayouts.U16).readNative(addr + 16L),
-                        (PrimitiveLayouts.U8).readNative(addr + 18L),
-                        (PrimitiveLayouts.U8).readNative(addr + 19L),
-                        (PrimitiveArrayLayouts.uByteArray(4)).readNative(addr + 20L),
-                        (PrimitiveArrayLayouts.uByteArray(256)).readNative(addr + 24L),
-                    )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.U64).writeNative(addr, value.dFileno)
-                    (PrimitiveLayouts.I64).writeNative(addr + 8L, value.dOff)
-                    (PrimitiveLayouts.U16).writeNative(addr + 16L, value.dReclen)
-                    (PrimitiveLayouts.U8).writeNative(addr + 18L, value.dType)
-                    (PrimitiveLayouts.U8).writeNative(addr + 19L, value.dNamlen)
-                    (PrimitiveArrayLayouts.uByteArray(4)).writeNative(addr + 20L, value.dPadding)
-                    (PrimitiveArrayLayouts.uByteArray(256)).writeNative(addr + 24L, value.dName)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<Dirent> = TYPE_LAYOUT
-    }
-}
-
-public open class SockaddrStorage(
-    public var ssLen: UByte,
-    public var ssFamily: SaFamilyT,
-    public var ssPad1: UByteArray,
-    public var ssPad2: Long,
-    public var ssPad3: UByteArray,
-) {
-    public open fun clone(): SockaddrStorage = SockaddrStorage(ssLen, ssFamily, ssPad1, ssPad2, ssPad3)
-
-    override fun toString(): String = "SockaddrStorage(ssLen=$ssLen, ssFamily=$ssFamily, ssPad1=$ssPad1, ssPad2=$ssPad2, ssPad3=$ssPad3)"
-
-    public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<SockaddrStorage> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "SockaddrStorage",
-                    fields =
-                        listOf(
-                            FieldSpec("ssLen", 1L, 1L),
-                            FieldSpec("ssFamily", 1L, 1L),
-                            FieldSpec("ssPad1", 6L, 1L),
-                            FieldSpec("ssPad2", 8L, 8L),
-                            FieldSpec("ssPad3", 240L, 1L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
-                    SockaddrStorage(
-                        (PrimitiveLayouts.U8).readNative(addr),
-                        (PrimitiveLayouts.U8).readNative(addr + 1L),
-                        (PrimitiveArrayLayouts.uByteArray(6)).readNative(addr + 2L),
-                        (PrimitiveLayouts.I64).readNative(addr + 8L),
-                        (PrimitiveArrayLayouts.uByteArray(240)).readNative(addr + 16L),
-                    )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.U8).writeNative(addr, value.ssLen)
-                    (PrimitiveLayouts.U8).writeNative(addr + 1L, value.ssFamily)
-                    (PrimitiveArrayLayouts.uByteArray(6)).writeNative(addr + 2L, value.ssPad1)
-                    (PrimitiveLayouts.I64).writeNative(addr + 8L, value.ssPad2)
-                    (PrimitiveArrayLayouts.uByteArray(240)).writeNative(addr + 16L, value.ssPad3)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<SockaddrStorage> = TYPE_LAYOUT
-    }
-}
-
-public open class SiginfoT(
-    public var siSigno: CInt,
-    internal var siCode: CInt,
-    internal var siErrno: CInt,
-    internal var siAddr: MutPtr,
-    public var pad: UByteArray,
-) {
-    public open fun clone(): SiginfoT = SiginfoT(siSigno, siCode, siErrno, siAddr, pad)
-
-    override fun toString(): String = "SiginfoT(siSigno=$siSigno, siCode=$siCode, siErrno=$siErrno, siAddr=$siAddr, pad=$pad)"
-
-    public open fun siAddr(): MutPtr = this.siAddr
-
-    public open fun siCode(): CInt = this.siCode
-
-    public open fun siErrno(): CInt = this.siErrno
-
-    public open fun siPid(): PidT {
-        open class SiginfoTimer(
-            public var siSigno: CInt,
-            public var siCode: CInt,
-            public var siErrno: CInt,
-            public var pad: IntArray,
-            public var pid: PidT,
-        )
-        fun localTypeLayoutL747C15(): StructTypeLayout<SiginfoTimer> {
-            val structLayout =
-                StructLayout.compute(
-                    name = "SiginfoTimer",
-                    fields =
-                        listOf(
-                            FieldSpec("siSigno", 4L, 4L),
-                            FieldSpec("siCode", 4L, 4L),
-                            FieldSpec("siErrno", 4L, 4L),
-                            FieldSpec("pad", ((SI_PAD).toLong() * (PrimitiveLayouts.I32).strideBytes), 4L),
-                            FieldSpec("pid", 4L, 4L),
-                        ),
-                    repr = ReprKind.C,
-                )
-            return StructTypeLayout(
-                structLayout,
-                { addr ->
-                    SiginfoTimer(
-                        (PrimitiveLayouts.I32).readNative(addr),
-                        (PrimitiveLayouts.I32).readNative(addr + 4L),
-                        (PrimitiveLayouts.I32).readNative(addr + 8L),
-                        (PrimitiveArrayLayouts.intArray((SI_PAD).toInt())).readNative(addr + 12L),
-                        (PrimitiveLayouts.I32).readNative(addr + structLayout.offsetOf("pid")),
-                    )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.I32).writeNative(addr, value.siSigno)
-                    (PrimitiveLayouts.I32).writeNative(addr + 4L, value.siCode)
-                    (PrimitiveLayouts.I32).writeNative(addr + 8L, value.siErrno)
-                    (PrimitiveArrayLayouts.intArray((SI_PAD).toInt())).writeNative(addr + 12L, value.pad)
-                    (PrimitiveLayouts.I32).writeNative(addr + structLayout.offsetOf("pid"), value.pid)
-                },
-            )
-        }
-        return (localTypeLayoutL747C15()).readNative(((constPtrFromRustCast(this)).cast()).rawAddress).pid
-    }
-
-    public open fun siUid(): UidT {
-        open class SiginfoTimer(
-            public var siSigno: CInt,
-            public var siCode: CInt,
-            public var siErrno: CInt,
-            public var pad: IntArray,
-            public var pid: PidT,
-            public var uid: UidT,
-        )
-        fun localTypeLayoutL759C15(): StructTypeLayout<SiginfoTimer> {
-            val structLayout =
-                StructLayout.compute(
-                    name = "SiginfoTimer",
-                    fields =
-                        listOf(
-                            FieldSpec("siSigno", 4L, 4L),
-                            FieldSpec("siCode", 4L, 4L),
-                            FieldSpec("siErrno", 4L, 4L),
-                            FieldSpec("pad", ((SI_PAD).toLong() * (PrimitiveLayouts.I32).strideBytes), 4L),
-                            FieldSpec("pid", 4L, 4L),
-                            FieldSpec("uid", 4L, 4L),
-                        ),
-                    repr = ReprKind.C,
-                )
-            return StructTypeLayout(
-                structLayout,
-                { addr ->
-                    SiginfoTimer(
-                        (PrimitiveLayouts.I32).readNative(addr),
-                        (PrimitiveLayouts.I32).readNative(addr + 4L),
-                        (PrimitiveLayouts.I32).readNative(addr + 8L),
-                        (PrimitiveArrayLayouts.intArray((SI_PAD).toInt())).readNative(addr + 12L),
-                        (PrimitiveLayouts.I32).readNative(addr + structLayout.offsetOf("pid")),
-                        (PrimitiveLayouts.U32).readNative(addr + structLayout.offsetOf("uid")),
-                    )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.I32).writeNative(addr, value.siSigno)
-                    (PrimitiveLayouts.I32).writeNative(addr + 4L, value.siCode)
-                    (PrimitiveLayouts.I32).writeNative(addr + 8L, value.siErrno)
-                    (PrimitiveArrayLayouts.intArray((SI_PAD).toInt())).writeNative(addr + 12L, value.pad)
-                    (PrimitiveLayouts.I32).writeNative(addr + structLayout.offsetOf("pid"), value.pid)
-                    (PrimitiveLayouts.U32).writeNative(addr + structLayout.offsetOf("uid"), value.uid)
-                },
-            )
-        }
-        return (localTypeLayoutL759C15()).readNative(((constPtrFromRustCast(this)).cast()).rawAddress).uid
-    }
-
-    public open fun siValue(): Sigval {
-        open class SiginfoTimer(
-            public var siSigno: CInt,
-            public var siCode: CInt,
-            public var siErrno: CInt,
-            public var pad: IntArray,
-            public var pid: PidT,
-            public var uid: UidT,
-            public var value: Sigval,
-        )
-        fun localTypeLayoutL772C15(): StructTypeLayout<SiginfoTimer> {
-            val structLayout =
-                StructLayout.compute(
-                    name = "SiginfoTimer",
-                    fields =
-                        listOf(
-                            FieldSpec("siSigno", 4L, 4L),
-                            FieldSpec("siCode", 4L, 4L),
-                            FieldSpec("siErrno", 4L, 4L),
-                            FieldSpec("pad", ((SI_PAD).toLong() * (PrimitiveLayouts.I32).strideBytes), 4L),
-                            FieldSpec("pid", 4L, 4L),
-                            FieldSpec("uid", 4L, 4L),
-                            FieldSpec("value", Sigval.typeLayout().sizeBytes, Sigval.typeLayout().alignBytes),
-                        ),
-                    repr = ReprKind.C,
-                )
-            return StructTypeLayout(
-                structLayout,
-                { addr ->
-                    SiginfoTimer(
-                        (PrimitiveLayouts.I32).readNative(addr),
-                        (PrimitiveLayouts.I32).readNative(addr + 4L),
-                        (PrimitiveLayouts.I32).readNative(addr + 8L),
-                        (PrimitiveArrayLayouts.intArray((SI_PAD).toInt())).readNative(addr + 12L),
-                        (PrimitiveLayouts.I32).readNative(addr + structLayout.offsetOf("pid")),
-                        (PrimitiveLayouts.U32).readNative(addr + structLayout.offsetOf("uid")),
-                        (Sigval.typeLayout()).readNative(addr + structLayout.offsetOf("value")),
-                    )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.I32).writeNative(addr, value.siSigno)
-                    (PrimitiveLayouts.I32).writeNative(addr + 4L, value.siCode)
-                    (PrimitiveLayouts.I32).writeNative(addr + 8L, value.siErrno)
-                    (PrimitiveArrayLayouts.intArray((SI_PAD).toInt())).writeNative(addr + 12L, value.pad)
-                    (PrimitiveLayouts.I32).writeNative(addr + structLayout.offsetOf("pid"), value.pid)
-                    (PrimitiveLayouts.U32).writeNative(addr + structLayout.offsetOf("uid"), value.uid)
-                    (Sigval.typeLayout()).writeNative(addr + structLayout.offsetOf("value"), value.value)
-                },
-            )
-        }
-        return (localTypeLayoutL772C15()).readNative(((constPtrFromRustCast(this)).cast()).rawAddress).value
-    }
-
-    public open fun siStatus(): CInt {
-        open class SiginfoProc(
-            public var siSigno: CInt,
-            public var siCode: CInt,
-            public var siErrno: CInt,
-            public var pad: IntArray,
-            public var pid: PidT,
-            public var uid: UidT,
-            public var utime: ClockT,
-            public var stime: ClockT,
-            public var status: CInt,
-        )
-        fun localTypeLayoutL786C15(): StructTypeLayout<SiginfoProc> {
-            val structLayout =
-                StructLayout.compute(
-                    name = "SiginfoProc",
-                    fields =
-                        listOf(
-                            FieldSpec("siSigno", 4L, 4L),
-                            FieldSpec("siCode", 4L, 4L),
-                            FieldSpec("siErrno", 4L, 4L),
-                            FieldSpec("pad", ((SI_PAD).toLong() * (PrimitiveLayouts.I32).strideBytes), 4L),
-                            FieldSpec("pid", 4L, 4L),
-                            FieldSpec("uid", 4L, 4L),
-                            FieldSpec("utime", 8L, 8L),
-                            FieldSpec("stime", 8L, 8L),
-                            FieldSpec("status", 4L, 4L),
-                        ),
-                    repr = ReprKind.C,
-                )
-            return StructTypeLayout(
-                structLayout,
-                { addr ->
-                    SiginfoProc(
-                        (PrimitiveLayouts.I32).readNative(addr),
-                        (PrimitiveLayouts.I32).readNative(addr + 4L),
-                        (PrimitiveLayouts.I32).readNative(addr + 8L),
-                        (PrimitiveArrayLayouts.intArray((SI_PAD).toInt())).readNative(addr + 12L),
-                        (PrimitiveLayouts.I32).readNative(addr + structLayout.offsetOf("pid")),
-                        (PrimitiveLayouts.U32).readNative(addr + structLayout.offsetOf("uid")),
-                        (PrimitiveLayouts.I64).readNative(addr + structLayout.offsetOf("utime")),
-                        (PrimitiveLayouts.I64).readNative(addr + structLayout.offsetOf("stime")),
-                        (PrimitiveLayouts.I32).readNative(addr + structLayout.offsetOf("status")),
-                    )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.I32).writeNative(addr, value.siSigno)
-                    (PrimitiveLayouts.I32).writeNative(addr + 4L, value.siCode)
-                    (PrimitiveLayouts.I32).writeNative(addr + 8L, value.siErrno)
-                    (PrimitiveArrayLayouts.intArray((SI_PAD).toInt())).writeNative(addr + 12L, value.pad)
-                    (PrimitiveLayouts.I32).writeNative(addr + structLayout.offsetOf("pid"), value.pid)
-                    (PrimitiveLayouts.U32).writeNative(addr + structLayout.offsetOf("uid"), value.uid)
-                    (PrimitiveLayouts.I64).writeNative(addr + structLayout.offsetOf("utime"), value.utime)
-                    (PrimitiveLayouts.I64).writeNative(addr + structLayout.offsetOf("stime"), value.stime)
-                    (PrimitiveLayouts.I32).writeNative(addr + structLayout.offsetOf("status"), value.status)
-                },
-            )
-        }
-        return (localTypeLayoutL786C15()).readNative((((constPtrFromRustCast(this)).let { ptrSrc -> ConstPtr(ptrSrc.rawAddress, ptrSrc.rawMeta) })).rawAddress).status
-    }
-
-    public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<SiginfoT> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "SiginfoT",
-                    fields =
-                        listOf(
-                            FieldSpec("siSigno", 4L, 4L),
-                            FieldSpec("siCode", 4L, 4L),
-                            FieldSpec("siErrno", 4L, 4L),
-                            FieldSpec("siAddr", 8L, 8L),
-                            FieldSpec("pad", 108L, 1L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
-                    SiginfoT(
-                        (PrimitiveLayouts.I32).readNative(addr),
-                        (PrimitiveLayouts.I32).readNative(addr + 4L),
-                        (PrimitiveLayouts.I32).readNative(addr + 8L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 16L),
-                        (PrimitiveArrayLayouts.uByteArray(108)).readNative(addr + 24L),
-                    )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.I32).writeNative(addr, value.siSigno)
-                    (PrimitiveLayouts.I32).writeNative(addr + 4L, value.siCode)
-                    (PrimitiveLayouts.I32).writeNative(addr + 8L, value.siErrno)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 16L, value.siAddr)
-                    (PrimitiveArrayLayouts.uByteArray(108)).writeNative(addr + 24L, value.pad)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<SiginfoT> = TYPE_LAYOUT
-    }
-}
-
-public open class Lastlog(
-    public var llTime: TimeT,
-    public var llLine: UByteArray,
-    public var llHost: UByteArray,
-) {
-    public open fun clone(): Lastlog = Lastlog(llTime, llLine, llHost)
-
-    override fun toString(): String = "Lastlog(llTime=$llTime, llLine=$llLine, llHost=$llHost)"
-
-    public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<Lastlog> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "Lastlog",
-                    fields =
-                        listOf(
-                            FieldSpec("llTime", 8L, 8L),
-                            FieldSpec("llLine", ((UT_LINESIZE).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                            FieldSpec("llHost", ((UT_HOSTSIZE).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
-                    Lastlog(
-                        (PrimitiveLayouts.I64).readNative(addr),
-                        (PrimitiveArrayLayouts.uByteArray(UT_LINESIZE)).readNative(addr + 8L),
-                        (PrimitiveArrayLayouts.uByteArray(UT_HOSTSIZE)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("llHost")),
-                    )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.I64).writeNative(addr, value.llTime)
-                    (PrimitiveArrayLayouts.uByteArray(UT_LINESIZE)).writeNative(addr + 8L, value.llLine)
-                    (PrimitiveArrayLayouts.uByteArray(UT_HOSTSIZE)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("llHost"), value.llHost)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<Lastlog> = TYPE_LAYOUT
-    }
-}
-
-public open class Utmp(
-    public var utLine: UByteArray,
-    public var utName: UByteArray,
-    public var utHost: UByteArray,
-    public var utTime: TimeT,
-) {
-    public open fun clone(): Utmp = Utmp(utLine, utName, utHost, utTime)
-
-    override fun toString(): String = "Utmp(utLine=$utLine, utName=$utName, utHost=$utHost, utTime=$utTime)"
-
-    public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<Utmp> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "Utmp",
-                    fields =
-                        listOf(
-                            FieldSpec("utLine", ((UT_LINESIZE).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                            FieldSpec("utName", ((UT_NAMESIZE).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                            FieldSpec("utHost", ((UT_HOSTSIZE).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                            FieldSpec("utTime", 8L, 8L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
-                    Utmp(
-                        (PrimitiveArrayLayouts.uByteArray(UT_LINESIZE)).readNative(addr),
-                        (PrimitiveArrayLayouts.uByteArray(UT_NAMESIZE)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("utName")),
-                        (PrimitiveArrayLayouts.uByteArray(UT_HOSTSIZE)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("utHost")),
-                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("utTime")),
-                    )
-                },
-                { addr, value ->
-                    (PrimitiveArrayLayouts.uByteArray(UT_LINESIZE)).writeNative(addr, value.utLine)
-                    (PrimitiveArrayLayouts.uByteArray(UT_NAMESIZE)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("utName"), value.utName)
-                    (PrimitiveArrayLayouts.uByteArray(UT_HOSTSIZE)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("utHost"), value.utHost)
-                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("utTime"), value.utTime)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<Utmp> = TYPE_LAYOUT
-    }
-}
-
-public open class Statfs(
-    public var fFlags: UInt,
-    public var fBsize: UInt,
-    public var fIosize: UInt,
-    public var fBlocks: ULong,
-    public var fBfree: ULong,
-    public var fBavail: Long,
-    public var fFiles: ULong,
-    public var fFfree: ULong,
-    public var fFavail: Long,
-    public var fSyncwrites: ULong,
-    public var fSyncreads: ULong,
-    public var fAsyncwrites: ULong,
-    public var fAsyncreads: ULong,
-    public var fFsid: FsidT,
-    public var fNamemax: UInt,
-    public var fOwner: UidT,
-    public var fCtime: ULong,
-    public var fFstypename: UByteArray,
-    public var fMntonname: UByteArray,
-    public var fMntfromname: UByteArray,
-    public var fMntfromspec: UByteArray,
-    public var mountInfo: MountInfo,
-) {
-    public open fun clone(): Statfs = Statfs(fFlags, fBsize, fIosize, fBlocks, fBfree, fBavail, fFiles, fFfree, fFavail, fSyncwrites, fSyncreads, fAsyncwrites, fAsyncreads, fFsid, fNamemax, fOwner, fCtime, fFstypename, fMntonname, fMntfromname, fMntfromspec, mountInfo)
-
-    override fun toString(): String = "Statfs(fFlags=$fFlags, fBsize=$fBsize, fIosize=$fIosize, fBlocks=$fBlocks, fBfree=$fBfree, fBavail=$fBavail, fFiles=$fFiles, fFfree=$fFfree, fFavail=$fFavail, fSyncwrites=$fSyncwrites, fSyncreads=$fSyncreads, fAsyncwrites=$fAsyncwrites, fAsyncreads=$fAsyncreads, fFsid=$fFsid, fNamemax=$fNamemax, fOwner=$fOwner, fCtime=$fCtime, fFstypename=$fFstypename, fMntonname=$fMntonname, fMntfromname=$fMntfromname, fMntfromspec=$fMntfromspec, mountInfo=$mountInfo)"
-
-    public companion object
-}
-
-public open class MountInfo(
-    public var ufsArgs: UfsArgs? = null,
-    public var mfsArgs: MfsArgs? = null,
-    public var nfsArgs: NfsArgs? = null,
-    public var isoArgs: IsoArgs? = null,
-    public var msdosfsArgs: MsdosfsArgs? = null,
-    public var ntfsArgs: NtfsArgs? = null,
-    public var tmpfsArgs: TmpfsArgs? = null,
-    public var align: UByteArray? = null,
-) {
-    public open fun fmt(f: StringBuilder): Result<Unit, Error> =
-        run {
-            DebugStruct(f, "mount_info").finishNonExhaustive()
-            Result.Ok<Unit, Error>(Unit)
-        }
-
-    public open fun eq(other: MountInfo): Boolean = (this.align!!.zip(other.align!!)).all({ (a, b) -> a == b })
-
-    public override fun hashCode(): Int {
-        var state = 0
-        state = 31 * state + (this.align!!).hashCode()
-        return state
-    }
-
-    override fun equals(other: Any?): Boolean =
-        when (other) {
-            is MountInfo -> this.eq(other)
-            else -> false
-        }
-
-    public companion object {
-        public fun typeLayout(): TypeLayout<MountInfo> =
-            object : TypeLayout<MountInfo> {
-                override val alignBytes: Long = listOf((UfsArgs.typeLayout()).alignBytes, (MfsArgs.typeLayout()).alignBytes, (NfsArgs.typeLayout()).alignBytes, (IsoArgs.typeLayout()).alignBytes, (MsdosfsArgs.typeLayout()).alignBytes, (NtfsArgs.typeLayout()).alignBytes, (TmpfsArgs.typeLayout()).alignBytes, (PrimitiveArrayLayouts.uByteArray(160)).alignBytes).max()
-                override val sizeBytes: Long = alignUpBytes(listOf((UfsArgs.typeLayout()).sizeBytes, (MfsArgs.typeLayout()).sizeBytes, (NfsArgs.typeLayout()).sizeBytes, (IsoArgs.typeLayout()).sizeBytes, (MsdosfsArgs.typeLayout()).sizeBytes, (NtfsArgs.typeLayout()).sizeBytes, (TmpfsArgs.typeLayout()).sizeBytes, (PrimitiveArrayLayouts.uByteArray(160)).sizeBytes).max(), alignBytes)
-                override fun readNative(addr: Long): MountInfo =
-                    MountInfo(ufsArgs = (UfsArgs.typeLayout()).readNative(addr), mfsArgs = (MfsArgs.typeLayout()).readNative(addr), nfsArgs = (NfsArgs.typeLayout()).readNative(addr), isoArgs = (IsoArgs.typeLayout()).readNative(addr), msdosfsArgs = (MsdosfsArgs.typeLayout()).readNative(addr), ntfsArgs = (NtfsArgs.typeLayout()).readNative(addr), tmpfsArgs = (TmpfsArgs.typeLayout()).readNative(addr), align = (PrimitiveArrayLayouts.uByteArray(160)).readNative(addr))
-                override fun writeNative(addr: Long, value: MountInfo) {
-                    value.ufsArgs?.let { (UfsArgs.typeLayout()).writeNative(addr, it) }
-                    value.mfsArgs?.let { (MfsArgs.typeLayout()).writeNative(addr, it) }
-                    value.nfsArgs?.let { (NfsArgs.typeLayout()).writeNative(addr, it) }
-                    value.isoArgs?.let { (IsoArgs.typeLayout()).writeNative(addr, it) }
-                    value.msdosfsArgs?.let { (MsdosfsArgs.typeLayout()).writeNative(addr, it) }
-                    value.ntfsArgs?.let { (NtfsArgs.typeLayout()).writeNative(addr, it) }
-                    value.tmpfsArgs?.let { (TmpfsArgs.typeLayout()).writeNative(addr, it) }
-                    value.align?.let { (PrimitiveArrayLayouts.uByteArray(160)).writeNative(addr, it) }
+                override fun writeNative(addr: Long, value: TcpInfo) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr, value.tcpiState)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 1L, value.tcpiCaState)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 2L, value.tcpiRetransmits)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 3L, value.tcpiProbes)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 4L, value.tcpiBackoff)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 5L, value.tcpiOptions)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 6L, value.tcpiSndWscale)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 7L, value.tcpiRcvWscale)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 8L, value.tcpiRto)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 12L, value.tcpiAto)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 16L, value.tcpiSndMss)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 20L, value.tcpiRcvMss)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 24L, value.tcpiUnacked)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 28L, value.tcpiSacked)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 32L, value.tcpiLost)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 36L, value.tcpiRetrans)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 40L, value.tcpiFackets)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 44L, value.tcpiLastDataSent)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 48L, value.tcpiLastAckSent)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 52L, value.tcpiLastDataRecv)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 56L, value.tcpiLastAckRecv)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 60L, value.tcpiPmtu)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 64L, value.tcpiRcvSsthresh)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 68L, value.tcpiRtt)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 72L, value.tcpiRttvar)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 76L, value.tcpiSndSsthresh)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 80L, value.tcpiSndCwnd)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 84L, value.tcpiAdvmss)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 88L, value.tcpiReordering)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 92L, value.tcpiRcvRtt)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 96L, value.tcpiRcvSpace)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 100L, value.tcpiSndWnd)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 104L, value.tcpiSndNxt)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 108L, value.tcpiRcvNxt)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 112L, value.tcpiToeTid)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 116L, value.tcpiSndRexmitpack)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 120L, value.tcpiRcvOoopack)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 124L, value.tcpiSndZerowin)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 128L, value.tcpiRttmin)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 132L, value.tcpiMaxSndwnd)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 136L, value.tcpiRcvAdv)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 140L, value.tcpiRcvUp)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 144L, value.tcpiSndUna)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 148L, value.tcpiSndUp)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 152L, value.tcpiSndWl1)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 156L, value.tcpiSndWl2)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 160L, value.tcpiSndMax)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 164L, value.tcpiTsRecent)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 168L, value.tcpiTsRecentAge)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 172L, value.tcpiRfbufCnt)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 176L, value.tcpiRfbufTs)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 180L, value.tcpiSoRcvSbCc)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 184L, value.tcpiSoRcvSbHiwat)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 188L, value.tcpiSoRcvSbLowat)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 192L, value.tcpiSoRcvSbWat)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 196L, value.tcpiSoSndSbCc)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 200L, value.tcpiSoSndSbHiwat)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 204L, value.tcpiSoSndSbLowat)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U32).writeNative(addr + 208L, value.tcpiSoSndSbWat)
                 }
             }
     }
 }
 
-public class CAnonymousIfrIfru internal constructor(
-    public var ifruAddr: Sockaddr?,
-    public var ifruDstaddr: Sockaddr?,
-    public var ifruBroadaddr: Sockaddr?,
-    public var ifruFlags: CShort?,
-    public var ifruMetric: CInt?,
-    public var ifruVnetid: Long?,
-    public var ifruMedia: ULong?,
-    ifruDataCtorArg: CaddrT?,
-    public var ifruIndex: CUint?,
+public data class Dirent(
+    public var dFileno: InoT = 0uL,
+    public var dOff: OffT = 0L,
+    public var dReclen: UShort = 0u,
+    public var dType: UByte = 0u,
+    public var dNamlen: UByte = 0u,
+    public var dPadding: UByteArray = UByteArray(4),
+    public var dName: UByteArray = UByteArray(256),
 ) {
-    public var ifruData: CaddrT? = ifruDataCtorArg
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is Dirent) return false
+        if (this.dFileno != other.dFileno) return false
+        if (this.dOff != other.dOff) return false
+        if (this.dReclen != other.dReclen) return false
+        if (this.dType != other.dType) return false
+        if (this.dNamlen != other.dNamlen) return false
+        if (!this.dPadding.contentEquals(other.dPadding)) return false
+        if (!this.dName.contentEquals(other.dName)) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.dFileno.hashCode()
+        result = 31 * result + this.dOff.hashCode()
+        result = 31 * result + this.dReclen.hashCode()
+        result = 31 * result + this.dType.hashCode()
+        result = 31 * result + this.dNamlen.hashCode()
+        result = 31 * result + this.dPadding.contentHashCode()
+        result = 31 * result + this.dName.contentHashCode()
+        return result
+    }
+
+    public companion object {
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<Dirent> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<Dirent> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 280L
+                override fun readNative(addr: Long): Dirent =
+                    Dirent(
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).readNative(addr),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr + 8L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).readNative(addr + 16L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 18L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 19L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem
+                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (4).toInt())
+                        ).readNative(addr + 20L).toUByteArray(),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem
+                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (256).toInt())
+                        ).readNative(addr + 24L).toUByteArray(),
+                    )
+                override fun writeNative(addr: Long, value: Dirent) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U64).writeNative(addr, value.dFileno)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr + 8L, value.dOff)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16).writeNative(addr + 16L, value.dReclen)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 18L, value.dType)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 19L, value.dNamlen)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (4).toInt())
+                    ).writeNative(addr + 20L, value.dPadding.toList())
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (256).toInt())
+                    ).writeNative(addr + 24L, value.dName.toList())
+                }
+            }
+    }
+}
+
+public data class SockaddrStorage(
+    public var ssLen: UByte = 0u,
+    public var ssFamily: SaFamilyT = 0u,
+    public var ssPad1: UByteArray = UByteArray(6),
+    public var ssPad2: Long = 0L,
+    public var ssPad3: UByteArray = UByteArray(240),
+) {
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is SockaddrStorage) return false
+        if (this.ssLen != other.ssLen) return false
+        if (this.ssFamily != other.ssFamily) return false
+        if (!this.ssPad1.contentEquals(other.ssPad1)) return false
+        if (this.ssPad2 != other.ssPad2) return false
+        if (!this.ssPad3.contentEquals(other.ssPad3)) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.ssLen.hashCode()
+        result = 31 * result + this.ssFamily.hashCode()
+        result = 31 * result + this.ssPad1.contentHashCode()
+        result = 31 * result + this.ssPad2.hashCode()
+        result = 31 * result + this.ssPad3.contentHashCode()
+        return result
+    }
+
+    public companion object {
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<SockaddrStorage> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<SockaddrStorage> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 256L
+                override fun readNative(addr: Long): SockaddrStorage =
+                    SockaddrStorage(
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).readNative(addr + 1L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem
+                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (6).toInt())
+                        ).readNative(addr + 2L).toUByteArray(),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr + 8L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem
+                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (240).toInt())
+                        ).readNative(addr + 16L).toUByteArray(),
+                    )
+                override fun writeNative(addr: Long, value: SockaddrStorage) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr, value.ssLen)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).writeNative(addr + 1L, value.ssFamily)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (6).toInt())
+                    ).writeNative(addr + 2L, value.ssPad1.toList())
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr + 8L, value.ssPad2)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (240).toInt())
+                    ).writeNative(addr + 16L, value.ssPad3.toList())
+                }
+            }
+    }
+}
+
+public class SiginfoT internal constructor(
+    public var siSigno: CInt,
+    public var siCode: CInt,
+    public var siErrno: CInt,
+    siAddrCtorArg: MutPtr,
+    public var pad: UByteArray,
+) {
+    public var siAddr: MutPtr = siAddrCtorArg
         internal set
 
     public constructor() : this(
-        ifruAddr = null,
-        ifruDstaddr = null,
-        ifruBroadaddr = null,
-        ifruFlags = null,
-        ifruMetric = null,
-        ifruVnetid = null,
-        ifruMedia = null,
-        ifruDataCtorArg = null,
-        ifruIndex = null,
+        siSigno = 0,
+        siCode = 0,
+        siErrno = 0,
+        siAddrCtorArg = MutPtr(0L),
+        pad = UByteArray(108),
     )
 
-    public fun fmt(f: StringBuilder): Result<Unit, Error> =
-        run {
-            DebugStruct(f, "__c_anonymous_ifr_ifru").finishNonExhaustive()
-            Result.Ok<Unit, Error>(Unit)
-        }
+    public operator fun component1(): CInt = this.siSigno
+
+    public operator fun component2(): CInt = this.siCode
+
+    public operator fun component3(): CInt = this.siErrno
+
+    public operator fun component4(): MutPtr = this.siAddr
+
+    public operator fun component5(): UByteArray = this.pad
+
+    public fun copy(siSigno: CInt = this.siSigno, siCode: CInt = this.siCode, siErrno: CInt = this.siErrno, siAddr: MutPtr = this.siAddr, pad: UByteArray = this.pad): SiginfoT = SiginfoT(siSigno = siSigno, siCode = siCode, siErrno = siErrno, siAddrCtorArg = siAddr, pad = pad)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is SiginfoT) return false
+        if (this.siSigno != other.siSigno) return false
+        if (this.siCode != other.siCode) return false
+        if (this.siErrno != other.siErrno) return false
+        if (this.siAddr != other.siAddr) return false
+        if (!this.pad.contentEquals(other.pad)) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.siSigno.hashCode()
+        result = 31 * result + this.siCode.hashCode()
+        result = 31 * result + this.siErrno.hashCode()
+        result = 31 * result + this.siAddr.hashCode()
+        result = 31 * result + this.pad.contentHashCode()
+        return result
+    }
+
+    public fun siPid(): PidT {
+        val sz = maxOf(64L, typeLayout().sizeBytes)
+        val scratch =
+            io.github.kotlinmania.rustlang.core.intrinsics
+                .kmAlloc(sz, 8L)
+        typeLayout().writeNative(scratch, this)
+        val off = 12L + SI_PAD.toLong() * 4L
+        val out =
+            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32
+                .readNative(scratch + off)
+        io.github.kotlinmania.rustlang.core.intrinsics
+            .kmDealloc(scratch, sz, 8L)
+        return out
+    }
+
+    public fun siUid(): UidT {
+        val sz = maxOf(64L, typeLayout().sizeBytes)
+        val scratch =
+            io.github.kotlinmania.rustlang.core.intrinsics
+                .kmAlloc(sz, 8L)
+        typeLayout().writeNative(scratch, this)
+        val off = 16L + SI_PAD.toLong() * 4L
+        val out =
+            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U16
+                .readNative(scratch + off)
+        io.github.kotlinmania.rustlang.core.intrinsics
+            .kmDealloc(scratch, sz, 8L)
+        return out
+    }
+
+    public fun siValue(): Sigval {
+        val sz = maxOf(64L, typeLayout().sizeBytes)
+        val scratch =
+            io.github.kotlinmania.rustlang.core.intrinsics
+                .kmAlloc(sz, 8L)
+        typeLayout().writeNative(scratch, this)
+        val off =
+            io.github.kotlinmania.rustlang.core.mem
+                .alignUpBytes(20L + SI_PAD.toLong() * 4L, 8L)
+        val out = Sigval.typeLayout().readNative(scratch + off)
+        io.github.kotlinmania.rustlang.core.intrinsics
+            .kmDealloc(scratch, sz, 8L)
+        return out
+    }
+
+    public fun siStatus(): CInt {
+        val sz = maxOf(64L, typeLayout().sizeBytes)
+        val scratch =
+            io.github.kotlinmania.rustlang.core.intrinsics
+                .kmAlloc(sz, 8L)
+        typeLayout().writeNative(scratch, this)
+        val off =
+            io.github.kotlinmania.rustlang.core.mem
+                .alignUpBytes(20L + SI_PAD.toLong() * 4L, 8L) + 16L
+        val out =
+            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32
+                .readNative(scratch + off)
+        io.github.kotlinmania.rustlang.core.intrinsics
+            .kmDealloc(scratch, sz, 8L)
+        return out
+    }
+
+    public companion object {
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<SiginfoT> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<SiginfoT> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 136L
+                override fun readNative(addr: Long): SiginfoT =
+                    SiginfoT(
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 4L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 8L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 16L),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem
+                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (108).toInt())
+                        ).readNative(addr + 24L).toUByteArray(),
+                    )
+                override fun writeNative(addr: Long, value: SiginfoT) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr, value.siSigno)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 4L, value.siCode)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 8L, value.siErrno)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 16L, value.siAddr)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (108).toInt())
+                    ).writeNative(addr + 24L, value.pad.toList())
+                }
+            }
+
+        public operator fun invoke(
+            siSigno: CInt = 0,
+            siCode: CInt = 0,
+            siErrno: CInt = 0,
+            siAddr: MutPtr = MutPtr(0L),
+            pad: UByteArray = UByteArray(108),
+        ): SiginfoT =
+            SiginfoT(
+                siSigno = siSigno,
+                siCode = siCode,
+                siErrno = siErrno,
+                siAddrCtorArg = siAddr,
+                pad = pad,
+            )
+    }
+}
+
+public data class Lastlog(
+    public var llTime: TimeT = 0L,
+    public var llLine: UByteArray = UByteArray(UT_LINESIZE),
+    public var llHost: UByteArray = UByteArray(UT_HOSTSIZE),
+) {
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is Lastlog) return false
+        if (this.llTime != other.llTime) return false
+        if (!this.llLine.contentEquals(other.llLine)) return false
+        if (!this.llHost.contentEquals(other.llHost)) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.llTime.hashCode()
+        result = 31 * result + this.llLine.contentHashCode()
+        result = 31 * result + this.llHost.contentHashCode()
+        return result
+    }
+
+    public companion object {
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<Lastlog> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<Lastlog> {
+                override val alignBytes: Long = 8L
+                private val off2: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((8L + ((UT_LINESIZE).toLong() * (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).strideBytes)), 1L)
+                override val sizeBytes: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off2 + ((UT_HOSTSIZE).toLong() * (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).strideBytes)), 8L)
+                override fun readNative(addr: Long): Lastlog =
+                    Lastlog(
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem
+                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (UT_LINESIZE))
+                        ).readNative(addr + 8L).toUByteArray(),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem
+                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (UT_HOSTSIZE))
+                        ).readNative(addr + off2).toUByteArray(),
+                    )
+                override fun writeNative(addr: Long, value: Lastlog) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr, value.llTime)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (UT_LINESIZE))
+                    ).writeNative(addr + 8L, value.llLine.toList())
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (UT_HOSTSIZE))
+                    ).writeNative(addr + off2, value.llHost.toList())
+                }
+            }
+    }
+}
+
+public data class Utmp(
+    public var utLine: UByteArray = UByteArray(UT_LINESIZE),
+    public var utName: UByteArray = UByteArray(UT_NAMESIZE),
+    public var utHost: UByteArray = UByteArray(UT_HOSTSIZE),
+    public var utTime: TimeT = 0L,
+) {
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is Utmp) return false
+        if (!this.utLine.contentEquals(other.utLine)) return false
+        if (!this.utName.contentEquals(other.utName)) return false
+        if (!this.utHost.contentEquals(other.utHost)) return false
+        if (this.utTime != other.utTime) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.utLine.contentHashCode()
+        result = 31 * result + this.utName.contentHashCode()
+        result = 31 * result + this.utHost.contentHashCode()
+        result = 31 * result + this.utTime.hashCode()
+        return result
+    }
+
+    public companion object {
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<Utmp> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<Utmp> {
+                override val alignBytes: Long = 8L
+                private val off1: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes(((UT_LINESIZE).toLong() * (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).strideBytes), 1L)
+                private val off2: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off1 + ((UT_NAMESIZE).toLong() * (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).strideBytes)), 1L)
+                private val off3: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off2 + ((UT_HOSTSIZE).toLong() * (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8).strideBytes)), 8L)
+                override val sizeBytes: Long =
+                    io.github.kotlinmania.rustlang.core.mem
+                        .alignUpBytes((off3 + 8L), 8L)
+                override fun readNative(addr: Long): Utmp =
+                    Utmp(
+                        (
+                            io.github.kotlinmania.rustlang.core.mem
+                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (UT_LINESIZE))
+                        ).readNative(addr).toUByteArray(),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem
+                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (UT_NAMESIZE))
+                        ).readNative(addr + off1).toUByteArray(),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem
+                                .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (UT_HOSTSIZE))
+                        ).readNative(addr + off2).toUByteArray(),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).readNative(addr + off3),
+                    )
+                override fun writeNative(addr: Long, value: Utmp) {
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (UT_LINESIZE))
+                    ).writeNative(addr, value.utLine.toList())
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (UT_NAMESIZE))
+                    ).writeNative(addr + off1, value.utName.toList())
+                    (
+                        io.github.kotlinmania.rustlang.core.mem
+                            .FixedArrayTypeLayout(io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.U8, (UT_HOSTSIZE))
+                    ).writeNative(addr + off2, value.utHost.toList())
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I64).writeNative(addr + off3, value.utTime)
+                }
+            }
+    }
+}
+
+public class Statfs(
+    public var fFlags: UInt = 0u,
+    public var fBsize: UInt = 0u,
+    public var fIosize: UInt = 0u,
+    public var fBlocks: ULong = 0uL,
+    public var fBfree: ULong = 0uL,
+    public var fBavail: Long = 0L,
+    public var fFiles: ULong = 0uL,
+    public var fFfree: ULong = 0uL,
+    public var fFavail: Long = 0L,
+    public var fSyncwrites: ULong = 0uL,
+    public var fSyncreads: ULong = 0uL,
+    public var fAsyncwrites: ULong = 0uL,
+    public var fAsyncreads: ULong = 0uL,
+    public var fFsid: FsidT = FsidT(),
+    public var fNamemax: UInt = 0u,
+    public var fOwner: UidT = 0u,
+    public var fCtime: ULong = 0uL,
+    public var fFstypename: UByteArray = UByteArray(16),
+    public var fMntonname: UByteArray = UByteArray(90),
+    public var fMntfromname: UByteArray = UByteArray(90),
+    public var fMntfromspec: UByteArray = UByteArray(90),
+    public var mountInfo: MountInfo = MountInfo(),
+)
+
+public data class MountInfo(
+    public var ufsArgs: UfsArgs = UfsArgs(),
+    public var mfsArgs: MfsArgs = MfsArgs(),
+    public var nfsArgs: NfsArgs = NfsArgs(),
+    public var isoArgs: IsoArgs = IsoArgs(),
+    public var msdosfsArgs: MsdosfsArgs = MsdosfsArgs(),
+    public var ntfsArgs: NtfsArgs = NtfsArgs(),
+    public var tmpfsArgs: TmpfsArgs = TmpfsArgs(),
+    public var align: UByteArray = UByteArray(160),
+) {
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is MountInfo) return false
+        if (this.ufsArgs != other.ufsArgs) return false
+        if (this.mfsArgs != other.mfsArgs) return false
+        if (this.nfsArgs != other.nfsArgs) return false
+        if (this.isoArgs != other.isoArgs) return false
+        if (this.msdosfsArgs != other.msdosfsArgs) return false
+        if (this.ntfsArgs != other.ntfsArgs) return false
+        if (this.tmpfsArgs != other.tmpfsArgs) return false
+        if (!this.align.contentEquals(other.align)) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.ufsArgs.hashCode()
+        result = 31 * result + this.mfsArgs.hashCode()
+        result = 31 * result + this.nfsArgs.hashCode()
+        result = 31 * result + this.isoArgs.hashCode()
+        result = 31 * result + this.msdosfsArgs.hashCode()
+        result = 31 * result + this.ntfsArgs.hashCode()
+        result = 31 * result + this.tmpfsArgs.hashCode()
+        result = 31 * result + this.align.contentHashCode()
+        return result
+    }
+
+    public fun fmt(f: StringBuilder) {
+        DebugStruct(f, "mount_info").finishNonExhaustive()
+    }
+
+    public fun eq(other: MountInfo): Boolean = (this.align.zip(other.align)).all({ (a, b) -> a == b })
+}
+
+public class CAnonymousIfrIfru internal constructor(
+    public var ifruAddr: Sockaddr,
+    public var ifruDstaddr: Sockaddr,
+    public var ifruBroadaddr: Sockaddr,
+    public var ifruFlags: CShort,
+    public var ifruMetric: CInt,
+    public var ifruVnetid: Long,
+    public var ifruMedia: ULong,
+    ifruDataCtorArg: CaddrT,
+    public var ifruIndex: CUint,
+) {
+    public var ifruData: CaddrT = ifruDataCtorArg
+        internal set
+
+    public constructor() : this(
+        ifruAddr = Sockaddr(),
+        ifruDstaddr = Sockaddr(),
+        ifruBroadaddr = Sockaddr(),
+        ifruFlags = 0,
+        ifruMetric = 0,
+        ifruVnetid = 0L,
+        ifruMedia = 0uL,
+        ifruDataCtorArg = MutPtr(0L),
+        ifruIndex = 0u,
+    )
+
+    public operator fun component1(): Sockaddr = this.ifruAddr
+
+    public operator fun component2(): Sockaddr = this.ifruDstaddr
+
+    public operator fun component3(): Sockaddr = this.ifruBroadaddr
+
+    public operator fun component4(): CShort = this.ifruFlags
+
+    public operator fun component5(): CInt = this.ifruMetric
+
+    public operator fun component6(): Long = this.ifruVnetid
+
+    public operator fun component7(): ULong = this.ifruMedia
+
+    public operator fun component8(): CaddrT = this.ifruData
+
+    public operator fun component9(): CUint = this.ifruIndex
+
+    public fun copy(ifruAddr: Sockaddr = this.ifruAddr, ifruDstaddr: Sockaddr = this.ifruDstaddr, ifruBroadaddr: Sockaddr = this.ifruBroadaddr, ifruFlags: CShort = this.ifruFlags, ifruMetric: CInt = this.ifruMetric, ifruVnetid: Long = this.ifruVnetid, ifruMedia: ULong = this.ifruMedia, ifruData: CaddrT = this.ifruData, ifruIndex: CUint = this.ifruIndex): CAnonymousIfrIfru = CAnonymousIfrIfru(ifruAddr = ifruAddr, ifruDstaddr = ifruDstaddr, ifruBroadaddr = ifruBroadaddr, ifruFlags = ifruFlags, ifruMetric = ifruMetric, ifruVnetid = ifruVnetid, ifruMedia = ifruMedia, ifruDataCtorArg = ifruData, ifruIndex = ifruIndex)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is CAnonymousIfrIfru) return false
+        if (this.ifruAddr != other.ifruAddr) return false
+        if (this.ifruDstaddr != other.ifruDstaddr) return false
+        if (this.ifruBroadaddr != other.ifruBroadaddr) return false
+        if (this.ifruFlags != other.ifruFlags) return false
+        if (this.ifruMetric != other.ifruMetric) return false
+        if (this.ifruVnetid != other.ifruVnetid) return false
+        if (this.ifruMedia != other.ifruMedia) return false
+        if (this.ifruData != other.ifruData) return false
+        if (this.ifruIndex != other.ifruIndex) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.ifruAddr.hashCode()
+        result = 31 * result + this.ifruDstaddr.hashCode()
+        result = 31 * result + this.ifruBroadaddr.hashCode()
+        result = 31 * result + this.ifruFlags.hashCode()
+        result = 31 * result + this.ifruMetric.hashCode()
+        result = 31 * result + this.ifruVnetid.hashCode()
+        result = 31 * result + this.ifruMedia.hashCode()
+        result = 31 * result + this.ifruData.hashCode()
+        result = 31 * result + this.ifruIndex.hashCode()
+        return result
+    }
+
+    public fun fmt(f: StringBuilder) {
+        DebugStruct(f, "__c_anonymous_ifr_ifru").finishNonExhaustive()
+    }
 
     public fun eq(other: CAnonymousIfrIfru): Boolean = this.ifruAddr == other.ifruAddr && this.ifruDstaddr == other.ifruDstaddr && this.ifruBroadaddr == other.ifruBroadaddr && this.ifruFlags == other.ifruFlags && this.ifruMetric == other.ifruMetric && this.ifruVnetid == other.ifruVnetid && this.ifruMedia == other.ifruMedia && this.ifruData == other.ifruData && this.ifruIndex == other.ifruIndex
 
-    public override fun hashCode(): Int {
-        var state = 0
-        run {
-            state = 31 * state + (this.ifruAddr!!).hashCode()
-            state = 31 * state + (this.ifruDstaddr!!).hashCode()
-            state = 31 * state + (this.ifruBroadaddr!!).hashCode()
-            state = 31 * state + (this.ifruFlags!!).hashCode()
-            state = 31 * state + (this.ifruMetric!!).hashCode()
-            state = 31 * state + (this.ifruVnetid!!).hashCode()
-            state = 31 * state + (this.ifruMedia!!).hashCode()
-            state = 31 * state + (this.ifruData!!).hashCode()
-            state = 31 * state + (this.ifruIndex!!).hashCode()
-        }
-        return state
-    }
-
-    override fun equals(other: Any?): Boolean =
-        when (other) {
-            is CAnonymousIfrIfru -> this.eq(other)
-            else -> false
-        }
-
     public companion object {
         public operator fun invoke(
-            ifruAddr: Sockaddr? = null,
-            ifruDstaddr: Sockaddr? = null,
-            ifruBroadaddr: Sockaddr? = null,
-            ifruFlags: CShort? = null,
-            ifruMetric: CInt? = null,
-            ifruVnetid: Long? = null,
-            ifruMedia: ULong? = null,
-            ifruData: CaddrT? = null,
-            ifruIndex: CUint? = null,
+            ifruAddr: Sockaddr = Sockaddr(),
+            ifruDstaddr: Sockaddr = Sockaddr(),
+            ifruBroadaddr: Sockaddr = Sockaddr(),
+            ifruFlags: CShort = 0,
+            ifruMetric: CInt = 0,
+            ifruVnetid: Long = 0L,
+            ifruMedia: ULong = 0uL,
+            ifruData: CaddrT = MutPtr(0L),
+            ifruIndex: CUint = 0u,
         ): CAnonymousIfrIfru =
             CAnonymousIfrIfru(
                 ifruAddr = ifruAddr,
@@ -4004,24 +4448,5 @@ public class CAnonymousIfrIfru internal constructor(
                 ifruDataCtorArg = ifruData,
                 ifruIndex = ifruIndex,
             )
-
-        public fun typeLayout(): TypeLayout<CAnonymousIfrIfru> =
-            object : TypeLayout<CAnonymousIfrIfru> {
-                override val alignBytes: Long = listOf((Sockaddr.typeLayout()).alignBytes, (Sockaddr.typeLayout()).alignBytes, (Sockaddr.typeLayout()).alignBytes, (PrimitiveLayouts.I16).alignBytes, (PrimitiveLayouts.I32).alignBytes, (PrimitiveLayouts.I64).alignBytes, (PrimitiveLayouts.U64).alignBytes, (PrimitiveLayouts.mutPtrLayout(64)).alignBytes, (PrimitiveLayouts.U32).alignBytes).max()
-                override val sizeBytes: Long = alignUpBytes(listOf((Sockaddr.typeLayout()).sizeBytes, (Sockaddr.typeLayout()).sizeBytes, (Sockaddr.typeLayout()).sizeBytes, (PrimitiveLayouts.I16).sizeBytes, (PrimitiveLayouts.I32).sizeBytes, (PrimitiveLayouts.I64).sizeBytes, (PrimitiveLayouts.U64).sizeBytes, (PrimitiveLayouts.mutPtrLayout(64)).sizeBytes, (PrimitiveLayouts.U32).sizeBytes).max(), alignBytes)
-                override fun readNative(addr: Long): CAnonymousIfrIfru =
-                    CAnonymousIfrIfru((Sockaddr.typeLayout()).readNative(addr), (Sockaddr.typeLayout()).readNative(addr), (Sockaddr.typeLayout()).readNative(addr), (PrimitiveLayouts.I16).readNative(addr), (PrimitiveLayouts.I32).readNative(addr), (PrimitiveLayouts.I64).readNative(addr), (PrimitiveLayouts.U64).readNative(addr), (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr), (PrimitiveLayouts.U32).readNative(addr))
-                override fun writeNative(addr: Long, value: CAnonymousIfrIfru) {
-                    value.ifruAddr?.let { (Sockaddr.typeLayout()).writeNative(addr, it) }
-                    value.ifruDstaddr?.let { (Sockaddr.typeLayout()).writeNative(addr, it) }
-                    value.ifruBroadaddr?.let { (Sockaddr.typeLayout()).writeNative(addr, it) }
-                    value.ifruFlags?.let { (PrimitiveLayouts.I16).writeNative(addr, it) }
-                    value.ifruMetric?.let { (PrimitiveLayouts.I32).writeNative(addr, it) }
-                    value.ifruVnetid?.let { (PrimitiveLayouts.I64).writeNative(addr, it) }
-                    value.ifruMedia?.let { (PrimitiveLayouts.U64).writeNative(addr, it) }
-                    value.ifruData?.let { (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr, it) }
-                    value.ifruIndex?.let { (PrimitiveLayouts.U32).writeNative(addr, it) }
-                }
-            }
     }
 }

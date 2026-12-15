@@ -1,9 +1,12 @@
 package io.github.kotlinmania.libc.unix.nuttx
 
 import io.github.kotlinmania.libc.*
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+
+public fun interface PthreadCreateStartRoutineCallback {
+    public operator fun invoke(arg0: MutPtr): MutPtr
+}
 
 public expect fun errno(): MutPtr
 
@@ -15,7 +18,7 @@ public expect fun dirfd(dirp: MutPtr): Int
 
 public expect fun recvfrom(sockfd: Int, buf: MutPtr, len: ULong, flags: Int, srcAddr: MutPtr, addrlen: MutPtr): Int
 
-public expect fun pthreadCreate(thread: MutPtr, attr: ConstPtr, startRoutine: CFnPtr, arg: MutPtr): Int
+public expect fun pthreadCreate(thread: MutPtr, attr: ConstPtr, startRoutine: PthreadCreateStartRoutineCallback, arg: MutPtr): Int
 
 public expect fun clockGettime(clockid: ClockidT, tp: MutPtr): Int
 

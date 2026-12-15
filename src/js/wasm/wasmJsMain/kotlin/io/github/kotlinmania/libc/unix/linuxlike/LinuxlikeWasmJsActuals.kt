@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmJsInterop::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.js.ExperimentalWasmJsInterop::class)
 
 package io.github.kotlinmania.libc.unix.linuxlike
 
@@ -21,540 +21,551 @@ import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.Ioctl
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.OffT
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
 
-@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
-private external fun loadUnixLinuxlikeNapiAddon(): JsAny?
+@JsFun("() => { if (typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc !== null; if (typeof process === 'undefined' || !process.versions || !process.versions.node) { globalThis.__km_napi_libc = null; return false; } var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) { globalThis.__km_napi_libc = null; return false; } try { globalThis.__km_napi_libc = req('@kotlinmania/libc-native-bindings'); return true; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { globalThis.__km_napi_libc = req(c); return true; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } globalThis.__km_napi_libc = null; return false; }")
+private external fun initUnixLinuxlikeNapiAddon(): Boolean
 
-private val unixLinuxlikeNapiAddon: JsAny? = loadUnixLinuxlikeNapiAddon()
+private val unixLinuxlikeNapiAvailable: Boolean = initUnixLinuxlikeNapiAddon()
 
-@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcUnixLinuxlikeIoctl(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcUnixLinuxlikeIoctl(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): Int
+@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcUnixLinuxlikeIoctl(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcUnixLinuxlikeIoctl(p0: Int, p1: String, p2: Int, p3: String, p4: String, p5: String, p6: String): Int
 
-@JsFun("(addon) => addon.libcUnixLinuxlikeLibcCurrentSigrtmax()")
-private external fun wasmLibcUnixLinuxlikeLibcCurrentSigrtmax(addon: JsAny?): Int
+@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeLibcCurrentSigrtmax()")
+private external fun wasmLibcUnixLinuxlikeLibcCurrentSigrtmax(): Int
 
-@JsFun("(addon) => addon.libcUnixLinuxlikeLibcCurrentSigrtmin()")
-private external fun wasmLibcUnixLinuxlikeLibcCurrentSigrtmin(addon: JsAny?): Int
+@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeLibcCurrentSigrtmin()")
+private external fun wasmLibcUnixLinuxlikeLibcCurrentSigrtmin(): Int
 
-@JsFun("(addon, p0) => addon.libcUnixLinuxlikeSemDestroy(p0)")
-private external fun wasmLibcUnixLinuxlikeSemDestroy(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeSemDestroy(p0)")
+private external fun wasmLibcUnixLinuxlikeSemDestroy(p0: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeSemInit(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeSemInit(addon: JsAny?, p0: String, p1: Int, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeSemInit(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeSemInit(p0: String, p1: Int, p2: Int): Int
 
-@JsFun("(addon, p0) => addon.libcUnixLinuxlikeFdatasync(p0)")
-private external fun wasmLibcUnixLinuxlikeFdatasync(addon: JsAny?, p0: Int): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeFdatasync(p0)")
+private external fun wasmLibcUnixLinuxlikeFdatasync(p0: Int): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeMincore(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeMincore(addon: JsAny?, p0: String, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeMincore(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeMincore(p0: String, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeClockGetres(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeClockGetres(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeClockGetres(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeClockGetres(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeClockGettime(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeClockGettime(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeClockGettime(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeClockGettime(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeClockSettime(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeClockSettime(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeClockSettime(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeClockSettime(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeClockGetcpuclockid(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeClockGetcpuclockid(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeClockGetcpuclockid(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeClockGetcpuclockid(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeGetitimer(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeGetitimer(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeGetitimer(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeGetitimer(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeSetitimer(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeSetitimer(addon: JsAny?, p0: Int, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeSetitimer(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeSetitimer(p0: Int, p1: String, p2: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixLinuxlikeDirfd(p0)")
-private external fun wasmLibcUnixLinuxlikeDirfd(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeDirfd(p0)")
+private external fun wasmLibcUnixLinuxlikeDirfd(p0: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeMemalign(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeMemalign(addon: JsAny?, p0: String, p1: String): String
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeMemalign(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeMemalign(p0: String, p1: String): String
 
-@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeSetgroups(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeSetgroups(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeSetgroups(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeSetgroups(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikePipe2(p0, p1)")
-private external fun wasmLibcUnixLinuxlikePipe2(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikePipe2(p0, p1)")
+private external fun wasmLibcUnixLinuxlikePipe2(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeStatfs(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeStatfs(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeStatfs(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeStatfs(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeFstatfs(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeFstatfs(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeFstatfs(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeFstatfs(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeMemrchr(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeMemrchr(addon: JsAny?, p0: String, p1: Int, p2: String): String
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeMemrchr(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeMemrchr(p0: String, p1: Int, p2: String): String
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikePosixFadvise(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikePosixFadvise(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikePosixFadvise(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikePosixFadvise(p0: Int, p1: String, p2: String, p3: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeFutimens(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeFutimens(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeFutimens(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeFutimens(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeUtimensat(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeUtimensat(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeUtimensat(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeUtimensat(p0: Int, p1: String, p2: String, p3: Int): Int
 
-@JsFun("(addon, p0) => addon.libcUnixLinuxlikeDuplocale(p0)")
-private external fun wasmLibcUnixLinuxlikeDuplocale(addon: JsAny?, p0: String): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeDuplocale(p0)")
+private external fun wasmLibcUnixLinuxlikeDuplocale(p0: String): String
 
-@JsFun("(addon, p0) => addon.libcUnixLinuxlikeFreelocale(p0)")
-private external fun wasmLibcUnixLinuxlikeFreelocale(addon: JsAny?, p0: String)
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeFreelocale(p0)")
+private external fun wasmLibcUnixLinuxlikeFreelocale(p0: String)
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeNewlocale(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeNewlocale(addon: JsAny?, p0: Int, p1: String, p2: String): String
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeNewlocale(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeNewlocale(p0: Int, p1: String, p2: String): String
 
-@JsFun("(addon, p0) => addon.libcUnixLinuxlikeUselocale(p0)")
-private external fun wasmLibcUnixLinuxlikeUselocale(addon: JsAny?, p0: String): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeUselocale(p0)")
+private external fun wasmLibcUnixLinuxlikeUselocale(p0: String): String
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeMknodat(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeMknodat(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeMknodat(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeMknodat(p0: Int, p1: String, p2: Int, p3: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikePtsnameR(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikePtsnameR(addon: JsAny?, p0: Int, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikePtsnameR(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikePtsnameR(p0: Int, p1: String, p2: String): Int
 
-@JsFun("(addon) => addon.libcUnixLinuxlikeClearenv()")
-private external fun wasmLibcUnixLinuxlikeClearenv(addon: JsAny?): Int
+@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeClearenv()")
+private external fun wasmLibcUnixLinuxlikeClearenv(): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeWaitid(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeWaitid(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: Int): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeWaitid(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeWaitid(p0: Int, p1: Int, p2: String, p3: Int): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeGetresuid(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeGetresuid(addon: JsAny?, p0: String, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeGetresuid(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeGetresuid(p0: String, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeGetresgid(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeGetresgid(addon: JsAny?, p0: String, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeGetresgid(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeGetresgid(p0: String, p1: String, p2: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixLinuxlikeAcct(p0)")
-private external fun wasmLibcUnixLinuxlikeAcct(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeAcct(p0)")
+private external fun wasmLibcUnixLinuxlikeAcct(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixLinuxlikeBrk(p0)")
-private external fun wasmLibcUnixLinuxlikeBrk(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeBrk(p0)")
+private external fun wasmLibcUnixLinuxlikeBrk(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixLinuxlikeSbrk(p0)")
-private external fun wasmLibcUnixLinuxlikeSbrk(addon: JsAny?, p0: String): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeSbrk(p0)")
+private external fun wasmLibcUnixLinuxlikeSbrk(p0: String): String
 
-@JsFun("(addon) => addon.libcUnixLinuxlikeVfork()")
-private external fun wasmLibcUnixLinuxlikeVfork(addon: JsAny?): Int
+@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeVfork()")
+private external fun wasmLibcUnixLinuxlikeVfork(): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeSetresgid(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeSetresgid(addon: JsAny?, p0: Int, p1: Int, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeSetresgid(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeSetresgid(p0: Int, p1: Int, p2: Int): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeSetresuid(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeSetresuid(addon: JsAny?, p0: Int, p1: Int, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeSetresuid(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeSetresuid(p0: Int, p1: Int, p2: Int): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeWait4(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeWait4(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeWait4(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeWait4(p0: Int, p1: String, p2: Int, p3: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixLinuxlikeLoginTty(p0)")
-private external fun wasmLibcUnixLinuxlikeLoginTty(addon: JsAny?, p0: Int): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeLoginTty(p0)")
+private external fun wasmLibcUnixLinuxlikeLoginTty(p0: Int): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeExecvpe(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeExecvpe(addon: JsAny?, p0: String, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeExecvpe(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeExecvpe(p0: String, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeFexecve(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeFexecve(addon: JsAny?, p0: Int, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeFexecve(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeFexecve(p0: Int, p1: String, p2: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixLinuxlikeGetifaddrs(p0)")
-private external fun wasmLibcUnixLinuxlikeGetifaddrs(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeGetifaddrs(p0)")
+private external fun wasmLibcUnixLinuxlikeGetifaddrs(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixLinuxlikeFreeifaddrs(p0)")
-private external fun wasmLibcUnixLinuxlikeFreeifaddrs(addon: JsAny?, p0: String)
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeFreeifaddrs(p0)")
+private external fun wasmLibcUnixLinuxlikeFreeifaddrs(p0: String)
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeBind(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeBind(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeBind(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeBind(p0: Int, p1: String, p2: Int): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeWritev(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeWritev(addon: JsAny?, p0: Int, p1: String, p2: Int): String
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeWritev(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeWritev(p0: Int, p1: String, p2: Int): String
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeReadv(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeReadv(addon: JsAny?, p0: Int, p1: String, p2: Int): String
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeReadv(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeReadv(p0: Int, p1: String, p2: Int): String
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeSendmsg(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeSendmsg(addon: JsAny?, p0: Int, p1: String, p2: Int): String
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeSendmsg(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeSendmsg(p0: Int, p1: String, p2: Int): String
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeRecvmsg(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeRecvmsg(addon: JsAny?, p0: Int, p1: String, p2: Int): String
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeRecvmsg(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeRecvmsg(p0: Int, p1: String, p2: Int): String
 
-@JsFun("(addon, p0) => addon.libcUnixLinuxlikeUname(p0)")
-private external fun wasmLibcUnixLinuxlikeUname(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeUname(p0)")
+private external fun wasmLibcUnixLinuxlikeUname(p0: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeStrchrnul(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeStrchrnul(addon: JsAny?, p0: String, p1: Int): String
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeStrchrnul(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeStrchrnul(p0: String, p1: Int): String
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeStrftime(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeStrftime(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): String
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeStrftime(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeStrftime(p0: String, p1: String, p2: String, p3: String): String
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixLinuxlikeStrftimeL(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixLinuxlikeStrftimeL(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String): String
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixLinuxlikeStrftimeL(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixLinuxlikeStrftimeL(p0: String, p1: String, p2: String, p3: String, p4: String): String
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeStrptime(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeStrptime(addon: JsAny?, p0: String, p1: String, p2: String): String
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeStrptime(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeStrptime(p0: String, p1: String, p2: String): String
 
-@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeMkostemp(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeMkostemp(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeMkostemp(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeMkostemp(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeMkostemps(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeMkostemps(addon: JsAny?, p0: String, p1: Int, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeMkostemps(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeMkostemps(p0: String, p1: Int, p2: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeGetdomainname(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeGetdomainname(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeGetdomainname(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeGetdomainname(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeSetdomainname(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeSetdomainname(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeSetdomainname(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeSetdomainname(p0: String, p1: String): Int
 
-@JsFun("(addon) => addon.libcUnixLinuxlikeIfNameindex()")
-private external fun wasmLibcUnixLinuxlikeIfNameindex(addon: JsAny?): String
+@JsFun("() => globalThis.__km_napi_libc.libcUnixLinuxlikeIfNameindex()")
+private external fun wasmLibcUnixLinuxlikeIfNameindex(): String
 
-@JsFun("(addon, p0) => addon.libcUnixLinuxlikeIfFreenameindex(p0)")
-private external fun wasmLibcUnixLinuxlikeIfFreenameindex(addon: JsAny?, p0: String)
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeIfFreenameindex(p0)")
+private external fun wasmLibcUnixLinuxlikeIfFreenameindex(p0: String)
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixLinuxlikeGetpwnamR(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixLinuxlikeGetpwnamR(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixLinuxlikeGetpwnamR(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixLinuxlikeGetpwnamR(p0: String, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixLinuxlikeGetpwuidR(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixLinuxlikeGetpwuidR(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixLinuxlikeGetpwuidR(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixLinuxlikeGetpwuidR(p0: Int, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeFstatfs64(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeFstatfs64(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeFstatfs64(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeFstatfs64(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeStatvfs64(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeStatvfs64(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeStatvfs64(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeStatvfs64(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeFstatvfs64(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeFstatvfs64(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeFstatvfs64(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeFstatvfs64(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeStatfs64(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeStatfs64(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeStatfs64(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeStatfs64(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeCreat64(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeCreat64(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeCreat64(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeCreat64(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeFstat64(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeFstat64(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeFstat64(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeFstat64(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeFstatat64(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeFstatat64(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeFstatat64(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeFstatat64(p0: Int, p1: String, p2: String, p3: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeFtruncate64(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeFtruncate64(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeFtruncate64(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeFtruncate64(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeLseek64(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeLseek64(addon: JsAny?, p0: Int, p1: String, p2: Int): String
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeLseek64(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeLseek64(p0: Int, p1: String, p2: Int): String
 
-@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeLstat64(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeLstat64(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeLstat64(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeLstat64(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixLinuxlikeMmap64(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixLinuxlikeMmap64(addon: JsAny?, p0: String, p1: String, p2: Int, p3: Int, p4: Int, p5: String): String
+@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixLinuxlikeMmap64(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixLinuxlikeMmap64(p0: String, p1: String, p2: Int, p3: Int, p4: Int, p5: String): String
 
-@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcUnixLinuxlikeOpen64(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcUnixLinuxlikeOpen64(addon: JsAny?, p0: String, p1: Int, p2: Int, p3: String, p4: String, p5: String, p6: String): Int
+@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcUnixLinuxlikeOpen64(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcUnixLinuxlikeOpen64(p0: String, p1: Int, p2: Int, p3: String, p4: String, p5: String, p6: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6, p7) => addon.libcUnixLinuxlikeOpenat64(p0, p1, p2, p3, p4, p5, p6, p7)")
-private external fun wasmLibcUnixLinuxlikeOpenat64(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: Int, p4: String, p5: String, p6: String, p7: String): Int
+@JsFun("(p0, p1, p2, p3, p4, p5, p6, p7) => globalThis.__km_napi_libc.libcUnixLinuxlikeOpenat64(p0, p1, p2, p3, p4, p5, p6, p7)")
+private external fun wasmLibcUnixLinuxlikeOpenat64(p0: Int, p1: String, p2: Int, p3: Int, p4: String, p5: String, p6: String, p7: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikePosixFadvise64(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikePosixFadvise64(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikePosixFadvise64(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikePosixFadvise64(p0: Int, p1: String, p2: String, p3: Int): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikePread64(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikePread64(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String): String
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikePread64(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikePread64(p0: Int, p1: String, p2: String, p3: String): String
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikePwrite64(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikePwrite64(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String): String
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikePwrite64(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikePwrite64(p0: Int, p1: String, p2: String, p3: String): String
 
-@JsFun("(addon, p0) => addon.libcUnixLinuxlikeReaddir64(p0)")
-private external fun wasmLibcUnixLinuxlikeReaddir64(addon: JsAny?, p0: String): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixLinuxlikeReaddir64(p0)")
+private external fun wasmLibcUnixLinuxlikeReaddir64(p0: String): String
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixLinuxlikeReaddir64R(p0, p1, p2)")
-private external fun wasmLibcUnixLinuxlikeReaddir64R(addon: JsAny?, p0: String, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixLinuxlikeReaddir64R(p0, p1, p2)")
+private external fun wasmLibcUnixLinuxlikeReaddir64R(p0: String, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeStat64(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeStat64(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeStat64(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeStat64(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixLinuxlikeTruncate64(p0, p1)")
-private external fun wasmLibcUnixLinuxlikeTruncate64(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixLinuxlikeTruncate64(p0, p1)")
+private external fun wasmLibcUnixLinuxlikeTruncate64(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikePreadv64(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikePreadv64(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String): String
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikePreadv64(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikePreadv64(p0: Int, p1: String, p2: Int, p3: String): String
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikePwritev64(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikePwritev64(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String): String
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikePwritev64(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikePwritev64(p0: Int, p1: String, p2: Int, p3: String): String
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixLinuxlikeForkpty(p0, p1, p2, p3)")
-private external fun wasmLibcUnixLinuxlikeForkpty(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixLinuxlikeForkpty(p0, p1, p2, p3)")
+private external fun wasmLibcUnixLinuxlikeForkpty(p0: String, p1: String, p2: String, p3: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixLinuxlikeOpenpty(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixLinuxlikeOpenpty(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixLinuxlikeOpenpty(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixLinuxlikeOpenpty(p0: String, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixLinuxlikeStatx(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixLinuxlikeStatx(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: Int, p4: String): Int
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixLinuxlikeStatx(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixLinuxlikeStatx(p0: Int, p1: String, p2: Int, p3: Int, p4: String): Int
 
 public actual fun ioctl(fd: CInt, request: Ioctl, vararg variadicArgs: Long): CInt =
-    wasmLibcUnixLinuxlikeIoctl(unixLinuxlikeNapiAddon, fd, request.toLong().toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeIoctl(fd, request.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun libcCurrentSigrtmax(): CInt =
-    wasmLibcUnixLinuxlikeLibcCurrentSigrtmax(unixLinuxlikeNapiAddon)
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeLibcCurrentSigrtmax() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun libcCurrentSigrtmin(): CInt =
-    wasmLibcUnixLinuxlikeLibcCurrentSigrtmin(unixLinuxlikeNapiAddon)
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeLibcCurrentSigrtmin() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun semDestroy(sem: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeSemDestroy(unixLinuxlikeNapiAddon, sem.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeSemDestroy(sem.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun semInit(sem: MutPtr, pshared: CInt, value: CUint): CInt =
-    wasmLibcUnixLinuxlikeSemInit(unixLinuxlikeNapiAddon, sem.rawAddress.toString(), pshared, value.toInt())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeSemInit(sem.rawAddress.toString(), pshared, value.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun fdatasync(fd: CInt): CInt =
-    wasmLibcUnixLinuxlikeFdatasync(unixLinuxlikeNapiAddon, fd)
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeFdatasync(fd) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mincore(addr: MutPtr, len: SizeT, vec: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeMincore(unixLinuxlikeNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), vec.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeMincore(addr.rawAddress.toString(), len.toString(), vec.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun clockGetres(clkId: ClockidT, tp: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeClockGetres(unixLinuxlikeNapiAddon, clkId, tp.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeClockGetres(clkId, tp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun clockGettime(clkId: ClockidT, tp: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeClockGettime(unixLinuxlikeNapiAddon, clkId, tp.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeClockGettime(clkId, tp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun clockSettime(clkId: ClockidT, tp: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeClockSettime(unixLinuxlikeNapiAddon, clkId, tp.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeClockSettime(clkId, tp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun clockGetcpuclockid(pid: PidT, clkId: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeClockGetcpuclockid(unixLinuxlikeNapiAddon, pid, clkId.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeClockGetcpuclockid(pid, clkId.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getitimer(which: CInt, currValue: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeGetitimer(unixLinuxlikeNapiAddon, which, currValue.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeGetitimer(which, currValue.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun setitimer(which: CInt, newValue: ConstPtr, oldValue: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeSetitimer(unixLinuxlikeNapiAddon, which, newValue.rawAddress.toString(), oldValue.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeSetitimer(which, newValue.rawAddress.toString(), oldValue.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun dirfd(dirp: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeDirfd(unixLinuxlikeNapiAddon, dirp.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeDirfd(dirp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun memalign(align: SizeT, size: SizeT): MutPtr =
-    MutPtr(wasmLibcUnixLinuxlikeMemalign(unixLinuxlikeNapiAddon, align.toLong().toString(), size.toLong().toString()).toLong())
+    if (unixLinuxlikeNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeMemalign(align.toString(), size.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun setgroups(ngroups: SizeT, ptr: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeSetgroups(unixLinuxlikeNapiAddon, ngroups.toLong().toString(), ptr.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeSetgroups(ngroups.toString(), ptr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pipe2(fds: MutPtr, flags: CInt): CInt =
-    wasmLibcUnixLinuxlikePipe2(unixLinuxlikeNapiAddon, fds.rawAddress.toString(), flags)
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikePipe2(fds.rawAddress.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun statfs(path: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeStatfs(unixLinuxlikeNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeStatfs(path.rawAddress.toString(), buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun fstatfs(fd: CInt, buf: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeFstatfs(unixLinuxlikeNapiAddon, fd, buf.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeFstatfs(fd, buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun memrchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(wasmLibcUnixLinuxlikeMemrchr(unixLinuxlikeNapiAddon, cx.rawAddress.toString(), c, n.toLong().toString()).toLong())
+    if (unixLinuxlikeNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeMemrchr(cx.rawAddress.toString(), c, n.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixFadvise(fd: CInt, offset: OffT, len: OffT, advise: CInt): CInt =
-    wasmLibcUnixLinuxlikePosixFadvise(unixLinuxlikeNapiAddon, fd, offset.toString(), len.toString(), advise)
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikePosixFadvise(fd, offset.toString(), len.toString(), advise) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeFutimens(unixLinuxlikeNapiAddon, fd, times.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeFutimens(fd, times.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun utimensat(dirfd: CInt, path: ConstPtr, times: ConstPtr, flag: CInt): CInt =
-    wasmLibcUnixLinuxlikeUtimensat(unixLinuxlikeNapiAddon, dirfd, path.rawAddress.toString(), times.rawAddress.toString(), flag)
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeUtimensat(dirfd, path.rawAddress.toString(), times.rawAddress.toString(), flag) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun duplocale(base: LocaleT): LocaleT =
-    MutPtr(wasmLibcUnixLinuxlikeDuplocale(unixLinuxlikeNapiAddon, base.rawAddress.toString()).toLong())
+    if (unixLinuxlikeNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeDuplocale(base.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun freelocale(loc: LocaleT) {
-    wasmLibcUnixLinuxlikeFreelocale(unixLinuxlikeNapiAddon, loc.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) {
+        wasmLibcUnixLinuxlikeFreelocale(loc.rawAddress.toString())
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun newlocale(mask: CInt, locale: ConstPtr, base: LocaleT): LocaleT =
-    MutPtr(wasmLibcUnixLinuxlikeNewlocale(unixLinuxlikeNapiAddon, mask, locale.rawAddress.toString(), base.rawAddress.toString()).toLong())
+    if (unixLinuxlikeNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeNewlocale(mask, locale.rawAddress.toString(), base.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun uselocale(loc: LocaleT): LocaleT =
-    MutPtr(wasmLibcUnixLinuxlikeUselocale(unixLinuxlikeNapiAddon, loc.rawAddress.toString()).toLong())
+    if (unixLinuxlikeNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeUselocale(loc.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mknodat(dirfd: CInt, pathname: ConstPtr, mode: ModeT, dev: DevT): CInt =
-    wasmLibcUnixLinuxlikeMknodat(unixLinuxlikeNapiAddon, dirfd, pathname.rawAddress.toString(), mode.toInt(), dev.toLong().toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeMknodat(dirfd, pathname.rawAddress.toString(), mode.toInt(), dev.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ptsnameR(fd: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    wasmLibcUnixLinuxlikePtsnameR(unixLinuxlikeNapiAddon, fd, buf.rawAddress.toString(), buflen.toLong().toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikePtsnameR(fd, buf.rawAddress.toString(), buflen.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun clearenv(): CInt =
-    wasmLibcUnixLinuxlikeClearenv(unixLinuxlikeNapiAddon)
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeClearenv() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun waitid(idtype: IdtypeT, id: IdT, infop: MutPtr, options: CInt): CInt =
-    wasmLibcUnixLinuxlikeWaitid(unixLinuxlikeNapiAddon, idtype.toInt(), id.toInt(), infop.rawAddress.toString(), options)
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeWaitid(idtype.toInt(), id.toInt(), infop.rawAddress.toString(), options) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getresuid(ruid: MutPtr, euid: MutPtr, suid: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeGetresuid(unixLinuxlikeNapiAddon, ruid.rawAddress.toString(), euid.rawAddress.toString(), suid.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeGetresuid(ruid.rawAddress.toString(), euid.rawAddress.toString(), suid.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getresgid(rgid: MutPtr, egid: MutPtr, sgid: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeGetresgid(unixLinuxlikeNapiAddon, rgid.rawAddress.toString(), egid.rawAddress.toString(), sgid.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeGetresgid(rgid.rawAddress.toString(), egid.rawAddress.toString(), sgid.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun acct(filename: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeAcct(unixLinuxlikeNapiAddon, filename.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeAcct(filename.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun brk(addr: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeBrk(unixLinuxlikeNapiAddon, addr.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeBrk(addr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun sbrk(increment: IntptrT): MutPtr =
-    MutPtr(wasmLibcUnixLinuxlikeSbrk(unixLinuxlikeNapiAddon, increment.toString()).toLong())
+    if (unixLinuxlikeNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeSbrk(increment.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun vfork(): PidT =
-    wasmLibcUnixLinuxlikeVfork(unixLinuxlikeNapiAddon)
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeVfork() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun setresgid(rgid: GidT, egid: GidT, sgid: GidT): CInt =
-    wasmLibcUnixLinuxlikeSetresgid(unixLinuxlikeNapiAddon, rgid.toInt(), egid.toInt(), sgid.toInt())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeSetresgid(rgid.toInt(), egid.toInt(), sgid.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun setresuid(ruid: UidT, euid: UidT, suid: UidT): CInt =
-    wasmLibcUnixLinuxlikeSetresuid(unixLinuxlikeNapiAddon, ruid.toInt(), euid.toInt(), suid.toInt())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeSetresuid(ruid.toInt(), euid.toInt(), suid.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun wait4(pid: PidT, status: MutPtr, options: CInt, rusage: MutPtr): PidT =
-    wasmLibcUnixLinuxlikeWait4(unixLinuxlikeNapiAddon, pid, status.rawAddress.toString(), options, rusage.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeWait4(pid, status.rawAddress.toString(), options, rusage.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun loginTty(fd: CInt): CInt =
-    wasmLibcUnixLinuxlikeLoginTty(unixLinuxlikeNapiAddon, fd)
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeLoginTty(fd) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun execvpe(file: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeExecvpe(unixLinuxlikeNapiAddon, file.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeExecvpe(file.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun fexecve(fd: CInt, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeFexecve(unixLinuxlikeNapiAddon, fd, argv.rawAddress.toString(), envp.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeFexecve(fd, argv.rawAddress.toString(), envp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getifaddrs(ifap: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeGetifaddrs(unixLinuxlikeNapiAddon, ifap.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeGetifaddrs(ifap.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun freeifaddrs(ifa: MutPtr) {
-    wasmLibcUnixLinuxlikeFreeifaddrs(unixLinuxlikeNapiAddon, ifa.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) {
+        wasmLibcUnixLinuxlikeFreeifaddrs(ifa.rawAddress.toString())
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun bind(socket: CInt, address: ConstPtr, addressLen: SocklenT): CInt =
-    wasmLibcUnixLinuxlikeBind(unixLinuxlikeNapiAddon, socket, address.rawAddress.toString(), addressLen.toInt())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeBind(socket, address.rawAddress.toString(), addressLen.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun writev(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    wasmLibcUnixLinuxlikeWritev(unixLinuxlikeNapiAddon, fd, iov.rawAddress.toString(), iovcnt).toLong()
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeWritev(fd, iov.rawAddress.toString(), iovcnt).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun readv(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    wasmLibcUnixLinuxlikeReadv(unixLinuxlikeNapiAddon, fd, iov.rawAddress.toString(), iovcnt).toLong()
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeReadv(fd, iov.rawAddress.toString(), iovcnt).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun sendmsg(fd: CInt, msg: ConstPtr, flags: CInt): SsizeT =
-    wasmLibcUnixLinuxlikeSendmsg(unixLinuxlikeNapiAddon, fd, msg.rawAddress.toString(), flags).toLong()
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeSendmsg(fd, msg.rawAddress.toString(), flags).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun recvmsg(fd: CInt, msg: MutPtr, flags: CInt): SsizeT =
-    wasmLibcUnixLinuxlikeRecvmsg(unixLinuxlikeNapiAddon, fd, msg.rawAddress.toString(), flags).toLong()
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeRecvmsg(fd, msg.rawAddress.toString(), flags).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun uname(buf: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeUname(unixLinuxlikeNapiAddon, buf.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeUname(buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strchrnul(s: ConstPtr, c: CInt): MutPtr =
-    MutPtr(wasmLibcUnixLinuxlikeStrchrnul(unixLinuxlikeNapiAddon, s.rawAddress.toString(), c).toLong())
+    if (unixLinuxlikeNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeStrchrnul(s.rawAddress.toString(), c).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strftime(s: MutPtr, max: SizeT, format: ConstPtr, tm: ConstPtr): SizeT =
-    wasmLibcUnixLinuxlikeStrftime(unixLinuxlikeNapiAddon, s.rawAddress.toString(), max.toLong().toString(), format.rawAddress.toString(), tm.rawAddress.toString()).toULong()
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeStrftime(s.rawAddress.toString(), max.toString(), format.rawAddress.toString(), tm.rawAddress.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strftimeL(s: MutPtr, max: SizeT, format: ConstPtr, tm: ConstPtr, locale: LocaleT): SizeT =
-    wasmLibcUnixLinuxlikeStrftimeL(unixLinuxlikeNapiAddon, s.rawAddress.toString(), max.toLong().toString(), format.rawAddress.toString(), tm.rawAddress.toString(), locale.rawAddress.toString()).toULong()
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeStrftimeL(s.rawAddress.toString(), max.toString(), format.rawAddress.toString(), tm.rawAddress.toString(), locale.rawAddress.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun strptime(s: ConstPtr, format: ConstPtr, tm: MutPtr): MutPtr =
-    MutPtr(wasmLibcUnixLinuxlikeStrptime(unixLinuxlikeNapiAddon, s.rawAddress.toString(), format.rawAddress.toString(), tm.rawAddress.toString()).toLong())
+    if (unixLinuxlikeNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeStrptime(s.rawAddress.toString(), format.rawAddress.toString(), tm.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mkostemp(template: MutPtr, flags: CInt): CInt =
-    wasmLibcUnixLinuxlikeMkostemp(unixLinuxlikeNapiAddon, template.rawAddress.toString(), flags)
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeMkostemp(template.rawAddress.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mkostemps(template: MutPtr, suffixlen: CInt, flags: CInt): CInt =
-    wasmLibcUnixLinuxlikeMkostemps(unixLinuxlikeNapiAddon, template.rawAddress.toString(), suffixlen, flags)
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeMkostemps(template.rawAddress.toString(), suffixlen, flags) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getdomainname(name: MutPtr, len: SizeT): CInt =
-    wasmLibcUnixLinuxlikeGetdomainname(unixLinuxlikeNapiAddon, name.rawAddress.toString(), len.toLong().toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeGetdomainname(name.rawAddress.toString(), len.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun setdomainname(name: ConstPtr, len: SizeT): CInt =
-    wasmLibcUnixLinuxlikeSetdomainname(unixLinuxlikeNapiAddon, name.rawAddress.toString(), len.toLong().toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeSetdomainname(name.rawAddress.toString(), len.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ifNameindex(): MutPtr =
-    MutPtr(wasmLibcUnixLinuxlikeIfNameindex(unixLinuxlikeNapiAddon).toLong())
+    if (unixLinuxlikeNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeIfNameindex().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ifFreenameindex(ptr: MutPtr) {
-    wasmLibcUnixLinuxlikeIfFreenameindex(unixLinuxlikeNapiAddon, ptr.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) {
+        wasmLibcUnixLinuxlikeIfFreenameindex(ptr.rawAddress.toString())
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun getpwnamR(name: ConstPtr, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeGetpwnamR(unixLinuxlikeNapiAddon, name.rawAddress.toString(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeGetpwnamR(name.rawAddress.toString(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toString(), result.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeGetpwuidR(unixLinuxlikeNapiAddon, uid.toInt(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeGetpwuidR(uid.toInt(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toString(), result.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun fstatfs64(fd: CInt, buf: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeFstatfs64(unixLinuxlikeNapiAddon, fd, buf.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeFstatfs64(fd, buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun statvfs64(path: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeStatvfs64(unixLinuxlikeNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeStatvfs64(path.rawAddress.toString(), buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun fstatvfs64(fd: CInt, buf: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeFstatvfs64(unixLinuxlikeNapiAddon, fd, buf.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeFstatvfs64(fd, buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun statfs64(path: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeStatfs64(unixLinuxlikeNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeStatfs64(path.rawAddress.toString(), buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun creat64(path: ConstPtr, mode: ModeT): CInt =
-    wasmLibcUnixLinuxlikeCreat64(unixLinuxlikeNapiAddon, path.rawAddress.toString(), mode.toInt())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeCreat64(path.rawAddress.toString(), mode.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun fstat64(fildes: CInt, buf: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeFstat64(unixLinuxlikeNapiAddon, fildes, buf.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeFstat64(fildes, buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun fstatat64(dirfd: CInt, pathname: ConstPtr, buf: MutPtr, flags: CInt): CInt =
-    wasmLibcUnixLinuxlikeFstatat64(unixLinuxlikeNapiAddon, dirfd, pathname.rawAddress.toString(), buf.rawAddress.toString(), flags)
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeFstatat64(dirfd, pathname.rawAddress.toString(), buf.rawAddress.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ftruncate64(fd: CInt, length: Off64T): CInt =
-    wasmLibcUnixLinuxlikeFtruncate64(unixLinuxlikeNapiAddon, fd, length.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeFtruncate64(fd, length.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun lseek64(fd: CInt, offset: Off64T, whence: CInt): Off64T =
-    wasmLibcUnixLinuxlikeLseek64(unixLinuxlikeNapiAddon, fd, offset.toString(), whence).toLong()
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeLseek64(fd, offset.toString(), whence).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun lstat64(path: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeLstat64(unixLinuxlikeNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeLstat64(path.rawAddress.toString(), buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mmap64(addr: MutPtr, len: SizeT, prot: CInt, flags: CInt, fd: CInt, offset: Off64T): MutPtr =
-    MutPtr(wasmLibcUnixLinuxlikeMmap64(unixLinuxlikeNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot, flags, fd, offset.toString()).toLong())
+    if (unixLinuxlikeNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeMmap64(addr.rawAddress.toString(), len.toString(), prot, flags, fd, offset.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun open64(path: ConstPtr, oflag: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcUnixLinuxlikeOpen64(unixLinuxlikeNapiAddon, path.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeOpen64(path.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun openat64(fd: CInt, path: ConstPtr, oflag: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcUnixLinuxlikeOpenat64(unixLinuxlikeNapiAddon, fd, path.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeOpenat64(fd, path.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixFadvise64(fd: CInt, offset: Off64T, len: Off64T, advise: CInt): CInt =
-    wasmLibcUnixLinuxlikePosixFadvise64(unixLinuxlikeNapiAddon, fd, offset.toString(), len.toString(), advise)
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikePosixFadvise64(fd, offset.toString(), len.toString(), advise) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pread64(fd: CInt, buf: MutPtr, count: SizeT, offset: Off64T): SsizeT =
-    wasmLibcUnixLinuxlikePread64(unixLinuxlikeNapiAddon, fd, buf.rawAddress.toString(), count.toLong().toString(), offset.toString()).toLong()
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikePread64(fd, buf.rawAddress.toString(), count.toString(), offset.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pwrite64(fd: CInt, buf: ConstPtr, count: SizeT, offset: Off64T): SsizeT =
-    wasmLibcUnixLinuxlikePwrite64(unixLinuxlikeNapiAddon, fd, buf.rawAddress.toString(), count.toLong().toString(), offset.toString()).toLong()
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikePwrite64(fd, buf.rawAddress.toString(), count.toString(), offset.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun readdir64(dirp: MutPtr): MutPtr =
-    MutPtr(wasmLibcUnixLinuxlikeReaddir64(unixLinuxlikeNapiAddon, dirp.rawAddress.toString()).toLong())
+    if (unixLinuxlikeNapiAvailable) MutPtr(wasmLibcUnixLinuxlikeReaddir64(dirp.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun readdir64R(dirp: MutPtr, entry: MutPtr, result: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeReaddir64R(unixLinuxlikeNapiAddon, dirp.rawAddress.toString(), entry.rawAddress.toString(), result.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeReaddir64R(dirp.rawAddress.toString(), entry.rawAddress.toString(), result.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun stat64(path: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeStat64(unixLinuxlikeNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeStat64(path.rawAddress.toString(), buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun truncate64(path: ConstPtr, length: Off64T): CInt =
-    wasmLibcUnixLinuxlikeTruncate64(unixLinuxlikeNapiAddon, path.rawAddress.toString(), length.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeTruncate64(path.rawAddress.toString(), length.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun preadv64(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: Off64T): SsizeT =
-    wasmLibcUnixLinuxlikePreadv64(unixLinuxlikeNapiAddon, fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong()
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikePreadv64(fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pwritev64(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: Off64T): SsizeT =
-    wasmLibcUnixLinuxlikePwritev64(unixLinuxlikeNapiAddon, fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong()
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikePwritev64(fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun forkpty(amaster: MutPtr, name: MutPtr, termp: ConstPtr, winp: ConstPtr): PidT =
-    wasmLibcUnixLinuxlikeForkpty(unixLinuxlikeNapiAddon, amaster.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeForkpty(amaster.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun openpty(amaster: MutPtr, aslave: MutPtr, name: MutPtr, termp: ConstPtr, winp: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeOpenpty(unixLinuxlikeNapiAddon, amaster.rawAddress.toString(), aslave.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeOpenpty(amaster.rawAddress.toString(), aslave.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun statx(dirfd: CInt, pathname: ConstPtr, flags: CInt, mask: CUint, statxbuf: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeStatx(unixLinuxlikeNapiAddon, dirfd, pathname.rawAddress.toString(), flags, mask.toInt(), statxbuf.rawAddress.toString())
+    if (unixLinuxlikeNapiAvailable) wasmLibcUnixLinuxlikeStatx(dirfd, pathname.rawAddress.toString(), flags, mask.toInt(), statxbuf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")

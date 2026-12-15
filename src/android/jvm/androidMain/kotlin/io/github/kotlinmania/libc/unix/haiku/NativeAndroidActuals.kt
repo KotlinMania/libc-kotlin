@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.haiku
 
@@ -9,7 +9,6 @@ import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -40,10 +39,10 @@ private object UnixHaikuNativeJniBridge {
     external fun libcUnixHaikuNativeSetAreaProtection(id: Int, newProtection: Int): Int
 
     @JvmStatic
-    external fun libcUnixHaikuNativeExternGetAreaInfo(id: Int, areaInfo: Long, size: Long): Int
+    external fun libcUnixHaikuNativeGetAreaInfo(id: Int, areaInfo: Long, size: Long): Int
 
     @JvmStatic
-    external fun libcUnixHaikuNativeExternGetNextAreaInfo(team: Int, cookie: Long, areaInfo: Long, size: Long): Int
+    external fun libcUnixHaikuNativeGetNextAreaInfo(team: Int, cookie: Long, areaInfo: Long, size: Long): Int
 
     @JvmStatic
     external fun libcUnixHaikuNativeCreatePort(capacity: Int, name: Long): Int
@@ -82,13 +81,13 @@ private object UnixHaikuNativeJniBridge {
     external fun libcUnixHaikuNativeSetPortOwner(port: Int, team: Int): Int
 
     @JvmStatic
-    external fun libcUnixHaikuNativeExternGetPortInfo(port: Int, buf: Long, portInfoSize: Long): Int
+    external fun libcUnixHaikuNativeGetPortInfo(port: Int, buf: Long, portInfoSize: Long): Int
 
     @JvmStatic
-    external fun libcUnixHaikuNativeExternGetNextPortInfo(port: Int, cookie: Long, portInfo: Long, portInfoSize: Long): Int
+    external fun libcUnixHaikuNativeGetNextPortInfo(port: Int, cookie: Long, portInfo: Long, portInfoSize: Long): Int
 
     @JvmStatic
-    external fun libcUnixHaikuNativeExternGetPortMessageInfoEtc(port: Int, info: Long, infoSize: Long, flags: Int, timeout: Long): Int
+    external fun libcUnixHaikuNativeGetPortMessageInfoEtc(port: Int, info: Long, infoSize: Long, flags: Int, timeout: Long): Int
 
     @JvmStatic
     external fun libcUnixHaikuNativeCreateSem(count: Int, name: Long): Int
@@ -121,19 +120,19 @@ private object UnixHaikuNativeJniBridge {
     external fun libcUnixHaikuNativeSetSemOwner(id: Int, team: Int): Int
 
     @JvmStatic
-    external fun libcUnixHaikuNativeExternGetSemInfo(id: Int, info: Long, infoSize: Long): Int
+    external fun libcUnixHaikuNativeGetSemInfo(id: Int, info: Long, infoSize: Long): Int
 
     @JvmStatic
-    external fun libcUnixHaikuNativeExternGetNextSemInfo(team: Int, cookie: Long, info: Long, infoSize: Long): Int
+    external fun libcUnixHaikuNativeGetNextSemInfo(team: Int, cookie: Long, info: Long, infoSize: Long): Int
 
     @JvmStatic
     external fun libcUnixHaikuNativeKillTeam(team: Int): Int
 
     @JvmStatic
-    external fun libcUnixHaikuNativeExternGetTeamInfo(team: Int, info: Long, size: Long): Int
+    external fun libcUnixHaikuNativeGetTeamInfo(team: Int, info: Long, size: Long): Int
 
     @JvmStatic
-    external fun libcUnixHaikuNativeExternGetNextTeamInfo(cookie: Long, info: Long, size: Long): Int
+    external fun libcUnixHaikuNativeGetNextTeamInfo(cookie: Long, info: Long, size: Long): Int
 
     @JvmStatic
     external fun libcUnixHaikuNativeSpawnThread(func: Long, name: Long, priority: Int, data: Long): Int
@@ -196,16 +195,16 @@ private object UnixHaikuNativeJniBridge {
     external fun libcUnixHaikuNativeSnoozeUntil(time: Long, timeBase: Int): Int
 
     @JvmStatic
-    external fun libcUnixHaikuNativeExternGetThreadInfo(id: Int, info: Long, size: Long): Int
+    external fun libcUnixHaikuNativeGetThreadInfo(id: Int, info: Long, size: Long): Int
 
     @JvmStatic
-    external fun libcUnixHaikuNativeExternGetNextThreadInfo(team: Int, cookie: Long, info: Long, size: Long): Int
+    external fun libcUnixHaikuNativeGetNextThreadInfo(team: Int, cookie: Long, info: Long, size: Long): Int
 
     @JvmStatic
     external fun libcUnixHaikuNativeGetPthreadThreadId(thread: Long): Int
 
     @JvmStatic
-    external fun libcUnixHaikuNativeExternGetTeamUsageInfo(team: Int, who: Int, info: Long, size: Long): Int
+    external fun libcUnixHaikuNativeGetTeamUsageInfo(team: Int, who: Int, info: Long, size: Long): Int
 
     @JvmStatic
     external fun libcUnixHaikuNativeRealTimeClock(): Long
@@ -367,10 +366,10 @@ private object UnixHaikuNativeJniBridge {
     external fun libcUnixHaikuNativeClearCaches(address: Long, length: Long, flags: Int)
 
     @JvmStatic
-    external fun libcUnixHaikuNativeExternGetImageInfo(image: Int, info: Long, size: Long): Int
+    external fun libcUnixHaikuNativeGetImageInfo(image: Int, info: Long, size: Long): Int
 
     @JvmStatic
-    external fun libcUnixHaikuNativeExternGetNextImageInfo(team: Int, cookie: Long, info: Long, size: Long): Int
+    external fun libcUnixHaikuNativeGetNextImageInfo(team: Int, cookie: Long, info: Long, size: Long): Int
 
     @JvmStatic
     external fun libcUnixHaikuNativeFindPath(codePointer: Long, baseDirectory: Int, subPath: Long, pathBuffer: Long, bufferSize: Long): Int
@@ -418,11 +417,11 @@ public actual fun resizeArea(id: AreaId, newSize: ULong): StatusT =
 public actual fun setAreaProtection(id: AreaId, newProtection: UInt): StatusT =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeSetAreaProtection(id, newProtection.toInt())
 
-public actual fun externGetAreaInfo(id: AreaId, areaInfo: MutPtr, size: ULong): StatusT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeExternGetAreaInfo(id, areaInfo.rawAddress, size.toLong())
+public actual fun getAreaInfo(id: AreaId, areaInfo: MutPtr, size: ULong): StatusT =
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeGetAreaInfo(id, areaInfo.rawAddress, size.toLong())
 
-public actual fun externGetNextAreaInfo(team: TeamId, cookie: MutPtr, areaInfo: MutPtr, size: ULong): StatusT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeExternGetNextAreaInfo(team, cookie.rawAddress, areaInfo.rawAddress, size.toLong())
+public actual fun getNextAreaInfo(team: TeamId, cookie: MutPtr, areaInfo: MutPtr, size: ULong): StatusT =
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeGetNextAreaInfo(team, cookie.rawAddress, areaInfo.rawAddress, size.toLong())
 
 public actual fun createPort(capacity: Int, name: ConstPtr): PortId =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeCreatePort(capacity, name.rawAddress)
@@ -460,14 +459,14 @@ public actual fun portCount(port: PortId): SsizeT =
 public actual fun setPortOwner(port: PortId, team: TeamId): StatusT =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeSetPortOwner(port, team)
 
-public actual fun externGetPortInfo(port: PortId, buf: MutPtr, portInfoSize: SizeT): StatusT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeExternGetPortInfo(port, buf.rawAddress, portInfoSize.toLong())
+public actual fun getPortInfo(port: PortId, buf: MutPtr, portInfoSize: SizeT): StatusT =
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeGetPortInfo(port, buf.rawAddress, portInfoSize.toLong())
 
-public actual fun externGetNextPortInfo(port: PortId, cookie: MutPtr, portInfo: MutPtr, portInfoSize: SizeT): StatusT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeExternGetNextPortInfo(port, cookie.rawAddress, portInfo.rawAddress, portInfoSize.toLong())
+public actual fun getNextPortInfo(port: PortId, cookie: MutPtr, portInfo: MutPtr, portInfoSize: SizeT): StatusT =
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeGetNextPortInfo(port, cookie.rawAddress, portInfo.rawAddress, portInfoSize.toLong())
 
-public actual fun externGetPortMessageInfoEtc(port: PortId, info: MutPtr, infoSize: SizeT, flags: UInt, timeout: BigtimeT): StatusT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeExternGetPortMessageInfoEtc(port, info.rawAddress, infoSize.toLong(), flags.toInt(), timeout)
+public actual fun getPortMessageInfoEtc(port: PortId, info: MutPtr, infoSize: SizeT, flags: UInt, timeout: BigtimeT): StatusT =
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeGetPortMessageInfoEtc(port, info.rawAddress, infoSize.toLong(), flags.toInt(), timeout)
 
 public actual fun createSem(count: Int, name: ConstPtr): SemId =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeCreateSem(count, name.rawAddress)
@@ -499,23 +498,23 @@ public actual fun getSemCount(id: SemId, threadCount: MutPtr): StatusT =
 public actual fun setSemOwner(id: SemId, team: TeamId): StatusT =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeSetSemOwner(id, team)
 
-public actual fun externGetSemInfo(id: SemId, info: MutPtr, infoSize: SizeT): StatusT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeExternGetSemInfo(id, info.rawAddress, infoSize.toLong())
+public actual fun getSemInfo(id: SemId, info: MutPtr, infoSize: SizeT): StatusT =
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeGetSemInfo(id, info.rawAddress, infoSize.toLong())
 
-public actual fun externGetNextSemInfo(team: TeamId, cookie: MutPtr, info: MutPtr, infoSize: SizeT): StatusT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeExternGetNextSemInfo(team, cookie.rawAddress, info.rawAddress, infoSize.toLong())
+public actual fun getNextSemInfo(team: TeamId, cookie: MutPtr, info: MutPtr, infoSize: SizeT): StatusT =
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeGetNextSemInfo(team, cookie.rawAddress, info.rawAddress, infoSize.toLong())
 
 public actual fun killTeam(team: TeamId): StatusT =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeKillTeam(team)
 
-public actual fun externGetTeamInfo(team: TeamId, info: MutPtr, size: SizeT): StatusT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeExternGetTeamInfo(team, info.rawAddress, size.toLong())
+public actual fun getTeamInfo(team: TeamId, info: MutPtr, size: SizeT): StatusT =
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeGetTeamInfo(team, info.rawAddress, size.toLong())
 
-public actual fun externGetNextTeamInfo(cookie: MutPtr, info: MutPtr, size: SizeT): StatusT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeExternGetNextTeamInfo(cookie.rawAddress, info.rawAddress, size.toLong())
+public actual fun getNextTeamInfo(cookie: MutPtr, info: MutPtr, size: SizeT): StatusT =
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeGetNextTeamInfo(cookie.rawAddress, info.rawAddress, size.toLong())
 
-public actual fun spawnThread(func: CFnPtr, name: ConstPtr, priority: Int, data: MutPtr): ThreadId =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeSpawnThread(func.rawAddress, name.rawAddress, priority, data.rawAddress)
+public actual fun spawnThread(func: ThreadFunc, name: ConstPtr, priority: Int, data: MutPtr): ThreadId =
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeSpawnThread(0L, name.rawAddress, priority, data.rawAddress)
 
 public actual fun killThread(thread: ThreadId): StatusT =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeKillThread(thread)
@@ -545,8 +544,8 @@ public actual fun exitThread(status: StatusT) {
 public actual fun waitForThread(thread: ThreadId, returnValue: MutPtr): StatusT =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeWaitForThread(thread, returnValue.rawAddress)
 
-public actual fun onExitThread(callback: CFnPtr, data: MutPtr): StatusT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeOnExitThread(callback.rawAddress, data.rawAddress)
+public actual fun onExitThread(callback: OnExitThreadCallbackCallback, data: MutPtr): StatusT =
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeOnExitThread(0L, data.rawAddress)
 
 public actual fun findThread(name: ConstPtr): ThreadId =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeFindThread(name.rawAddress)
@@ -575,17 +574,17 @@ public actual fun snoozeEtc(amount: BigtimeT, timeBase: CInt, flags: UInt): Stat
 public actual fun snoozeUntil(time: BigtimeT, timeBase: CInt): StatusT =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeSnoozeUntil(time, timeBase)
 
-public actual fun externGetThreadInfo(id: ThreadId, info: MutPtr, size: SizeT): StatusT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeExternGetThreadInfo(id, info.rawAddress, size.toLong())
+public actual fun getThreadInfo(id: ThreadId, info: MutPtr, size: SizeT): StatusT =
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeGetThreadInfo(id, info.rawAddress, size.toLong())
 
-public actual fun externGetNextThreadInfo(team: TeamId, cookie: MutPtr, info: MutPtr, size: SizeT): StatusT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeExternGetNextThreadInfo(team, cookie.rawAddress, info.rawAddress, size.toLong())
+public actual fun getNextThreadInfo(team: TeamId, cookie: MutPtr, info: MutPtr, size: SizeT): StatusT =
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeGetNextThreadInfo(team, cookie.rawAddress, info.rawAddress, size.toLong())
 
 public actual fun getPthreadThreadId(thread: PthreadT): ThreadId =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeGetPthreadThreadId(thread.toLong())
 
-public actual fun externGetTeamUsageInfo(team: TeamId, who: Int, info: MutPtr, size: SizeT): StatusT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeExternGetTeamUsageInfo(team, who, info.rawAddress, size.toLong())
+public actual fun getTeamUsageInfo(team: TeamId, who: Int, info: MutPtr, size: SizeT): StatusT =
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeGetTeamUsageInfo(team, who, info.rawAddress, size.toLong())
 
 public actual fun realTimeClock(): CUlong =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeRealTimeClock().toULong()
@@ -752,11 +751,11 @@ public actual fun clearCaches(address: MutPtr, length: SizeT, flags: UInt) {
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeClearCaches(address.rawAddress, length.toLong(), flags.toInt())
 }
 
-public actual fun externGetImageInfo(image: ImageId, info: MutPtr, size: SizeT): StatusT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeExternGetImageInfo(image, info.rawAddress, size.toLong())
+public actual fun getImageInfo(image: ImageId, info: MutPtr, size: SizeT): StatusT =
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeGetImageInfo(image, info.rawAddress, size.toLong())
 
-public actual fun externGetNextImageInfo(team: TeamId, cookie: MutPtr, info: MutPtr, size: SizeT): StatusT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeExternGetNextImageInfo(team, cookie.rawAddress, info.rawAddress, size.toLong())
+public actual fun getNextImageInfo(team: TeamId, cookie: MutPtr, info: MutPtr, size: SizeT): StatusT =
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeGetNextImageInfo(team, cookie.rawAddress, info.rawAddress, size.toLong())
 
 public actual fun findPath(codePointer: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, pathBuffer: MutPtr, bufferSize: ULong): StatusT =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeFindPath(codePointer.rawAddress, baseDirectory, subPath.rawAddress, pathBuffer.rawAddress, bufferSize.toLong())

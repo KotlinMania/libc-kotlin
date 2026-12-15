@@ -30,21 +30,15 @@ int32_t libcUnixAixThrKill(void* id, int32_t sig) {
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_thread = GetModuleHandleA("thread.dll");
-        if (km_h_thread == NULL) km_h_thread = LoadLibraryA("thread.dll");
-        if (km_h_thread != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_thread, "thr_kill");
-        if (km_fn_ptr == NULL && km_h_thread != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_thread, "_thr_kill");
+        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "thr_kill");
+        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_thr_kill");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "thr_kill");
-            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_thr_kill");
-            if (km_fn_ptr == NULL) {
-                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "thr_kill");
-                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_thr_kill");
-            }
+            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "thr_kill");
+            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_thr_kill");
         }
     }
 #else
@@ -85,21 +79,15 @@ void* libcUnixAixThrSelf(void) {
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_thread = GetModuleHandleA("thread.dll");
-        if (km_h_thread == NULL) km_h_thread = LoadLibraryA("thread.dll");
-        if (km_h_thread != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_thread, "thr_self");
-        if (km_fn_ptr == NULL && km_h_thread != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_thread, "_thr_self");
+        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "thr_self");
+        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_thr_self");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "thr_self");
-            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_thr_self");
-            if (km_fn_ptr == NULL) {
-                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "thr_self");
-                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_thr_self");
-            }
+            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "thr_self");
+            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_thr_self");
         }
     }
 #else
@@ -779,8 +767,8 @@ int32_t libcUnixAixPthreadBarrierWait(void* barrier) {
     return ENOSYS;
 }
 
-int32_t libcUnixAixPthreadCancel(uint32_t thread) {
-    typedef int32_t (*km_fn_t)(uint32_t);
+int32_t libcUnixAixPthreadCancel(void* thread) {
+    typedef int32_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -805,62 +793,6 @@ int32_t libcUnixAixPthreadCancel(uint32_t thread) {
     }
     errno = ENOSYS;
     return ENOSYS;
-}
-
-void libcUnixAixPthreadCleanupPop(int32_t execute) {
-    typedef void (*km_fn_t)(int32_t);
-    static km_fn_t km_fn_ptr = NULL;
-#ifdef _WIN32
-    if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "pthread_cleanup_pop");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_pthread_cleanup_pop");
-        if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "pthread_cleanup_pop");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_pthread_cleanup_pop");
-        }
-    }
-#else
-    if (km_fn_ptr == NULL) {
-        km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "pthread_cleanup_pop");
-    }
-#endif
-    if (km_fn_ptr != NULL) {
-        km_fn_ptr(execute);
-        return;
-    }
-    errno = ENOSYS;
-}
-
-void libcUnixAixPthreadCleanupPush(void* routine, void* arg) {
-    typedef void (*km_fn_t)(void*, void*);
-    static km_fn_t km_fn_ptr = NULL;
-#ifdef _WIN32
-    if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "pthread_cleanup_push");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_pthread_cleanup_push");
-        if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "pthread_cleanup_push");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_pthread_cleanup_push");
-        }
-    }
-#else
-    if (km_fn_ptr == NULL) {
-        km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "pthread_cleanup_push");
-    }
-#endif
-    if (km_fn_ptr != NULL) {
-        km_fn_ptr(routine, arg);
-        return;
-    }
-    errno = ENOSYS;
 }
 
 int32_t libcUnixAixPthreadCondattrGetclock(void* attr, void* clockId) {
@@ -1031,8 +963,8 @@ int32_t libcUnixAixPthreadGetconcurrency(void) {
     return ENOSYS;
 }
 
-int32_t libcUnixAixPthreadGetcpuclockid(uint32_t threadId, void* clockId) {
-    typedef int32_t (*km_fn_t)(uint32_t, void*);
+int32_t libcUnixAixPthreadGetcpuclockid(void* threadId, void* clockId) {
+    typedef int32_t (*km_fn_t)(void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1059,8 +991,8 @@ int32_t libcUnixAixPthreadGetcpuclockid(uint32_t threadId, void* clockId) {
     return ENOSYS;
 }
 
-int32_t libcUnixAixPthreadGetschedparam(uint32_t thread, void* policy, void* param) {
-    typedef int32_t (*km_fn_t)(uint32_t, void*, void*);
+int32_t libcUnixAixPthreadGetschedparam(void* thread, void* policy, void* param) {
+    typedef int32_t (*km_fn_t)(void*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1087,8 +1019,8 @@ int32_t libcUnixAixPthreadGetschedparam(uint32_t thread, void* policy, void* par
     return ENOSYS;
 }
 
-int32_t libcUnixAixPthreadKill(uint32_t thread, int32_t sig) {
-    typedef int32_t (*km_fn_t)(uint32_t, int32_t);
+int32_t libcUnixAixPthreadKill(void* thread, int32_t sig) {
+    typedef int32_t (*km_fn_t)(void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1703,8 +1635,8 @@ int32_t libcUnixAixPthreadSetconcurrency(int32_t newLevel) {
     return ENOSYS;
 }
 
-int32_t libcUnixAixPthreadSetschedparam(uint32_t thread, int32_t policy, void* param) {
-    typedef int32_t (*km_fn_t)(uint32_t, int32_t, void*);
+int32_t libcUnixAixPthreadSetschedparam(void* thread, int32_t policy, void* param) {
+    typedef int32_t (*km_fn_t)(void*, int32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1731,8 +1663,8 @@ int32_t libcUnixAixPthreadSetschedparam(uint32_t thread, int32_t policy, void* p
     return ENOSYS;
 }
 
-int32_t libcUnixAixPthreadSetschedprio(uint32_t thread, int32_t prio) {
-    typedef int32_t (*km_fn_t)(uint32_t, int32_t);
+int32_t libcUnixAixPthreadSetschedprio(void* thread, int32_t prio) {
+    typedef int32_t (*km_fn_t)(void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1927,54 +1859,20 @@ int32_t libcUnixAixPthreadSpinUnlock(void* lock) {
     return ENOSYS;
 }
 
-void libcUnixAixPthreadTestcancel(void) {
-    typedef void (*km_fn_t)(void);
-    static km_fn_t km_fn_ptr = NULL;
-#ifdef _WIN32
-    if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "pthread_testcancel");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_pthread_testcancel");
-        if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "pthread_testcancel");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_pthread_testcancel");
-        }
-    }
-#else
-    if (km_fn_ptr == NULL) {
-        km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "pthread_testcancel");
-    }
-#endif
-    if (km_fn_ptr != NULL) {
-        km_fn_ptr();
-        return;
-    }
-    errno = ENOSYS;
-}
-
 uint64_t libcUnixAixIconv(void* cd, void* inbuf, void* inbytesleft, void* outbuf, void* outbytesleft) {
     typedef uint64_t (*km_fn_t)(void*, void*, void*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_iconv = GetModuleHandleA("iconv.dll");
-        if (km_h_iconv == NULL) km_h_iconv = LoadLibraryA("iconv.dll");
-        if (km_h_iconv != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_iconv, "iconv");
-        if (km_fn_ptr == NULL && km_h_iconv != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_iconv, "_iconv");
+        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "iconv");
+        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_iconv");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "iconv");
-            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_iconv");
-            if (km_fn_ptr == NULL) {
-                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "iconv");
-                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_iconv");
-            }
+            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "iconv");
+            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_iconv");
         }
     }
 #else
@@ -2015,21 +1913,15 @@ int32_t libcUnixAixIconvClose(void* cd) {
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_iconv = GetModuleHandleA("iconv.dll");
-        if (km_h_iconv == NULL) km_h_iconv = LoadLibraryA("iconv.dll");
-        if (km_h_iconv != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_iconv, "iconv_close");
-        if (km_fn_ptr == NULL && km_h_iconv != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_iconv, "_iconv_close");
+        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "iconv_close");
+        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_iconv_close");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "iconv_close");
-            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_iconv_close");
-            if (km_fn_ptr == NULL) {
-                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "iconv_close");
-                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_iconv_close");
-            }
+            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "iconv_close");
+            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_iconv_close");
         }
     }
 #else
@@ -2070,21 +1962,15 @@ void* libcUnixAixIconvOpen(const char* tocode, const char* fromcode) {
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
-        HMODULE km_h_iconv = GetModuleHandleA("iconv.dll");
-        if (km_h_iconv == NULL) km_h_iconv = LoadLibraryA("iconv.dll");
-        if (km_h_iconv != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_iconv, "iconv_open");
-        if (km_fn_ptr == NULL && km_h_iconv != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_iconv, "_iconv_open");
+        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
+        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
+        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "iconv_open");
+        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_iconv_open");
         if (km_fn_ptr == NULL) {
-            HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-            if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "iconv_open");
-            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_iconv_open");
-            if (km_fn_ptr == NULL) {
-                HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-                if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-                if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "iconv_open");
-                if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_iconv_open");
-            }
+            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
+            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
+            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "iconv_open");
+            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_iconv_open");
         }
     }
 #else
@@ -3705,8 +3591,8 @@ void* libcUnixAixGetgrent(void) {
     return NULL;
 }
 
-void* libcUnixAixGetgrgid(uint32_t gid) {
-    typedef void* (*km_fn_t)(uint32_t);
+void* libcUnixAixGetgrgid(uint16_t gid) {
+    typedef void* (*km_fn_t)(uint16_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3733,8 +3619,8 @@ void* libcUnixAixGetgrgid(uint32_t gid) {
     return NULL;
 }
 
-int32_t libcUnixAixGetgrgidR(uint32_t gid, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+int32_t libcUnixAixGetgrgidR(uint16_t gid, void* grp, char* buf, uint64_t buflen, void* result) {
+    typedef int32_t (*km_fn_t)(uint16_t, void*, char*, uint64_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4063,8 +3949,8 @@ int32_t libcUnixAixGetpwnamR(const char* name, void* pwd, char* buf, uint64_t bu
     return -1;
 }
 
-int32_t libcUnixAixGetpwuidR(uint32_t uid, void* pwd, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+int32_t libcUnixAixGetpwuidR(uint16_t uid, void* pwd, char* buf, uint64_t buflen, void* result) {
+    typedef int32_t (*km_fn_t)(uint16_t, void*, char*, uint64_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4514,34 +4400,6 @@ void libcUnixAixHdestroy(void) {
     errno = ENOSYS;
 }
 
-void* libcUnixAixHsearch(void* entry, uint32_t action) {
-    typedef void* (*km_fn_t)(km_v_Entry_t, uint32_t);
-    static km_fn_t km_fn_ptr = NULL;
-#ifdef _WIN32
-    if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "hsearch");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_hsearch");
-        if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "hsearch");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_hsearch");
-        }
-    }
-#else
-    if (km_fn_ptr == NULL) {
-        km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "hsearch");
-    }
-#endif
-    if (km_fn_ptr != NULL) {
-        return km_fn_ptr(*(km_v_Entry_t*)entry, action);
-    }
-    errno = ENOSYS;
-    return NULL;
-}
-
 void libcUnixAixIfFreenameindex(void* ptr) {
     typedef void (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
@@ -4598,8 +4456,8 @@ void* libcUnixAixIfNameindex(void) {
     return NULL;
 }
 
-int32_t libcUnixAixInitgroups(const char* name, uint32_t basegid) {
-    typedef int32_t (*km_fn_t)(const char*, uint32_t);
+int32_t libcUnixAixInitgroups(const char* name, uint16_t basegid) {
+    typedef int32_t (*km_fn_t)(const char*, uint16_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5044,34 +4902,6 @@ void libcUnixAixMakecontext(void* ucp, void* func, int32_t argc, int32_t km_vac,
     errno = ENOSYS;
 }
 
-void libcUnixAixMallinfo(void* km_ret) {
-    typedef km_v_Mallinfo_t (*km_fn_t)(void);
-    static km_fn_t km_fn_ptr = NULL;
-#ifdef _WIN32
-    if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "mallinfo");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_mallinfo");
-        if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "mallinfo");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_mallinfo");
-        }
-    }
-#else
-    if (km_fn_ptr == NULL) {
-        km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "mallinfo");
-    }
-#endif
-    if (km_fn_ptr != NULL) {
-        *(km_v_Mallinfo_t*)km_ret = km_fn_ptr();
-        return;
-    }
-    errno = ENOSYS;
-}
-
 int32_t libcUnixAixMallopt(int32_t param, int32_t value) {
     typedef int32_t (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
@@ -5280,8 +5110,8 @@ int32_t libcUnixAixMprotect(void* addr, uint64_t len, int32_t prot) {
 #endif
 }
 
-int32_t libcUnixAixMqClose(int32_t mqd) {
-    typedef int32_t (*km_fn_t)(int32_t);
+int32_t libcUnixAixMqClose(void* mqd) {
+    typedef int32_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5308,8 +5138,8 @@ int32_t libcUnixAixMqClose(int32_t mqd) {
     return -1;
 }
 
-int32_t libcUnixAixMqGetattr(int32_t mqd, void* attr) {
-    typedef int32_t (*km_fn_t)(int32_t, void*);
+int32_t libcUnixAixMqGetattr(void* mqd, void* attr) {
+    typedef int32_t (*km_fn_t)(void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5336,8 +5166,8 @@ int32_t libcUnixAixMqGetattr(int32_t mqd, void* attr) {
     return -1;
 }
 
-int32_t libcUnixAixMqNotify(int32_t mqd, void* notification) {
-    typedef int32_t (*km_fn_t)(int32_t, void*);
+int32_t libcUnixAixMqNotify(void* mqd, void* notification) {
+    typedef int32_t (*km_fn_t)(void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5364,8 +5194,8 @@ int32_t libcUnixAixMqNotify(int32_t mqd, void* notification) {
     return -1;
 }
 
-int32_t libcUnixAixMqOpen(const char* name, int32_t oflag, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef int32_t (*km_fn_t)(const char*, int32_t, ...);
+void* libcUnixAixMqOpen(const char* name, int32_t oflag, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
+    typedef void* (*km_fn_t)(const char*, int32_t, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5395,11 +5225,11 @@ int32_t libcUnixAixMqOpen(const char* name, int32_t oflag, int32_t km_vac, int64
         }
     }
     errno = ENOSYS;
-    return -1;
+    return NULL;
 }
 
-int64_t libcUnixAixMqReceive(int32_t mqd, char* msgPtr, uint64_t msgLen, void* msgPrio) {
-    typedef int64_t (*km_fn_t)(int32_t, char*, uint64_t, void*);
+int64_t libcUnixAixMqReceive(void* mqd, char* msgPtr, uint64_t msgLen, void* msgPrio) {
+    typedef int64_t (*km_fn_t)(void*, char*, uint64_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5426,8 +5256,8 @@ int64_t libcUnixAixMqReceive(int32_t mqd, char* msgPtr, uint64_t msgLen, void* m
     return -1;
 }
 
-int32_t libcUnixAixMqSend(int32_t mqd, const char* msgPtr, uint64_t msgLen, uint32_t msgPrio) {
-    typedef int32_t (*km_fn_t)(int32_t, const char*, uint64_t, uint32_t);
+int32_t libcUnixAixMqSend(void* mqd, const char* msgPtr, uint64_t msgLen, uint32_t msgPrio) {
+    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5454,8 +5284,8 @@ int32_t libcUnixAixMqSend(int32_t mqd, const char* msgPtr, uint64_t msgLen, uint
     return -1;
 }
 
-int32_t libcUnixAixMqSetattr(int32_t mqd, void* newattr, void* oldattr) {
-    typedef int32_t (*km_fn_t)(int32_t, void*, void*);
+int32_t libcUnixAixMqSetattr(void* mqd, void* newattr, void* oldattr) {
+    typedef int32_t (*km_fn_t)(void*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5482,8 +5312,8 @@ int32_t libcUnixAixMqSetattr(int32_t mqd, void* newattr, void* oldattr) {
     return -1;
 }
 
-int64_t libcUnixAixMqTimedreceive(int32_t mqd, char* msgPtr, uint64_t msgLen, void* msgPrio, void* absTimeout) {
-    typedef int64_t (*km_fn_t)(int32_t, char*, uint64_t, void*, void*);
+int64_t libcUnixAixMqTimedreceive(void* mqd, char* msgPtr, uint64_t msgLen, void* msgPrio, void* absTimeout) {
+    typedef int64_t (*km_fn_t)(void*, char*, uint64_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5510,8 +5340,8 @@ int64_t libcUnixAixMqTimedreceive(int32_t mqd, char* msgPtr, uint64_t msgLen, vo
     return -1;
 }
 
-int32_t libcUnixAixMqTimedsend(int32_t mqd, const char* msgPtr, uint64_t msgLen, uint32_t msgPrio, void* absTimeout) {
-    typedef int32_t (*km_fn_t)(int32_t, const char*, uint64_t, uint32_t, void*);
+int32_t libcUnixAixMqTimedsend(void* mqd, const char* msgPtr, uint64_t msgLen, uint32_t msgPrio, void* absTimeout) {
+    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t, uint32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9242,8 +9072,8 @@ int32_t libcUnixAixTimerCreate(int64_t clockid, void* sevp, void* timerid) {
     return -1;
 }
 
-int32_t libcUnixAixTimerDelete(int64_t timerid) {
-    typedef int32_t (*km_fn_t)(int64_t);
+int32_t libcUnixAixTimerDelete(void* timerid) {
+    typedef int32_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9270,8 +9100,8 @@ int32_t libcUnixAixTimerDelete(int64_t timerid) {
     return -1;
 }
 
-int32_t libcUnixAixTimerGetoverrun(int64_t timerid) {
-    typedef int32_t (*km_fn_t)(int64_t);
+int32_t libcUnixAixTimerGetoverrun(void* timerid) {
+    typedef int32_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9298,8 +9128,8 @@ int32_t libcUnixAixTimerGetoverrun(int64_t timerid) {
     return -1;
 }
 
-int32_t libcUnixAixTimerGettime(int64_t timerid, void* value) {
-    typedef int32_t (*km_fn_t)(int64_t, void*);
+int32_t libcUnixAixTimerGettime(void* timerid, void* value) {
+    typedef int32_t (*km_fn_t)(void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9326,8 +9156,8 @@ int32_t libcUnixAixTimerGettime(int64_t timerid, void* value) {
     return -1;
 }
 
-int32_t libcUnixAixTimerSettime(int64_t timerid, int32_t flags, void* newValue, void* oldValue) {
-    typedef int32_t (*km_fn_t)(int64_t, int32_t, void*, void*);
+int32_t libcUnixAixTimerSettime(void* timerid, int32_t flags, void* newValue, void* oldValue) {
+    typedef int32_t (*km_fn_t)(void*, int32_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

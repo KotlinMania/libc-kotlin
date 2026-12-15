@@ -17,26 +17,31 @@ import io.github.kotlinmania.libc.unix.linuxlike.android.b64.SocklenT
 import io.github.kotlinmania.libc.unix.linuxlike.cmsgAlign
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.Cmsghdr
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.Msghdr
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
-import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
-import io.github.kotlinmania.rustlang.core.mem.NativeHandleTypeLayout
-import io.github.kotlinmania.rustlang.core.mem.rustDerefPtr
+import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
 import io.github.kotlinmania.rustlang.core.mem.sizeOfVal
-import io.github.kotlinmania.rustlang.core.num.countOnes
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
-import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
+
+public fun interface CloneCbCallback {
+    public operator fun invoke(arg0: MutPtr): CInt
+}
+
+public fun interface SystemPropertyForeachCallbackCallback {
+    public operator fun invoke(pi: ConstPtr, cookie: MutPtr)
+}
+
+public fun interface DlIteratePhdrCallbackCallback {
+    public operator fun invoke(info: MutPtr, size: ULong, data: MutPtr): CInt
+}
 
 // Most `* _SUPER_MAGIC` constants are defined at the `linuxLike` level; the
 // following are only available on newer Linux versions than the versions
 // currently used in CI in some configurations, so we define them here.
 public fun cmsgNxthdr(mhdr: ConstPtr, cmsg: ConstPtr): MutPtr {
-    val next = MutPtr((cmsg.rawAddress.toInt() + cmsgAlign((rustDerefPtr<Cmsghdr>(cmsg).cmsgLen).toInt())).toLong())
-    val max = (rustDerefPtr<Msghdr>(mhdr).msgControl).rawAddress.toInt() + (rustDerefPtr<Msghdr>(mhdr).msgControllen).toInt()
-    return if ((next.offset(1, NativeHandleTypeLayout<Cmsghdr>())).rawAddress.toInt() > max) {
+    val next = MutPtr((cmsg.rawAddress.toInt() + cmsgAlign(((Cmsghdr.typeLayout()).readNative((cmsg).rawAddress).cmsgLen).toInt())).toLong())
+    val max = ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControl).rawAddress.toInt() + ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControllen).toInt()
+    return if ((MutPtr((next).rawAddress + ((1).toLong() * (Cmsghdr.typeLayout()).strideBytes))).rawAddress.toInt() > max) {
         MutPtr(0L)
     } else {
         next
@@ -44,14 +49,8 @@ public fun cmsgNxthdr(mhdr: ConstPtr, cmsg: ConstPtr): MutPtr {
 }
 
 public fun cpuAllocSize(count: CInt): SizeT {
-    val dummy: CpuSetT =
-        run {
-            val ptr = kmAllocZeroed(maxOf(1L, (CpuSetT.typeLayout()).sizeBytes), maxOf(1L, (CpuSetT.typeLayout()).alignBytes))
-            val res = (CpuSetT.typeLayout()).readNative(ptr)
-            kmDealloc(ptr, maxOf(1L, (CpuSetT.typeLayout()).sizeBytes), maxOf(1L, (CpuSetT.typeLayout()).alignBytes))
-            res
-        }
-    val sizeInBits = 8 * sizeOfVal(dummy.bits[0])
+    val dummy: CpuSetT? = null
+    val sizeInBits = 8 * sizeOfVal(dummy!!.bits[0], PrimitiveLayouts.U64)
     return ((count.toULong() + sizeInBits.toULong() - 1uL) / 8uL)
 }
 
@@ -62,30 +61,30 @@ public fun cpuZero(cpuset: CpuSetT) {
 }
 
 public fun cpuSet(cpu: Int, cpuset: CpuSetT) {
-    val sizeInBits = 8 * sizeOfVal(cpuset.bits[0])
+    val sizeInBits = 8 * sizeOfVal(cpuset.bits[0], PrimitiveLayouts.U64)
     // 32, 64 etc
     val (idx, offset) = Pair(cpu / sizeInBits, cpu % sizeInBits)
     cpuset.bits[idx] = cpuset.bits[idx] or (1uL shl offset)
 }
 
 public fun cpuClr(cpu: Int, cpuset: CpuSetT) {
-    val sizeInBits = 8 * sizeOfVal(cpuset.bits[0])
+    val sizeInBits = 8 * sizeOfVal(cpuset.bits[0], PrimitiveLayouts.U64)
     // 32, 64 etc
     val (idx, offset) = Pair(cpu / sizeInBits, cpu % sizeInBits)
     cpuset.bits[idx] = cpuset.bits[idx] and (1uL shl offset).inv()
 }
 
 public fun cpuIsset(cpu: Int, cpuset: CpuSetT): Boolean {
-    val sizeInBits = 8 * sizeOfVal(cpuset.bits[0])
+    val sizeInBits = 8 * sizeOfVal(cpuset.bits[0], PrimitiveLayouts.U64)
     val (idx, offset) = Pair(cpu / sizeInBits, cpu % sizeInBits)
     return 0uL != (cpuset.bits[idx] and (1uL shl offset))
 }
 
 public fun cpuCountS(size: Int, cpuset: CpuSetT): CInt {
     var s: UInt = 0u
-    val sizeOfMask = sizeOfVal(cpuset.bits[0])
-    for (i in ((cpuset.bits).sliceArray(0 until (size / sizeOfMask)))) {
-        s += i.countOnes()
+    val sizeOfMask = sizeOfVal(cpuset.bits[0], PrimitiveLayouts.U64)
+    for (i in ((cpuset.bits).slice(0 until (size / sizeOfMask)))) {
+        s += i.countOneBits().toUInt()
     }
     return s.toInt()
 }
@@ -96,7 +95,7 @@ public fun cpuEqual(set1: CpuSetT, set2: CpuSetT): Boolean = set1.bits.contentEq
 
 public fun nlaAlign(len: CInt): CInt = ((len) + NLA_ALIGNTO - 1) and (NLA_ALIGNTO - 1).inv()
 
-public fun soEeOffender(ee: ConstPtr): MutPtr = (ee.offset(1, SockExtendedErr.typeLayout())).let { ptrSrc -> MutPtr(ptrSrc.rawAddress, ptrSrc.rawMeta) }
+public fun soEeOffender(ee: ConstPtr): MutPtr = MutPtr(ConstPtr((ee).rawAddress + ((1).toLong() * (SockExtendedErr.typeLayout()).strideBytes)).rawAddress, ConstPtr((ee).rawAddress + ((1).toLong() * (SockExtendedErr.typeLayout()).strideBytes)).rawMeta)
 
 public fun makedev(ma: CUint, mi: CUint): DevT {
     val ma1 = ma.toULong()
@@ -275,7 +274,7 @@ public expect fun schedGetparam(pid: PidT, param: MutPtr): CInt
 
 public expect fun ppoll(fds: MutPtr, nfds: NfdsT, timeout: ConstPtr, sigmask: ConstPtr): CInt
 
-public expect fun clone(cb: CFnPtr, childStack: MutPtr, flags: CInt, arg: MutPtr, vararg variadicArgs: Long): CInt
+public expect fun clone(cb: CloneCbCallback, childStack: MutPtr, flags: CInt, arg: MutPtr, vararg variadicArgs: Long): CInt
 
 public expect fun schedGetscheduler(pid: PidT): CInt
 
@@ -374,14 +373,14 @@ public expect fun systemPropertyFind(name: ConstPtr): ConstPtr
 
 public expect fun systemPropertyFindNth(n: CUint): ConstPtr
 
-public expect fun systemPropertyForeach(callback: CFnPtr, cookie: MutPtr): CInt
+public expect fun systemPropertyForeach(callback: SystemPropertyForeachCallbackCallback, cookie: MutPtr): CInt
 
 // #include <link.h>
 
 /**
  * Only available in API Version 21+
  */
-public expect fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt
+public expect fun dlIteratePhdr(callback: DlIteratePhdrCallbackCallback?, data: MutPtr): CInt
 
 public expect fun arc4random(): UInt
 

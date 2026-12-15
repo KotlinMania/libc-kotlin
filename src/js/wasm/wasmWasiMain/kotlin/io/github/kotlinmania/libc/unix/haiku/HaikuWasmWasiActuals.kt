@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.unix.haiku
 
@@ -17,56 +17,39 @@ import io.github.kotlinmania.libc.unix.Sigval
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.UidT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAlloc
-import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuGetrlimit")
-private external fun wasiLibcUnixHaikuGetrlimit(p0: Int, p1: Int): Int
-
+// The host must provide the C companion wrapper exports in import module libc.
 public actual fun getrlimit(resource: CInt, rlim: MutPtr): CInt =
-    wasiLibcUnixHaikuGetrlimit(resource, rlim.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuSetrlimit")
-private external fun wasiLibcUnixHaikuSetrlimit(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuGetrlimit")
 
 public actual fun setrlimit(resource: CInt, rlim: ConstPtr): CInt =
-    wasiLibcUnixHaikuSetrlimit(resource, rlim.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuSetrlimit")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuGetpriority")
-private external fun wasiLibcUnixHaikuGetpriority(p0: Int, p1: Int): Int
+private external fun wasiLibcUnixHaikuGetpriority(which: Int, who: Int): Int
 
 public actual fun getpriority(which: CInt, who: IdT): CInt =
     wasiLibcUnixHaikuGetpriority(which, who)
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuSetpriority")
-private external fun wasiLibcUnixHaikuSetpriority(p0: Int, p1: Int, p2: Int): Int
+private external fun wasiLibcUnixHaikuSetpriority(which: Int, who: Int, priority: Int): Int
 
 public actual fun setpriority(which: CInt, who: IdT, priority: CInt): CInt =
     wasiLibcUnixHaikuSetpriority(which, who, priority)
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuEndusershell")
-private external fun wasiLibcUnixHaikuEndusershell()
+private external fun wasiLibcUnixHaikuEndusershell(): Unit
 
-public actual fun endusershell() {
+public actual fun endusershell(): Unit =
     wasiLibcUnixHaikuEndusershell()
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuGetpass")
-private external fun wasiLibcUnixHaikuGetpass(p0: Int): Int
 
 public actual fun getpass(prompt: ConstPtr): MutPtr =
-    MutPtr(wasiLibcUnixHaikuGetpass(prompt.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuGetusershell")
-private external fun wasiLibcUnixHaikuGetusershell(): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuGetpass")
 
 public actual fun getusershell(): MutPtr =
-    MutPtr(wasiLibcUnixHaikuGetusershell().toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuGetusershell")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuIssetugid")
 private external fun wasiLibcUnixHaikuIssetugid(): Int
@@ -75,44 +58,31 @@ public actual fun issetugid(): CInt =
     wasiLibcUnixHaikuIssetugid()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuSetusershell")
-private external fun wasiLibcUnixHaikuSetusershell()
+private external fun wasiLibcUnixHaikuSetusershell(): Unit
 
-public actual fun setusershell() {
+public actual fun setusershell(): Unit =
     wasiLibcUnixHaikuSetusershell()
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuUtimensat")
-private external fun wasiLibcUnixHaikuUtimensat(p0: Int, p1: Int, p2: Int, p3: Int): Int
 
 public actual fun utimensat(fd: CInt, path: ConstPtr, times: ConstPtr, flag: CInt): CInt =
-    wasiLibcUnixHaikuUtimensat(fd, path.rawAddress.toInt(), times.rawAddress.toInt(), flag)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuFutimens")
-private external fun wasiLibcUnixHaikuFutimens(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuUtimensat")
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
-    wasiLibcUnixHaikuFutimens(fd, times.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuStrerrorR")
-private external fun wasiLibcUnixHaikuStrerrorR(p0: Int, p1: Int, p2: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuFutimens")
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    wasiLibcUnixHaikuStrerrorR(errnum, buf.rawAddress.toInt(), buflen.toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuErrnop")
-private external fun wasiLibcUnixHaikuErrnop(): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuStrerrorR")
 
 public actual fun errnop(): MutPtr =
-    MutPtr(wasiLibcUnixHaikuErrnop().toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuErrnop")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuAbs")
-private external fun wasiLibcUnixHaikuAbs(p0: Int): Int
+private external fun wasiLibcUnixHaikuAbs(i: Int): Int
 
 public actual fun abs(i: CInt): CInt =
     wasiLibcUnixHaikuAbs(i)
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuLabs")
-private external fun wasiLibcUnixHaikuLabs(p0: Long): Long
+private external fun wasiLibcUnixHaikuLabs(i: Long): Long
 
 public actual fun labs(i: CLong): CLong =
     wasiLibcUnixHaikuLabs(i)
@@ -124,448 +94,229 @@ public actual fun rand(): CInt =
     wasiLibcUnixHaikuRand()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuSrand")
-private external fun wasiLibcUnixHaikuSrand(p0: Int)
+private external fun wasiLibcUnixHaikuSrand(seed: Int): Unit
 
-public actual fun srand(seed: CUint) {
+public actual fun srand(seed: CUint): Unit =
     wasiLibcUnixHaikuSrand(seed.toInt())
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuGetifaddrs")
-private external fun wasiLibcUnixHaikuGetifaddrs(p0: Int): Int
 
 public actual fun getifaddrs(ifap: MutPtr): CInt =
-    wasiLibcUnixHaikuGetifaddrs(ifap.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuGetifaddrs")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuFreeifaddrs")
-private external fun wasiLibcUnixHaikuFreeifaddrs(p0: Int)
-
-public actual fun freeifaddrs(ifa: MutPtr) {
-    wasiLibcUnixHaikuFreeifaddrs(ifa.rawAddress.toInt())
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPpoll")
-private external fun wasiLibcUnixHaikuPpoll(p0: Int, p1: Long, p2: Int, p3: Int): Int
+public actual fun freeifaddrs(ifa: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuFreeifaddrs")
 
 public actual fun ppoll(fds: MutPtr, numfds: NfdsT, timeout: ConstPtr, sigMask: ConstPtr): CInt =
-    wasiLibcUnixHaikuPpoll(fds.rawAddress.toInt(), numfds.toLong(), timeout.rawAddress.toInt(), sigMask.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuGetspent")
-private external fun wasiLibcUnixHaikuGetspent(): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPpoll")
 
 public actual fun getspent(): MutPtr =
-    MutPtr(wasiLibcUnixHaikuGetspent().toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuGetspentR")
-private external fun wasiLibcUnixHaikuGetspentR(p0: Int, p1: Int, p2: Long, p3: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuGetspent")
 
 public actual fun getspentR(pwd: MutPtr, buf: MutPtr, bufferSize: SizeT, res: MutPtr): CInt =
-    wasiLibcUnixHaikuGetspentR(pwd.rawAddress.toInt(), buf.rawAddress.toInt(), bufferSize.toLong(), res.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuGetspentR")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuSetspent")
-private external fun wasiLibcUnixHaikuSetspent()
+private external fun wasiLibcUnixHaikuSetspent(): Unit
 
-public actual fun setspent() {
+public actual fun setspent(): Unit =
     wasiLibcUnixHaikuSetspent()
-}
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuEndspent")
-private external fun wasiLibcUnixHaikuEndspent()
+private external fun wasiLibcUnixHaikuEndspent(): Unit
 
-public actual fun endspent() {
+public actual fun endspent(): Unit =
     wasiLibcUnixHaikuEndspent()
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuGetspnam")
-private external fun wasiLibcUnixHaikuGetspnam(p0: Int): Int
 
 public actual fun getspnam(name: ConstPtr): MutPtr =
-    MutPtr(wasiLibcUnixHaikuGetspnam(name.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuGetspnamR")
-private external fun wasiLibcUnixHaikuGetspnamR(p0: Int, p1: Int, p2: Int, p3: Long, p4: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuGetspnam")
 
 public actual fun getspnamR(name: ConstPtr, spwd: MutPtr, buffer: MutPtr, bufferSize: SizeT, res: MutPtr): CInt =
-    wasiLibcUnixHaikuGetspnamR(name.rawAddress.toInt(), spwd.rawAddress.toInt(), buffer.rawAddress.toInt(), bufferSize.toLong(), res.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuSgetspent")
-private external fun wasiLibcUnixHaikuSgetspent(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuGetspnamR")
 
 public actual fun sgetspent(line: ConstPtr): MutPtr =
-    MutPtr(wasiLibcUnixHaikuSgetspent(line.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuSgetspentR")
-private external fun wasiLibcUnixHaikuSgetspentR(p0: Int, p1: Int, p2: Int, p3: Long, p4: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuSgetspent")
 
 public actual fun sgetspentR(line: ConstPtr, spwd: MutPtr, buffer: MutPtr, bufferSize: SizeT, res: MutPtr): CInt =
-    wasiLibcUnixHaikuSgetspentR(line.rawAddress.toInt(), spwd.rawAddress.toInt(), buffer.rawAddress.toInt(), bufferSize.toLong(), res.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuFgetspent")
-private external fun wasiLibcUnixHaikuFgetspent(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuSgetspentR")
 
 public actual fun fgetspent(file: MutPtr): MutPtr =
-    MutPtr(wasiLibcUnixHaikuFgetspent(file.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuFgetspentR")
-private external fun wasiLibcUnixHaikuFgetspentR(p0: Int, p1: Int, p2: Int, p3: Long, p4: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuFgetspent")
 
 public actual fun fgetspentR(file: MutPtr, spwd: MutPtr, buffer: MutPtr, bufferSize: SizeT, res: MutPtr): CInt =
-    wasiLibcUnixHaikuFgetspentR(file.rawAddress.toInt(), spwd.rawAddress.toInt(), buffer.rawAddress.toInt(), bufferSize.toLong(), res.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuMkfifoat")
-private external fun wasiLibcUnixHaikuMkfifoat(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuFgetspentR")
 
 public actual fun mkfifoat(dirfd: CInt, pathname: ConstPtr, mode: ModeT): CInt =
-    wasiLibcUnixHaikuMkfifoat(dirfd, pathname.rawAddress.toInt(), mode.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuMknodat")
-private external fun wasiLibcUnixHaikuMknodat(p0: Int, p1: Int, p2: Int, p3: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuMkfifoat")
 
 public actual fun mknodat(dirfd: CInt, pathname: ConstPtr, mode: ModeT, dev: DevT): CInt =
-    wasiLibcUnixHaikuMknodat(dirfd, pathname.rawAddress.toInt(), mode.toInt(), dev)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuSemDestroy")
-private external fun wasiLibcUnixHaikuSemDestroy(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuMknodat")
 
 public actual fun semDestroy(sem: MutPtr): CInt =
-    wasiLibcUnixHaikuSemDestroy(sem.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuSemInit")
-private external fun wasiLibcUnixHaikuSemInit(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuSemDestroy")
 
 public actual fun semInit(sem: MutPtr, pshared: CInt, value: CUint): CInt =
-    wasiLibcUnixHaikuSemInit(sem.rawAddress.toInt(), pshared, value.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuClockGetres")
-private external fun wasiLibcUnixHaikuClockGetres(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuSemInit")
 
 public actual fun clockGetres(clkId: ClockidT, tp: MutPtr): CInt =
-    wasiLibcUnixHaikuClockGetres(clkId, tp.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuClockGettime")
-private external fun wasiLibcUnixHaikuClockGettime(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuClockGetres")
 
 public actual fun clockGettime(clkId: ClockidT, tp: MutPtr): CInt =
-    wasiLibcUnixHaikuClockGettime(clkId, tp.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuClockSettime")
-private external fun wasiLibcUnixHaikuClockSettime(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuClockGettime")
 
 public actual fun clockSettime(clkId: ClockidT, tp: ConstPtr): CInt =
-    wasiLibcUnixHaikuClockSettime(clkId, tp.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuClockGetcpuclockid")
-private external fun wasiLibcUnixHaikuClockGetcpuclockid(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuClockSettime")
 
 public actual fun clockGetcpuclockid(pid: PidT, clkId: MutPtr): CInt =
-    wasiLibcUnixHaikuClockGetcpuclockid(pid, clkId.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuClockGetcpuclockid")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPthreadCreate")
-private external fun wasiLibcUnixHaikuPthreadCreate(p0: Int, p1: Int, p2: Int, p3: Int): Int
-
-public actual fun pthreadCreate(thread: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    wasiLibcUnixHaikuPthreadCreate(thread.rawAddress.toInt(), attr.rawAddress.toInt(), f.rawAddress.toInt(), value.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPthreadAttrGetguardsize")
-private external fun wasiLibcUnixHaikuPthreadAttrGetguardsize(p0: Int, p1: Int): Int
+public actual fun pthreadCreate(thread: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt =
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPthreadCreate")
 
 public actual fun pthreadAttrGetguardsize(attr: ConstPtr, guardsize: MutPtr): CInt =
-    wasiLibcUnixHaikuPthreadAttrGetguardsize(attr.rawAddress.toInt(), guardsize.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPthreadAttrSetguardsize")
-private external fun wasiLibcUnixHaikuPthreadAttrSetguardsize(p0: Int, p1: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPthreadAttrGetguardsize")
 
 public actual fun pthreadAttrSetguardsize(attr: MutPtr, guardsize: SizeT): CInt =
-    wasiLibcUnixHaikuPthreadAttrSetguardsize(attr.rawAddress.toInt(), guardsize.toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPthreadAttrGetstack")
-private external fun wasiLibcUnixHaikuPthreadAttrGetstack(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPthreadAttrSetguardsize")
 
 public actual fun pthreadAttrGetstack(attr: ConstPtr, stackaddr: MutPtr, stacksize: MutPtr): CInt =
-    wasiLibcUnixHaikuPthreadAttrGetstack(attr.rawAddress.toInt(), stackaddr.rawAddress.toInt(), stacksize.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPthreadCondattrGetclock")
-private external fun wasiLibcUnixHaikuPthreadCondattrGetclock(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPthreadAttrGetstack")
 
 public actual fun pthreadCondattrGetclock(attr: ConstPtr, clockId: MutPtr): CInt =
-    wasiLibcUnixHaikuPthreadCondattrGetclock(attr.rawAddress.toInt(), clockId.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPthreadCondattrSetclock")
-private external fun wasiLibcUnixHaikuPthreadCondattrSetclock(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPthreadCondattrGetclock")
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    wasiLibcUnixHaikuPthreadCondattrSetclock(attr.rawAddress.toInt(), clockId)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuValloc")
-private external fun wasiLibcUnixHaikuValloc(p0: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPthreadCondattrSetclock")
 
 public actual fun valloc(numBytes: SizeT): MutPtr =
-    MutPtr(wasiLibcUnixHaikuValloc(numBytes.toLong()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuMallocUsableSize")
-private external fun wasiLibcUnixHaikuMallocUsableSize(p0: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuValloc")
 
 public actual fun mallocUsableSize(ptr: MutPtr): SizeT =
-    wasiLibcUnixHaikuMallocUsableSize(ptr.rawAddress.toInt()).toULong()
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuMemalign")
-private external fun wasiLibcUnixHaikuMemalign(p0: Long, p1: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuMallocUsableSize")
 
 public actual fun memalign(align: SizeT, size: SizeT): MutPtr =
-    MutPtr(wasiLibcUnixHaikuMemalign(align.toLong(), size.toLong()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuSetgroups")
-private external fun wasiLibcUnixHaikuSetgroups(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuMemalign")
 
 public actual fun setgroups(ngroups: CInt, ptr: ConstPtr): CInt =
-    wasiLibcUnixHaikuSetgroups(ngroups, ptr.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuInitgroups")
-private external fun wasiLibcUnixHaikuInitgroups(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuSetgroups")
 
 public actual fun initgroups(name: ConstPtr, basegid: GidT): CInt =
-    wasiLibcUnixHaikuInitgroups(name.rawAddress.toInt(), basegid.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuIoctl")
-private external fun wasiLibcUnixHaikuIoctl(p0: Int, p1: Long, p2: Int, p3: Long, p4: Long, p5: Long, p6: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuInitgroups")
 
 public actual fun ioctl(fd: CInt, request: CUlong, vararg variadicArgs: Long): CInt =
-    wasiLibcUnixHaikuIoctl(fd, request.toLong(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuMprotect")
-private external fun wasiLibcUnixHaikuMprotect(p0: Int, p1: Long, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuIoctl")
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    wasiLibcUnixHaikuMprotect(addr.rawAddress.toInt(), len.toLong(), prot)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuDirfd")
-private external fun wasiLibcUnixHaikuDirfd(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuMprotect")
 
 public actual fun dirfd(dirp: MutPtr): CInt =
-    wasiLibcUnixHaikuDirfd(dirp.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuGetnameinfo")
-private external fun wasiLibcUnixHaikuGetnameinfo(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuDirfd")
 
 public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostlen: SocklenT, serv: MutPtr, servlen: SocklenT, flags: CInt): CInt =
-    wasiLibcUnixHaikuGetnameinfo(sa.rawAddress.toInt(), salen.toInt(), host.rawAddress.toInt(), hostlen.toInt(), serv.rawAddress.toInt(), servlen.toInt(), flags)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPthreadMutexTimedlock")
-private external fun wasiLibcUnixHaikuPthreadMutexTimedlock(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuGetnameinfo")
 
 public actual fun pthreadMutexTimedlock(lock: MutPtr, abstime: ConstPtr): CInt =
-    wasiLibcUnixHaikuPthreadMutexTimedlock(lock.rawAddress.toInt(), abstime.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPthreadMutexTimedlock")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPthreadSigqueue")
-private external fun wasiLibcUnixHaikuPthreadSigqueue(p0: Long, p1: Int, p2: Int): Int
-
-public actual fun pthreadSigqueue(thread: PthreadT, sig: CInt, value: Sigval): CInt {
-    val valueLayout = Sigval.typeLayout()
-    val valueSize = maxOf(1L, valueLayout.sizeBytes)
-    val valueAlign = maxOf(1L, valueLayout.alignBytes)
-    var valueAddr = 0L
-    try {
-        valueAddr = kmAlloc(valueSize, valueAlign)
-        valueLayout.writeNative(valueAddr, value)
-        val kmResult = wasiLibcUnixHaikuPthreadSigqueue(thread.toLong(), sig, valueAddr.toInt())
-        return kmResult
-    } finally {
-        if (valueAddr != 0L) kmDealloc(valueAddr, valueSize, valueAlign)
-    }
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPthreadSpinInit")
-private external fun wasiLibcUnixHaikuPthreadSpinInit(p0: Int, p1: Int): Int
+public actual fun pthreadSigqueue(thread: PthreadT, sig: CInt, value: Sigval): CInt =
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPthreadSigqueue")
 
 public actual fun pthreadSpinInit(lock: MutPtr, pshared: CInt): CInt =
-    wasiLibcUnixHaikuPthreadSpinInit(lock.rawAddress.toInt(), pshared)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPthreadSpinDestroy")
-private external fun wasiLibcUnixHaikuPthreadSpinDestroy(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPthreadSpinInit")
 
 public actual fun pthreadSpinDestroy(lock: MutPtr): CInt =
-    wasiLibcUnixHaikuPthreadSpinDestroy(lock.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPthreadSpinLock")
-private external fun wasiLibcUnixHaikuPthreadSpinLock(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPthreadSpinDestroy")
 
 public actual fun pthreadSpinLock(lock: MutPtr): CInt =
-    wasiLibcUnixHaikuPthreadSpinLock(lock.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPthreadSpinTrylock")
-private external fun wasiLibcUnixHaikuPthreadSpinTrylock(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPthreadSpinLock")
 
 public actual fun pthreadSpinTrylock(lock: MutPtr): CInt =
-    wasiLibcUnixHaikuPthreadSpinTrylock(lock.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPthreadSpinUnlock")
-private external fun wasiLibcUnixHaikuPthreadSpinUnlock(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPthreadSpinTrylock")
 
 public actual fun pthreadSpinUnlock(lock: MutPtr): CInt =
-    wasiLibcUnixHaikuPthreadSpinUnlock(lock.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuWaitid")
-private external fun wasiLibcUnixHaikuWaitid(p0: Int, p1: Int, p2: Int, p3: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPthreadSpinUnlock")
 
 public actual fun waitid(idtype: IdtypeT, id: IdT, infop: MutPtr, options: CInt): CInt =
-    wasiLibcUnixHaikuWaitid(idtype, id, infop.rawAddress.toInt(), options)
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuWaitid")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuGlob")
-private external fun wasiLibcUnixHaikuGlob(p0: Int, p1: Int, p2: Int, p3: Int): Int
+public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: GlobErrfuncCallback?, pglob: MutPtr): CInt =
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuGlob")
 
-public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
-    wasiLibcUnixHaikuGlob(pattern.rawAddress.toInt(), flags, (errfunc?.rawAddress ?: 0L).toInt(), pglob.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuGlobfree")
-private external fun wasiLibcUnixHaikuGlobfree(p0: Int)
-
-public actual fun globfree(pglob: MutPtr) {
-    wasiLibcUnixHaikuGlobfree(pglob.rawAddress.toInt())
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuGettimeofday")
-private external fun wasiLibcUnixHaikuGettimeofday(p0: Int, p1: Int): Int
+public actual fun globfree(pglob: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuGlobfree")
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    wasiLibcUnixHaikuGettimeofday(tp.rawAddress.toInt(), tz.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPosixMadvise")
-private external fun wasiLibcUnixHaikuPosixMadvise(p0: Int, p1: Long, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuGettimeofday")
 
 public actual fun posixMadvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    wasiLibcUnixHaikuPosixMadvise(addr.rawAddress.toInt(), len.toLong(), advice)
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPosixMadvise")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuPosixFadvise")
-private external fun wasiLibcUnixHaikuPosixFadvise(p0: Int, p1: Long, p2: Long, p3: Int): Int
+private external fun wasiLibcUnixHaikuPosixFadvise(fd: Int, offset: Long, len: Long, advice: Int): Int
 
 public actual fun posixFadvise(fd: CInt, offset: OffT, len: OffT, advice: CInt): CInt =
     wasiLibcUnixHaikuPosixFadvise(fd, offset, len, advice)
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuPosixFallocate")
-private external fun wasiLibcUnixHaikuPosixFallocate(p0: Int, p1: Long, p2: Long): Int
+private external fun wasiLibcUnixHaikuPosixFallocate(fd: Int, offset: Long, len: Long): Int
 
 public actual fun posixFallocate(fd: CInt, offset: OffT, len: OffT): CInt =
     wasiLibcUnixHaikuPosixFallocate(fd, offset, len)
 
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuShmOpen")
-private external fun wasiLibcUnixHaikuShmOpen(p0: Int, p1: Int, p2: Int): Int
-
 public actual fun shmOpen(name: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    wasiLibcUnixHaikuShmOpen(name.rawAddress.toInt(), oflag, mode.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuShmUnlink")
-private external fun wasiLibcUnixHaikuShmUnlink(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuShmOpen")
 
 public actual fun shmUnlink(name: ConstPtr): CInt =
-    wasiLibcUnixHaikuShmUnlink(name.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuShmUnlink")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuSeekdir")
-private external fun wasiLibcUnixHaikuSeekdir(p0: Int, p1: Long)
-
-public actual fun seekdir(dirp: MutPtr, loc: CLong) {
-    wasiLibcUnixHaikuSeekdir(dirp.rawAddress.toInt(), loc)
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuTelldir")
-private external fun wasiLibcUnixHaikuTelldir(p0: Int): Long
+public actual fun seekdir(dirp: MutPtr, loc: CLong): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuSeekdir")
 
 public actual fun telldir(dirp: MutPtr): CLong =
-    wasiLibcUnixHaikuTelldir(dirp.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuMadvise")
-private external fun wasiLibcUnixHaikuMadvise(p0: Int, p1: Long, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuTelldir")
 
 public actual fun madvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    wasiLibcUnixHaikuMadvise(addr.rawAddress.toInt(), len.toLong(), advice)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuMsync")
-private external fun wasiLibcUnixHaikuMsync(p0: Int, p1: Long, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuMadvise")
 
 public actual fun msync(addr: MutPtr, len: SizeT, flags: CInt): CInt =
-    wasiLibcUnixHaikuMsync(addr.rawAddress.toInt(), len.toLong(), flags)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuRecvfrom")
-private external fun wasiLibcUnixHaikuRecvfrom(p0: Int, p1: Int, p2: Long, p3: Int, p4: Int, p5: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuMsync")
 
 public actual fun recvfrom(socket: CInt, buf: MutPtr, len: SizeT, flags: CInt, addr: MutPtr, addrlen: MutPtr): SsizeT =
-    wasiLibcUnixHaikuRecvfrom(socket, buf.rawAddress.toInt(), len.toLong(), flags, addr.rawAddress.toInt(), addrlen.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuNlLanginfo")
-private external fun wasiLibcUnixHaikuNlLanginfo(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuRecvfrom")
 
 public actual fun nlLanginfo(item: NlItem): MutPtr =
-    MutPtr(wasiLibcUnixHaikuNlLanginfo(item).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuBind")
-private external fun wasiLibcUnixHaikuBind(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuNlLanginfo")
 
 public actual fun bind(socket: CInt, address: ConstPtr, addressLen: SocklenT): CInt =
-    wasiLibcUnixHaikuBind(socket, address.rawAddress.toInt(), addressLen.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuAccept4")
-private external fun wasiLibcUnixHaikuAccept4(p0: Int, p1: Int, p2: Int, p3: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuBind")
 
 public actual fun accept4(socket: CInt, address: MutPtr, addressLength: MutPtr, flags: CInt): CInt =
-    wasiLibcUnixHaikuAccept4(socket, address.rawAddress.toInt(), addressLength.rawAddress.toInt(), flags)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuWritev")
-private external fun wasiLibcUnixHaikuWritev(p0: Int, p1: Int, p2: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuAccept4")
 
 public actual fun writev(fd: CInt, iov: ConstPtr, count: CInt): SsizeT =
-    wasiLibcUnixHaikuWritev(fd, iov.rawAddress.toInt(), count)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuReadv")
-private external fun wasiLibcUnixHaikuReadv(p0: Int, p1: Int, p2: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuWritev")
 
 public actual fun readv(fd: CInt, iov: ConstPtr, count: CInt): SsizeT =
-    wasiLibcUnixHaikuReadv(fd, iov.rawAddress.toInt(), count)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuSendmsg")
-private external fun wasiLibcUnixHaikuSendmsg(p0: Int, p1: Int, p2: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuReadv")
 
 public actual fun sendmsg(fd: CInt, msg: ConstPtr, flags: CInt): SsizeT =
-    wasiLibcUnixHaikuSendmsg(fd, msg.rawAddress.toInt(), flags)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuRecvmsg")
-private external fun wasiLibcUnixHaikuRecvmsg(p0: Int, p1: Int, p2: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuSendmsg")
 
 public actual fun recvmsg(fd: CInt, msg: MutPtr, flags: CInt): SsizeT =
-    wasiLibcUnixHaikuRecvmsg(fd, msg.rawAddress.toInt(), flags)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuExecvpe")
-private external fun wasiLibcUnixHaikuExecvpe(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuRecvmsg")
 
 public actual fun execvpe(file: ConstPtr, argv: ConstPtr, environment: ConstPtr): CInt =
-    wasiLibcUnixHaikuExecvpe(file.rawAddress.toInt(), argv.rawAddress.toInt(), environment.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuGetgrgidR")
-private external fun wasiLibcUnixHaikuGetgrgidR(p0: Int, p1: Int, p2: Int, p3: Long, p4: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuExecvpe")
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasiLibcUnixHaikuGetgrgidR(gid.toInt(), grp.rawAddress.toInt(), buf.rawAddress.toInt(), buflen.toLong(), result.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuGetgrouplist")
-private external fun wasiLibcUnixHaikuGetgrouplist(p0: Int, p1: Int, p2: Int, p3: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuGetgrgidR")
 
 public actual fun getgrouplist(user: ConstPtr, basegroup: GidT, grouplist: MutPtr, groupcount: MutPtr): CInt =
-    wasiLibcUnixHaikuGetgrouplist(user.rawAddress.toInt(), basegroup.toInt(), grouplist.rawAddress.toInt(), groupcount.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuSigaltstack")
-private external fun wasiLibcUnixHaikuSigaltstack(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuGetgrouplist")
 
 public actual fun sigaltstack(ss: ConstPtr, oss: MutPtr): CInt =
-    wasiLibcUnixHaikuSigaltstack(ss.rawAddress.toInt(), oss.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuSigsuspend")
-private external fun wasiLibcUnixHaikuSigsuspend(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuSigaltstack")
 
 public actual fun sigsuspend(mask: ConstPtr): CInt =
-    wasiLibcUnixHaikuSigsuspend(mask.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuSemClose")
-private external fun wasiLibcUnixHaikuSemClose(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuSigsuspend")
 
 public actual fun semClose(sem: MutPtr): CInt =
-    wasiLibcUnixHaikuSemClose(sem.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuSemClose")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuGetdtablesize")
 private external fun wasiLibcUnixHaikuGetdtablesize(): Int
@@ -573,319 +324,181 @@ private external fun wasiLibcUnixHaikuGetdtablesize(): Int
 public actual fun getdtablesize(): CInt =
     wasiLibcUnixHaikuGetdtablesize()
 
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuGetgrnamR")
-private external fun wasiLibcUnixHaikuGetgrnamR(p0: Int, p1: Int, p2: Int, p3: Long, p4: Int): Int
-
 public actual fun getgrnamR(name: ConstPtr, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasiLibcUnixHaikuGetgrnamR(name.rawAddress.toInt(), grp.rawAddress.toInt(), buf.rawAddress.toInt(), buflen.toLong(), result.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPthreadSigmask")
-private external fun wasiLibcUnixHaikuPthreadSigmask(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuGetgrnamR")
 
 public actual fun pthreadSigmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    wasiLibcUnixHaikuPthreadSigmask(how, set.rawAddress.toInt(), oldset.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuSemOpen")
-private external fun wasiLibcUnixHaikuSemOpen(p0: Int, p1: Int, p2: Int, p3: Long, p4: Long, p5: Long, p6: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPthreadSigmask")
 
 public actual fun semOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MutPtr =
-    MutPtr(wasiLibcUnixHaikuSemOpen(name.rawAddress.toInt(), oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuGetgrnam")
-private external fun wasiLibcUnixHaikuGetgrnam(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuSemOpen")
 
 public actual fun getgrnam(name: ConstPtr): MutPtr =
-    MutPtr(wasiLibcUnixHaikuGetgrnam(name.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPthreadKill")
-private external fun wasiLibcUnixHaikuPthreadKill(p0: Long, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuGetgrnam")
 
 public actual fun pthreadKill(thread: PthreadT, sig: CInt): CInt =
-    wasiLibcUnixHaikuPthreadKill(thread.toLong(), sig)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuSemUnlink")
-private external fun wasiLibcUnixHaikuSemUnlink(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPthreadKill")
 
 public actual fun semUnlink(name: ConstPtr): CInt =
-    wasiLibcUnixHaikuSemUnlink(name.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuGetpwnamR")
-private external fun wasiLibcUnixHaikuGetpwnamR(p0: Int, p1: Int, p2: Int, p3: Long, p4: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuSemUnlink")
 
 public actual fun getpwnamR(name: ConstPtr, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasiLibcUnixHaikuGetpwnamR(name.rawAddress.toInt(), pwd.rawAddress.toInt(), buf.rawAddress.toInt(), buflen.toLong(), result.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuGetpwuidR")
-private external fun wasiLibcUnixHaikuGetpwuidR(p0: Int, p1: Int, p2: Int, p3: Long, p4: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuGetpwnamR")
 
 public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasiLibcUnixHaikuGetpwuidR(uid.toInt(), pwd.rawAddress.toInt(), buf.rawAddress.toInt(), buflen.toLong(), result.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuGetpwent")
-private external fun wasiLibcUnixHaikuGetpwent(): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuGetpwuidR")
 
 public actual fun getpwent(): MutPtr =
-    MutPtr(wasiLibcUnixHaikuGetpwent().toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuGetpwent")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuSetpwent")
-private external fun wasiLibcUnixHaikuSetpwent()
+private external fun wasiLibcUnixHaikuSetpwent(): Unit
 
-public actual fun setpwent() {
+public actual fun setpwent(): Unit =
     wasiLibcUnixHaikuSetpwent()
-}
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuEndpwent")
-private external fun wasiLibcUnixHaikuEndpwent()
+private external fun wasiLibcUnixHaikuEndpwent(): Unit
 
-public actual fun endpwent() {
+public actual fun endpwent(): Unit =
     wasiLibcUnixHaikuEndpwent()
-}
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuEndgrent")
-private external fun wasiLibcUnixHaikuEndgrent()
+private external fun wasiLibcUnixHaikuEndgrent(): Unit
 
-public actual fun endgrent() {
+public actual fun endgrent(): Unit =
     wasiLibcUnixHaikuEndgrent()
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuGetgrent")
-private external fun wasiLibcUnixHaikuGetgrent(): Int
 
 public actual fun getgrent(): MutPtr =
-    MutPtr(wasiLibcUnixHaikuGetgrent().toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuGetgrent")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuSetgrent")
-private external fun wasiLibcUnixHaikuSetgrent()
+private external fun wasiLibcUnixHaikuSetgrent(): Unit
 
-public actual fun setgrent() {
+public actual fun setgrent(): Unit =
     wasiLibcUnixHaikuSetgrent()
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuSigwait")
-private external fun wasiLibcUnixHaikuSigwait(p0: Int, p1: Int): Int
 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
-    wasiLibcUnixHaikuSigwait(set.rawAddress.toInt(), sig.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuSigwait")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPthreadAtfork")
-private external fun wasiLibcUnixHaikuPthreadAtfork(p0: Int, p1: Int, p2: Int): Int
-
-public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    wasiLibcUnixHaikuPthreadAtfork((prepare?.rawAddress ?: 0L).toInt(), (parent?.rawAddress ?: 0L).toInt(), (child?.rawAddress ?: 0L).toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuGetgrgid")
-private external fun wasiLibcUnixHaikuGetgrgid(p0: Int): Int
+public actual fun pthreadAtfork(prepare: PthreadAtforkPrepareCallback?, parent: PthreadAtforkPrepareCallback?, child: PthreadAtforkPrepareCallback?): CInt =
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPthreadAtfork")
 
 public actual fun getgrgid(gid: GidT): MutPtr =
-    MutPtr(wasiLibcUnixHaikuGetgrgid(gid.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPopen")
-private external fun wasiLibcUnixHaikuPopen(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuGetgrgid")
 
 public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
-    MutPtr(wasiLibcUnixHaikuPopen(command.rawAddress.toInt(), mode.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuSethostname")
-private external fun wasiLibcUnixHaikuSethostname(p0: Int, p1: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPopen")
 
 public actual fun sethostname(name: ConstPtr, len: SizeT): CInt =
-    wasiLibcUnixHaikuSethostname(name.rawAddress.toInt(), len.toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuUname")
-private external fun wasiLibcUnixHaikuUname(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuSethostname")
 
 public actual fun uname(buf: MutPtr): CInt =
-    wasiLibcUnixHaikuUname(buf.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuGetutxent")
-private external fun wasiLibcUnixHaikuGetutxent(): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuUname")
 
 public actual fun getutxent(): MutPtr =
-    MutPtr(wasiLibcUnixHaikuGetutxent().toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuGetutxid")
-private external fun wasiLibcUnixHaikuGetutxid(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuGetutxent")
 
 public actual fun getutxid(ut: ConstPtr): MutPtr =
-    MutPtr(wasiLibcUnixHaikuGetutxid(ut.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuGetutxline")
-private external fun wasiLibcUnixHaikuGetutxline(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuGetutxid")
 
 public actual fun getutxline(ut: ConstPtr): MutPtr =
-    MutPtr(wasiLibcUnixHaikuGetutxline(ut.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPututxline")
-private external fun wasiLibcUnixHaikuPututxline(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuGetutxline")
 
 public actual fun pututxline(ut: ConstPtr): MutPtr =
-    MutPtr(wasiLibcUnixHaikuPututxline(ut.rawAddress.toInt()).toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPututxline")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuSetutxent")
-private external fun wasiLibcUnixHaikuSetutxent()
+private external fun wasiLibcUnixHaikuSetutxent(): Unit
 
-public actual fun setutxent() {
+public actual fun setutxent(): Unit =
     wasiLibcUnixHaikuSetutxent()
-}
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuEndutxent")
-private external fun wasiLibcUnixHaikuEndutxent()
+private external fun wasiLibcUnixHaikuEndutxent(): Unit
 
-public actual fun endutxent() {
+public actual fun endutxent(): Unit =
     wasiLibcUnixHaikuEndutxent()
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuFaccessat")
-private external fun wasiLibcUnixHaikuFaccessat(p0: Int, p1: Int, p2: Int, p3: Int): Int
 
 public actual fun faccessat(dirfd: CInt, pathname: ConstPtr, mode: CInt, flags: CInt): CInt =
-    wasiLibcUnixHaikuFaccessat(dirfd, pathname.rawAddress.toInt(), mode, flags)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuSigtimedwait")
-private external fun wasiLibcUnixHaikuSigtimedwait(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuFaccessat")
 
 public actual fun sigtimedwait(set: ConstPtr, info: MutPtr, timeout: ConstPtr): CInt =
-    wasiLibcUnixHaikuSigtimedwait(set.rawAddress.toInt(), info.rawAddress.toInt(), timeout.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuSigwaitinfo")
-private external fun wasiLibcUnixHaikuSigwaitinfo(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuSigtimedwait")
 
 public actual fun sigwaitinfo(set: ConstPtr, info: MutPtr): CInt =
-    wasiLibcUnixHaikuSigwaitinfo(set.rawAddress.toInt(), info.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuGetitimer")
-private external fun wasiLibcUnixHaikuGetitimer(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuSigwaitinfo")
 
 public actual fun getitimer(which: CInt, currValue: MutPtr): CInt =
-    wasiLibcUnixHaikuGetitimer(which, currValue.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuSetitimer")
-private external fun wasiLibcUnixHaikuSetitimer(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuGetitimer")
 
 public actual fun setitimer(which: CInt, newValue: ConstPtr, oldValue: MutPtr): CInt =
-    wasiLibcUnixHaikuSetitimer(which, newValue.rawAddress.toInt(), oldValue.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuRegcomp")
-private external fun wasiLibcUnixHaikuRegcomp(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuSetitimer")
 
 public actual fun regcomp(preg: MutPtr, pattern: ConstPtr, cflags: CInt): CInt =
-    wasiLibcUnixHaikuRegcomp(preg.rawAddress.toInt(), pattern.rawAddress.toInt(), cflags)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuRegexec")
-private external fun wasiLibcUnixHaikuRegexec(p0: Int, p1: Int, p2: Long, p3: Int, p4: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuRegcomp")
 
 public actual fun regexec(preg: ConstPtr, input: ConstPtr, nmatch: SizeT, pmatch: MutPtr, eflags: CInt): CInt =
-    wasiLibcUnixHaikuRegexec(preg.rawAddress.toInt(), input.rawAddress.toInt(), nmatch.toLong(), pmatch.rawAddress.toInt(), eflags)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuRegerror")
-private external fun wasiLibcUnixHaikuRegerror(p0: Int, p1: Int, p2: Int, p3: Long): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuRegexec")
 
 public actual fun regerror(errcode: CInt, preg: ConstPtr, errbuf: MutPtr, errbufSize: SizeT): SizeT =
-    wasiLibcUnixHaikuRegerror(errcode, preg.rawAddress.toInt(), errbuf.rawAddress.toInt(), errbufSize.toLong()).toULong()
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuRegerror")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuRegfree")
-private external fun wasiLibcUnixHaikuRegfree(p0: Int)
-
-public actual fun regfree(preg: MutPtr) {
-    wasiLibcUnixHaikuRegfree(preg.rawAddress.toInt())
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuMsgctl")
-private external fun wasiLibcUnixHaikuMsgctl(p0: Int, p1: Int, p2: Int): Int
+public actual fun regfree(preg: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuRegfree")
 
 public actual fun msgctl(msqid: CInt, cmd: CInt, buf: MutPtr): CInt =
-    wasiLibcUnixHaikuMsgctl(msqid, cmd, buf.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuMsgctl")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuMsgget")
-private external fun wasiLibcUnixHaikuMsgget(p0: Int, p1: Int): Int
+private external fun wasiLibcUnixHaikuMsgget(key: Int, msgflg: Int): Int
 
 public actual fun msgget(key: KeyT, msgflg: CInt): CInt =
     wasiLibcUnixHaikuMsgget(key, msgflg)
 
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuMsgrcv")
-private external fun wasiLibcUnixHaikuMsgrcv(p0: Int, p1: Int, p2: Long, p3: Long, p4: Int): Long
-
 public actual fun msgrcv(msqid: CInt, msgp: MutPtr, msgsz: SizeT, msgtype: CLong, msgflg: CInt): SsizeT =
-    wasiLibcUnixHaikuMsgrcv(msqid, msgp.rawAddress.toInt(), msgsz.toLong(), msgtype, msgflg)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuMsgsnd")
-private external fun wasiLibcUnixHaikuMsgsnd(p0: Int, p1: Int, p2: Long, p3: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuMsgrcv")
 
 public actual fun msgsnd(msqid: CInt, msgp: ConstPtr, msgsz: SizeT, msgflg: CInt): CInt =
-    wasiLibcUnixHaikuMsgsnd(msqid, msgp.rawAddress.toInt(), msgsz.toLong(), msgflg)
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuMsgsnd")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuSemget")
-private external fun wasiLibcUnixHaikuSemget(p0: Int, p1: Int, p2: Int): Int
+private external fun wasiLibcUnixHaikuSemget(key: Int, nsems: Int, semflg: Int): Int
 
 public actual fun semget(key: KeyT, nsems: CInt, semflg: CInt): CInt =
     wasiLibcUnixHaikuSemget(key, nsems, semflg)
 
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuSemctl")
-private external fun wasiLibcUnixHaikuSemctl(p0: Int, p1: Int, p2: Int, p3: Int, p4: Long, p5: Long, p6: Long, p7: Long): Int
-
 public actual fun semctl(semid: CInt, semnum: CInt, cmd: CInt, vararg variadicArgs: Long): CInt =
-    wasiLibcUnixHaikuSemctl(semid, semnum, cmd, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuSemop")
-private external fun wasiLibcUnixHaikuSemop(p0: Int, p1: Int, p2: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuSemctl")
 
 public actual fun semop(semid: CInt, sops: MutPtr, nsops: SizeT): CInt =
-    wasiLibcUnixHaikuSemop(semid, sops.rawAddress.toInt(), nsops.toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuFtok")
-private external fun wasiLibcUnixHaikuFtok(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuSemop")
 
 public actual fun ftok(pathname: ConstPtr, projId: CInt): KeyT =
-    wasiLibcUnixHaikuFtok(pathname.rawAddress.toInt(), projId)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuMemrchr")
-private external fun wasiLibcUnixHaikuMemrchr(p0: Int, p1: Int, p2: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuFtok")
 
 public actual fun memrchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(wasiLibcUnixHaikuMemrchr(cx.rawAddress.toInt(), c, n.toLong()).toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuMemrchr")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuLsearch")
-private external fun wasiLibcUnixHaikuLsearch(p0: Int, p1: Int, p2: Int, p3: Long, p4: Int): Int
+public actual fun lsearch(key: ConstPtr, base: MutPtr, nelp: MutPtr, width: SizeT, compar: LsearchComparCallback?): MutPtr =
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuLsearch")
 
-public actual fun lsearch(key: ConstPtr, base: MutPtr, nelp: MutPtr, width: SizeT, compar: CFnPtr?): MutPtr =
-    MutPtr(wasiLibcUnixHaikuLsearch(key.rawAddress.toInt(), base.rawAddress.toInt(), nelp.rawAddress.toInt(), width.toLong(), (compar?.rawAddress ?: 0L).toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuLfind")
-private external fun wasiLibcUnixHaikuLfind(p0: Int, p1: Int, p2: Int, p3: Long, p4: Int): Int
-
-public actual fun lfind(key: ConstPtr, base: ConstPtr, nelp: MutPtr, width: SizeT, compar: CFnPtr?): MutPtr =
-    MutPtr(wasiLibcUnixHaikuLfind(key.rawAddress.toInt(), base.rawAddress.toInt(), nelp.rawAddress.toInt(), width.toLong(), (compar?.rawAddress ?: 0L).toInt()).toUInt().toLong())
+public actual fun lfind(key: ConstPtr, base: ConstPtr, nelp: MutPtr, width: SizeT, compar: LsearchComparCallback?): MutPtr =
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuLfind")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuHcreate")
-private external fun wasiLibcUnixHaikuHcreate(p0: Long): Int
+private external fun wasiLibcUnixHaikuHcreate(nelt: Long): Int
 
 public actual fun hcreate(nelt: SizeT): CInt =
     wasiLibcUnixHaikuHcreate(nelt.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuHdestroy")
-private external fun wasiLibcUnixHaikuHdestroy()
+private external fun wasiLibcUnixHaikuHdestroy(): Unit
 
-public actual fun hdestroy() {
+public actual fun hdestroy(): Unit =
     wasiLibcUnixHaikuHdestroy()
-}
 
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuHsearch")
-private external fun wasiLibcUnixHaikuHsearch(p0: Int, p1: Int): Int
-
-public actual fun hsearch(entry: Entry, action: Action): MutPtr {
-    val entryLayout = Entry.TYPE_LAYOUT
-    val entrySize = maxOf(1L, entryLayout.sizeBytes)
-    val entryAlign = maxOf(1L, entryLayout.alignBytes)
-    var entryAddr = 0L
-    try {
-        entryAddr = kmAlloc(entrySize, entryAlign)
-        entryLayout.writeNative(entryAddr, entry)
-        val kmResult = MutPtr(wasiLibcUnixHaikuHsearch(entryAddr.toInt(), action).toUInt().toLong())
-        return kmResult
-    } finally {
-        if (entryAddr != 0L) kmDealloc(entryAddr, entrySize, entryAlign)
-    }
-}
+public actual fun hsearch(entry: Entry, action: Action): MutPtr =
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuHsearch")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuDrand48")
 private external fun wasiLibcUnixHaikuDrand48(): Double
@@ -893,11 +506,8 @@ private external fun wasiLibcUnixHaikuDrand48(): Double
 public actual fun drand48(): CDouble =
     wasiLibcUnixHaikuDrand48()
 
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuErand48")
-private external fun wasiLibcUnixHaikuErand48(p0: Int): Double
-
 public actual fun erand48(xseed: MutPtr): CDouble =
-    wasiLibcUnixHaikuErand48(xseed.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuErand48")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuLrand48")
 private external fun wasiLibcUnixHaikuLrand48(): Long
@@ -905,11 +515,8 @@ private external fun wasiLibcUnixHaikuLrand48(): Long
 public actual fun lrand48(): CLong =
     wasiLibcUnixHaikuLrand48()
 
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuNrand48")
-private external fun wasiLibcUnixHaikuNrand48(p0: Int): Long
-
 public actual fun nrand48(xseed: MutPtr): CLong =
-    wasiLibcUnixHaikuNrand48(xseed.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuNrand48")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuMrand48")
 private external fun wasiLibcUnixHaikuMrand48(): Long
@@ -917,31 +524,19 @@ private external fun wasiLibcUnixHaikuMrand48(): Long
 public actual fun mrand48(): CLong =
     wasiLibcUnixHaikuMrand48()
 
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuJrand48")
-private external fun wasiLibcUnixHaikuJrand48(p0: Int): Long
-
 public actual fun jrand48(xseed: MutPtr): CLong =
-    wasiLibcUnixHaikuJrand48(xseed.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuJrand48")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuSrand48")
-private external fun wasiLibcUnixHaikuSrand48(p0: Long)
+private external fun wasiLibcUnixHaikuSrand48(seed: Long): Unit
 
-public actual fun srand48(seed: CLong) {
+public actual fun srand48(seed: CLong): Unit =
     wasiLibcUnixHaikuSrand48(seed)
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuSeed48")
-private external fun wasiLibcUnixHaikuSeed48(p0: Int): Int
 
 public actual fun seed48(xseed: MutPtr): MutPtr =
-    MutPtr(wasiLibcUnixHaikuSeed48(xseed.rawAddress.toInt()).toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuSeed48")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuLcong48")
-private external fun wasiLibcUnixHaikuLcong48(p0: Int)
-
-public actual fun lcong48(p: MutPtr) {
-    wasiLibcUnixHaikuLcong48(p.rawAddress.toInt())
-}
+public actual fun lcong48(p: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuLcong48")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuClearenv")
 private external fun wasiLibcUnixHaikuClearenv(): Int
@@ -949,18 +544,14 @@ private external fun wasiLibcUnixHaikuClearenv(): Int
 public actual fun clearenv(): CInt =
     wasiLibcUnixHaikuClearenv()
 
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuCtermid")
-private external fun wasiLibcUnixHaikuCtermid(p0: Int): Int
-
 public actual fun ctermid(s: MutPtr): MutPtr =
-    MutPtr(wasiLibcUnixHaikuCtermid(s.rawAddress.toInt()).toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuCtermid")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuSync")
-private external fun wasiLibcUnixHaikuSync()
+private external fun wasiLibcUnixHaikuSync(): Unit
 
-public actual fun sync() {
+public actual fun sync(): Unit =
     wasiLibcUnixHaikuSync()
-}
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuGetpagesize")
 private external fun wasiLibcUnixHaikuGetpagesize(): Int
@@ -968,164 +559,83 @@ private external fun wasiLibcUnixHaikuGetpagesize(): Int
 public actual fun getpagesize(): CInt =
     wasiLibcUnixHaikuGetpagesize()
 
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuBrk")
-private external fun wasiLibcUnixHaikuBrk(p0: Int): Int
-
 public actual fun brk(addr: MutPtr): CInt =
-    wasiLibcUnixHaikuBrk(addr.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuSbrk")
-private external fun wasiLibcUnixHaikuSbrk(p0: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuBrk")
 
 public actual fun sbrk(increment: IntptrT): MutPtr =
-    MutPtr(wasiLibcUnixHaikuSbrk(increment).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPosixSpawn")
-private external fun wasiLibcUnixHaikuPosixSpawn(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuSbrk")
 
 public actual fun posixSpawn(pid: MutPtr, path: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasiLibcUnixHaikuPosixSpawn(pid.rawAddress.toInt(), path.rawAddress.toInt(), fileActions.rawAddress.toInt(), attrp.rawAddress.toInt(), argv.rawAddress.toInt(), envp.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPosixSpawnp")
-private external fun wasiLibcUnixHaikuPosixSpawnp(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPosixSpawn")
 
 public actual fun posixSpawnp(pid: MutPtr, file: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasiLibcUnixHaikuPosixSpawnp(pid.rawAddress.toInt(), file.rawAddress.toInt(), fileActions.rawAddress.toInt(), attrp.rawAddress.toInt(), argv.rawAddress.toInt(), envp.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPosixSpawnFileActionsInit")
-private external fun wasiLibcUnixHaikuPosixSpawnFileActionsInit(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPosixSpawnp")
 
 public actual fun posixSpawnFileActionsInit(fileActions: MutPtr): CInt =
-    wasiLibcUnixHaikuPosixSpawnFileActionsInit(fileActions.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPosixSpawnFileActionsDestroy")
-private external fun wasiLibcUnixHaikuPosixSpawnFileActionsDestroy(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPosixSpawnFileActionsInit")
 
 public actual fun posixSpawnFileActionsDestroy(fileActions: MutPtr): CInt =
-    wasiLibcUnixHaikuPosixSpawnFileActionsDestroy(fileActions.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPosixSpawnFileActionsAddopen")
-private external fun wasiLibcUnixHaikuPosixSpawnFileActionsAddopen(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPosixSpawnFileActionsDestroy")
 
 public actual fun posixSpawnFileActionsAddopen(fileActions: MutPtr, fildes: CInt, path: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    wasiLibcUnixHaikuPosixSpawnFileActionsAddopen(fileActions.rawAddress.toInt(), fildes, path.rawAddress.toInt(), oflag, mode.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPosixSpawnFileActionsAddclose")
-private external fun wasiLibcUnixHaikuPosixSpawnFileActionsAddclose(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPosixSpawnFileActionsAddopen")
 
 public actual fun posixSpawnFileActionsAddclose(fileActions: MutPtr, fildes: CInt): CInt =
-    wasiLibcUnixHaikuPosixSpawnFileActionsAddclose(fileActions.rawAddress.toInt(), fildes)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPosixSpawnFileActionsAdddup2")
-private external fun wasiLibcUnixHaikuPosixSpawnFileActionsAdddup2(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPosixSpawnFileActionsAddclose")
 
 public actual fun posixSpawnFileActionsAdddup2(fileActions: MutPtr, fildes: CInt, newfildes: CInt): CInt =
-    wasiLibcUnixHaikuPosixSpawnFileActionsAdddup2(fileActions.rawAddress.toInt(), fildes, newfildes)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPosixSpawnattrInit")
-private external fun wasiLibcUnixHaikuPosixSpawnattrInit(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPosixSpawnFileActionsAdddup2")
 
 public actual fun posixSpawnattrInit(attr: MutPtr): CInt =
-    wasiLibcUnixHaikuPosixSpawnattrInit(attr.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPosixSpawnattrDestroy")
-private external fun wasiLibcUnixHaikuPosixSpawnattrDestroy(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPosixSpawnattrInit")
 
 public actual fun posixSpawnattrDestroy(attr: MutPtr): CInt =
-    wasiLibcUnixHaikuPosixSpawnattrDestroy(attr.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPosixSpawnattrGetflags")
-private external fun wasiLibcUnixHaikuPosixSpawnattrGetflags(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPosixSpawnattrDestroy")
 
 public actual fun posixSpawnattrGetflags(attr: ConstPtr, flags: MutPtr): CInt =
-    wasiLibcUnixHaikuPosixSpawnattrGetflags(attr.rawAddress.toInt(), flags.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPosixSpawnattrSetflags")
-private external fun wasiLibcUnixHaikuPosixSpawnattrSetflags(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPosixSpawnattrGetflags")
 
 public actual fun posixSpawnattrSetflags(attr: MutPtr, flags: CShort): CInt =
-    wasiLibcUnixHaikuPosixSpawnattrSetflags(attr.rawAddress.toInt(), flags.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPosixSpawnattrGetpgroup")
-private external fun wasiLibcUnixHaikuPosixSpawnattrGetpgroup(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPosixSpawnattrSetflags")
 
 public actual fun posixSpawnattrGetpgroup(attr: ConstPtr, pgroup: MutPtr): CInt =
-    wasiLibcUnixHaikuPosixSpawnattrGetpgroup(attr.rawAddress.toInt(), pgroup.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPosixSpawnattrSetpgroup")
-private external fun wasiLibcUnixHaikuPosixSpawnattrSetpgroup(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPosixSpawnattrGetpgroup")
 
 public actual fun posixSpawnattrSetpgroup(attr: MutPtr, pgroup: PidT): CInt =
-    wasiLibcUnixHaikuPosixSpawnattrSetpgroup(attr.rawAddress.toInt(), pgroup)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPosixSpawnattrGetsigdefault")
-private external fun wasiLibcUnixHaikuPosixSpawnattrGetsigdefault(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPosixSpawnattrSetpgroup")
 
 public actual fun posixSpawnattrGetsigdefault(attr: ConstPtr, sigdefault: MutPtr): CInt =
-    wasiLibcUnixHaikuPosixSpawnattrGetsigdefault(attr.rawAddress.toInt(), sigdefault.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPosixSpawnattrSetsigdefault")
-private external fun wasiLibcUnixHaikuPosixSpawnattrSetsigdefault(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPosixSpawnattrGetsigdefault")
 
 public actual fun posixSpawnattrSetsigdefault(attr: MutPtr, sigdefault: ConstPtr): CInt =
-    wasiLibcUnixHaikuPosixSpawnattrSetsigdefault(attr.rawAddress.toInt(), sigdefault.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPosixSpawnattrGetsigmask")
-private external fun wasiLibcUnixHaikuPosixSpawnattrGetsigmask(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPosixSpawnattrSetsigdefault")
 
 public actual fun posixSpawnattrGetsigmask(attr: ConstPtr, sigmask: MutPtr): CInt =
-    wasiLibcUnixHaikuPosixSpawnattrGetsigmask(attr.rawAddress.toInt(), sigmask.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPosixSpawnattrSetsigmask")
-private external fun wasiLibcUnixHaikuPosixSpawnattrSetsigmask(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPosixSpawnattrGetsigmask")
 
 public actual fun posixSpawnattrSetsigmask(attr: MutPtr, sigmask: ConstPtr): CInt =
-    wasiLibcUnixHaikuPosixSpawnattrSetsigmask(attr.rawAddress.toInt(), sigmask.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuGetoptLong")
-private external fun wasiLibcUnixHaikuGetoptLong(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPosixSpawnattrSetsigmask")
 
 public actual fun getoptLong(argc: CInt, argv: ConstPtr, optstring: ConstPtr, longopts: ConstPtr, longindex: MutPtr): CInt =
-    wasiLibcUnixHaikuGetoptLong(argc, argv.rawAddress.toInt(), optstring.rawAddress.toInt(), longopts.rawAddress.toInt(), longindex.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuStrcasecmpL")
-private external fun wasiLibcUnixHaikuStrcasecmpL(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuGetoptLong")
 
 public actual fun strcasecmpL(string1: ConstPtr, string2: ConstPtr, locale: LocaleT): CInt =
-    wasiLibcUnixHaikuStrcasecmpL(string1.rawAddress.toInt(), string2.rawAddress.toInt(), locale.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuStrncasecmpL")
-private external fun wasiLibcUnixHaikuStrncasecmpL(p0: Int, p1: Int, p2: Long, p3: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuStrcasecmpL")
 
 public actual fun strncasecmpL(string1: ConstPtr, string2: ConstPtr, length: SizeT, locale: LocaleT): CInt =
-    wasiLibcUnixHaikuStrncasecmpL(string1.rawAddress.toInt(), string2.rawAddress.toInt(), length.toLong(), locale.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuGetentropy")
-private external fun wasiLibcUnixHaikuGetentropy(p0: Int, p1: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuStrncasecmpL")
 
 public actual fun getentropy(buf: MutPtr, buflen: SizeT): CInt =
-    wasiLibcUnixHaikuGetentropy(buf.rawAddress.toInt(), buflen.toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuMemmem")
-private external fun wasiLibcUnixHaikuMemmem(p0: Int, p1: Long, p2: Int, p3: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuGetentropy")
 
 public actual fun memmem(source: ConstPtr, sourceLength: SizeT, search: ConstPtr, searchLength: SizeT): MutPtr =
-    MutPtr(wasiLibcUnixHaikuMemmem(source.rawAddress.toInt(), sourceLength.toLong(), search.rawAddress.toInt(), searchLength.toLong()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPthreadGetattrNp")
-private external fun wasiLibcUnixHaikuPthreadGetattrNp(p0: Long, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuMemmem")
 
 public actual fun pthreadGetattrNp(thread: PthreadT, attr: MutPtr): CInt =
-    wasiLibcUnixHaikuPthreadGetattrNp(thread.toLong(), attr.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPthreadGetnameNp")
-private external fun wasiLibcUnixHaikuPthreadGetnameNp(p0: Long, p1: Int, p2: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPthreadGetattrNp")
 
 public actual fun pthreadGetnameNp(thread: PthreadT, buffer: MutPtr, length: SizeT): CInt =
-    wasiLibcUnixHaikuPthreadGetnameNp(thread.toLong(), buffer.rawAddress.toInt(), length.toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixHaikuPthreadSetnameNp")
-private external fun wasiLibcUnixHaikuPthreadSetnameNp(p0: Long, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPthreadGetnameNp")
 
 public actual fun pthreadSetnameNp(thread: PthreadT, name: ConstPtr): CInt =
-    wasiLibcUnixHaikuPthreadSetnameNp(thread.toLong(), name.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixHaikuPthreadSetnameNp")

@@ -58,10 +58,10 @@ struct LibcExportTests {
     func testParityEnums() {
         typealias Apple = ExportedKotlinPackages.io.github.kotlinmania.libc.unix.bsd.apple
         typealias FreeBSD = ExportedKotlinPackages.io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd
-        #expect(Apple.SysdirSearchPathDirectoryT.SysdirDirectoryAllApplications.shared.value == 100)
-        #expect(Apple.SysdirSearchPathDomainMaskT.SysdirDomainMaskAll.shared.value == 0xffff)
-        #expect(FreeBSD.DevstatTypeFlags.DevstatTypeIfScsi.shared.value == 0x10)
-        #expect(FreeBSD.DevstatPriority.DevstatPriorityMax.shared.value == 0xfff)
+        #expect(Apple.SysdirSearchPathDirectoryT.SYSDIR_DIRECTORY_ALL_APPLICATIONS.value == 100)
+        #expect(Apple.SysdirSearchPathDomainMaskT.SYSDIR_DOMAIN_MASK_ALL.value == 0xffff)
+        #expect(FreeBSD.DevstatTypeFlags.DEVSTAT_TYPE_IF_SCSI.value == 0x10)
+        #expect(FreeBSD.DevstatPriority.DEVSTAT_PRIORITY_MAX.value == 0xfff)
     }
 
     @Test("Card ioctl encoding survives Swift export")

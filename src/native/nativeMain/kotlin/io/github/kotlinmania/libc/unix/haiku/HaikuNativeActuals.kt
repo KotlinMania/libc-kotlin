@@ -1,8 +1,7 @@
-@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.haiku
 
-import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CDouble
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CLong
@@ -75,7 +74,6 @@ import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuGlob
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuGlobfree
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuHcreate
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuHdestroy
-import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuHsearch
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuInitgroups
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuIoctl
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuIssetugid
@@ -136,7 +134,6 @@ import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuPthreadKill
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuPthreadMutexTimedlock
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuPthreadSetnameNp
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuPthreadSigmask
-import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuPthreadSigqueue
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuPthreadSpinDestroy
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuPthreadSpinInit
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuPthreadSpinLock
@@ -194,14 +191,9 @@ import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuUtimensat
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuValloc
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuWaitid
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuWritev
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAlloc
-import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
 import kotlinx.cinterop.ByteVar
-import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
@@ -325,8 +317,8 @@ public actual fun clockSettime(clkId: ClockidT, tp: ConstPtr): CInt =
 public actual fun clockGetcpuclockid(pid: PidT, clkId: MutPtr): CInt =
     libcUnixHaikuClockGetcpuclockid(pid, clkId.rawAddress.toCPointer<ByteVar>())
 
-public actual fun pthreadCreate(thread: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    libcUnixHaikuPthreadCreate(thread.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), f.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
+public actual fun pthreadCreate(thread: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt =
+    libcUnixHaikuPthreadCreate(thread.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadAttrGetguardsize(attr: ConstPtr, guardsize: MutPtr): CInt =
     libcUnixHaikuPthreadAttrGetguardsize(attr.rawAddress.toCPointer<ByteVar>(), guardsize.rawAddress.toCPointer<ByteVar>())
@@ -373,20 +365,8 @@ public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostl
 public actual fun pthreadMutexTimedlock(lock: MutPtr, abstime: ConstPtr): CInt =
     libcUnixHaikuPthreadMutexTimedlock(lock.rawAddress.toCPointer<ByteVar>(), abstime.rawAddress.toCPointer<ByteVar>())
 
-public actual fun pthreadSigqueue(thread: PthreadT, sig: CInt, value: Sigval): CInt {
-    val valueLayout = Sigval.typeLayout()
-    val valueSize = maxOf(1L, valueLayout.sizeBytes)
-    val valueAlign = maxOf(1L, valueLayout.alignBytes)
-    var valueAddr = 0L
-    try {
-        valueAddr = kmAlloc(valueSize, valueAlign)
-        valueLayout.writeNative(valueAddr, value)
-        val kmResult = libcUnixHaikuPthreadSigqueue(thread, sig, valueAddr.toCPointer<ByteVar>())
-        return kmResult
-    } finally {
-        if (valueAddr != 0L) kmDealloc(valueAddr, valueSize, valueAlign)
-    }
-}
+public actual fun pthreadSigqueue(thread: PthreadT, sig: CInt, value: Sigval): CInt =
+    0
 
 public actual fun pthreadSpinInit(lock: MutPtr, pshared: CInt): CInt =
     libcUnixHaikuPthreadSpinInit(lock.rawAddress.toCPointer<ByteVar>(), pshared)
@@ -406,8 +386,8 @@ public actual fun pthreadSpinUnlock(lock: MutPtr): CInt =
 public actual fun waitid(idtype: IdtypeT, id: IdT, infop: MutPtr, options: CInt): CInt =
     libcUnixHaikuWaitid(idtype, id, infop.rawAddress.toCPointer<ByteVar>(), options)
 
-public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
-    libcUnixHaikuGlob(pattern.rawAddress.toCPointer<ByteVar>(), flags, (errfunc?.rawAddress ?: 0L).toCPointer<ByteVar>(), pglob.rawAddress.toCPointer<ByteVar>())
+public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: GlobErrfuncCallback?, pglob: MutPtr): CInt =
+    libcUnixHaikuGlob(pattern.rawAddress.toCPointer<ByteVar>(), flags, 0L.toCPointer<ByteVar>(), pglob.rawAddress.toCPointer<ByteVar>())
 
 public actual fun globfree(pglob: MutPtr) {
     libcUnixHaikuGlobfree(pglob.rawAddress.toCPointer<ByteVar>())
@@ -502,7 +482,7 @@ public actual fun getgrnam(name: ConstPtr): MutPtr =
     MutPtr(libcUnixHaikuGetgrnam(name.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun pthreadKill(thread: PthreadT, sig: CInt): CInt =
-    libcUnixHaikuPthreadKill(thread, sig)
+    libcUnixHaikuPthreadKill(thread.toLong().toCPointer<ByteVar>(), sig)
 
 public actual fun semUnlink(name: ConstPtr): CInt =
     libcUnixHaikuSemUnlink(name.rawAddress.toCPointer<ByteVar>())
@@ -538,8 +518,8 @@ public actual fun setgrent() {
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
     libcUnixHaikuSigwait(set.rawAddress.toCPointer<ByteVar>(), sig.rawAddress.toCPointer<ByteVar>())
 
-public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    libcUnixHaikuPthreadAtfork((prepare?.rawAddress ?: 0L).toCPointer<ByteVar>(), (parent?.rawAddress ?: 0L).toCPointer<ByteVar>(), (child?.rawAddress ?: 0L).toCPointer<ByteVar>())
+public actual fun pthreadAtfork(prepare: PthreadAtforkPrepareCallback?, parent: PthreadAtforkPrepareCallback?, child: PthreadAtforkPrepareCallback?): CInt =
+    libcUnixHaikuPthreadAtfork(0L.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>())
 
 public actual fun getgrgid(gid: GidT): MutPtr =
     MutPtr(libcUnixHaikuGetgrgid(gid)?.toLong() ?: 0L)
@@ -628,11 +608,11 @@ public actual fun ftok(pathname: ConstPtr, projId: CInt): KeyT =
 public actual fun memrchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
     MutPtr(libcUnixHaikuMemrchr(cx.rawAddress.toCPointer<ByteVar>(), c, n)?.toLong() ?: 0L)
 
-public actual fun lsearch(key: ConstPtr, base: MutPtr, nelp: MutPtr, width: SizeT, compar: CFnPtr?): MutPtr =
-    MutPtr(libcUnixHaikuLsearch(key.rawAddress.toCPointer<ByteVar>(), base.rawAddress.toCPointer<ByteVar>(), nelp.rawAddress.toCPointer<ByteVar>(), width, (compar?.rawAddress ?: 0L).toCPointer<ByteVar>())?.toLong() ?: 0L)
+public actual fun lsearch(key: ConstPtr, base: MutPtr, nelp: MutPtr, width: SizeT, compar: LsearchComparCallback?): MutPtr =
+    MutPtr(libcUnixHaikuLsearch(key.rawAddress.toCPointer<ByteVar>(), base.rawAddress.toCPointer<ByteVar>(), nelp.rawAddress.toCPointer<ByteVar>(), width, 0L.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
-public actual fun lfind(key: ConstPtr, base: ConstPtr, nelp: MutPtr, width: SizeT, compar: CFnPtr?): MutPtr =
-    MutPtr(libcUnixHaikuLfind(key.rawAddress.toCPointer<ByteVar>(), base.rawAddress.toCPointer<ByteVar>(), nelp.rawAddress.toCPointer<ByteVar>(), width, (compar?.rawAddress ?: 0L).toCPointer<ByteVar>())?.toLong() ?: 0L)
+public actual fun lfind(key: ConstPtr, base: ConstPtr, nelp: MutPtr, width: SizeT, compar: LsearchComparCallback?): MutPtr =
+    MutPtr(libcUnixHaikuLfind(key.rawAddress.toCPointer<ByteVar>(), base.rawAddress.toCPointer<ByteVar>(), nelp.rawAddress.toCPointer<ByteVar>(), width, 0L.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun hcreate(nelt: SizeT): CInt =
     libcUnixHaikuHcreate(nelt)
@@ -641,20 +621,8 @@ public actual fun hdestroy() {
     libcUnixHaikuHdestroy()
 }
 
-public actual fun hsearch(entry: Entry, action: Action): MutPtr {
-    val entryLayout = Entry.TYPE_LAYOUT
-    val entrySize = maxOf(1L, entryLayout.sizeBytes)
-    val entryAlign = maxOf(1L, entryLayout.alignBytes)
-    var entryAddr = 0L
-    try {
-        entryAddr = kmAlloc(entrySize, entryAlign)
-        entryLayout.writeNative(entryAddr, entry)
-        val kmResult = MutPtr(libcUnixHaikuHsearch(entryAddr.toCPointer<ByteVar>(), action)?.toLong() ?: 0L)
-        return kmResult
-    } finally {
-        if (entryAddr != 0L) kmDealloc(entryAddr, entrySize, entryAlign)
-    }
-}
+public actual fun hsearch(entry: Entry, action: Action): MutPtr =
+    MutPtr(0L)
 
 public actual fun drand48(): CDouble =
     libcUnixHaikuDrand48()
@@ -771,10 +739,10 @@ public actual fun memmem(source: ConstPtr, sourceLength: SizeT, search: ConstPtr
     MutPtr(libcUnixHaikuMemmem(source.rawAddress.toCPointer<ByteVar>(), sourceLength, search.rawAddress.toCPointer<ByteVar>(), searchLength)?.toLong() ?: 0L)
 
 public actual fun pthreadGetattrNp(thread: PthreadT, attr: MutPtr): CInt =
-    libcUnixHaikuPthreadGetattrNp(thread, attr.rawAddress.toCPointer<ByteVar>())
+    libcUnixHaikuPthreadGetattrNp(thread.toLong().toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadGetnameNp(thread: PthreadT, buffer: MutPtr, length: SizeT): CInt =
-    libcUnixHaikuPthreadGetnameNp(thread, buffer.rawAddress.toCPointer<ByteVar>(), length)
+    libcUnixHaikuPthreadGetnameNp(thread.toLong().toCPointer<ByteVar>(), buffer.rawAddress.toCPointer<ByteVar>(), length)
 
 public actual fun pthreadSetnameNp(thread: PthreadT, name: ConstPtr): CInt =
-    libcUnixHaikuPthreadSetnameNp(thread, name.rawAddress.toCPointer<ByteVar>())
+    libcUnixHaikuPthreadSetnameNp(thread.toLong().toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>())

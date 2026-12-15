@@ -10,9 +10,12 @@ import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.IdT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.CpulevelT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.CpuwhichT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+
+public fun interface QsortRComparCallback {
+    public operator fun invoke(arg0: ConstPtr, arg1: ConstPtr, arg2: MutPtr): CInt
+}
 
 public fun makedev(major: CUint, minor: CUint): DevT {
     val major1 = major.toULong()
@@ -45,6 +48,6 @@ public expect fun dirname(path: MutPtr): MutPtr
 
 public expect fun basename(path: MutPtr): MutPtr
 
-public expect fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?, arg: MutPtr)
+public expect fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: QsortRComparCallback?, arg: MutPtr)
 
 public expect fun kvmKerndisp(kd: MutPtr): KssizeT

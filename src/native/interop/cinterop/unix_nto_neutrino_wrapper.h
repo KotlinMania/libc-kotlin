@@ -9,134 +9,6 @@
 extern "C" {
 #endif
 
-typedef struct km_c_SyspageEntryInfo {
-    uint16_t entryOff;
-    uint16_t entrySize;
-} km_c_SyspageEntryInfo_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_SyspageEntryInfo_t) == 4, "km_c_SyspageEntryInfo_t size mismatch");
-_Static_assert(offsetof(km_c_SyspageEntryInfo_t, entryOff) == 0, "km_c_SyspageEntryInfo_t.entryOff offset mismatch");
-_Static_assert(offsetof(km_c_SyspageEntryInfo_t, entrySize) == 2, "km_c_SyspageEntryInfo_t.entrySize offset mismatch");
-#endif
-
-typedef struct km_c_SyspageArrayInfo {
-    uint16_t entryOff;
-    uint16_t entrySize;
-    uint16_t elementSize;
-} km_c_SyspageArrayInfo_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_SyspageArrayInfo_t) == 6, "km_c_SyspageArrayInfo_t size mismatch");
-_Static_assert(offsetof(km_c_SyspageArrayInfo_t, entryOff) == 0, "km_c_SyspageArrayInfo_t.entryOff offset mismatch");
-_Static_assert(offsetof(km_c_SyspageArrayInfo_t, entrySize) == 2, "km_c_SyspageArrayInfo_t.entrySize offset mismatch");
-_Static_assert(offsetof(km_c_SyspageArrayInfo_t, elementSize) == 4, "km_c_SyspageArrayInfo_t.elementSize offset mismatch");
-#endif
-
-typedef struct km_c_Intrspin {
-    uint32_t value;
-} km_c_Intrspin_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Intrspin_t) == 4, "km_c_Intrspin_t size mismatch");
-_Static_assert(offsetof(km_c_Intrspin_t, value) == 0, "km_c_Intrspin_t.value offset mismatch");
-#endif
-
-typedef struct km_c_IovT {
-    void* iovBase;
-    uint64_t iovLen;
-} km_c_IovT_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_IovT_t) == 16, "km_c_IovT_t size mismatch");
-_Static_assert(offsetof(km_c_IovT_t, iovBase) == 0, "km_c_IovT_t.iovBase offset mismatch");
-_Static_assert(offsetof(km_c_IovT_t, iovLen) == 8, "km_c_IovT_t.iovLen offset mismatch");
-#endif
-
-typedef struct km_c_Itimer {
-    uint64_t nsec;
-    uint64_t intervalNsec;
-} km_c_Itimer_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Itimer_t) == 16, "km_c_Itimer_t size mismatch");
-_Static_assert(offsetof(km_c_Itimer_t, nsec) == 0, "km_c_Itimer_t.nsec offset mismatch");
-_Static_assert(offsetof(km_c_Itimer_t, intervalNsec) == 8, "km_c_Itimer_t.intervalNsec offset mismatch");
-#endif
-
-typedef struct km_c_MsgInfo64 {
-    uint32_t nd;
-    uint32_t srcnd;
-    int32_t pid;
-    int32_t tid;
-    int32_t chid;
-    int32_t scoid;
-    int32_t coid;
-    int16_t priority;
-    int16_t flags;
-    int32_t msglen;
-    int32_t srcmsglen;
-    int32_t dstmsglen;
-    uint32_t typeId;
-    uint32_t reserved;
-} km_c_MsgInfo64_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_MsgInfo64_t) == 52, "km_c_MsgInfo64_t size mismatch");
-_Static_assert(offsetof(km_c_MsgInfo64_t, nd) == 0, "km_c_MsgInfo64_t.nd offset mismatch");
-_Static_assert(offsetof(km_c_MsgInfo64_t, srcnd) == 4, "km_c_MsgInfo64_t.srcnd offset mismatch");
-_Static_assert(offsetof(km_c_MsgInfo64_t, pid) == 8, "km_c_MsgInfo64_t.pid offset mismatch");
-_Static_assert(offsetof(km_c_MsgInfo64_t, tid) == 12, "km_c_MsgInfo64_t.tid offset mismatch");
-_Static_assert(offsetof(km_c_MsgInfo64_t, chid) == 16, "km_c_MsgInfo64_t.chid offset mismatch");
-_Static_assert(offsetof(km_c_MsgInfo64_t, scoid) == 20, "km_c_MsgInfo64_t.scoid offset mismatch");
-_Static_assert(offsetof(km_c_MsgInfo64_t, coid) == 24, "km_c_MsgInfo64_t.coid offset mismatch");
-_Static_assert(offsetof(km_c_MsgInfo64_t, priority) == 28, "km_c_MsgInfo64_t.priority offset mismatch");
-_Static_assert(offsetof(km_c_MsgInfo64_t, flags) == 30, "km_c_MsgInfo64_t.flags offset mismatch");
-_Static_assert(offsetof(km_c_MsgInfo64_t, msglen) == 32, "km_c_MsgInfo64_t.msglen offset mismatch");
-_Static_assert(offsetof(km_c_MsgInfo64_t, srcmsglen) == 36, "km_c_MsgInfo64_t.srcmsglen offset mismatch");
-_Static_assert(offsetof(km_c_MsgInfo64_t, dstmsglen) == 40, "km_c_MsgInfo64_t.dstmsglen offset mismatch");
-_Static_assert(offsetof(km_c_MsgInfo64_t, typeId) == 44, "km_c_MsgInfo64_t.typeId offset mismatch");
-_Static_assert(offsetof(km_c_MsgInfo64_t, reserved) == 48, "km_c_MsgInfo64_t.reserved offset mismatch");
-#endif
-
-typedef struct km_c_ClientAble {
-    uint32_t ability;
-    uint32_t flags;
-    uint64_t rangeLo;
-    uint64_t rangeHi;
-} km_c_ClientAble_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_ClientAble_t) == 24, "km_c_ClientAble_t size mismatch");
-_Static_assert(offsetof(km_c_ClientAble_t, ability) == 0, "km_c_ClientAble_t.ability offset mismatch");
-_Static_assert(offsetof(km_c_ClientAble_t, flags) == 4, "km_c_ClientAble_t.flags offset mismatch");
-_Static_assert(offsetof(km_c_ClientAble_t, rangeLo) == 8, "km_c_ClientAble_t.rangeLo offset mismatch");
-_Static_assert(offsetof(km_c_ClientAble_t, rangeHi) == 16, "km_c_ClientAble_t.rangeHi offset mismatch");
-#endif
-
-typedef struct km_c_CAnonymousStructTime {
-    uint32_t length;
-    uint32_t scale;
-} km_c_CAnonymousStructTime_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_CAnonymousStructTime_t) == 8, "km_c_CAnonymousStructTime_t size mismatch");
-_Static_assert(offsetof(km_c_CAnonymousStructTime_t, length) == 0, "km_c_CAnonymousStructTime_t.length offset mismatch");
-_Static_assert(offsetof(km_c_CAnonymousStructTime_t, scale) == 4, "km_c_CAnonymousStructTime_t.scale offset mismatch");
-#endif
-
-typedef struct km_c_Clockadjust {
-    uint32_t tickCount;
-    int32_t tickNsecInc;
-} km_c_Clockadjust_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Clockadjust_t) == 8, "km_c_Clockadjust_t size mismatch");
-_Static_assert(offsetof(km_c_Clockadjust_t, tickCount) == 0, "km_c_Clockadjust_t.tickCount offset mismatch");
-_Static_assert(offsetof(km_c_Clockadjust_t, tickNsecInc) == 4, "km_c_Clockadjust_t.tickNsecInc offset mismatch");
-#endif
-
-typedef struct km_c_Clockperiod {
-    uint32_t nsec;
-    int32_t fract;
-} km_c_Clockperiod_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Clockperiod_t) == 8, "km_c_Clockperiod_t size mismatch");
-_Static_assert(offsetof(km_c_Clockperiod_t, nsec) == 0, "km_c_Clockperiod_t.nsec offset mismatch");
-_Static_assert(offsetof(km_c_Clockperiod_t, fract) == 4, "km_c_Clockperiod_t.fract offset mismatch");
-#endif
-
 int32_t libcUnixNtoNeutrinoChannelCreate(uint32_t flags);
 int32_t libcUnixNtoNeutrinoChannelCreateR(uint32_t flags);
 int32_t libcUnixNtoNeutrinoChannelCreatePulsePool(uint32_t flags, void* config);
@@ -288,12 +160,12 @@ int32_t libcUnixNtoNeutrinoSchedWaypoint(void* job, void* arg1New, void* max, vo
 int32_t libcUnixNtoNeutrinoSchedWaypointR(void* job, void* arg1New, void* max, void* old);
 int32_t libcUnixNtoNeutrinoTimerCreate(int32_t id, void* notify);
 int32_t libcUnixNtoNeutrinoTimerCreateR(int32_t id, void* notify);
-int32_t libcUnixNtoNeutrinoTimerDestroy(int32_t id);
-int32_t libcUnixNtoNeutrinoTimerDestroyR(int32_t id);
-int32_t libcUnixNtoNeutrinoTimerSettime(int32_t id, int32_t flags, void* itime, void* oitime);
-int32_t libcUnixNtoNeutrinoTimerSettimeR(int32_t id, int32_t flags, void* itime, void* oitime);
-int32_t libcUnixNtoNeutrinoTimerInfo(int32_t pid, int32_t id, int32_t flags, void* info);
-int32_t libcUnixNtoNeutrinoTimerInfoR(int32_t pid, int32_t id, int32_t flags, void* info);
+int32_t libcUnixNtoNeutrinoTimerDestroy(void* id);
+int32_t libcUnixNtoNeutrinoTimerDestroyR(void* id);
+int32_t libcUnixNtoNeutrinoTimerSettime(void* id, int32_t flags, void* itime, void* oitime);
+int32_t libcUnixNtoNeutrinoTimerSettimeR(void* id, int32_t flags, void* itime, void* oitime);
+int32_t libcUnixNtoNeutrinoTimerInfo(int32_t pid, void* id, int32_t flags, void* info);
+int32_t libcUnixNtoNeutrinoTimerInfoR(int32_t pid, void* id, int32_t flags, void* info);
 int32_t libcUnixNtoNeutrinoTimerAlarm(int32_t id, void* itime, void* otime);
 int32_t libcUnixNtoNeutrinoTimerAlarmR(int32_t id, void* itime, void* otime);
 int32_t libcUnixNtoNeutrinoTimerTimeout(int32_t id, int32_t flags, void* notify, void* ntime, void* otime);

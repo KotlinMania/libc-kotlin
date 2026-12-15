@@ -9,21 +9,6 @@
 extern "C" {
 #endif
 
-typedef struct km_v_DivT {
-    int m0;
-    int m1;
-} km_v_DivT_t;
-
-typedef struct km_v_LdivT {
-    int64_t m0;
-    int64_t m1;
-} km_v_LdivT_t;
-
-typedef struct km_v_LldivT {
-    int64_t m0;
-    int64_t m1;
-} km_v_LldivT_t;
-
 void* libcNewQurtStdlibMalloc(uint64_t size);
 void* libcNewQurtStdlibCalloc(uint64_t nmemb, uint64_t size);
 void* libcNewQurtStdlibRealloc(void* ptr, uint64_t size);
@@ -50,9 +35,6 @@ void* libcNewQurtStdlibBsearch(void* key, void* base, uint64_t nmemb, uint64_t s
 int32_t libcNewQurtStdlibAbs(int32_t j);
 int64_t libcNewQurtStdlibLabs(int64_t j);
 int64_t libcNewQurtStdlibLlabs(int64_t j);
-void libcNewQurtStdlibDiv(int32_t numer, int32_t denom, void* km_ret);
-void libcNewQurtStdlibLdiv(int64_t numer, int64_t denom, void* km_ret);
-void libcNewQurtStdlibLldiv(int64_t numer, int64_t denom, void* km_ret);
 
 #ifdef __cplusplus
 }

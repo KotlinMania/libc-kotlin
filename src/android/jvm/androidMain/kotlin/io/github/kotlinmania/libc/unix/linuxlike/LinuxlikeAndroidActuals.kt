@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.linuxlike
 
@@ -21,7 +21,6 @@ import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.Ioctl
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.OffT
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
 
 private object UnixLinuxlikeJniBridge {
     init {
@@ -140,10 +139,10 @@ private object UnixLinuxlikeJniBridge {
     external fun libcUnixLinuxlikeVfork(): Int
 
     @JvmStatic
-    external fun libcUnixLinuxlikeSetresgid(rgid: Int, egid: Int, sgid: Int): Int
+    external fun libcUnixLinuxlikeSetresgid(rgid: Short, egid: Short, sgid: Short): Int
 
     @JvmStatic
-    external fun libcUnixLinuxlikeSetresuid(ruid: Int, euid: Int, suid: Int): Int
+    external fun libcUnixLinuxlikeSetresuid(ruid: Short, euid: Short, suid: Short): Int
 
     @JvmStatic
     external fun libcUnixLinuxlikeWait4(pid: Int, status: Long, options: Int, rusage: Long): Int
@@ -215,7 +214,7 @@ private object UnixLinuxlikeJniBridge {
     external fun libcUnixLinuxlikeGetpwnamR(name: Long, pwd: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
-    external fun libcUnixLinuxlikeGetpwuidR(uid: Int, pwd: Long, buf: Long, buflen: Long, result: Long): Int
+    external fun libcUnixLinuxlikeGetpwuidR(uid: Short, pwd: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
     external fun libcUnixLinuxlikeFstatfs64(fd: Int, buf: Long): Int
@@ -406,10 +405,10 @@ public actual fun vfork(): PidT =
     UnixLinuxlikeJniBridge.libcUnixLinuxlikeVfork()
 
 public actual fun setresgid(rgid: GidT, egid: GidT, sgid: GidT): CInt =
-    UnixLinuxlikeJniBridge.libcUnixLinuxlikeSetresgid(rgid.toInt(), egid.toInt(), sgid.toInt())
+    UnixLinuxlikeJniBridge.libcUnixLinuxlikeSetresgid(rgid.toShort(), egid.toShort(), sgid.toShort())
 
 public actual fun setresuid(ruid: UidT, euid: UidT, suid: UidT): CInt =
-    UnixLinuxlikeJniBridge.libcUnixLinuxlikeSetresuid(ruid.toInt(), euid.toInt(), suid.toInt())
+    UnixLinuxlikeJniBridge.libcUnixLinuxlikeSetresuid(ruid.toShort(), euid.toShort(), suid.toShort())
 
 public actual fun wait4(pid: PidT, status: MutPtr, options: CInt, rusage: MutPtr): PidT =
     UnixLinuxlikeJniBridge.libcUnixLinuxlikeWait4(pid, status.rawAddress, options, rusage.rawAddress)
@@ -483,7 +482,7 @@ public actual fun getpwnamR(name: ConstPtr, pwd: MutPtr, buf: MutPtr, buflen: Si
     UnixLinuxlikeJniBridge.libcUnixLinuxlikeGetpwnamR(name.rawAddress, pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixLinuxlikeJniBridge.libcUnixLinuxlikeGetpwuidR(uid.toInt(), pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixLinuxlikeJniBridge.libcUnixLinuxlikeGetpwuidR(uid.toShort(), pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun fstatfs64(fd: CInt, buf: MutPtr): CInt =
     UnixLinuxlikeJniBridge.libcUnixLinuxlikeFstatfs64(fd, buf.rawAddress)

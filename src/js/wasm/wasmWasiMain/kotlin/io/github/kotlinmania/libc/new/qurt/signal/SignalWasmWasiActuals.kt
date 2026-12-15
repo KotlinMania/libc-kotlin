@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.new.qurt.signal
 
@@ -9,27 +9,27 @@ import io.github.kotlinmania.libc.new.qurt.PidT
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
+// The host must provide the C companion wrapper exports in import module libc.
 @kotlin.wasm.WasmImport("libc", "libcNewQurtSignalSignal")
-private external fun wasiLibcNewQurtSignalSignal(p0: Int, p1: Long): Long
+private external fun wasiLibcNewQurtSignalSignal(sig: Int, handler: Long): Long
 
 public actual fun signal(sig: CInt, handler: SighandlerT): SighandlerT =
     wasiLibcNewQurtSignalSignal(sig, handler.toLong()).toULong()
 
 @kotlin.wasm.WasmImport("libc", "libcNewQurtSignalKill")
-private external fun wasiLibcNewQurtSignalKill(p0: Int, p1: Int): Int
+private external fun wasiLibcNewQurtSignalKill(pid: Int, sig: Int): Int
 
 public actual fun kill(pid: PidT, sig: CInt): CInt =
     wasiLibcNewQurtSignalKill(pid, sig)
 
 @kotlin.wasm.WasmImport("libc", "libcNewQurtSignalRaise")
-private external fun wasiLibcNewQurtSignalRaise(p0: Int): Int
+private external fun wasiLibcNewQurtSignalRaise(sig: Int): Int
 
 public actual fun raise(sig: CInt): CInt =
     wasiLibcNewQurtSignalRaise(sig)
 
 @kotlin.wasm.WasmImport("libc", "libcNewQurtSignalAlarm")
-private external fun wasiLibcNewQurtSignalAlarm(p0: Int): Int
+private external fun wasiLibcNewQurtSignalAlarm(seconds: Int): Int
 
 public actual fun alarm(seconds: CUint): CUint =
     wasiLibcNewQurtSignalAlarm(seconds.toInt()).toUInt()
@@ -40,68 +40,35 @@ private external fun wasiLibcNewQurtSignalPause(): Int
 public actual fun pause(): CInt =
     wasiLibcNewQurtSignalPause()
 
-@kotlin.wasm.WasmImport("libc", "libcNewQurtSignalSigemptyset")
-private external fun wasiLibcNewQurtSignalSigemptyset(p0: Int): Int
-
 public actual fun sigemptyset(set: MutPtr): CInt =
-    wasiLibcNewQurtSignalSigemptyset(set.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtSignalSigfillset")
-private external fun wasiLibcNewQurtSignalSigfillset(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtSignalSigemptyset")
 
 public actual fun sigfillset(set: MutPtr): CInt =
-    wasiLibcNewQurtSignalSigfillset(set.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtSignalSigaddset")
-private external fun wasiLibcNewQurtSignalSigaddset(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtSignalSigfillset")
 
 public actual fun sigaddset(set: MutPtr, signum: CInt): CInt =
-    wasiLibcNewQurtSignalSigaddset(set.rawAddress.toInt(), signum)
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtSignalSigdelset")
-private external fun wasiLibcNewQurtSignalSigdelset(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtSignalSigaddset")
 
 public actual fun sigdelset(set: MutPtr, signum: CInt): CInt =
-    wasiLibcNewQurtSignalSigdelset(set.rawAddress.toInt(), signum)
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtSignalSigismember")
-private external fun wasiLibcNewQurtSignalSigismember(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtSignalSigdelset")
 
 public actual fun sigismember(set: ConstPtr, signum: CInt): CInt =
-    wasiLibcNewQurtSignalSigismember(set.rawAddress.toInt(), signum)
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtSignalSigprocmask")
-private external fun wasiLibcNewQurtSignalSigprocmask(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtSignalSigismember")
 
 public actual fun sigprocmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    wasiLibcNewQurtSignalSigprocmask(how, set.rawAddress.toInt(), oldset.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtSignalSigpending")
-private external fun wasiLibcNewQurtSignalSigpending(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtSignalSigprocmask")
 
 public actual fun sigpending(set: MutPtr): CInt =
-    wasiLibcNewQurtSignalSigpending(set.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtSignalSigsuspend")
-private external fun wasiLibcNewQurtSignalSigsuspend(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtSignalSigpending")
 
 public actual fun sigsuspend(mask: ConstPtr): CInt =
-    wasiLibcNewQurtSignalSigsuspend(mask.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtSignalSigwait")
-private external fun wasiLibcNewQurtSignalSigwait(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtSignalSigsuspend")
 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
-    wasiLibcNewQurtSignalSigwait(set.rawAddress.toInt(), sig.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtSignalSigaction")
-private external fun wasiLibcNewQurtSignalSigaction(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtSignalSigwait")
 
 public actual fun sigaction(sig: CInt, act: ConstPtr, oact: MutPtr): CInt =
-    wasiLibcNewQurtSignalSigaction(sig, act.rawAddress.toInt(), oact.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtSignalSigtimedwait")
-private external fun wasiLibcNewQurtSignalSigtimedwait(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtSignalSigaction")
 
 public actual fun sigtimedwait(set: ConstPtr, info: MutPtr, timeout: ConstPtr): CInt =
-    wasiLibcNewQurtSignalSigtimedwait(set.rawAddress.toInt(), info.rawAddress.toInt(), timeout.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtSignalSigtimedwait")

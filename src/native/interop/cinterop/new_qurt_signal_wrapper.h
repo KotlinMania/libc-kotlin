@@ -9,16 +9,6 @@
 extern "C" {
 #endif
 
-typedef struct km_c_Sigval {
-    int32_t sivalInt;
-    void* sivalPtr;
-} km_c_Sigval_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Sigval_t) == 16, "km_c_Sigval_t size mismatch");
-_Static_assert(offsetof(km_c_Sigval_t, sivalInt) == 0, "km_c_Sigval_t.sivalInt offset mismatch");
-_Static_assert(offsetof(km_c_Sigval_t, sivalPtr) == 8, "km_c_Sigval_t.sivalPtr offset mismatch");
-#endif
-
 uint64_t libcNewQurtSignalSignal(int32_t sig, uint64_t handler);
 int32_t libcNewQurtSignalKill(int32_t pid, int32_t sig);
 int32_t libcNewQurtSignalRaise(int32_t sig);

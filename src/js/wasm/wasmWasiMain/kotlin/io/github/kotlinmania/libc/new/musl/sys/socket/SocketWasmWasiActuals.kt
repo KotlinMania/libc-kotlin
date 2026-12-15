@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.new.musl.sys.socket
 
@@ -7,15 +7,9 @@ import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
-@kotlin.wasm.WasmImport("libc", "libcNewMuslSysSocketSendmmsg")
-private external fun wasiLibcNewMuslSysSocketSendmmsg(p0: Int, p1: Int, p2: Int, p3: Int): Int
-
+// The host must provide the C companion wrapper exports in import module libc.
 public actual fun sendmmsg(sockfd: CInt, msgvec: MutPtr, vlen: CUint, flags: CUint): CInt =
-    wasiLibcNewMuslSysSocketSendmmsg(sockfd, msgvec.rawAddress.toInt(), vlen.toInt(), flags.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcNewMuslSysSocketRecvmmsg")
-private external fun wasiLibcNewMuslSysSocketRecvmmsg(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewMuslSysSocketSendmmsg")
 
 public actual fun recvmmsg(sockfd: CInt, msgvec: MutPtr, vlen: CUint, flags: CUint, timeout: MutPtr): CInt =
-    wasiLibcNewMuslSysSocketRecvmmsg(sockfd, msgvec.rawAddress.toInt(), vlen.toInt(), flags.toInt(), timeout.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewMuslSysSocketRecvmmsg")

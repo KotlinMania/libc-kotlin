@@ -522,8 +522,8 @@ int32_t libcNewCommonPosixPthreadPthreadBarrierattrSetpshared(void* attr, int32_
     return ENOSYS;
 }
 
-int32_t libcNewCommonPosixPthreadPthreadCancel(uint64_t thread) {
-    typedef int32_t (*km_fn_t)(uint64_t);
+int32_t libcNewCommonPosixPthreadPthreadCancel(void* thread) {
+    typedef int32_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -606,8 +606,8 @@ int32_t libcNewCommonPosixPthreadPthreadCondattrGetpshared(void* attr, void* psh
     return ENOSYS;
 }
 
-int32_t libcNewCommonPosixPthreadPthreadCondattrSetclock(void* attr, uint32_t clockId) {
-    typedef int32_t (*km_fn_t)(void*, uint32_t);
+int32_t libcNewCommonPosixPthreadPthreadCondattrSetclock(void* attr, int32_t clockId) {
+    typedef int32_t (*km_fn_t)(void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -690,8 +690,8 @@ int32_t libcNewCommonPosixPthreadPthreadCreate(void* native, void* attr, void* f
     return ENOSYS;
 }
 
-int32_t libcNewCommonPosixPthreadPthreadGetcpuclockid(uint64_t thread, void* clkId) {
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+int32_t libcNewCommonPosixPthreadPthreadGetcpuclockid(void* thread, void* clkId) {
+    typedef int32_t (*km_fn_t)(void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -718,8 +718,8 @@ int32_t libcNewCommonPosixPthreadPthreadGetcpuclockid(uint64_t thread, void* clk
     return ENOSYS;
 }
 
-int32_t libcNewCommonPosixPthreadPthreadGetschedparam(uint64_t native, void* policy, void* param) {
-    typedef int32_t (*km_fn_t)(uint64_t, void*, void*);
+int32_t libcNewCommonPosixPthreadPthreadGetschedparam(void* native, void* policy, void* param) {
+    typedef int32_t (*km_fn_t)(void*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -746,8 +746,8 @@ int32_t libcNewCommonPosixPthreadPthreadGetschedparam(uint64_t native, void* pol
     return ENOSYS;
 }
 
-int32_t libcNewCommonPosixPthreadPthreadKill(uint64_t thread, int32_t sig) {
-    typedef int32_t (*km_fn_t)(uint64_t, int32_t);
+int32_t libcNewCommonPosixPthreadPthreadKill(void* thread, int32_t sig) {
+    typedef int32_t (*km_fn_t)(void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1082,8 +1082,8 @@ int32_t libcNewCommonPosixPthreadPthreadOnce(void* control, void* routine) {
     return ENOSYS;
 }
 
-int32_t libcNewCommonPosixPthreadPthreadSetschedparam(uint64_t native, int32_t policy, void* param) {
-    typedef int32_t (*km_fn_t)(uint64_t, int32_t, void*);
+int32_t libcNewCommonPosixPthreadPthreadSetschedparam(void* native, int32_t policy, void* param) {
+    typedef int32_t (*km_fn_t)(void*, int32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1110,8 +1110,8 @@ int32_t libcNewCommonPosixPthreadPthreadSetschedparam(uint64_t native, int32_t p
     return ENOSYS;
 }
 
-int32_t libcNewCommonPosixPthreadPthreadSetschedprio(uint64_t native, int32_t priority) {
-    typedef int32_t (*km_fn_t)(uint64_t, int32_t);
+int32_t libcNewCommonPosixPthreadPthreadSetschedprio(void* native, int32_t priority) {
+    typedef int32_t (*km_fn_t)(void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

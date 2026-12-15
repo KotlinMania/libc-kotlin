@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmJsInterop::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.js.ExperimentalWasmJsInterop::class)
 
 package io.github.kotlinmania.libc.unix.bsd.freebsdlike
 
@@ -21,1037 +21,1060 @@ import io.github.kotlinmania.libc.unix.bsd.SocklenT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.ClockidT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.MqdT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.freebsd11.DevT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
-private external fun loadUnixBsdFreebsdlikeNapiAddon(): JsAny?
+@JsFun("() => { if (typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc !== null; if (typeof process === 'undefined' || !process.versions || !process.versions.node) { globalThis.__km_napi_libc = null; return false; } var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) { globalThis.__km_napi_libc = null; return false; } try { globalThis.__km_napi_libc = req('@kotlinmania/libc-native-bindings'); return true; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { globalThis.__km_napi_libc = req(c); return true; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } globalThis.__km_napi_libc = null; return false; }")
+private external fun initUnixBsdFreebsdlikeNapiAddon(): Boolean
 
-private val unixBsdFreebsdlikeNapiAddon: JsAny? = loadUnixBsdFreebsdlikeNapiAddon()
+private val unixBsdFreebsdlikeNapiAvailable: Boolean = initUnixBsdFreebsdlikeNapiAddon()
 
-@JsFun("(addon, p0) => addon.libcUnixBsdFreebsdlikeSemDestroy(p0)")
-private external fun wasmLibcUnixBsdFreebsdlikeSemDestroy(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeSemDestroy(p0)")
+private external fun wasmLibcUnixBsdFreebsdlikeSemDestroy(p0: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikeSemInit(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikeSemInit(addon: JsAny?, p0: String, p1: Int, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeSemInit(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikeSemInit(p0: String, p1: Int, p2: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeDaemon(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeDaemon(addon: JsAny?, p0: Int, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeDaemon(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeDaemon(p0: Int, p1: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeGettimeofday(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeGettimeofday(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeGettimeofday(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeGettimeofday(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdFreebsdlikeAccept4(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdFreebsdlikeAccept4(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeAccept4(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdFreebsdlikeAccept4(p0: Int, p1: String, p2: String, p3: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeChflags(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeChflags(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeChflags(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeChflags(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdFreebsdlikeChflagsat(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdFreebsdlikeChflagsat(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeChflagsat(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdFreebsdlikeChflagsat(p0: Int, p1: String, p2: String, p3: Int): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdFreebsdlikeClockNanosleep(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdFreebsdlikeClockNanosleep(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeClockNanosleep(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdFreebsdlikeClockNanosleep(p0: Int, p1: Int, p2: String, p3: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeClockGetres(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeClockGetres(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeClockGetres(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeClockGetres(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeClockGettime(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeClockGettime(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeClockGettime(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeClockGettime(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeClockSettime(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeClockSettime(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeClockSettime(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeClockSettime(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeClockGetcpuclockid(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeClockGetcpuclockid(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeClockGetcpuclockid(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeClockGetcpuclockid(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePthreadGetcpuclockid(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadGetcpuclockid(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadGetcpuclockid(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadGetcpuclockid(p0: String, p1: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixBsdFreebsdlikeDirfd(p0)")
-private external fun wasmLibcUnixBsdFreebsdlikeDirfd(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeDirfd(p0)")
+private external fun wasmLibcUnixBsdFreebsdlikeDirfd(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixBsdFreebsdlikeDuplocale(p0)")
-private external fun wasmLibcUnixBsdFreebsdlikeDuplocale(addon: JsAny?, p0: String): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeDuplocale(p0)")
+private external fun wasmLibcUnixBsdFreebsdlikeDuplocale(p0: String): String
 
-@JsFun("(addon) => addon.libcUnixBsdFreebsdlikeEndutxent()")
-private external fun wasmLibcUnixBsdFreebsdlikeEndutxent(addon: JsAny?)
+@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeEndutxent()")
+private external fun wasmLibcUnixBsdFreebsdlikeEndutxent()
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeFchflags(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeFchflags(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeFchflags(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeFchflags(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikeFexecve(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikeFexecve(addon: JsAny?, p0: Int, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeFexecve(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikeFexecve(p0: Int, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeFutimens(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeFutimens(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeFutimens(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeFutimens(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeGetdomainname(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeGetdomainname(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeGetdomainname(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeGetdomainname(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdFreebsdlikeGetgrentR(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdFreebsdlikeGetgrentR(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeGetgrentR(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdFreebsdlikeGetgrentR(p0: String, p1: String, p2: String, p3: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdFreebsdlikeGetpwentR(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdFreebsdlikeGetpwentR(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeGetpwentR(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdFreebsdlikeGetpwentR(p0: String, p1: String, p2: String, p3: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdFreebsdlikeGetgrouplist(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdFreebsdlikeGetgrouplist(addon: JsAny?, p0: String, p1: Int, p2: String, p3: String): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeGetgrouplist(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdFreebsdlikeGetgrouplist(p0: String, p1: Int, p2: String, p3: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcUnixBsdFreebsdlikeGetnameinfo(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcUnixBsdFreebsdlikeGetnameinfo(addon: JsAny?, p0: String, p1: Int, p2: String, p3: String, p4: String, p5: String, p6: Int): Int
+@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeGetnameinfo(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcUnixBsdFreebsdlikeGetnameinfo(p0: String, p1: Int, p2: String, p3: String, p4: String, p5: String, p6: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeGetpriority(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeGetpriority(addon: JsAny?, p0: Int, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeGetpriority(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeGetpriority(p0: Int, p1: Int): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikeGetresgid(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikeGetresgid(addon: JsAny?, p0: String, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeGetresgid(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikeGetresgid(p0: String, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikeGetresuid(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikeGetresuid(addon: JsAny?, p0: String, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeGetresuid(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikeGetresuid(p0: String, p1: String, p2: String): Int
 
-@JsFun("(addon) => addon.libcUnixBsdFreebsdlikeGetutxent()")
-private external fun wasmLibcUnixBsdFreebsdlikeGetutxent(addon: JsAny?): String
+@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeGetutxent()")
+private external fun wasmLibcUnixBsdFreebsdlikeGetutxent(): String
 
-@JsFun("(addon, p0) => addon.libcUnixBsdFreebsdlikeGetutxid(p0)")
-private external fun wasmLibcUnixBsdFreebsdlikeGetutxid(addon: JsAny?, p0: String): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeGetutxid(p0)")
+private external fun wasmLibcUnixBsdFreebsdlikeGetutxid(p0: String): String
 
-@JsFun("(addon, p0) => addon.libcUnixBsdFreebsdlikeGetutxline(p0)")
-private external fun wasmLibcUnixBsdFreebsdlikeGetutxline(addon: JsAny?, p0: String): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeGetutxline(p0)")
+private external fun wasmLibcUnixBsdFreebsdlikeGetutxline(p0: String): String
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeInitgroups(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeInitgroups(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeInitgroups(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeInitgroups(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixBsdFreebsdlikeKevent(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixBsdFreebsdlikeKevent(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String, p4: Int, p5: String): Int
+@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeKevent(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixBsdFreebsdlikeKevent(p0: Int, p1: String, p2: Int, p3: String, p4: Int, p5: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeLchflags(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeLchflags(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeLchflags(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeLchflags(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeLutimes(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeLutimes(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeLutimes(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeLutimes(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikeMemrchr(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikeMemrchr(addon: JsAny?, p0: String, p1: Int, p2: String): String
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeMemrchr(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikeMemrchr(p0: String, p1: Int, p2: String): String
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikeMkfifoat(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikeMkfifoat(addon: JsAny?, p0: Int, p1: String, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeMkfifoat(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikeMkfifoat(p0: Int, p1: String, p2: Int): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdFreebsdlikeMknodat(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdFreebsdlikeMknodat(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: Int): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeMknodat(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdFreebsdlikeMknodat(p0: Int, p1: String, p2: Int, p3: Int): Int
 
-@JsFun("(addon, p0) => addon.libcUnixBsdFreebsdlikeMallocUsableSize(p0)")
-private external fun wasmLibcUnixBsdFreebsdlikeMallocUsableSize(addon: JsAny?, p0: String): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeMallocUsableSize(p0)")
+private external fun wasmLibcUnixBsdFreebsdlikeMallocUsableSize(p0: String): String
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikeMincore(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikeMincore(addon: JsAny?, p0: String, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeMincore(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikeMincore(p0: String, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikeNewlocale(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikeNewlocale(addon: JsAny?, p0: Int, p1: String, p2: String): String
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeNewlocale(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikeNewlocale(p0: Int, p1: String, p2: String): String
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeNlLanginfoL(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeNlLanginfoL(addon: JsAny?, p0: Int, p1: String): String
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeNlLanginfoL(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeNlLanginfoL(p0: Int, p1: String): String
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePipe2(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePipe2(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePipe2(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePipe2(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikePosixFallocate(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikePosixFallocate(addon: JsAny?, p0: Int, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePosixFallocate(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikePosixFallocate(p0: Int, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdFreebsdlikePosixFadvise(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdFreebsdlikePosixFadvise(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePosixFadvise(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdFreebsdlikePosixFadvise(p0: Int, p1: String, p2: String, p3: Int): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdFreebsdlikePpoll(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdFreebsdlikePpoll(addon: JsAny?, p0: String, p1: Int, p2: String, p3: String): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePpoll(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdFreebsdlikePpoll(p0: String, p1: Int, p2: String, p3: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdFreebsdlikePreadv(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdFreebsdlikePreadv(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String): String
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePreadv(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdFreebsdlikePreadv(p0: Int, p1: String, p2: Int, p3: String): String
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePthreadAttrGetNp(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadAttrGetNp(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadAttrGetNp(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadAttrGetNp(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePthreadAttrGetguardsize(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadAttrGetguardsize(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadAttrGetguardsize(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadAttrGetguardsize(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePthreadAttrSetguardsize(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadAttrSetguardsize(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadAttrSetguardsize(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadAttrSetguardsize(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikePthreadAttrGetstack(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadAttrGetstack(addon: JsAny?, p0: String, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadAttrGetstack(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadAttrGetstack(p0: String, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePthreadCondattrGetclock(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadCondattrGetclock(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadCondattrGetclock(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadCondattrGetclock(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePthreadCondattrGetpshared(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadCondattrGetpshared(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadCondattrGetpshared(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadCondattrGetpshared(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePthreadCondattrSetclock(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadCondattrSetclock(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadCondattrSetclock(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadCondattrSetclock(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePthreadCondattrSetpshared(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadCondattrSetpshared(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadCondattrSetpshared(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadCondattrSetpshared(p0: String, p1: Int): Int
 
-@JsFun("(addon) => addon.libcUnixBsdFreebsdlikePthreadMainNp()")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadMainNp(addon: JsAny?): Int
+@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadMainNp()")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadMainNp(): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePthreadMutexTimedlock(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadMutexTimedlock(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadMutexTimedlock(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadMutexTimedlock(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePthreadMutexattrGetpshared(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadMutexattrGetpshared(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadMutexattrGetpshared(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadMutexattrGetpshared(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePthreadMutexattrSetpshared(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadMutexattrSetpshared(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadMutexattrSetpshared(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadMutexattrSetpshared(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePthreadRwlockattrGetpshared(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadRwlockattrGetpshared(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadRwlockattrGetpshared(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadRwlockattrGetpshared(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePthreadRwlockattrSetpshared(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadRwlockattrSetpshared(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadRwlockattrSetpshared(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadRwlockattrSetpshared(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0) => addon.libcUnixBsdFreebsdlikePthreadBarrierattrInit(p0)")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadBarrierattrInit(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadBarrierattrInit(p0)")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadBarrierattrInit(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixBsdFreebsdlikePthreadBarrierattrDestroy(p0)")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadBarrierattrDestroy(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadBarrierattrDestroy(p0)")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadBarrierattrDestroy(p0: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePthreadBarrierattrGetpshared(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadBarrierattrGetpshared(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadBarrierattrGetpshared(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadBarrierattrGetpshared(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePthreadBarrierattrSetpshared(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadBarrierattrSetpshared(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadBarrierattrSetpshared(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadBarrierattrSetpshared(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikePthreadBarrierInit(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadBarrierInit(addon: JsAny?, p0: String, p1: String, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadBarrierInit(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadBarrierInit(p0: String, p1: String, p2: Int): Int
 
-@JsFun("(addon, p0) => addon.libcUnixBsdFreebsdlikePthreadBarrierDestroy(p0)")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadBarrierDestroy(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadBarrierDestroy(p0)")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadBarrierDestroy(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixBsdFreebsdlikePthreadBarrierWait(p0)")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadBarrierWait(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadBarrierWait(p0)")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadBarrierWait(p0: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikePthreadGetNameNp(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadGetNameNp(addon: JsAny?, p0: String, p1: String, p2: String)
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadGetNameNp(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadGetNameNp(p0: String, p1: String, p2: String)
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePthreadSetNameNp(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadSetNameNp(addon: JsAny?, p0: String, p1: String)
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadSetNameNp(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadSetNameNp(p0: String, p1: String)
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikePthreadGetnameNp(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadGetnameNp(addon: JsAny?, p0: String, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadGetnameNp(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadGetnameNp(p0: String, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePthreadSetnameNp(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadSetnameNp(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadSetnameNp(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadSetnameNp(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikePthreadSetschedparam(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadSetschedparam(addon: JsAny?, p0: String, p1: Int, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadSetschedparam(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadSetschedparam(p0: String, p1: Int, p2: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikePthreadGetschedparam(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikePthreadGetschedparam(addon: JsAny?, p0: String, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePthreadGetschedparam(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikePthreadGetschedparam(p0: String, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdFreebsdlikePtrace(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdFreebsdlikePtrace(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: Int): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePtrace(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdFreebsdlikePtrace(p0: Int, p1: Int, p2: String, p3: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeUtrace(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeUtrace(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeUtrace(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeUtrace(p0: String, p1: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixBsdFreebsdlikePututxline(p0)")
-private external fun wasmLibcUnixBsdFreebsdlikePututxline(addon: JsAny?, p0: String): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePututxline(p0)")
+private external fun wasmLibcUnixBsdFreebsdlikePututxline(p0: String): String
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdFreebsdlikePwritev(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdFreebsdlikePwritev(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: String): String
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePwritev(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdFreebsdlikePwritev(p0: Int, p1: String, p2: Int, p3: String): String
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeQuerylocale(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeQuerylocale(addon: JsAny?, p0: Int, p1: String): String
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeQuerylocale(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeQuerylocale(p0: Int, p1: String): String
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikeRtprio(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikeRtprio(addon: JsAny?, p0: Int, p1: Int, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeRtprio(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikeRtprio(p0: Int, p1: Int, p2: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeSchedRrGetInterval(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeSchedRrGetInterval(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeSchedRrGetInterval(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeSchedRrGetInterval(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeSchedGetparam(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeSchedGetparam(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeSchedGetparam(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeSchedGetparam(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeSchedSetparam(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeSchedSetparam(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeSchedSetparam(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeSchedSetparam(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixBsdFreebsdlikeSchedGetscheduler(p0)")
-private external fun wasmLibcUnixBsdFreebsdlikeSchedGetscheduler(addon: JsAny?, p0: Int): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeSchedGetscheduler(p0)")
+private external fun wasmLibcUnixBsdFreebsdlikeSchedGetscheduler(p0: Int): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikeSchedSetscheduler(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikeSchedSetscheduler(addon: JsAny?, p0: Int, p1: Int, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeSchedSetscheduler(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikeSchedSetscheduler(p0: Int, p1: Int, p2: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeSemGetvalue(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeSemGetvalue(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeSemGetvalue(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeSemGetvalue(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeSemTimedwait(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeSemTimedwait(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeSemTimedwait(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeSemTimedwait(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcUnixBsdFreebsdlikeSendfile(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcUnixBsdFreebsdlikeSendfile(addon: JsAny?, p0: Int, p1: Int, p2: String, p3: String, p4: String, p5: String, p6: Int): Int
+@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeSendfile(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcUnixBsdFreebsdlikeSendfile(p0: Int, p1: Int, p2: String, p3: String, p4: String, p5: String, p6: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeSetdomainname(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeSetdomainname(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeSetdomainname(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeSetdomainname(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeSethostname(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeSethostname(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeSethostname(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeSethostname(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikeSetpriority(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikeSetpriority(addon: JsAny?, p0: Int, p1: Int, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeSetpriority(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikeSetpriority(p0: Int, p1: Int, p2: Int): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikeSetresgid(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikeSetresgid(addon: JsAny?, p0: Int, p1: Int, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeSetresgid(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikeSetresgid(p0: Int, p1: Int, p2: Int): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikeSetresuid(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikeSetresuid(addon: JsAny?, p0: Int, p1: Int, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeSetresuid(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikeSetresuid(p0: Int, p1: Int, p2: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeSettimeofday(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeSettimeofday(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeSettimeofday(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeSettimeofday(p0: String, p1: String): Int
 
-@JsFun("(addon) => addon.libcUnixBsdFreebsdlikeSetutxent()")
-private external fun wasmLibcUnixBsdFreebsdlikeSetutxent(addon: JsAny?)
+@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeSetutxent()")
+private external fun wasmLibcUnixBsdFreebsdlikeSetutxent()
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikeShmOpen(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikeShmOpen(addon: JsAny?, p0: String, p1: Int, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeShmOpen(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikeShmOpen(p0: String, p1: Int, p2: Int): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikeSigtimedwait(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikeSigtimedwait(addon: JsAny?, p0: String, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeSigtimedwait(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikeSigtimedwait(p0: String, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeSigwaitinfo(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeSigwaitinfo(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeSigwaitinfo(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeSigwaitinfo(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixBsdFreebsdlikeSysctl(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixBsdFreebsdlikeSysctl(addon: JsAny?, p0: String, p1: Int, p2: String, p3: String, p4: String, p5: String): Int
+@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeSysctl(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixBsdFreebsdlikeSysctl(p0: String, p1: Int, p2: String, p3: String, p4: String, p5: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdFreebsdlikeSysctlbyname(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdFreebsdlikeSysctlbyname(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeSysctlbyname(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdFreebsdlikeSysctlbyname(p0: String, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikeSysctlnametomib(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikeSysctlnametomib(addon: JsAny?, p0: String, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeSysctlnametomib(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikeSysctlnametomib(p0: String, p1: String, p2: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixBsdFreebsdlikeUselocale(p0)")
-private external fun wasmLibcUnixBsdFreebsdlikeUselocale(addon: JsAny?, p0: String): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeUselocale(p0)")
+private external fun wasmLibcUnixBsdFreebsdlikeUselocale(p0: String): String
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdFreebsdlikeUtimensat(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdFreebsdlikeUtimensat(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeUtimensat(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdFreebsdlikeUtimensat(p0: Int, p1: String, p2: String, p3: Int): Int
 
-@JsFun("(addon, p0) => addon.libcUnixBsdFreebsdlikeNtpAdjtime(p0)")
-private external fun wasmLibcUnixBsdFreebsdlikeNtpAdjtime(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeNtpAdjtime(p0)")
+private external fun wasmLibcUnixBsdFreebsdlikeNtpAdjtime(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixBsdFreebsdlikeNtpGettime(p0)")
-private external fun wasmLibcUnixBsdFreebsdlikeNtpGettime(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeNtpGettime(p0)")
+private external fun wasmLibcUnixBsdFreebsdlikeNtpGettime(p0: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeDlIteratePhdr(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeDlIteratePhdr(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeDlIteratePhdr(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeDlIteratePhdr(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeIconvOpen(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeIconvOpen(addon: JsAny?, p0: String, p1: String): String
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeIconvOpen(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeIconvOpen(p0: String, p1: String): String
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdFreebsdlikeIconv(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdFreebsdlikeIconv(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String): String
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeIconv(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdFreebsdlikeIconv(p0: String, p1: String, p2: String, p3: String, p4: String): String
 
-@JsFun("(addon, p0) => addon.libcUnixBsdFreebsdlikeIconvClose(p0)")
-private external fun wasmLibcUnixBsdFreebsdlikeIconvClose(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeIconvClose(p0)")
+private external fun wasmLibcUnixBsdFreebsdlikeIconvClose(p0: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeExplicitBzero(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeExplicitBzero(addon: JsAny?, p0: String, p1: String)
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeExplicitBzero(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeExplicitBzero(p0: String, p1: String)
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdFreebsdlikeMemsetS(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdFreebsdlikeMemsetS(addon: JsAny?, p0: String, p1: String, p2: Int, p3: String): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeMemsetS(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdFreebsdlikeMemsetS(p0: String, p1: String, p2: Int, p3: String): Int
 
-@JsFun("(addon) => addon.libcUnixBsdFreebsdlikeGethostid()")
-private external fun wasmLibcUnixBsdFreebsdlikeGethostid(addon: JsAny?): String
+@JsFun("() => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeGethostid()")
+private external fun wasmLibcUnixBsdFreebsdlikeGethostid(): String
 
-@JsFun("(addon, p0) => addon.libcUnixBsdFreebsdlikeSethostid(p0)")
-private external fun wasmLibcUnixBsdFreebsdlikeSethostid(addon: JsAny?, p0: String)
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeSethostid(p0)")
+private external fun wasmLibcUnixBsdFreebsdlikeSethostid(p0: String)
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeEui64Aton(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeEui64Aton(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeEui64Aton(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeEui64Aton(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikeEui64Ntoa(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikeEui64Ntoa(addon: JsAny?, p0: String, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeEui64Ntoa(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikeEui64Ntoa(p0: String, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikeEui64Ntohost(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikeEui64Ntohost(addon: JsAny?, p0: String, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeEui64Ntohost(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikeEui64Ntohost(p0: String, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeEui64Hostton(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeEui64Hostton(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeEui64Hostton(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeEui64Hostton(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeEaccess(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeEaccess(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeEaccess(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeEaccess(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdFreebsdlikeKenv(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdFreebsdlikeKenv(addon: JsAny?, p0: Int, p1: String, p2: String, p3: Int): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeKenv(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdFreebsdlikeKenv(p0: Int, p1: String, p2: String, p3: Int): Int
 
-@JsFun("(addon, p0) => addon.libcUnixBsdFreebsdlikeReboot(p0)")
-private external fun wasmLibcUnixBsdFreebsdlikeReboot(addon: JsAny?, p0: Int): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeReboot(p0)")
+private external fun wasmLibcUnixBsdFreebsdlikeReboot(p0: Int): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikeExect(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikeExect(addon: JsAny?, p0: String, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeExect(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikeExect(p0: String, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikeExecvP(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikeExecvP(addon: JsAny?, p0: String, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeExecvP(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikeExecvP(p0: String, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeMkostemp(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeMkostemp(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeMkostemp(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeMkostemp(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikeMkostemps(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikeMkostemps(addon: JsAny?, p0: String, p1: Int, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeMkostemps(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikeMkostemps(p0: String, p1: Int, p2: Int): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixBsdFreebsdlikePosixSpawn(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixBsdFreebsdlikePosixSpawn(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String, p5: String): Int
+@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePosixSpawn(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixBsdFreebsdlikePosixSpawn(p0: String, p1: String, p2: String, p3: String, p4: String, p5: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4, p5) => addon.libcUnixBsdFreebsdlikePosixSpawnp(p0, p1, p2, p3, p4, p5)")
-private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnp(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String, p5: String): Int
+@JsFun("(p0, p1, p2, p3, p4, p5) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePosixSpawnp(p0, p1, p2, p3, p4, p5)")
+private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnp(p0: String, p1: String, p2: String, p3: String, p4: String, p5: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixBsdFreebsdlikePosixSpawnattrInit(p0)")
-private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrInit(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePosixSpawnattrInit(p0)")
+private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrInit(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixBsdFreebsdlikePosixSpawnattrDestroy(p0)")
-private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrDestroy(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePosixSpawnattrDestroy(p0)")
+private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrDestroy(p0: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePosixSpawnattrGetsigdefault(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrGetsigdefault(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePosixSpawnattrGetsigdefault(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrGetsigdefault(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePosixSpawnattrSetsigdefault(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrSetsigdefault(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePosixSpawnattrSetsigdefault(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrSetsigdefault(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePosixSpawnattrGetsigmask(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrGetsigmask(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePosixSpawnattrGetsigmask(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrGetsigmask(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePosixSpawnattrSetsigmask(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrSetsigmask(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePosixSpawnattrSetsigmask(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrSetsigmask(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePosixSpawnattrGetflags(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrGetflags(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePosixSpawnattrGetflags(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrGetflags(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePosixSpawnattrSetflags(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrSetflags(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePosixSpawnattrSetflags(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrSetflags(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePosixSpawnattrGetpgroup(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrGetpgroup(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePosixSpawnattrGetpgroup(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrGetpgroup(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePosixSpawnattrSetpgroup(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrSetpgroup(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePosixSpawnattrSetpgroup(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrSetpgroup(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePosixSpawnattrGetschedpolicy(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrGetschedpolicy(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePosixSpawnattrGetschedpolicy(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrGetschedpolicy(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePosixSpawnattrSetschedpolicy(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrSetschedpolicy(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePosixSpawnattrSetschedpolicy(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrSetschedpolicy(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePosixSpawnattrGetschedparam(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrGetschedparam(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePosixSpawnattrGetschedparam(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrGetschedparam(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePosixSpawnattrSetschedparam(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrSetschedparam(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePosixSpawnattrSetschedparam(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnattrSetschedparam(p0: String, p1: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixBsdFreebsdlikePosixSpawnFileActionsInit(p0)")
-private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnFileActionsInit(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePosixSpawnFileActionsInit(p0)")
+private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnFileActionsInit(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixBsdFreebsdlikePosixSpawnFileActionsDestroy(p0)")
-private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnFileActionsDestroy(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePosixSpawnFileActionsDestroy(p0)")
+private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnFileActionsDestroy(p0: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdFreebsdlikePosixSpawnFileActionsAddopen(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnFileActionsAddopen(addon: JsAny?, p0: String, p1: Int, p2: String, p3: Int, p4: Int): Int
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePosixSpawnFileActionsAddopen(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnFileActionsAddopen(p0: String, p1: Int, p2: String, p3: Int, p4: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikePosixSpawnFileActionsAddclose(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnFileActionsAddclose(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePosixSpawnFileActionsAddclose(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnFileActionsAddclose(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikePosixSpawnFileActionsAdddup2(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnFileActionsAdddup2(addon: JsAny?, p0: String, p1: Int, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikePosixSpawnFileActionsAdddup2(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikePosixSpawnFileActionsAdddup2(p0: String, p1: Int, p2: Int): Int
 
-@JsFun("(addon, p0) => addon.libcUnixBsdFreebsdlikeMqClose(p0)")
-private external fun wasmLibcUnixBsdFreebsdlikeMqClose(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeMqClose(p0)")
+private external fun wasmLibcUnixBsdFreebsdlikeMqClose(p0: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeMqGetattr(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeMqGetattr(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeMqGetattr(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeMqGetattr(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeMqNotify(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeMqNotify(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeMqNotify(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeMqNotify(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4, p5, p6) => addon.libcUnixBsdFreebsdlikeMqOpen(p0, p1, p2, p3, p4, p5, p6)")
-private external fun wasmLibcUnixBsdFreebsdlikeMqOpen(addon: JsAny?, p0: String, p1: Int, p2: Int, p3: String, p4: String, p5: String, p6: String): String
+@JsFun("(p0, p1, p2, p3, p4, p5, p6) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeMqOpen(p0, p1, p2, p3, p4, p5, p6)")
+private external fun wasmLibcUnixBsdFreebsdlikeMqOpen(p0: String, p1: Int, p2: Int, p3: String, p4: String, p5: String, p6: String): String
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdFreebsdlikeMqReceive(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdFreebsdlikeMqReceive(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): String
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeMqReceive(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdFreebsdlikeMqReceive(p0: String, p1: String, p2: String, p3: String): String
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdFreebsdlikeMqSend(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdFreebsdlikeMqSend(addon: JsAny?, p0: String, p1: String, p2: String, p3: Int): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeMqSend(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdFreebsdlikeMqSend(p0: String, p1: String, p2: String, p3: Int): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikeMqSetattr(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikeMqSetattr(addon: JsAny?, p0: String, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeMqSetattr(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikeMqSetattr(p0: String, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdFreebsdlikeMqTimedreceive(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdFreebsdlikeMqTimedreceive(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String): String
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeMqTimedreceive(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdFreebsdlikeMqTimedreceive(p0: String, p1: String, p2: String, p3: String, p4: String): String
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdFreebsdlikeMqTimedsend(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdFreebsdlikeMqTimedsend(addon: JsAny?, p0: String, p1: String, p2: String, p3: Int, p4: String): Int
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeMqTimedsend(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdFreebsdlikeMqTimedsend(p0: String, p1: String, p2: String, p3: Int, p4: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixBsdFreebsdlikeMqUnlink(p0)")
-private external fun wasmLibcUnixBsdFreebsdlikeMqUnlink(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeMqUnlink(p0)")
+private external fun wasmLibcUnixBsdFreebsdlikeMqUnlink(p0: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikeGetrandom(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikeGetrandom(addon: JsAny?, p0: String, p1: String, p2: Int): String
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeGetrandom(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikeGetrandom(p0: String, p1: String, p2: Int): String
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeGetentropy(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeGetentropy(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeGetentropy(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeGetentropy(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdFreebsdlikeOpenpty(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdFreebsdlikeOpenpty(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: String): Int
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeOpenpty(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdFreebsdlikeOpenpty(p0: String, p1: String, p2: String, p3: String, p4: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdFreebsdlikeForkpty(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdFreebsdlikeForkpty(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeForkpty(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdFreebsdlikeForkpty(p0: String, p1: String, p2: String, p3: String): Int
 
-@JsFun("(addon, p0) => addon.libcUnixBsdFreebsdlikeLoginTty(p0)")
-private external fun wasmLibcUnixBsdFreebsdlikeLoginTty(addon: JsAny?, p0: Int): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeLoginTty(p0)")
+private external fun wasmLibcUnixBsdFreebsdlikeLoginTty(p0: Int): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdFreebsdlikeFparseln(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdFreebsdlikeFparseln(addon: JsAny?, p0: String, p1: String, p2: String, p3: String, p4: Int): String
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeFparseln(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdFreebsdlikeFparseln(p0: String, p1: String, p2: String, p3: String, p4: Int): String
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeBacktrace(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeBacktrace(addon: JsAny?, p0: String, p1: String): String
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeBacktrace(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeBacktrace(p0: String, p1: String): String
 
-@JsFun("(addon, p0, p1) => addon.libcUnixBsdFreebsdlikeBacktraceSymbols(p0, p1)")
-private external fun wasmLibcUnixBsdFreebsdlikeBacktraceSymbols(addon: JsAny?, p0: String, p1: String): String
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeBacktraceSymbols(p0, p1)")
+private external fun wasmLibcUnixBsdFreebsdlikeBacktraceSymbols(p0: String, p1: String): String
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikeBacktraceSymbolsFd(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikeBacktraceSymbolsFd(addon: JsAny?, p0: String, p1: String, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeBacktraceSymbolsFd(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikeBacktraceSymbolsFd(p0: String, p1: String, p2: Int): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdFreebsdlikeKvmOpen(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdFreebsdlikeKvmOpen(addon: JsAny?, p0: String, p1: String, p2: String, p3: Int, p4: String): String
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeKvmOpen(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdFreebsdlikeKvmOpen(p0: String, p1: String, p2: String, p3: Int, p4: String): String
 
-@JsFun("(addon, p0) => addon.libcUnixBsdFreebsdlikeKvmClose(p0)")
-private external fun wasmLibcUnixBsdFreebsdlikeKvmClose(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeKvmClose(p0)")
+private external fun wasmLibcUnixBsdFreebsdlikeKvmClose(p0: String): Int
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdFreebsdlikeKvmGetprocs(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdFreebsdlikeKvmGetprocs(addon: JsAny?, p0: String, p1: Int, p2: Int, p3: String): String
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeKvmGetprocs(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdFreebsdlikeKvmGetprocs(p0: String, p1: Int, p2: Int, p3: String): String
 
-@JsFun("(addon, p0, p1, p2) => addon.libcUnixBsdFreebsdlikeKvmGetloadavg(p0, p1, p2)")
-private external fun wasmLibcUnixBsdFreebsdlikeKvmGetloadavg(addon: JsAny?, p0: String, p1: String, p2: Int): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeKvmGetloadavg(p0, p1, p2)")
+private external fun wasmLibcUnixBsdFreebsdlikeKvmGetloadavg(p0: String, p1: String, p2: Int): Int
 
-@JsFun("(addon, p0, p1, p2, p3, p4) => addon.libcUnixBsdFreebsdlikeKvmOpenfiles(p0, p1, p2, p3, p4)")
-private external fun wasmLibcUnixBsdFreebsdlikeKvmOpenfiles(addon: JsAny?, p0: String, p1: String, p2: String, p3: Int, p4: String): String
+@JsFun("(p0, p1, p2, p3, p4) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeKvmOpenfiles(p0, p1, p2, p3, p4)")
+private external fun wasmLibcUnixBsdFreebsdlikeKvmOpenfiles(p0: String, p1: String, p2: String, p3: Int, p4: String): String
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdFreebsdlikeKvmRead(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdFreebsdlikeKvmRead(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): String
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeKvmRead(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdFreebsdlikeKvmRead(p0: String, p1: String, p2: String, p3: String): String
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcUnixBsdFreebsdlikeKvmWrite(p0, p1, p2, p3)")
-private external fun wasmLibcUnixBsdFreebsdlikeKvmWrite(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): String
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcUnixBsdFreebsdlikeKvmWrite(p0, p1, p2, p3)")
+private external fun wasmLibcUnixBsdFreebsdlikeKvmWrite(p0: String, p1: String, p2: String, p3: String): String
 
 public actual fun semDestroy(sem: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeSemDestroy(unixBsdFreebsdlikeNapiAddon, sem.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeSemDestroy(sem.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun semInit(sem: MutPtr, pshared: CInt, value: CUint): CInt =
-    wasmLibcUnixBsdFreebsdlikeSemInit(unixBsdFreebsdlikeNapiAddon, sem.rawAddress.toString(), pshared, value.toInt())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeSemInit(sem.rawAddress.toString(), pshared, value.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun daemon(nochdir: CInt, noclose: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikeDaemon(unixBsdFreebsdlikeNapiAddon, nochdir, noclose)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeDaemon(nochdir, noclose) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeGettimeofday(unixBsdFreebsdlikeNapiAddon, tp.rawAddress.toString(), tz.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeGettimeofday(tp.rawAddress.toString(), tz.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun accept4(s: CInt, addr: MutPtr, addrlen: MutPtr, flags: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikeAccept4(unixBsdFreebsdlikeNapiAddon, s, addr.rawAddress.toString(), addrlen.rawAddress.toString(), flags)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeAccept4(s, addr.rawAddress.toString(), addrlen.rawAddress.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun chflags(path: ConstPtr, flags: CUlong): CInt =
-    wasmLibcUnixBsdFreebsdlikeChflags(unixBsdFreebsdlikeNapiAddon, path.rawAddress.toString(), flags.toLong().toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeChflags(path.rawAddress.toString(), flags.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun chflagsat(fd: CInt, path: ConstPtr, flags: CUlong, atflag: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikeChflagsat(unixBsdFreebsdlikeNapiAddon, fd, path.rawAddress.toString(), flags.toLong().toString(), atflag)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeChflagsat(fd, path.rawAddress.toString(), flags.toString(), atflag) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun clockNanosleep(clkId: ClockidT, flags: CInt, rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeClockNanosleep(unixBsdFreebsdlikeNapiAddon, clkId, flags, rqtp.rawAddress.toString(), rmtp.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeClockNanosleep(clkId, flags, rqtp.rawAddress.toString(), rmtp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun clockGetres(clkId: ClockidT, tp: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeClockGetres(unixBsdFreebsdlikeNapiAddon, clkId, tp.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeClockGetres(clkId, tp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun clockGettime(clkId: ClockidT, tp: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeClockGettime(unixBsdFreebsdlikeNapiAddon, clkId, tp.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeClockGettime(clkId, tp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun clockSettime(clkId: ClockidT, tp: ConstPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeClockSettime(unixBsdFreebsdlikeNapiAddon, clkId, tp.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeClockSettime(clkId, tp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun clockGetcpuclockid(pid: PidT, clkId: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeClockGetcpuclockid(unixBsdFreebsdlikeNapiAddon, pid, clkId.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeClockGetcpuclockid(pid, clkId.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadGetcpuclockid(thread: PthreadT, clkId: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePthreadGetcpuclockid(unixBsdFreebsdlikeNapiAddon, thread.toLong().toString(), clkId.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePthreadGetcpuclockid(thread.toLong().toString(), clkId.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun dirfd(dirp: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeDirfd(unixBsdFreebsdlikeNapiAddon, dirp.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeDirfd(dirp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun duplocale(base: LocaleT): LocaleT =
-    MutPtr(wasmLibcUnixBsdFreebsdlikeDuplocale(unixBsdFreebsdlikeNapiAddon, base.rawAddress.toString()).toLong())
+    if (unixBsdFreebsdlikeNapiAvailable) MutPtr(wasmLibcUnixBsdFreebsdlikeDuplocale(base.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun endutxent() {
-    wasmLibcUnixBsdFreebsdlikeEndutxent(unixBsdFreebsdlikeNapiAddon)
+    if (unixBsdFreebsdlikeNapiAvailable) {
+        wasmLibcUnixBsdFreebsdlikeEndutxent()
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun fchflags(fd: CInt, flags: CUlong): CInt =
-    wasmLibcUnixBsdFreebsdlikeFchflags(unixBsdFreebsdlikeNapiAddon, fd, flags.toLong().toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeFchflags(fd, flags.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun fexecve(fd: CInt, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeFexecve(unixBsdFreebsdlikeNapiAddon, fd, argv.rawAddress.toString(), envp.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeFexecve(fd, argv.rawAddress.toString(), envp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeFutimens(unixBsdFreebsdlikeNapiAddon, fd, times.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeFutimens(fd, times.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getdomainname(name: MutPtr, len: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikeGetdomainname(unixBsdFreebsdlikeNapiAddon, name.rawAddress.toString(), len)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeGetdomainname(name.rawAddress.toString(), len) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getgrentR(grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeGetgrentR(unixBsdFreebsdlikeNapiAddon, grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeGetgrentR(grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toString(), result.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getpwentR(pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeGetpwentR(unixBsdFreebsdlikeNapiAddon, pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeGetpwentR(pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toString(), result.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getgrouplist(name: ConstPtr, basegid: GidT, groups: MutPtr, ngroups: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeGetgrouplist(unixBsdFreebsdlikeNapiAddon, name.rawAddress.toString(), basegid.toInt(), groups.rawAddress.toString(), ngroups.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeGetgrouplist(name.rawAddress.toString(), basegid.toInt(), groups.rawAddress.toString(), ngroups.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostlen: SizeT, serv: MutPtr, servlen: SizeT, flags: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikeGetnameinfo(unixBsdFreebsdlikeNapiAddon, sa.rawAddress.toString(), salen.toInt(), host.rawAddress.toString(), hostlen.toLong().toString(), serv.rawAddress.toString(), servlen.toLong().toString(), flags)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeGetnameinfo(sa.rawAddress.toString(), salen.toInt(), host.rawAddress.toString(), hostlen.toString(), serv.rawAddress.toString(), servlen.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getpriority(which: CInt, who: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikeGetpriority(unixBsdFreebsdlikeNapiAddon, which, who)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeGetpriority(which, who) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getresgid(rgid: MutPtr, egid: MutPtr, sgid: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeGetresgid(unixBsdFreebsdlikeNapiAddon, rgid.rawAddress.toString(), egid.rawAddress.toString(), sgid.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeGetresgid(rgid.rawAddress.toString(), egid.rawAddress.toString(), sgid.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getresuid(ruid: MutPtr, euid: MutPtr, suid: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeGetresuid(unixBsdFreebsdlikeNapiAddon, ruid.rawAddress.toString(), euid.rawAddress.toString(), suid.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeGetresuid(ruid.rawAddress.toString(), euid.rawAddress.toString(), suid.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getutxent(): MutPtr =
-    MutPtr(wasmLibcUnixBsdFreebsdlikeGetutxent(unixBsdFreebsdlikeNapiAddon).toLong())
+    if (unixBsdFreebsdlikeNapiAvailable) MutPtr(wasmLibcUnixBsdFreebsdlikeGetutxent().toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getutxid(ut: ConstPtr): MutPtr =
-    MutPtr(wasmLibcUnixBsdFreebsdlikeGetutxid(unixBsdFreebsdlikeNapiAddon, ut.rawAddress.toString()).toLong())
+    if (unixBsdFreebsdlikeNapiAvailable) MutPtr(wasmLibcUnixBsdFreebsdlikeGetutxid(ut.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getutxline(ut: ConstPtr): MutPtr =
-    MutPtr(wasmLibcUnixBsdFreebsdlikeGetutxline(unixBsdFreebsdlikeNapiAddon, ut.rawAddress.toString()).toLong())
+    if (unixBsdFreebsdlikeNapiAvailable) MutPtr(wasmLibcUnixBsdFreebsdlikeGetutxline(ut.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun initgroups(name: ConstPtr, basegid: GidT): CInt =
-    wasmLibcUnixBsdFreebsdlikeInitgroups(unixBsdFreebsdlikeNapiAddon, name.rawAddress.toString(), basegid.toInt())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeInitgroups(name.rawAddress.toString(), basegid.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun kevent(kq: CInt, changelist: ConstPtr, nchanges: CInt, eventlist: MutPtr, nevents: CInt, timeout: ConstPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeKevent(unixBsdFreebsdlikeNapiAddon, kq, changelist.rawAddress.toString(), nchanges, eventlist.rawAddress.toString(), nevents, timeout.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeKevent(kq, changelist.rawAddress.toString(), nchanges, eventlist.rawAddress.toString(), nevents, timeout.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun lchflags(path: ConstPtr, flags: CUlong): CInt =
-    wasmLibcUnixBsdFreebsdlikeLchflags(unixBsdFreebsdlikeNapiAddon, path.rawAddress.toString(), flags.toLong().toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeLchflags(path.rawAddress.toString(), flags.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun lutimes(file: ConstPtr, times: ConstPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeLutimes(unixBsdFreebsdlikeNapiAddon, file.rawAddress.toString(), times.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeLutimes(file.rawAddress.toString(), times.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun memrchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(wasmLibcUnixBsdFreebsdlikeMemrchr(unixBsdFreebsdlikeNapiAddon, cx.rawAddress.toString(), c, n.toLong().toString()).toLong())
+    if (unixBsdFreebsdlikeNapiAvailable) MutPtr(wasmLibcUnixBsdFreebsdlikeMemrchr(cx.rawAddress.toString(), c, n.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mkfifoat(dirfd: CInt, pathname: ConstPtr, mode: ModeT): CInt =
-    wasmLibcUnixBsdFreebsdlikeMkfifoat(unixBsdFreebsdlikeNapiAddon, dirfd, pathname.rawAddress.toString(), mode.toInt())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeMkfifoat(dirfd, pathname.rawAddress.toString(), mode.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mknodat(dirfd: CInt, pathname: ConstPtr, mode: ModeT, dev: DevT): CInt =
-    wasmLibcUnixBsdFreebsdlikeMknodat(unixBsdFreebsdlikeNapiAddon, dirfd, pathname.rawAddress.toString(), mode.toInt(), dev.toInt())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeMknodat(dirfd, pathname.rawAddress.toString(), mode.toInt(), dev.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mallocUsableSize(ptr: ConstPtr): SizeT =
-    wasmLibcUnixBsdFreebsdlikeMallocUsableSize(unixBsdFreebsdlikeNapiAddon, ptr.rawAddress.toString()).toULong()
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeMallocUsableSize(ptr.rawAddress.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mincore(addr: ConstPtr, len: SizeT, vec: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeMincore(unixBsdFreebsdlikeNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), vec.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeMincore(addr.rawAddress.toString(), len.toString(), vec.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun newlocale(mask: CInt, locale: ConstPtr, base: LocaleT): LocaleT =
-    MutPtr(wasmLibcUnixBsdFreebsdlikeNewlocale(unixBsdFreebsdlikeNapiAddon, mask, locale.rawAddress.toString(), base.rawAddress.toString()).toLong())
+    if (unixBsdFreebsdlikeNapiAvailable) MutPtr(wasmLibcUnixBsdFreebsdlikeNewlocale(mask, locale.rawAddress.toString(), base.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun nlLanginfoL(item: NlItem, locale: LocaleT): MutPtr =
-    MutPtr(wasmLibcUnixBsdFreebsdlikeNlLanginfoL(unixBsdFreebsdlikeNapiAddon, item, locale.rawAddress.toString()).toLong())
+    if (unixBsdFreebsdlikeNapiAvailable) MutPtr(wasmLibcUnixBsdFreebsdlikeNlLanginfoL(item, locale.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pipe2(fds: MutPtr, flags: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikePipe2(unixBsdFreebsdlikeNapiAddon, fds.rawAddress.toString(), flags)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePipe2(fds.rawAddress.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixFallocate(fd: CInt, offset: OffT, len: OffT): CInt =
-    wasmLibcUnixBsdFreebsdlikePosixFallocate(unixBsdFreebsdlikeNapiAddon, fd, offset.toString(), len.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePosixFallocate(fd, offset.toString(), len.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixFadvise(fd: CInt, offset: OffT, len: OffT, advise: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikePosixFadvise(unixBsdFreebsdlikeNapiAddon, fd, offset.toString(), len.toString(), advise)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePosixFadvise(fd, offset.toString(), len.toString(), advise) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ppoll(fds: MutPtr, nfds: NfdsT, timeout: ConstPtr, sigmask: ConstPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePpoll(unixBsdFreebsdlikeNapiAddon, fds.rawAddress.toString(), nfds.toInt(), timeout.rawAddress.toString(), sigmask.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePpoll(fds.rawAddress.toString(), nfds.toInt(), timeout.rawAddress.toString(), sigmask.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun preadv(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    wasmLibcUnixBsdFreebsdlikePreadv(unixBsdFreebsdlikeNapiAddon, fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong()
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePreadv(fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadAttrGetNp(tid: PthreadT, attr: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePthreadAttrGetNp(unixBsdFreebsdlikeNapiAddon, tid.toLong().toString(), attr.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePthreadAttrGetNp(tid.toLong().toString(), attr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadAttrGetguardsize(attr: ConstPtr, guardsize: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePthreadAttrGetguardsize(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString(), guardsize.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePthreadAttrGetguardsize(attr.rawAddress.toString(), guardsize.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadAttrSetguardsize(attr: MutPtr, guardsize: SizeT): CInt =
-    wasmLibcUnixBsdFreebsdlikePthreadAttrSetguardsize(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString(), guardsize.toLong().toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePthreadAttrSetguardsize(attr.rawAddress.toString(), guardsize.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadAttrGetstack(attr: ConstPtr, stackaddr: MutPtr, stacksize: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePthreadAttrGetstack(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString(), stackaddr.rawAddress.toString(), stacksize.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePthreadAttrGetstack(attr.rawAddress.toString(), stackaddr.rawAddress.toString(), stacksize.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadCondattrGetclock(attr: ConstPtr, clockId: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePthreadCondattrGetclock(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString(), clockId.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePthreadCondattrGetclock(attr.rawAddress.toString(), clockId.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadCondattrGetpshared(attr: ConstPtr, pshared: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePthreadCondattrGetpshared(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString(), pshared.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePthreadCondattrGetpshared(attr.rawAddress.toString(), pshared.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    wasmLibcUnixBsdFreebsdlikePthreadCondattrSetclock(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString(), clockId)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePthreadCondattrSetclock(attr.rawAddress.toString(), clockId) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadCondattrSetpshared(attr: MutPtr, pshared: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikePthreadCondattrSetpshared(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString(), pshared)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePthreadCondattrSetpshared(attr.rawAddress.toString(), pshared) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadMainNp(): CInt =
-    wasmLibcUnixBsdFreebsdlikePthreadMainNp(unixBsdFreebsdlikeNapiAddon)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePthreadMainNp() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadMutexTimedlock(lock: MutPtr, abstime: ConstPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePthreadMutexTimedlock(unixBsdFreebsdlikeNapiAddon, lock.rawAddress.toString(), abstime.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePthreadMutexTimedlock(lock.rawAddress.toString(), abstime.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadMutexattrGetpshared(attr: ConstPtr, pshared: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePthreadMutexattrGetpshared(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString(), pshared.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePthreadMutexattrGetpshared(attr.rawAddress.toString(), pshared.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadMutexattrSetpshared(attr: MutPtr, pshared: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikePthreadMutexattrSetpshared(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString(), pshared)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePthreadMutexattrSetpshared(attr.rawAddress.toString(), pshared) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadRwlockattrGetpshared(attr: ConstPtr, value: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePthreadRwlockattrGetpshared(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString(), value.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePthreadRwlockattrGetpshared(attr.rawAddress.toString(), value.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadRwlockattrSetpshared(attr: MutPtr, value: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikePthreadRwlockattrSetpshared(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString(), value)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePthreadRwlockattrSetpshared(attr.rawAddress.toString(), value) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadBarrierattrInit(attr: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePthreadBarrierattrInit(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePthreadBarrierattrInit(attr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadBarrierattrDestroy(attr: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePthreadBarrierattrDestroy(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePthreadBarrierattrDestroy(attr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadBarrierattrGetpshared(attr: ConstPtr, shared: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePthreadBarrierattrGetpshared(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString(), shared.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePthreadBarrierattrGetpshared(attr.rawAddress.toString(), shared.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadBarrierattrSetpshared(attr: MutPtr, shared: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikePthreadBarrierattrSetpshared(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString(), shared)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePthreadBarrierattrSetpshared(attr.rawAddress.toString(), shared) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadBarrierInit(barrier: MutPtr, attr: ConstPtr, count: CUint): CInt =
-    wasmLibcUnixBsdFreebsdlikePthreadBarrierInit(unixBsdFreebsdlikeNapiAddon, barrier.rawAddress.toString(), attr.rawAddress.toString(), count.toInt())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePthreadBarrierInit(barrier.rawAddress.toString(), attr.rawAddress.toString(), count.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadBarrierDestroy(barrier: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePthreadBarrierDestroy(unixBsdFreebsdlikeNapiAddon, barrier.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePthreadBarrierDestroy(barrier.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadBarrierWait(barrier: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePthreadBarrierWait(unixBsdFreebsdlikeNapiAddon, barrier.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePthreadBarrierWait(barrier.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadGetNameNp(tid: PthreadT, name: MutPtr, len: SizeT) {
-    wasmLibcUnixBsdFreebsdlikePthreadGetNameNp(unixBsdFreebsdlikeNapiAddon, tid.toLong().toString(), name.rawAddress.toString(), len.toLong().toString())
+    if (unixBsdFreebsdlikeNapiAvailable) {
+        wasmLibcUnixBsdFreebsdlikePthreadGetNameNp(tid.toLong().toString(), name.rawAddress.toString(), len.toString())
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun pthreadSetNameNp(tid: PthreadT, name: ConstPtr) {
-    wasmLibcUnixBsdFreebsdlikePthreadSetNameNp(unixBsdFreebsdlikeNapiAddon, tid.toLong().toString(), name.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) {
+        wasmLibcUnixBsdFreebsdlikePthreadSetNameNp(tid.toLong().toString(), name.rawAddress.toString())
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun pthreadGetnameNp(thread: PthreadT, buffer: MutPtr, length: SizeT): CInt =
-    wasmLibcUnixBsdFreebsdlikePthreadGetnameNp(unixBsdFreebsdlikeNapiAddon, thread.toLong().toString(), buffer.rawAddress.toString(), length.toLong().toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePthreadGetnameNp(thread.toLong().toString(), buffer.rawAddress.toString(), length.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadSetnameNp(thread: PthreadT, name: ConstPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePthreadSetnameNp(unixBsdFreebsdlikeNapiAddon, thread.toLong().toString(), name.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePthreadSetnameNp(thread.toLong().toString(), name.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadSetschedparam(native: PthreadT, policy: CInt, param: ConstPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePthreadSetschedparam(unixBsdFreebsdlikeNapiAddon, native.toLong().toString(), policy, param.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePthreadSetschedparam(native.toLong().toString(), policy, param.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadGetschedparam(native: PthreadT, policy: MutPtr, param: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePthreadGetschedparam(unixBsdFreebsdlikeNapiAddon, native.toLong().toString(), policy.rawAddress.toString(), param.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePthreadGetschedparam(native.toLong().toString(), policy.rawAddress.toString(), param.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ptrace(request: CInt, pid: PidT, addr: MutPtr, data: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikePtrace(unixBsdFreebsdlikeNapiAddon, request, pid, addr.rawAddress.toString(), data)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePtrace(request, pid, addr.rawAddress.toString(), data) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun utrace(addr: ConstPtr, len: SizeT): CInt =
-    wasmLibcUnixBsdFreebsdlikeUtrace(unixBsdFreebsdlikeNapiAddon, addr.rawAddress.toString(), len.toLong().toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeUtrace(addr.rawAddress.toString(), len.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pututxline(ut: ConstPtr): MutPtr =
-    MutPtr(wasmLibcUnixBsdFreebsdlikePututxline(unixBsdFreebsdlikeNapiAddon, ut.rawAddress.toString()).toLong())
+    if (unixBsdFreebsdlikeNapiAvailable) MutPtr(wasmLibcUnixBsdFreebsdlikePututxline(ut.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pwritev(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    wasmLibcUnixBsdFreebsdlikePwritev(unixBsdFreebsdlikeNapiAddon, fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong()
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePwritev(fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun querylocale(mask: CInt, loc: LocaleT): ConstPtr =
-    ConstPtr(wasmLibcUnixBsdFreebsdlikeQuerylocale(unixBsdFreebsdlikeNapiAddon, mask, loc.rawAddress.toString()).toLong())
+    if (unixBsdFreebsdlikeNapiAvailable) ConstPtr(wasmLibcUnixBsdFreebsdlikeQuerylocale(mask, loc.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun rtprio(function: CInt, pid: PidT, rtp: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeRtprio(unixBsdFreebsdlikeNapiAddon, function, pid, rtp.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeRtprio(function, pid, rtp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun schedRrGetInterval(pid: PidT, t: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeSchedRrGetInterval(unixBsdFreebsdlikeNapiAddon, pid, t.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeSchedRrGetInterval(pid, t.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun schedGetparam(pid: PidT, param: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeSchedGetparam(unixBsdFreebsdlikeNapiAddon, pid, param.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeSchedGetparam(pid, param.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun schedSetparam(pid: PidT, param: ConstPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeSchedSetparam(unixBsdFreebsdlikeNapiAddon, pid, param.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeSchedSetparam(pid, param.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun schedGetscheduler(pid: PidT): CInt =
-    wasmLibcUnixBsdFreebsdlikeSchedGetscheduler(unixBsdFreebsdlikeNapiAddon, pid)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeSchedGetscheduler(pid) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun schedSetscheduler(pid: PidT, policy: CInt, param: ConstPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeSchedSetscheduler(unixBsdFreebsdlikeNapiAddon, pid, policy, param.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeSchedSetscheduler(pid, policy, param.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun semGetvalue(sem: MutPtr, sval: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeSemGetvalue(unixBsdFreebsdlikeNapiAddon, sem.rawAddress.toString(), sval.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeSemGetvalue(sem.rawAddress.toString(), sval.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun semTimedwait(sem: MutPtr, abstime: ConstPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeSemTimedwait(unixBsdFreebsdlikeNapiAddon, sem.rawAddress.toString(), abstime.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeSemTimedwait(sem.rawAddress.toString(), abstime.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun sendfile(fd: CInt, s: CInt, offset: OffT, nbytes: SizeT, hdtr: MutPtr, sbytes: MutPtr, flags: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikeSendfile(unixBsdFreebsdlikeNapiAddon, fd, s, offset.toString(), nbytes.toLong().toString(), hdtr.rawAddress.toString(), sbytes.rawAddress.toString(), flags)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeSendfile(fd, s, offset.toString(), nbytes.toString(), hdtr.rawAddress.toString(), sbytes.rawAddress.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun setdomainname(name: ConstPtr, len: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikeSetdomainname(unixBsdFreebsdlikeNapiAddon, name.rawAddress.toString(), len)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeSetdomainname(name.rawAddress.toString(), len) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun sethostname(name: ConstPtr, len: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikeSethostname(unixBsdFreebsdlikeNapiAddon, name.rawAddress.toString(), len)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeSethostname(name.rawAddress.toString(), len) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun setpriority(which: CInt, who: CInt, prio: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikeSetpriority(unixBsdFreebsdlikeNapiAddon, which, who, prio)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeSetpriority(which, who, prio) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun setresgid(rgid: GidT, egid: GidT, sgid: GidT): CInt =
-    wasmLibcUnixBsdFreebsdlikeSetresgid(unixBsdFreebsdlikeNapiAddon, rgid.toInt(), egid.toInt(), sgid.toInt())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeSetresgid(rgid.toInt(), egid.toInt(), sgid.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun setresuid(ruid: UidT, euid: UidT, suid: UidT): CInt =
-    wasmLibcUnixBsdFreebsdlikeSetresuid(unixBsdFreebsdlikeNapiAddon, ruid.toInt(), euid.toInt(), suid.toInt())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeSetresuid(ruid.toInt(), euid.toInt(), suid.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun settimeofday(tv: ConstPtr, tz: ConstPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeSettimeofday(unixBsdFreebsdlikeNapiAddon, tv.rawAddress.toString(), tz.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeSettimeofday(tv.rawAddress.toString(), tz.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun setutxent() {
-    wasmLibcUnixBsdFreebsdlikeSetutxent(unixBsdFreebsdlikeNapiAddon)
+    if (unixBsdFreebsdlikeNapiAvailable) {
+        wasmLibcUnixBsdFreebsdlikeSetutxent()
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun shmOpen(name: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    wasmLibcUnixBsdFreebsdlikeShmOpen(unixBsdFreebsdlikeNapiAddon, name.rawAddress.toString(), oflag, mode.toInt())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeShmOpen(name.rawAddress.toString(), oflag, mode.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun sigtimedwait(set: ConstPtr, info: MutPtr, timeout: ConstPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeSigtimedwait(unixBsdFreebsdlikeNapiAddon, set.rawAddress.toString(), info.rawAddress.toString(), timeout.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeSigtimedwait(set.rawAddress.toString(), info.rawAddress.toString(), timeout.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun sigwaitinfo(set: ConstPtr, info: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeSigwaitinfo(unixBsdFreebsdlikeNapiAddon, set.rawAddress.toString(), info.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeSigwaitinfo(set.rawAddress.toString(), info.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun sysctl(name: ConstPtr, namelen: CUint, oldp: MutPtr, oldlenp: MutPtr, newp: ConstPtr, newlen: SizeT): CInt =
-    wasmLibcUnixBsdFreebsdlikeSysctl(unixBsdFreebsdlikeNapiAddon, name.rawAddress.toString(), namelen.toInt(), oldp.rawAddress.toString(), oldlenp.rawAddress.toString(), newp.rawAddress.toString(), newlen.toLong().toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeSysctl(name.rawAddress.toString(), namelen.toInt(), oldp.rawAddress.toString(), oldlenp.rawAddress.toString(), newp.rawAddress.toString(), newlen.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun sysctlbyname(name: ConstPtr, oldp: MutPtr, oldlenp: MutPtr, newp: ConstPtr, newlen: SizeT): CInt =
-    wasmLibcUnixBsdFreebsdlikeSysctlbyname(unixBsdFreebsdlikeNapiAddon, name.rawAddress.toString(), oldp.rawAddress.toString(), oldlenp.rawAddress.toString(), newp.rawAddress.toString(), newlen.toLong().toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeSysctlbyname(name.rawAddress.toString(), oldp.rawAddress.toString(), oldlenp.rawAddress.toString(), newp.rawAddress.toString(), newlen.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun sysctlnametomib(name: ConstPtr, mibp: MutPtr, sizep: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeSysctlnametomib(unixBsdFreebsdlikeNapiAddon, name.rawAddress.toString(), mibp.rawAddress.toString(), sizep.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeSysctlnametomib(name.rawAddress.toString(), mibp.rawAddress.toString(), sizep.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun uselocale(loc: LocaleT): LocaleT =
-    MutPtr(wasmLibcUnixBsdFreebsdlikeUselocale(unixBsdFreebsdlikeNapiAddon, loc.rawAddress.toString()).toLong())
+    if (unixBsdFreebsdlikeNapiAvailable) MutPtr(wasmLibcUnixBsdFreebsdlikeUselocale(loc.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun utimensat(dirfd: CInt, path: ConstPtr, times: ConstPtr, flag: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikeUtimensat(unixBsdFreebsdlikeNapiAddon, dirfd, path.rawAddress.toString(), times.rawAddress.toString(), flag)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeUtimensat(dirfd, path.rawAddress.toString(), times.rawAddress.toString(), flag) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ntpAdjtime(buf: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeNtpAdjtime(unixBsdFreebsdlikeNapiAddon, buf.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeNtpAdjtime(buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun ntpGettime(buf: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeNtpGettime(unixBsdFreebsdlikeNapiAddon, buf.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeNtpGettime(buf.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
-public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeDlIteratePhdr(unixBsdFreebsdlikeNapiAddon, (callback?.rawAddress ?: 0L).toString(), data.rawAddress.toString())
+public actual fun dlIteratePhdr(callback: DlIteratePhdrCallbackCallback?, data: MutPtr): CInt =
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeDlIteratePhdr(0L.toString(), data.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun iconvOpen(tocode: ConstPtr, fromcode: ConstPtr): IconvT =
-    MutPtr(wasmLibcUnixBsdFreebsdlikeIconvOpen(unixBsdFreebsdlikeNapiAddon, tocode.rawAddress.toString(), fromcode.rawAddress.toString()).toLong())
+    if (unixBsdFreebsdlikeNapiAvailable) MutPtr(wasmLibcUnixBsdFreebsdlikeIconvOpen(tocode.rawAddress.toString(), fromcode.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun iconv(cd: IconvT, inbuf: MutPtr, inbytesleft: MutPtr, outbuf: MutPtr, outbytesleft: MutPtr): SizeT =
-    wasmLibcUnixBsdFreebsdlikeIconv(unixBsdFreebsdlikeNapiAddon, cd.rawAddress.toString(), inbuf.rawAddress.toString(), inbytesleft.rawAddress.toString(), outbuf.rawAddress.toString(), outbytesleft.rawAddress.toString()).toULong()
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeIconv(cd.rawAddress.toString(), inbuf.rawAddress.toString(), inbytesleft.rawAddress.toString(), outbuf.rawAddress.toString(), outbytesleft.rawAddress.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun iconvClose(cd: IconvT): CInt =
-    wasmLibcUnixBsdFreebsdlikeIconvClose(unixBsdFreebsdlikeNapiAddon, cd.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeIconvClose(cd.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun explicitBzero(s: MutPtr, len: SizeT) {
-    wasmLibcUnixBsdFreebsdlikeExplicitBzero(unixBsdFreebsdlikeNapiAddon, s.rawAddress.toString(), len.toLong().toString())
+    if (unixBsdFreebsdlikeNapiAvailable) {
+        wasmLibcUnixBsdFreebsdlikeExplicitBzero(s.rawAddress.toString(), len.toString())
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun memsetS(s: MutPtr, smax: SizeT, c: CInt, n: SizeT): CInt =
-    wasmLibcUnixBsdFreebsdlikeMemsetS(unixBsdFreebsdlikeNapiAddon, s.rawAddress.toString(), smax.toLong().toString(), c, n.toLong().toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeMemsetS(s.rawAddress.toString(), smax.toString(), c, n.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun gethostid(): CLong =
-    wasmLibcUnixBsdFreebsdlikeGethostid(unixBsdFreebsdlikeNapiAddon).toLong()
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeGethostid().toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun sethostid(hostid: CLong) {
-    wasmLibcUnixBsdFreebsdlikeSethostid(unixBsdFreebsdlikeNapiAddon, hostid.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) {
+        wasmLibcUnixBsdFreebsdlikeSethostid(hostid.toString())
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
 }
 
 public actual fun eui64Aton(a: ConstPtr, e: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeEui64Aton(unixBsdFreebsdlikeNapiAddon, a.rawAddress.toString(), e.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeEui64Aton(a.rawAddress.toString(), e.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun eui64Ntoa(id: ConstPtr, a: MutPtr, len: SizeT): CInt =
-    wasmLibcUnixBsdFreebsdlikeEui64Ntoa(unixBsdFreebsdlikeNapiAddon, id.rawAddress.toString(), a.rawAddress.toString(), len.toLong().toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeEui64Ntoa(id.rawAddress.toString(), a.rawAddress.toString(), len.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun eui64Ntohost(hostname: MutPtr, len: SizeT, id: ConstPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeEui64Ntohost(unixBsdFreebsdlikeNapiAddon, hostname.rawAddress.toString(), len.toLong().toString(), id.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeEui64Ntohost(hostname.rawAddress.toString(), len.toString(), id.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun eui64Hostton(hostname: ConstPtr, id: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeEui64Hostton(unixBsdFreebsdlikeNapiAddon, hostname.rawAddress.toString(), id.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeEui64Hostton(hostname.rawAddress.toString(), id.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun eaccess(path: ConstPtr, mode: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikeEaccess(unixBsdFreebsdlikeNapiAddon, path.rawAddress.toString(), mode)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeEaccess(path.rawAddress.toString(), mode) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun kenv(action: CInt, name: ConstPtr, value: MutPtr, len: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikeKenv(unixBsdFreebsdlikeNapiAddon, action, name.rawAddress.toString(), value.rawAddress.toString(), len)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeKenv(action, name.rawAddress.toString(), value.rawAddress.toString(), len) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun reboot(howto: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikeReboot(unixBsdFreebsdlikeNapiAddon, howto)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeReboot(howto) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun exect(path: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeExect(unixBsdFreebsdlikeNapiAddon, path.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeExect(path.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun execvP(file: ConstPtr, searchPath: ConstPtr, argv: ConstPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeExecvP(unixBsdFreebsdlikeNapiAddon, file.rawAddress.toString(), searchPath.rawAddress.toString(), argv.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeExecvP(file.rawAddress.toString(), searchPath.rawAddress.toString(), argv.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mkostemp(template: MutPtr, flags: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikeMkostemp(unixBsdFreebsdlikeNapiAddon, template.rawAddress.toString(), flags)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeMkostemp(template.rawAddress.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mkostemps(template: MutPtr, suffixlen: CInt, flags: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikeMkostemps(unixBsdFreebsdlikeNapiAddon, template.rawAddress.toString(), suffixlen, flags)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeMkostemps(template.rawAddress.toString(), suffixlen, flags) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawn(pid: MutPtr, path: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePosixSpawn(unixBsdFreebsdlikeNapiAddon, pid.rawAddress.toString(), path.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePosixSpawn(pid.rawAddress.toString(), path.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnp(pid: MutPtr, file: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePosixSpawnp(unixBsdFreebsdlikeNapiAddon, pid.rawAddress.toString(), file.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePosixSpawnp(pid.rawAddress.toString(), file.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrInit(attr: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePosixSpawnattrInit(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePosixSpawnattrInit(attr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrDestroy(attr: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePosixSpawnattrDestroy(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePosixSpawnattrDestroy(attr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrGetsigdefault(attr: ConstPtr, default: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePosixSpawnattrGetsigdefault(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePosixSpawnattrGetsigdefault(attr.rawAddress.toString(), default.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrSetsigdefault(attr: MutPtr, default: ConstPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePosixSpawnattrSetsigdefault(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePosixSpawnattrSetsigdefault(attr.rawAddress.toString(), default.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrGetsigmask(attr: ConstPtr, default: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePosixSpawnattrGetsigmask(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePosixSpawnattrGetsigmask(attr.rawAddress.toString(), default.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrSetsigmask(attr: MutPtr, default: ConstPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePosixSpawnattrSetsigmask(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePosixSpawnattrSetsigmask(attr.rawAddress.toString(), default.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrGetflags(attr: ConstPtr, flags: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePosixSpawnattrGetflags(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString(), flags.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePosixSpawnattrGetflags(attr.rawAddress.toString(), flags.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrSetflags(attr: MutPtr, flags: CShort): CInt =
-    wasmLibcUnixBsdFreebsdlikePosixSpawnattrSetflags(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString(), flags.toInt())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePosixSpawnattrSetflags(attr.rawAddress.toString(), flags.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrGetpgroup(attr: ConstPtr, flags: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePosixSpawnattrGetpgroup(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString(), flags.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePosixSpawnattrGetpgroup(attr.rawAddress.toString(), flags.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrSetpgroup(attr: MutPtr, flags: PidT): CInt =
-    wasmLibcUnixBsdFreebsdlikePosixSpawnattrSetpgroup(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString(), flags)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePosixSpawnattrSetpgroup(attr.rawAddress.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrGetschedpolicy(attr: ConstPtr, flags: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePosixSpawnattrGetschedpolicy(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString(), flags.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePosixSpawnattrGetschedpolicy(attr.rawAddress.toString(), flags.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrSetschedpolicy(attr: MutPtr, flags: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikePosixSpawnattrSetschedpolicy(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString(), flags)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePosixSpawnattrSetschedpolicy(attr.rawAddress.toString(), flags) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrGetschedparam(attr: ConstPtr, param: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePosixSpawnattrGetschedparam(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString(), param.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePosixSpawnattrGetschedparam(attr.rawAddress.toString(), param.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnattrSetschedparam(attr: MutPtr, param: ConstPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePosixSpawnattrSetschedparam(unixBsdFreebsdlikeNapiAddon, attr.rawAddress.toString(), param.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePosixSpawnattrSetschedparam(attr.rawAddress.toString(), param.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnFileActionsInit(actions: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePosixSpawnFileActionsInit(unixBsdFreebsdlikeNapiAddon, actions.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePosixSpawnFileActionsInit(actions.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnFileActionsDestroy(actions: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikePosixSpawnFileActionsDestroy(unixBsdFreebsdlikeNapiAddon, actions.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePosixSpawnFileActionsDestroy(actions.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnFileActionsAddopen(actions: MutPtr, fd: CInt, path: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    wasmLibcUnixBsdFreebsdlikePosixSpawnFileActionsAddopen(unixBsdFreebsdlikeNapiAddon, actions.rawAddress.toString(), fd, path.rawAddress.toString(), oflag, mode.toInt())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePosixSpawnFileActionsAddopen(actions.rawAddress.toString(), fd, path.rawAddress.toString(), oflag, mode.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnFileActionsAddclose(actions: MutPtr, fd: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikePosixSpawnFileActionsAddclose(unixBsdFreebsdlikeNapiAddon, actions.rawAddress.toString(), fd)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePosixSpawnFileActionsAddclose(actions.rawAddress.toString(), fd) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixSpawnFileActionsAdddup2(actions: MutPtr, fd: CInt, newfd: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikePosixSpawnFileActionsAdddup2(unixBsdFreebsdlikeNapiAddon, actions.rawAddress.toString(), fd, newfd)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikePosixSpawnFileActionsAdddup2(actions.rawAddress.toString(), fd, newfd) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mqClose(mqd: MqdT): CInt =
-    wasmLibcUnixBsdFreebsdlikeMqClose(unixBsdFreebsdlikeNapiAddon, mqd.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeMqClose(mqd.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mqGetattr(mqd: MqdT, attr: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeMqGetattr(unixBsdFreebsdlikeNapiAddon, mqd.rawAddress.toString(), attr.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeMqGetattr(mqd.rawAddress.toString(), attr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mqNotify(mqd: MqdT, notification: ConstPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeMqNotify(unixBsdFreebsdlikeNapiAddon, mqd.rawAddress.toString(), notification.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeMqNotify(mqd.rawAddress.toString(), notification.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mqOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MqdT =
-    MutPtr(wasmLibcUnixBsdFreebsdlikeMqOpen(unixBsdFreebsdlikeNapiAddon, name.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong())
+    if (unixBsdFreebsdlikeNapiAvailable) MutPtr(wasmLibcUnixBsdFreebsdlikeMqOpen(name.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mqReceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr): SsizeT =
-    wasmLibcUnixBsdFreebsdlikeMqReceive(unixBsdFreebsdlikeNapiAddon, mqd.rawAddress.toString(), msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.rawAddress.toString()).toLong()
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeMqReceive(mqd.rawAddress.toString(), msgPtr.rawAddress.toString(), msgLen.toString(), msgPrio.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mqSend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint): CInt =
-    wasmLibcUnixBsdFreebsdlikeMqSend(unixBsdFreebsdlikeNapiAddon, mqd.rawAddress.toString(), msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.toInt())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeMqSend(mqd.rawAddress.toString(), msgPtr.rawAddress.toString(), msgLen.toString(), msgPrio.toInt()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mqSetattr(mqd: MqdT, newattr: ConstPtr, oldattr: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeMqSetattr(unixBsdFreebsdlikeNapiAddon, mqd.rawAddress.toString(), newattr.rawAddress.toString(), oldattr.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeMqSetattr(mqd.rawAddress.toString(), newattr.rawAddress.toString(), oldattr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mqTimedreceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr, absTimeout: ConstPtr): SsizeT =
-    wasmLibcUnixBsdFreebsdlikeMqTimedreceive(unixBsdFreebsdlikeNapiAddon, mqd.rawAddress.toString(), msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.rawAddress.toString(), absTimeout.rawAddress.toString()).toLong()
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeMqTimedreceive(mqd.rawAddress.toString(), msgPtr.rawAddress.toString(), msgLen.toString(), msgPrio.rawAddress.toString(), absTimeout.rawAddress.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mqTimedsend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint, absTimeout: ConstPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeMqTimedsend(unixBsdFreebsdlikeNapiAddon, mqd.rawAddress.toString(), msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.toInt(), absTimeout.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeMqTimedsend(mqd.rawAddress.toString(), msgPtr.rawAddress.toString(), msgLen.toString(), msgPrio.toInt(), absTimeout.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun mqUnlink(name: ConstPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeMqUnlink(unixBsdFreebsdlikeNapiAddon, name.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeMqUnlink(name.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getrandom(buf: MutPtr, buflen: SizeT, flags: CUint): SsizeT =
-    wasmLibcUnixBsdFreebsdlikeGetrandom(unixBsdFreebsdlikeNapiAddon, buf.rawAddress.toString(), buflen.toLong().toString(), flags.toInt()).toLong()
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeGetrandom(buf.rawAddress.toString(), buflen.toString(), flags.toInt()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun getentropy(buf: MutPtr, buflen: SizeT): CInt =
-    wasmLibcUnixBsdFreebsdlikeGetentropy(unixBsdFreebsdlikeNapiAddon, buf.rawAddress.toString(), buflen.toLong().toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeGetentropy(buf.rawAddress.toString(), buflen.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun openpty(amaster: MutPtr, aslave: MutPtr, name: MutPtr, termp: MutPtr, winp: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeOpenpty(unixBsdFreebsdlikeNapiAddon, amaster.rawAddress.toString(), aslave.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeOpenpty(amaster.rawAddress.toString(), aslave.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun forkpty(amaster: MutPtr, name: MutPtr, termp: MutPtr, winp: MutPtr): PidT =
-    wasmLibcUnixBsdFreebsdlikeForkpty(unixBsdFreebsdlikeNapiAddon, amaster.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeForkpty(amaster.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun loginTty(fd: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikeLoginTty(unixBsdFreebsdlikeNapiAddon, fd)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeLoginTty(fd) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun fparseln(stream: MutPtr, len: MutPtr, lineno: MutPtr, delim: ConstPtr, flags: CInt): MutPtr =
-    MutPtr(wasmLibcUnixBsdFreebsdlikeFparseln(unixBsdFreebsdlikeNapiAddon, stream.rawAddress.toString(), len.rawAddress.toString(), lineno.rawAddress.toString(), delim.rawAddress.toString(), flags).toLong())
+    if (unixBsdFreebsdlikeNapiAvailable) MutPtr(wasmLibcUnixBsdFreebsdlikeFparseln(stream.rawAddress.toString(), len.rawAddress.toString(), lineno.rawAddress.toString(), delim.rawAddress.toString(), flags).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun backtrace(addrlist: MutPtr, len: SizeT): SizeT =
-    wasmLibcUnixBsdFreebsdlikeBacktrace(unixBsdFreebsdlikeNapiAddon, addrlist.rawAddress.toString(), len.toLong().toString()).toULong()
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeBacktrace(addrlist.rawAddress.toString(), len.toString()).toULong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun backtraceSymbols(addrlist: ConstPtr, len: SizeT): MutPtr =
-    MutPtr(wasmLibcUnixBsdFreebsdlikeBacktraceSymbols(unixBsdFreebsdlikeNapiAddon, addrlist.rawAddress.toString(), len.toLong().toString()).toLong())
+    if (unixBsdFreebsdlikeNapiAvailable) MutPtr(wasmLibcUnixBsdFreebsdlikeBacktraceSymbols(addrlist.rawAddress.toString(), len.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun backtraceSymbolsFd(addrlist: ConstPtr, len: SizeT, fd: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikeBacktraceSymbolsFd(unixBsdFreebsdlikeNapiAddon, addrlist.rawAddress.toString(), len.toLong().toString(), fd)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeBacktraceSymbolsFd(addrlist.rawAddress.toString(), len.toString(), fd) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun kvmOpen(execfile: ConstPtr, corefile: ConstPtr, swapfile: ConstPtr, flags: CInt, errstr: ConstPtr): MutPtr =
-    MutPtr(wasmLibcUnixBsdFreebsdlikeKvmOpen(unixBsdFreebsdlikeNapiAddon, execfile.rawAddress.toString(), corefile.rawAddress.toString(), swapfile.rawAddress.toString(), flags, errstr.rawAddress.toString()).toLong())
+    if (unixBsdFreebsdlikeNapiAvailable) MutPtr(wasmLibcUnixBsdFreebsdlikeKvmOpen(execfile.rawAddress.toString(), corefile.rawAddress.toString(), swapfile.rawAddress.toString(), flags, errstr.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun kvmClose(kd: MutPtr): CInt =
-    wasmLibcUnixBsdFreebsdlikeKvmClose(unixBsdFreebsdlikeNapiAddon, kd.rawAddress.toString())
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeKvmClose(kd.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun kvmGetprocs(kd: MutPtr, op: CInt, arg: CInt, cnt: MutPtr): MutPtr =
-    MutPtr(wasmLibcUnixBsdFreebsdlikeKvmGetprocs(unixBsdFreebsdlikeNapiAddon, kd.rawAddress.toString(), op, arg, cnt.rawAddress.toString()).toLong())
+    if (unixBsdFreebsdlikeNapiAvailable) MutPtr(wasmLibcUnixBsdFreebsdlikeKvmGetprocs(kd.rawAddress.toString(), op, arg, cnt.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun kvmGetloadavg(kd: MutPtr, loadavg: MutPtr, nelem: CInt): CInt =
-    wasmLibcUnixBsdFreebsdlikeKvmGetloadavg(unixBsdFreebsdlikeNapiAddon, kd.rawAddress.toString(), loadavg.rawAddress.toString(), nelem)
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeKvmGetloadavg(kd.rawAddress.toString(), loadavg.rawAddress.toString(), nelem) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun kvmOpenfiles(execfile: ConstPtr, corefile: ConstPtr, swapfile: ConstPtr, flags: CInt, errbuf: MutPtr): MutPtr =
-    MutPtr(wasmLibcUnixBsdFreebsdlikeKvmOpenfiles(unixBsdFreebsdlikeNapiAddon, execfile.rawAddress.toString(), corefile.rawAddress.toString(), swapfile.rawAddress.toString(), flags, errbuf.rawAddress.toString()).toLong())
+    if (unixBsdFreebsdlikeNapiAvailable) MutPtr(wasmLibcUnixBsdFreebsdlikeKvmOpenfiles(execfile.rawAddress.toString(), corefile.rawAddress.toString(), swapfile.rawAddress.toString(), flags, errbuf.rawAddress.toString()).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun kvmRead(kd: MutPtr, addr: CUlong, buf: MutPtr, nbytes: SizeT): SsizeT =
-    wasmLibcUnixBsdFreebsdlikeKvmRead(unixBsdFreebsdlikeNapiAddon, kd.rawAddress.toString(), addr.toLong().toString(), buf.rawAddress.toString(), nbytes.toLong().toString()).toLong()
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeKvmRead(kd.rawAddress.toString(), addr.toString(), buf.rawAddress.toString(), nbytes.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun kvmWrite(kd: MutPtr, addr: CUlong, buf: ConstPtr, nbytes: SizeT): SsizeT =
-    wasmLibcUnixBsdFreebsdlikeKvmWrite(unixBsdFreebsdlikeNapiAddon, kd.rawAddress.toString(), addr.toLong().toString(), buf.rawAddress.toString(), nbytes.toLong().toString()).toLong()
+    if (unixBsdFreebsdlikeNapiAvailable) wasmLibcUnixBsdFreebsdlikeKvmWrite(kd.rawAddress.toString(), addr.toString(), buf.rawAddress.toString(), nbytes.toString()).toLong() else throw UnsupportedOperationException("Native FFI addon is not available")

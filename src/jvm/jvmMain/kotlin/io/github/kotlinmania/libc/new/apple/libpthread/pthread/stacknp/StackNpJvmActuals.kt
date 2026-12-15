@@ -1,12 +1,12 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.new.apple.libpthread.pthread.stacknp
 
 import io.github.kotlinmania.libc.*
-import io.github.kotlinmania.libc.unix.UintptrT
+import io.github.kotlinmania.libc.new.qurt.UintptrT
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-private object NewAppleLibpthreadPthreadStackNpJniBridge {
+private object NewAppleLibpthreadPthreadStacknpStackNpJniBridge {
     init {
         loadNativeLibrary()
     }
@@ -42,25 +42,8 @@ private object NewAppleLibpthreadPthreadStackNpJniBridge {
                 return
             }
         }
-        val preferDebug =
-            System.getProperty("kotlinmania.ffi.debug", "").equals("true", ignoreCase = true) ||
-                System.getenv("KOTLINMANIA_FFI_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
-        val resourcePaths =
-            if (preferDebug) {
-                listOf(
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
-                )
-            } else {
-                listOf(
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName",
-                    "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/debug/$libFileName",
-                )
-            }
-        val stream =
-            resourcePaths.firstNotNullOfOrNull { path ->
-                NewAppleLibpthreadPthreadStackNpJniBridge::class.java.classLoader?.getResourceAsStream(path)
-            }
+        val resourcePath = "io/github/kotlinmania/libc/native/$hostPlatform-$hostArch/$libFileName"
+        val stream = NewAppleLibpthreadPthreadStacknpStackNpJniBridge::class.java.classLoader?.getResourceAsStream(resourcePath)
         if (stream != null) {
             val suffix = "." + libFileName.substringAfterLast('.')
             val extracted =
@@ -80,8 +63,8 @@ private object NewAppleLibpthreadPthreadStackNpJniBridge {
     }
 
     @JvmStatic
-    external fun libcNewAppleLibpthreadPthreadStackNpPthreadStackFrameDecodeNp(frameAddr: Long, returnAddr: Long): Long
+    external fun libcNewAppleLibpthreadPthreadStacknpStackNpPthreadStackFrameDecodeNp(frameAddr: Long, returnAddr: Long): Long
 }
 
 public actual fun pthreadStackFrameDecodeNp(frameAddr: UintptrT, returnAddr: MutPtr): UintptrT =
-    NewAppleLibpthreadPthreadStackNpJniBridge.libcNewAppleLibpthreadPthreadStackNpPthreadStackFrameDecodeNp(frameAddr.toLong(), returnAddr.rawAddress).toULong()
+    NewAppleLibpthreadPthreadStacknpStackNpJniBridge.libcNewAppleLibpthreadPthreadStacknpStackNpPthreadStackFrameDecodeNp(frameAddr.toLong(), returnAddr.rawAddress).toULong()

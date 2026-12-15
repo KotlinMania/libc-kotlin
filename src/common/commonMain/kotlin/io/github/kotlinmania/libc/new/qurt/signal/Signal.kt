@@ -7,23 +7,23 @@ import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.new.qurt.PidT
 import io.github.kotlinmania.libc.new.qurt.SigsetT
 import io.github.kotlinmania.libc.new.qurt.SizeT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.mem.FieldSpec
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
-import io.github.kotlinmania.rustlang.core.mem.ReprKind
-import io.github.kotlinmania.rustlang.core.mem.StructLayout
-import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
+import io.github.kotlinmania.rustlang.core.mem.TypeLayout
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 // Header: `signal.h`
 
-public fun interface FnCallback {
+public fun interface SigeventSigevNotifyFunctionCallback {
     public operator fun invoke(arg0: Sigval)
 }
 
-public fun interface FnCallback1 {
+public fun interface SigactionSaHandlerCallback {
     public operator fun invoke(arg0: CInt)
+}
+
+public fun interface SigactionSaSigactionCallback {
+    public operator fun invoke(arg0: CInt, arg1: MutPtr, arg2: MutPtr)
 }
 
 // Standard signal numbers
@@ -124,46 +124,63 @@ public val SA_SIGINFO: CInt = 1
 public typealias SighandlerT = SizeT
 
 // Signal structures based on QuRT SDK headers
-public open class Sigval internal constructor(
+public class Sigval internal constructor(
     public var sivalInt: CInt,
     sivalPtrCtorArg: MutPtr,
 ) {
     public var sivalPtr: MutPtr = sivalPtrCtorArg
         internal set
 
-    public open fun clone(): Sigval = Sigval(sivalInt, sivalPtr)
+    public constructor() : this(
+        sivalInt = 0,
+        sivalPtrCtorArg = MutPtr(0L),
+    )
 
-    override fun toString(): String = "Sigval(sivalInt=$sivalInt, sivalPtr=$sivalPtr)"
+    public operator fun component1(): CInt = this.sivalInt
+
+    public operator fun component2(): MutPtr = this.sivalPtr
+
+    public fun copy(sivalInt: CInt = this.sivalInt, sivalPtr: MutPtr = this.sivalPtr): Sigval = Sigval(sivalInt = sivalInt, sivalPtrCtorArg = sivalPtr)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is Sigval) return false
+        if (this.sivalInt != other.sivalInt) return false
+        if (this.sivalPtr != other.sivalPtr) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.sivalInt.hashCode()
+        result = 31 * result + this.sivalPtr.hashCode()
+        return result
+    }
 
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<Sigval> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "Sigval",
-                    fields =
-                        listOf(
-                            FieldSpec("sivalInt", 4L, 4L),
-                            FieldSpec("sivalPtr", 8L, 8L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<Sigval> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<Sigval> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 16L
+                override fun readNative(addr: Long): Sigval =
                     Sigval(
-                        (PrimitiveLayouts.I32).readNative(addr),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 8L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr),
+                        (
+                            io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                                .mutPtrLayout(64)
+                        ).readNative(addr + 8L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.I32).writeNative(addr, value.sivalInt)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 8L, value.sivalPtr)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<Sigval> = TYPE_LAYOUT
+                override fun writeNative(addr: Long, value: Sigval) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr, value.sivalInt)
+                    (
+                        io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+                            .mutPtrLayout(64)
+                    ).writeNative(addr + 8L, value.sivalPtr)
+                }
+            }
 
         public operator fun invoke(
-            sivalInt: CInt,
-            sivalPtr: MutPtr,
+            sivalInt: CInt = 0,
+            sivalPtr: MutPtr = MutPtr(0L),
         ): Sigval =
             Sigval(
                 sivalInt = sivalInt,
@@ -172,27 +189,63 @@ public open class Sigval internal constructor(
     }
 }
 
-public open class Sigevent internal constructor(
+public class Sigevent internal constructor(
     public var sigevNotify: CInt,
     public var sigevSigno: CInt,
     public var sigevValue: Sigval,
-    public var sigevNotifyFunction: CFnPtr?,
+    public var sigevNotifyFunction: SigeventSigevNotifyFunctionCallback?,
     sigevNotifyAttributesCtorArg: MutPtr,
 ) {
     public var sigevNotifyAttributes: MutPtr = sigevNotifyAttributesCtorArg
         internal set
 
-    public open fun clone(): Sigevent = Sigevent(sigevNotify, sigevSigno, sigevValue, sigevNotifyFunction, sigevNotifyAttributes)
+    public constructor() : this(
+        sigevNotify = 0,
+        sigevSigno = 0,
+        sigevValue = Sigval(),
+        sigevNotifyFunction = null,
+        sigevNotifyAttributesCtorArg = MutPtr(0L),
+    )
 
-    override fun toString(): String = "Sigevent(sigevNotify=$sigevNotify, sigevSigno=$sigevSigno, sigevValue=$sigevValue, sigevNotifyFunction=$sigevNotifyFunction, sigevNotifyAttributes=$sigevNotifyAttributes)"
+    public operator fun component1(): CInt = this.sigevNotify
+
+    public operator fun component2(): CInt = this.sigevSigno
+
+    public operator fun component3(): Sigval = this.sigevValue
+
+    public operator fun component4(): SigeventSigevNotifyFunctionCallback? = this.sigevNotifyFunction
+
+    public operator fun component5(): MutPtr = this.sigevNotifyAttributes
+
+    public fun copy(sigevNotify: CInt = this.sigevNotify, sigevSigno: CInt = this.sigevSigno, sigevValue: Sigval = this.sigevValue, sigevNotifyFunction: SigeventSigevNotifyFunctionCallback? = this.sigevNotifyFunction, sigevNotifyAttributes: MutPtr = this.sigevNotifyAttributes): Sigevent = Sigevent(sigevNotify = sigevNotify, sigevSigno = sigevSigno, sigevValue = sigevValue, sigevNotifyFunction = sigevNotifyFunction, sigevNotifyAttributesCtorArg = sigevNotifyAttributes)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is Sigevent) return false
+        if (this.sigevNotify != other.sigevNotify) return false
+        if (this.sigevSigno != other.sigevSigno) return false
+        if (this.sigevValue != other.sigevValue) return false
+        if (this.sigevNotifyFunction != other.sigevNotifyFunction) return false
+        if (this.sigevNotifyAttributes != other.sigevNotifyAttributes) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = this.sigevNotify.hashCode()
+        result = 31 * result + this.sigevSigno.hashCode()
+        result = 31 * result + this.sigevValue.hashCode()
+        result = 31 * result + this.sigevNotifyFunction.hashCode()
+        result = 31 * result + this.sigevNotifyAttributes.hashCode()
+        return result
+    }
 
     public companion object {
         public operator fun invoke(
-            sigevNotify: CInt,
-            sigevSigno: CInt,
-            sigevValue: Sigval,
-            sigevNotifyFunction: CFnPtr?,
-            sigevNotifyAttributes: MutPtr,
+            sigevNotify: CInt = 0,
+            sigevSigno: CInt = 0,
+            sigevValue: Sigval = Sigval(),
+            sigevNotifyFunction: SigeventSigevNotifyFunctionCallback? = null,
+            sigevNotifyAttributes: MutPtr = MutPtr(0L),
         ): Sigevent =
             Sigevent(
                 sigevNotify = sigevNotify,
@@ -204,58 +257,37 @@ public open class Sigevent internal constructor(
     }
 }
 
-public open class SiginfoT(
-    public var siSigno: CInt,
-    public var siCode: CInt,
-    public var siValue: Sigval,
+public data class SiginfoT(
+    public var siSigno: CInt = 0,
+    public var siCode: CInt = 0,
+    public var siValue: Sigval = Sigval(),
 ) {
-    public open fun clone(): SiginfoT = SiginfoT(siSigno, siCode, siValue)
-
-    override fun toString(): String = "SiginfoT(siSigno=$siSigno, siCode=$siCode, siValue=$siValue)"
-
     public companion object {
-        public val TYPE_LAYOUT: StructTypeLayout<SiginfoT> =
-            StructTypeLayout(
-                StructLayout.compute(
-                    name = "SiginfoT",
-                    fields =
-                        listOf(
-                            FieldSpec("siSigno", 4L, 4L),
-                            FieldSpec("siCode", 4L, 4L),
-                            FieldSpec("siValue", 16L, 8L),
-                        ),
-                    repr = ReprKind.C,
-                ),
-                { addr ->
+        public fun typeLayout(): io.github.kotlinmania.rustlang.core.mem.TypeLayout<SiginfoT> =
+            object : io.github.kotlinmania.rustlang.core.mem.TypeLayout<SiginfoT> {
+                override val alignBytes: Long = 8L
+                override val sizeBytes: Long = 24L
+                override fun readNative(addr: Long): SiginfoT =
                     SiginfoT(
-                        (PrimitiveLayouts.I32).readNative(addr),
-                        (PrimitiveLayouts.I32).readNative(addr + 4L),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr),
+                        (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).readNative(addr + 4L),
                         (Sigval.typeLayout()).readNative(addr + 8L),
                     )
-                },
-                { addr, value ->
-                    (PrimitiveLayouts.I32).writeNative(addr, value.siSigno)
-                    (PrimitiveLayouts.I32).writeNative(addr + 4L, value.siCode)
+                override fun writeNative(addr: Long, value: SiginfoT) {
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr, value.siSigno)
+                    (io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts.I32).writeNative(addr + 4L, value.siCode)
                     (Sigval.typeLayout()).writeNative(addr + 8L, value.siValue)
-                },
-            )
-
-        public fun typeLayout(): StructTypeLayout<SiginfoT> = TYPE_LAYOUT
+                }
+            }
     }
 }
 
-public open class Sigaction(
-    public var saHandler: CFnPtr?,
-    public var saMask: SigsetT,
-    public var saFlags: CInt,
-    public var saSigaction: CFnPtr?,
-) {
-    public open fun clone(): Sigaction = Sigaction(saHandler, saMask, saFlags, saSigaction)
-
-    override fun toString(): String = "Sigaction(saHandler=$saHandler, saMask=$saMask, saFlags=$saFlags, saSigaction=$saSigaction)"
-
-    public companion object
-}
+public data class Sigaction(
+    public var saHandler: SigactionSaHandlerCallback? = null,
+    public var saMask: SigsetT = 0uL,
+    public var saFlags: CInt = 0,
+    public var saSigaction: SigactionSaSigactionCallback? = null,
+)
 
 public expect fun signal(sig: CInt, handler: SighandlerT): SighandlerT
 

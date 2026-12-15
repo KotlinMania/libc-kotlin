@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.windows.msvc
 
@@ -8,21 +8,12 @@ import io.github.kotlinmania.libc.windows.SizeT
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
-@kotlin.wasm.WasmImport("libc", "libcWindowsMsvcStricmp")
-private external fun wasiLibcWindowsMsvcStricmp(p0: Int, p1: Int): Int
-
+// The host must provide the C companion wrapper exports in import module libc.
 public actual fun stricmp(s1: ConstPtr, s2: ConstPtr): CInt =
-    wasiLibcWindowsMsvcStricmp(s1.rawAddress.toInt(), s2.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcWindowsMsvcStrnicmp")
-private external fun wasiLibcWindowsMsvcStrnicmp(p0: Int, p1: Int, p2: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWindowsMsvcStricmp")
 
 public actual fun strnicmp(s1: ConstPtr, s2: ConstPtr, n: SizeT): CInt =
-    wasiLibcWindowsMsvcStrnicmp(s1.rawAddress.toInt(), s2.rawAddress.toInt(), n.toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcWindowsMsvcMemccpy")
-private external fun wasiLibcWindowsMsvcMemccpy(p0: Int, p1: Int, p2: Int, p3: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWindowsMsvcStrnicmp")
 
 public actual fun memccpy(dest: MutPtr, src: ConstPtr, c: CInt, count: SizeT): MutPtr =
-    MutPtr(wasiLibcWindowsMsvcMemccpy(dest.rawAddress.toInt(), src.rawAddress.toInt(), c, count.toLong()).toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcWindowsMsvcMemccpy")

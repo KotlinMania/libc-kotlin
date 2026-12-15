@@ -158,13 +158,13 @@ public val IPV6_IPSEC_POLICY_COMPAT: CInt = 28
 
 public val TCP_KEEPALIVE: CInt = 0x04
 
-public val ARPHRD_ARCNET: UShort = 7u.toUShort()
+public val ARPHRD_ARCNET: UShort = 7u
 
 public val SO_BINDTODEVICE: CInt = 0x0800
 
 public val EAI_NODATA: CInt = 7
 
-public val IPTOS_ECN_NOT_ECT: UByte = 0x00u.toUByte()
+public val IPTOS_ECN_NOT_ECT: UByte = 0x00u
 
 public val RTF_BROADCAST: UInt = 0x80000u
 
@@ -680,83 +680,83 @@ public val POLLHUP: CShort = 0x0040
 
 public val POLLNVAL: CShort = 0x1000
 
-public val IPTOS_LOWDELAY: UByte = 0x10u.toUByte()
+public val IPTOS_LOWDELAY: UByte = 0x10u
 
-public val IPTOS_THROUGHPUT: UByte = 0x08u.toUByte()
+public val IPTOS_THROUGHPUT: UByte = 0x08u
 
-public val IPTOS_RELIABILITY: UByte = 0x04u.toUByte()
+public val IPTOS_RELIABILITY: UByte = 0x04u
 
-public val IPTOS_MINCOST: UByte = 0x02u.toUByte()
+public val IPTOS_MINCOST: UByte = 0x02u
 
-public val IPTOS_PREC_NETCONTROL: UByte = 0xe0u.toUByte()
+public val IPTOS_PREC_NETCONTROL: UByte = 0xe0u
 
-public val IPTOS_PREC_INTERNETCONTROL: UByte = 0xc0u.toUByte()
+public val IPTOS_PREC_INTERNETCONTROL: UByte = 0xc0u
 
-public val IPTOS_PREC_CRITIC_ECP: UByte = 0xa0u.toUByte()
+public val IPTOS_PREC_CRITIC_ECP: UByte = 0xa0u
 
-public val IPTOS_PREC_FLASHOVERRIDE: UByte = 0x80u.toUByte()
+public val IPTOS_PREC_FLASHOVERRIDE: UByte = 0x80u
 
-public val IPTOS_PREC_FLASH: UByte = 0x60u.toUByte()
+public val IPTOS_PREC_FLASH: UByte = 0x60u
 
-public val IPTOS_PREC_IMMEDIATE: UByte = 0x40u.toUByte()
+public val IPTOS_PREC_IMMEDIATE: UByte = 0x40u
 
-public val IPTOS_PREC_PRIORITY: UByte = 0x20u.toUByte()
+public val IPTOS_PREC_PRIORITY: UByte = 0x20u
 
-public val IPTOS_PREC_ROUTINE: UByte = 0x00u.toUByte()
+public val IPTOS_PREC_ROUTINE: UByte = 0x00u
 
-public val IPTOS_ECN_MASK: UByte = 0x03u.toUByte()
+public val IPTOS_ECN_MASK: UByte = 0x03u
 
-public val IPTOS_ECN_ECT1: UByte = 0x01u.toUByte()
+public val IPTOS_ECN_ECT1: UByte = 0x01u
 
-public val IPTOS_ECN_ECT0: UByte = 0x02u.toUByte()
+public val IPTOS_ECN_ECT0: UByte = 0x02u
 
-public val IPTOS_ECN_CE: UByte = 0x03u.toUByte()
+public val IPTOS_ECN_CE: UByte = 0x03u
 
-public val IPOPT_CONTROL: UByte = 0x00u.toUByte()
+public val IPOPT_CONTROL: UByte = 0x00u
 
-public val IPOPT_RESERVED1: UByte = 0x20u.toUByte()
+public val IPOPT_RESERVED1: UByte = 0x20u
 
-public val IPOPT_RESERVED2: UByte = 0x60u.toUByte()
+public val IPOPT_RESERVED2: UByte = 0x60u
 
-public val IPOPT_LSRR: UByte = 131u.toUByte()
+public val IPOPT_LSRR: UByte = 131u
 
-public val IPOPT_RR: UByte = 7u.toUByte()
+public val IPOPT_RR: UByte = 7u
 
-public val IPOPT_SSRR: UByte = 137u.toUByte()
+public val IPOPT_SSRR: UByte = 137u
 
-public val IPDEFTTL: UByte = 64u.toUByte()
+public val IPDEFTTL: UByte = 64u
 
-public val IPOPT_OPTVAL: UByte = 0u.toUByte()
+public val IPOPT_OPTVAL: UByte = 0u
 
-public val IPOPT_OLEN: UByte = 1u.toUByte()
+public val IPOPT_OLEN: UByte = 1u
 
-public val IPOPT_OFFSET: UByte = 2u.toUByte()
+public val IPOPT_OFFSET: UByte = 2u
 
-public val IPOPT_MINOFF: UByte = 4u.toUByte()
+public val IPOPT_MINOFF: UByte = 4u
 
-public val IPOPT_NOP: UByte = 1u.toUByte()
+public val IPOPT_NOP: UByte = 1u
 
-public val IPOPT_EOL: UByte = 0u.toUByte()
+public val IPOPT_EOL: UByte = 0u
 
-public val IPOPT_TS: UByte = 68u.toUByte()
+public val IPOPT_TS: UByte = 68u
 
-public val IPOPT_TS_TSONLY: UByte = 0u.toUByte()
+public val IPOPT_TS_TSONLY: UByte = 0u
 
-public val IPOPT_TS_TSANDADDR: UByte = 1u.toUByte()
+public val IPOPT_TS_TSANDADDR: UByte = 1u
 
-public val IPOPT_TS_PRESPEC: UByte = 3u.toUByte()
+public val IPOPT_TS_PRESPEC: UByte = 3u
 
-public val MAX_IPOPTLEN: UByte = 40u.toUByte()
+public val MAX_IPOPTLEN: UByte = 40u
 
-public val IPVERSION: UByte = 4u.toUByte()
+public val IPVERSION: UByte = 4u
 
-public val MAXTTL: UByte = 255u.toUByte()
+public val MAXTTL: UByte = 255u
 
-public val ARPHRD_ETHER: UShort = 1u.toUShort()
+public val ARPHRD_ETHER: UShort = 1u
 
-public val ARPHRD_IEEE802: UShort = 6u.toUShort()
+public val ARPHRD_IEEE802: UShort = 6u
 
-public val ARPHRD_IEEE1394: UShort = 24u.toUShort()
+public val ARPHRD_IEEE1394: UShort = 24u
 
 public val SOL_SOCKET: CInt = 0xffff
 
@@ -917,29 +917,29 @@ public val POSIX_SPAWN_SETSCHEDPARAM: CInt = 0x00000400
 
 public val POSIX_SPAWN_SETSCHEDULER: CInt = 0x00000040
 
-public val RTF_UP: CUshort = 0x0001u.toUShort()
+public val RTF_UP: CUshort = 0x0001u
 
-public val RTF_GATEWAY: CUshort = 0x0002u.toUShort()
+public val RTF_GATEWAY: CUshort = 0x0002u
 
-public val RTF_HOST: CUshort = 0x0004u.toUShort()
+public val RTF_HOST: CUshort = 0x0004u
 
-public val RTF_DYNAMIC: CUshort = 0x0010u.toUShort()
+public val RTF_DYNAMIC: CUshort = 0x0010u
 
-public val RTF_MODIFIED: CUshort = 0x0020u.toUShort()
+public val RTF_MODIFIED: CUshort = 0x0020u
 
-public val RTF_REJECT: CUshort = 0x0008u.toUShort()
+public val RTF_REJECT: CUshort = 0x0008u
 
-public val RTF_STATIC: CUshort = 0x0800u.toUShort()
+public val RTF_STATIC: CUshort = 0x0800u
 
-public val RTF_XRESOLVE: CUshort = 0x0200u.toUShort()
+public val RTF_XRESOLVE: CUshort = 0x0200u
 
-public val RTM_NEWADDR: UShort = 0xcu.toUShort()
+public val RTM_NEWADDR: UShort = 0xcu
 
-public val RTM_DELADDR: UShort = 0xdu.toUShort()
+public val RTM_DELADDR: UShort = 0xdu
 
-public val RTA_DST: CUshort = 0x1u.toUShort()
+public val RTA_DST: CUshort = 0x1u
 
-public val RTA_GATEWAY: CUshort = 0x2u.toUShort()
+public val RTA_GATEWAY: CUshort = 0x2u
 
 public val IN_ACCESS: UInt = 0x00000001u
 
@@ -2364,7 +2364,7 @@ public val IP_RECVDSTADDR: CInt = 7
 
 public val IP_RECVIF: CInt = 20
 
-public val IPTOS_ECN_NOTECT: UByte = 0x00u.toUByte()
+public val IPTOS_ECN_NOTECT: UByte = 0x00u
 
 public val IUCLC: TcflagT = 0x00000200u
 
@@ -2798,7 +2798,6 @@ public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT = PthreadMutexT(u = 0x800000
 
 public val PTHREAD_COND_INITIALIZER: PthreadCondT = PthreadCondT(u = CLOCK_REALTIME.toUInt(), owner = 0xfffffffbu)
 
-public val PTHREAD_RWLOCK_INITIALIZER: PthreadRwlockT
-    get() = PthreadRwlockT(active = 0, blockedwriters = 0, blockedreaders = 0, heavy = 0, lock = PTHREAD_MUTEX_INITIALIZER, rcond = PTHREAD_COND_INITIALIZER, wcond = PTHREAD_COND_INITIALIZER, owner = (-2).toUInt(), spare = 0u)
+public val PTHREAD_RWLOCK_INITIALIZER: PthreadRwlockT = PthreadRwlockT(active = 0, blockedwriters = 0, blockedreaders = 0, heavy = 0, lock = PTHREAD_MUTEX_INITIALIZER, rcond = PTHREAD_COND_INITIALIZER, wcond = PTHREAD_COND_INITIALIZER, owner = (-2).toUInt(), spare = 0u)
 
 public val BPF_ALIGNMENT: Int = sizeOf<CLong>(typeLayoutT = PrimitiveLayouts.I64)

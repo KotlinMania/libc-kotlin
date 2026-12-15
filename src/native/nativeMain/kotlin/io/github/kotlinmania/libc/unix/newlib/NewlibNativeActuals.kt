@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.newlib
 
@@ -47,11 +47,9 @@ import io.github.kotlinmania.libc.unix.newlib.cinterop.libcUnixNewlibSigwait
 import io.github.kotlinmania.libc.unix.newlib.cinterop.libcUnixNewlibSrand
 import io.github.kotlinmania.libc.unix.newlib.cinterop.libcUnixNewlibStrerrorR
 import io.github.kotlinmania.libc.unix.newlib.cinterop.libcUnixNewlibUname
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
-import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
@@ -141,7 +139,7 @@ public actual fun getgrnam(name: ConstPtr): MutPtr =
     MutPtr(libcUnixNewlibGetgrnam(name.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun pthreadKill(thread: PthreadT, sig: CInt): CInt =
-    libcUnixNewlibPthreadKill(thread, sig)
+    libcUnixNewlibPthreadKill(thread.toLong().toCPointer<ByteVar>(), sig)
 
 public actual fun semUnlink(name: ConstPtr): CInt =
     libcUnixNewlibSemUnlink(name.rawAddress.toCPointer<ByteVar>())
@@ -158,8 +156,8 @@ public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
     libcUnixNewlibSigwait(set.rawAddress.toCPointer<ByteVar>(), sig.rawAddress.toCPointer<ByteVar>())
 
-public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    libcUnixNewlibPthreadAtfork((prepare?.rawAddress ?: 0L).toCPointer<ByteVar>(), (parent?.rawAddress ?: 0L).toCPointer<ByteVar>(), (child?.rawAddress ?: 0L).toCPointer<ByteVar>())
+public actual fun pthreadAtfork(prepare: PthreadAtforkPrepareCallback?, parent: PthreadAtforkPrepareCallback?, child: PthreadAtforkPrepareCallback?): CInt =
+    libcUnixNewlibPthreadAtfork(0L.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>())
 
 public actual fun getgrgid(gid: GidT): MutPtr =
     MutPtr(libcUnixNewlibGetgrgid(gid)?.toLong() ?: 0L)

@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.unix.linuxlike.emscripten
 
@@ -11,39 +11,27 @@ import io.github.kotlinmania.libc.unix.LocaleT
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.linuxlike.IdT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
-import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenGetrlimit")
-private external fun wasiLibcUnixLinuxlikeEmscriptenGetrlimit(p0: Int, p1: Int): Int
-
+// The host must provide the C companion wrapper exports in import module libc.
 public actual fun getrlimit(resource: CInt, rlim: MutPtr): CInt =
-    wasiLibcUnixLinuxlikeEmscriptenGetrlimit(resource, rlim.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenSetrlimit")
-private external fun wasiLibcUnixLinuxlikeEmscriptenSetrlimit(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenGetrlimit")
 
 public actual fun setrlimit(resource: CInt, rlim: ConstPtr): CInt =
-    wasiLibcUnixLinuxlikeEmscriptenSetrlimit(resource, rlim.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenStrerrorR")
-private external fun wasiLibcUnixLinuxlikeEmscriptenStrerrorR(p0: Int, p1: Int, p2: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenSetrlimit")
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    wasiLibcUnixLinuxlikeEmscriptenStrerrorR(errnum, buf.rawAddress.toInt(), buflen.toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenStrerrorR")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenAbs")
-private external fun wasiLibcUnixLinuxlikeEmscriptenAbs(p0: Int): Int
+private external fun wasiLibcUnixLinuxlikeEmscriptenAbs(i: Int): Int
 
 public actual fun abs(i: CInt): CInt =
     wasiLibcUnixLinuxlikeEmscriptenAbs(i)
 
 @kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenLabs")
-private external fun wasiLibcUnixLinuxlikeEmscriptenLabs(p0: Long): Long
+private external fun wasiLibcUnixLinuxlikeEmscriptenLabs(i: Long): Long
 
 public actual fun labs(i: CLong): CLong =
     wasiLibcUnixLinuxlikeEmscriptenLabs(i)
@@ -55,247 +43,143 @@ public actual fun rand(): CInt =
     wasiLibcUnixLinuxlikeEmscriptenRand()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenSrand")
-private external fun wasiLibcUnixLinuxlikeEmscriptenSrand(p0: Int)
+private external fun wasiLibcUnixLinuxlikeEmscriptenSrand(seed: Int): Unit
 
-public actual fun srand(seed: CUint) {
+public actual fun srand(seed: CUint): Unit =
     wasiLibcUnixLinuxlikeEmscriptenSrand(seed.toInt())
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenGettimeofday")
-private external fun wasiLibcUnixLinuxlikeEmscriptenGettimeofday(p0: Int, p1: Int): Int
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    wasiLibcUnixLinuxlikeEmscriptenGettimeofday(tp.rawAddress.toInt(), tz.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenGettimeofday")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenSetpwent")
-private external fun wasiLibcUnixLinuxlikeEmscriptenSetpwent()
+private external fun wasiLibcUnixLinuxlikeEmscriptenSetpwent(): Unit
 
-public actual fun setpwent() {
+public actual fun setpwent(): Unit =
     wasiLibcUnixLinuxlikeEmscriptenSetpwent()
-}
 
 @kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenEndpwent")
-private external fun wasiLibcUnixLinuxlikeEmscriptenEndpwent()
+private external fun wasiLibcUnixLinuxlikeEmscriptenEndpwent(): Unit
 
-public actual fun endpwent() {
+public actual fun endpwent(): Unit =
     wasiLibcUnixLinuxlikeEmscriptenEndpwent()
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenGetpwent")
-private external fun wasiLibcUnixLinuxlikeEmscriptenGetpwent(): Int
 
 public actual fun getpwent(): MutPtr =
-    MutPtr(wasiLibcUnixLinuxlikeEmscriptenGetpwent().toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenShmOpen")
-private external fun wasiLibcUnixLinuxlikeEmscriptenShmOpen(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenGetpwent")
 
 public actual fun shmOpen(name: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    wasiLibcUnixLinuxlikeEmscriptenShmOpen(name.rawAddress.toInt(), oflag, mode.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenMprotect")
-private external fun wasiLibcUnixLinuxlikeEmscriptenMprotect(p0: Int, p1: Long, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenShmOpen")
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    wasiLibcUnixLinuxlikeEmscriptenMprotect(addr.rawAddress.toInt(), len.toLong(), prot)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenErrnoLocation")
-private external fun wasiLibcUnixLinuxlikeEmscriptenErrnoLocation(): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenMprotect")
 
 public actual fun errnoLocation(): MutPtr =
-    MutPtr(wasiLibcUnixLinuxlikeEmscriptenErrnoLocation().toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenErrnoLocation")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenPosixFallocate")
-private external fun wasiLibcUnixLinuxlikeEmscriptenPosixFallocate(p0: Int, p1: Long, p2: Long): Int
+private external fun wasiLibcUnixLinuxlikeEmscriptenPosixFallocate(fd: Int, offset: Long, len: Long): Int
 
 public actual fun posixFallocate(fd: CInt, offset: OffT, len: OffT): CInt =
     wasiLibcUnixLinuxlikeEmscriptenPosixFallocate(fd, offset, len)
 
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenPwritev")
-private external fun wasiLibcUnixLinuxlikeEmscriptenPwritev(p0: Int, p1: Int, p2: Int, p3: Long): Long
-
 public actual fun pwritev(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    wasiLibcUnixLinuxlikeEmscriptenPwritev(fd, iov.rawAddress.toInt(), iovcnt, offset)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenPreadv")
-private external fun wasiLibcUnixLinuxlikeEmscriptenPreadv(p0: Int, p1: Int, p2: Int, p3: Long): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenPwritev")
 
 public actual fun preadv(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    wasiLibcUnixLinuxlikeEmscriptenPreadv(fd, iov.rawAddress.toInt(), iovcnt, offset)
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenPreadv")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenDup3")
-private external fun wasiLibcUnixLinuxlikeEmscriptenDup3(p0: Int, p1: Int, p2: Int): Int
+private external fun wasiLibcUnixLinuxlikeEmscriptenDup3(oldfd: Int, newfd: Int, flags: Int): Int
 
 public actual fun dup3(oldfd: CInt, newfd: CInt, flags: CInt): CInt =
     wasiLibcUnixLinuxlikeEmscriptenDup3(oldfd, newfd, flags)
 
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenNlLanginfoL")
-private external fun wasiLibcUnixLinuxlikeEmscriptenNlLanginfoL(p0: Int, p1: Int): Int
-
 public actual fun nlLanginfoL(item: NlItem, locale: LocaleT): MutPtr =
-    MutPtr(wasiLibcUnixLinuxlikeEmscriptenNlLanginfoL(item, locale.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenAccept4")
-private external fun wasiLibcUnixLinuxlikeEmscriptenAccept4(p0: Int, p1: Int, p2: Int, p3: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenNlLanginfoL")
 
 public actual fun accept4(fd: CInt, addr: MutPtr, len: MutPtr, flg: CInt): CInt =
-    wasiLibcUnixLinuxlikeEmscriptenAccept4(fd, addr.rawAddress.toInt(), len.rawAddress.toInt(), flg)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenGetnameinfo")
-private external fun wasiLibcUnixLinuxlikeEmscriptenGetnameinfo(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenAccept4")
 
 public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostlen: SocklenT, serv: MutPtr, servlen: SocklenT, flags: CInt): CInt =
-    wasiLibcUnixLinuxlikeEmscriptenGetnameinfo(sa.rawAddress.toInt(), salen.toInt(), host.rawAddress.toInt(), hostlen.toInt(), serv.rawAddress.toInt(), servlen.toInt(), flags)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenGetloadavg")
-private external fun wasiLibcUnixLinuxlikeEmscriptenGetloadavg(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenGetnameinfo")
 
 public actual fun getloadavg(loadavg: MutPtr, nelem: CInt): CInt =
-    wasiLibcUnixLinuxlikeEmscriptenGetloadavg(loadavg.rawAddress.toInt(), nelem)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenMkfifoat")
-private external fun wasiLibcUnixLinuxlikeEmscriptenMkfifoat(p0: Int, p1: Int, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenGetloadavg")
 
 public actual fun mkfifoat(dirfd: CInt, pathname: ConstPtr, mode: ModeT): CInt =
-    wasiLibcUnixLinuxlikeEmscriptenMkfifoat(dirfd, pathname.rawAddress.toInt(), mode.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenMremap")
-private external fun wasiLibcUnixLinuxlikeEmscriptenMremap(p0: Int, p1: Long, p2: Long, p3: Int, p4: Int, p5: Long, p6: Long, p7: Long, p8: Long): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenMkfifoat")
 
 public actual fun mremap(addr: MutPtr, len: SizeT, newLen: SizeT, flags: CInt, vararg variadicArgs: Long): MutPtr =
-    MutPtr(wasiLibcUnixLinuxlikeEmscriptenMremap(addr.rawAddress.toInt(), len.toLong(), newLen.toLong(), flags, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenMremap")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenGlob")
-private external fun wasiLibcUnixLinuxlikeEmscriptenGlob(p0: Int, p1: Int, p2: Int, p3: Int): Int
+public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: GlobErrfuncCallback?, pglob: MutPtr): CInt =
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenGlob")
 
-public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
-    wasiLibcUnixLinuxlikeEmscriptenGlob(pattern.rawAddress.toInt(), flags, (errfunc?.rawAddress ?: 0L).toInt(), pglob.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenGlobfree")
-private external fun wasiLibcUnixLinuxlikeEmscriptenGlobfree(p0: Int)
-
-public actual fun globfree(pglob: MutPtr) {
-    wasiLibcUnixLinuxlikeEmscriptenGlobfree(pglob.rawAddress.toInt())
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenPosixMadvise")
-private external fun wasiLibcUnixLinuxlikeEmscriptenPosixMadvise(p0: Int, p1: Long, p2: Int): Int
+public actual fun globfree(pglob: MutPtr): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenGlobfree")
 
 public actual fun posixMadvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    wasiLibcUnixLinuxlikeEmscriptenPosixMadvise(addr.rawAddress.toInt(), len.toLong(), advice)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenShmUnlink")
-private external fun wasiLibcUnixLinuxlikeEmscriptenShmUnlink(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenPosixMadvise")
 
 public actual fun shmUnlink(name: ConstPtr): CInt =
-    wasiLibcUnixLinuxlikeEmscriptenShmUnlink(name.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenShmUnlink")
 
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenSeekdir")
-private external fun wasiLibcUnixLinuxlikeEmscriptenSeekdir(p0: Int, p1: Long)
-
-public actual fun seekdir(dirp: MutPtr, loc: CLong) {
-    wasiLibcUnixLinuxlikeEmscriptenSeekdir(dirp.rawAddress.toInt(), loc)
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenTelldir")
-private external fun wasiLibcUnixLinuxlikeEmscriptenTelldir(p0: Int): Long
+public actual fun seekdir(dirp: MutPtr, loc: CLong): Unit = throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenSeekdir")
 
 public actual fun telldir(dirp: MutPtr): CLong =
-    wasiLibcUnixLinuxlikeEmscriptenTelldir(dirp.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenMadvise")
-private external fun wasiLibcUnixLinuxlikeEmscriptenMadvise(p0: Int, p1: Long, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenTelldir")
 
 public actual fun madvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    wasiLibcUnixLinuxlikeEmscriptenMadvise(addr.rawAddress.toInt(), len.toLong(), advice)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenMsync")
-private external fun wasiLibcUnixLinuxlikeEmscriptenMsync(p0: Int, p1: Long, p2: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenMadvise")
 
 public actual fun msync(addr: MutPtr, len: SizeT, flags: CInt): CInt =
-    wasiLibcUnixLinuxlikeEmscriptenMsync(addr.rawAddress.toInt(), len.toLong(), flags)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenRecvfrom")
-private external fun wasiLibcUnixLinuxlikeEmscriptenRecvfrom(p0: Int, p1: Int, p2: Long, p3: Int, p4: Int, p5: Int): Long
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenMsync")
 
 public actual fun recvfrom(socket: CInt, buf: MutPtr, len: SizeT, flags: CInt, addr: MutPtr, addrlen: MutPtr): SsizeT =
-    wasiLibcUnixLinuxlikeEmscriptenRecvfrom(socket, buf.rawAddress.toInt(), len.toLong(), flags, addr.rawAddress.toInt(), addrlen.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenMkstemps")
-private external fun wasiLibcUnixLinuxlikeEmscriptenMkstemps(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenRecvfrom")
 
 public actual fun mkstemps(template: MutPtr, suffixlen: CInt): CInt =
-    wasiLibcUnixLinuxlikeEmscriptenMkstemps(template.rawAddress.toInt(), suffixlen)
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenNlLanginfo")
-private external fun wasiLibcUnixLinuxlikeEmscriptenNlLanginfo(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenMkstemps")
 
 public actual fun nlLanginfo(item: NlItem): MutPtr =
-    MutPtr(wasiLibcUnixLinuxlikeEmscriptenNlLanginfo(item).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenSendmmsg")
-private external fun wasiLibcUnixLinuxlikeEmscriptenSendmmsg(p0: Int, p1: Int, p2: Int, p3: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenNlLanginfo")
 
 public actual fun sendmmsg(sockfd: CInt, msgvec: MutPtr, vlen: CUint, flags: CUint): CInt =
-    wasiLibcUnixLinuxlikeEmscriptenSendmmsg(sockfd, msgvec.rawAddress.toInt(), vlen.toInt(), flags.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenRecvmmsg")
-private external fun wasiLibcUnixLinuxlikeEmscriptenRecvmmsg(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenSendmmsg")
 
 public actual fun recvmmsg(sockfd: CInt, msgvec: MutPtr, vlen: CUint, flags: CUint, timeout: MutPtr): CInt =
-    wasiLibcUnixLinuxlikeEmscriptenRecvmmsg(sockfd, msgvec.rawAddress.toInt(), vlen.toInt(), flags.toInt(), timeout.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenRecvmmsg")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenSync")
-private external fun wasiLibcUnixLinuxlikeEmscriptenSync()
+private external fun wasiLibcUnixLinuxlikeEmscriptenSync(): Unit
 
-public actual fun sync() {
+public actual fun sync(): Unit =
     wasiLibcUnixLinuxlikeEmscriptenSync()
-}
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenIoctl")
-private external fun wasiLibcUnixLinuxlikeEmscriptenIoctl(p0: Int, p1: Int, p2: Int, p3: Long, p4: Long, p5: Long, p6: Long): Int
 
 public actual fun ioctl(fd: CInt, request: CInt, vararg variadicArgs: Long): CInt =
-    wasiLibcUnixLinuxlikeEmscriptenIoctl(fd, request, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenIoctl")
 
 @kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenGetpriority")
-private external fun wasiLibcUnixLinuxlikeEmscriptenGetpriority(p0: Int, p1: Int): Int
+private external fun wasiLibcUnixLinuxlikeEmscriptenGetpriority(which: Int, who: Int): Int
 
 public actual fun getpriority(which: CInt, who: IdT): CInt =
     wasiLibcUnixLinuxlikeEmscriptenGetpriority(which, who.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenSetpriority")
-private external fun wasiLibcUnixLinuxlikeEmscriptenSetpriority(p0: Int, p1: Int, p2: Int): Int
+private external fun wasiLibcUnixLinuxlikeEmscriptenSetpriority(which: Int, who: Int, prio: Int): Int
 
 public actual fun setpriority(which: CInt, who: IdT, prio: CInt): CInt =
     wasiLibcUnixLinuxlikeEmscriptenSetpriority(which, who.toInt(), prio)
 
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenGetentropy")
-private external fun wasiLibcUnixLinuxlikeEmscriptenGetentropy(p0: Int, p1: Long): Int
-
 public actual fun getentropy(buf: MutPtr, buflen: SizeT): CInt =
-    wasiLibcUnixLinuxlikeEmscriptenGetentropy(buf.rawAddress.toInt(), buflen.toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenGetgrgid")
-private external fun wasiLibcUnixLinuxlikeEmscriptenGetgrgid(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenGetentropy")
 
 public actual fun getgrgid(gid: GidT): MutPtr =
-    MutPtr(wasiLibcUnixLinuxlikeEmscriptenGetgrgid(gid.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenGetgrnam")
-private external fun wasiLibcUnixLinuxlikeEmscriptenGetgrnam(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenGetgrgid")
 
 public actual fun getgrnam(name: ConstPtr): MutPtr =
-    MutPtr(wasiLibcUnixLinuxlikeEmscriptenGetgrnam(name.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenGetgrnamR")
-private external fun wasiLibcUnixLinuxlikeEmscriptenGetgrnamR(p0: Int, p1: Int, p2: Int, p3: Long, p4: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenGetgrnam")
 
 public actual fun getgrnamR(name: ConstPtr, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasiLibcUnixLinuxlikeEmscriptenGetgrnamR(name.rawAddress.toInt(), grp.rawAddress.toInt(), buf.rawAddress.toInt(), buflen.toLong(), result.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeEmscriptenGetgrgidR")
-private external fun wasiLibcUnixLinuxlikeEmscriptenGetgrgidR(p0: Int, p1: Int, p2: Int, p3: Long, p4: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenGetgrnamR")
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasiLibcUnixLinuxlikeEmscriptenGetgrgidR(gid.toInt(), grp.rawAddress.toInt(), buf.rawAddress.toInt(), buflen.toLong(), result.rawAddress.toInt())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcUnixLinuxlikeEmscriptenGetgrgidR")

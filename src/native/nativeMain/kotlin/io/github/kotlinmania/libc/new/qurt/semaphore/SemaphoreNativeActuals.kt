@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.new.qurt.semaphore
 
@@ -12,7 +12,6 @@ import io.github.kotlinmania.libc.new.qurt.semaphore.cinterop.libcNewQurtSemapho
 import io.github.kotlinmania.libc.new.qurt.semaphore.cinterop.libcNewQurtSemaphoreSemWait
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
-import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 
 public actual fun semInit(sem: MutPtr, pshared: CInt, value: CUint): CInt =

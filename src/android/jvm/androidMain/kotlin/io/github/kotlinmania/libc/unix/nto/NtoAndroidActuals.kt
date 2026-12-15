@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.nto
 
@@ -12,12 +12,8 @@ import io.github.kotlinmania.libc.unix.PidT
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.UidT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
-import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
 
 private object UnixNtoJniBridge {
     init {
@@ -29,9 +25,6 @@ private object UnixNtoJniBridge {
 
     @JvmStatic
     external fun libcUnixNtoSetSYSPAGEPTR(value: Long)
-
-    @JvmStatic
-    external fun libcUnixNtoGetAtexitExternDSOHANDLE(): Long
 
     @JvmStatic
     external fun libcUnixNtoSendmmsg(sockfd: Int, msgvec: Long, vlen: Int, flags: Int): Int
@@ -226,7 +219,7 @@ private object UnixNtoJniBridge {
     external fun libcUnixNtoSigwaitinfo(set: Long, info: Long): Int
 
     @JvmStatic
-    external fun libcUnixNtoPthreadSetschedprio(native: Int, priority: Int): Int
+    external fun libcUnixNtoPthreadSetschedprio(native: Long, priority: Int): Int
 
     @JvmStatic
     external fun libcUnixNtoIfNameindex(): Long
@@ -271,7 +264,7 @@ private object UnixNtoJniBridge {
     external fun libcUnixNtoSync()
 
     @JvmStatic
-    external fun libcUnixNtoPthreadGetschedparam(native: Int, policy: Long, param: Long): Int
+    external fun libcUnixNtoPthreadGetschedparam(native: Long, policy: Long, param: Long): Int
 
     @JvmStatic
     external fun libcUnixNtoUmount(target: Long, flags: Int): Int
@@ -364,7 +357,7 @@ private object UnixNtoJniBridge {
     external fun libcUnixNtoPthreadCondattrGetpshared(attr: Long, pshared: Long): Int
 
     @JvmStatic
-    external fun libcUnixNtoPthreadSetschedparam(native: Int, policy: Int, param: Long): Int
+    external fun libcUnixNtoPthreadSetschedparam(native: Long, policy: Int, param: Long): Int
 
     @JvmStatic
     external fun libcUnixNtoSchedSetscheduler(pid: Int, policy: Int, param: Long): Int
@@ -373,7 +366,7 @@ private object UnixNtoJniBridge {
     external fun libcUnixNtoSigsuspend(mask: Long): Int
 
     @JvmStatic
-    external fun libcUnixNtoGetgrgidR(gid: Int, grp: Long, buf: Long, buflen: Long, result: Long): Int
+    external fun libcUnixNtoGetgrgidR(gid: Short, grp: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
     external fun libcUnixNtoSemClose(sem: Long): Int
@@ -385,7 +378,7 @@ private object UnixNtoJniBridge {
     external fun libcUnixNtoGetgrnamR(name: Long, grp: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
-    external fun libcUnixNtoInitgroups(user: Long, group: Int): Int
+    external fun libcUnixNtoInitgroups(user: Long, group: Short): Int
 
     @JvmStatic
     external fun libcUnixNtoPthreadSigmask(how: Int, set: Long, oldset: Long): Int
@@ -397,10 +390,10 @@ private object UnixNtoJniBridge {
     external fun libcUnixNtoGetgrnam(name: Long): Long
 
     @JvmStatic
-    external fun libcUnixNtoPthreadCancel(thread: Int): Int
+    external fun libcUnixNtoPthreadCancel(thread: Long): Int
 
     @JvmStatic
-    external fun libcUnixNtoPthreadKill(thread: Int, sig: Int): Int
+    external fun libcUnixNtoPthreadKill(thread: Long, sig: Int): Int
 
     @JvmStatic
     external fun libcUnixNtoSemUnlink(name: Long): Int
@@ -412,7 +405,7 @@ private object UnixNtoJniBridge {
     external fun libcUnixNtoGetpwnamR(name: Long, pwd: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
-    external fun libcUnixNtoGetpwuidR(uid: Int, pwd: Long, buf: Long, buflen: Long, result: Long): Int
+    external fun libcUnixNtoGetpwuidR(uid: Short, pwd: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
     external fun libcUnixNtoSigwait(set: Long, sig: Long): Int
@@ -421,10 +414,10 @@ private object UnixNtoJniBridge {
     external fun libcUnixNtoPthreadAtfork(prepare: Long, parent: Long, child: Long): Int
 
     @JvmStatic
-    external fun libcUnixNtoGetgrgid(gid: Int): Long
+    external fun libcUnixNtoGetgrgid(gid: Short): Long
 
     @JvmStatic
-    external fun libcUnixNtoGetgrouplist(user: Long, group: Int, groups: Long, ngroups: Long): Int
+    external fun libcUnixNtoGetgrouplist(user: Long, group: Short, groups: Long, ngroups: Long): Int
 
     @JvmStatic
     external fun libcUnixNtoPthreadMutexattrGetpshared(attr: Long, pshared: Long): Int
@@ -526,7 +519,7 @@ private object UnixNtoJniBridge {
     external fun libcUnixNtoGettid(): Int
 
     @JvmStatic
-    external fun libcUnixNtoPthreadGetcpuclockid(thread: Int, clkId: Long): Int
+    external fun libcUnixNtoPthreadGetcpuclockid(thread: Long, clkId: Long): Int
 
     @JvmStatic
     external fun libcUnixNtoGetnameinfo(sa: Long, salen: Int, host: Long, hostlen: Int, serv: Long, servlen: Int, flags: Int): Int
@@ -544,16 +537,13 @@ private object UnixNtoJniBridge {
     external fun libcUnixNtoIoctl(fd: Int, request: Int, kmVac: Int, kmVa0: Long, kmVa1: Long, kmVa2: Long, kmVa3: Long): Int
 
     @JvmStatic
-    external fun libcUnixNtoMallinfo(kmRetAddr: Long)
-
-    @JvmStatic
     external fun libcUnixNtoGetpwentR(pwd: Long, buf: Long, bufsize: Int, result: Long): Int
 
     @JvmStatic
-    external fun libcUnixNtoPthreadGetnameNp(thread: Int, name: Long, len: Int): Int
+    external fun libcUnixNtoPthreadGetnameNp(thread: Long, name: Long, len: Int): Int
 
     @JvmStatic
-    external fun libcUnixNtoPthreadSetnameNp(thread: Int, name: Long): Int
+    external fun libcUnixNtoPthreadSetnameNp(thread: Long, name: Long): Int
 
     @JvmStatic
     external fun libcUnixNtoSysctl(arg0: Long, arg1: Int, arg2: Long, arg3: Long, arg4: Long, arg5: Long): Int
@@ -613,31 +603,31 @@ private object UnixNtoJniBridge {
     external fun libcUnixNtoAioWrite(aiocpb: Long): Int
 
     @JvmStatic
-    external fun libcUnixNtoMqClose(mqdes: Int): Int
+    external fun libcUnixNtoMqClose(mqdes: Long): Int
 
     @JvmStatic
-    external fun libcUnixNtoMqGetattr(mqdes: Int, mqstat: Long): Int
+    external fun libcUnixNtoMqGetattr(mqdes: Long, mqstat: Long): Int
 
     @JvmStatic
-    external fun libcUnixNtoMqNotify(mqdes: Int, notification: Long): Int
+    external fun libcUnixNtoMqNotify(mqdes: Long, notification: Long): Int
 
     @JvmStatic
-    external fun libcUnixNtoMqOpen(name: Long, oflag: Int, kmVac: Int, kmVa0: Long, kmVa1: Long, kmVa2: Long, kmVa3: Long): Int
+    external fun libcUnixNtoMqOpen(name: Long, oflag: Int, kmVac: Int, kmVa0: Long, kmVa1: Long, kmVa2: Long, kmVa3: Long): Long
 
     @JvmStatic
-    external fun libcUnixNtoMqReceive(mqdes: Int, msgPtr: Long, msgLen: Long, msgPrio: Long): Long
+    external fun libcUnixNtoMqReceive(mqdes: Long, msgPtr: Long, msgLen: Long, msgPrio: Long): Long
 
     @JvmStatic
-    external fun libcUnixNtoMqSend(mqdes: Int, msgPtr: Long, msgLen: Long, msgPrio: Int): Int
+    external fun libcUnixNtoMqSend(mqdes: Long, msgPtr: Long, msgLen: Long, msgPrio: Int): Int
 
     @JvmStatic
-    external fun libcUnixNtoMqSetattr(mqdes: Int, mqstat: Long, omqstat: Long): Int
+    external fun libcUnixNtoMqSetattr(mqdes: Long, mqstat: Long, omqstat: Long): Int
 
     @JvmStatic
-    external fun libcUnixNtoMqTimedreceive(mqdes: Int, msgPtr: Long, msgLen: Long, msgPrio: Long, absTimeout: Long): Long
+    external fun libcUnixNtoMqTimedreceive(mqdes: Long, msgPtr: Long, msgLen: Long, msgPrio: Long, absTimeout: Long): Long
 
     @JvmStatic
-    external fun libcUnixNtoMqTimedsend(mqdes: Int, msgPtr: Long, msgLen: Long, msgPrio: Int, absTimeout: Long): Int
+    external fun libcUnixNtoMqTimedsend(mqdes: Long, msgPtr: Long, msgLen: Long, msgPrio: Int, absTimeout: Long): Int
 
     @JvmStatic
     external fun libcUnixNtoMqUnlink(name: Long): Int
@@ -647,9 +637,6 @@ private object UnixNtoJniBridge {
 
     @JvmStatic
     external fun libcUnixNtoMyThreadExit(valuePtr: Long)
-
-    @JvmStatic
-    external fun libcUnixNtoAtexitExternCxaAtexit(cb1: Long, arg: Long, dso: Long): Int
 }
 
 public actual var SYSPAGE_PTR: MutPtr
@@ -657,9 +644,6 @@ public actual var SYSPAGE_PTR: MutPtr
     set(value) {
         UnixNtoJniBridge.libcUnixNtoSetSYSPAGEPTR(value.rawAddress)
     }
-
-internal actual val atexitExternDSO_HANDLE: MutPtr
-    get() = MutPtr(UnixNtoJniBridge.libcUnixNtoGetAtexitExternDSOHANDLE())
 
 public actual fun sendmmsg(sockfd: CInt, msgvec: MutPtr, vlen: CUint, flags: CUint): CInt =
     UnixNtoJniBridge.libcUnixNtoSendmmsg(sockfd, msgvec.rawAddress, vlen.toInt(), flags.toInt())
@@ -862,7 +846,7 @@ public actual fun sigwaitinfo(set: ConstPtr, info: MutPtr): CInt =
     UnixNtoJniBridge.libcUnixNtoSigwaitinfo(set.rawAddress, info.rawAddress)
 
 public actual fun pthreadSetschedprio(native: PthreadT, priority: CInt): CInt =
-    UnixNtoJniBridge.libcUnixNtoPthreadSetschedprio(native, priority)
+    UnixNtoJniBridge.libcUnixNtoPthreadSetschedprio(native.toLong(), priority)
 
 public actual fun ifNameindex(): MutPtr =
     MutPtr(UnixNtoJniBridge.libcUnixNtoIfNameindex())
@@ -871,8 +855,8 @@ public actual fun ifFreenameindex(ptr: MutPtr) {
     UnixNtoJniBridge.libcUnixNtoIfFreenameindex(ptr.rawAddress)
 }
 
-public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
-    UnixNtoJniBridge.libcUnixNtoGlob(pattern.rawAddress, flags, (errfunc?.rawAddress ?: 0L), pglob.rawAddress)
+public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: GlobTGlErrfuncCallback?, pglob: MutPtr): CInt =
+    UnixNtoJniBridge.libcUnixNtoGlob(pattern.rawAddress, flags, 0L, pglob.rawAddress)
 
 public actual fun globfree(pglob: MutPtr) {
     UnixNtoJniBridge.libcUnixNtoGlobfree(pglob.rawAddress)
@@ -911,7 +895,7 @@ public actual fun sync() {
 }
 
 public actual fun pthreadGetschedparam(native: PthreadT, policy: MutPtr, param: MutPtr): CInt =
-    UnixNtoJniBridge.libcUnixNtoPthreadGetschedparam(native, policy.rawAddress, param.rawAddress)
+    UnixNtoJniBridge.libcUnixNtoPthreadGetschedparam(native.toLong(), policy.rawAddress, param.rawAddress)
 
 public actual fun umount(target: ConstPtr, flags: CInt): CInt =
     UnixNtoJniBridge.libcUnixNtoUmount(target.rawAddress, flags)
@@ -1004,7 +988,7 @@ public actual fun pthreadCondattrGetpshared(attr: ConstPtr, pshared: MutPtr): CI
     UnixNtoJniBridge.libcUnixNtoPthreadCondattrGetpshared(attr.rawAddress, pshared.rawAddress)
 
 public actual fun pthreadSetschedparam(native: PthreadT, policy: CInt, param: ConstPtr): CInt =
-    UnixNtoJniBridge.libcUnixNtoPthreadSetschedparam(native, policy, param.rawAddress)
+    UnixNtoJniBridge.libcUnixNtoPthreadSetschedparam(native.toLong(), policy, param.rawAddress)
 
 public actual fun schedSetscheduler(pid: PidT, policy: CInt, param: ConstPtr): CInt =
     UnixNtoJniBridge.libcUnixNtoSchedSetscheduler(pid, policy, param.rawAddress)
@@ -1013,7 +997,7 @@ public actual fun sigsuspend(mask: ConstPtr): CInt =
     UnixNtoJniBridge.libcUnixNtoSigsuspend(mask.rawAddress)
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixNtoJniBridge.libcUnixNtoGetgrgidR(gid.toInt(), grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixNtoJniBridge.libcUnixNtoGetgrgidR(gid.toShort(), grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun semClose(sem: MutPtr): CInt =
     UnixNtoJniBridge.libcUnixNtoSemClose(sem.rawAddress)
@@ -1025,7 +1009,7 @@ public actual fun getgrnamR(name: ConstPtr, grp: MutPtr, buf: MutPtr, buflen: Si
     UnixNtoJniBridge.libcUnixNtoGetgrnamR(name.rawAddress, grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun initgroups(user: ConstPtr, group: GidT): CInt =
-    UnixNtoJniBridge.libcUnixNtoInitgroups(user.rawAddress, group.toInt())
+    UnixNtoJniBridge.libcUnixNtoInitgroups(user.rawAddress, group.toShort())
 
 public actual fun pthreadSigmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
     UnixNtoJniBridge.libcUnixNtoPthreadSigmask(how, set.rawAddress, oldset.rawAddress)
@@ -1037,10 +1021,10 @@ public actual fun getgrnam(name: ConstPtr): MutPtr =
     MutPtr(UnixNtoJniBridge.libcUnixNtoGetgrnam(name.rawAddress))
 
 public actual fun pthreadCancel(thread: PthreadT): CInt =
-    UnixNtoJniBridge.libcUnixNtoPthreadCancel(thread)
+    UnixNtoJniBridge.libcUnixNtoPthreadCancel(thread.toLong())
 
 public actual fun pthreadKill(thread: PthreadT, sig: CInt): CInt =
-    UnixNtoJniBridge.libcUnixNtoPthreadKill(thread, sig)
+    UnixNtoJniBridge.libcUnixNtoPthreadKill(thread.toLong(), sig)
 
 public actual fun semUnlink(name: ConstPtr): CInt =
     UnixNtoJniBridge.libcUnixNtoSemUnlink(name.rawAddress)
@@ -1052,19 +1036,19 @@ public actual fun getpwnamR(name: ConstPtr, pwd: MutPtr, buf: MutPtr, buflen: Si
     UnixNtoJniBridge.libcUnixNtoGetpwnamR(name.rawAddress, pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixNtoJniBridge.libcUnixNtoGetpwuidR(uid.toInt(), pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixNtoJniBridge.libcUnixNtoGetpwuidR(uid.toShort(), pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
     UnixNtoJniBridge.libcUnixNtoSigwait(set.rawAddress, sig.rawAddress)
 
-public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    UnixNtoJniBridge.libcUnixNtoPthreadAtfork((prepare?.rawAddress ?: 0L), (parent?.rawAddress ?: 0L), (child?.rawAddress ?: 0L))
+public actual fun pthreadAtfork(prepare: PthreadAtforkPrepareCallback?, parent: PthreadAtforkPrepareCallback?, child: PthreadAtforkPrepareCallback?): CInt =
+    UnixNtoJniBridge.libcUnixNtoPthreadAtfork(0L, 0L, 0L)
 
 public actual fun getgrgid(gid: GidT): MutPtr =
-    MutPtr(UnixNtoJniBridge.libcUnixNtoGetgrgid(gid.toInt()))
+    MutPtr(UnixNtoJniBridge.libcUnixNtoGetgrgid(gid.toShort()))
 
 public actual fun getgrouplist(user: ConstPtr, group: GidT, groups: MutPtr, ngroups: MutPtr): CInt =
-    UnixNtoJniBridge.libcUnixNtoGetgrouplist(user.rawAddress, group.toInt(), groups.rawAddress, ngroups.rawAddress)
+    UnixNtoJniBridge.libcUnixNtoGetgrouplist(user.rawAddress, group.toShort(), groups.rawAddress, ngroups.rawAddress)
 
 public actual fun pthreadMutexattrGetpshared(attr: ConstPtr, pshared: MutPtr): CInt =
     UnixNtoJniBridge.libcUnixNtoPthreadMutexattrGetpshared(attr.rawAddress, pshared.rawAddress)
@@ -1075,8 +1059,8 @@ public actual fun pthreadMutexattrGetrobust(attr: ConstPtr, robustness: MutPtr):
 public actual fun pthreadMutexattrSetrobust(attr: MutPtr, robustness: CInt): CInt =
     UnixNtoJniBridge.libcUnixNtoPthreadMutexattrSetrobust(attr.rawAddress, robustness)
 
-public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    UnixNtoJniBridge.libcUnixNtoPthreadCreate(native.rawAddress, attr.rawAddress, f.rawAddress, value.rawAddress)
+public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt =
+    UnixNtoJniBridge.libcUnixNtoPthreadCreate(native.rawAddress, attr.rawAddress, 0L, value.rawAddress)
 
 public actual fun getitimer(which: CInt, currValue: MutPtr): CInt =
     UnixNtoJniBridge.libcUnixNtoGetitimer(which, currValue.rawAddress)
@@ -1166,7 +1150,7 @@ public actual fun gettid(): PidT =
     UnixNtoJniBridge.libcUnixNtoGettid()
 
 public actual fun pthreadGetcpuclockid(thread: PthreadT, clkId: MutPtr): CInt =
-    UnixNtoJniBridge.libcUnixNtoPthreadGetcpuclockid(thread, clkId.rawAddress)
+    UnixNtoJniBridge.libcUnixNtoPthreadGetcpuclockid(thread.toLong(), clkId.rawAddress)
 
 public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostlen: SocklenT, serv: MutPtr, servlen: SocklenT, flags: CInt): CInt =
     UnixNtoJniBridge.libcUnixNtoGetnameinfo(sa.rawAddress, salen.toInt(), host.rawAddress, hostlen.toInt(), serv.rawAddress, servlen.toInt(), flags)
@@ -1183,28 +1167,17 @@ public actual fun ctermid(s: MutPtr): MutPtr =
 public actual fun ioctl(fd: CInt, request: CInt, vararg variadicArgs: Long): CInt =
     UnixNtoJniBridge.libcUnixNtoIoctl(fd, request, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
 
-public actual fun mallinfo(): Mallinfo {
-    val kmRetLayout = Mallinfo.TYPE_LAYOUT
-    val kmRetSize = maxOf(1L, kmRetLayout.sizeBytes)
-    val kmRetAlign = maxOf(1L, kmRetLayout.alignBytes)
-    var kmRetAddr = 0L
-    try {
-        kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        UnixNtoJniBridge.libcUnixNtoMallinfo(kmRetAddr)
-        return kmRetLayout.readNative(kmRetAddr)
-    } finally {
-        if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
-    }
-}
+public actual fun mallinfo(): Mallinfo =
+    Mallinfo()
 
 public actual fun getpwentR(pwd: MutPtr, buf: MutPtr, bufsize: CInt, result: MutPtr): CInt =
     UnixNtoJniBridge.libcUnixNtoGetpwentR(pwd.rawAddress, buf.rawAddress, bufsize, result.rawAddress)
 
 public actual fun pthreadGetnameNp(thread: PthreadT, name: MutPtr, len: CInt): CInt =
-    UnixNtoJniBridge.libcUnixNtoPthreadGetnameNp(thread, name.rawAddress, len)
+    UnixNtoJniBridge.libcUnixNtoPthreadGetnameNp(thread.toLong(), name.rawAddress, len)
 
 public actual fun pthreadSetnameNp(thread: PthreadT, name: ConstPtr): CInt =
-    UnixNtoJniBridge.libcUnixNtoPthreadSetnameNp(thread, name.rawAddress)
+    UnixNtoJniBridge.libcUnixNtoPthreadSetnameNp(thread.toLong(), name.rawAddress)
 
 public actual fun sysctl(arg0: ConstPtr, arg1: CUint, arg2: MutPtr, arg3: MutPtr, arg4: ConstPtr, arg5: SizeT): CInt =
     UnixNtoJniBridge.libcUnixNtoSysctl(arg0.rawAddress, arg1.toInt(), arg2.rawAddress, arg3.rawAddress, arg4.rawAddress, arg5.toLong())
@@ -1218,8 +1191,8 @@ public actual fun setrlimit(resource: CInt, rlp: ConstPtr): CInt =
 public actual fun lioListio(mode: CInt, list: ConstPtr, nent: CInt, sig: MutPtr): CInt =
     UnixNtoJniBridge.libcUnixNtoLioListio(mode, list.rawAddress, nent, sig.rawAddress)
 
-public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
-    UnixNtoJniBridge.libcUnixNtoDlIteratePhdr((callback?.rawAddress ?: 0L), data.rawAddress)
+public actual fun dlIteratePhdr(callback: DlIteratePhdrCallbackCallback?, data: MutPtr): CInt =
+    UnixNtoJniBridge.libcUnixNtoDlIteratePhdr(0L, data.rawAddress)
 
 public actual fun memsetS(s: MutPtr, smax: SizeT, c: CInt, n: SizeT): CInt =
     UnixNtoJniBridge.libcUnixNtoMemsetS(s.rawAddress, smax.toLong(), c, n.toLong())
@@ -1265,31 +1238,31 @@ public actual fun aioWrite(aiocpb: MutPtr): CInt =
     UnixNtoJniBridge.libcUnixNtoAioWrite(aiocpb.rawAddress)
 
 public actual fun mqClose(mqdes: MqdT): CInt =
-    UnixNtoJniBridge.libcUnixNtoMqClose(mqdes)
+    UnixNtoJniBridge.libcUnixNtoMqClose(mqdes.toLong())
 
 public actual fun mqGetattr(mqdes: MqdT, mqstat: MutPtr): CInt =
-    UnixNtoJniBridge.libcUnixNtoMqGetattr(mqdes, mqstat.rawAddress)
+    UnixNtoJniBridge.libcUnixNtoMqGetattr(mqdes.toLong(), mqstat.rawAddress)
 
 public actual fun mqNotify(mqdes: MqdT, notification: ConstPtr): CInt =
-    UnixNtoJniBridge.libcUnixNtoMqNotify(mqdes, notification.rawAddress)
+    UnixNtoJniBridge.libcUnixNtoMqNotify(mqdes.toLong(), notification.rawAddress)
 
 public actual fun mqOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MqdT =
-    UnixNtoJniBridge.libcUnixNtoMqOpen(name.rawAddress, oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    UnixNtoJniBridge.libcUnixNtoMqOpen(name.rawAddress, oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toInt()
 
 public actual fun mqReceive(mqdes: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr): SsizeT =
-    UnixNtoJniBridge.libcUnixNtoMqReceive(mqdes, msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress)
+    UnixNtoJniBridge.libcUnixNtoMqReceive(mqdes.toLong(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress)
 
 public actual fun mqSend(mqdes: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint): CInt =
-    UnixNtoJniBridge.libcUnixNtoMqSend(mqdes, msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt())
+    UnixNtoJniBridge.libcUnixNtoMqSend(mqdes.toLong(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt())
 
 public actual fun mqSetattr(mqdes: MqdT, mqstat: ConstPtr, omqstat: MutPtr): CInt =
-    UnixNtoJniBridge.libcUnixNtoMqSetattr(mqdes, mqstat.rawAddress, omqstat.rawAddress)
+    UnixNtoJniBridge.libcUnixNtoMqSetattr(mqdes.toLong(), mqstat.rawAddress, omqstat.rawAddress)
 
 public actual fun mqTimedreceive(mqdes: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr, absTimeout: ConstPtr): SsizeT =
-    UnixNtoJniBridge.libcUnixNtoMqTimedreceive(mqdes, msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress, absTimeout.rawAddress)
+    UnixNtoJniBridge.libcUnixNtoMqTimedreceive(mqdes.toLong(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress, absTimeout.rawAddress)
 
 public actual fun mqTimedsend(mqdes: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint, absTimeout: ConstPtr): CInt =
-    UnixNtoJniBridge.libcUnixNtoMqTimedsend(mqdes, msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt(), absTimeout.rawAddress)
+    UnixNtoJniBridge.libcUnixNtoMqTimedsend(mqdes.toLong(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt(), absTimeout.rawAddress)
 
 public actual fun mqUnlink(name: ConstPtr): CInt =
     UnixNtoJniBridge.libcUnixNtoMqUnlink(name.rawAddress)
@@ -1300,6 +1273,3 @@ public actual fun getErrnoPtr(): MutPtr =
 public actual fun myThreadExit(valuePtr: MutPtr) {
     UnixNtoJniBridge.libcUnixNtoMyThreadExit(valuePtr.rawAddress)
 }
-
-internal actual fun atexitExternCxaAtexit(cb1: CFnPtr, arg: MutPtr, dso: MutPtr): CInt =
-    UnixNtoJniBridge.libcUnixNtoAtexitExternCxaAtexit(cb1.rawAddress, arg.rawAddress, dso.rawAddress)

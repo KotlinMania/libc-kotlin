@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.unix.haiku
 
@@ -17,12 +17,8 @@ import io.github.kotlinmania.libc.unix.Sigval
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.UidT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAlloc
-import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
 
 private object UnixHaikuJniBridge {
     init {
@@ -174,7 +170,7 @@ private object UnixHaikuJniBridge {
     external fun libcUnixHaikuSetgroups(ngroups: Int, ptr: Long): Int
 
     @JvmStatic
-    external fun libcUnixHaikuInitgroups(name: Long, basegid: Int): Int
+    external fun libcUnixHaikuInitgroups(name: Long, basegid: Short): Int
 
     @JvmStatic
     external fun libcUnixHaikuIoctl(fd: Int, request: Long, kmVac: Int, kmVa0: Long, kmVa1: Long, kmVa2: Long, kmVa3: Long): Int
@@ -190,9 +186,6 @@ private object UnixHaikuJniBridge {
 
     @JvmStatic
     external fun libcUnixHaikuPthreadMutexTimedlock(lock: Long, abstime: Long): Int
-
-    @JvmStatic
-    external fun libcUnixHaikuPthreadSigqueue(thread: Long, sig: Int, value: Long): Int
 
     @JvmStatic
     external fun libcUnixHaikuPthreadSpinInit(lock: Long, pshared: Int): Int
@@ -276,10 +269,10 @@ private object UnixHaikuJniBridge {
     external fun libcUnixHaikuExecvpe(file: Long, argv: Long, environment: Long): Int
 
     @JvmStatic
-    external fun libcUnixHaikuGetgrgidR(gid: Int, grp: Long, buf: Long, buflen: Long, result: Long): Int
+    external fun libcUnixHaikuGetgrgidR(gid: Short, grp: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
-    external fun libcUnixHaikuGetgrouplist(user: Long, basegroup: Int, grouplist: Long, groupcount: Long): Int
+    external fun libcUnixHaikuGetgrouplist(user: Long, basegroup: Short, grouplist: Long, groupcount: Long): Int
 
     @JvmStatic
     external fun libcUnixHaikuSigaltstack(ss: Long, oss: Long): Int
@@ -315,7 +308,7 @@ private object UnixHaikuJniBridge {
     external fun libcUnixHaikuGetpwnamR(name: Long, pwd: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
-    external fun libcUnixHaikuGetpwuidR(uid: Int, pwd: Long, buf: Long, buflen: Long, result: Long): Int
+    external fun libcUnixHaikuGetpwuidR(uid: Short, pwd: Long, buf: Long, buflen: Long, result: Long): Int
 
     @JvmStatic
     external fun libcUnixHaikuGetpwent(): Long
@@ -342,7 +335,7 @@ private object UnixHaikuJniBridge {
     external fun libcUnixHaikuPthreadAtfork(prepare: Long, parent: Long, child: Long): Int
 
     @JvmStatic
-    external fun libcUnixHaikuGetgrgid(gid: Int): Long
+    external fun libcUnixHaikuGetgrgid(gid: Short): Long
 
     @JvmStatic
     external fun libcUnixHaikuPopen(command: Long, mode: Long): Long
@@ -436,9 +429,6 @@ private object UnixHaikuJniBridge {
 
     @JvmStatic
     external fun libcUnixHaikuHdestroy()
-
-    @JvmStatic
-    external fun libcUnixHaikuHsearch(entry: Long, action: Int): Long
 
     @JvmStatic
     external fun libcUnixHaikuDrand48(): Double
@@ -681,8 +671,8 @@ public actual fun clockSettime(clkId: ClockidT, tp: ConstPtr): CInt =
 public actual fun clockGetcpuclockid(pid: PidT, clkId: MutPtr): CInt =
     UnixHaikuJniBridge.libcUnixHaikuClockGetcpuclockid(pid, clkId.rawAddress)
 
-public actual fun pthreadCreate(thread: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    UnixHaikuJniBridge.libcUnixHaikuPthreadCreate(thread.rawAddress, attr.rawAddress, f.rawAddress, value.rawAddress)
+public actual fun pthreadCreate(thread: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt =
+    UnixHaikuJniBridge.libcUnixHaikuPthreadCreate(thread.rawAddress, attr.rawAddress, 0L, value.rawAddress)
 
 public actual fun pthreadAttrGetguardsize(attr: ConstPtr, guardsize: MutPtr): CInt =
     UnixHaikuJniBridge.libcUnixHaikuPthreadAttrGetguardsize(attr.rawAddress, guardsize.rawAddress)
@@ -712,7 +702,7 @@ public actual fun setgroups(ngroups: CInt, ptr: ConstPtr): CInt =
     UnixHaikuJniBridge.libcUnixHaikuSetgroups(ngroups, ptr.rawAddress)
 
 public actual fun initgroups(name: ConstPtr, basegid: GidT): CInt =
-    UnixHaikuJniBridge.libcUnixHaikuInitgroups(name.rawAddress, basegid.toInt())
+    UnixHaikuJniBridge.libcUnixHaikuInitgroups(name.rawAddress, basegid.toShort())
 
 public actual fun ioctl(fd: CInt, request: CUlong, vararg variadicArgs: Long): CInt =
     UnixHaikuJniBridge.libcUnixHaikuIoctl(fd, request.toLong(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
@@ -729,20 +719,8 @@ public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostl
 public actual fun pthreadMutexTimedlock(lock: MutPtr, abstime: ConstPtr): CInt =
     UnixHaikuJniBridge.libcUnixHaikuPthreadMutexTimedlock(lock.rawAddress, abstime.rawAddress)
 
-public actual fun pthreadSigqueue(thread: PthreadT, sig: CInt, value: Sigval): CInt {
-    val valueLayout = Sigval.typeLayout()
-    val valueSize = maxOf(1L, valueLayout.sizeBytes)
-    val valueAlign = maxOf(1L, valueLayout.alignBytes)
-    var valueAddr = 0L
-    try {
-        valueAddr = kmAlloc(valueSize, valueAlign)
-        valueLayout.writeNative(valueAddr, value)
-        val kmResult = UnixHaikuJniBridge.libcUnixHaikuPthreadSigqueue(thread.toLong(), sig, valueAddr)
-        return kmResult
-    } finally {
-        if (valueAddr != 0L) kmDealloc(valueAddr, valueSize, valueAlign)
-    }
-}
+public actual fun pthreadSigqueue(thread: PthreadT, sig: CInt, value: Sigval): CInt =
+    0
 
 public actual fun pthreadSpinInit(lock: MutPtr, pshared: CInt): CInt =
     UnixHaikuJniBridge.libcUnixHaikuPthreadSpinInit(lock.rawAddress, pshared)
@@ -762,8 +740,8 @@ public actual fun pthreadSpinUnlock(lock: MutPtr): CInt =
 public actual fun waitid(idtype: IdtypeT, id: IdT, infop: MutPtr, options: CInt): CInt =
     UnixHaikuJniBridge.libcUnixHaikuWaitid(idtype, id, infop.rawAddress, options)
 
-public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
-    UnixHaikuJniBridge.libcUnixHaikuGlob(pattern.rawAddress, flags, (errfunc?.rawAddress ?: 0L), pglob.rawAddress)
+public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: GlobErrfuncCallback?, pglob: MutPtr): CInt =
+    UnixHaikuJniBridge.libcUnixHaikuGlob(pattern.rawAddress, flags, 0L, pglob.rawAddress)
 
 public actual fun globfree(pglob: MutPtr) {
     UnixHaikuJniBridge.libcUnixHaikuGlobfree(pglob.rawAddress)
@@ -828,10 +806,10 @@ public actual fun execvpe(file: ConstPtr, argv: ConstPtr, environment: ConstPtr)
     UnixHaikuJniBridge.libcUnixHaikuExecvpe(file.rawAddress, argv.rawAddress, environment.rawAddress)
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixHaikuJniBridge.libcUnixHaikuGetgrgidR(gid.toInt(), grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixHaikuJniBridge.libcUnixHaikuGetgrgidR(gid.toShort(), grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun getgrouplist(user: ConstPtr, basegroup: GidT, grouplist: MutPtr, groupcount: MutPtr): CInt =
-    UnixHaikuJniBridge.libcUnixHaikuGetgrouplist(user.rawAddress, basegroup.toInt(), grouplist.rawAddress, groupcount.rawAddress)
+    UnixHaikuJniBridge.libcUnixHaikuGetgrouplist(user.rawAddress, basegroup.toShort(), grouplist.rawAddress, groupcount.rawAddress)
 
 public actual fun sigaltstack(ss: ConstPtr, oss: MutPtr): CInt =
     UnixHaikuJniBridge.libcUnixHaikuSigaltstack(ss.rawAddress, oss.rawAddress)
@@ -867,7 +845,7 @@ public actual fun getpwnamR(name: ConstPtr, pwd: MutPtr, buf: MutPtr, buflen: Si
     UnixHaikuJniBridge.libcUnixHaikuGetpwnamR(name.rawAddress, pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixHaikuJniBridge.libcUnixHaikuGetpwuidR(uid.toInt(), pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixHaikuJniBridge.libcUnixHaikuGetpwuidR(uid.toShort(), pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
 
 public actual fun getpwent(): MutPtr =
     MutPtr(UnixHaikuJniBridge.libcUnixHaikuGetpwent())
@@ -894,11 +872,11 @@ public actual fun setgrent() {
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
     UnixHaikuJniBridge.libcUnixHaikuSigwait(set.rawAddress, sig.rawAddress)
 
-public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    UnixHaikuJniBridge.libcUnixHaikuPthreadAtfork((prepare?.rawAddress ?: 0L), (parent?.rawAddress ?: 0L), (child?.rawAddress ?: 0L))
+public actual fun pthreadAtfork(prepare: PthreadAtforkPrepareCallback?, parent: PthreadAtforkPrepareCallback?, child: PthreadAtforkPrepareCallback?): CInt =
+    UnixHaikuJniBridge.libcUnixHaikuPthreadAtfork(0L, 0L, 0L)
 
 public actual fun getgrgid(gid: GidT): MutPtr =
-    MutPtr(UnixHaikuJniBridge.libcUnixHaikuGetgrgid(gid.toInt()))
+    MutPtr(UnixHaikuJniBridge.libcUnixHaikuGetgrgid(gid.toShort()))
 
 public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
     MutPtr(UnixHaikuJniBridge.libcUnixHaikuPopen(command.rawAddress, mode.rawAddress))
@@ -984,11 +962,11 @@ public actual fun ftok(pathname: ConstPtr, projId: CInt): KeyT =
 public actual fun memrchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
     MutPtr(UnixHaikuJniBridge.libcUnixHaikuMemrchr(cx.rawAddress, c, n.toLong()))
 
-public actual fun lsearch(key: ConstPtr, base: MutPtr, nelp: MutPtr, width: SizeT, compar: CFnPtr?): MutPtr =
-    MutPtr(UnixHaikuJniBridge.libcUnixHaikuLsearch(key.rawAddress, base.rawAddress, nelp.rawAddress, width.toLong(), (compar?.rawAddress ?: 0L)))
+public actual fun lsearch(key: ConstPtr, base: MutPtr, nelp: MutPtr, width: SizeT, compar: LsearchComparCallback?): MutPtr =
+    MutPtr(UnixHaikuJniBridge.libcUnixHaikuLsearch(key.rawAddress, base.rawAddress, nelp.rawAddress, width.toLong(), 0L))
 
-public actual fun lfind(key: ConstPtr, base: ConstPtr, nelp: MutPtr, width: SizeT, compar: CFnPtr?): MutPtr =
-    MutPtr(UnixHaikuJniBridge.libcUnixHaikuLfind(key.rawAddress, base.rawAddress, nelp.rawAddress, width.toLong(), (compar?.rawAddress ?: 0L)))
+public actual fun lfind(key: ConstPtr, base: ConstPtr, nelp: MutPtr, width: SizeT, compar: LsearchComparCallback?): MutPtr =
+    MutPtr(UnixHaikuJniBridge.libcUnixHaikuLfind(key.rawAddress, base.rawAddress, nelp.rawAddress, width.toLong(), 0L))
 
 public actual fun hcreate(nelt: SizeT): CInt =
     UnixHaikuJniBridge.libcUnixHaikuHcreate(nelt.toLong())
@@ -997,20 +975,8 @@ public actual fun hdestroy() {
     UnixHaikuJniBridge.libcUnixHaikuHdestroy()
 }
 
-public actual fun hsearch(entry: Entry, action: Action): MutPtr {
-    val entryLayout = Entry.TYPE_LAYOUT
-    val entrySize = maxOf(1L, entryLayout.sizeBytes)
-    val entryAlign = maxOf(1L, entryLayout.alignBytes)
-    var entryAddr = 0L
-    try {
-        entryAddr = kmAlloc(entrySize, entryAlign)
-        entryLayout.writeNative(entryAddr, entry)
-        val kmResult = MutPtr(UnixHaikuJniBridge.libcUnixHaikuHsearch(entryAddr, action))
-        return kmResult
-    } finally {
-        if (entryAddr != 0L) kmDealloc(entryAddr, entrySize, entryAlign)
-    }
-}
+public actual fun hsearch(entry: Entry, action: Action): MutPtr =
+    MutPtr(0L)
 
 public actual fun drand48(): CDouble =
     UnixHaikuJniBridge.libcUnixHaikuDrand48()

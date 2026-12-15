@@ -78,7 +78,7 @@ int32_t libcNewBioniclibcSysSocketSendmmsg(int32_t sockfd, void* msgvec, uint32_
     return -1;
 }
 
-int64_t libcNewBioniclibcSysSocketRecvfrom(int32_t arg0Socket, void* buf, uint64_t len, int32_t flags, void* addr, void* addrlen) {
-    return (int64_t)recvfrom(arg0Socket, buf, len, flags, addr, addrlen);
+int32_t libcNewBioniclibcSysSocketRecvfrom(int32_t arg0Socket, void* buf, uint64_t len, int32_t flags, void* addr, void* addrlen) {
+    return (int32_t)recvfrom(arg0Socket, buf, len, flags, addr, addrlen);
 }
 

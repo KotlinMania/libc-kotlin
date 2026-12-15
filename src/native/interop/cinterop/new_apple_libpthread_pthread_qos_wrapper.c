@@ -18,34 +18,6 @@
 #endif
 #endif
 
-int32_t libcNewAppleLibpthreadPthreadQosPthreadAttrSetQosClassNp(void* attr, uint32_t arg1Class, int32_t priority) {
-    typedef int32_t (*km_fn_t)(void*, uint32_t, int32_t);
-    static km_fn_t km_fn_ptr = NULL;
-#ifdef _WIN32
-    if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "pthread_attr_set_qos_class_np");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_pthread_attr_set_qos_class_np");
-        if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "pthread_attr_set_qos_class_np");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_pthread_attr_set_qos_class_np");
-        }
-    }
-#else
-    if (km_fn_ptr == NULL) {
-        km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "pthread_attr_set_qos_class_np");
-    }
-#endif
-    if (km_fn_ptr != NULL) {
-        return km_fn_ptr(attr, arg1Class, priority);
-    }
-    errno = ENOSYS;
-    return ENOSYS;
-}
-
 int32_t libcNewAppleLibpthreadPthreadQosPthreadAttrGetQosClassNp(void* attr, void* arg1Class, void* priority) {
     typedef int32_t (*km_fn_t)(void*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
@@ -74,36 +46,8 @@ int32_t libcNewAppleLibpthreadPthreadQosPthreadAttrGetQosClassNp(void* attr, voi
     return ENOSYS;
 }
 
-int32_t libcNewAppleLibpthreadPthreadQosPthreadSetQosClassSelfNp(uint32_t arg0Class, int32_t priority) {
-    typedef int32_t (*km_fn_t)(uint32_t, int32_t);
-    static km_fn_t km_fn_ptr = NULL;
-#ifdef _WIN32
-    if (km_fn_ptr == NULL) {
-        HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
-        if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-        if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "pthread_set_qos_class_self_np");
-        if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_pthread_set_qos_class_self_np");
-        if (km_fn_ptr == NULL) {
-            HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
-            if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-            if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "pthread_set_qos_class_self_np");
-            if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_pthread_set_qos_class_self_np");
-        }
-    }
-#else
-    if (km_fn_ptr == NULL) {
-        km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "pthread_set_qos_class_self_np");
-    }
-#endif
-    if (km_fn_ptr != NULL) {
-        return km_fn_ptr(arg0Class, priority);
-    }
-    errno = ENOSYS;
-    return ENOSYS;
-}
-
-int32_t libcNewAppleLibpthreadPthreadQosPthreadGetQosClassNp(uint64_t thread, void* arg1Class, void* priority) {
-    typedef int32_t (*km_fn_t)(uint64_t, void*, void*);
+int32_t libcNewAppleLibpthreadPthreadQosPthreadGetQosClassNp(void* thread, void* arg1Class, void* priority) {
+    typedef int32_t (*km_fn_t)(void*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

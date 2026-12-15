@@ -1,7 +1,8 @@
-@file:OptIn(ExperimentalForeignApi::class, ExperimentalUnsignedTypes::class)
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.ExperimentalUnsignedTypes::class)
 
 package io.github.kotlinmania.libc.fuchsia
 
+import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CDouble
 import io.github.kotlinmania.libc.CFloat
 import io.github.kotlinmania.libc.CInt
@@ -512,14 +513,9 @@ import io.github.kotlinmania.libc.fuchsia.cinterop.libcFuchsiaWcstombs
 import io.github.kotlinmania.libc.fuchsia.cinterop.libcFuchsiaWmemchr
 import io.github.kotlinmania.libc.fuchsia.cinterop.libcFuchsiaWrite
 import io.github.kotlinmania.libc.fuchsia.cinterop.libcFuchsiaWritev
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
-import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
 import kotlinx.cinterop.ByteVar
-import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
@@ -694,16 +690,16 @@ public actual fun free(p: MutPtr) {
 
 public actual fun abort(): Nothing {
     libcFuchsiaAbort()
-    kmAbort()
+    error("Unreachable noreturn C function abort")
 }
 
 public actual fun exit(status: CInt): Nothing {
     libcFuchsiaExit(status)
-    kmAbort()
+    error("Unreachable noreturn C function exit")
 }
 
-public actual fun atexit(cb: CFnPtr): CInt =
-    libcFuchsiaAtexit(cb.rawAddress.toCPointer<ByteVar>())
+public actual fun atexit(cb: SigactionSaRestorerCallback): CInt =
+    libcFuchsiaAtexit(0L.toCPointer<ByteVar>())
 
 public actual fun system(s: ConstPtr): CInt =
     libcFuchsiaSystem(s.rawAddress.toCPointer<ByteVar>())
@@ -1179,14 +1175,14 @@ public actual fun times(buf: MutPtr): ClockT =
     libcFuchsiaTimes(buf.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadSelf(): PthreadT =
-    libcFuchsiaPthreadSelf()
+    (libcFuchsiaPthreadSelf()?.toLong() ?: 0L).toULong()
 
 public actual fun pthreadJoin(native: PthreadT, value: MutPtr): CInt =
-    libcFuchsiaPthreadJoin(native, value.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadJoin(native.toLong().toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadExit(value: MutPtr): Nothing {
     libcFuchsiaPthreadExit(value.rawAddress.toCPointer<ByteVar>())
-    kmAbort()
+    error("Unreachable noreturn C function pthreadExit")
 }
 
 public actual fun pthreadAttrInit(attr: MutPtr): CInt =
@@ -1205,13 +1201,13 @@ public actual fun pthreadAttrSetdetachstate(attr: MutPtr, state: CInt): CInt =
     libcFuchsiaPthreadAttrSetdetachstate(attr.rawAddress.toCPointer<ByteVar>(), state)
 
 public actual fun pthreadDetach(thread: PthreadT): CInt =
-    libcFuchsiaPthreadDetach(thread)
+    libcFuchsiaPthreadDetach(thread.toLong().toCPointer<ByteVar>())
 
 public actual fun schedYield(): CInt =
     libcFuchsiaSchedYield()
 
-public actual fun pthreadKeyCreate(key: MutPtr, dtor: CFnPtr?): CInt =
-    libcFuchsiaPthreadKeyCreate(key.rawAddress.toCPointer<ByteVar>(), (dtor?.rawAddress ?: 0L).toCPointer<ByteVar>())
+public actual fun pthreadKeyCreate(key: MutPtr, dtor: PthreadKeyCreateDtorCallback?): CInt =
+    libcFuchsiaPthreadKeyCreate(key.rawAddress.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>())
 
 public actual fun pthreadKeyDelete(key: PthreadKeyT): CInt =
     libcFuchsiaPthreadKeyDelete(key)
@@ -1298,10 +1294,10 @@ public actual fun pthreadRwlockattrDestroy(attr: MutPtr): CInt =
     libcFuchsiaPthreadRwlockattrDestroy(attr.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadGetnameNp(thread: PthreadT, name: MutPtr, len: SizeT): CInt =
-    libcFuchsiaPthreadGetnameNp(thread, name.rawAddress.toCPointer<ByteVar>(), len)
+    libcFuchsiaPthreadGetnameNp(thread.toLong().toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), len)
 
 public actual fun pthreadSetnameNp(thread: PthreadT, name: ConstPtr): CInt =
-    libcFuchsiaPthreadSetnameNp(thread, name.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadSetnameNp(thread.toLong().toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>())
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
     libcFuchsiaStrerrorR(errnum, buf.rawAddress.toCPointer<ByteVar>(), buflen)
@@ -1564,7 +1560,7 @@ public actual fun dirfd(dirp: MutPtr): CInt =
     libcFuchsiaDirfd(dirp.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadGetattrNp(native: PthreadT, attr: MutPtr): CInt =
-    libcFuchsiaPthreadGetattrNp(native, attr.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadGetattrNp(native.toLong().toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadAttrGetstack(attr: ConstPtr, stackaddr: MutPtr, stacksize: MutPtr): CInt =
     libcFuchsiaPthreadAttrGetstack(attr.rawAddress.toCPointer<ByteVar>(), stackaddr.rawAddress.toCPointer<ByteVar>(), stacksize.rawAddress.toCPointer<ByteVar>())
@@ -1808,8 +1804,8 @@ public actual fun freeifaddrs(ifa: MutPtr) {
     libcFuchsiaFreeifaddrs(ifa.rawAddress.toCPointer<ByteVar>())
 }
 
-public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
-    libcFuchsiaGlob(pattern.rawAddress.toCPointer<ByteVar>(), flags, (errfunc?.rawAddress ?: 0L).toCPointer<ByteVar>(), pglob.rawAddress.toCPointer<ByteVar>())
+public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: GlobErrfuncCallback?, pglob: MutPtr): CInt =
+    libcFuchsiaGlob(pattern.rawAddress.toCPointer<ByteVar>(), flags, 0L.toCPointer<ByteVar>(), pglob.rawAddress.toCPointer<ByteVar>())
 
 public actual fun globfree(pglob: MutPtr) {
     libcFuchsiaGlobfree(pglob.rawAddress.toCPointer<ByteVar>())
@@ -1940,8 +1936,8 @@ public actual fun ppoll(fds: MutPtr, nfds: NfdsT, timeout: ConstPtr, sigmask: Co
 public actual fun pthreadMutexTimedlock(lock: MutPtr, abstime: ConstPtr): CInt =
     libcFuchsiaPthreadMutexTimedlock(lock.rawAddress.toCPointer<ByteVar>(), abstime.rawAddress.toCPointer<ByteVar>())
 
-public actual fun clone(cb: CFnPtr, childStack: MutPtr, flags: CInt, arg: MutPtr, vararg variadicArgs: Long): CInt =
-    libcFuchsiaClone(cb.rawAddress.toCPointer<ByteVar>(), childStack.rawAddress.toCPointer<ByteVar>(), flags, arg.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+public actual fun clone(cb: CloneCbCallback, childStack: MutPtr, flags: CInt, arg: MutPtr, vararg variadicArgs: Long): CInt =
+    libcFuchsiaClone(0L.toCPointer<ByteVar>(), childStack.rawAddress.toCPointer<ByteVar>(), flags, arg.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
 
 public actual fun schedGetscheduler(pid: PidT): CInt =
     libcFuchsiaSchedGetscheduler(pid)
@@ -2001,10 +1997,10 @@ public actual fun getgrnam(name: ConstPtr): MutPtr =
     MutPtr(libcFuchsiaGetgrnam(name.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun pthreadCancel(thread: PthreadT): CInt =
-    libcFuchsiaPthreadCancel(thread)
+    libcFuchsiaPthreadCancel(thread.toLong().toCPointer<ByteVar>())
 
 public actual fun pthreadKill(thread: PthreadT, sig: CInt): CInt =
-    libcFuchsiaPthreadKill(thread, sig)
+    libcFuchsiaPthreadKill(thread.toLong().toCPointer<ByteVar>(), sig)
 
 public actual fun semUnlink(name: ConstPtr): CInt =
     libcFuchsiaSemUnlink(name.rawAddress.toCPointer<ByteVar>())
@@ -2021,8 +2017,8 @@ public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
     libcFuchsiaSigwait(set.rawAddress.toCPointer<ByteVar>(), sig.rawAddress.toCPointer<ByteVar>())
 
-public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    libcFuchsiaPthreadAtfork((prepare?.rawAddress ?: 0L).toCPointer<ByteVar>(), (parent?.rawAddress ?: 0L).toCPointer<ByteVar>(), (child?.rawAddress ?: 0L).toCPointer<ByteVar>())
+public actual fun pthreadAtfork(prepare: SigactionSaRestorerCallback?, parent: SigactionSaRestorerCallback?, child: SigactionSaRestorerCallback?): CInt =
+    libcFuchsiaPthreadAtfork(0L.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>())
 
 public actual fun getgrgid(gid: GidT): MutPtr =
     MutPtr(libcFuchsiaGetgrgid(gid)?.toLong() ?: 0L)
@@ -2047,8 +2043,8 @@ public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
 public actual fun faccessat(dirfd: CInt, pathname: ConstPtr, mode: CInt, flags: CInt): CInt =
     libcFuchsiaFaccessat(dirfd, pathname.rawAddress.toCPointer<ByteVar>(), mode, flags)
 
-public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    libcFuchsiaPthreadCreate(native.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), f.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
+public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt =
+    libcFuchsiaPthreadCreate(native.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), 0L.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
 
-public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
-    libcFuchsiaDlIteratePhdr((callback?.rawAddress ?: 0L).toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>())
+public actual fun dlIteratePhdr(callback: DlIteratePhdrCallbackCallback?, data: MutPtr): CInt =
+    libcFuchsiaDlIteratePhdr(0L.toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>())

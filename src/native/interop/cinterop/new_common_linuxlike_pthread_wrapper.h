@@ -9,11 +9,11 @@
 extern "C" {
 #endif
 
-int32_t libcNewCommonLinuxlikePthreadPthreadGetaffinityNp(uint64_t thread, uint64_t cpusetsize, void* cpuset);
-int32_t libcNewCommonLinuxlikePthreadPthreadGetattrNp(uint64_t native, void* attr);
-int32_t libcNewCommonLinuxlikePthreadPthreadGetnameNp(uint64_t thread, char* name, uint64_t len);
-int32_t libcNewCommonLinuxlikePthreadPthreadSetaffinityNp(uint64_t thread, uint64_t cpusetsize, void* cpuset);
-int32_t libcNewCommonLinuxlikePthreadPthreadSetnameNp(uint64_t thread, const char* name);
+int32_t libcNewCommonLinuxlikePthreadPthreadGetaffinityNp(void* thread, uint64_t cpusetsize, void* cpuset);
+int32_t libcNewCommonLinuxlikePthreadPthreadGetattrNp(void* native, void* attr);
+int32_t libcNewCommonLinuxlikePthreadPthreadGetnameNp(void* thread, char* name, uint64_t len);
+int32_t libcNewCommonLinuxlikePthreadPthreadSetaffinityNp(void* thread, uint64_t cpusetsize, void* cpuset);
+int32_t libcNewCommonLinuxlikePthreadPthreadSetnameNp(void* thread, const char* name);
 
 #ifdef __cplusplus
 }

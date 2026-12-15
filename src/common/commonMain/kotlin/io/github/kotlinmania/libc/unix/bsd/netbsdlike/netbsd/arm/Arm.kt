@@ -132,4 +132,4 @@ public val REG_LR: CInt = REG_R14
 
 public val REG_PC: CInt = REG_R15
 
-public val ALIGNBYTES: Int = sizeOf<CLonglong>(typeLayoutT = PrimitiveLayouts.I64) - 1
+internal val ALIGNBYTES: Int = sizeOf<CLonglong>(typeLayoutT = PrimitiveLayouts.I64) - 1

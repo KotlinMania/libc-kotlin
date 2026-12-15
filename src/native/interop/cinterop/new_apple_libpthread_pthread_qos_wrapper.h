@@ -9,10 +9,8 @@
 extern "C" {
 #endif
 
-int32_t libcNewAppleLibpthreadPthreadQosPthreadAttrSetQosClassNp(void* attr, uint32_t arg1Class, int32_t priority);
 int32_t libcNewAppleLibpthreadPthreadQosPthreadAttrGetQosClassNp(void* attr, void* arg1Class, void* priority);
-int32_t libcNewAppleLibpthreadPthreadQosPthreadSetQosClassSelfNp(uint32_t arg0Class, int32_t priority);
-int32_t libcNewAppleLibpthreadPthreadQosPthreadGetQosClassNp(uint64_t thread, void* arg1Class, void* priority);
+int32_t libcNewAppleLibpthreadPthreadQosPthreadGetQosClassNp(void* thread, void* arg1Class, void* priority);
 
 #ifdef __cplusplus
 }

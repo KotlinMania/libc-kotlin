@@ -8,9 +8,12 @@ import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.newlib.ClockidT
 import io.github.kotlinmania.libc.unix.newlib.PthreadT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+
+public fun interface PthreadCreateFCallback {
+    public operator fun invoke(arg0: MutPtr): MutPtr
+}
 
 // Horizon OS works doesn't or can't hold any of this information
 public fun wifstopped(status: CInt): Boolean = false
@@ -29,7 +32,7 @@ public fun wexitstatus(status: CInt): CInt = 0
 
 public fun wcoredump(status: CInt): Boolean = false
 
-public expect fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt
+public expect fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: PthreadCreateFCallback, value: MutPtr): CInt
 
 public expect fun pthreadAttrGetschedparam(attr: ConstPtr, param: MutPtr): CInt
 

@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmInterop::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.wasm.ExperimentalWasmInterop::class)
 
 package io.github.kotlinmania.libc.new.qurt.dlfcn
 
@@ -7,27 +7,15 @@ import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
-@kotlin.wasm.WasmImport("libc", "libcNewQurtDlfcnDlopen")
-private external fun wasiLibcNewQurtDlfcnDlopen(p0: Int, p1: Int): Int
-
+// The host must provide the C companion wrapper exports in import module libc.
 public actual fun dlopen(filename: ConstPtr, flag: CInt): MutPtr =
-    MutPtr(wasiLibcNewQurtDlfcnDlopen(filename.rawAddress.toInt(), flag).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtDlfcnDlclose")
-private external fun wasiLibcNewQurtDlfcnDlclose(p0: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtDlfcnDlopen")
 
 public actual fun dlclose(handle: MutPtr): CInt =
-    wasiLibcNewQurtDlfcnDlclose(handle.rawAddress.toInt())
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtDlfcnDlsym")
-private external fun wasiLibcNewQurtDlfcnDlsym(p0: Int, p1: Int): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtDlfcnDlclose")
 
 public actual fun dlsym(handle: MutPtr, symbol: ConstPtr): MutPtr =
-    MutPtr(wasiLibcNewQurtDlfcnDlsym(handle.rawAddress.toInt(), symbol.rawAddress.toInt()).toUInt().toLong())
-
-@kotlin.wasm.WasmImport("libc", "libcNewQurtDlfcnDlerror")
-private external fun wasiLibcNewQurtDlfcnDlerror(): Int
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtDlfcnDlsym")
 
 public actual fun dlerror(): MutPtr =
-    MutPtr(wasiLibcNewQurtDlfcnDlerror().toUInt().toLong())
+    throw UnsupportedOperationException("WasmWasi FFI requires a host memory/callback/aggregate or variadic ABI adapter for libcNewQurtDlfcnDlerror")

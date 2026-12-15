@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalWasmJsInterop::class)
+@file:OptIn(kotlin.ExperimentalUnsignedTypes::class, kotlin.js.ExperimentalWasmJsInterop::class)
 
 package io.github.kotlinmania.libc.new.qurt.pthread
 
@@ -8,248 +8,250 @@ import io.github.kotlinmania.libc.new.qurt.ClockidT
 import io.github.kotlinmania.libc.new.qurt.PthreadKeyT
 import io.github.kotlinmania.libc.new.qurt.PthreadT
 import io.github.kotlinmania.libc.new.qurt.SizeT
-import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
-private external fun loadNewQurtPthreadNapiAddon(): JsAny?
+@JsFun("() => { if (typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc !== null; if (typeof process === 'undefined' || !process.versions || !process.versions.node) { globalThis.__km_napi_libc = null; return false; } var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) { globalThis.__km_napi_libc = null; return false; } try { globalThis.__km_napi_libc = req('@kotlinmania/libc-native-bindings'); return true; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { globalThis.__km_napi_libc = req(c); return true; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } globalThis.__km_napi_libc = null; return false; }")
+private external fun initNewQurtPthreadNapiAddon(): Boolean
 
-private val newQurtPthreadNapiAddon: JsAny? = loadNewQurtPthreadNapiAddon()
+private val newQurtPthreadNapiAvailable: Boolean = initNewQurtPthreadNapiAddon()
 
-@JsFun("(addon, p0, p1, p2, p3) => addon.libcNewQurtPthreadPthreadCreate(p0, p1, p2, p3)")
-private external fun wasmLibcNewQurtPthreadPthreadCreate(addon: JsAny?, p0: String, p1: String, p2: String, p3: String): Int
+@JsFun("(p0, p1, p2, p3) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadCreate(p0, p1, p2, p3)")
+private external fun wasmLibcNewQurtPthreadPthreadCreate(p0: String, p1: String, p2: String, p3: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcNewQurtPthreadPthreadJoin(p0, p1)")
-private external fun wasmLibcNewQurtPthreadPthreadJoin(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadJoin(p0, p1)")
+private external fun wasmLibcNewQurtPthreadPthreadJoin(p0: String, p1: String): Int
 
-@JsFun("(addon, p0) => addon.libcNewQurtPthreadPthreadDetach(p0)")
-private external fun wasmLibcNewQurtPthreadPthreadDetach(addon: JsAny?, p0: Int): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadDetach(p0)")
+private external fun wasmLibcNewQurtPthreadPthreadDetach(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcNewQurtPthreadPthreadExit(p0)")
-private external fun wasmLibcNewQurtPthreadPthreadExit(addon: JsAny?, p0: String)
+@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadExit(p0)")
+private external fun wasmLibcNewQurtPthreadPthreadExit(p0: String)
 
-@JsFun("(addon) => addon.libcNewQurtPthreadPthreadSelf()")
-private external fun wasmLibcNewQurtPthreadPthreadSelf(addon: JsAny?): Int
+@JsFun("() => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadSelf()")
+private external fun wasmLibcNewQurtPthreadPthreadSelf(): String
 
-@JsFun("(addon, p0, p1) => addon.libcNewQurtPthreadPthreadEqual(p0, p1)")
-private external fun wasmLibcNewQurtPthreadPthreadEqual(addon: JsAny?, p0: Int, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadEqual(p0, p1)")
+private external fun wasmLibcNewQurtPthreadPthreadEqual(p0: String, p1: String): Int
 
-@JsFun("(addon, p0) => addon.libcNewQurtPthreadPthreadAttrInit(p0)")
-private external fun wasmLibcNewQurtPthreadPthreadAttrInit(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadAttrInit(p0)")
+private external fun wasmLibcNewQurtPthreadPthreadAttrInit(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcNewQurtPthreadPthreadAttrDestroy(p0)")
-private external fun wasmLibcNewQurtPthreadPthreadAttrDestroy(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadAttrDestroy(p0)")
+private external fun wasmLibcNewQurtPthreadPthreadAttrDestroy(p0: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcNewQurtPthreadPthreadAttrSetstacksize(p0, p1)")
-private external fun wasmLibcNewQurtPthreadPthreadAttrSetstacksize(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadAttrSetstacksize(p0, p1)")
+private external fun wasmLibcNewQurtPthreadPthreadAttrSetstacksize(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcNewQurtPthreadPthreadAttrGetstacksize(p0, p1)")
-private external fun wasmLibcNewQurtPthreadPthreadAttrGetstacksize(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadAttrGetstacksize(p0, p1)")
+private external fun wasmLibcNewQurtPthreadPthreadAttrGetstacksize(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcNewQurtPthreadPthreadAttrSetdetachstate(p0, p1)")
-private external fun wasmLibcNewQurtPthreadPthreadAttrSetdetachstate(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadAttrSetdetachstate(p0, p1)")
+private external fun wasmLibcNewQurtPthreadPthreadAttrSetdetachstate(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcNewQurtPthreadPthreadAttrGetdetachstate(p0, p1)")
-private external fun wasmLibcNewQurtPthreadPthreadAttrGetdetachstate(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadAttrGetdetachstate(p0, p1)")
+private external fun wasmLibcNewQurtPthreadPthreadAttrGetdetachstate(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcNewQurtPthreadPthreadMutexInit(p0, p1)")
-private external fun wasmLibcNewQurtPthreadPthreadMutexInit(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadMutexInit(p0, p1)")
+private external fun wasmLibcNewQurtPthreadPthreadMutexInit(p0: String, p1: String): Int
 
-@JsFun("(addon, p0) => addon.libcNewQurtPthreadPthreadMutexDestroy(p0)")
-private external fun wasmLibcNewQurtPthreadPthreadMutexDestroy(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadMutexDestroy(p0)")
+private external fun wasmLibcNewQurtPthreadPthreadMutexDestroy(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcNewQurtPthreadPthreadMutexLock(p0)")
-private external fun wasmLibcNewQurtPthreadPthreadMutexLock(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadMutexLock(p0)")
+private external fun wasmLibcNewQurtPthreadPthreadMutexLock(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcNewQurtPthreadPthreadMutexTrylock(p0)")
-private external fun wasmLibcNewQurtPthreadPthreadMutexTrylock(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadMutexTrylock(p0)")
+private external fun wasmLibcNewQurtPthreadPthreadMutexTrylock(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcNewQurtPthreadPthreadMutexUnlock(p0)")
-private external fun wasmLibcNewQurtPthreadPthreadMutexUnlock(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadMutexUnlock(p0)")
+private external fun wasmLibcNewQurtPthreadPthreadMutexUnlock(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcNewQurtPthreadPthreadMutexattrInit(p0)")
-private external fun wasmLibcNewQurtPthreadPthreadMutexattrInit(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadMutexattrInit(p0)")
+private external fun wasmLibcNewQurtPthreadPthreadMutexattrInit(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcNewQurtPthreadPthreadMutexattrDestroy(p0)")
-private external fun wasmLibcNewQurtPthreadPthreadMutexattrDestroy(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadMutexattrDestroy(p0)")
+private external fun wasmLibcNewQurtPthreadPthreadMutexattrDestroy(p0: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcNewQurtPthreadPthreadMutexattrSettype(p0, p1)")
-private external fun wasmLibcNewQurtPthreadPthreadMutexattrSettype(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadMutexattrSettype(p0, p1)")
+private external fun wasmLibcNewQurtPthreadPthreadMutexattrSettype(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcNewQurtPthreadPthreadMutexattrGettype(p0, p1)")
-private external fun wasmLibcNewQurtPthreadPthreadMutexattrGettype(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadMutexattrGettype(p0, p1)")
+private external fun wasmLibcNewQurtPthreadPthreadMutexattrGettype(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcNewQurtPthreadPthreadCondInit(p0, p1)")
-private external fun wasmLibcNewQurtPthreadPthreadCondInit(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadCondInit(p0, p1)")
+private external fun wasmLibcNewQurtPthreadPthreadCondInit(p0: String, p1: String): Int
 
-@JsFun("(addon, p0) => addon.libcNewQurtPthreadPthreadCondDestroy(p0)")
-private external fun wasmLibcNewQurtPthreadPthreadCondDestroy(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadCondDestroy(p0)")
+private external fun wasmLibcNewQurtPthreadPthreadCondDestroy(p0: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcNewQurtPthreadPthreadCondWait(p0, p1)")
-private external fun wasmLibcNewQurtPthreadPthreadCondWait(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadCondWait(p0, p1)")
+private external fun wasmLibcNewQurtPthreadPthreadCondWait(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcNewQurtPthreadPthreadCondTimedwait(p0, p1, p2)")
-private external fun wasmLibcNewQurtPthreadPthreadCondTimedwait(addon: JsAny?, p0: String, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadCondTimedwait(p0, p1, p2)")
+private external fun wasmLibcNewQurtPthreadPthreadCondTimedwait(p0: String, p1: String, p2: String): Int
 
-@JsFun("(addon, p0) => addon.libcNewQurtPthreadPthreadCondSignal(p0)")
-private external fun wasmLibcNewQurtPthreadPthreadCondSignal(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadCondSignal(p0)")
+private external fun wasmLibcNewQurtPthreadPthreadCondSignal(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcNewQurtPthreadPthreadCondBroadcast(p0)")
-private external fun wasmLibcNewQurtPthreadPthreadCondBroadcast(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadCondBroadcast(p0)")
+private external fun wasmLibcNewQurtPthreadPthreadCondBroadcast(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcNewQurtPthreadPthreadCondattrInit(p0)")
-private external fun wasmLibcNewQurtPthreadPthreadCondattrInit(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadCondattrInit(p0)")
+private external fun wasmLibcNewQurtPthreadPthreadCondattrInit(p0: String): Int
 
-@JsFun("(addon, p0) => addon.libcNewQurtPthreadPthreadCondattrDestroy(p0)")
-private external fun wasmLibcNewQurtPthreadPthreadCondattrDestroy(addon: JsAny?, p0: String): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadCondattrDestroy(p0)")
+private external fun wasmLibcNewQurtPthreadPthreadCondattrDestroy(p0: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcNewQurtPthreadPthreadCondattrSetclock(p0, p1)")
-private external fun wasmLibcNewQurtPthreadPthreadCondattrSetclock(addon: JsAny?, p0: String, p1: Int): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadCondattrSetclock(p0, p1)")
+private external fun wasmLibcNewQurtPthreadPthreadCondattrSetclock(p0: String, p1: Int): Int
 
-@JsFun("(addon, p0, p1) => addon.libcNewQurtPthreadPthreadKeyCreate(p0, p1)")
-private external fun wasmLibcNewQurtPthreadPthreadKeyCreate(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadKeyCreate(p0, p1)")
+private external fun wasmLibcNewQurtPthreadPthreadKeyCreate(p0: String, p1: String): Int
 
-@JsFun("(addon, p0) => addon.libcNewQurtPthreadPthreadKeyDelete(p0)")
-private external fun wasmLibcNewQurtPthreadPthreadKeyDelete(addon: JsAny?, p0: Int): Int
+@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadKeyDelete(p0)")
+private external fun wasmLibcNewQurtPthreadPthreadKeyDelete(p0: Int): Int
 
-@JsFun("(addon, p0) => addon.libcNewQurtPthreadPthreadGetspecific(p0)")
-private external fun wasmLibcNewQurtPthreadPthreadGetspecific(addon: JsAny?, p0: Int): String
+@JsFun("(p0) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadGetspecific(p0)")
+private external fun wasmLibcNewQurtPthreadPthreadGetspecific(p0: Int): String
 
-@JsFun("(addon, p0, p1) => addon.libcNewQurtPthreadPthreadSetspecific(p0, p1)")
-private external fun wasmLibcNewQurtPthreadPthreadSetspecific(addon: JsAny?, p0: Int, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadSetspecific(p0, p1)")
+private external fun wasmLibcNewQurtPthreadPthreadSetspecific(p0: Int, p1: String): Int
 
-@JsFun("(addon, p0, p1) => addon.libcNewQurtPthreadPthreadOnce(p0, p1)")
-private external fun wasmLibcNewQurtPthreadPthreadOnce(addon: JsAny?, p0: String, p1: String): Int
+@JsFun("(p0, p1) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadOnce(p0, p1)")
+private external fun wasmLibcNewQurtPthreadPthreadOnce(p0: String, p1: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcNewQurtPthreadPthreadGetnameNp(p0, p1, p2)")
-private external fun wasmLibcNewQurtPthreadPthreadGetnameNp(addon: JsAny?, p0: Int, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadGetnameNp(p0, p1, p2)")
+private external fun wasmLibcNewQurtPthreadPthreadGetnameNp(p0: String, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcNewQurtPthreadPthreadAttrSetaffinityNp(p0, p1, p2)")
-private external fun wasmLibcNewQurtPthreadPthreadAttrSetaffinityNp(addon: JsAny?, p0: String, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadAttrSetaffinityNp(p0, p1, p2)")
+private external fun wasmLibcNewQurtPthreadPthreadAttrSetaffinityNp(p0: String, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcNewQurtPthreadPthreadAttrGetaffinityNp(p0, p1, p2)")
-private external fun wasmLibcNewQurtPthreadPthreadAttrGetaffinityNp(addon: JsAny?, p0: String, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcNewQurtPthreadPthreadAttrGetaffinityNp(p0, p1, p2)")
+private external fun wasmLibcNewQurtPthreadPthreadAttrGetaffinityNp(p0: String, p1: String, p2: String): Int
 
-@JsFun("(addon, p0, p1, p2) => addon.libcNewQurtPthreadPosixMemalign(p0, p1, p2)")
-private external fun wasmLibcNewQurtPthreadPosixMemalign(addon: JsAny?, p0: String, p1: String, p2: String): Int
+@JsFun("(p0, p1, p2) => globalThis.__km_napi_libc.libcNewQurtPthreadPosixMemalign(p0, p1, p2)")
+private external fun wasmLibcNewQurtPthreadPosixMemalign(p0: String, p1: String, p2: String): Int
 
-public actual fun pthreadCreate(thread: MutPtr, attr: ConstPtr, startRoutine: CFnPtr, arg: MutPtr): CInt =
-    wasmLibcNewQurtPthreadPthreadCreate(newQurtPthreadNapiAddon, thread.rawAddress.toString(), attr.rawAddress.toString(), startRoutine.rawAddress.toString(), arg.rawAddress.toString())
+public actual fun pthreadCreate(thread: MutPtr, attr: ConstPtr, startRoutine: PthreadCreateStartRoutineCallback, arg: MutPtr): CInt =
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadCreate(thread.rawAddress.toString(), attr.rawAddress.toString(), 0L.toString(), arg.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadJoin(thread: PthreadT, retval: MutPtr): CInt =
-    wasmLibcNewQurtPthreadPthreadJoin(newQurtPthreadNapiAddon, thread.toInt(), retval.rawAddress.toString())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadJoin(thread.toLong().toString(), retval.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadDetach(thread: PthreadT): CInt =
-    wasmLibcNewQurtPthreadPthreadDetach(newQurtPthreadNapiAddon, thread.toInt())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadDetach(thread.toLong().toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadExit(retval: MutPtr): Nothing {
-    wasmLibcNewQurtPthreadPthreadExit(newQurtPthreadNapiAddon, retval.rawAddress.toString())
-    kmAbort()
+    if (newQurtPthreadNapiAvailable) {
+        wasmLibcNewQurtPthreadPthreadExit(retval.rawAddress.toString())
+    } else {
+        throw UnsupportedOperationException("Native FFI addon is not available")
+    }
+    error("Unreachable noreturn C function pthreadExit")
 }
 
 public actual fun pthreadSelf(): PthreadT =
-    wasmLibcNewQurtPthreadPthreadSelf(newQurtPthreadNapiAddon).toUInt()
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadSelf().toLong().toUInt() else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadEqual(t1: PthreadT, t2: PthreadT): CInt =
-    wasmLibcNewQurtPthreadPthreadEqual(newQurtPthreadNapiAddon, t1.toInt(), t2.toInt())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadEqual(t1.toLong().toString(), t2.toLong().toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadAttrInit(attr: MutPtr): CInt =
-    wasmLibcNewQurtPthreadPthreadAttrInit(newQurtPthreadNapiAddon, attr.rawAddress.toString())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadAttrInit(attr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadAttrDestroy(attr: MutPtr): CInt =
-    wasmLibcNewQurtPthreadPthreadAttrDestroy(newQurtPthreadNapiAddon, attr.rawAddress.toString())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadAttrDestroy(attr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadAttrSetstacksize(attr: MutPtr, stacksize: SizeT): CInt =
-    wasmLibcNewQurtPthreadPthreadAttrSetstacksize(newQurtPthreadNapiAddon, attr.rawAddress.toString(), stacksize.toLong().toString())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadAttrSetstacksize(attr.rawAddress.toString(), stacksize.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadAttrGetstacksize(attr: ConstPtr, stacksize: MutPtr): CInt =
-    wasmLibcNewQurtPthreadPthreadAttrGetstacksize(newQurtPthreadNapiAddon, attr.rawAddress.toString(), stacksize.rawAddress.toString())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadAttrGetstacksize(attr.rawAddress.toString(), stacksize.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadAttrSetdetachstate(attr: MutPtr, detachstate: CInt): CInt =
-    wasmLibcNewQurtPthreadPthreadAttrSetdetachstate(newQurtPthreadNapiAddon, attr.rawAddress.toString(), detachstate)
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadAttrSetdetachstate(attr.rawAddress.toString(), detachstate) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadAttrGetdetachstate(attr: ConstPtr, detachstate: MutPtr): CInt =
-    wasmLibcNewQurtPthreadPthreadAttrGetdetachstate(newQurtPthreadNapiAddon, attr.rawAddress.toString(), detachstate.rawAddress.toString())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadAttrGetdetachstate(attr.rawAddress.toString(), detachstate.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadMutexInit(mutex: MutPtr, attr: ConstPtr): CInt =
-    wasmLibcNewQurtPthreadPthreadMutexInit(newQurtPthreadNapiAddon, mutex.rawAddress.toString(), attr.rawAddress.toString())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadMutexInit(mutex.rawAddress.toString(), attr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadMutexDestroy(mutex: MutPtr): CInt =
-    wasmLibcNewQurtPthreadPthreadMutexDestroy(newQurtPthreadNapiAddon, mutex.rawAddress.toString())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadMutexDestroy(mutex.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadMutexLock(mutex: MutPtr): CInt =
-    wasmLibcNewQurtPthreadPthreadMutexLock(newQurtPthreadNapiAddon, mutex.rawAddress.toString())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadMutexLock(mutex.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadMutexTrylock(mutex: MutPtr): CInt =
-    wasmLibcNewQurtPthreadPthreadMutexTrylock(newQurtPthreadNapiAddon, mutex.rawAddress.toString())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadMutexTrylock(mutex.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadMutexUnlock(mutex: MutPtr): CInt =
-    wasmLibcNewQurtPthreadPthreadMutexUnlock(newQurtPthreadNapiAddon, mutex.rawAddress.toString())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadMutexUnlock(mutex.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadMutexattrInit(attr: MutPtr): CInt =
-    wasmLibcNewQurtPthreadPthreadMutexattrInit(newQurtPthreadNapiAddon, attr.rawAddress.toString())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadMutexattrInit(attr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadMutexattrDestroy(attr: MutPtr): CInt =
-    wasmLibcNewQurtPthreadPthreadMutexattrDestroy(newQurtPthreadNapiAddon, attr.rawAddress.toString())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadMutexattrDestroy(attr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadMutexattrSettype(attr: MutPtr, kind: CInt): CInt =
-    wasmLibcNewQurtPthreadPthreadMutexattrSettype(newQurtPthreadNapiAddon, attr.rawAddress.toString(), kind)
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadMutexattrSettype(attr.rawAddress.toString(), kind) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadMutexattrGettype(attr: ConstPtr, kind: MutPtr): CInt =
-    wasmLibcNewQurtPthreadPthreadMutexattrGettype(newQurtPthreadNapiAddon, attr.rawAddress.toString(), kind.rawAddress.toString())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadMutexattrGettype(attr.rawAddress.toString(), kind.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadCondInit(cond: MutPtr, attr: ConstPtr): CInt =
-    wasmLibcNewQurtPthreadPthreadCondInit(newQurtPthreadNapiAddon, cond.rawAddress.toString(), attr.rawAddress.toString())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadCondInit(cond.rawAddress.toString(), attr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadCondDestroy(cond: MutPtr): CInt =
-    wasmLibcNewQurtPthreadPthreadCondDestroy(newQurtPthreadNapiAddon, cond.rawAddress.toString())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadCondDestroy(cond.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadCondWait(cond: MutPtr, mutex: MutPtr): CInt =
-    wasmLibcNewQurtPthreadPthreadCondWait(newQurtPthreadNapiAddon, cond.rawAddress.toString(), mutex.rawAddress.toString())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadCondWait(cond.rawAddress.toString(), mutex.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadCondTimedwait(cond: MutPtr, mutex: MutPtr, abstime: ConstPtr): CInt =
-    wasmLibcNewQurtPthreadPthreadCondTimedwait(newQurtPthreadNapiAddon, cond.rawAddress.toString(), mutex.rawAddress.toString(), abstime.rawAddress.toString())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadCondTimedwait(cond.rawAddress.toString(), mutex.rawAddress.toString(), abstime.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadCondSignal(cond: MutPtr): CInt =
-    wasmLibcNewQurtPthreadPthreadCondSignal(newQurtPthreadNapiAddon, cond.rawAddress.toString())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadCondSignal(cond.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadCondBroadcast(cond: MutPtr): CInt =
-    wasmLibcNewQurtPthreadPthreadCondBroadcast(newQurtPthreadNapiAddon, cond.rawAddress.toString())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadCondBroadcast(cond.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadCondattrInit(attr: MutPtr): CInt =
-    wasmLibcNewQurtPthreadPthreadCondattrInit(newQurtPthreadNapiAddon, attr.rawAddress.toString())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadCondattrInit(attr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadCondattrDestroy(attr: MutPtr): CInt =
-    wasmLibcNewQurtPthreadPthreadCondattrDestroy(newQurtPthreadNapiAddon, attr.rawAddress.toString())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadCondattrDestroy(attr.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    wasmLibcNewQurtPthreadPthreadCondattrSetclock(newQurtPthreadNapiAddon, attr.rawAddress.toString(), clockId)
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadCondattrSetclock(attr.rawAddress.toString(), clockId) else throw UnsupportedOperationException("Native FFI addon is not available")
 
-public actual fun pthreadKeyCreate(key: MutPtr, destructor: CFnPtr?): CInt =
-    wasmLibcNewQurtPthreadPthreadKeyCreate(newQurtPthreadNapiAddon, key.rawAddress.toString(), (destructor?.rawAddress ?: 0L).toString())
+public actual fun pthreadKeyCreate(key: MutPtr, destructor: PthreadKeyCreateDestructorCallback?): CInt =
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadKeyCreate(key.rawAddress.toString(), 0L.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadKeyDelete(key: PthreadKeyT): CInt =
-    wasmLibcNewQurtPthreadPthreadKeyDelete(newQurtPthreadNapiAddon, key)
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadKeyDelete(key) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadGetspecific(key: PthreadKeyT): MutPtr =
-    MutPtr(wasmLibcNewQurtPthreadPthreadGetspecific(newQurtPthreadNapiAddon, key).toLong())
+    if (newQurtPthreadNapiAvailable) MutPtr(wasmLibcNewQurtPthreadPthreadGetspecific(key).toLong()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadSetspecific(key: PthreadKeyT, value: ConstPtr): CInt =
-    wasmLibcNewQurtPthreadPthreadSetspecific(newQurtPthreadNapiAddon, key, value.rawAddress.toString())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadSetspecific(key, value.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
-public actual fun pthreadOnce(onceControl: MutPtr, initRoutine: CFnPtr): CInt =
-    wasmLibcNewQurtPthreadPthreadOnce(newQurtPthreadNapiAddon, onceControl.rawAddress.toString(), initRoutine.rawAddress.toString())
+public actual fun pthreadOnce(onceControl: MutPtr, initRoutine: PthreadOnceInitRoutineCallback): CInt =
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadOnce(onceControl.rawAddress.toString(), 0L.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadGetnameNp(thread: PthreadT, name: MutPtr, len: SizeT): CInt =
-    wasmLibcNewQurtPthreadPthreadGetnameNp(newQurtPthreadNapiAddon, thread.toInt(), name.rawAddress.toString(), len.toLong().toString())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadGetnameNp(thread.toLong().toString(), name.rawAddress.toString(), len.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadAttrSetaffinityNp(attr: MutPtr, cpusetsize: SizeT, cpuset: ConstPtr): CInt =
-    wasmLibcNewQurtPthreadPthreadAttrSetaffinityNp(newQurtPthreadNapiAddon, attr.rawAddress.toString(), cpusetsize.toLong().toString(), cpuset.rawAddress.toString())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadAttrSetaffinityNp(attr.rawAddress.toString(), cpusetsize.toString(), cpuset.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun pthreadAttrGetaffinityNp(attr: MutPtr, cpusetsize: SizeT, cpuset: MutPtr): CInt =
-    wasmLibcNewQurtPthreadPthreadAttrGetaffinityNp(newQurtPthreadNapiAddon, attr.rawAddress.toString(), cpusetsize.toLong().toString(), cpuset.rawAddress.toString())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPthreadAttrGetaffinityNp(attr.rawAddress.toString(), cpusetsize.toString(), cpuset.rawAddress.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")
 
 public actual fun posixMemalign(memptr: MutPtr, alignment: SizeT, size: SizeT): CInt =
-    wasmLibcNewQurtPthreadPosixMemalign(newQurtPthreadNapiAddon, memptr.rawAddress.toString(), alignment.toLong().toString(), size.toLong().toString())
+    if (newQurtPthreadNapiAvailable) wasmLibcNewQurtPthreadPosixMemalign(memptr.rawAddress.toString(), alignment.toString(), size.toString()) else throw UnsupportedOperationException("Native FFI addon is not available")

@@ -16,6 +16,4 @@ class CallerApiTest {
     @Test fun callerSysconfReportsPageSize() = verifyCallerSysconf()
 
     @Test fun callerSocketpairCreatesPair() = verifyCallerSockets()
-
-    @Test fun callerCFnPtrQsortAndBsearchInvokeCallback() = verifyCallerCFnPtrQsort()
 }

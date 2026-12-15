@@ -86,7 +86,7 @@ public typealias ElfHalf = Elf64Half
 
 public typealias ElfPhdr = Elf64Phdr
 
-public open class Timezone(
+public class Timezone(
     public val handle: Long = -1L,
 ) {
     public val ptr: Long get() = handle
