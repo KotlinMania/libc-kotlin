@@ -3,13 +3,15 @@
 package io.github.kotlinmania.libc.psp
 
 import io.github.kotlinmania.libc.*
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAlloc
 import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toUsize
 
-@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
+@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} try { var nested = req('@kotlinmania/libc-native-bindings/node-libc/index.js'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = nested; return nested; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
 private external fun loadPspNapiAddon(): JsAny?
 
 private val pspNapiAddon: JsAny? = loadPspNapiAddon()
@@ -2551,7 +2553,7 @@ public actual fun sceAudioPollInputEnd(): Int =
 public actual fun sceAtracGetAtracID(uiCodecType: UInt): Int =
     wasmLibcPspSceAtracGetAtracID(pspNapiAddon, uiCodecType.toInt())
 
-public actual fun sceAtracSetDataAndGetID(buf: MutPtr, bufsize: ULong): Int =
+public actual fun sceAtracSetDataAndGetID(buf: MutPtr, bufsize: Usize): Int =
     wasmLibcPspSceAtracSetDataAndGetID(pspNapiAddon, buf.rawAddress.toString(), bufsize.toLong().toString())
 
 public actual fun sceAtracDecodeData(atracId: Int, outSamples: MutPtr, outN: MutPtr, outEnd: MutPtr, outRemainFrame: MutPtr): Int =
@@ -2653,13 +2655,13 @@ public actual fun sceCtrlSetIdleCancelThreshold(idlereset: Int, idleback: Int): 
 public actual fun sceCtrlGetIdleCancelThreshold(idlereset: MutPtr, idleback: MutPtr): Int =
     wasmLibcPspSceCtrlGetIdleCancelThreshold(pspNapiAddon, idlereset.rawAddress.toString(), idleback.rawAddress.toString())
 
-public actual fun sceDisplaySetMode(mode: DisplayMode, width: ULong, height: ULong): UInt =
+public actual fun sceDisplaySetMode(mode: DisplayMode, width: Usize, height: Usize): UInt =
     wasmLibcPspSceDisplaySetMode(pspNapiAddon, mode.toInt(), width.toLong().toString(), height.toLong().toString()).toUInt()
 
 public actual fun sceDisplayGetMode(pmode: MutPtr, pwidth: MutPtr, pheight: MutPtr): Int =
     wasmLibcPspSceDisplayGetMode(pspNapiAddon, pmode.rawAddress.toString(), pwidth.rawAddress.toString(), pheight.rawAddress.toString())
 
-public actual fun sceDisplaySetFrameBuf(topAddr: ConstPtr, bufferWidth: ULong, pixelFormat: DisplayPixelFormat, sync: DisplaySetBufSync): UInt =
+public actual fun sceDisplaySetFrameBuf(topAddr: ConstPtr, bufferWidth: Usize, pixelFormat: DisplayPixelFormat, sync: DisplaySetBufSync): UInt =
     wasmLibcPspSceDisplaySetFrameBuf(pspNapiAddon, topAddr.rawAddress.toString(), bufferWidth.toLong().toString(), pixelFormat.toInt(), sync.toInt()).toUInt()
 
 public actual fun sceDisplayGetFrameBuf(topAddr: MutPtr, bufferWidth: MutPtr, pixelFormat: MutPtr, sync: DisplaySetBufSync): Int =
@@ -2768,11 +2770,11 @@ public actual fun sceKernelGetBlockHeadAddr(blockid: SceUid): MutPtr =
 public actual fun sceKernelFreePartitionMemory(blockid: SceUid): Int =
     wasmLibcPspSceKernelFreePartitionMemory(pspNapiAddon, blockid.value)
 
-public actual fun sceKernelTotalFreeMemSize(): ULong =
-    wasmLibcPspSceKernelTotalFreeMemSize(pspNapiAddon).toULong()
+public actual fun sceKernelTotalFreeMemSize(): Usize =
+    wasmLibcPspSceKernelTotalFreeMemSize(pspNapiAddon).toULong().toUsize()
 
-public actual fun sceKernelMaxFreeMemSize(): ULong =
-    wasmLibcPspSceKernelMaxFreeMemSize(pspNapiAddon).toULong()
+public actual fun sceKernelMaxFreeMemSize(): Usize =
+    wasmLibcPspSceKernelMaxFreeMemSize(pspNapiAddon).toULong().toUsize()
 
 public actual fun sceKernelDevkitVersion(): UInt =
     wasmLibcPspSceKernelDevkitVersion(pspNapiAddon).toUInt()
@@ -2891,22 +2893,22 @@ public actual fun sceKernelLoadModuleMs(path: ConstPtr, flags: Int, option: MutP
 public actual fun sceKernelLoadModuleByID(fid: SceUid, flags: Int, option: MutPtr): SceUid =
     SceUid(wasmLibcPspSceKernelLoadModuleByID(pspNapiAddon, fid.value, flags, option.rawAddress.toString()))
 
-public actual fun sceKernelLoadModuleBufferUsbWlan(bufSize: ULong, buf: MutPtr, flags: Int, option: MutPtr): SceUid =
+public actual fun sceKernelLoadModuleBufferUsbWlan(bufSize: Usize, buf: MutPtr, flags: Int, option: MutPtr): SceUid =
     SceUid(wasmLibcPspSceKernelLoadModuleBufferUsbWlan(pspNapiAddon, bufSize.toLong().toString(), buf.rawAddress.toString(), flags, option.rawAddress.toString()))
 
-public actual fun sceKernelStartModule(modId: SceUid, argSize: ULong, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
+public actual fun sceKernelStartModule(modId: SceUid, argSize: Usize, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
     wasmLibcPspSceKernelStartModule(pspNapiAddon, modId.value, argSize.toLong().toString(), argp.rawAddress.toString(), status.rawAddress.toString(), option.rawAddress.toString())
 
-public actual fun sceKernelStopModule(modId: SceUid, argSize: ULong, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
+public actual fun sceKernelStopModule(modId: SceUid, argSize: Usize, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
     wasmLibcPspSceKernelStopModule(pspNapiAddon, modId.value, argSize.toLong().toString(), argp.rawAddress.toString(), status.rawAddress.toString(), option.rawAddress.toString())
 
 public actual fun sceKernelUnloadModule(modId: SceUid): Int =
     wasmLibcPspSceKernelUnloadModule(pspNapiAddon, modId.value)
 
-public actual fun sceKernelSelfStopUnloadModule(unknown: Int, argSize: ULong, argp: MutPtr): Int =
+public actual fun sceKernelSelfStopUnloadModule(unknown: Int, argSize: Usize, argp: MutPtr): Int =
     wasmLibcPspSceKernelSelfStopUnloadModule(pspNapiAddon, unknown, argSize.toLong().toString(), argp.rawAddress.toString())
 
-public actual fun sceKernelStopUnloadSelfModule(argSize: ULong, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
+public actual fun sceKernelStopUnloadSelfModule(argSize: Usize, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
     wasmLibcPspSceKernelStopUnloadSelfModule(pspNapiAddon, argSize.toLong().toString(), argp.rawAddress.toString(), status.rawAddress.toString(), option.rawAddress.toString())
 
 public actual fun sceKernelQueryModuleInfo(modId: SceUid, info: MutPtr): Int =
@@ -2942,7 +2944,7 @@ public actual fun sceKernelCreateThread(name: ConstPtr, entry: CFnPtr, initPrior
 public actual fun sceKernelDeleteThread(thid: SceUid): Int =
     wasmLibcPspSceKernelDeleteThread(pspNapiAddon, thid.value)
 
-public actual fun sceKernelStartThread(id: SceUid, argLen: ULong, argP: MutPtr): Int =
+public actual fun sceKernelStartThread(id: SceUid, argLen: Usize, argP: MutPtr): Int =
     wasmLibcPspSceKernelStartThread(pspNapiAddon, id.value, argLen.toLong().toString(), argP.rawAddress.toString())
 
 public actual fun sceKernelExitThread(status: Int): Int =
@@ -3320,10 +3322,10 @@ public actual fun sceUsbCamSetupStill(param: MutPtr): Int =
 public actual fun sceUsbCamSetupStillEx(param: MutPtr): Int =
     wasmLibcPspSceUsbCamSetupStillEx(pspNapiAddon, param.rawAddress.toString())
 
-public actual fun sceUsbCamStillInputBlocking(buf: MutPtr, size: ULong): Int =
+public actual fun sceUsbCamStillInputBlocking(buf: MutPtr, size: Usize): Int =
     wasmLibcPspSceUsbCamStillInputBlocking(pspNapiAddon, buf.rawAddress.toString(), size.toLong().toString())
 
-public actual fun sceUsbCamStillInput(buf: MutPtr, size: ULong): Int =
+public actual fun sceUsbCamStillInput(buf: MutPtr, size: Usize): Int =
     wasmLibcPspSceUsbCamStillInput(pspNapiAddon, buf.rawAddress.toString(), size.toLong().toString())
 
 public actual fun sceUsbCamStillWaitInputEnd(): Int =
@@ -3350,10 +3352,10 @@ public actual fun sceUsbCamStartVideo(): Int =
 public actual fun sceUsbCamStopVideo(): Int =
     wasmLibcPspSceUsbCamStopVideo(pspNapiAddon)
 
-public actual fun sceUsbCamReadVideoFrameBlocking(buf: MutPtr, size: ULong): Int =
+public actual fun sceUsbCamReadVideoFrameBlocking(buf: MutPtr, size: Usize): Int =
     wasmLibcPspSceUsbCamReadVideoFrameBlocking(pspNapiAddon, buf.rawAddress.toString(), size.toLong().toString())
 
-public actual fun sceUsbCamReadVideoFrame(buf: MutPtr, size: ULong): Int =
+public actual fun sceUsbCamReadVideoFrame(buf: MutPtr, size: Usize): Int =
     wasmLibcPspSceUsbCamReadVideoFrame(pspNapiAddon, buf.rawAddress.toString(), size.toLong().toString())
 
 public actual fun sceUsbCamWaitReadVideoFrameEnd(): Int =
@@ -3659,7 +3661,7 @@ public actual fun sceIoRead(fd: SceUid, data: MutPtr, size: UInt): Int =
 public actual fun sceIoReadAsync(fd: SceUid, data: MutPtr, size: UInt): Int =
     wasmLibcPspSceIoReadAsync(pspNapiAddon, fd.value, data.rawAddress.toString(), size.toInt())
 
-public actual fun sceIoWrite(fd: SceUid, data: ConstPtr, size: ULong): Int =
+public actual fun sceIoWrite(fd: SceUid, data: ConstPtr, size: Usize): Int =
     wasmLibcPspSceIoWrite(pspNapiAddon, fd.value, data.rawAddress.toString(), size.toLong().toString())
 
 public actual fun sceIoWriteAsync(fd: SceUid, data: ConstPtr, size: UInt): Int =
@@ -3761,7 +3763,7 @@ public actual fun sceJpegCreateMJpeg(width: Int, height: Int): Int =
 public actual fun sceJpegDeleteMJpeg(): Int =
     wasmLibcPspSceJpegDeleteMJpeg(pspNapiAddon)
 
-public actual fun sceJpegDecodeMJpeg(jpegBuf: MutPtr, size: ULong, rgba: MutPtr, unk: UInt): Int =
+public actual fun sceJpegDecodeMJpeg(jpegBuf: MutPtr, size: Usize, rgba: MutPtr, unk: UInt): Int =
     wasmLibcPspSceJpegDecodeMJpeg(pspNapiAddon, jpegBuf.rawAddress.toString(), size.toLong().toString(), rgba.rawAddress.toString(), unk.toInt())
 
 public actual fun sceUmdCheckMedium(): Int =
@@ -4597,13 +4599,13 @@ public actual fun sceRegGetKeyInfo(dirHandle: RegHandle, name: ConstPtr, keyHand
 public actual fun sceRegGetKeyInfoByName(dirHandle: RegHandle, name: ConstPtr, type: MutPtr, size: MutPtr): Int =
     wasmLibcPspSceRegGetKeyInfoByName(pspNapiAddon, dirHandle.value.toInt(), name.rawAddress.toString(), type.rawAddress.toString(), size.rawAddress.toString())
 
-public actual fun sceRegGetKeyValue(dirHandle: RegHandle, keyHandle: RegHandle, buf: MutPtr, size: ULong): Int =
+public actual fun sceRegGetKeyValue(dirHandle: RegHandle, keyHandle: RegHandle, buf: MutPtr, size: Usize): Int =
     wasmLibcPspSceRegGetKeyValue(pspNapiAddon, dirHandle.value.toInt(), keyHandle.value.toInt(), buf.rawAddress.toString(), size.toLong().toString())
 
-public actual fun sceRegGetKeyValueByName(dirHandle: RegHandle, name: ConstPtr, buf: MutPtr, size: ULong): Int =
+public actual fun sceRegGetKeyValueByName(dirHandle: RegHandle, name: ConstPtr, buf: MutPtr, size: Usize): Int =
     wasmLibcPspSceRegGetKeyValueByName(pspNapiAddon, dirHandle.value.toInt(), name.rawAddress.toString(), buf.rawAddress.toString(), size.toLong().toString())
 
-public actual fun sceRegSetKeyValue(dirHandle: RegHandle, name: ConstPtr, buf: ConstPtr, size: ULong): Int =
+public actual fun sceRegSetKeyValue(dirHandle: RegHandle, name: ConstPtr, buf: ConstPtr, size: Usize): Int =
     wasmLibcPspSceRegSetKeyValue(pspNapiAddon, dirHandle.value.toInt(), name.rawAddress.toString(), buf.rawAddress.toString(), size.toLong().toString())
 
 public actual fun sceRegGetKeysNum(dirHandle: RegHandle, num: MutPtr): Int =
@@ -4612,7 +4614,7 @@ public actual fun sceRegGetKeysNum(dirHandle: RegHandle, num: MutPtr): Int =
 public actual fun sceRegGetKeys(dirHandle: RegHandle, buf: MutPtr, num: Int): Int =
     wasmLibcPspSceRegGetKeys(pspNapiAddon, dirHandle.value.toInt(), buf.rawAddress.toString(), num)
 
-public actual fun sceRegCreateKey(dirHandle: RegHandle, name: ConstPtr, type: Int, size: ULong): Int =
+public actual fun sceRegCreateKey(dirHandle: RegHandle, name: ConstPtr, type: Int, size: Usize): Int =
     wasmLibcPspSceRegCreateKey(pspNapiAddon, dirHandle.value.toInt(), name.rawAddress.toString(), type, size.toLong().toString())
 
 public actual fun sceRegRemoveRegistry(key: MutPtr): Int =
@@ -5003,17 +5005,17 @@ public actual fun sceNetInetGetsockopt(s: Int, level: Int, optName: Int, optVal:
 public actual fun sceNetInetListen(s: Int, backlog: Int): Int =
     wasmLibcPspSceNetInetListen(pspNapiAddon, s, backlog)
 
-public actual fun sceNetInetRecv(s: Int, buf: MutPtr, len: ULong, flags: Int): ULong =
-    wasmLibcPspSceNetInetRecv(pspNapiAddon, s, buf.rawAddress.toString(), len.toLong().toString(), flags).toULong()
+public actual fun sceNetInetRecv(s: Int, buf: MutPtr, len: Usize, flags: Int): Usize =
+    wasmLibcPspSceNetInetRecv(pspNapiAddon, s, buf.rawAddress.toString(), len.toLong().toString(), flags).toULong().toUsize()
 
-public actual fun sceNetInetRecvfrom(s: Int, buf: MutPtr, flags: ULong, arg1: Int, from: MutPtr, fromLen: MutPtr): ULong =
-    wasmLibcPspSceNetInetRecvfrom(pspNapiAddon, s, buf.rawAddress.toString(), flags.toLong().toString(), arg1, from.rawAddress.toString(), fromLen.rawAddress.toString()).toULong()
+public actual fun sceNetInetRecvfrom(s: Int, buf: MutPtr, flags: Usize, arg1: Int, from: MutPtr, fromLen: MutPtr): Usize =
+    wasmLibcPspSceNetInetRecvfrom(pspNapiAddon, s, buf.rawAddress.toString(), flags.toLong().toString(), arg1, from.rawAddress.toString(), fromLen.rawAddress.toString()).toULong().toUsize()
 
-public actual fun sceNetInetSend(s: Int, buf: ConstPtr, len: ULong, flags: Int): ULong =
-    wasmLibcPspSceNetInetSend(pspNapiAddon, s, buf.rawAddress.toString(), len.toLong().toString(), flags).toULong()
+public actual fun sceNetInetSend(s: Int, buf: ConstPtr, len: Usize, flags: Int): Usize =
+    wasmLibcPspSceNetInetSend(pspNapiAddon, s, buf.rawAddress.toString(), len.toLong().toString(), flags).toULong().toUsize()
 
-public actual fun sceNetInetSendto(s: Int, buf: ConstPtr, len: ULong, flags: Int, to: ConstPtr, toLen: SocklenT): ULong =
-    wasmLibcPspSceNetInetSendto(pspNapiAddon, s, buf.rawAddress.toString(), len.toLong().toString(), flags, to.rawAddress.toString(), toLen.toInt()).toULong()
+public actual fun sceNetInetSendto(s: Int, buf: ConstPtr, len: Usize, flags: Int, to: ConstPtr, toLen: SocklenT): Usize =
+    wasmLibcPspSceNetInetSendto(pspNapiAddon, s, buf.rawAddress.toString(), len.toLong().toString(), flags, to.rawAddress.toString(), toLen.toInt()).toULong().toUsize()
 
 public actual fun sceNetInetSetsockopt(s: Int, level: Int, optName: Int, optVal: ConstPtr, optLen: SocklenT): Int =
     wasmLibcPspSceNetInetSetsockopt(pspNapiAddon, s, level, optName, optVal.rawAddress.toString(), optLen.toInt())
@@ -5162,10 +5164,10 @@ public actual fun sceHttpGetAllHeader(request: Int, header: MutPtr, headerSize: 
 public actual fun sceHttpGetNetworkErrno(request: Int, errNum: MutPtr): Int =
     wasmLibcPspSceHttpGetNetworkErrno(pspNapiAddon, request, errNum.rawAddress.toString())
 
-public actual fun sceHttpGetProxy(id: Int, activateFlag: MutPtr, mode: MutPtr, proxyHost: MutPtr, len: ULong, proxyPort: MutPtr): Int =
+public actual fun sceHttpGetProxy(id: Int, activateFlag: MutPtr, mode: MutPtr, proxyHost: MutPtr, len: Usize, proxyPort: MutPtr): Int =
     wasmLibcPspSceHttpGetProxy(pspNapiAddon, id, activateFlag.rawAddress.toString(), mode.rawAddress.toString(), proxyHost.rawAddress.toString(), len.toLong().toString(), proxyPort.rawAddress.toString())
 
-public actual fun sceHttpInitCache(maxSize: ULong): Int =
+public actual fun sceHttpInitCache(maxSize: Usize): Int =
     wasmLibcPspSceHttpInitCache(pspNapiAddon, maxSize.toLong().toString())
 
 public actual fun sceHttpSetAuthInfoCB(id: Int, cbfunc: CFnPtr?): Int =

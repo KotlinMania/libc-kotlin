@@ -24,7 +24,12 @@ import io.github.kotlinmania.libc.unix.bsd.freebsdlike.PROT_READ
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.PROT_WRITE
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.aarch64.ALIGNBYTES
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.freebsd11.DevT
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
 import io.github.kotlinmania.rustlang.core.mem.NativeHandleTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.rustDerefPtr
@@ -34,95 +39,98 @@ import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.ptr.constptr.isNull
 import io.github.kotlinmania.rustlang.core.ptr.mutptr.add
+import io.github.kotlinmania.rustlang.core.slice.get
+import io.github.kotlinmania.rustlang.core.slice.set
+import io.github.kotlinmania.rustlang.core.toUsize
 
 public fun mapAligned(a: CInt): CInt = a shl 24
 
-internal fun align(p: Int): Int = (p + ALIGNBYTES) and ALIGNBYTES.inv()
+internal fun align(p: Usize): Usize = (p + ALIGNBYTES) and ALIGNBYTES.inv()
 
 // sys/cpuset.h
-public fun cmsgData(cmsg: ConstPtr): MutPtr = (MutPtr(cmsg.rawAddress, cmsg.rawMeta)).add(align(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())), PrimitiveLayouts.U8)
+public fun cmsgData(cmsg: ConstPtr): MutPtr = (MutPtr(cmsg.rawAddress, cmsg.rawMeta)).add(align(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())), PrimitiveLayouts.C_UCHAR)
 
-public fun cmsgLen(length: CUint): CUint = align(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())).toUInt() + length
+public fun cmsgLen(length: CUint): CUint = align(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())).toCUint() + length
 
 public fun cmsgNxthdr(mhdr: ConstPtr, cmsg: ConstPtr): MutPtr {
     if (cmsg.isNull()) {
         return cmsgFirsthdr(mhdr)
     }
-    val next = cmsg.rawAddress.toInt() + align((rustDerefPtr<Cmsghdr>(cmsg).cmsgLen).toInt()) + align(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>()))
-    val max = (rustDerefPtr<Msghdr>(mhdr).msgControl).rawAddress.toInt() + (rustDerefPtr<Msghdr>(mhdr).msgControllen).toInt()
+    val next = cmsg.rawAddress.toUsize() + align((rustDerefPtr<Cmsghdr>(cmsg).cmsgLen).toUsize()) + align(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>()))
+    val max = (rustDerefPtr<Msghdr>(mhdr).msgControl).rawAddress.toUsize() + (rustDerefPtr<Msghdr>(mhdr).msgControllen).toUsize()
     return if (next > max) {
         MutPtr(0L)
     } else {
-        MutPtr((cmsg.rawAddress.toInt() + align((rustDerefPtr<Cmsghdr>(cmsg).cmsgLen).toInt())).toLong())
+        MutPtr((cmsg.rawAddress.toUsize() + align((rustDerefPtr<Cmsghdr>(cmsg).cmsgLen).toUsize())).toLong())
     }
 }
 
-public fun cmsgSpace(length: CUint): CUint = (align(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())) + align(length.toInt())).toUInt()
+public fun cmsgSpace(length: CUint): CUint = (align(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())) + align(length.toUsize())).toCUint()
 
-public fun mallocxAlign(lg: CUint): CInt = ffsl(lg.toLong() - 1L)
+public fun mallocxAlign(lg: CUint): CInt = ffsl(lg.toUInt().toCLong() - 1.toCLong())
 
-public fun mallocxTcache(tc: CInt): CInt = (tc + 2) shl 8
+public fun mallocxTcache(tc: CInt): CInt = (tc + 2.toCInt()) shl (8.toCInt()).toInt()
 
-public fun mallocxArena(a: CInt): CInt = (a + 1) shl 20
+public fun mallocxArena(a: CInt): CInt = (a + 1.toCInt()) shl (20.toCInt()).toInt()
 
-public fun sockcredsize(ngrps: Int): Int {
+public fun sockcredsize(ngrps: Usize): Usize {
     val ngrps1 =
-        if (ngrps > 0) {
-            ngrps - 1
+        if (ngrps > 0u) {
+            ngrps - 1u
         } else {
-            0
+            0u.toUsize()
         }
     return sizeOf<Sockcred>(typeLayoutT = Sockcred.typeLayout()) + sizeOf<GidT>(typeLayoutT = PrimitiveLayouts.U32) * ngrps1
 }
 
-public fun uname(buf: MutPtr): CInt = xuname(256, MutPtr(buf.rawAddress, buf.rawMeta))
+public fun uname(buf: MutPtr): CInt = xuname(256.toCInt(), MutPtr(buf.rawAddress, buf.rawMeta))
 
 public fun cpuZero(cpuset: CpusetT) {
     for (idx in cpuset.bits.indices) {
-        cpuset.bits[idx] = 0L
+        cpuset.bits[idx] = 0.toCLong()
     }
 }
 
 public fun cpuFill(cpuset: CpusetT) {
     for (idx in cpuset.bits.indices) {
-        cpuset.bits[idx] = 0L.inv()
+        cpuset.bits[idx] = (0.toCLong()).inv()
     }
 }
 
-public fun cpuSet(cpu: Int, cpuset: CpusetT) {
-    val bitsetBits = 8 * sizeOf<CLong>(typeLayoutT = PrimitiveLayouts.I64)
+public fun cpuSet(cpu: Usize, cpuset: CpusetT) {
+    val bitsetBits = 8u.toUsize() * sizeOf<CLong>(typeLayoutT = PrimitiveLayouts.C_LONG)
     val (idx, offset) = Pair(cpu / bitsetBits, cpu % bitsetBits)
-    cpuset.bits[idx] = cpuset.bits[idx] or (1L shl offset)
+    cpuset.bits[idx] = cpuset.bits[idx] or (1.toCLong() shl offset.toInt())
 }
 
-public fun cpuClr(cpu: Int, cpuset: CpusetT) {
-    val bitsetBits = 8 * sizeOf<CLong>(typeLayoutT = PrimitiveLayouts.I64)
+public fun cpuClr(cpu: Usize, cpuset: CpusetT) {
+    val bitsetBits = 8u.toUsize() * sizeOf<CLong>(typeLayoutT = PrimitiveLayouts.C_LONG)
     val (idx, offset) = Pair(cpu / bitsetBits, cpu % bitsetBits)
-    cpuset.bits[idx] = cpuset.bits[idx] and (1L shl offset).inv()
+    cpuset.bits[idx] = cpuset.bits[idx] and (1.toCLong() shl offset.toInt()).inv()
 }
 
-public fun cpuIsset(cpu: Int, cpuset: CpusetT): Boolean {
-    val bitsetBits = 8 * sizeOf<CLong>(typeLayoutT = PrimitiveLayouts.I64)
+public fun cpuIsset(cpu: Usize, cpuset: CpusetT): Boolean {
+    val bitsetBits = 8u.toUsize() * sizeOf<CLong>(typeLayoutT = PrimitiveLayouts.C_LONG)
     val (idx, offset) = Pair(cpu / bitsetBits, cpu % bitsetBits)
-    return 0L != cpuset.bits[idx] and (1L shl offset)
+    return 0.toCLong() != cpuset.bits[idx] and (1.toCLong() shl offset.toInt())
 }
 
 public fun cpuCount(cpuset: CpusetT): CInt {
     var s: kotlin.UInt = 0u
     val cpusetSize = sizeOf<CpusetT>(typeLayoutT = CpusetT.typeLayout())
-    val bitsetSize = sizeOf<CLong>(typeLayoutT = PrimitiveLayouts.I64)
-    for (i in ((cpuset.bits).sliceArray(0 until (cpusetSize / bitsetSize)))) {
-        s += i.countOnes()
+    val bitsetSize = sizeOf<CLong>(typeLayoutT = PrimitiveLayouts.C_LONG)
+    for (i in ((cpuset.bits).subList(0, (cpusetSize / bitsetSize).toIndex()))) {
+        s += (i.toLong()).countOnes()
     }
-    return s.toInt()
+    return s.toCInt()
 }
 
-public fun sockcred2size(ngrps: Int): Int {
+public fun sockcred2size(ngrps: Usize): Usize {
     val ngrps1 =
-        if (ngrps > 0) {
-            ngrps - 1
+        if (ngrps > 0u) {
+            ngrps - 1u
         } else {
-            0
+            0u.toUsize()
         }
     return sizeOf<Sockcred2>(typeLayoutT = Sockcred2.typeLayout()) + sizeOf<GidT>(typeLayoutT = PrimitiveLayouts.U32) * ngrps1
 }
@@ -131,11 +139,11 @@ public fun protMax(x: CInt): CInt = x shl 16
 
 public fun protMaxExtract(x: CInt): CInt = (x shr 16) and (PROT_READ or PROT_WRITE or PROT_EXEC)
 
-public fun wifsignaled(status: CInt): Boolean = (status and 127) != 127 && (status and 127) != 0 && status != 0x13
+public fun wifsignaled(status: CInt): Boolean = (status and 127.toCInt()) != 127.toCInt() && (status and 127.toCInt()) != 0.toCInt() && status != 0x13.toCInt()
 
-public fun invalidSinfoFlag(x: CInt): Boolean = (x) and 0xfffffff0.toInt() and (SCTP_EOF or SCTP_ABORT or SCTP_UNORDERED or SCTP_ADDR_OVER or SCTP_SENDALL or SCTP_EOR or SCTP_SACK_IMMEDIATELY).inv() != 0
+public fun invalidSinfoFlag(x: CInt): Boolean = (x) and 0xfffffff0L.toCInt() and (SCTP_EOF or SCTP_ABORT or SCTP_UNORDERED or SCTP_ADDR_OVER or SCTP_SENDALL or SCTP_EOR or SCTP_SACK_IMMEDIATELY).inv() != 0.toCInt()
 
-public fun prSctpPolicy(x: CInt): CInt = x and 0x0f
+public fun prSctpPolicy(x: CInt): CInt = x and 0x0f.toCInt()
 
 public fun prSctpEnabled(x: CInt): Boolean = prSctpPolicy(x) != SCTP_PR_SCTP_NONE && prSctpPolicy(x) != SCTP_PR_SCTP_ALL
 
@@ -356,9 +364,9 @@ public expect fun capFcntlsGet(fd: CInt, fcntlrightsp: MutPtr): CInt
 
 public expect fun capFcntlsLimit(fd: CInt, fcntlrights: kotlin.UInt): CInt
 
-public expect fun capIoctlsGet(fd: CInt, cmds: MutPtr, maxcmds: ULong): Long
+public expect fun capIoctlsGet(fd: CInt, cmds: MutPtr, maxcmds: Usize): Isize
 
-public expect fun capIoctlsLimit(fd: CInt, cmds: ConstPtr, ncmds: ULong): CInt
+public expect fun capIoctlsLimit(fd: CInt, cmds: ConstPtr, ncmds: Usize): CInt
 
 public expect fun capRightsInit(version: CInt, rights: MutPtr, vararg variadicArgs: Long): MutPtr
 

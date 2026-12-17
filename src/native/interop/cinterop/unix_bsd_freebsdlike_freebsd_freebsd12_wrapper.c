@@ -87,7 +87,7 @@ void libcUnixBsdFreebsdlikeFreebsdFreebsd12Freelocale(void* loc) {
 }
 
 int64_t libcUnixBsdFreebsdlikeFreebsdFreebsd12Msgrcv(int32_t msqid, void* msgp, uint64_t msgsz, int64_t msgtyp, int32_t msgflg) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int64_t, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, long, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -171,7 +171,7 @@ char* libcUnixBsdFreebsdlikeFreebsdFreebsd12Basename(char* path) {
 }
 
 void libcUnixBsdFreebsdlikeFreebsdFreebsd12QsortR(void* base, uint64_t num, uint64_t size, void* arg, void* compar) {
-    typedef void (*km_fn_t)(void*, uint64_t, uint64_t, void*, void*);
+    typedef void (*km_fn_t)(void*, size_t, size_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

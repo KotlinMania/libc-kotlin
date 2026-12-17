@@ -92,7 +92,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdReallocarr_napi(const Napi::Callba
     void* ptr = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t number = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     uint64_t size = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(void*, uint64_t, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -126,7 +126,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdChflags_napi(const Napi::CallbackI
     Napi::Env km_env = km_info.Env();
     const char* path = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t flags = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef int32_t (*km_fn_t)(const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, unsigned long);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -160,7 +160,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdFchflags_napi(const Napi::Callback
     Napi::Env km_env = km_info.Env();
     int32_t fd = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     uint64_t flags = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, unsigned long);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -194,7 +194,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdLchflags_napi(const Napi::Callback
     Napi::Env km_env = km_info.Env();
     const char* path = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t flags = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef int32_t (*km_fn_t)(const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, unsigned long);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -230,7 +230,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdExtattrListFd_napi(const Napi::Cal
     int32_t attrnamespace = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     void* data = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t nbytes = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -250,7 +250,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdExtattrListFd_napi(const Napi::Cal
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "extattr_list_fd"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(fd, attrnamespace, data, nbytes);
     } else {
@@ -266,7 +266,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdExtattrListFile_napi(const Napi::C
     int32_t attrnamespace = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     void* data = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t nbytes = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int64_t (*km_fn_t)(const char*, int32_t, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(const char*, int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -286,7 +286,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdExtattrListFile_napi(const Napi::C
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "extattr_list_file"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(path, attrnamespace, data, nbytes);
     } else {
@@ -302,7 +302,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdExtattrListLink_napi(const Napi::C
     int32_t attrnamespace = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     void* data = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t nbytes = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int64_t (*km_fn_t)(const char*, int32_t, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(const char*, int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -322,7 +322,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdExtattrListLink_napi(const Napi::C
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "extattr_list_link"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(path, attrnamespace, data, nbytes);
     } else {
@@ -444,7 +444,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdExtattrGetFd_napi(const Napi::Call
     const char* attrname = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     void* data = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t nbytes = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, const char*, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, int32_t, const char*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -464,7 +464,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdExtattrGetFd_napi(const Napi::Call
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "extattr_get_fd"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(fd, attrnamespace, attrname, data, nbytes);
     } else {
@@ -481,7 +481,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdExtattrGetFile_napi(const Napi::Ca
     const char* attrname = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     void* data = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t nbytes = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int64_t (*km_fn_t)(const char*, int32_t, const char*, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(const char*, int32_t, const char*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -501,7 +501,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdExtattrGetFile_napi(const Napi::Ca
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "extattr_get_file"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(path, attrnamespace, attrname, data, nbytes);
     } else {
@@ -518,7 +518,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdExtattrGetLink_napi(const Napi::Ca
     const char* attrname = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     void* data = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t nbytes = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int64_t (*km_fn_t)(const char*, int32_t, const char*, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(const char*, int32_t, const char*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -538,7 +538,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdExtattrGetLink_napi(const Napi::Ca
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "extattr_get_link"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(path, attrnamespace, attrname, data, nbytes);
     } else {
@@ -589,7 +589,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdExtattrSetFd_napi(const Napi::Call
     const char* attrname = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     void* data = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t nbytes = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, int32_t, const char*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, int32_t, const char*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -626,7 +626,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdExtattrSetFile_napi(const Napi::Ca
     const char* attrname = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     void* data = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t nbytes = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int32_t (*km_fn_t)(const char*, int32_t, const char*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, int32_t, const char*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -663,7 +663,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdExtattrSetLink_napi(const Napi::Ca
     const char* attrname = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     void* data = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t nbytes = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int32_t (*km_fn_t)(const char*, int32_t, const char*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, int32_t, const char*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -805,7 +805,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdPtsnameR_napi(const Napi::Callback
     int32_t fd = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     char* buf = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t buflen = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -943,7 +943,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdMprotect_napi(const Napi::Callback
     void* addr = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t len = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     int32_t prot = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -981,7 +981,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdSysctl_napi(const Napi::CallbackIn
     void* oldlenp = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     void* newp = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0));
     uint64_t newlen = km_info.Length() > 5 ? km_napi_arg_u64(km_info[5]) : 0;
-    typedef int32_t (*km_fn_t)(void*, uint32_t, void*, void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, uint32_t, void*, void*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1018,7 +1018,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdSysctlbyname_napi(const Napi::Call
     void* oldlenp = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     void* newp = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t newlen = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int32_t (*km_fn_t)(const char*, void*, void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, void*, void*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1091,7 +1091,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdKevent_napi(const Napi::CallbackIn
     void* eventlist = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t nevents = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
     void* timeout = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 5 ? km_napi_arg_u64(km_info[5]) : 0));
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1126,7 +1126,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdMount_napi(const Napi::CallbackInf
     int32_t flags = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     void* data = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t size = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int32_t (*km_fn_t)(const char*, const char*, int32_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, const char*, int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1305,7 +1305,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdMqReceive_napi(const Napi::Callbac
     char* msgPtr = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t msgLen = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* msgPrio = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef int64_t (*km_fn_t)(void*, char*, uint64_t, void*);
+    typedef ptrdiff_t (*km_fn_t)(void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1325,7 +1325,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdMqReceive_napi(const Napi::Callbac
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "mq_receive"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(mqd, msgPtr, msgLen, msgPrio);
     } else {
@@ -1341,7 +1341,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdMqSend_napi(const Napi::CallbackIn
     const char* msgPtr = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t msgLen = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     uint32_t msgPrio = static_cast<uint32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
-    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t, uint32_t);
+    typedef int32_t (*km_fn_t)(void*, const char*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1413,7 +1413,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdMqTimedreceive_napi(const Napi::Ca
     uint64_t msgLen = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* msgPrio = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     void* absTimeout = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0));
-    typedef int64_t (*km_fn_t)(void*, char*, uint64_t, void*, void*);
+    typedef ptrdiff_t (*km_fn_t)(void*, char*, size_t, void*, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1431,7 +1431,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdMqTimedreceive_napi(const Napi::Ca
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "__mq_timedreceive50"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(mqd, msgPtr, msgLen, msgPrio, absTimeout);
     } else {
@@ -1448,7 +1448,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdMqTimedsend_napi(const Napi::Callb
     uint64_t msgLen = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     uint32_t msgPrio = static_cast<uint32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
     void* absTimeout = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0));
-    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t, uint32_t, void*);
+    typedef int32_t (*km_fn_t)(void*, const char*, size_t, uint32_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1550,7 +1550,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdUtrace_napi(const Napi::CallbackIn
     const char* label = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* addr = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t len = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(const char*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1585,7 +1585,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdPthreadGetnameNp_napi(const Napi::
     uint64_t t = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     char* name = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t len = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(uint64_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(uint64_t, char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1756,7 +1756,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdPthreadAttrSetguardsize_napi(const
     Napi::Env km_env = km_info.Env();
     void* attr = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t guardsize = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1826,7 +1826,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdPthreadGetaffinityNp_napi(const Na
     uint64_t thread = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     uint64_t size = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     void* set = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef int32_t (*km_fn_t)(uint64_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint64_t, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1861,7 +1861,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdPthreadSetaffinityNp_napi(const Na
     uint64_t thread = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     uint64_t size = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     void* set = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef int32_t (*km_fn_t)(uint64_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint64_t, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2049,7 +2049,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdCpusetIsset_napi(const Napi::Callb
 static Napi::Value libcUnixBsdNetbsdlikeNetbsdCpusetSize_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     void* set = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
-    typedef uint64_t (*km_fn_t)(void*);
+    typedef size_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2067,7 +2067,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdCpusetSize_napi(const Napi::Callba
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "_cpuset_size"));
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(set);
     } else {
@@ -2441,7 +2441,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdMemmem_napi(const Napi::CallbackIn
     uint64_t haystacklen = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     void* needle = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t needlelen = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef void* (*km_fn_t)(void*, uint64_t, void*, uint64_t);
+    typedef void* (*km_fn_t)(void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2576,7 +2576,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdIconv_napi(const Napi::CallbackInf
     void* inbytesleft = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     void* outbuf = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     void* outbytesleft = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0));
-    typedef uint64_t (*km_fn_t)(void*, void*, void*, void*, void*);
+    typedef size_t (*km_fn_t)(void*, void*, void*, void*, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2596,7 +2596,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdIconv_napi(const Napi::CallbackInf
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "iconv"));
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(cd, inbuf, inbytesleft, outbuf, outbytesleft);
     } else {
@@ -2846,7 +2846,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdExplicitMemset_napi(const Napi::Ca
     void* b = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     int32_t c = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     uint64_t len = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef void (*km_fn_t)(void*, int32_t, uint64_t);
+    typedef void (*km_fn_t)(void*, int32_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2879,7 +2879,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdConsttimeMemequal_napi(const Napi:
     void* a = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* b = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t len = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2958,7 +2958,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdMremap_napi(const Napi::CallbackIn
     void* newp = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t newsize = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
     int32_t flags = static_cast<int32_t>(km_info.Length() > 4 ? km_info[4].ToNumber().Int32Value() : 0);
-    typedef void* (*km_fn_t)(void*, uint64_t, void*, uint64_t, int32_t);
+    typedef void* (*km_fn_t)(void*, size_t, void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3195,7 +3195,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdGetrandom_napi(const Napi::Callbac
     void* buf = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t buflen = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     uint32_t flags = static_cast<uint32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(void*, uint64_t, uint32_t);
+    typedef ptrdiff_t (*km_fn_t)(void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3215,7 +3215,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdGetrandom_napi(const Napi::Callbac
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "getrandom"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(buf, buflen, flags);
     } else {
@@ -3332,7 +3332,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdLwpUnparkAll_napi(const Napi::Call
     void* targets = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t ntargets = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     void* hint = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef int32_t (*km_fn_t)(void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3399,7 +3399,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdGetvfsstat_napi(const Napi::Callba
     void* buf = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t bufsize = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     int32_t flags = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3642,7 +3642,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdQsortR_napi(const Napi::CallbackIn
     uint64_t size = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* compar = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     void* arg = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0));
-    typedef void (*km_fn_t)(void*, uint64_t, uint64_t, void*, void*);
+    typedef void (*km_fn_t)(void*, size_t, size_t, void*, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3806,7 +3806,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdAioError_napi(const Napi::Callback
 static Napi::Value libcUnixBsdNetbsdlikeNetbsdAioReturn_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     void* aiocbp = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
-    typedef int64_t (*km_fn_t)(void*);
+    typedef ptrdiff_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3826,7 +3826,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdAioReturn_napi(const Napi::Callbac
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "aio_return"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(aiocbp);
     } else {
@@ -3945,7 +3945,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdGetpwentR_napi(const Napi::Callbac
     char* buf = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t buflen = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* result = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef int32_t (*km_fn_t)(void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4005,7 +4005,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdGetgrentR_napi(const Napi::Callbac
     char* buf = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t buflen = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* result = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef int32_t (*km_fn_t)(void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4126,7 +4126,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdEfopen_napi(const Napi::CallbackIn
 static Napi::Value libcUnixBsdNetbsdlikeNetbsdEmalloc_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     uint64_t n = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
-    typedef void* (*km_fn_t)(uint64_t);
+    typedef void* (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4187,7 +4187,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdEcalloc_napi(const Napi::CallbackI
     Napi::Env km_env = km_info.Env();
     uint64_t n = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     uint64_t c = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(size_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4248,7 +4248,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdErealloc_napi(const Napi::Callback
     Napi::Env km_env = km_info.Env();
     void* p = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t n = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef void* (*km_fn_t)(void*, uint64_t);
+    typedef void* (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4310,7 +4310,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdEreallocarr_napi(const Napi::Callb
     void* p = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t n = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     uint64_t s = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef void (*km_fn_t)(void*, uint64_t, uint64_t);
+    typedef void (*km_fn_t)(void*, size_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4429,7 +4429,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdEstrndup_napi(const Napi::Callback
     Napi::Env km_env = km_info.Env();
     const char* s = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t len = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef char* (*km_fn_t)(const char*, uint64_t);
+    typedef char* (*km_fn_t)(const char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4491,7 +4491,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdEstrlcpy_napi(const Napi::Callback
     char* dst = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     const char* src = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t len = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef uint64_t (*km_fn_t)(char*, const char*, uint64_t);
+    typedef size_t (*km_fn_t)(char*, const char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4538,7 +4538,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdEstrlcpy_napi(const Napi::Callback
 #endif
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(dst, src, len);
     } else {
@@ -4553,7 +4553,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdEstrlcat_napi(const Napi::Callback
     char* dst = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     const char* src = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t len = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef uint64_t (*km_fn_t)(char*, const char*, uint64_t);
+    typedef size_t (*km_fn_t)(char*, const char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4600,7 +4600,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdEstrlcat_napi(const Napi::Callback
 #endif
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(dst, src, len);
     } else {
@@ -5004,7 +5004,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdSnprintb_napi(const Napi::Callback
     uint64_t buflen = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     const char* fmt = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t val = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int32_t (*km_fn_t)(char*, uint64_t, const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(char*, size_t, const char*, uint64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -5068,7 +5068,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdSnprintbM_napi(const Napi::Callbac
     const char* fmt = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t val = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
     uint64_t max = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int32_t (*km_fn_t)(char*, uint64_t, const char*, uint64_t, uint64_t);
+    typedef int32_t (*km_fn_t)(char*, size_t, const char*, uint64_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -5248,7 +5248,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdGetdiskrawname_napi(const Napi::Ca
     char* buf = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t buflen = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     const char* name = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef const char* (*km_fn_t)(char*, uint64_t, const char*);
+    typedef const char* (*km_fn_t)(char*, size_t, const char*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -5310,7 +5310,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdGetdiskcookedname_napi(const Napi:
     char* buf = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t buflen = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     const char* name = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef const char* (*km_fn_t)(char*, uint64_t, const char*);
+    typedef const char* (*km_fn_t)(char*, size_t, const char*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -5372,7 +5372,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdGetfsspecname_napi(const Napi::Cal
     char* buf = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t buflen = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     const char* spec = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef const char* (*km_fn_t)(char*, uint64_t, const char*);
+    typedef const char* (*km_fn_t)(char*, size_t, const char*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -5436,7 +5436,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdStrpct_napi(const Napi::CallbackIn
     uint64_t numerator = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     uint64_t denominator = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
     uint64_t precision = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef char* (*km_fn_t)(char*, uint64_t, uint64_t, uint64_t, uint64_t);
+    typedef char* (*km_fn_t)(char*, size_t, uint64_t, uint64_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -5500,7 +5500,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdStrspct_napi(const Napi::CallbackI
     int64_t numerator = km_info.Length() > 2 ? km_napi_arg_i64(km_info[2]) : 0;
     int64_t denominator = km_info.Length() > 3 ? km_napi_arg_i64(km_info[3]) : 0;
     uint64_t precision = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef char* (*km_fn_t)(char*, uint64_t, int64_t, int64_t, uint64_t);
+    typedef char* (*km_fn_t)(char*, size_t, int64_t, int64_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -5913,7 +5913,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdGetxattr_napi(const Napi::Callback
     const char* name = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     void* value = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t size = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int64_t (*km_fn_t)(const char*, const char*, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(const char*, const char*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -5960,7 +5960,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdGetxattr_napi(const Napi::Callback
 #endif
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(path, name, value, size);
     } else {
@@ -5976,7 +5976,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdLgetxattr_napi(const Napi::Callbac
     const char* name = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     void* value = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t size = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int64_t (*km_fn_t)(const char*, const char*, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(const char*, const char*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6023,7 +6023,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdLgetxattr_napi(const Napi::Callbac
 #endif
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(path, name, value, size);
     } else {
@@ -6039,7 +6039,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdFgetxattr_napi(const Napi::Callbac
     const char* name = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     void* value = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t size = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, const char*, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, const char*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6086,7 +6086,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdFgetxattr_napi(const Napi::Callbac
 #endif
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(filedes, name, value, size);
     } else {
@@ -6102,7 +6102,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdSetxattr_napi(const Napi::Callback
     const char* name = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     void* value = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t size = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int32_t (*km_fn_t)(const char*, const char*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, const char*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6165,7 +6165,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdLsetxattr_napi(const Napi::Callbac
     const char* name = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     void* value = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t size = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int32_t (*km_fn_t)(const char*, const char*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, const char*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6229,7 +6229,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdFsetxattr_napi(const Napi::Callbac
     void* value = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t size = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
     int32_t flags = static_cast<int32_t>(km_info.Length() > 4 ? km_info[4].ToNumber().Int32Value() : 0);
-    typedef int32_t (*km_fn_t)(int32_t, const char*, void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(int32_t, const char*, void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6291,7 +6291,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdListxattr_napi(const Napi::Callbac
     const char* path = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     char* list = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t size = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int64_t (*km_fn_t)(const char*, char*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(const char*, char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6338,7 +6338,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdListxattr_napi(const Napi::Callbac
 #endif
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(path, list, size);
     } else {
@@ -6353,7 +6353,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdLlistxattr_napi(const Napi::Callba
     const char* path = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     char* list = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t size = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int64_t (*km_fn_t)(const char*, char*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(const char*, char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6400,7 +6400,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdLlistxattr_napi(const Napi::Callba
 #endif
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(path, list, size);
     } else {
@@ -6415,7 +6415,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdFlistxattr_napi(const Napi::Callba
     int32_t filedes = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     char* list = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t size = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6462,7 +6462,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdFlistxattr_napi(const Napi::Callba
 #endif
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(filedes, list, size);
     } else {
@@ -6722,7 +6722,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdFlagsToString_napi(const Napi::Cal
     Napi::Env km_env = km_info.Env();
     uint64_t flags = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     const char* def = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
-    typedef int32_t (*km_fn_t)(uint64_t, const char*);
+    typedef int32_t (*km_fn_t)(unsigned long, const char*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6844,7 +6844,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdBacktrace_napi(const Napi::Callbac
     Napi::Env km_env = km_info.Env();
     void* addrlist = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t len = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef uint64_t (*km_fn_t)(void*, uint64_t);
+    typedef size_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6891,7 +6891,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdBacktrace_napi(const Napi::Callbac
 #endif
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(addrlist, len);
     } else {
@@ -6905,7 +6905,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdBacktraceSymbols_napi(const Napi::
     Napi::Env km_env = km_info.Env();
     void* addrlist = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t len = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef void* (*km_fn_t)(void*, uint64_t);
+    typedef void* (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6967,7 +6967,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdBacktraceSymbolsFd_napi(const Napi
     void* addrlist = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t len = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     int32_t fd = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -7029,7 +7029,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdBacktraceSymbolsFmt_napi(const Nap
     void* addrlist = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t len = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     const char* fmt = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef void* (*km_fn_t)(void*, uint64_t, const char*);
+    typedef void* (*km_fn_t)(void*, size_t, const char*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -7092,7 +7092,7 @@ static Napi::Value libcUnixBsdNetbsdlikeNetbsdBacktraceSymbolsFdFmt_napi(const N
     uint64_t len = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     int32_t fd = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     const char* fmt = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t, const char*);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t, const char*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {

@@ -9,8 +9,10 @@ import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.newlib.ClockidT
 import io.github.kotlinmania.libc.unix.newlib.PthreadT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
 
 private object UnixNewlibVitaJniBridge {
     init {
@@ -138,52 +140,52 @@ private object UnixNewlibVitaJniBridge {
 }
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
-    UnixNewlibVitaJniBridge.libcUnixNewlibVitaFutimens(fd, times.rawAddress)
+    UnixNewlibVitaJniBridge.libcUnixNewlibVitaFutimens(fd.toInt(), times.rawAddress).toCInt()
 
 public actual fun writev(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    UnixNewlibVitaJniBridge.libcUnixNewlibVitaWritev(fd, iov.rawAddress, iovcnt)
+    UnixNewlibVitaJniBridge.libcUnixNewlibVitaWritev(fd.toInt(), iov.rawAddress, iovcnt.toInt()).toIsize()
 
 public actual fun readv(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    UnixNewlibVitaJniBridge.libcUnixNewlibVitaReadv(fd, iov.rawAddress, iovcnt)
+    UnixNewlibVitaJniBridge.libcUnixNewlibVitaReadv(fd.toInt(), iov.rawAddress, iovcnt.toInt()).toIsize()
 
 public actual fun sendmsg(s: CInt, msg: ConstPtr, flags: CInt): SsizeT =
-    UnixNewlibVitaJniBridge.libcUnixNewlibVitaSendmsg(s, msg.rawAddress, flags)
+    UnixNewlibVitaJniBridge.libcUnixNewlibVitaSendmsg(s.toInt(), msg.rawAddress, flags.toInt()).toIsize()
 
 public actual fun recvmsg(s: CInt, msg: MutPtr, flags: CInt): SsizeT =
-    UnixNewlibVitaJniBridge.libcUnixNewlibVitaRecvmsg(s, msg.rawAddress, flags)
+    UnixNewlibVitaJniBridge.libcUnixNewlibVitaRecvmsg(s.toInt(), msg.rawAddress, flags.toInt()).toIsize()
 
 public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    UnixNewlibVitaJniBridge.libcUnixNewlibVitaPthreadCreate(native.rawAddress, attr.rawAddress, f.rawAddress, value.rawAddress)
+    UnixNewlibVitaJniBridge.libcUnixNewlibVitaPthreadCreate(native.rawAddress, attr.rawAddress, f.rawAddress, value.rawAddress).toCInt()
 
 public actual fun pthreadAttrGetschedparam(attr: ConstPtr, param: MutPtr): CInt =
-    UnixNewlibVitaJniBridge.libcUnixNewlibVitaPthreadAttrGetschedparam(attr.rawAddress, param.rawAddress)
+    UnixNewlibVitaJniBridge.libcUnixNewlibVitaPthreadAttrGetschedparam(attr.rawAddress, param.rawAddress).toCInt()
 
 public actual fun pthreadAttrSetschedparam(attr: MutPtr, param: ConstPtr): CInt =
-    UnixNewlibVitaJniBridge.libcUnixNewlibVitaPthreadAttrSetschedparam(attr.rawAddress, param.rawAddress)
+    UnixNewlibVitaJniBridge.libcUnixNewlibVitaPthreadAttrSetschedparam(attr.rawAddress, param.rawAddress).toCInt()
 
 public actual fun pthreadAttrGetprocessoridNp(attr: ConstPtr, processorId: MutPtr): CInt =
-    UnixNewlibVitaJniBridge.libcUnixNewlibVitaPthreadAttrGetprocessoridNp(attr.rawAddress, processorId.rawAddress)
+    UnixNewlibVitaJniBridge.libcUnixNewlibVitaPthreadAttrGetprocessoridNp(attr.rawAddress, processorId.rawAddress).toCInt()
 
 public actual fun pthreadAttrSetprocessoridNp(attr: MutPtr, processorId: CInt): CInt =
-    UnixNewlibVitaJniBridge.libcUnixNewlibVitaPthreadAttrSetprocessoridNp(attr.rawAddress, processorId)
+    UnixNewlibVitaJniBridge.libcUnixNewlibVitaPthreadAttrSetprocessoridNp(attr.rawAddress, processorId.toInt()).toCInt()
 
 public actual fun pthreadGetschedparam(native: PthreadT, policy: MutPtr, param: MutPtr): CInt =
-    UnixNewlibVitaJniBridge.libcUnixNewlibVitaPthreadGetschedparam(native.toLong(), policy.rawAddress, param.rawAddress)
+    UnixNewlibVitaJniBridge.libcUnixNewlibVitaPthreadGetschedparam(native.toLong(), policy.rawAddress, param.rawAddress).toCInt()
 
 public actual fun pthreadSetschedparam(native: PthreadT, policy: CInt, param: ConstPtr): CInt =
-    UnixNewlibVitaJniBridge.libcUnixNewlibVitaPthreadSetschedparam(native.toLong(), policy, param.rawAddress)
+    UnixNewlibVitaJniBridge.libcUnixNewlibVitaPthreadSetschedparam(native.toLong(), policy.toInt(), param.rawAddress).toCInt()
 
 public actual fun pthreadCondattrGetclock(attr: ConstPtr, clockId: MutPtr): CInt =
-    UnixNewlibVitaJniBridge.libcUnixNewlibVitaPthreadCondattrGetclock(attr.rawAddress, clockId.rawAddress)
+    UnixNewlibVitaJniBridge.libcUnixNewlibVitaPthreadCondattrGetclock(attr.rawAddress, clockId.rawAddress).toCInt()
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    UnixNewlibVitaJniBridge.libcUnixNewlibVitaPthreadCondattrSetclock(attr.rawAddress, clockId.toLong())
+    UnixNewlibVitaJniBridge.libcUnixNewlibVitaPthreadCondattrSetclock(attr.rawAddress, clockId.toLong()).toCInt()
 
 public actual fun pthreadGetprocessoridNp(): CInt =
-    UnixNewlibVitaJniBridge.libcUnixNewlibVitaPthreadGetprocessoridNp()
+    UnixNewlibVitaJniBridge.libcUnixNewlibVitaPthreadGetprocessoridNp().toCInt()
 
 public actual fun getentropy(buf: MutPtr, buflen: SizeT): CInt =
-    UnixNewlibVitaJniBridge.libcUnixNewlibVitaGetentropy(buf.rawAddress, buflen.toLong())
+    UnixNewlibVitaJniBridge.libcUnixNewlibVitaGetentropy(buf.rawAddress, buflen.toLong()).toCInt()
 
 public actual fun pipe2(fds: MutPtr, flags: CInt): CInt =
-    UnixNewlibVitaJniBridge.libcUnixNewlibVitaPipe2(fds.rawAddress, flags)
+    UnixNewlibVitaJniBridge.libcUnixNewlibVitaPipe2(fds.rawAddress, flags.toInt()).toCInt()

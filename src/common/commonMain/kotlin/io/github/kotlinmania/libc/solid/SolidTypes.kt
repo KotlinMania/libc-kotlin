@@ -7,17 +7,19 @@ import io.github.kotlinmania.libc.CUchar
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUshort
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 public typealias IntmaxT = Long
 
 public typealias UintmaxT = kotlin.ULong
 
-public typealias UintptrT = ULong
+public typealias UintptrT = Usize
 
-public typealias IntptrT = Long
+public typealias IntptrT = Isize
 
-public typealias PtrdiffT = Long
+public typealias PtrdiffT = Isize
 
 public typealias SizeT = UintptrT
 
@@ -63,7 +65,7 @@ public typealias FsblkcntT = kotlin.ULong
 public typealias FsfilcntT = kotlin.ULong
 
 // locale.h
-public typealias LocaleT = ULong
+public typealias LocaleT = Usize
 
 // nlTypes.h
 public typealias NlItem = CLong

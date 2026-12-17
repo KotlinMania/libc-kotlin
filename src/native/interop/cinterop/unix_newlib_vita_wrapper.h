@@ -13,10 +13,10 @@ typedef struct km_c_Msghdr {
     void* msgName;
     uint32_t msgNamelen;
     void* msgIov;
-    int32_t msgIovlen;
+    int msgIovlen;
     void* msgControl;
     uint32_t msgControllen;
-    int32_t msgFlags;
+    int msgFlags;
 } km_c_Msghdr_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_Msghdr_t) == 48, "km_c_Msghdr_t size mismatch");
@@ -30,7 +30,7 @@ _Static_assert(offsetof(km_c_Msghdr_t, msgFlags) == 44, "km_c_Msghdr_t.msgFlags 
 #endif
 
 typedef struct km_c_SchedParam {
-    int32_t schedPriority;
+    int schedPriority;
 } km_c_SchedParam_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_SchedParam_t) == 4, "km_c_SchedParam_t size mismatch");

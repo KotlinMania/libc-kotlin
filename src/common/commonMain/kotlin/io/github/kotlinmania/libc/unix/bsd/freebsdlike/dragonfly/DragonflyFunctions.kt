@@ -14,32 +14,37 @@ import io.github.kotlinmania.libc.unix.bsd.Msghdr
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.IdT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.KeyT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.ModeT
+import io.github.kotlinmania.rustlang.core.Usize
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
 import io.github.kotlinmania.rustlang.core.mem.NativeHandleTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.rustDerefPtr
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
 import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
+import io.github.kotlinmania.rustlang.core.slice.get
+import io.github.kotlinmania.rustlang.core.slice.set
+import io.github.kotlinmania.rustlang.core.toUsize
 
-internal fun cmsgAlign(n: Int): Int = (n + (sizeOf<CLong>(typeLayoutT = PrimitiveLayouts.I64) - 1)) and (sizeOf<CLong>(typeLayoutT = PrimitiveLayouts.I64) - 1).inv()
+internal fun cmsgAlign(n: Usize): Usize = (n + (sizeOf<CLong>(typeLayoutT = PrimitiveLayouts.C_LONG) - 1u)) and (sizeOf<CLong>(typeLayoutT = PrimitiveLayouts.C_LONG) - 1u).inv()
 
-public fun cmsgData(cmsg: ConstPtr): MutPtr = (MutPtr(cmsg.rawAddress, cmsg.rawMeta)).offset(cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())), PrimitiveLayouts.U8)
+public fun cmsgData(cmsg: ConstPtr): MutPtr = (MutPtr(cmsg.rawAddress, cmsg.rawMeta)).offset(cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())).toIsize(), PrimitiveLayouts.C_UCHAR)
 
-public fun cmsgLen(length: CUint): CUint = (cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())) + length.toInt()).toUInt()
+public fun cmsgLen(length: CUint): CUint = (cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())) + length.toUsize()).toCUint()
 
 public fun cmsgNxthdr(mhdr: ConstPtr, cmsg: ConstPtr): MutPtr {
-    val next = cmsg.rawAddress.toInt() + cmsgAlign((rustDerefPtr<Cmsghdr>(cmsg).cmsgLen).toInt()) + cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>()))
-    val max = (rustDerefPtr<Msghdr>(mhdr).msgControl).rawAddress.toInt() + (rustDerefPtr<Msghdr>(mhdr).msgControllen).toInt()
+    val next = cmsg.rawAddress.toUsize() + cmsgAlign((rustDerefPtr<Cmsghdr>(cmsg).cmsgLen).toUsize()) + cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>()))
+    val max = (rustDerefPtr<Msghdr>(mhdr).msgControl).rawAddress.toUsize() + (rustDerefPtr<Msghdr>(mhdr).msgControllen).toUsize()
     return if (next <= max) {
-        MutPtr((cmsg.rawAddress.toInt() + cmsgAlign((rustDerefPtr<Cmsghdr>(cmsg).cmsgLen).toInt())).toLong())
+        MutPtr((cmsg.rawAddress.toUsize() + cmsgAlign((rustDerefPtr<Cmsghdr>(cmsg).cmsgLen).toUsize())).toLong())
     } else {
         MutPtr(0L)
     }
 }
 
-public fun cmsgSpace(length: CUint): CUint = (cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())) + cmsgAlign(length.toInt())).toUInt()
+public fun cmsgSpace(length: CUint): CUint = (cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())) + cmsgAlign(length.toUsize())).toCUint()
 
 public fun cpuZero(cpuset: CpuSetT) {
     for (idx in cpuset.ary.indices) {
@@ -47,35 +52,35 @@ public fun cpuZero(cpuset: CpuSetT) {
     }
 }
 
-public fun cpuSet(cpu: Int, cpuset: CpuSetT) {
-    val (idx, offset) = Pair((cpu shr 6) and 3, cpu and 63)
-    cpuset.ary[idx] = cpuset.ary[idx] or (1uL shl offset)
+public fun cpuSet(cpu: Usize, cpuset: CpuSetT) {
+    val (idx, offset) = Pair((cpu shr 6) and 3u, cpu and 63u)
+    cpuset.ary[idx] = cpuset.ary[idx] or (1uL shl offset.toInt())
 }
 
-public fun cpuClr(cpu: Int, cpuset: CpuSetT) {
-    val (idx, offset) = Pair((cpu shr 6) and 3, cpu and 63)
-    cpuset.ary[idx] = cpuset.ary[idx] and (1uL shl offset).inv()
+public fun cpuClr(cpu: Usize, cpuset: CpuSetT) {
+    val (idx, offset) = Pair((cpu shr 6) and 3u, cpu and 63u)
+    cpuset.ary[idx] = cpuset.ary[idx] and (1uL shl offset.toInt()).inv()
 }
 
-public fun cpuIsset(cpu: Int, cpuset: CpuSetT): Boolean {
-    val (idx, offset) = Pair((cpu shr 6) and 3, cpu and 63)
-    return 0uL != cpuset.ary[idx] and (1uL shl offset)
+public fun cpuIsset(cpu: Usize, cpuset: CpuSetT): Boolean {
+    val (idx, offset) = Pair((cpu shr 6) and 3u, cpu and 63u)
+    return 0uL != cpuset.ary[idx] and (1uL shl offset.toInt())
 }
 
-public fun wifsignaled(status: CInt): Boolean = (status and 127) != 127 && (status and 127) != 0
+public fun wifsignaled(status: CInt): Boolean = (status and 127.toCInt()) != 127.toCInt() && (status and 127.toCInt()) != 0.toCInt()
 
 public fun makedev(major: CUint, minor: CUint): DevT {
-    val major1 = major
-    val minor1 = minor
+    val major1 = major.toUInt()
+    val minor1 = minor.toUInt()
     var dev = 0u
     dev = dev or (major1 shl 8)
     dev = dev or minor1
     return dev
 }
 
-public fun major(dev: DevT): CInt = ((dev shr 8) and 0xffu).toInt()
+public fun major(dev: DevT): CInt = ((dev shr 8) and 0xffu).toCInt()
 
-public fun minor(dev: DevT): CInt = (dev and 0xffff00ffu).toInt()
+public fun minor(dev: DevT): CInt = (dev and 0xffff00ffu).toCInt()
 
 public expect fun errnoLocation(): MutPtr
 

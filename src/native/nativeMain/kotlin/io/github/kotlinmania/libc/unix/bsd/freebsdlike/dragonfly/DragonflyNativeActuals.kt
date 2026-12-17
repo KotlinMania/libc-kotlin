@@ -65,10 +65,12 @@ import io.github.kotlinmania.libc.unix.bsd.freebsdlike.dragonfly.cinterop.libcUn
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.dragonfly.cinterop.libcUnixBsdFreebsdlikeDragonflyUpdwtmpx
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.dragonfly.cinterop.libcUnixBsdFreebsdlikeDragonflyUtmpxname
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.dragonfly.cinterop.libcUnixBsdFreebsdlikeDragonflyWaitid
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
 import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
@@ -82,90 +84,90 @@ public actual fun setgrent() {
 }
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    libcUnixBsdFreebsdlikeDragonflyMprotect(addr.rawAddress.toCPointer<ByteVar>(), len, prot)
+    libcUnixBsdFreebsdlikeDragonflyMprotect(addr.rawAddress.toCPointer<ByteVar>(), len.toULong(), prot.toInt()).toCInt()
 
 public actual fun setutxdb(type: CUint, file: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeDragonflySetutxdb(type, file.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDragonflySetutxdb(type.toUInt(), file.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun aioWaitcomplete(iocbp: MutPtr, timeout: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeDragonflyAioWaitcomplete(iocbp.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDragonflyAioWaitcomplete(iocbp.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun devnameR(dev: DevT, mode: ModeT, buf: MutPtr, len: SizeT): MutPtr =
-    MutPtr(libcUnixBsdFreebsdlikeDragonflyDevnameR(dev, mode, buf.rawAddress.toCPointer<ByteVar>(), len)?.toLong() ?: 0L)
+    MutPtr(libcUnixBsdFreebsdlikeDragonflyDevnameR(dev, mode, buf.rawAddress.toCPointer<ByteVar>(), len.toULong())?.toLong() ?: 0L)
 
 public actual fun waitid(idtype: IdtypeT, id: IdT, infop: MutPtr, options: CInt): CInt =
-    libcUnixBsdFreebsdlikeDragonflyWaitid(idtype, id, infop.rawAddress.toCPointer<ByteVar>(), options)
+    libcUnixBsdFreebsdlikeDragonflyWaitid(idtype.toUInt(), id, infop.rawAddress.toCPointer<ByteVar>(), options.toInt()).toCInt()
 
 public actual fun freelocale(loc: LocaleT) {
     libcUnixBsdFreebsdlikeDragonflyFreelocale(loc.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun lwpRtprio(function: CInt, pid: PidT, lwpid: LwpidT, rtp: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeDragonflyLwpRtprio(function, pid, lwpid, rtp.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDragonflyLwpRtprio(function.toInt(), pid, lwpid, rtp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun statfs(path: ConstPtr, buf: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeDragonflyStatfs(path.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDragonflyStatfs(path.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fstatfs(fd: CInt, buf: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeDragonflyFstatfs(fd, buf.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDragonflyFstatfs(fd.toInt(), buf.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun uname(buf: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeDragonflyUname(buf.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDragonflyUname(buf.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun memmem(haystack: ConstPtr, haystacklen: SizeT, needle: ConstPtr, needlelen: SizeT): MutPtr =
-    MutPtr(libcUnixBsdFreebsdlikeDragonflyMemmem(haystack.rawAddress.toCPointer<ByteVar>(), haystacklen, needle.rawAddress.toCPointer<ByteVar>(), needlelen)?.toLong() ?: 0L)
+    MutPtr(libcUnixBsdFreebsdlikeDragonflyMemmem(haystack.rawAddress.toCPointer<ByteVar>(), haystacklen.toULong(), needle.rawAddress.toCPointer<ByteVar>(), needlelen.toULong())?.toLong() ?: 0L)
 
 public actual fun pthreadSpinInit(lock: MutPtr, pshared: CInt): CInt =
-    libcUnixBsdFreebsdlikeDragonflyPthreadSpinInit(lock.rawAddress.toCPointer<ByteVar>(), pshared)
+    libcUnixBsdFreebsdlikeDragonflyPthreadSpinInit(lock.rawAddress.toCPointer<ByteVar>(), pshared.toInt()).toCInt()
 
 public actual fun pthreadSpinDestroy(lock: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeDragonflyPthreadSpinDestroy(lock.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDragonflyPthreadSpinDestroy(lock.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadSpinLock(lock: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeDragonflyPthreadSpinLock(lock.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDragonflyPthreadSpinLock(lock.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadSpinTrylock(lock: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeDragonflyPthreadSpinTrylock(lock.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDragonflyPthreadSpinTrylock(lock.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadSpinUnlock(lock: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeDragonflyPthreadSpinUnlock(lock.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDragonflyPthreadSpinUnlock(lock.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun schedGetaffinity(pid: PidT, cpusetsize: SizeT, mask: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeDragonflySchedGetaffinity(pid, cpusetsize, mask.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDragonflySchedGetaffinity(pid, cpusetsize.toULong(), mask.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun schedSetaffinity(pid: PidT, cpusetsize: SizeT, mask: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikeDragonflySchedSetaffinity(pid, cpusetsize, mask.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDragonflySchedSetaffinity(pid, cpusetsize.toULong(), mask.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun schedGetcpu(): CInt =
-    libcUnixBsdFreebsdlikeDragonflySchedGetcpu()
+    libcUnixBsdFreebsdlikeDragonflySchedGetcpu().toCInt()
 
 public actual fun setproctitle(fmt: ConstPtr, vararg variadicArgs: Long) {
     libcUnixBsdFreebsdlikeDragonflySetproctitle(fmt.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
 }
 
 public actual fun shmget(key: KeyT, size: SizeT, shmflg: CInt): CInt =
-    libcUnixBsdFreebsdlikeDragonflyShmget(key, size, shmflg)
+    libcUnixBsdFreebsdlikeDragonflyShmget(key.toLong(), size.toULong(), shmflg.toInt()).toCInt()
 
 public actual fun shmat(shmid: CInt, shmaddr: ConstPtr, shmflg: CInt): MutPtr =
-    MutPtr(libcUnixBsdFreebsdlikeDragonflyShmat(shmid, shmaddr.rawAddress.toCPointer<ByteVar>(), shmflg)?.toLong() ?: 0L)
+    MutPtr(libcUnixBsdFreebsdlikeDragonflyShmat(shmid.toInt(), shmaddr.rawAddress.toCPointer<ByteVar>(), shmflg.toInt())?.toLong() ?: 0L)
 
 public actual fun shmdt(shmaddr: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikeDragonflyShmdt(shmaddr.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDragonflyShmdt(shmaddr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun shmctl(shmid: CInt, cmd: CInt, buf: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeDragonflyShmctl(shmid, cmd, buf.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDragonflyShmctl(shmid.toInt(), cmd.toInt(), buf.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun procctl(idtype: IdtypeT, id: IdT, cmd: CInt, data: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeDragonflyProcctl(idtype, id, cmd, data.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDragonflyProcctl(idtype.toUInt(), id, cmd.toInt(), data.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun updwtmpx(file: ConstPtr, ut: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikeDragonflyUpdwtmpx(file.rawAddress.toCPointer<ByteVar>(), ut.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDragonflyUpdwtmpx(file.rawAddress.toCPointer<ByteVar>(), ut.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getlastlogx(fname: ConstPtr, uid: UidT, ll: MutPtr): MutPtr =
     MutPtr(libcUnixBsdFreebsdlikeDragonflyGetlastlogx(fname.rawAddress.toCPointer<ByteVar>(), uid, ll.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun updlastlogx(fname: ConstPtr, uid: UidT, ll: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeDragonflyUpdlastlogx(fname.rawAddress.toCPointer<ByteVar>(), uid, ll.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDragonflyUpdlastlogx(fname.rawAddress.toCPointer<ByteVar>(), uid, ll.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getutxuser(name: ConstPtr): Utmpx {
     val kmRetLayout = Utmpx.TYPE_LAYOUT
@@ -182,16 +184,16 @@ public actual fun getutxuser(name: ConstPtr): Utmpx {
 }
 
 public actual fun utmpxname(file: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikeDragonflyUtmpxname(file.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDragonflyUtmpxname(file.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun sysCheckpoint(tpe: CInt, fd: CInt, pid: PidT, retval: CInt): CInt =
-    libcUnixBsdFreebsdlikeDragonflySysCheckpoint(tpe, fd, pid, retval)
+    libcUnixBsdFreebsdlikeDragonflySysCheckpoint(tpe.toInt(), fd.toInt(), pid, retval.toInt()).toCInt()
 
 public actual fun umtxSleep(ptr: ConstPtr, value: CInt, timeout: CInt): CInt =
-    libcUnixBsdFreebsdlikeDragonflyUmtxSleep(ptr.rawAddress.toCPointer<ByteVar>(), value, timeout)
+    libcUnixBsdFreebsdlikeDragonflyUmtxSleep(ptr.rawAddress.toCPointer<ByteVar>(), value.toInt(), timeout.toInt()).toCInt()
 
 public actual fun umtxWakeup(ptr: ConstPtr, count: CInt): CInt =
-    libcUnixBsdFreebsdlikeDragonflyUmtxWakeup(ptr.rawAddress.toCPointer<ByteVar>(), count)
+    libcUnixBsdFreebsdlikeDragonflyUmtxWakeup(ptr.rawAddress.toCPointer<ByteVar>(), count.toInt()).toCInt()
 
 public actual fun dirname(path: MutPtr): MutPtr =
     MutPtr(libcUnixBsdFreebsdlikeDragonflyDirname(path.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
@@ -200,43 +202,43 @@ public actual fun basename(path: MutPtr): MutPtr =
     MutPtr(libcUnixBsdFreebsdlikeDragonflyBasename(path.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun getmntinfo(mntbufp: MutPtr, flags: CInt): CInt =
-    libcUnixBsdFreebsdlikeDragonflyGetmntinfo(mntbufp.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixBsdFreebsdlikeDragonflyGetmntinfo(mntbufp.rawAddress.toCPointer<ByteVar>(), flags.toInt()).toCInt()
 
 public actual fun getmntvinfo(mntbufp: MutPtr, mntvbufp: MutPtr, flags: CInt): CInt =
-    libcUnixBsdFreebsdlikeDragonflyGetmntvinfo(mntbufp.rawAddress.toCPointer<ByteVar>(), mntvbufp.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixBsdFreebsdlikeDragonflyGetmntvinfo(mntbufp.rawAddress.toCPointer<ByteVar>(), mntvbufp.rawAddress.toCPointer<ByteVar>(), flags.toInt()).toCInt()
 
 public actual fun closefrom(lowfd: CInt): CInt =
-    libcUnixBsdFreebsdlikeDragonflyClosefrom(lowfd)
+    libcUnixBsdFreebsdlikeDragonflyClosefrom(lowfd.toInt()).toCInt()
 
 public actual fun aioCancel(fd: CInt, aiocbp: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeDragonflyAioCancel(fd, aiocbp.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDragonflyAioCancel(fd.toInt(), aiocbp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun aioError(aiocbp: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikeDragonflyAioError(aiocbp.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDragonflyAioError(aiocbp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun aioFsync(op: CInt, aiocbp: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeDragonflyAioFsync(op, aiocbp.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDragonflyAioFsync(op.toInt(), aiocbp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun aioRead(aiocbp: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeDragonflyAioRead(aiocbp.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDragonflyAioRead(aiocbp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun aioReturn(aiocbp: MutPtr): SsizeT =
-    libcUnixBsdFreebsdlikeDragonflyAioReturn(aiocbp.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDragonflyAioReturn(aiocbp.rawAddress.toCPointer<ByteVar>()).toIsize()
 
 public actual fun aioSuspend(aiocbList: ConstPtr, nitems: CInt, timeout: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikeDragonflyAioSuspend(aiocbList.rawAddress.toCPointer<ByteVar>(), nitems, timeout.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDragonflyAioSuspend(aiocbList.rawAddress.toCPointer<ByteVar>(), nitems.toInt(), timeout.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun aioWrite(aiocbp: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeDragonflyAioWrite(aiocbp.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDragonflyAioWrite(aiocbp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun lioListio(mode: CInt, aiocbList: ConstPtr, nitems: CInt, sevp: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeDragonflyLioListio(mode, aiocbList.rawAddress.toCPointer<ByteVar>(), nitems, sevp.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDragonflyLioListio(mode.toInt(), aiocbList.rawAddress.toCPointer<ByteVar>(), nitems.toInt(), sevp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun reallocf(ptr: MutPtr, size: SizeT): MutPtr =
-    MutPtr(libcUnixBsdFreebsdlikeDragonflyReallocf(ptr.rawAddress.toCPointer<ByteVar>(), size)?.toLong() ?: 0L)
+    MutPtr(libcUnixBsdFreebsdlikeDragonflyReallocf(ptr.rawAddress.toCPointer<ByteVar>(), size.toULong())?.toLong() ?: 0L)
 
 public actual fun freezero(ptr: MutPtr, size: SizeT) {
-    libcUnixBsdFreebsdlikeDragonflyFreezero(ptr.rawAddress.toCPointer<ByteVar>(), size)
+    libcUnixBsdFreebsdlikeDragonflyFreezero(ptr.rawAddress.toCPointer<ByteVar>(), size.toULong())
 }
 
 public actual fun kvmVmMapEntryFirst(kvm: MutPtr, map: VmMapT, entry: VmMapEntryT): VmMapEntryT =

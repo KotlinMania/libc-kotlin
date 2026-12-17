@@ -16,7 +16,7 @@
 #endif
 
 uint64_t libcUnixAixPowerpc64Getsystemcfg(int32_t label) {
-    typedef uint64_t (*km_fn_t)(int32_t);
+    typedef unsigned long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

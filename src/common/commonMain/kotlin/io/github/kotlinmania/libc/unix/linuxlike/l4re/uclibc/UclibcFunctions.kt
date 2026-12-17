@@ -70,16 +70,16 @@ public fun SiginfoT.siAddr(): MutPtr {
             structLayout,
             { addr ->
                 SiginfoSigfault(
-                    (PrimitiveLayouts.I32).readNative(addr),
-                    (PrimitiveLayouts.I32).readNative(addr + 4L),
-                    (PrimitiveLayouts.I32).readNative(addr + 8L),
+                    (PrimitiveLayouts.C_INT).readNative(addr),
+                    (PrimitiveLayouts.C_INT).readNative(addr + 4L),
+                    (PrimitiveLayouts.C_INT).readNative(addr + 8L),
                     (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 16L),
                 )
             },
             { addr, value ->
-                (PrimitiveLayouts.I32).writeNative(addr, value.siSigno)
-                (PrimitiveLayouts.I32).writeNative(addr + 4L, value.siErrno)
-                (PrimitiveLayouts.I32).writeNative(addr + 8L, value.siCode)
+                (PrimitiveLayouts.C_INT).writeNative(addr, value.siSigno)
+                (PrimitiveLayouts.C_INT).writeNative(addr + 4L, value.siErrno)
+                (PrimitiveLayouts.C_INT).writeNative(addr + 8L, value.siCode)
                 (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 16L, value.siAddr)
             },
         )
@@ -115,20 +115,20 @@ public fun SiginfoT.siValue(): Sigval {
             structLayout,
             { addr ->
                 SiginfoSiValue(
-                    (PrimitiveLayouts.I32).readNative(addr),
-                    (PrimitiveLayouts.I32).readNative(addr + 4L),
-                    (PrimitiveLayouts.I32).readNative(addr + 8L),
-                    (PrimitiveLayouts.I32).readNative(addr + 12L),
-                    (PrimitiveLayouts.I32).readNative(addr + 16L),
+                    (PrimitiveLayouts.C_INT).readNative(addr),
+                    (PrimitiveLayouts.C_INT).readNative(addr + 4L),
+                    (PrimitiveLayouts.C_INT).readNative(addr + 8L),
+                    (PrimitiveLayouts.C_INT).readNative(addr + 12L),
+                    (PrimitiveLayouts.C_INT).readNative(addr + 16L),
                     (Sigval.typeLayout()).readNative(addr + structLayout.offsetOf("siValue")),
                 )
             },
             { addr, value ->
-                (PrimitiveLayouts.I32).writeNative(addr, value.siSigno)
-                (PrimitiveLayouts.I32).writeNative(addr + 4L, value.siErrno)
-                (PrimitiveLayouts.I32).writeNative(addr + 8L, value.siCode)
-                (PrimitiveLayouts.I32).writeNative(addr + 12L, value.siTimerid)
-                (PrimitiveLayouts.I32).writeNative(addr + 16L, value.siOverrun)
+                (PrimitiveLayouts.C_INT).writeNative(addr, value.siSigno)
+                (PrimitiveLayouts.C_INT).writeNative(addr + 4L, value.siErrno)
+                (PrimitiveLayouts.C_INT).writeNative(addr + 8L, value.siCode)
+                (PrimitiveLayouts.C_INT).writeNative(addr + 12L, value.siTimerid)
+                (PrimitiveLayouts.C_INT).writeNative(addr + 16L, value.siOverrun)
                 (Sigval.typeLayout()).writeNative(addr + structLayout.offsetOf("siValue"), value.siValue)
             },
         )

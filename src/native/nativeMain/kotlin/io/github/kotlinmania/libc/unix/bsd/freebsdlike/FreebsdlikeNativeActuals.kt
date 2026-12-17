@@ -191,54 +191,58 @@ import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.ClockidT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.MqdT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.freebsd11.DevT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
 public actual fun semDestroy(sem: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeSemDestroy(sem.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeSemDestroy(sem.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun semInit(sem: MutPtr, pshared: CInt, value: CUint): CInt =
-    libcUnixBsdFreebsdlikeSemInit(sem.rawAddress.toCPointer<ByteVar>(), pshared, value)
+    libcUnixBsdFreebsdlikeSemInit(sem.rawAddress.toCPointer<ByteVar>(), pshared.toInt(), value.toUInt()).toCInt()
 
 public actual fun daemon(nochdir: CInt, noclose: CInt): CInt =
-    libcUnixBsdFreebsdlikeDaemon(nochdir, noclose)
+    libcUnixBsdFreebsdlikeDaemon(nochdir.toInt(), noclose.toInt()).toCInt()
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeGettimeofday(tp.rawAddress.toCPointer<ByteVar>(), tz.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeGettimeofday(tp.rawAddress.toCPointer<ByteVar>(), tz.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun accept4(s: CInt, addr: MutPtr, addrlen: MutPtr, flags: CInt): CInt =
-    libcUnixBsdFreebsdlikeAccept4(s, addr.rawAddress.toCPointer<ByteVar>(), addrlen.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixBsdFreebsdlikeAccept4(s.toInt(), addr.rawAddress.toCPointer<ByteVar>(), addrlen.rawAddress.toCPointer<ByteVar>(), flags.toInt()).toCInt()
 
 public actual fun chflags(path: ConstPtr, flags: CUlong): CInt =
-    libcUnixBsdFreebsdlikeChflags(path.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixBsdFreebsdlikeChflags(path.rawAddress.toCPointer<ByteVar>(), flags.toULong()).toCInt()
 
 public actual fun chflagsat(fd: CInt, path: ConstPtr, flags: CUlong, atflag: CInt): CInt =
-    libcUnixBsdFreebsdlikeChflagsat(fd, path.rawAddress.toCPointer<ByteVar>(), flags, atflag)
+    libcUnixBsdFreebsdlikeChflagsat(fd.toInt(), path.rawAddress.toCPointer<ByteVar>(), flags.toULong(), atflag.toInt()).toCInt()
 
 public actual fun clockNanosleep(clkId: ClockidT, flags: CInt, rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeClockNanosleep(clkId, flags, rqtp.rawAddress.toCPointer<ByteVar>(), rmtp.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeClockNanosleep(clkId.toInt(), flags.toInt(), rqtp.rawAddress.toCPointer<ByteVar>(), rmtp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun clockGetres(clkId: ClockidT, tp: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeClockGetres(clkId, tp.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeClockGetres(clkId.toInt(), tp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun clockGettime(clkId: ClockidT, tp: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeClockGettime(clkId, tp.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeClockGettime(clkId.toInt(), tp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun clockSettime(clkId: ClockidT, tp: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikeClockSettime(clkId, tp.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeClockSettime(clkId.toInt(), tp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun clockGetcpuclockid(pid: PidT, clkId: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeClockGetcpuclockid(pid, clkId.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeClockGetcpuclockid(pid, clkId.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadGetcpuclockid(thread: PthreadT, clkId: MutPtr): CInt =
-    libcUnixBsdFreebsdlikePthreadGetcpuclockid(thread, clkId.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePthreadGetcpuclockid(thread.toULong(), clkId.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun dirfd(dirp: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeDirfd(dirp.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDirfd(dirp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun duplocale(base: LocaleT): LocaleT =
     MutPtr(libcUnixBsdFreebsdlikeDuplocale(base.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
@@ -248,37 +252,37 @@ public actual fun endutxent() {
 }
 
 public actual fun fchflags(fd: CInt, flags: CUlong): CInt =
-    libcUnixBsdFreebsdlikeFchflags(fd, flags)
+    libcUnixBsdFreebsdlikeFchflags(fd.toInt(), flags.toULong()).toCInt()
 
 public actual fun fexecve(fd: CInt, argv: ConstPtr, envp: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikeFexecve(fd, argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeFexecve(fd.toInt(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikeFutimens(fd, times.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeFutimens(fd.toInt(), times.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getdomainname(name: MutPtr, len: CInt): CInt =
-    libcUnixBsdFreebsdlikeGetdomainname(name.rawAddress.toCPointer<ByteVar>(), len)
+    libcUnixBsdFreebsdlikeGetdomainname(name.rawAddress.toCPointer<ByteVar>(), len.toInt()).toCInt()
 
 public actual fun getgrentR(grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeGetgrentR(grp.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), buflen, result.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeGetgrentR(grp.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), buflen.toULong(), result.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getpwentR(pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeGetpwentR(pwd.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), buflen, result.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeGetpwentR(pwd.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), buflen.toULong(), result.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getgrouplist(name: ConstPtr, basegid: GidT, groups: MutPtr, ngroups: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeGetgrouplist(name.rawAddress.toCPointer<ByteVar>(), basegid, groups.rawAddress.toCPointer<ByteVar>(), ngroups.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeGetgrouplist(name.rawAddress.toCPointer<ByteVar>(), basegid, groups.rawAddress.toCPointer<ByteVar>(), ngroups.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostlen: SizeT, serv: MutPtr, servlen: SizeT, flags: CInt): CInt =
-    libcUnixBsdFreebsdlikeGetnameinfo(sa.rawAddress.toCPointer<ByteVar>(), salen, host.rawAddress.toCPointer<ByteVar>(), hostlen, serv.rawAddress.toCPointer<ByteVar>(), servlen, flags)
+    libcUnixBsdFreebsdlikeGetnameinfo(sa.rawAddress.toCPointer<ByteVar>(), salen, host.rawAddress.toCPointer<ByteVar>(), hostlen.toULong(), serv.rawAddress.toCPointer<ByteVar>(), servlen.toULong(), flags.toInt()).toCInt()
 
 public actual fun getpriority(which: CInt, who: CInt): CInt =
-    libcUnixBsdFreebsdlikeGetpriority(which, who)
+    libcUnixBsdFreebsdlikeGetpriority(which.toInt(), who.toInt()).toCInt()
 
 public actual fun getresgid(rgid: MutPtr, egid: MutPtr, sgid: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeGetresgid(rgid.rawAddress.toCPointer<ByteVar>(), egid.rawAddress.toCPointer<ByteVar>(), sgid.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeGetresgid(rgid.rawAddress.toCPointer<ByteVar>(), egid.rawAddress.toCPointer<ByteVar>(), sgid.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getresuid(ruid: MutPtr, euid: MutPtr, suid: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeGetresuid(ruid.rawAddress.toCPointer<ByteVar>(), euid.rawAddress.toCPointer<ByteVar>(), suid.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeGetresuid(ruid.rawAddress.toCPointer<ByteVar>(), euid.rawAddress.toCPointer<ByteVar>(), suid.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getutxent(): MutPtr =
     MutPtr(libcUnixBsdFreebsdlikeGetutxent()?.toLong() ?: 0L)
@@ -290,426 +294,426 @@ public actual fun getutxline(ut: ConstPtr): MutPtr =
     MutPtr(libcUnixBsdFreebsdlikeGetutxline(ut.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun initgroups(name: ConstPtr, basegid: GidT): CInt =
-    libcUnixBsdFreebsdlikeInitgroups(name.rawAddress.toCPointer<ByteVar>(), basegid)
+    libcUnixBsdFreebsdlikeInitgroups(name.rawAddress.toCPointer<ByteVar>(), basegid).toCInt()
 
 public actual fun kevent(kq: CInt, changelist: ConstPtr, nchanges: CInt, eventlist: MutPtr, nevents: CInt, timeout: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikeKevent(kq, changelist.rawAddress.toCPointer<ByteVar>(), nchanges, eventlist.rawAddress.toCPointer<ByteVar>(), nevents, timeout.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeKevent(kq.toInt(), changelist.rawAddress.toCPointer<ByteVar>(), nchanges.toInt(), eventlist.rawAddress.toCPointer<ByteVar>(), nevents.toInt(), timeout.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun lchflags(path: ConstPtr, flags: CUlong): CInt =
-    libcUnixBsdFreebsdlikeLchflags(path.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixBsdFreebsdlikeLchflags(path.rawAddress.toCPointer<ByteVar>(), flags.toULong()).toCInt()
 
 public actual fun lutimes(file: ConstPtr, times: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikeLutimes(file.rawAddress.toCPointer<ByteVar>(), times.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeLutimes(file.rawAddress.toCPointer<ByteVar>(), times.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun memrchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(libcUnixBsdFreebsdlikeMemrchr(cx.rawAddress.toCPointer<ByteVar>(), c, n)?.toLong() ?: 0L)
+    MutPtr(libcUnixBsdFreebsdlikeMemrchr(cx.rawAddress.toCPointer<ByteVar>(), c.toInt(), n.toULong())?.toLong() ?: 0L)
 
 public actual fun mkfifoat(dirfd: CInt, pathname: ConstPtr, mode: ModeT): CInt =
-    libcUnixBsdFreebsdlikeMkfifoat(dirfd, pathname.rawAddress.toCPointer<ByteVar>(), mode)
+    libcUnixBsdFreebsdlikeMkfifoat(dirfd.toInt(), pathname.rawAddress.toCPointer<ByteVar>(), mode).toCInt()
 
 public actual fun mknodat(dirfd: CInt, pathname: ConstPtr, mode: ModeT, dev: DevT): CInt =
-    libcUnixBsdFreebsdlikeMknodat(dirfd, pathname.rawAddress.toCPointer<ByteVar>(), mode, dev)
+    libcUnixBsdFreebsdlikeMknodat(dirfd.toInt(), pathname.rawAddress.toCPointer<ByteVar>(), mode, dev).toCInt()
 
 public actual fun mallocUsableSize(ptr: ConstPtr): SizeT =
-    libcUnixBsdFreebsdlikeMallocUsableSize(ptr.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeMallocUsableSize(ptr.rawAddress.toCPointer<ByteVar>()).toUsize()
 
 public actual fun mincore(addr: ConstPtr, len: SizeT, vec: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeMincore(addr.rawAddress.toCPointer<ByteVar>(), len, vec.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeMincore(addr.rawAddress.toCPointer<ByteVar>(), len.toULong(), vec.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun newlocale(mask: CInt, locale: ConstPtr, base: LocaleT): LocaleT =
-    MutPtr(libcUnixBsdFreebsdlikeNewlocale(mask, locale.rawAddress.toCPointer<ByteVar>(), base.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
+    MutPtr(libcUnixBsdFreebsdlikeNewlocale(mask.toInt(), locale.rawAddress.toCPointer<ByteVar>(), base.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun nlLanginfoL(item: NlItem, locale: LocaleT): MutPtr =
-    MutPtr(libcUnixBsdFreebsdlikeNlLanginfoL(item, locale.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
+    MutPtr(libcUnixBsdFreebsdlikeNlLanginfoL(item.toInt(), locale.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun pipe2(fds: MutPtr, flags: CInt): CInt =
-    libcUnixBsdFreebsdlikePipe2(fds.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixBsdFreebsdlikePipe2(fds.rawAddress.toCPointer<ByteVar>(), flags.toInt()).toCInt()
 
 public actual fun posixFallocate(fd: CInt, offset: OffT, len: OffT): CInt =
-    libcUnixBsdFreebsdlikePosixFallocate(fd, offset, len)
+    libcUnixBsdFreebsdlikePosixFallocate(fd.toInt(), offset, len).toCInt()
 
 public actual fun posixFadvise(fd: CInt, offset: OffT, len: OffT, advise: CInt): CInt =
-    libcUnixBsdFreebsdlikePosixFadvise(fd, offset, len, advise)
+    libcUnixBsdFreebsdlikePosixFadvise(fd.toInt(), offset, len, advise.toInt()).toCInt()
 
 public actual fun ppoll(fds: MutPtr, nfds: NfdsT, timeout: ConstPtr, sigmask: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikePpoll(fds.rawAddress.toCPointer<ByteVar>(), nfds, timeout.rawAddress.toCPointer<ByteVar>(), sigmask.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePpoll(fds.rawAddress.toCPointer<ByteVar>(), nfds.toUInt(), timeout.rawAddress.toCPointer<ByteVar>(), sigmask.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun preadv(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    libcUnixBsdFreebsdlikePreadv(fd, iov.rawAddress.toCPointer<ByteVar>(), iovcnt, offset)
+    libcUnixBsdFreebsdlikePreadv(fd.toInt(), iov.rawAddress.toCPointer<ByteVar>(), iovcnt.toInt(), offset).toIsize()
 
 public actual fun pthreadAttrGetNp(tid: PthreadT, attr: MutPtr): CInt =
-    libcUnixBsdFreebsdlikePthreadAttrGetNp(tid, attr.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePthreadAttrGetNp(tid.toULong(), attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadAttrGetguardsize(attr: ConstPtr, guardsize: MutPtr): CInt =
-    libcUnixBsdFreebsdlikePthreadAttrGetguardsize(attr.rawAddress.toCPointer<ByteVar>(), guardsize.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePthreadAttrGetguardsize(attr.rawAddress.toCPointer<ByteVar>(), guardsize.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadAttrSetguardsize(attr: MutPtr, guardsize: SizeT): CInt =
-    libcUnixBsdFreebsdlikePthreadAttrSetguardsize(attr.rawAddress.toCPointer<ByteVar>(), guardsize)
+    libcUnixBsdFreebsdlikePthreadAttrSetguardsize(attr.rawAddress.toCPointer<ByteVar>(), guardsize.toULong()).toCInt()
 
 public actual fun pthreadAttrGetstack(attr: ConstPtr, stackaddr: MutPtr, stacksize: MutPtr): CInt =
-    libcUnixBsdFreebsdlikePthreadAttrGetstack(attr.rawAddress.toCPointer<ByteVar>(), stackaddr.rawAddress.toCPointer<ByteVar>(), stacksize.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePthreadAttrGetstack(attr.rawAddress.toCPointer<ByteVar>(), stackaddr.rawAddress.toCPointer<ByteVar>(), stacksize.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadCondattrGetclock(attr: ConstPtr, clockId: MutPtr): CInt =
-    libcUnixBsdFreebsdlikePthreadCondattrGetclock(attr.rawAddress.toCPointer<ByteVar>(), clockId.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePthreadCondattrGetclock(attr.rawAddress.toCPointer<ByteVar>(), clockId.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadCondattrGetpshared(attr: ConstPtr, pshared: MutPtr): CInt =
-    libcUnixBsdFreebsdlikePthreadCondattrGetpshared(attr.rawAddress.toCPointer<ByteVar>(), pshared.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePthreadCondattrGetpshared(attr.rawAddress.toCPointer<ByteVar>(), pshared.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    libcUnixBsdFreebsdlikePthreadCondattrSetclock(attr.rawAddress.toCPointer<ByteVar>(), clockId)
+    libcUnixBsdFreebsdlikePthreadCondattrSetclock(attr.rawAddress.toCPointer<ByteVar>(), clockId.toInt()).toCInt()
 
 public actual fun pthreadCondattrSetpshared(attr: MutPtr, pshared: CInt): CInt =
-    libcUnixBsdFreebsdlikePthreadCondattrSetpshared(attr.rawAddress.toCPointer<ByteVar>(), pshared)
+    libcUnixBsdFreebsdlikePthreadCondattrSetpshared(attr.rawAddress.toCPointer<ByteVar>(), pshared.toInt()).toCInt()
 
 public actual fun pthreadMainNp(): CInt =
-    libcUnixBsdFreebsdlikePthreadMainNp()
+    libcUnixBsdFreebsdlikePthreadMainNp().toCInt()
 
 public actual fun pthreadMutexTimedlock(lock: MutPtr, abstime: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikePthreadMutexTimedlock(lock.rawAddress.toCPointer<ByteVar>(), abstime.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePthreadMutexTimedlock(lock.rawAddress.toCPointer<ByteVar>(), abstime.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadMutexattrGetpshared(attr: ConstPtr, pshared: MutPtr): CInt =
-    libcUnixBsdFreebsdlikePthreadMutexattrGetpshared(attr.rawAddress.toCPointer<ByteVar>(), pshared.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePthreadMutexattrGetpshared(attr.rawAddress.toCPointer<ByteVar>(), pshared.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadMutexattrSetpshared(attr: MutPtr, pshared: CInt): CInt =
-    libcUnixBsdFreebsdlikePthreadMutexattrSetpshared(attr.rawAddress.toCPointer<ByteVar>(), pshared)
+    libcUnixBsdFreebsdlikePthreadMutexattrSetpshared(attr.rawAddress.toCPointer<ByteVar>(), pshared.toInt()).toCInt()
 
 public actual fun pthreadRwlockattrGetpshared(attr: ConstPtr, value: MutPtr): CInt =
-    libcUnixBsdFreebsdlikePthreadRwlockattrGetpshared(attr.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePthreadRwlockattrGetpshared(attr.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadRwlockattrSetpshared(attr: MutPtr, value: CInt): CInt =
-    libcUnixBsdFreebsdlikePthreadRwlockattrSetpshared(attr.rawAddress.toCPointer<ByteVar>(), value)
+    libcUnixBsdFreebsdlikePthreadRwlockattrSetpshared(attr.rawAddress.toCPointer<ByteVar>(), value.toInt()).toCInt()
 
 public actual fun pthreadBarrierattrInit(attr: MutPtr): CInt =
-    libcUnixBsdFreebsdlikePthreadBarrierattrInit(attr.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePthreadBarrierattrInit(attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadBarrierattrDestroy(attr: MutPtr): CInt =
-    libcUnixBsdFreebsdlikePthreadBarrierattrDestroy(attr.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePthreadBarrierattrDestroy(attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadBarrierattrGetpshared(attr: ConstPtr, shared: MutPtr): CInt =
-    libcUnixBsdFreebsdlikePthreadBarrierattrGetpshared(attr.rawAddress.toCPointer<ByteVar>(), shared.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePthreadBarrierattrGetpshared(attr.rawAddress.toCPointer<ByteVar>(), shared.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadBarrierattrSetpshared(attr: MutPtr, shared: CInt): CInt =
-    libcUnixBsdFreebsdlikePthreadBarrierattrSetpshared(attr.rawAddress.toCPointer<ByteVar>(), shared)
+    libcUnixBsdFreebsdlikePthreadBarrierattrSetpshared(attr.rawAddress.toCPointer<ByteVar>(), shared.toInt()).toCInt()
 
 public actual fun pthreadBarrierInit(barrier: MutPtr, attr: ConstPtr, count: CUint): CInt =
-    libcUnixBsdFreebsdlikePthreadBarrierInit(barrier.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), count)
+    libcUnixBsdFreebsdlikePthreadBarrierInit(barrier.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), count.toUInt()).toCInt()
 
 public actual fun pthreadBarrierDestroy(barrier: MutPtr): CInt =
-    libcUnixBsdFreebsdlikePthreadBarrierDestroy(barrier.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePthreadBarrierDestroy(barrier.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadBarrierWait(barrier: MutPtr): CInt =
-    libcUnixBsdFreebsdlikePthreadBarrierWait(barrier.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePthreadBarrierWait(barrier.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadGetNameNp(tid: PthreadT, name: MutPtr, len: SizeT) {
-    libcUnixBsdFreebsdlikePthreadGetNameNp(tid, name.rawAddress.toCPointer<ByteVar>(), len)
+    libcUnixBsdFreebsdlikePthreadGetNameNp(tid.toULong(), name.rawAddress.toCPointer<ByteVar>(), len.toULong())
 }
 
 public actual fun pthreadSetNameNp(tid: PthreadT, name: ConstPtr) {
-    libcUnixBsdFreebsdlikePthreadSetNameNp(tid, name.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePthreadSetNameNp(tid.toULong(), name.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun pthreadGetnameNp(thread: PthreadT, buffer: MutPtr, length: SizeT): CInt =
-    libcUnixBsdFreebsdlikePthreadGetnameNp(thread, buffer.rawAddress.toCPointer<ByteVar>(), length)
+    libcUnixBsdFreebsdlikePthreadGetnameNp(thread.toULong(), buffer.rawAddress.toCPointer<ByteVar>(), length.toULong()).toCInt()
 
 public actual fun pthreadSetnameNp(thread: PthreadT, name: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikePthreadSetnameNp(thread, name.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePthreadSetnameNp(thread.toULong(), name.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadSetschedparam(native: PthreadT, policy: CInt, param: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikePthreadSetschedparam(native, policy, param.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePthreadSetschedparam(native.toULong(), policy.toInt(), param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadGetschedparam(native: PthreadT, policy: MutPtr, param: MutPtr): CInt =
-    libcUnixBsdFreebsdlikePthreadGetschedparam(native, policy.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePthreadGetschedparam(native.toULong(), policy.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun ptrace(request: CInt, pid: PidT, addr: MutPtr, data: CInt): CInt =
-    libcUnixBsdFreebsdlikePtrace(request, pid, addr.rawAddress.toCPointer<ByteVar>(), data)
+    libcUnixBsdFreebsdlikePtrace(request.toInt(), pid, addr.rawAddress.toCPointer<ByteVar>(), data.toInt()).toCInt()
 
 public actual fun utrace(addr: ConstPtr, len: SizeT): CInt =
-    libcUnixBsdFreebsdlikeUtrace(addr.rawAddress.toCPointer<ByteVar>(), len)
+    libcUnixBsdFreebsdlikeUtrace(addr.rawAddress.toCPointer<ByteVar>(), len.toULong()).toCInt()
 
 public actual fun pututxline(ut: ConstPtr): MutPtr =
     MutPtr(libcUnixBsdFreebsdlikePututxline(ut.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun pwritev(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    libcUnixBsdFreebsdlikePwritev(fd, iov.rawAddress.toCPointer<ByteVar>(), iovcnt, offset)
+    libcUnixBsdFreebsdlikePwritev(fd.toInt(), iov.rawAddress.toCPointer<ByteVar>(), iovcnt.toInt(), offset).toIsize()
 
 public actual fun querylocale(mask: CInt, loc: LocaleT): ConstPtr =
-    ConstPtr(libcUnixBsdFreebsdlikeQuerylocale(mask, loc.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
+    ConstPtr(libcUnixBsdFreebsdlikeQuerylocale(mask.toInt(), loc.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun rtprio(function: CInt, pid: PidT, rtp: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeRtprio(function, pid, rtp.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeRtprio(function.toInt(), pid, rtp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun schedRrGetInterval(pid: PidT, t: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeSchedRrGetInterval(pid, t.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeSchedRrGetInterval(pid, t.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun schedGetparam(pid: PidT, param: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeSchedGetparam(pid, param.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeSchedGetparam(pid, param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun schedSetparam(pid: PidT, param: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikeSchedSetparam(pid, param.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeSchedSetparam(pid, param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun schedGetscheduler(pid: PidT): CInt =
-    libcUnixBsdFreebsdlikeSchedGetscheduler(pid)
+    libcUnixBsdFreebsdlikeSchedGetscheduler(pid).toCInt()
 
 public actual fun schedSetscheduler(pid: PidT, policy: CInt, param: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikeSchedSetscheduler(pid, policy, param.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeSchedSetscheduler(pid, policy.toInt(), param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun semGetvalue(sem: MutPtr, sval: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeSemGetvalue(sem.rawAddress.toCPointer<ByteVar>(), sval.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeSemGetvalue(sem.rawAddress.toCPointer<ByteVar>(), sval.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun semTimedwait(sem: MutPtr, abstime: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikeSemTimedwait(sem.rawAddress.toCPointer<ByteVar>(), abstime.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeSemTimedwait(sem.rawAddress.toCPointer<ByteVar>(), abstime.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun sendfile(fd: CInt, s: CInt, offset: OffT, nbytes: SizeT, hdtr: MutPtr, sbytes: MutPtr, flags: CInt): CInt =
-    libcUnixBsdFreebsdlikeSendfile(fd, s, offset, nbytes, hdtr.rawAddress.toCPointer<ByteVar>(), sbytes.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixBsdFreebsdlikeSendfile(fd.toInt(), s.toInt(), offset, nbytes.toULong(), hdtr.rawAddress.toCPointer<ByteVar>(), sbytes.rawAddress.toCPointer<ByteVar>(), flags.toInt()).toCInt()
 
 public actual fun setdomainname(name: ConstPtr, len: CInt): CInt =
-    libcUnixBsdFreebsdlikeSetdomainname(name.rawAddress.toCPointer<ByteVar>(), len)
+    libcUnixBsdFreebsdlikeSetdomainname(name.rawAddress.toCPointer<ByteVar>(), len.toInt()).toCInt()
 
 public actual fun sethostname(name: ConstPtr, len: CInt): CInt =
-    libcUnixBsdFreebsdlikeSethostname(name.rawAddress.toCPointer<ByteVar>(), len)
+    libcUnixBsdFreebsdlikeSethostname(name.rawAddress.toCPointer<ByteVar>(), len.toInt()).toCInt()
 
 public actual fun setpriority(which: CInt, who: CInt, prio: CInt): CInt =
-    libcUnixBsdFreebsdlikeSetpriority(which, who, prio)
+    libcUnixBsdFreebsdlikeSetpriority(which.toInt(), who.toInt(), prio.toInt()).toCInt()
 
 public actual fun setresgid(rgid: GidT, egid: GidT, sgid: GidT): CInt =
-    libcUnixBsdFreebsdlikeSetresgid(rgid, egid, sgid)
+    libcUnixBsdFreebsdlikeSetresgid(rgid, egid, sgid).toCInt()
 
 public actual fun setresuid(ruid: UidT, euid: UidT, suid: UidT): CInt =
-    libcUnixBsdFreebsdlikeSetresuid(ruid, euid, suid)
+    libcUnixBsdFreebsdlikeSetresuid(ruid, euid, suid).toCInt()
 
 public actual fun settimeofday(tv: ConstPtr, tz: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikeSettimeofday(tv.rawAddress.toCPointer<ByteVar>(), tz.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeSettimeofday(tv.rawAddress.toCPointer<ByteVar>(), tz.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun setutxent() {
     libcUnixBsdFreebsdlikeSetutxent()
 }
 
 public actual fun shmOpen(name: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    libcUnixBsdFreebsdlikeShmOpen(name.rawAddress.toCPointer<ByteVar>(), oflag, mode)
+    libcUnixBsdFreebsdlikeShmOpen(name.rawAddress.toCPointer<ByteVar>(), oflag.toInt(), mode).toCInt()
 
 public actual fun sigtimedwait(set: ConstPtr, info: MutPtr, timeout: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikeSigtimedwait(set.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeSigtimedwait(set.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun sigwaitinfo(set: ConstPtr, info: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeSigwaitinfo(set.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeSigwaitinfo(set.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun sysctl(name: ConstPtr, namelen: CUint, oldp: MutPtr, oldlenp: MutPtr, newp: ConstPtr, newlen: SizeT): CInt =
-    libcUnixBsdFreebsdlikeSysctl(name.rawAddress.toCPointer<ByteVar>(), namelen, oldp.rawAddress.toCPointer<ByteVar>(), oldlenp.rawAddress.toCPointer<ByteVar>(), newp.rawAddress.toCPointer<ByteVar>(), newlen)
+    libcUnixBsdFreebsdlikeSysctl(name.rawAddress.toCPointer<ByteVar>(), namelen.toUInt(), oldp.rawAddress.toCPointer<ByteVar>(), oldlenp.rawAddress.toCPointer<ByteVar>(), newp.rawAddress.toCPointer<ByteVar>(), newlen.toULong()).toCInt()
 
 public actual fun sysctlbyname(name: ConstPtr, oldp: MutPtr, oldlenp: MutPtr, newp: ConstPtr, newlen: SizeT): CInt =
-    libcUnixBsdFreebsdlikeSysctlbyname(name.rawAddress.toCPointer<ByteVar>(), oldp.rawAddress.toCPointer<ByteVar>(), oldlenp.rawAddress.toCPointer<ByteVar>(), newp.rawAddress.toCPointer<ByteVar>(), newlen)
+    libcUnixBsdFreebsdlikeSysctlbyname(name.rawAddress.toCPointer<ByteVar>(), oldp.rawAddress.toCPointer<ByteVar>(), oldlenp.rawAddress.toCPointer<ByteVar>(), newp.rawAddress.toCPointer<ByteVar>(), newlen.toULong()).toCInt()
 
 public actual fun sysctlnametomib(name: ConstPtr, mibp: MutPtr, sizep: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeSysctlnametomib(name.rawAddress.toCPointer<ByteVar>(), mibp.rawAddress.toCPointer<ByteVar>(), sizep.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeSysctlnametomib(name.rawAddress.toCPointer<ByteVar>(), mibp.rawAddress.toCPointer<ByteVar>(), sizep.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun uselocale(loc: LocaleT): LocaleT =
     MutPtr(libcUnixBsdFreebsdlikeUselocale(loc.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun utimensat(dirfd: CInt, path: ConstPtr, times: ConstPtr, flag: CInt): CInt =
-    libcUnixBsdFreebsdlikeUtimensat(dirfd, path.rawAddress.toCPointer<ByteVar>(), times.rawAddress.toCPointer<ByteVar>(), flag)
+    libcUnixBsdFreebsdlikeUtimensat(dirfd.toInt(), path.rawAddress.toCPointer<ByteVar>(), times.rawAddress.toCPointer<ByteVar>(), flag.toInt()).toCInt()
 
 public actual fun ntpAdjtime(buf: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeNtpAdjtime(buf.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeNtpAdjtime(buf.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun ntpGettime(buf: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeNtpGettime(buf.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeNtpGettime(buf.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeDlIteratePhdr((callback?.rawAddress ?: 0L).toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeDlIteratePhdr((callback?.rawAddress ?: 0L).toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun iconvOpen(tocode: ConstPtr, fromcode: ConstPtr): IconvT =
     MutPtr(libcUnixBsdFreebsdlikeIconvOpen(tocode.rawAddress.toCPointer<ByteVar>(), fromcode.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun iconv(cd: IconvT, inbuf: MutPtr, inbytesleft: MutPtr, outbuf: MutPtr, outbytesleft: MutPtr): SizeT =
-    libcUnixBsdFreebsdlikeIconv(cd.rawAddress.toCPointer<ByteVar>(), inbuf.rawAddress.toCPointer<ByteVar>(), inbytesleft.rawAddress.toCPointer<ByteVar>(), outbuf.rawAddress.toCPointer<ByteVar>(), outbytesleft.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeIconv(cd.rawAddress.toCPointer<ByteVar>(), inbuf.rawAddress.toCPointer<ByteVar>(), inbytesleft.rawAddress.toCPointer<ByteVar>(), outbuf.rawAddress.toCPointer<ByteVar>(), outbytesleft.rawAddress.toCPointer<ByteVar>()).toUsize()
 
 public actual fun iconvClose(cd: IconvT): CInt =
-    libcUnixBsdFreebsdlikeIconvClose(cd.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeIconvClose(cd.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun explicitBzero(s: MutPtr, len: SizeT) {
-    libcUnixBsdFreebsdlikeExplicitBzero(s.rawAddress.toCPointer<ByteVar>(), len)
+    libcUnixBsdFreebsdlikeExplicitBzero(s.rawAddress.toCPointer<ByteVar>(), len.toULong())
 }
 
 public actual fun memsetS(s: MutPtr, smax: SizeT, c: CInt, n: SizeT): CInt =
-    libcUnixBsdFreebsdlikeMemsetS(s.rawAddress.toCPointer<ByteVar>(), smax, c, n)
+    libcUnixBsdFreebsdlikeMemsetS(s.rawAddress.toCPointer<ByteVar>(), smax.toULong(), c.toInt(), n.toULong()).toCInt()
 
 public actual fun gethostid(): CLong =
-    libcUnixBsdFreebsdlikeGethostid()
+    libcUnixBsdFreebsdlikeGethostid().toCLong()
 
 public actual fun sethostid(hostid: CLong) {
-    libcUnixBsdFreebsdlikeSethostid(hostid)
+    libcUnixBsdFreebsdlikeSethostid(hostid.toLong())
 }
 
 public actual fun eui64Aton(a: ConstPtr, e: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeEui64Aton(a.rawAddress.toCPointer<ByteVar>(), e.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeEui64Aton(a.rawAddress.toCPointer<ByteVar>(), e.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun eui64Ntoa(id: ConstPtr, a: MutPtr, len: SizeT): CInt =
-    libcUnixBsdFreebsdlikeEui64Ntoa(id.rawAddress.toCPointer<ByteVar>(), a.rawAddress.toCPointer<ByteVar>(), len)
+    libcUnixBsdFreebsdlikeEui64Ntoa(id.rawAddress.toCPointer<ByteVar>(), a.rawAddress.toCPointer<ByteVar>(), len.toULong()).toCInt()
 
 public actual fun eui64Ntohost(hostname: MutPtr, len: SizeT, id: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikeEui64Ntohost(hostname.rawAddress.toCPointer<ByteVar>(), len, id.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeEui64Ntohost(hostname.rawAddress.toCPointer<ByteVar>(), len.toULong(), id.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun eui64Hostton(hostname: ConstPtr, id: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeEui64Hostton(hostname.rawAddress.toCPointer<ByteVar>(), id.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeEui64Hostton(hostname.rawAddress.toCPointer<ByteVar>(), id.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun eaccess(path: ConstPtr, mode: CInt): CInt =
-    libcUnixBsdFreebsdlikeEaccess(path.rawAddress.toCPointer<ByteVar>(), mode)
+    libcUnixBsdFreebsdlikeEaccess(path.rawAddress.toCPointer<ByteVar>(), mode.toInt()).toCInt()
 
 public actual fun kenv(action: CInt, name: ConstPtr, value: MutPtr, len: CInt): CInt =
-    libcUnixBsdFreebsdlikeKenv(action, name.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>(), len)
+    libcUnixBsdFreebsdlikeKenv(action.toInt(), name.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>(), len.toInt()).toCInt()
 
 public actual fun reboot(howto: CInt): CInt =
-    libcUnixBsdFreebsdlikeReboot(howto)
+    libcUnixBsdFreebsdlikeReboot(howto.toInt()).toCInt()
 
 public actual fun exect(path: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikeExect(path.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeExect(path.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun execvP(file: ConstPtr, searchPath: ConstPtr, argv: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikeExecvP(file.rawAddress.toCPointer<ByteVar>(), searchPath.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeExecvP(file.rawAddress.toCPointer<ByteVar>(), searchPath.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun mkostemp(template: MutPtr, flags: CInt): CInt =
-    libcUnixBsdFreebsdlikeMkostemp(template.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixBsdFreebsdlikeMkostemp(template.rawAddress.toCPointer<ByteVar>(), flags.toInt()).toCInt()
 
 public actual fun mkostemps(template: MutPtr, suffixlen: CInt, flags: CInt): CInt =
-    libcUnixBsdFreebsdlikeMkostemps(template.rawAddress.toCPointer<ByteVar>(), suffixlen, flags)
+    libcUnixBsdFreebsdlikeMkostemps(template.rawAddress.toCPointer<ByteVar>(), suffixlen.toInt(), flags.toInt()).toCInt()
 
 public actual fun posixSpawn(pid: MutPtr, path: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikePosixSpawn(pid.rawAddress.toCPointer<ByteVar>(), path.rawAddress.toCPointer<ByteVar>(), fileActions.rawAddress.toCPointer<ByteVar>(), attrp.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePosixSpawn(pid.rawAddress.toCPointer<ByteVar>(), path.rawAddress.toCPointer<ByteVar>(), fileActions.rawAddress.toCPointer<ByteVar>(), attrp.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnp(pid: MutPtr, file: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikePosixSpawnp(pid.rawAddress.toCPointer<ByteVar>(), file.rawAddress.toCPointer<ByteVar>(), fileActions.rawAddress.toCPointer<ByteVar>(), attrp.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePosixSpawnp(pid.rawAddress.toCPointer<ByteVar>(), file.rawAddress.toCPointer<ByteVar>(), fileActions.rawAddress.toCPointer<ByteVar>(), attrp.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrInit(attr: MutPtr): CInt =
-    libcUnixBsdFreebsdlikePosixSpawnattrInit(attr.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePosixSpawnattrInit(attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrDestroy(attr: MutPtr): CInt =
-    libcUnixBsdFreebsdlikePosixSpawnattrDestroy(attr.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePosixSpawnattrDestroy(attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrGetsigdefault(attr: ConstPtr, default: MutPtr): CInt =
-    libcUnixBsdFreebsdlikePosixSpawnattrGetsigdefault(attr.rawAddress.toCPointer<ByteVar>(), default.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePosixSpawnattrGetsigdefault(attr.rawAddress.toCPointer<ByteVar>(), default.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrSetsigdefault(attr: MutPtr, default: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikePosixSpawnattrSetsigdefault(attr.rawAddress.toCPointer<ByteVar>(), default.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePosixSpawnattrSetsigdefault(attr.rawAddress.toCPointer<ByteVar>(), default.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrGetsigmask(attr: ConstPtr, default: MutPtr): CInt =
-    libcUnixBsdFreebsdlikePosixSpawnattrGetsigmask(attr.rawAddress.toCPointer<ByteVar>(), default.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePosixSpawnattrGetsigmask(attr.rawAddress.toCPointer<ByteVar>(), default.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrSetsigmask(attr: MutPtr, default: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikePosixSpawnattrSetsigmask(attr.rawAddress.toCPointer<ByteVar>(), default.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePosixSpawnattrSetsigmask(attr.rawAddress.toCPointer<ByteVar>(), default.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrGetflags(attr: ConstPtr, flags: MutPtr): CInt =
-    libcUnixBsdFreebsdlikePosixSpawnattrGetflags(attr.rawAddress.toCPointer<ByteVar>(), flags.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePosixSpawnattrGetflags(attr.rawAddress.toCPointer<ByteVar>(), flags.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrSetflags(attr: MutPtr, flags: CShort): CInt =
-    libcUnixBsdFreebsdlikePosixSpawnattrSetflags(attr.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixBsdFreebsdlikePosixSpawnattrSetflags(attr.rawAddress.toCPointer<ByteVar>(), flags.toShort()).toCInt()
 
 public actual fun posixSpawnattrGetpgroup(attr: ConstPtr, flags: MutPtr): CInt =
-    libcUnixBsdFreebsdlikePosixSpawnattrGetpgroup(attr.rawAddress.toCPointer<ByteVar>(), flags.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePosixSpawnattrGetpgroup(attr.rawAddress.toCPointer<ByteVar>(), flags.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrSetpgroup(attr: MutPtr, flags: PidT): CInt =
-    libcUnixBsdFreebsdlikePosixSpawnattrSetpgroup(attr.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixBsdFreebsdlikePosixSpawnattrSetpgroup(attr.rawAddress.toCPointer<ByteVar>(), flags).toCInt()
 
 public actual fun posixSpawnattrGetschedpolicy(attr: ConstPtr, flags: MutPtr): CInt =
-    libcUnixBsdFreebsdlikePosixSpawnattrGetschedpolicy(attr.rawAddress.toCPointer<ByteVar>(), flags.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePosixSpawnattrGetschedpolicy(attr.rawAddress.toCPointer<ByteVar>(), flags.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrSetschedpolicy(attr: MutPtr, flags: CInt): CInt =
-    libcUnixBsdFreebsdlikePosixSpawnattrSetschedpolicy(attr.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixBsdFreebsdlikePosixSpawnattrSetschedpolicy(attr.rawAddress.toCPointer<ByteVar>(), flags.toInt()).toCInt()
 
 public actual fun posixSpawnattrGetschedparam(attr: ConstPtr, param: MutPtr): CInt =
-    libcUnixBsdFreebsdlikePosixSpawnattrGetschedparam(attr.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePosixSpawnattrGetschedparam(attr.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrSetschedparam(attr: MutPtr, param: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikePosixSpawnattrSetschedparam(attr.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePosixSpawnattrSetschedparam(attr.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnFileActionsInit(actions: MutPtr): CInt =
-    libcUnixBsdFreebsdlikePosixSpawnFileActionsInit(actions.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePosixSpawnFileActionsInit(actions.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnFileActionsDestroy(actions: MutPtr): CInt =
-    libcUnixBsdFreebsdlikePosixSpawnFileActionsDestroy(actions.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikePosixSpawnFileActionsDestroy(actions.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnFileActionsAddopen(actions: MutPtr, fd: CInt, path: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    libcUnixBsdFreebsdlikePosixSpawnFileActionsAddopen(actions.rawAddress.toCPointer<ByteVar>(), fd, path.rawAddress.toCPointer<ByteVar>(), oflag, mode)
+    libcUnixBsdFreebsdlikePosixSpawnFileActionsAddopen(actions.rawAddress.toCPointer<ByteVar>(), fd.toInt(), path.rawAddress.toCPointer<ByteVar>(), oflag.toInt(), mode).toCInt()
 
 public actual fun posixSpawnFileActionsAddclose(actions: MutPtr, fd: CInt): CInt =
-    libcUnixBsdFreebsdlikePosixSpawnFileActionsAddclose(actions.rawAddress.toCPointer<ByteVar>(), fd)
+    libcUnixBsdFreebsdlikePosixSpawnFileActionsAddclose(actions.rawAddress.toCPointer<ByteVar>(), fd.toInt()).toCInt()
 
 public actual fun posixSpawnFileActionsAdddup2(actions: MutPtr, fd: CInt, newfd: CInt): CInt =
-    libcUnixBsdFreebsdlikePosixSpawnFileActionsAdddup2(actions.rawAddress.toCPointer<ByteVar>(), fd, newfd)
+    libcUnixBsdFreebsdlikePosixSpawnFileActionsAdddup2(actions.rawAddress.toCPointer<ByteVar>(), fd.toInt(), newfd.toInt()).toCInt()
 
 public actual fun mqClose(mqd: MqdT): CInt =
-    libcUnixBsdFreebsdlikeMqClose(mqd.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeMqClose(mqd.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun mqGetattr(mqd: MqdT, attr: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeMqGetattr(mqd.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeMqGetattr(mqd.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun mqNotify(mqd: MqdT, notification: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikeMqNotify(mqd.rawAddress.toCPointer<ByteVar>(), notification.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeMqNotify(mqd.rawAddress.toCPointer<ByteVar>(), notification.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun mqOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MqdT =
-    MutPtr(libcUnixBsdFreebsdlikeMqOpen(name.rawAddress.toCPointer<ByteVar>(), oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)?.toLong() ?: 0L)
+    MutPtr(libcUnixBsdFreebsdlikeMqOpen(name.rawAddress.toCPointer<ByteVar>(), oflag.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)?.toLong() ?: 0L)
 
 public actual fun mqReceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr): SsizeT =
-    libcUnixBsdFreebsdlikeMqReceive(mqd.rawAddress.toCPointer<ByteVar>(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeMqReceive(mqd.rawAddress.toCPointer<ByteVar>(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen.toULong(), msgPrio.rawAddress.toCPointer<ByteVar>()).toIsize()
 
 public actual fun mqSend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint): CInt =
-    libcUnixBsdFreebsdlikeMqSend(mqd.rawAddress.toCPointer<ByteVar>(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio)
+    libcUnixBsdFreebsdlikeMqSend(mqd.rawAddress.toCPointer<ByteVar>(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen.toULong(), msgPrio.toUInt()).toCInt()
 
 public actual fun mqSetattr(mqd: MqdT, newattr: ConstPtr, oldattr: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeMqSetattr(mqd.rawAddress.toCPointer<ByteVar>(), newattr.rawAddress.toCPointer<ByteVar>(), oldattr.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeMqSetattr(mqd.rawAddress.toCPointer<ByteVar>(), newattr.rawAddress.toCPointer<ByteVar>(), oldattr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun mqTimedreceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr, absTimeout: ConstPtr): SsizeT =
-    libcUnixBsdFreebsdlikeMqTimedreceive(mqd.rawAddress.toCPointer<ByteVar>(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio.rawAddress.toCPointer<ByteVar>(), absTimeout.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeMqTimedreceive(mqd.rawAddress.toCPointer<ByteVar>(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen.toULong(), msgPrio.rawAddress.toCPointer<ByteVar>(), absTimeout.rawAddress.toCPointer<ByteVar>()).toIsize()
 
 public actual fun mqTimedsend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint, absTimeout: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikeMqTimedsend(mqd.rawAddress.toCPointer<ByteVar>(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio, absTimeout.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeMqTimedsend(mqd.rawAddress.toCPointer<ByteVar>(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen.toULong(), msgPrio.toUInt(), absTimeout.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun mqUnlink(name: ConstPtr): CInt =
-    libcUnixBsdFreebsdlikeMqUnlink(name.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeMqUnlink(name.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getrandom(buf: MutPtr, buflen: SizeT, flags: CUint): SsizeT =
-    libcUnixBsdFreebsdlikeGetrandom(buf.rawAddress.toCPointer<ByteVar>(), buflen, flags)
+    libcUnixBsdFreebsdlikeGetrandom(buf.rawAddress.toCPointer<ByteVar>(), buflen.toULong(), flags.toUInt()).toIsize()
 
 public actual fun getentropy(buf: MutPtr, buflen: SizeT): CInt =
-    libcUnixBsdFreebsdlikeGetentropy(buf.rawAddress.toCPointer<ByteVar>(), buflen)
+    libcUnixBsdFreebsdlikeGetentropy(buf.rawAddress.toCPointer<ByteVar>(), buflen.toULong()).toCInt()
 
 public actual fun openpty(amaster: MutPtr, aslave: MutPtr, name: MutPtr, termp: MutPtr, winp: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeOpenpty(amaster.rawAddress.toCPointer<ByteVar>(), aslave.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), termp.rawAddress.toCPointer<ByteVar>(), winp.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeOpenpty(amaster.rawAddress.toCPointer<ByteVar>(), aslave.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), termp.rawAddress.toCPointer<ByteVar>(), winp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun forkpty(amaster: MutPtr, name: MutPtr, termp: MutPtr, winp: MutPtr): PidT =
     libcUnixBsdFreebsdlikeForkpty(amaster.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), termp.rawAddress.toCPointer<ByteVar>(), winp.rawAddress.toCPointer<ByteVar>())
 
 public actual fun loginTty(fd: CInt): CInt =
-    libcUnixBsdFreebsdlikeLoginTty(fd)
+    libcUnixBsdFreebsdlikeLoginTty(fd.toInt()).toCInt()
 
 public actual fun fparseln(stream: MutPtr, len: MutPtr, lineno: MutPtr, delim: ConstPtr, flags: CInt): MutPtr =
-    MutPtr(libcUnixBsdFreebsdlikeFparseln(stream.rawAddress.toCPointer<ByteVar>(), len.rawAddress.toCPointer<ByteVar>(), lineno.rawAddress.toCPointer<ByteVar>(), delim.rawAddress.toCPointer<ByteVar>(), flags)?.toLong() ?: 0L)
+    MutPtr(libcUnixBsdFreebsdlikeFparseln(stream.rawAddress.toCPointer<ByteVar>(), len.rawAddress.toCPointer<ByteVar>(), lineno.rawAddress.toCPointer<ByteVar>(), delim.rawAddress.toCPointer<ByteVar>(), flags.toInt())?.toLong() ?: 0L)
 
 public actual fun backtrace(addrlist: MutPtr, len: SizeT): SizeT =
-    libcUnixBsdFreebsdlikeBacktrace(addrlist.rawAddress.toCPointer<ByteVar>(), len)
+    libcUnixBsdFreebsdlikeBacktrace(addrlist.rawAddress.toCPointer<ByteVar>(), len.toULong()).toUsize()
 
 public actual fun backtraceSymbols(addrlist: ConstPtr, len: SizeT): MutPtr =
-    MutPtr(libcUnixBsdFreebsdlikeBacktraceSymbols(addrlist.rawAddress.toCPointer<ByteVar>(), len)?.toLong() ?: 0L)
+    MutPtr(libcUnixBsdFreebsdlikeBacktraceSymbols(addrlist.rawAddress.toCPointer<ByteVar>(), len.toULong())?.toLong() ?: 0L)
 
 public actual fun backtraceSymbolsFd(addrlist: ConstPtr, len: SizeT, fd: CInt): CInt =
-    libcUnixBsdFreebsdlikeBacktraceSymbolsFd(addrlist.rawAddress.toCPointer<ByteVar>(), len, fd)
+    libcUnixBsdFreebsdlikeBacktraceSymbolsFd(addrlist.rawAddress.toCPointer<ByteVar>(), len.toULong(), fd.toInt()).toCInt()
 
 public actual fun kvmOpen(execfile: ConstPtr, corefile: ConstPtr, swapfile: ConstPtr, flags: CInt, errstr: ConstPtr): MutPtr =
-    MutPtr(libcUnixBsdFreebsdlikeKvmOpen(execfile.rawAddress.toCPointer<ByteVar>(), corefile.rawAddress.toCPointer<ByteVar>(), swapfile.rawAddress.toCPointer<ByteVar>(), flags, errstr.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
+    MutPtr(libcUnixBsdFreebsdlikeKvmOpen(execfile.rawAddress.toCPointer<ByteVar>(), corefile.rawAddress.toCPointer<ByteVar>(), swapfile.rawAddress.toCPointer<ByteVar>(), flags.toInt(), errstr.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun kvmClose(kd: MutPtr): CInt =
-    libcUnixBsdFreebsdlikeKvmClose(kd.rawAddress.toCPointer<ByteVar>())
+    libcUnixBsdFreebsdlikeKvmClose(kd.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun kvmGetprocs(kd: MutPtr, op: CInt, arg: CInt, cnt: MutPtr): MutPtr =
-    MutPtr(libcUnixBsdFreebsdlikeKvmGetprocs(kd.rawAddress.toCPointer<ByteVar>(), op, arg, cnt.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
+    MutPtr(libcUnixBsdFreebsdlikeKvmGetprocs(kd.rawAddress.toCPointer<ByteVar>(), op.toInt(), arg.toInt(), cnt.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun kvmGetloadavg(kd: MutPtr, loadavg: MutPtr, nelem: CInt): CInt =
-    libcUnixBsdFreebsdlikeKvmGetloadavg(kd.rawAddress.toCPointer<ByteVar>(), loadavg.rawAddress.toCPointer<ByteVar>(), nelem)
+    libcUnixBsdFreebsdlikeKvmGetloadavg(kd.rawAddress.toCPointer<ByteVar>(), loadavg.rawAddress.toCPointer<ByteVar>(), nelem.toInt()).toCInt()
 
 public actual fun kvmOpenfiles(execfile: ConstPtr, corefile: ConstPtr, swapfile: ConstPtr, flags: CInt, errbuf: MutPtr): MutPtr =
-    MutPtr(libcUnixBsdFreebsdlikeKvmOpenfiles(execfile.rawAddress.toCPointer<ByteVar>(), corefile.rawAddress.toCPointer<ByteVar>(), swapfile.rawAddress.toCPointer<ByteVar>(), flags, errbuf.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
+    MutPtr(libcUnixBsdFreebsdlikeKvmOpenfiles(execfile.rawAddress.toCPointer<ByteVar>(), corefile.rawAddress.toCPointer<ByteVar>(), swapfile.rawAddress.toCPointer<ByteVar>(), flags.toInt(), errbuf.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun kvmRead(kd: MutPtr, addr: CUlong, buf: MutPtr, nbytes: SizeT): SsizeT =
-    libcUnixBsdFreebsdlikeKvmRead(kd.rawAddress.toCPointer<ByteVar>(), addr, buf.rawAddress.toCPointer<ByteVar>(), nbytes)
+    libcUnixBsdFreebsdlikeKvmRead(kd.rawAddress.toCPointer<ByteVar>(), addr.toULong(), buf.rawAddress.toCPointer<ByteVar>(), nbytes.toULong()).toIsize()
 
 public actual fun kvmWrite(kd: MutPtr, addr: CUlong, buf: ConstPtr, nbytes: SizeT): SsizeT =
-    libcUnixBsdFreebsdlikeKvmWrite(kd.rawAddress.toCPointer<ByteVar>(), addr, buf.rawAddress.toCPointer<ByteVar>(), nbytes)
+    libcUnixBsdFreebsdlikeKvmWrite(kd.rawAddress.toCPointer<ByteVar>(), addr.toULong(), buf.rawAddress.toCPointer<ByteVar>(), nbytes.toULong()).toIsize()

@@ -20,10 +20,12 @@ import io.github.kotlinmania.libc.unix.realloc
 import io.github.kotlinmania.libc.unix.strlen
 import io.github.kotlinmania.rustlang.alloc.ffi.cstr.CString
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.ptr.mutptr.castConst
 import io.github.kotlinmania.rustlang.core.ptr.mutptr.isNull
+import io.github.kotlinmania.rustlang.core.toUsize
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
@@ -48,18 +50,18 @@ internal inline fun <R> withCString(
  * FFI paths those callers depend on.
  */
 internal fun verifyCallerMemory() {
-    var source = malloc(64uL)
+    var source = malloc(64uL.toUsize())
     assertFalse(source.isNull())
-    val destination = calloc(64uL, 1uL)
+    val destination = calloc(64uL.toUsize(), 1uL.toUsize())
     assertFalse(destination.isNull())
     try {
-        assertEquals(source.rawAddress, memset(source, 0xAB, 64uL).rawAddress)
-        assertNotEquals(0, memcmp(source.castConst(), destination.castConst(), 64uL))
-        assertEquals(destination.rawAddress, memcpy(destination, source.castConst(), 64uL).rawAddress)
-        assertEquals(0, memcmp(source.castConst(), destination.castConst(), 64uL))
-        source = realloc(source, 128uL)
+        assertEquals(source.rawAddress, memset(source, 0xAB.toCInt(), 64uL.toUsize()).rawAddress)
+        assertNotEquals(0, memcmp(source.castConst(), destination.castConst(), 64uL.toUsize()).toInt())
+        assertEquals(destination.rawAddress, memcpy(destination, source.castConst(), 64uL.toUsize()).rawAddress)
+        assertEquals(0, memcmp(source.castConst(), destination.castConst(), 64uL.toUsize()).toInt())
+        source = realloc(source, 128uL.toUsize())
         assertFalse(source.isNull())
-        assertEquals(0, memcmp(source.castConst(), destination.castConst(), 64uL))
+        assertEquals(0, memcmp(source.castConst(), destination.castConst(), 64uL.toUsize()).toInt())
     } finally {
         free(source)
         free(destination)
@@ -72,9 +74,9 @@ internal fun verifyCallerMemory() {
  * to measure C-string lengths at FFI boundaries.
  */
 internal fun verifyCallerString() {
-    withCString("") { assertEquals(0uL, strlen(it)) }
-    withCString("hello") { assertEquals(5uL, strlen(it)) }
-    withCString("hello, world!") { assertEquals(13uL, strlen(it)) }
+    withCString("") { assertEquals(0uL, strlen(it).toULong()) }
+    withCString("hello") { assertEquals(5uL, strlen(it).toULong()) }
+    withCString("hello, world!") { assertEquals(13uL, strlen(it).toULong()) }
 }
 
 /**
@@ -89,28 +91,28 @@ internal fun verifyCallerCFnPtrQsort() {
         }
     if (strcmpSym.isNull()) return
 
-    val buf = calloc(6uL, 1uL)
+    val buf = calloc(6uL.toUsize(), 1uL.toUsize())
     assertFalse(buf.isNull())
-    val expected = calloc(6uL, 1uL)
+    val expected = calloc(6uL.toUsize(), 1uL.toUsize())
     assertFalse(expected.isNull())
-    val key = calloc(2uL, 1uL)
+    val key = calloc(2uL.toUsize(), 1uL.toUsize())
     assertFalse(key.isNull())
     try {
-        memset(buf, 0x63, 1uL)
-        memset(MutPtr(buf.rawAddress + 2L), 0x61, 1uL)
-        memset(MutPtr(buf.rawAddress + 4L), 0x62, 1uL)
+        memset(buf, 0x63.toCInt(), 1uL.toUsize())
+        memset(MutPtr(buf.rawAddress + 2L), 0x61.toCInt(), 1uL.toUsize())
+        memset(MutPtr(buf.rawAddress + 4L), 0x62.toCInt(), 1uL.toUsize())
 
-        memset(expected, 0x61, 1uL)
-        memset(MutPtr(expected.rawAddress + 2L), 0x62, 1uL)
-        memset(MutPtr(expected.rawAddress + 4L), 0x63, 1uL)
+        memset(expected, 0x61.toCInt(), 1uL.toUsize())
+        memset(MutPtr(expected.rawAddress + 2L), 0x62.toCInt(), 1uL.toUsize())
+        memset(MutPtr(expected.rawAddress + 4L), 0x63.toCInt(), 1uL.toUsize())
 
-        memset(key, 0x62, 1uL)
+        memset(key, 0x62.toCInt(), 1uL.toUsize())
 
         val strcmpFn = CFnPtr.fromRawAddress(strcmpSym.rawAddress)
-        qsort(buf, 3uL, 2uL, strcmpFn)
-        assertEquals(0, memcmp(buf.castConst(), expected.castConst(), 6uL))
+        qsort(buf, 3uL.toUsize(), 2uL.toUsize(), strcmpFn)
+        assertEquals(0, memcmp(buf.castConst(), expected.castConst(), 6uL.toUsize()).toInt())
 
-        val found = bsearch(key.castConst(), buf.castConst(), 3uL, 2uL, strcmpFn)
+        val found = bsearch(key.castConst(), buf.castConst(), 3uL.toUsize(), 2uL.toUsize(), strcmpFn)
         assertEquals(buf.rawAddress + 2L, found.rawAddress)
     } finally {
         free(buf)

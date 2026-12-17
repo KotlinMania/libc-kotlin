@@ -8,6 +8,7 @@ import io.github.kotlinmania.libc.new.qurt.PidT
 import io.github.kotlinmania.libc.new.qurt.SigsetT
 import io.github.kotlinmania.libc.new.qurt.SizeT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.mem.FieldSpec
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.ReprKind
@@ -15,6 +16,7 @@ import io.github.kotlinmania.rustlang.core.mem.StructLayout
 import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toUsize
 
 // Header: `signal.h`
 
@@ -27,99 +29,99 @@ public fun interface FnCallback1 {
 }
 
 // Standard signal numbers
-public val SIGHUP: CInt = 1
+public val SIGHUP: CInt = 1.toCInt()
 
-public val SIGINT: CInt = 2
+public val SIGINT: CInt = 2.toCInt()
 
-public val SIGQUIT: CInt = 3
+public val SIGQUIT: CInt = 3.toCInt()
 
-public val SIGILL: CInt = 4
+public val SIGILL: CInt = 4.toCInt()
 
-public val SIGTRAP: CInt = 5
+public val SIGTRAP: CInt = 5.toCInt()
 
-public val SIGABRT: CInt = 6
+public val SIGABRT: CInt = 6.toCInt()
 
-public val SIGBUS: CInt = 7
+public val SIGBUS: CInt = 7.toCInt()
 
-public val SIGFPE: CInt = 8
+public val SIGFPE: CInt = 8.toCInt()
 
-public val SIGKILL: CInt = 9
+public val SIGKILL: CInt = 9.toCInt()
 
-public val SIGUSR1: CInt = 10
+public val SIGUSR1: CInt = 10.toCInt()
 
-public val SIGSEGV: CInt = 11
+public val SIGSEGV: CInt = 11.toCInt()
 
-public val SIGUSR2: CInt = 12
+public val SIGUSR2: CInt = 12.toCInt()
 
-public val SIGPIPE: CInt = 13
+public val SIGPIPE: CInt = 13.toCInt()
 
-public val SIGALRM: CInt = 14
+public val SIGALRM: CInt = 14.toCInt()
 
-public val SIGTERM: CInt = 15
+public val SIGTERM: CInt = 15.toCInt()
 
-public val SIGSTKFLT: CInt = 16
+public val SIGSTKFLT: CInt = 16.toCInt()
 
-public val SIGCHLD: CInt = 17
+public val SIGCHLD: CInt = 17.toCInt()
 
-public val SIGCONT: CInt = 18
+public val SIGCONT: CInt = 18.toCInt()
 
-public val SIGSTOP: CInt = 19
+public val SIGSTOP: CInt = 19.toCInt()
 
-public val SIGTSTP: CInt = 20
+public val SIGTSTP: CInt = 20.toCInt()
 
-public val SIGTTIN: CInt = 21
+public val SIGTTIN: CInt = 21.toCInt()
 
-public val SIGTTOU: CInt = 22
+public val SIGTTOU: CInt = 22.toCInt()
 
-public val SIGURG: CInt = 23
+public val SIGURG: CInt = 23.toCInt()
 
-public val SIGXCPU: CInt = 24
+public val SIGXCPU: CInt = 24.toCInt()
 
-public val SIGXFSZ: CInt = 25
+public val SIGXFSZ: CInt = 25.toCInt()
 
-public val SIGVTALRM: CInt = 26
+public val SIGVTALRM: CInt = 26.toCInt()
 
-public val SIGPROF: CInt = 27
+public val SIGPROF: CInt = 27.toCInt()
 
-public val SIGWINCH: CInt = 28
+public val SIGWINCH: CInt = 28.toCInt()
 
-public val SIGIO: CInt = 29
+public val SIGIO: CInt = 29.toCInt()
 
-public val SIGPWR: CInt = 30
+public val SIGPWR: CInt = 30.toCInt()
 
-public val SIGSYS: CInt = 31
+public val SIGSYS: CInt = 31.toCInt()
 
 // Signal handling constants
-public val SIG_DFL: SighandlerT = 0.toULong()
+public val SIG_DFL: SighandlerT = 0.toUsize()
 
-public val SIG_IGN: SighandlerT = 1.toULong()
+public val SIG_IGN: SighandlerT = 1.toUsize()
 
-public val SIG_ERR: SighandlerT = (0.inv()).toULong()
+public val SIG_ERR: SighandlerT = (0.inv()).toUsize()
 
 // Signal mask operations (QuRT uses different values than Linux)
-public val SIG_BLOCK: CInt = 1
+public val SIG_BLOCK: CInt = 1.toCInt()
 
-public val SIG_UNBLOCK: CInt = 2
+public val SIG_UNBLOCK: CInt = 2.toCInt()
 
-public val SIG_SETMASK: CInt = 3
+public val SIG_SETMASK: CInt = 3.toCInt()
 
 // QuRT-specific signal constants
-public val POSIX_MSG: CInt = 7
+public val POSIX_MSG: CInt = 7.toCInt()
 
-public val POSIX_NOTIF: CInt = 8
+public val POSIX_NOTIF: CInt = 8.toCInt()
 
-public val SIGRTMIN: CInt = 10
+public val SIGRTMIN: CInt = 10.toCInt()
 
-public val SIGRTMAX: CInt = 32
+public val SIGRTMAX: CInt = 32.toCInt()
 
 // Notification types (from QuRT signal.h)
-public val SIGEV_NONE: CInt = 0
+public val SIGEV_NONE: CInt = 0.toCInt()
 
-public val SIGEV_SIGNAL: CInt = 1
+public val SIGEV_SIGNAL: CInt = 1.toCInt()
 
-public val SIGEV_THREAD: CInt = 2
+public val SIGEV_THREAD: CInt = 2.toCInt()
 
-public val SA_SIGINFO: CInt = 1
+public val SA_SIGINFO: CInt = 1.toCInt()
 
 public typealias SighandlerT = SizeT
 
@@ -133,7 +135,7 @@ public open class Sigval internal constructor(
 
     public open fun clone(): Sigval = Sigval(sivalInt, sivalPtr)
 
-    override fun toString(): String = "Sigval(sivalInt=$sivalInt, sivalPtr=$sivalPtr)"
+    override fun toString(): String = "sigval { sival_int: $sivalInt, sival_ptr: $sivalPtr }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Sigval> =
@@ -149,12 +151,12 @@ public open class Sigval internal constructor(
                 ),
                 { addr ->
                     Sigval(
-                        (PrimitiveLayouts.I32).readNative(addr),
+                        (PrimitiveLayouts.C_INT).readNative(addr),
                         (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 8L),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.I32).writeNative(addr, value.sivalInt)
+                    (PrimitiveLayouts.C_INT).writeNative(addr, value.sivalInt)
                     (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 8L, value.sivalPtr)
                 },
             )
@@ -182,9 +184,9 @@ public open class Sigevent internal constructor(
     public var sigevNotifyAttributes: MutPtr = sigevNotifyAttributesCtorArg
         internal set
 
-    public open fun clone(): Sigevent = Sigevent(sigevNotify, sigevSigno, sigevValue, sigevNotifyFunction, sigevNotifyAttributes)
+    public open fun clone(): Sigevent = Sigevent(sigevNotify, sigevSigno, sigevValue.clone(), sigevNotifyFunction, sigevNotifyAttributes)
 
-    override fun toString(): String = "Sigevent(sigevNotify=$sigevNotify, sigevSigno=$sigevSigno, sigevValue=$sigevValue, sigevNotifyFunction=$sigevNotifyFunction, sigevNotifyAttributes=$sigevNotifyAttributes)"
+    override fun toString(): String = "sigevent { sigev_notify: $sigevNotify, sigev_signo: $sigevSigno, sigev_value: $sigevValue, sigev_notify_function: ${sigevNotifyFunction?.let { "Some($it)" } ?: "None"}, sigev_notify_attributes: $sigevNotifyAttributes }"
 
     public companion object {
         public operator fun invoke(
@@ -209,9 +211,9 @@ public open class SiginfoT(
     public var siCode: CInt,
     public var siValue: Sigval,
 ) {
-    public open fun clone(): SiginfoT = SiginfoT(siSigno, siCode, siValue)
+    public open fun clone(): SiginfoT = SiginfoT(siSigno, siCode, siValue.clone())
 
-    override fun toString(): String = "SiginfoT(siSigno=$siSigno, siCode=$siCode, siValue=$siValue)"
+    override fun toString(): String = "siginfo_t { si_signo: $siSigno, si_code: $siCode, si_value: $siValue }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SiginfoT> =
@@ -228,14 +230,14 @@ public open class SiginfoT(
                 ),
                 { addr ->
                     SiginfoT(
-                        (PrimitiveLayouts.I32).readNative(addr),
-                        (PrimitiveLayouts.I32).readNative(addr + 4L),
+                        (PrimitiveLayouts.C_INT).readNative(addr),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 4L),
                         (Sigval.typeLayout()).readNative(addr + 8L),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.I32).writeNative(addr, value.siSigno)
-                    (PrimitiveLayouts.I32).writeNative(addr + 4L, value.siCode)
+                    (PrimitiveLayouts.C_INT).writeNative(addr, value.siSigno)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 4L, value.siCode)
                     (Sigval.typeLayout()).writeNative(addr + 8L, value.siValue)
                 },
             )
@@ -252,7 +254,7 @@ public open class Sigaction(
 ) {
     public open fun clone(): Sigaction = Sigaction(saHandler, saMask, saFlags, saSigaction)
 
-    override fun toString(): String = "Sigaction(saHandler=$saHandler, saMask=$saMask, saFlags=$saFlags, saSigaction=$saSigaction)"
+    override fun toString(): String = "sigaction { sa_handler: ${saHandler?.let { "Some($it)" } ?: "None"}, sa_mask: $saMask, sa_flags: $saFlags, sa_sigaction: ${saSigaction?.let { "Some($it)" } ?: "None"} }"
 
     public companion object
 }

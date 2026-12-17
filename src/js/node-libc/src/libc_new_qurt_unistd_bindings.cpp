@@ -156,7 +156,7 @@ static Napi::Value libcNewQurtUnistdRead_napi(const Napi::CallbackInfo& km_info)
     int32_t fd = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* buf = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t count = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -176,7 +176,7 @@ static Napi::Value libcNewQurtUnistdRead_napi(const Napi::CallbackInfo& km_info)
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "read"));
     }
 #endif
-    int32_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(fd, buf, count);
     } else {
@@ -191,7 +191,7 @@ static Napi::Value libcNewQurtUnistdWrite_napi(const Napi::CallbackInfo& km_info
     int32_t fd = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* buf = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t count = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -211,7 +211,7 @@ static Napi::Value libcNewQurtUnistdWrite_napi(const Napi::CallbackInfo& km_info
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "write"));
     }
 #endif
-    int32_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(fd, buf, count);
     } else {
@@ -292,7 +292,7 @@ static Napi::Value libcNewQurtUnistdGetcwd_napi(const Napi::CallbackInfo& km_inf
     Napi::Env km_env = km_info.Env();
     char* buf = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t size = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef char* (*km_fn_t)(char*, uint64_t);
+    typedef char* (*km_fn_t)(char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -423,7 +423,7 @@ static Napi::Value libcNewQurtUnistdSleep_napi(const Napi::CallbackInfo& km_info
 static Napi::Value libcNewQurtUnistdSysconf_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t name = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -443,7 +443,7 @@ static Napi::Value libcNewQurtUnistdSysconf_napi(const Napi::CallbackInfo& km_in
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "sysconf"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(name);
     } else {

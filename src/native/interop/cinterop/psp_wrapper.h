@@ -85,20 +85,6 @@ _Static_assert(offsetof(km_c_GeListArgs_t, numStacks) == 16, "km_c_GeListArgs_t.
 _Static_assert(offsetof(km_c_GeListArgs_t, stacks) == 24, "km_c_GeListArgs_t.stacks offset mismatch");
 #endif
 
-typedef struct km_c_SceKernelLoadExecParam {
-    int32_t size;
-    int32_t args;
-    void* argp;
-    void* key;
-} km_c_SceKernelLoadExecParam_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_SceKernelLoadExecParam_t) == 24, "km_c_SceKernelLoadExecParam_t size mismatch");
-_Static_assert(offsetof(km_c_SceKernelLoadExecParam_t, size) == 0, "km_c_SceKernelLoadExecParam_t.size offset mismatch");
-_Static_assert(offsetof(km_c_SceKernelLoadExecParam_t, args) == 4, "km_c_SceKernelLoadExecParam_t.args offset mismatch");
-_Static_assert(offsetof(km_c_SceKernelLoadExecParam_t, argp) == 8, "km_c_SceKernelLoadExecParam_t.argp offset mismatch");
-_Static_assert(offsetof(km_c_SceKernelLoadExecParam_t, key) == 16, "km_c_SceKernelLoadExecParam_t.key offset mismatch");
-#endif
-
 typedef struct km_c_Timeval {
     int32_t tvSec;
     int32_t tvUsec;
@@ -211,54 +197,6 @@ typedef struct km_c_SceKernelSysClock {
 _Static_assert(sizeof(km_c_SceKernelSysClock_t) == 8, "km_c_SceKernelSysClock_t size mismatch");
 _Static_assert(offsetof(km_c_SceKernelSysClock_t, low) == 0, "km_c_SceKernelSysClock_t.low offset mismatch");
 _Static_assert(offsetof(km_c_SceKernelSysClock_t, hi) == 4, "km_c_SceKernelSysClock_t.hi offset mismatch");
-#endif
-
-typedef struct km_c_SceKernelSemaOptParam {
-    int32_t size;
-} km_c_SceKernelSemaOptParam_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_SceKernelSemaOptParam_t) == 4, "km_c_SceKernelSemaOptParam_t size mismatch");
-_Static_assert(offsetof(km_c_SceKernelSemaOptParam_t, size) == 0, "km_c_SceKernelSemaOptParam_t.size offset mismatch");
-#endif
-
-typedef struct km_c_SceKernelEventFlagOptParam {
-    int32_t size;
-} km_c_SceKernelEventFlagOptParam_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_SceKernelEventFlagOptParam_t) == 4, "km_c_SceKernelEventFlagOptParam_t size mismatch");
-_Static_assert(offsetof(km_c_SceKernelEventFlagOptParam_t, size) == 0, "km_c_SceKernelEventFlagOptParam_t.size offset mismatch");
-#endif
-
-typedef struct km_c_SceKernelMbxOptParam {
-    int32_t size;
-} km_c_SceKernelMbxOptParam_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_SceKernelMbxOptParam_t) == 4, "km_c_SceKernelMbxOptParam_t size mismatch");
-_Static_assert(offsetof(km_c_SceKernelMbxOptParam_t, size) == 0, "km_c_SceKernelMbxOptParam_t.size offset mismatch");
-#endif
-
-typedef struct km_c_SceKernelVplOptParam {
-    int32_t size;
-} km_c_SceKernelVplOptParam_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_SceKernelVplOptParam_t) == 4, "km_c_SceKernelVplOptParam_t size mismatch");
-_Static_assert(offsetof(km_c_SceKernelVplOptParam_t, size) == 0, "km_c_SceKernelVplOptParam_t.size offset mismatch");
-#endif
-
-typedef struct km_c_SceKernelFplOptParam {
-    int32_t size;
-} km_c_SceKernelFplOptParam_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_SceKernelFplOptParam_t) == 4, "km_c_SceKernelFplOptParam_t size mismatch");
-_Static_assert(offsetof(km_c_SceKernelFplOptParam_t, size) == 0, "km_c_SceKernelFplOptParam_t.size offset mismatch");
-#endif
-
-typedef struct km_c_SceKernelVTimerOptParam {
-    int32_t size;
-} km_c_SceKernelVTimerOptParam_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_SceKernelVTimerOptParam_t) == 4, "km_c_SceKernelVTimerOptParam_t size mismatch");
-_Static_assert(offsetof(km_c_SceKernelVTimerOptParam_t, size) == 0, "km_c_SceKernelVTimerOptParam_t.size offset mismatch");
 #endif
 
 typedef struct km_c_ScePspDateTime {
@@ -483,20 +421,6 @@ _Static_assert(offsetof(km_c_SceMp3InitArg_t, mp3Buf) == 16, "km_c_SceMp3InitArg
 _Static_assert(offsetof(km_c_SceMp3InitArg_t, mp3BufSize) == 24, "km_c_SceMp3InitArg_t.mp3BufSize offset mismatch");
 _Static_assert(offsetof(km_c_SceMp3InitArg_t, pcmBuf) == 32, "km_c_SceMp3InitArg_t.pcmBuf offset mismatch");
 _Static_assert(offsetof(km_c_SceMp3InitArg_t, pcmBufSize) == 40, "km_c_SceMp3InitArg_t.pcmBufSize offset mismatch");
-#endif
-
-typedef struct km_c_UtilitySavedataFileData {
-    void* buf;
-    int32_t bufSize;
-    int32_t size;
-    int32_t unknown;
-} km_c_UtilitySavedataFileData_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_UtilitySavedataFileData_t) == 24, "km_c_UtilitySavedataFileData_t size mismatch");
-_Static_assert(offsetof(km_c_UtilitySavedataFileData_t, buf) == 0, "km_c_UtilitySavedataFileData_t.buf offset mismatch");
-_Static_assert(offsetof(km_c_UtilitySavedataFileData_t, bufSize) == 8, "km_c_UtilitySavedataFileData_t.bufSize offset mismatch");
-_Static_assert(offsetof(km_c_UtilitySavedataFileData_t, size) == 12, "km_c_UtilitySavedataFileData_t.size offset mismatch");
-_Static_assert(offsetof(km_c_UtilitySavedataFileData_t, unknown) == 16, "km_c_UtilitySavedataFileData_t.unknown offset mismatch");
 #endif
 
 typedef struct km_c_SceNetMallocStat {

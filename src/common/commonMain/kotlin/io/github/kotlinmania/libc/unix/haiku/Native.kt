@@ -4,6 +4,7 @@
 package io.github.kotlinmania.libc.unix.haiku
 
 import io.github.kotlinmania.libc.*
+import io.github.kotlinmania.libc.CChar
 import io.github.kotlinmania.libc.CDouble
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CUint
@@ -14,7 +15,9 @@ import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.UidT
 import io.github.kotlinmania.libc.unix.haiku.b64.TimeT
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.mem.FieldSpec
 import io.github.kotlinmania.rustlang.core.mem.NativeHandleTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
@@ -24,9 +27,11 @@ import io.github.kotlinmania.rustlang.core.mem.StructLayout
 import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.TypeLayout
 import io.github.kotlinmania.rustlang.core.mem.alignUpBytes
+import io.github.kotlinmania.rustlang.core.mem.fixedListTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toUsize
 
 public fun interface NativeFnCallback {
     public operator fun invoke(arg0: MutPtr): StatusT
@@ -67,321 +72,321 @@ public typealias ImageId = Int
 
 public typealias ThreadState = CEnumRepr
 
-public val B_THREAD_RUNNING: ThreadState = 1
+public val B_THREAD_RUNNING: ThreadState = 1.toCInt()
 
-public val B_THREAD_READY: ThreadState = B_THREAD_RUNNING + 1
+public val B_THREAD_READY: ThreadState = B_THREAD_RUNNING + 1.toCInt()
 
-public val B_THREAD_RECEIVING: ThreadState = B_THREAD_READY + 1
+public val B_THREAD_RECEIVING: ThreadState = B_THREAD_READY + 1.toCInt()
 
-public val B_THREAD_ASLEEP: ThreadState = B_THREAD_RECEIVING + 1
+public val B_THREAD_ASLEEP: ThreadState = B_THREAD_RECEIVING + 1.toCInt()
 
-public val B_THREAD_SUSPENDED: ThreadState = B_THREAD_ASLEEP + 1
+public val B_THREAD_SUSPENDED: ThreadState = B_THREAD_ASLEEP + 1.toCInt()
 
-public val B_THREAD_WAITING: ThreadState = B_THREAD_SUSPENDED + 1
+public val B_THREAD_WAITING: ThreadState = B_THREAD_SUSPENDED + 1.toCInt()
 
 public typealias ImageType = CEnumRepr
 
-public val B_APP_IMAGE: ImageType = 1
+public val B_APP_IMAGE: ImageType = 1.toCInt()
 
-public val B_LIBRARY_IMAGE: ImageType = B_APP_IMAGE + 1
+public val B_LIBRARY_IMAGE: ImageType = B_APP_IMAGE + 1.toCInt()
 
-public val B_ADD_ON_IMAGE: ImageType = B_LIBRARY_IMAGE + 1
+public val B_ADD_ON_IMAGE: ImageType = B_LIBRARY_IMAGE + 1.toCInt()
 
-public val B_SYSTEM_IMAGE: ImageType = B_ADD_ON_IMAGE + 1
+public val B_SYSTEM_IMAGE: ImageType = B_ADD_ON_IMAGE + 1.toCInt()
 
 public typealias BeTaskFlags = CEnumRepr
 
-public val B_DEFAULT_MEDIA_PRIORITY: BeTaskFlags = 0x000
+public val B_DEFAULT_MEDIA_PRIORITY: BeTaskFlags = 0x000.toCInt()
 
-public val B_OFFLINE_PROCESSING: BeTaskFlags = 0x001
+public val B_OFFLINE_PROCESSING: BeTaskFlags = 0x001.toCInt()
 
-public val B_STATUS_RENDERING: BeTaskFlags = 0x002
+public val B_STATUS_RENDERING: BeTaskFlags = 0x002.toCInt()
 
-public val B_USER_INPUT_HANDLING: BeTaskFlags = 0x004
+public val B_USER_INPUT_HANDLING: BeTaskFlags = 0x004.toCInt()
 
-public val B_LIVE_VIDEO_MANIPULATION: BeTaskFlags = 0x008
+public val B_LIVE_VIDEO_MANIPULATION: BeTaskFlags = 0x008.toCInt()
 
-public val B_VIDEO_PLAYBACK: BeTaskFlags = 0x010
+public val B_VIDEO_PLAYBACK: BeTaskFlags = 0x010.toCInt()
 
-public val B_VIDEO_RECORDING: BeTaskFlags = 0x020
+public val B_VIDEO_RECORDING: BeTaskFlags = 0x020.toCInt()
 
-public val B_LIVE_AUDIO_MANIPULATION: BeTaskFlags = 0x040
+public val B_LIVE_AUDIO_MANIPULATION: BeTaskFlags = 0x040.toCInt()
 
-public val B_AUDIO_PLAYBACK: BeTaskFlags = 0x080
+public val B_AUDIO_PLAYBACK: BeTaskFlags = 0x080.toCInt()
 
-public val B_AUDIO_RECORDING: BeTaskFlags = 0x100
+public val B_AUDIO_RECORDING: BeTaskFlags = 0x100.toCInt()
 
-public val B_LIVE_3D_RENDERING: BeTaskFlags = 0x200
+public val B_LIVE_3D_RENDERING: BeTaskFlags = 0x200.toCInt()
 
-public val B_NUMBER_CRUNCHING: BeTaskFlags = 0x400
+public val B_NUMBER_CRUNCHING: BeTaskFlags = 0x400.toCInt()
 
-public val B_MIDI_PROCESSING: BeTaskFlags = 0x800
+public val B_MIDI_PROCESSING: BeTaskFlags = 0x800.toCInt()
 
 public typealias SchdulerMode = CEnumRepr
 
-public val SCHEDULER_MODE_LOW_LATENCY: SchdulerMode = 0
+public val SCHEDULER_MODE_LOW_LATENCY: SchdulerMode = 0.toCInt()
 
-public val SCHEDULER_MODE_POWER_SAVING: SchdulerMode = SCHEDULER_MODE_LOW_LATENCY + 1
+public val SCHEDULER_MODE_POWER_SAVING: SchdulerMode = SCHEDULER_MODE_LOW_LATENCY + 1.toCInt()
 
 public typealias PathBaseDirectory = CEnumRepr
 
-public val B_FIND_PATH_INSTALLATION_LOCATION_DIRECTORY: PathBaseDirectory = 0
+public val B_FIND_PATH_INSTALLATION_LOCATION_DIRECTORY: PathBaseDirectory = 0.toCInt()
 
-public val B_FIND_PATH_ADD_ONS_DIRECTORY: PathBaseDirectory = B_FIND_PATH_INSTALLATION_LOCATION_DIRECTORY + 1
+public val B_FIND_PATH_ADD_ONS_DIRECTORY: PathBaseDirectory = B_FIND_PATH_INSTALLATION_LOCATION_DIRECTORY + 1.toCInt()
 
-public val B_FIND_PATH_APPS_DIRECTORY: PathBaseDirectory = B_FIND_PATH_ADD_ONS_DIRECTORY + 1
+public val B_FIND_PATH_APPS_DIRECTORY: PathBaseDirectory = B_FIND_PATH_ADD_ONS_DIRECTORY + 1.toCInt()
 
-public val B_FIND_PATH_BIN_DIRECTORY: PathBaseDirectory = B_FIND_PATH_APPS_DIRECTORY + 1
+public val B_FIND_PATH_BIN_DIRECTORY: PathBaseDirectory = B_FIND_PATH_APPS_DIRECTORY + 1.toCInt()
 
-public val B_FIND_PATH_BOOT_DIRECTORY: PathBaseDirectory = B_FIND_PATH_BIN_DIRECTORY + 1
+public val B_FIND_PATH_BOOT_DIRECTORY: PathBaseDirectory = B_FIND_PATH_BIN_DIRECTORY + 1.toCInt()
 
-public val B_FIND_PATH_CACHE_DIRECTORY: PathBaseDirectory = B_FIND_PATH_BOOT_DIRECTORY + 1
+public val B_FIND_PATH_CACHE_DIRECTORY: PathBaseDirectory = B_FIND_PATH_BOOT_DIRECTORY + 1.toCInt()
 
-public val B_FIND_PATH_DATA_DIRECTORY: PathBaseDirectory = B_FIND_PATH_CACHE_DIRECTORY + 1
+public val B_FIND_PATH_DATA_DIRECTORY: PathBaseDirectory = B_FIND_PATH_CACHE_DIRECTORY + 1.toCInt()
 
-public val B_FIND_PATH_DEVELOP_DIRECTORY: PathBaseDirectory = B_FIND_PATH_DATA_DIRECTORY + 1
+public val B_FIND_PATH_DEVELOP_DIRECTORY: PathBaseDirectory = B_FIND_PATH_DATA_DIRECTORY + 1.toCInt()
 
-public val B_FIND_PATH_DEVELOP_LIB_DIRECTORY: PathBaseDirectory = B_FIND_PATH_DEVELOP_DIRECTORY + 1
+public val B_FIND_PATH_DEVELOP_LIB_DIRECTORY: PathBaseDirectory = B_FIND_PATH_DEVELOP_DIRECTORY + 1.toCInt()
 
-public val B_FIND_PATH_DOCUMENTATION_DIRECTORY: PathBaseDirectory = B_FIND_PATH_DEVELOP_LIB_DIRECTORY + 1
+public val B_FIND_PATH_DOCUMENTATION_DIRECTORY: PathBaseDirectory = B_FIND_PATH_DEVELOP_LIB_DIRECTORY + 1.toCInt()
 
-public val B_FIND_PATH_ETC_DIRECTORY: PathBaseDirectory = B_FIND_PATH_DOCUMENTATION_DIRECTORY + 1
+public val B_FIND_PATH_ETC_DIRECTORY: PathBaseDirectory = B_FIND_PATH_DOCUMENTATION_DIRECTORY + 1.toCInt()
 
-public val B_FIND_PATH_FONTS_DIRECTORY: PathBaseDirectory = B_FIND_PATH_ETC_DIRECTORY + 1
+public val B_FIND_PATH_FONTS_DIRECTORY: PathBaseDirectory = B_FIND_PATH_ETC_DIRECTORY + 1.toCInt()
 
-public val B_FIND_PATH_HEADERS_DIRECTORY: PathBaseDirectory = B_FIND_PATH_FONTS_DIRECTORY + 1
+public val B_FIND_PATH_HEADERS_DIRECTORY: PathBaseDirectory = B_FIND_PATH_FONTS_DIRECTORY + 1.toCInt()
 
-public val B_FIND_PATH_LIB_DIRECTORY: PathBaseDirectory = B_FIND_PATH_HEADERS_DIRECTORY + 1
+public val B_FIND_PATH_LIB_DIRECTORY: PathBaseDirectory = B_FIND_PATH_HEADERS_DIRECTORY + 1.toCInt()
 
-public val B_FIND_PATH_LOG_DIRECTORY: PathBaseDirectory = B_FIND_PATH_LIB_DIRECTORY + 1
+public val B_FIND_PATH_LOG_DIRECTORY: PathBaseDirectory = B_FIND_PATH_LIB_DIRECTORY + 1.toCInt()
 
-public val B_FIND_PATH_MEDIA_NODES_DIRECTORY: PathBaseDirectory = B_FIND_PATH_LOG_DIRECTORY + 1
+public val B_FIND_PATH_MEDIA_NODES_DIRECTORY: PathBaseDirectory = B_FIND_PATH_LOG_DIRECTORY + 1.toCInt()
 
-public val B_FIND_PATH_PACKAGES_DIRECTORY: PathBaseDirectory = B_FIND_PATH_MEDIA_NODES_DIRECTORY + 1
+public val B_FIND_PATH_PACKAGES_DIRECTORY: PathBaseDirectory = B_FIND_PATH_MEDIA_NODES_DIRECTORY + 1.toCInt()
 
-public val B_FIND_PATH_PREFERENCES_DIRECTORY: PathBaseDirectory = B_FIND_PATH_PACKAGES_DIRECTORY + 1
+public val B_FIND_PATH_PREFERENCES_DIRECTORY: PathBaseDirectory = B_FIND_PATH_PACKAGES_DIRECTORY + 1.toCInt()
 
-public val B_FIND_PATH_SERVERS_DIRECTORY: PathBaseDirectory = B_FIND_PATH_PREFERENCES_DIRECTORY + 1
+public val B_FIND_PATH_SERVERS_DIRECTORY: PathBaseDirectory = B_FIND_PATH_PREFERENCES_DIRECTORY + 1.toCInt()
 
-public val B_FIND_PATH_SETTINGS_DIRECTORY: PathBaseDirectory = B_FIND_PATH_SERVERS_DIRECTORY + 1
+public val B_FIND_PATH_SETTINGS_DIRECTORY: PathBaseDirectory = B_FIND_PATH_SERVERS_DIRECTORY + 1.toCInt()
 
-public val B_FIND_PATH_SOUNDS_DIRECTORY: PathBaseDirectory = B_FIND_PATH_SETTINGS_DIRECTORY + 1
+public val B_FIND_PATH_SOUNDS_DIRECTORY: PathBaseDirectory = B_FIND_PATH_SETTINGS_DIRECTORY + 1.toCInt()
 
-public val B_FIND_PATH_SPOOL_DIRECTORY: PathBaseDirectory = B_FIND_PATH_SOUNDS_DIRECTORY + 1
+public val B_FIND_PATH_SPOOL_DIRECTORY: PathBaseDirectory = B_FIND_PATH_SOUNDS_DIRECTORY + 1.toCInt()
 
-public val B_FIND_PATH_TRANSLATORS_DIRECTORY: PathBaseDirectory = B_FIND_PATH_SPOOL_DIRECTORY + 1
+public val B_FIND_PATH_TRANSLATORS_DIRECTORY: PathBaseDirectory = B_FIND_PATH_SPOOL_DIRECTORY + 1.toCInt()
 
-public val B_FIND_PATH_VAR_DIRECTORY: PathBaseDirectory = B_FIND_PATH_TRANSLATORS_DIRECTORY + 1
+public val B_FIND_PATH_VAR_DIRECTORY: PathBaseDirectory = B_FIND_PATH_TRANSLATORS_DIRECTORY + 1.toCInt()
 
-public val B_FIND_PATH_IMAGE_PATH: PathBaseDirectory = 1000
+public val B_FIND_PATH_IMAGE_PATH: PathBaseDirectory = 1000.toCInt()
 
-public val B_FIND_PATH_PACKAGE_PATH: PathBaseDirectory = B_FIND_PATH_IMAGE_PATH + 1
+public val B_FIND_PATH_PACKAGE_PATH: PathBaseDirectory = B_FIND_PATH_IMAGE_PATH + 1.toCInt()
 
 public typealias DirectoryWhich = CEnumRepr
 
-public val B_DESKTOP_DIRECTORY: DirectoryWhich = 0
+public val B_DESKTOP_DIRECTORY: DirectoryWhich = 0.toCInt()
 
-public val B_TRASH_DIRECTORY: DirectoryWhich = B_DESKTOP_DIRECTORY + 1
+public val B_TRASH_DIRECTORY: DirectoryWhich = B_DESKTOP_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_DIRECTORY: DirectoryWhich = 1000
+public val B_SYSTEM_DIRECTORY: DirectoryWhich = 1000.toCInt()
 
-public val B_SYSTEM_ADDONS_DIRECTORY: DirectoryWhich = 1002
+public val B_SYSTEM_ADDONS_DIRECTORY: DirectoryWhich = 1002.toCInt()
 
-public val B_SYSTEM_BOOT_DIRECTORY: DirectoryWhich = B_SYSTEM_ADDONS_DIRECTORY + 1
+public val B_SYSTEM_BOOT_DIRECTORY: DirectoryWhich = B_SYSTEM_ADDONS_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_FONTS_DIRECTORY: DirectoryWhich = B_SYSTEM_BOOT_DIRECTORY + 1
+public val B_SYSTEM_FONTS_DIRECTORY: DirectoryWhich = B_SYSTEM_BOOT_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_LIB_DIRECTORY: DirectoryWhich = B_SYSTEM_FONTS_DIRECTORY + 1
+public val B_SYSTEM_LIB_DIRECTORY: DirectoryWhich = B_SYSTEM_FONTS_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_SERVERS_DIRECTORY: DirectoryWhich = B_SYSTEM_LIB_DIRECTORY + 1
+public val B_SYSTEM_SERVERS_DIRECTORY: DirectoryWhich = B_SYSTEM_LIB_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_APPS_DIRECTORY: DirectoryWhich = B_SYSTEM_SERVERS_DIRECTORY + 1
+public val B_SYSTEM_APPS_DIRECTORY: DirectoryWhich = B_SYSTEM_SERVERS_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_BIN_DIRECTORY: DirectoryWhich = B_SYSTEM_APPS_DIRECTORY + 1
+public val B_SYSTEM_BIN_DIRECTORY: DirectoryWhich = B_SYSTEM_APPS_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_DOCUMENTATION_DIRECTORY: DirectoryWhich = 1010
+public val B_SYSTEM_DOCUMENTATION_DIRECTORY: DirectoryWhich = 1010.toCInt()
 
-public val B_SYSTEM_PREFERENCES_DIRECTORY: DirectoryWhich = B_SYSTEM_DOCUMENTATION_DIRECTORY + 1
+public val B_SYSTEM_PREFERENCES_DIRECTORY: DirectoryWhich = B_SYSTEM_DOCUMENTATION_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_TRANSLATORS_DIRECTORY: DirectoryWhich = B_SYSTEM_PREFERENCES_DIRECTORY + 1
+public val B_SYSTEM_TRANSLATORS_DIRECTORY: DirectoryWhich = B_SYSTEM_PREFERENCES_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_MEDIA_NODES_DIRECTORY: DirectoryWhich = B_SYSTEM_TRANSLATORS_DIRECTORY + 1
+public val B_SYSTEM_MEDIA_NODES_DIRECTORY: DirectoryWhich = B_SYSTEM_TRANSLATORS_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_SOUNDS_DIRECTORY: DirectoryWhich = B_SYSTEM_MEDIA_NODES_DIRECTORY + 1
+public val B_SYSTEM_SOUNDS_DIRECTORY: DirectoryWhich = B_SYSTEM_MEDIA_NODES_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_DATA_DIRECTORY: DirectoryWhich = B_SYSTEM_SOUNDS_DIRECTORY + 1
+public val B_SYSTEM_DATA_DIRECTORY: DirectoryWhich = B_SYSTEM_SOUNDS_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_DEVELOP_DIRECTORY: DirectoryWhich = B_SYSTEM_DATA_DIRECTORY + 1
+public val B_SYSTEM_DEVELOP_DIRECTORY: DirectoryWhich = B_SYSTEM_DATA_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_PACKAGES_DIRECTORY: DirectoryWhich = B_SYSTEM_DEVELOP_DIRECTORY + 1
+public val B_SYSTEM_PACKAGES_DIRECTORY: DirectoryWhich = B_SYSTEM_DEVELOP_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_HEADERS_DIRECTORY: DirectoryWhich = B_SYSTEM_PACKAGES_DIRECTORY + 1
+public val B_SYSTEM_HEADERS_DIRECTORY: DirectoryWhich = B_SYSTEM_PACKAGES_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_ETC_DIRECTORY: DirectoryWhich = 2008
+public val B_SYSTEM_ETC_DIRECTORY: DirectoryWhich = 2008.toCInt()
 
-public val B_SYSTEM_SETTINGS_DIRECTORY: DirectoryWhich = 2010
+public val B_SYSTEM_SETTINGS_DIRECTORY: DirectoryWhich = 2010.toCInt()
 
-public val B_SYSTEM_LOG_DIRECTORY: DirectoryWhich = 2012
+public val B_SYSTEM_LOG_DIRECTORY: DirectoryWhich = 2012.toCInt()
 
-public val B_SYSTEM_SPOOL_DIRECTORY: DirectoryWhich = B_SYSTEM_LOG_DIRECTORY + 1
+public val B_SYSTEM_SPOOL_DIRECTORY: DirectoryWhich = B_SYSTEM_LOG_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_TEMP_DIRECTORY: DirectoryWhich = B_SYSTEM_SPOOL_DIRECTORY + 1
+public val B_SYSTEM_TEMP_DIRECTORY: DirectoryWhich = B_SYSTEM_SPOOL_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_VAR_DIRECTORY: DirectoryWhich = B_SYSTEM_TEMP_DIRECTORY + 1
+public val B_SYSTEM_VAR_DIRECTORY: DirectoryWhich = B_SYSTEM_TEMP_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_CACHE_DIRECTORY: DirectoryWhich = 2020
+public val B_SYSTEM_CACHE_DIRECTORY: DirectoryWhich = 2020.toCInt()
 
-public val B_SYSTEM_NONPACKAGED_DIRECTORY: DirectoryWhich = 2023
+public val B_SYSTEM_NONPACKAGED_DIRECTORY: DirectoryWhich = 2023.toCInt()
 
-public val B_SYSTEM_NONPACKAGED_ADDONS_DIRECTORY: DirectoryWhich = B_SYSTEM_NONPACKAGED_DIRECTORY + 1
+public val B_SYSTEM_NONPACKAGED_ADDONS_DIRECTORY: DirectoryWhich = B_SYSTEM_NONPACKAGED_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_NONPACKAGED_TRANSLATORS_DIRECTORY: DirectoryWhich = B_SYSTEM_NONPACKAGED_ADDONS_DIRECTORY + 1
+public val B_SYSTEM_NONPACKAGED_TRANSLATORS_DIRECTORY: DirectoryWhich = B_SYSTEM_NONPACKAGED_ADDONS_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_NONPACKAGED_MEDIA_NODES_DIRECTORY: DirectoryWhich = B_SYSTEM_NONPACKAGED_TRANSLATORS_DIRECTORY + 1
+public val B_SYSTEM_NONPACKAGED_MEDIA_NODES_DIRECTORY: DirectoryWhich = B_SYSTEM_NONPACKAGED_TRANSLATORS_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_NONPACKAGED_BIN_DIRECTORY: DirectoryWhich = B_SYSTEM_NONPACKAGED_MEDIA_NODES_DIRECTORY + 1
+public val B_SYSTEM_NONPACKAGED_BIN_DIRECTORY: DirectoryWhich = B_SYSTEM_NONPACKAGED_MEDIA_NODES_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_NONPACKAGED_DATA_DIRECTORY: DirectoryWhich = B_SYSTEM_NONPACKAGED_BIN_DIRECTORY + 1
+public val B_SYSTEM_NONPACKAGED_DATA_DIRECTORY: DirectoryWhich = B_SYSTEM_NONPACKAGED_BIN_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_NONPACKAGED_FONTS_DIRECTORY: DirectoryWhich = B_SYSTEM_NONPACKAGED_DATA_DIRECTORY + 1
+public val B_SYSTEM_NONPACKAGED_FONTS_DIRECTORY: DirectoryWhich = B_SYSTEM_NONPACKAGED_DATA_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_NONPACKAGED_SOUNDS_DIRECTORY: DirectoryWhich = B_SYSTEM_NONPACKAGED_FONTS_DIRECTORY + 1
+public val B_SYSTEM_NONPACKAGED_SOUNDS_DIRECTORY: DirectoryWhich = B_SYSTEM_NONPACKAGED_FONTS_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_NONPACKAGED_DOCUMENTATION_DIRECTORY: DirectoryWhich = B_SYSTEM_NONPACKAGED_SOUNDS_DIRECTORY + 1
+public val B_SYSTEM_NONPACKAGED_DOCUMENTATION_DIRECTORY: DirectoryWhich = B_SYSTEM_NONPACKAGED_SOUNDS_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_NONPACKAGED_LIB_DIRECTORY: DirectoryWhich = B_SYSTEM_NONPACKAGED_DOCUMENTATION_DIRECTORY + 1
+public val B_SYSTEM_NONPACKAGED_LIB_DIRECTORY: DirectoryWhich = B_SYSTEM_NONPACKAGED_DOCUMENTATION_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_NONPACKAGED_HEADERS_DIRECTORY: DirectoryWhich = B_SYSTEM_NONPACKAGED_LIB_DIRECTORY + 1
+public val B_SYSTEM_NONPACKAGED_HEADERS_DIRECTORY: DirectoryWhich = B_SYSTEM_NONPACKAGED_LIB_DIRECTORY + 1.toCInt()
 
-public val B_SYSTEM_NONPACKAGED_DEVELOP_DIRECTORY: DirectoryWhich = B_SYSTEM_NONPACKAGED_HEADERS_DIRECTORY + 1
+public val B_SYSTEM_NONPACKAGED_DEVELOP_DIRECTORY: DirectoryWhich = B_SYSTEM_NONPACKAGED_HEADERS_DIRECTORY + 1.toCInt()
 
-public val B_USER_DIRECTORY: DirectoryWhich = 3000
+public val B_USER_DIRECTORY: DirectoryWhich = 3000.toCInt()
 
-public val B_USER_CONFIG_DIRECTORY: DirectoryWhich = B_USER_DIRECTORY + 1
+public val B_USER_CONFIG_DIRECTORY: DirectoryWhich = B_USER_DIRECTORY + 1.toCInt()
 
-public val B_USER_ADDONS_DIRECTORY: DirectoryWhich = B_USER_CONFIG_DIRECTORY + 1
+public val B_USER_ADDONS_DIRECTORY: DirectoryWhich = B_USER_CONFIG_DIRECTORY + 1.toCInt()
 
-public val B_USER_BOOT_DIRECTORY: DirectoryWhich = B_USER_ADDONS_DIRECTORY + 1
+public val B_USER_BOOT_DIRECTORY: DirectoryWhich = B_USER_ADDONS_DIRECTORY + 1.toCInt()
 
-public val B_USER_FONTS_DIRECTORY: DirectoryWhich = B_USER_BOOT_DIRECTORY + 1
+public val B_USER_FONTS_DIRECTORY: DirectoryWhich = B_USER_BOOT_DIRECTORY + 1.toCInt()
 
-public val B_USER_LIB_DIRECTORY: DirectoryWhich = B_USER_FONTS_DIRECTORY + 1
+public val B_USER_LIB_DIRECTORY: DirectoryWhich = B_USER_FONTS_DIRECTORY + 1.toCInt()
 
-public val B_USER_SETTINGS_DIRECTORY: DirectoryWhich = B_USER_LIB_DIRECTORY + 1
+public val B_USER_SETTINGS_DIRECTORY: DirectoryWhich = B_USER_LIB_DIRECTORY + 1.toCInt()
 
-public val B_USER_DESKBAR_DIRECTORY: DirectoryWhich = B_USER_SETTINGS_DIRECTORY + 1
+public val B_USER_DESKBAR_DIRECTORY: DirectoryWhich = B_USER_SETTINGS_DIRECTORY + 1.toCInt()
 
-public val B_USER_PRINTERS_DIRECTORY: DirectoryWhich = B_USER_DESKBAR_DIRECTORY + 1
+public val B_USER_PRINTERS_DIRECTORY: DirectoryWhich = B_USER_DESKBAR_DIRECTORY + 1.toCInt()
 
-public val B_USER_TRANSLATORS_DIRECTORY: DirectoryWhich = B_USER_PRINTERS_DIRECTORY + 1
+public val B_USER_TRANSLATORS_DIRECTORY: DirectoryWhich = B_USER_PRINTERS_DIRECTORY + 1.toCInt()
 
-public val B_USER_MEDIA_NODES_DIRECTORY: DirectoryWhich = B_USER_TRANSLATORS_DIRECTORY + 1
+public val B_USER_MEDIA_NODES_DIRECTORY: DirectoryWhich = B_USER_TRANSLATORS_DIRECTORY + 1.toCInt()
 
-public val B_USER_SOUNDS_DIRECTORY: DirectoryWhich = B_USER_MEDIA_NODES_DIRECTORY + 1
+public val B_USER_SOUNDS_DIRECTORY: DirectoryWhich = B_USER_MEDIA_NODES_DIRECTORY + 1.toCInt()
 
-public val B_USER_DATA_DIRECTORY: DirectoryWhich = B_USER_SOUNDS_DIRECTORY + 1
+public val B_USER_DATA_DIRECTORY: DirectoryWhich = B_USER_SOUNDS_DIRECTORY + 1.toCInt()
 
-public val B_USER_CACHE_DIRECTORY: DirectoryWhich = B_USER_DATA_DIRECTORY + 1
+public val B_USER_CACHE_DIRECTORY: DirectoryWhich = B_USER_DATA_DIRECTORY + 1.toCInt()
 
-public val B_USER_PACKAGES_DIRECTORY: DirectoryWhich = B_USER_CACHE_DIRECTORY + 1
+public val B_USER_PACKAGES_DIRECTORY: DirectoryWhich = B_USER_CACHE_DIRECTORY + 1.toCInt()
 
-public val B_USER_HEADERS_DIRECTORY: DirectoryWhich = B_USER_PACKAGES_DIRECTORY + 1
+public val B_USER_HEADERS_DIRECTORY: DirectoryWhich = B_USER_PACKAGES_DIRECTORY + 1.toCInt()
 
-public val B_USER_NONPACKAGED_DIRECTORY: DirectoryWhich = B_USER_HEADERS_DIRECTORY + 1
+public val B_USER_NONPACKAGED_DIRECTORY: DirectoryWhich = B_USER_HEADERS_DIRECTORY + 1.toCInt()
 
-public val B_USER_NONPACKAGED_ADDONS_DIRECTORY: DirectoryWhich = B_USER_NONPACKAGED_DIRECTORY + 1
+public val B_USER_NONPACKAGED_ADDONS_DIRECTORY: DirectoryWhich = B_USER_NONPACKAGED_DIRECTORY + 1.toCInt()
 
-public val B_USER_NONPACKAGED_TRANSLATORS_DIRECTORY: DirectoryWhich = B_USER_NONPACKAGED_ADDONS_DIRECTORY + 1
+public val B_USER_NONPACKAGED_TRANSLATORS_DIRECTORY: DirectoryWhich = B_USER_NONPACKAGED_ADDONS_DIRECTORY + 1.toCInt()
 
-public val B_USER_NONPACKAGED_MEDIA_NODES_DIRECTORY: DirectoryWhich = B_USER_NONPACKAGED_TRANSLATORS_DIRECTORY + 1
+public val B_USER_NONPACKAGED_MEDIA_NODES_DIRECTORY: DirectoryWhich = B_USER_NONPACKAGED_TRANSLATORS_DIRECTORY + 1.toCInt()
 
-public val B_USER_NONPACKAGED_BIN_DIRECTORY: DirectoryWhich = B_USER_NONPACKAGED_MEDIA_NODES_DIRECTORY + 1
+public val B_USER_NONPACKAGED_BIN_DIRECTORY: DirectoryWhich = B_USER_NONPACKAGED_MEDIA_NODES_DIRECTORY + 1.toCInt()
 
-public val B_USER_NONPACKAGED_DATA_DIRECTORY: DirectoryWhich = B_USER_NONPACKAGED_BIN_DIRECTORY + 1
+public val B_USER_NONPACKAGED_DATA_DIRECTORY: DirectoryWhich = B_USER_NONPACKAGED_BIN_DIRECTORY + 1.toCInt()
 
-public val B_USER_NONPACKAGED_FONTS_DIRECTORY: DirectoryWhich = B_USER_NONPACKAGED_DATA_DIRECTORY + 1
+public val B_USER_NONPACKAGED_FONTS_DIRECTORY: DirectoryWhich = B_USER_NONPACKAGED_DATA_DIRECTORY + 1.toCInt()
 
-public val B_USER_NONPACKAGED_SOUNDS_DIRECTORY: DirectoryWhich = B_USER_NONPACKAGED_FONTS_DIRECTORY + 1
+public val B_USER_NONPACKAGED_SOUNDS_DIRECTORY: DirectoryWhich = B_USER_NONPACKAGED_FONTS_DIRECTORY + 1.toCInt()
 
-public val B_USER_NONPACKAGED_DOCUMENTATION_DIRECTORY: DirectoryWhich = B_USER_NONPACKAGED_SOUNDS_DIRECTORY + 1
+public val B_USER_NONPACKAGED_DOCUMENTATION_DIRECTORY: DirectoryWhich = B_USER_NONPACKAGED_SOUNDS_DIRECTORY + 1.toCInt()
 
 public typealias TopologyLevelType = CEnumRepr
 
-public val B_TOPOLOGY_UNKNOWN: TopologyLevelType = 0
+public val B_TOPOLOGY_UNKNOWN: TopologyLevelType = 0.toCInt()
 
-public val B_TOPOLOGY_ROOT: TopologyLevelType = B_TOPOLOGY_UNKNOWN + 1
+public val B_TOPOLOGY_ROOT: TopologyLevelType = B_TOPOLOGY_UNKNOWN + 1.toCInt()
 
-public val B_TOPOLOGY_SMT: TopologyLevelType = B_TOPOLOGY_ROOT + 1
+public val B_TOPOLOGY_SMT: TopologyLevelType = B_TOPOLOGY_ROOT + 1.toCInt()
 
-public val B_TOPOLOGY_CORE: TopologyLevelType = B_TOPOLOGY_SMT + 1
+public val B_TOPOLOGY_CORE: TopologyLevelType = B_TOPOLOGY_SMT + 1.toCInt()
 
-public val B_TOPOLOGY_PACKAGE: TopologyLevelType = B_TOPOLOGY_CORE + 1
+public val B_TOPOLOGY_PACKAGE: TopologyLevelType = B_TOPOLOGY_CORE + 1.toCInt()
 
 public typealias CpuPlatform = CEnumRepr
 
-public val B_CPU_UNKNOWN: CpuPlatform = 0
+public val B_CPU_UNKNOWN: CpuPlatform = 0.toCInt()
 
-public val B_CPU_X86: CpuPlatform = B_CPU_UNKNOWN + 1
+public val B_CPU_X86: CpuPlatform = B_CPU_UNKNOWN + 1.toCInt()
 
-public val B_CPU_X86_64: CpuPlatform = B_CPU_X86 + 1
+public val B_CPU_X86_64: CpuPlatform = B_CPU_X86 + 1.toCInt()
 
-public val B_CPU_PPC: CpuPlatform = B_CPU_X86_64 + 1
+public val B_CPU_PPC: CpuPlatform = B_CPU_X86_64 + 1.toCInt()
 
-public val B_CPU_PPC_64: CpuPlatform = B_CPU_PPC + 1
+public val B_CPU_PPC_64: CpuPlatform = B_CPU_PPC + 1.toCInt()
 
-public val B_CPU_M68K: CpuPlatform = B_CPU_PPC_64 + 1
+public val B_CPU_M68K: CpuPlatform = B_CPU_PPC_64 + 1.toCInt()
 
-public val B_CPU_ARM: CpuPlatform = B_CPU_M68K + 1
+public val B_CPU_ARM: CpuPlatform = B_CPU_M68K + 1.toCInt()
 
-public val B_CPU_ARM_64: CpuPlatform = B_CPU_ARM + 1
+public val B_CPU_ARM_64: CpuPlatform = B_CPU_ARM + 1.toCInt()
 
-public val B_CPU_ALPHA: CpuPlatform = B_CPU_ARM_64 + 1
+public val B_CPU_ALPHA: CpuPlatform = B_CPU_ARM_64 + 1.toCInt()
 
-public val B_CPU_MIPS: CpuPlatform = B_CPU_ALPHA + 1
+public val B_CPU_MIPS: CpuPlatform = B_CPU_ALPHA + 1.toCInt()
 
-public val B_CPU_SH: CpuPlatform = B_CPU_MIPS + 1
+public val B_CPU_SH: CpuPlatform = B_CPU_MIPS + 1.toCInt()
 
-public val B_CPU_SPARC: CpuPlatform = B_CPU_SH + 1
+public val B_CPU_SPARC: CpuPlatform = B_CPU_SH + 1.toCInt()
 
-public val B_CPU_RISC_V: CpuPlatform = B_CPU_SPARC + 1
+public val B_CPU_RISC_V: CpuPlatform = B_CPU_SPARC + 1.toCInt()
 
 public typealias CpuVendor = CEnumRepr
 
-public val B_CPU_VENDOR_UNKNOWN: CpuVendor = 0
+public val B_CPU_VENDOR_UNKNOWN: CpuVendor = 0.toCInt()
 
-public val B_CPU_VENDOR_AMD: CpuVendor = B_CPU_VENDOR_UNKNOWN + 1
+public val B_CPU_VENDOR_AMD: CpuVendor = B_CPU_VENDOR_UNKNOWN + 1.toCInt()
 
-public val B_CPU_VENDOR_CYRIX: CpuVendor = B_CPU_VENDOR_AMD + 1
+public val B_CPU_VENDOR_CYRIX: CpuVendor = B_CPU_VENDOR_AMD + 1.toCInt()
 
-public val B_CPU_VENDOR_IDT: CpuVendor = B_CPU_VENDOR_CYRIX + 1
+public val B_CPU_VENDOR_IDT: CpuVendor = B_CPU_VENDOR_CYRIX + 1.toCInt()
 
-public val B_CPU_VENDOR_INTEL: CpuVendor = B_CPU_VENDOR_IDT + 1
+public val B_CPU_VENDOR_INTEL: CpuVendor = B_CPU_VENDOR_IDT + 1.toCInt()
 
-public val B_CPU_VENDOR_NATIONAL_SEMICONDUCTOR: CpuVendor = B_CPU_VENDOR_INTEL + 1
+public val B_CPU_VENDOR_NATIONAL_SEMICONDUCTOR: CpuVendor = B_CPU_VENDOR_INTEL + 1.toCInt()
 
-public val B_CPU_VENDOR_RISE: CpuVendor = B_CPU_VENDOR_NATIONAL_SEMICONDUCTOR + 1
+public val B_CPU_VENDOR_RISE: CpuVendor = B_CPU_VENDOR_NATIONAL_SEMICONDUCTOR + 1.toCInt()
 
-public val B_CPU_VENDOR_TRANSMETA: CpuVendor = B_CPU_VENDOR_RISE + 1
+public val B_CPU_VENDOR_TRANSMETA: CpuVendor = B_CPU_VENDOR_RISE + 1.toCInt()
 
-public val B_CPU_VENDOR_VIA: CpuVendor = B_CPU_VENDOR_TRANSMETA + 1
+public val B_CPU_VENDOR_VIA: CpuVendor = B_CPU_VENDOR_TRANSMETA + 1.toCInt()
 
-public val B_CPU_VENDOR_IBM: CpuVendor = B_CPU_VENDOR_VIA + 1
+public val B_CPU_VENDOR_IBM: CpuVendor = B_CPU_VENDOR_VIA + 1.toCInt()
 
-public val B_CPU_VENDOR_MOTOROLA: CpuVendor = B_CPU_VENDOR_IBM + 1
+public val B_CPU_VENDOR_MOTOROLA: CpuVendor = B_CPU_VENDOR_IBM + 1.toCInt()
 
-public val B_CPU_VENDOR_NEC: CpuVendor = B_CPU_VENDOR_MOTOROLA + 1
+public val B_CPU_VENDOR_NEC: CpuVendor = B_CPU_VENDOR_MOTOROLA + 1.toCInt()
 
-public val B_CPU_VENDOR_HYGON: CpuVendor = B_CPU_VENDOR_NEC + 1
+public val B_CPU_VENDOR_HYGON: CpuVendor = B_CPU_VENDOR_NEC + 1.toCInt()
 
-public val B_CPU_VENDOR_SUN: CpuVendor = B_CPU_VENDOR_HYGON + 1
+public val B_CPU_VENDOR_SUN: CpuVendor = B_CPU_VENDOR_HYGON + 1.toCInt()
 
-public val B_CPU_VENDOR_FUJITSU: CpuVendor = B_CPU_VENDOR_SUN + 1
+public val B_CPU_VENDOR_FUJITSU: CpuVendor = B_CPU_VENDOR_SUN + 1.toCInt()
 
 // kernel/OS.h
 public open class AreaInfo internal constructor(
     public var area: AreaId,
-    public var name: UByteArray,
-    public var size: Int,
+    public var name: MutableList<CChar>,
+    public var size: Usize,
     public var lock: UInt,
     public var protection: UInt,
     public var team: TeamId,
@@ -394,9 +399,9 @@ public open class AreaInfo internal constructor(
     public var address: MutPtr = addressCtorArg
         internal set
 
-    public open fun clone(): AreaInfo = AreaInfo(area, name, size, lock, protection, team, ramSize, copyCount, inCount, outCount, address)
+    public open fun clone(): AreaInfo = AreaInfo(area, name.toMutableList(), size, lock, protection, team, ramSize, copyCount, inCount, outCount, address)
 
-    override fun toString(): String = "AreaInfo(area=$area, name=$name, size=$size, lock=$lock, protection=$protection, team=$team, ramSize=$ramSize, copyCount=$copyCount, inCount=$inCount, outCount=$outCount, address=$address)"
+    override fun toString(): String = "area_info { area: $area, name: $name, size: $size, lock: $lock, protection: $protection, team: $team, ram_size: $ramSize, copy_count: $copyCount, in_count: $inCount, out_count: $outCount, address: $address }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<AreaInfo> =
@@ -406,8 +411,8 @@ public open class AreaInfo internal constructor(
                     fields =
                         listOf(
                             FieldSpec("area", 4L, 4L),
-                            FieldSpec("name", ((B_OS_NAME_LENGTH).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                            FieldSpec("size", 4L, 4L),
+                            FieldSpec("name", ((B_OS_NAME_LENGTH).toLong() * (PrimitiveLayouts.C_CHAR).strideBytes), 1L),
+                            FieldSpec("size", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                             FieldSpec("lock", 4L, 4L),
                             FieldSpec("protection", 4L, 4L),
                             FieldSpec("team", 4L, 4L),
@@ -422,8 +427,8 @@ public open class AreaInfo internal constructor(
                 { addr ->
                     AreaInfo(
                         (PrimitiveLayouts.I32).readNative(addr),
-                        (PrimitiveArrayLayouts.uByteArray(B_OS_NAME_LENGTH)).readNative(addr + 4L),
-                        (PrimitiveLayouts.USIZE32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size")),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, B_OS_NAME_LENGTH.toIndex())).readNative(addr + 4L).toMutableList(),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size")),
                         (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("lock")),
                         (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("protection")),
                         (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("team")),
@@ -436,8 +441,8 @@ public open class AreaInfo internal constructor(
                 },
                 { addr, value ->
                     (PrimitiveLayouts.I32).writeNative(addr, value.area)
-                    (PrimitiveArrayLayouts.uByteArray(B_OS_NAME_LENGTH)).writeNative(addr + 4L, value.name)
-                    (PrimitiveLayouts.USIZE32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size"), value.size)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, B_OS_NAME_LENGTH.toIndex())).writeNative(addr + 4L, value.name)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size"), value.size)
                     (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("lock"), value.lock)
                     (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("protection"), value.protection)
                     (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("team"), value.team)
@@ -453,8 +458,8 @@ public open class AreaInfo internal constructor(
 
         public operator fun invoke(
             area: AreaId,
-            name: UByteArray,
-            size: Int,
+            name: MutableList<CChar>,
+            size: Usize,
             lock: UInt,
             protection: UInt,
             team: TeamId,
@@ -483,14 +488,14 @@ public open class AreaInfo internal constructor(
 public open class PortInfo(
     public var port: PortId,
     public var team: TeamId,
-    public var name: UByteArray,
+    public var name: MutableList<CChar>,
     public var capacity: Int,
     public var queueCount: Int,
     public var totalCount: Int,
 ) {
-    public open fun clone(): PortInfo = PortInfo(port, team, name, capacity, queueCount, totalCount)
+    public open fun clone(): PortInfo = PortInfo(port, team, name.toMutableList(), capacity, queueCount, totalCount)
 
-    override fun toString(): String = "PortInfo(port=$port, team=$team, name=$name, capacity=$capacity, queueCount=$queueCount, totalCount=$totalCount)"
+    override fun toString(): String = "port_info { port: $port, team: $team, name: $name, capacity: $capacity, queue_count: $queueCount, total_count: $totalCount }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<PortInfo> =
@@ -501,7 +506,7 @@ public open class PortInfo(
                         listOf(
                             FieldSpec("port", 4L, 4L),
                             FieldSpec("team", 4L, 4L),
-                            FieldSpec("name", ((B_OS_NAME_LENGTH).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
+                            FieldSpec("name", ((B_OS_NAME_LENGTH).toLong() * (PrimitiveLayouts.C_CHAR).strideBytes), 1L),
                             FieldSpec("capacity", 4L, 4L),
                             FieldSpec("queueCount", 4L, 4L),
                             FieldSpec("totalCount", 4L, 4L),
@@ -512,7 +517,7 @@ public open class PortInfo(
                     PortInfo(
                         (PrimitiveLayouts.I32).readNative(addr),
                         (PrimitiveLayouts.I32).readNative(addr + 4L),
-                        (PrimitiveArrayLayouts.uByteArray(B_OS_NAME_LENGTH)).readNative(addr + 8L),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, B_OS_NAME_LENGTH.toIndex())).readNative(addr + 8L).toMutableList(),
                         (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("capacity")),
                         (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("queueCount")),
                         (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("totalCount")),
@@ -521,7 +526,7 @@ public open class PortInfo(
                 { addr, value ->
                     (PrimitiveLayouts.I32).writeNative(addr, value.port)
                     (PrimitiveLayouts.I32).writeNative(addr + 4L, value.team)
-                    (PrimitiveArrayLayouts.uByteArray(B_OS_NAME_LENGTH)).writeNative(addr + 8L, value.name)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, B_OS_NAME_LENGTH.toIndex())).writeNative(addr + 8L, value.name)
                     (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("capacity"), value.capacity)
                     (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("queueCount"), value.queueCount)
                     (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("totalCount"), value.totalCount)
@@ -540,7 +545,7 @@ public open class PortMessageInfo(
 ) {
     public open fun clone(): PortMessageInfo = PortMessageInfo(size, sender, senderGroup, senderTeam)
 
-    override fun toString(): String = "PortMessageInfo(size=$size, sender=$sender, senderGroup=$senderGroup, senderTeam=$senderTeam)"
+    override fun toString(): String = "port_message_info { size: $size, sender: $sender, sender_group: $senderGroup, sender_team: $senderTeam }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<PortMessageInfo> =
@@ -549,7 +554,7 @@ public open class PortMessageInfo(
                     name = "PortMessageInfo",
                     fields =
                         listOf(
-                            FieldSpec("size", 8L, 8L),
+                            FieldSpec("size", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                             FieldSpec("sender", 4L, 4L),
                             FieldSpec("senderGroup", 4L, 4L),
                             FieldSpec("senderTeam", 4L, 4L),
@@ -558,17 +563,17 @@ public open class PortMessageInfo(
                 ),
                 { addr ->
                     PortMessageInfo(
-                        (PrimitiveLayouts.U64).readNative(addr),
-                        (PrimitiveLayouts.U32).readNative(addr + 8L),
-                        (PrimitiveLayouts.U32).readNative(addr + 12L),
-                        (PrimitiveLayouts.I32).readNative(addr + 16L),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("sender")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("senderGroup")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("senderTeam")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.U64).writeNative(addr, value.size)
-                    (PrimitiveLayouts.U32).writeNative(addr + 8L, value.sender)
-                    (PrimitiveLayouts.U32).writeNative(addr + 12L, value.senderGroup)
-                    (PrimitiveLayouts.I32).writeNative(addr + 16L, value.senderTeam)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size"), value.size)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("sender"), value.sender)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("senderGroup"), value.senderGroup)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("senderTeam"), value.senderTeam)
                 },
             )
 
@@ -584,13 +589,13 @@ public open class TeamInfo(
     public var debuggerNubThread: ThreadId,
     public var debuggerNubPort: PortId,
     public var argc: Int,
-    public var args: UByteArray,
+    public var args: MutableList<CChar>,
     public var uid: UidT,
     public var gid: GidT,
 ) {
-    public open fun clone(): TeamInfo = TeamInfo(team, threadCount, imageCount, areaCount, debuggerNubThread, debuggerNubPort, argc, args, uid, gid)
+    public open fun clone(): TeamInfo = TeamInfo(team, threadCount, imageCount, areaCount, debuggerNubThread, debuggerNubPort, argc, args.toMutableList(), uid, gid)
 
-    override fun toString(): String = "TeamInfo(team=$team, threadCount=$threadCount, imageCount=$imageCount, areaCount=$areaCount, debuggerNubThread=$debuggerNubThread, debuggerNubPort=$debuggerNubPort, argc=$argc, args=$args, uid=$uid, gid=$gid)"
+    override fun toString(): String = "team_info { team: $team, thread_count: $threadCount, image_count: $imageCount, area_count: $areaCount, debugger_nub_thread: $debuggerNubThread, debugger_nub_port: $debuggerNubPort, argc: $argc, args: $args, uid: $uid, gid: $gid }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<TeamInfo> =
@@ -621,7 +626,7 @@ public open class TeamInfo(
                         (PrimitiveLayouts.I32).readNative(addr + 16L),
                         (PrimitiveLayouts.I32).readNative(addr + 20L),
                         (PrimitiveLayouts.I32).readNative(addr + 24L),
-                        (PrimitiveArrayLayouts.uByteArray(64)).readNative(addr + 28L),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 64)).readNative(addr + 28L).toMutableList(),
                         (PrimitiveLayouts.U32).readNative(addr + 92L),
                         (PrimitiveLayouts.U32).readNative(addr + 96L),
                     )
@@ -634,7 +639,7 @@ public open class TeamInfo(
                     (PrimitiveLayouts.I32).writeNative(addr + 16L, value.debuggerNubThread)
                     (PrimitiveLayouts.I32).writeNative(addr + 20L, value.debuggerNubPort)
                     (PrimitiveLayouts.I32).writeNative(addr + 24L, value.argc)
-                    (PrimitiveArrayLayouts.uByteArray(64)).writeNative(addr + 28L, value.args)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 64)).writeNative(addr + 28L, value.args)
                     (PrimitiveLayouts.U32).writeNative(addr + 92L, value.uid)
                     (PrimitiveLayouts.U32).writeNative(addr + 96L, value.gid)
                 },
@@ -647,13 +652,13 @@ public open class TeamInfo(
 public open class SemInfo(
     public var sem: SemId,
     public var team: TeamId,
-    public var name: UByteArray,
+    public var name: MutableList<CChar>,
     public var count: Int,
     public var latestHolder: ThreadId,
 ) {
-    public open fun clone(): SemInfo = SemInfo(sem, team, name, count, latestHolder)
+    public open fun clone(): SemInfo = SemInfo(sem, team, name.toMutableList(), count, latestHolder)
 
-    override fun toString(): String = "SemInfo(sem=$sem, team=$team, name=$name, count=$count, latestHolder=$latestHolder)"
+    override fun toString(): String = "sem_info { sem: $sem, team: $team, name: $name, count: $count, latest_holder: $latestHolder }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SemInfo> =
@@ -664,7 +669,7 @@ public open class SemInfo(
                         listOf(
                             FieldSpec("sem", 4L, 4L),
                             FieldSpec("team", 4L, 4L),
-                            FieldSpec("name", ((B_OS_NAME_LENGTH).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
+                            FieldSpec("name", ((B_OS_NAME_LENGTH).toLong() * (PrimitiveLayouts.C_CHAR).strideBytes), 1L),
                             FieldSpec("count", 4L, 4L),
                             FieldSpec("latestHolder", 4L, 4L),
                         ),
@@ -674,7 +679,7 @@ public open class SemInfo(
                     SemInfo(
                         (PrimitiveLayouts.I32).readNative(addr),
                         (PrimitiveLayouts.I32).readNative(addr + 4L),
-                        (PrimitiveArrayLayouts.uByteArray(B_OS_NAME_LENGTH)).readNative(addr + 8L),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, B_OS_NAME_LENGTH.toIndex())).readNative(addr + 8L).toMutableList(),
                         (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("count")),
                         (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("latestHolder")),
                     )
@@ -682,7 +687,7 @@ public open class SemInfo(
                 { addr, value ->
                     (PrimitiveLayouts.I32).writeNative(addr, value.sem)
                     (PrimitiveLayouts.I32).writeNative(addr + 4L, value.team)
-                    (PrimitiveArrayLayouts.uByteArray(B_OS_NAME_LENGTH)).writeNative(addr + 8L, value.name)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, B_OS_NAME_LENGTH.toIndex())).writeNative(addr + 8L, value.name)
                     (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("count"), value.count)
                     (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("latestHolder"), value.latestHolder)
                 },
@@ -698,7 +703,7 @@ public open class TeamUsageInfo(
 ) {
     public open fun clone(): TeamUsageInfo = TeamUsageInfo(userTime, kernelTime)
 
-    override fun toString(): String = "TeamUsageInfo(userTime=$userTime, kernelTime=$kernelTime)"
+    override fun toString(): String = "team_usage_info { user_time: $userTime, kernel_time: $kernelTime }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<TeamUsageInfo> =
@@ -731,7 +736,7 @@ public open class TeamUsageInfo(
 public open class ThreadInfo internal constructor(
     public var thread: ThreadId,
     public var team: TeamId,
-    public var name: UByteArray,
+    public var name: MutableList<CChar>,
     public var state: ThreadState,
     public var priority: Int,
     public var sem: SemId,
@@ -746,9 +751,9 @@ public open class ThreadInfo internal constructor(
     public var stackEnd: MutPtr = stackEndCtorArg
         internal set
 
-    public open fun clone(): ThreadInfo = ThreadInfo(thread, team, name, state, priority, sem, userTime, kernelTime, stackBase, stackEnd)
+    public open fun clone(): ThreadInfo = ThreadInfo(thread, team, name.toMutableList(), state, priority, sem, userTime, kernelTime, stackBase, stackEnd)
 
-    override fun toString(): String = "ThreadInfo(thread=$thread, team=$team, name=$name, state=$state, priority=$priority, sem=$sem, userTime=$userTime, kernelTime=$kernelTime, stackBase=$stackBase, stackEnd=$stackEnd)"
+    override fun toString(): String = "thread_info { thread: $thread, team: $team, name: $name, state: $state, priority: $priority, sem: $sem, user_time: $userTime, kernel_time: $kernelTime, stack_base: $stackBase, stack_end: $stackEnd }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ThreadInfo> =
@@ -759,7 +764,7 @@ public open class ThreadInfo internal constructor(
                         listOf(
                             FieldSpec("thread", 4L, 4L),
                             FieldSpec("team", 4L, 4L),
-                            FieldSpec("name", ((B_OS_NAME_LENGTH).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
+                            FieldSpec("name", ((B_OS_NAME_LENGTH).toLong() * (PrimitiveLayouts.C_CHAR).strideBytes), 1L),
                             FieldSpec("state", 4L, 4L),
                             FieldSpec("priority", 4L, 4L),
                             FieldSpec("sem", 4L, 4L),
@@ -774,8 +779,8 @@ public open class ThreadInfo internal constructor(
                     ThreadInfo(
                         (PrimitiveLayouts.I32).readNative(addr),
                         (PrimitiveLayouts.I32).readNative(addr + 4L),
-                        (PrimitiveArrayLayouts.uByteArray(B_OS_NAME_LENGTH)).readNative(addr + 8L),
-                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("state")),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, B_OS_NAME_LENGTH.toIndex())).readNative(addr + 8L).toMutableList(),
+                        (PrimitiveLayouts.C_INT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("state")),
                         (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("priority")),
                         (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("sem")),
                         (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("userTime")),
@@ -787,8 +792,8 @@ public open class ThreadInfo internal constructor(
                 { addr, value ->
                     (PrimitiveLayouts.I32).writeNative(addr, value.thread)
                     (PrimitiveLayouts.I32).writeNative(addr + 4L, value.team)
-                    (PrimitiveArrayLayouts.uByteArray(B_OS_NAME_LENGTH)).writeNative(addr + 8L, value.name)
-                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("state"), value.state)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, B_OS_NAME_LENGTH.toIndex())).writeNative(addr + 8L, value.name)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("state"), value.state)
                     (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("priority"), value.priority)
                     (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("sem"), value.sem)
                     (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("userTime"), value.userTime)
@@ -803,7 +808,7 @@ public open class ThreadInfo internal constructor(
         public operator fun invoke(
             thread: ThreadId,
             team: TeamId,
-            name: UByteArray,
+            name: MutableList<CChar>,
             state: ThreadState,
             priority: Int,
             sem: SemId,
@@ -834,7 +839,7 @@ public open class CpuInfo(
 ) {
     public open fun clone(): CpuInfo = CpuInfo(activeTime, enabled, currentFrequency)
 
-    override fun toString(): String = "CpuInfo(activeTime=$activeTime, enabled=$enabled, currentFrequency=$currentFrequency)"
+    override fun toString(): String = "cpu_info { active_time: $activeTime, enabled: $enabled, current_frequency: $currentFrequency }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<CpuInfo> =
@@ -888,15 +893,15 @@ public open class SystemInfo(
     public var usedThreads: UInt,
     public var maxTeams: UInt,
     public var usedTeams: UInt,
-    public var kernelName: UByteArray,
-    public var kernelBuildDate: UByteArray,
-    public var kernelBuildTime: UByteArray,
+    public var kernelName: MutableList<CChar>,
+    public var kernelBuildDate: MutableList<CChar>,
+    public var kernelBuildTime: MutableList<CChar>,
     public var kernelVersion: Long,
     public var abi: UInt,
 ) {
-    public open fun clone(): SystemInfo = SystemInfo(bootTime, cpuCount, maxPages, usedPages, cachedPages, blockCachePages, ignoredPages, neededMemory, freeMemory, maxSwapPages, freeSwapPages, pageFaults, maxSems, usedSems, maxPorts, usedPorts, maxThreads, usedThreads, maxTeams, usedTeams, kernelName, kernelBuildDate, kernelBuildTime, kernelVersion, abi)
+    public open fun clone(): SystemInfo = SystemInfo(bootTime, cpuCount, maxPages, usedPages, cachedPages, blockCachePages, ignoredPages, neededMemory, freeMemory, maxSwapPages, freeSwapPages, pageFaults, maxSems, usedSems, maxPorts, usedPorts, maxThreads, usedThreads, maxTeams, usedTeams, kernelName.toMutableList(), kernelBuildDate.toMutableList(), kernelBuildTime.toMutableList(), kernelVersion, abi)
 
-    override fun toString(): String = "SystemInfo(bootTime=$bootTime, cpuCount=$cpuCount, maxPages=$maxPages, usedPages=$usedPages, cachedPages=$cachedPages, blockCachePages=$blockCachePages, ignoredPages=$ignoredPages, neededMemory=$neededMemory, freeMemory=$freeMemory, maxSwapPages=$maxSwapPages, freeSwapPages=$freeSwapPages, pageFaults=$pageFaults, maxSems=$maxSems, usedSems=$usedSems, maxPorts=$maxPorts, usedPorts=$usedPorts, maxThreads=$maxThreads, usedThreads=$usedThreads, maxTeams=$maxTeams, usedTeams=$usedTeams, kernelName=$kernelName, kernelBuildDate=$kernelBuildDate, kernelBuildTime=$kernelBuildTime, kernelVersion=$kernelVersion, abi=$abi)"
+    override fun toString(): String = "system_info { boot_time: $bootTime, cpu_count: $cpuCount, max_pages: $maxPages, used_pages: $usedPages, cached_pages: $cachedPages, block_cache_pages: $blockCachePages, ignored_pages: $ignoredPages, needed_memory: $neededMemory, free_memory: $freeMemory, max_swap_pages: $maxSwapPages, free_swap_pages: $freeSwapPages, page_faults: $pageFaults, max_sems: $maxSems, used_sems: $usedSems, max_ports: $maxPorts, used_ports: $usedPorts, max_threads: $maxThreads, used_threads: $usedThreads, max_teams: $maxTeams, used_teams: $usedTeams, kernel_name: $kernelName, kernel_build_date: $kernelBuildDate, kernel_build_time: $kernelBuildTime, kernel_version: $kernelVersion, abi: $abi }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SystemInfo> =
@@ -925,9 +930,9 @@ public open class SystemInfo(
                             FieldSpec("usedThreads", 4L, 4L),
                             FieldSpec("maxTeams", 4L, 4L),
                             FieldSpec("usedTeams", 4L, 4L),
-                            FieldSpec("kernelName", ((B_FILE_NAME_LENGTH).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                            FieldSpec("kernelBuildDate", ((B_OS_NAME_LENGTH).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                            FieldSpec("kernelBuildTime", ((B_OS_NAME_LENGTH).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
+                            FieldSpec("kernelName", ((B_FILE_NAME_LENGTH).toLong() * (PrimitiveLayouts.C_CHAR).strideBytes), 1L),
+                            FieldSpec("kernelBuildDate", ((B_OS_NAME_LENGTH).toLong() * (PrimitiveLayouts.C_CHAR).strideBytes), 1L),
+                            FieldSpec("kernelBuildTime", ((B_OS_NAME_LENGTH).toLong() * (PrimitiveLayouts.C_CHAR).strideBytes), 1L),
                             FieldSpec("kernelVersion", 8L, 8L),
                             FieldSpec("abi", 4L, 4L),
                         ),
@@ -955,9 +960,9 @@ public open class SystemInfo(
                         (PrimitiveLayouts.U32).readNative(addr + 112L),
                         (PrimitiveLayouts.U32).readNative(addr + 116L),
                         (PrimitiveLayouts.U32).readNative(addr + 120L),
-                        (PrimitiveArrayLayouts.uByteArray(B_FILE_NAME_LENGTH)).readNative(addr + 124L),
-                        (PrimitiveArrayLayouts.uByteArray(B_OS_NAME_LENGTH)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kernelBuildDate")),
-                        (PrimitiveArrayLayouts.uByteArray(B_OS_NAME_LENGTH)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kernelBuildTime")),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, B_FILE_NAME_LENGTH.toIndex())).readNative(addr + 124L).toMutableList(),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, B_OS_NAME_LENGTH.toIndex())).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kernelBuildDate")).toMutableList(),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, B_OS_NAME_LENGTH.toIndex())).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kernelBuildTime")).toMutableList(),
                         (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kernelVersion")),
                         (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("abi")),
                     )
@@ -983,9 +988,9 @@ public open class SystemInfo(
                     (PrimitiveLayouts.U32).writeNative(addr + 112L, value.usedThreads)
                     (PrimitiveLayouts.U32).writeNative(addr + 116L, value.maxTeams)
                     (PrimitiveLayouts.U32).writeNative(addr + 120L, value.usedTeams)
-                    (PrimitiveArrayLayouts.uByteArray(B_FILE_NAME_LENGTH)).writeNative(addr + 124L, value.kernelName)
-                    (PrimitiveArrayLayouts.uByteArray(B_OS_NAME_LENGTH)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kernelBuildDate"), value.kernelBuildDate)
-                    (PrimitiveArrayLayouts.uByteArray(B_OS_NAME_LENGTH)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kernelBuildTime"), value.kernelBuildTime)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, B_FILE_NAME_LENGTH.toIndex())).writeNative(addr + 124L, value.kernelName)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, B_OS_NAME_LENGTH.toIndex())).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kernelBuildDate"), value.kernelBuildDate)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, B_OS_NAME_LENGTH.toIndex())).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kernelBuildTime"), value.kernelBuildTime)
                     (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kernelVersion"), value.kernelVersion)
                     (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("abi"), value.abi)
                 },
@@ -1002,7 +1007,7 @@ public open class ObjectWaitInfo(
 ) {
     public open fun clone(): ObjectWaitInfo = ObjectWaitInfo(obj, type, events)
 
-    override fun toString(): String = "ObjectWaitInfo(obj=$obj, type=$type, events=$events)"
+    override fun toString(): String = "object_wait_info { object: $obj, type_: $type, events: $events }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ObjectWaitInfo> =
@@ -1040,7 +1045,7 @@ public open class CpuTopologyRootInfo(
 ) {
     public open fun clone(): CpuTopologyRootInfo = CpuTopologyRootInfo(platform)
 
-    override fun toString(): String = "CpuTopologyRootInfo(platform=$platform)"
+    override fun toString(): String = "cpu_topology_root_info { platform: $platform }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<CpuTopologyRootInfo> =
@@ -1055,11 +1060,11 @@ public open class CpuTopologyRootInfo(
                 ),
                 { addr ->
                     CpuTopologyRootInfo(
-                        (PrimitiveLayouts.I32).readNative(addr),
+                        (PrimitiveLayouts.C_INT).readNative(addr),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.I32).writeNative(addr, value.platform)
+                    (PrimitiveLayouts.C_INT).writeNative(addr, value.platform)
                 },
             )
 
@@ -1073,7 +1078,7 @@ public open class CpuTopologyPackageInfo(
 ) {
     public open fun clone(): CpuTopologyPackageInfo = CpuTopologyPackageInfo(vendor, cacheLineSize)
 
-    override fun toString(): String = "CpuTopologyPackageInfo(vendor=$vendor, cacheLineSize=$cacheLineSize)"
+    override fun toString(): String = "cpu_topology_package_info { vendor: $vendor, cache_line_size: $cacheLineSize }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<CpuTopologyPackageInfo> =
@@ -1089,12 +1094,12 @@ public open class CpuTopologyPackageInfo(
                 ),
                 { addr ->
                     CpuTopologyPackageInfo(
-                        (PrimitiveLayouts.I32).readNative(addr),
+                        (PrimitiveLayouts.C_INT).readNative(addr),
                         (PrimitiveLayouts.U32).readNative(addr + 4L),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.I32).writeNative(addr, value.vendor)
+                    (PrimitiveLayouts.C_INT).writeNative(addr, value.vendor)
                     (PrimitiveLayouts.U32).writeNative(addr + 4L, value.cacheLineSize)
                 },
             )
@@ -1109,7 +1114,7 @@ public open class CpuTopologyCoreInfo(
 ) {
     public open fun clone(): CpuTopologyCoreInfo = CpuTopologyCoreInfo(model, defaultFrequency)
 
-    override fun toString(): String = "CpuTopologyCoreInfo(model=$model, defaultFrequency=$defaultFrequency)"
+    override fun toString(): String = "cpu_topology_core_info { model: $model, default_frequency: $defaultFrequency }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<CpuTopologyCoreInfo> =
@@ -1146,7 +1151,7 @@ public open class AttrInfo(
 ) {
     public open fun clone(): AttrInfo = AttrInfo(type, size)
 
-    override fun toString(): String = "AttrInfo(type=$type, size=$size)"
+    override fun toString(): String = "attr_info { type_: $type, size: $size }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<AttrInfo> =
@@ -1187,7 +1192,7 @@ public open class IndexInfo(
 ) {
     public open fun clone(): IndexInfo = IndexInfo(type, size, modificationTime, creationTime, uid, gid)
 
-    override fun toString(): String = "IndexInfo(type=$type, size=$size, modificationTime=$modificationTime, creationTime=$creationTime, uid=$uid, gid=$gid)"
+    override fun toString(): String = "index_info { type_: $type, size: $size, modification_time: $modificationTime, creation_time: $creationTime, uid: $uid, gid: $gid }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<IndexInfo> =
@@ -1240,13 +1245,13 @@ public open class FsInfo(
     public var freeBlocks: OffT,
     public var totalNodes: OffT,
     public var freeNodes: OffT,
-    public var deviceName: UByteArray,
-    public var volumeName: UByteArray,
-    public var fshName: UByteArray,
+    public var deviceName: MutableList<CChar>,
+    public var volumeName: MutableList<CChar>,
+    public var fshName: MutableList<CChar>,
 ) {
-    public open fun clone(): FsInfo = FsInfo(dev, root, flags, blockSize, ioSize, totalBlocks, freeBlocks, totalNodes, freeNodes, deviceName, volumeName, fshName)
+    public open fun clone(): FsInfo = FsInfo(dev, root, flags, blockSize, ioSize, totalBlocks, freeBlocks, totalNodes, freeNodes, deviceName.toMutableList(), volumeName.toMutableList(), fshName.toMutableList())
 
-    override fun toString(): String = "FsInfo(dev=$dev, root=$root, flags=$flags, blockSize=$blockSize, ioSize=$ioSize, totalBlocks=$totalBlocks, freeBlocks=$freeBlocks, totalNodes=$totalNodes, freeNodes=$freeNodes, deviceName=$deviceName, volumeName=$volumeName, fshName=$fshName)"
+    override fun toString(): String = "fs_info { dev: $dev, root: $root, flags: $flags, block_size: $blockSize, io_size: $ioSize, total_blocks: $totalBlocks, free_blocks: $freeBlocks, total_nodes: $totalNodes, free_nodes: $freeNodes, device_name: $deviceName, volume_name: $volumeName, fsh_name: $fshName }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<FsInfo> =
@@ -1265,8 +1270,8 @@ public open class FsInfo(
                             FieldSpec("totalNodes", 8L, 8L),
                             FieldSpec("freeNodes", 8L, 8L),
                             FieldSpec("deviceName", 128L, 1L),
-                            FieldSpec("volumeName", ((B_FILE_NAME_LENGTH).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                            FieldSpec("fshName", ((B_OS_NAME_LENGTH).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
+                            FieldSpec("volumeName", ((B_FILE_NAME_LENGTH).toLong() * (PrimitiveLayouts.C_CHAR).strideBytes), 1L),
+                            FieldSpec("fshName", ((B_OS_NAME_LENGTH).toLong() * (PrimitiveLayouts.C_CHAR).strideBytes), 1L),
                         ),
                     repr = ReprKind.C,
                 ),
@@ -1281,9 +1286,9 @@ public open class FsInfo(
                         (PrimitiveLayouts.I64).readNative(addr + 48L),
                         (PrimitiveLayouts.I64).readNative(addr + 56L),
                         (PrimitiveLayouts.I64).readNative(addr + 64L),
-                        (PrimitiveArrayLayouts.uByteArray(128)).readNative(addr + 72L),
-                        (PrimitiveArrayLayouts.uByteArray(B_FILE_NAME_LENGTH)).readNative(addr + 200L),
-                        (PrimitiveArrayLayouts.uByteArray(B_OS_NAME_LENGTH)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fshName")),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 128)).readNative(addr + 72L).toMutableList(),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, B_FILE_NAME_LENGTH.toIndex())).readNative(addr + 200L).toMutableList(),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, B_OS_NAME_LENGTH.toIndex())).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fshName")).toMutableList(),
                     )
                 },
                 { addr, value ->
@@ -1296,9 +1301,9 @@ public open class FsInfo(
                     (PrimitiveLayouts.I64).writeNative(addr + 48L, value.freeBlocks)
                     (PrimitiveLayouts.I64).writeNative(addr + 56L, value.totalNodes)
                     (PrimitiveLayouts.I64).writeNative(addr + 64L, value.freeNodes)
-                    (PrimitiveArrayLayouts.uByteArray(128)).writeNative(addr + 72L, value.deviceName)
-                    (PrimitiveArrayLayouts.uByteArray(B_FILE_NAME_LENGTH)).writeNative(addr + 200L, value.volumeName)
-                    (PrimitiveArrayLayouts.uByteArray(B_OS_NAME_LENGTH)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fshName"), value.fshName)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 128)).writeNative(addr + 72L, value.deviceName)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, B_FILE_NAME_LENGTH.toIndex())).writeNative(addr + 200L, value.volumeName)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, B_OS_NAME_LENGTH.toIndex())).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fshName"), value.fshName)
                 },
             )
 
@@ -1316,7 +1321,7 @@ public open class ImageInfo internal constructor(
     public var termRoutine: CFnPtr,
     public var device: DevT,
     public var node: InoT,
-    public var name: UByteArray,
+    public var name: MutableList<CChar>,
     textCtorArg: MutPtr,
     dataCtorArg: MutPtr,
     public var textSize: Int,
@@ -1330,9 +1335,9 @@ public open class ImageInfo internal constructor(
     public var data: MutPtr = dataCtorArg
         internal set
 
-    public open fun clone(): ImageInfo = ImageInfo(id, imageType, sequence, initOrder, initRoutine, termRoutine, device, node, name, text, data, textSize, dataSize, apiVersion, abi)
+    public open fun clone(): ImageInfo = ImageInfo(id, imageType, sequence, initOrder, initRoutine, termRoutine, device, node, name.toMutableList(), text, data, textSize, dataSize, apiVersion, abi)
 
-    override fun toString(): String = "ImageInfo(id=$id, imageType=$imageType, sequence=$sequence, initOrder=$initOrder, initRoutine=$initRoutine, termRoutine=$termRoutine, device=$device, node=$node, name=$name, text=$text, data=$data, textSize=$textSize, dataSize=$dataSize, apiVersion=$apiVersion, abi=$abi)"
+    override fun toString(): String = "image_info { id: $id, image_type: $imageType, sequence: $sequence, init_order: $initOrder, init_routine: $initRoutine, term_routine: $termRoutine, device: $device, node: $node, name: $name, text: $text, data: $data, text_size: $textSize, data_size: $dataSize, api_version: $apiVersion, abi: $abi }"
 
     public companion object {
         public operator fun invoke(
@@ -1344,7 +1349,7 @@ public open class ImageInfo internal constructor(
             termRoutine: CFnPtr,
             device: DevT,
             node: InoT,
-            name: UByteArray,
+            name: MutableList<CChar>,
             text: MutPtr,
             data: MutPtr,
             textSize: Int,
@@ -1374,11 +1379,11 @@ public open class ImageInfo internal constructor(
 
 public open class CAnonymousEax0(
     public var maxEax: UInt,
-    public var vendorId: UByteArray,
+    public var vendorId: MutableList<CChar>,
 ) {
-    public open fun clone(): CAnonymousEax0 = CAnonymousEax0(maxEax, vendorId)
+    public open fun clone(): CAnonymousEax0 = CAnonymousEax0(maxEax, vendorId.toMutableList())
 
-    override fun toString(): String = "CAnonymousEax0(maxEax=$maxEax, vendorId=$vendorId)"
+    override fun toString(): String = "__c_anonymous_eax_0 { max_eax: $maxEax, vendor_id: $vendorId }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<CAnonymousEax0> =
@@ -1395,12 +1400,12 @@ public open class CAnonymousEax0(
                 { addr ->
                     CAnonymousEax0(
                         (PrimitiveLayouts.U32).readNative(addr),
-                        (PrimitiveArrayLayouts.uByteArray(12)).readNative(addr + 4L),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 12)).readNative(addr + 4L).toMutableList(),
                     )
                 },
                 { addr, value ->
                     (PrimitiveLayouts.U32).writeNative(addr, value.maxEax)
-                    (PrimitiveArrayLayouts.uByteArray(12)).writeNative(addr + 4L, value.vendorId)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 12)).writeNative(addr + 4L, value.vendorId)
                 },
             )
 
@@ -1426,7 +1431,7 @@ public open class CAnonymousEax1(
 ) {
     public open fun clone(): CAnonymousEax1 = CAnonymousEax1(stepping, model, family, tpe, reserved0, extendedModel, extendedFamily, reserved1, brandIndex, clflush, logicalCpus, apicId, features, extendedFeatures)
 
-    override fun toString(): String = "CAnonymousEax1(stepping=$stepping, model=$model, family=$family, tpe=$tpe, reserved0=$reserved0, extendedModel=$extendedModel, extendedFamily=$extendedFamily, reserved1=$reserved1, brandIndex=$brandIndex, clflush=$clflush, logicalCpus=$logicalCpus, apicId=$apicId, features=$features, extendedFeatures=$extendedFeatures)"
+    override fun toString(): String = "__c_anonymous_eax_1 { stepping: $stepping, model: $model, family: $family, tpe: $tpe, __reserved_0: $reserved0, extended_model: $extendedModel, extended_family: $extendedFamily, __reserved_1: $reserved1, brand_index: $brandIndex, clflush: $clflush, logical_cpus: $logicalCpus, apic_id: $apicId, features: $features, extended_features: $extendedFeatures }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<CAnonymousEax1> =
@@ -1496,9 +1501,9 @@ public open class CAnonymousEax2(
     public var callNum: UByte,
     public var cacheDescriptors: UByteArray,
 ) {
-    public open fun clone(): CAnonymousEax2 = CAnonymousEax2(callNum, cacheDescriptors)
+    public open fun clone(): CAnonymousEax2 = CAnonymousEax2(callNum, cacheDescriptors.copyOf())
 
-    override fun toString(): String = "CAnonymousEax2(callNum=$callNum, cacheDescriptors=$cacheDescriptors)"
+    override fun toString(): String = "__c_anonymous_eax_2 { call_num: $callNum, cache_descriptors: ${cacheDescriptors.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<CAnonymousEax2> =
@@ -1533,9 +1538,9 @@ public open class CAnonymousEax3(
     public var serialNumberHigh: UInt,
     public var serialNumberLow: UInt,
 ) {
-    public open fun clone(): CAnonymousEax3 = CAnonymousEax3(reserved, serialNumberHigh, serialNumberLow)
+    public open fun clone(): CAnonymousEax3 = CAnonymousEax3(reserved.copyOf(), serialNumberHigh, serialNumberLow)
 
-    override fun toString(): String = "CAnonymousEax3(reserved=$reserved, serialNumberHigh=$serialNumberHigh, serialNumberLow=$serialNumberLow)"
+    override fun toString(): String = "__c_anonymous_eax_3 { __reserved: ${reserved.asList()}, serial_number_high: $serialNumberHigh, serial_number_low: $serialNumberLow }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<CAnonymousEax3> =
@@ -1576,7 +1581,7 @@ public open class CAnonymousRegs(
 ) {
     public open fun clone(): CAnonymousRegs = CAnonymousRegs(eax, ebx, edx, ecx)
 
-    override fun toString(): String = "CAnonymousRegs(eax=$eax, ebx=$ebx, edx=$edx, ecx=$ecx)"
+    override fun toString(): String = "__c_anonymous_regs { eax: $eax, ebx: $ebx, edx: $edx, ecx: $ecx }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<CAnonymousRegs> =
@@ -1620,7 +1625,7 @@ public open class CpuTopologyNodeInfo(
 ) {
     public open fun clone(): CpuTopologyNodeInfo = CpuTopologyNodeInfo(id, type, level, data)
 
-    override fun toString(): String = "CpuTopologyNodeInfo(id=$id, type=$type, level=$level, data=$data)"
+    override fun toString(): String = "cpu_topology_node_info { id: $id, type_: $type, level: $level, data: $data }"
 
     public companion object
 }
@@ -1630,10 +1635,10 @@ public open class CpuidInfo(
     public var eax1: CAnonymousEax1? = null,
     public var eax2: CAnonymousEax2? = null,
     public var eax3: CAnonymousEax3? = null,
-    public var asChars: UByteArray? = null,
+    public var asChars: MutableList<CChar>? = null,
     public var regs: CAnonymousRegs? = null,
 ) {
-    public open fun eq(other: CpuidInfo): Boolean = this.eax0 == other.eax0 || this.eax1 == other.eax1 || this.eax2 == other.eax2 || this.eax3 == other.eax3 || this.asChars.contentEquals(other.asChars) || this.regs == other.regs
+    public open fun eq(other: CpuidInfo): Boolean = this.eax0 == other.eax0 || this.eax1 == other.eax1 || this.eax2 == other.eax2 || this.eax3 == other.eax3 || this.asChars == other.asChars || this.regs == other.regs
 
     public override fun hashCode(): Int {
         kotlin.error("traits")
@@ -1648,16 +1653,16 @@ public open class CpuidInfo(
     public companion object {
         public fun typeLayout(): TypeLayout<CpuidInfo> =
             object : TypeLayout<CpuidInfo> {
-                override val alignBytes: Long = listOf((CAnonymousEax0.typeLayout()).alignBytes, (CAnonymousEax1.typeLayout()).alignBytes, (CAnonymousEax2.typeLayout()).alignBytes, (CAnonymousEax3.typeLayout()).alignBytes, (PrimitiveArrayLayouts.uByteArray(16)).alignBytes, (CAnonymousRegs.typeLayout()).alignBytes).max()
-                override val sizeBytes: Long = alignUpBytes(listOf((CAnonymousEax0.typeLayout()).sizeBytes, (CAnonymousEax1.typeLayout()).sizeBytes, (CAnonymousEax2.typeLayout()).sizeBytes, (CAnonymousEax3.typeLayout()).sizeBytes, (PrimitiveArrayLayouts.uByteArray(16)).sizeBytes, (CAnonymousRegs.typeLayout()).sizeBytes).max(), alignBytes)
+                override val alignBytes: Long = listOf((CAnonymousEax0.typeLayout()).alignBytes, (CAnonymousEax1.typeLayout()).alignBytes, (CAnonymousEax2.typeLayout()).alignBytes, (CAnonymousEax3.typeLayout()).alignBytes, (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 16)).alignBytes, (CAnonymousRegs.typeLayout()).alignBytes).max()
+                override val sizeBytes: Long = alignUpBytes(listOf((CAnonymousEax0.typeLayout()).sizeBytes, (CAnonymousEax1.typeLayout()).sizeBytes, (CAnonymousEax2.typeLayout()).sizeBytes, (CAnonymousEax3.typeLayout()).sizeBytes, (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 16)).sizeBytes, (CAnonymousRegs.typeLayout()).sizeBytes).max(), alignBytes)
                 override fun readNative(addr: Long): CpuidInfo =
-                    CpuidInfo(eax0 = (CAnonymousEax0.typeLayout()).readNative(addr), eax1 = (CAnonymousEax1.typeLayout()).readNative(addr), eax2 = (CAnonymousEax2.typeLayout()).readNative(addr), eax3 = (CAnonymousEax3.typeLayout()).readNative(addr), asChars = (PrimitiveArrayLayouts.uByteArray(16)).readNative(addr), regs = (CAnonymousRegs.typeLayout()).readNative(addr))
+                    CpuidInfo(eax0 = (CAnonymousEax0.typeLayout()).readNative(addr), eax1 = (CAnonymousEax1.typeLayout()).readNative(addr), eax2 = (CAnonymousEax2.typeLayout()).readNative(addr), eax3 = (CAnonymousEax3.typeLayout()).readNative(addr), asChars = (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 16)).readNative(addr).toMutableList(), regs = (CAnonymousRegs.typeLayout()).readNative(addr))
                 override fun writeNative(addr: Long, value: CpuidInfo) {
                     value.eax0?.let { (CAnonymousEax0.typeLayout()).writeNative(addr, it) }
                     value.eax1?.let { (CAnonymousEax1.typeLayout()).writeNative(addr, it) }
                     value.eax2?.let { (CAnonymousEax2.typeLayout()).writeNative(addr, it) }
                     value.eax3?.let { (CAnonymousEax3.typeLayout()).writeNative(addr, it) }
-                    value.asChars?.let { (PrimitiveArrayLayouts.uByteArray(16)).writeNative(addr, it) }
+                    value.asChars?.let { (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 16)).writeNative(addr, it) }
                     value.regs?.let { (CAnonymousRegs.typeLayout()).writeNative(addr, it) }
                 }
             }
@@ -1698,11 +1703,11 @@ public open class CAnonymousCpuTopologyInfoData(
 }
 
 // kernel/OS.h
-public val B_OS_NAME_LENGTH: Int = 32
+public val B_OS_NAME_LENGTH: Usize = 32u.toUsize()
 
-public val B_PAGE_SIZE: Int = 4096
+public val B_PAGE_SIZE: Usize = 4096u.toUsize()
 
-public val B_INFINITE_TIMEOUT: Int = 9223372036854775807L.toInt()
+public val B_INFINITE_TIMEOUT: Usize = 9223372036854775807uL.toUsize()
 
 public val B_RELATIVE_TIMEOUT: UInt = 0x8u
 
@@ -1877,17 +1882,17 @@ public val B_SYMBOL_TYPE_TEXT: Int = 0x2
 public val B_SYMBOL_TYPE_ANY: Int = 0x5
 
 // storage/StorageDefs.h
-public val B_DEV_NAME_LENGTH: Int = 128
+public val B_DEV_NAME_LENGTH: Usize = 128u.toUsize()
 
-public val B_FILE_NAME_LENGTH: Int = FILENAME_MAX.toInt()
+public val B_FILE_NAME_LENGTH: Usize = FILENAME_MAX.toUsize()
 
-public val B_PATH_NAME_LENGTH: Int = PATH_MAX
+public val B_PATH_NAME_LENGTH: Usize = PATH_MAX.toUsize()
 
-public val B_ATTR_NAME_LENGTH: Int = B_FILE_NAME_LENGTH - 1
+public val B_ATTR_NAME_LENGTH: Usize = B_FILE_NAME_LENGTH - 1u
 
-public val B_MIME_TYPE_LENGTH: Int = B_ATTR_NAME_LENGTH - 15
+public val B_MIME_TYPE_LENGTH: Usize = B_ATTR_NAME_LENGTH - 15u
 
-public val B_MAX_SYMLINKS: Int = 16
+public val B_MAX_SYMLINKS: Usize = 16u.toUsize()
 
 // Haiku open modes in BFile are passed as u32
 public val B_READ_ONLY: UInt = O_RDONLY.toUInt()
@@ -2094,17 +2099,17 @@ public val B_PARTIAL_READ: StatusT = B_STORAGE_ERROR_BASE + 16
 public val B_PARTIAL_WRITE: StatusT = B_STORAGE_ERROR_BASE + 17
 
 // Mapped posix errors
-public val B_BUFFER_OVERFLOW: StatusT = EOVERFLOW
+public val B_BUFFER_OVERFLOW: StatusT = EOVERFLOW.toInt()
 
-public val B_TOO_MANY_ARGS: StatusT = E2BIG
+public val B_TOO_MANY_ARGS: StatusT = E2BIG.toInt()
 
-public val B_FILE_TOO_LARGE: StatusT = EFBIG
+public val B_FILE_TOO_LARGE: StatusT = EFBIG.toInt()
 
-public val B_RESULT_NOT_REPRESENTABLE: StatusT = ERANGE
+public val B_RESULT_NOT_REPRESENTABLE: StatusT = ERANGE.toInt()
 
-public val B_DEVICE_NOT_FOUND: StatusT = ENODEV
+public val B_DEVICE_NOT_FOUND: StatusT = ENODEV.toInt()
 
-public val B_NOT_SUPPORTED: StatusT = EOPNOTSUPP
+public val B_NOT_SUPPORTED: StatusT = EOPNOTSUPP.toInt()
 
 // Media kit errors
 public val B_STREAM_NOT_FOUND: StatusT = B_MEDIA_ERROR_BASE + 0
@@ -2379,7 +2384,7 @@ public val B_ASCII_TYPE: UInt = (('T'.code.toUInt()) shl 24) + (('E'.code.toUInt
 public val B_APP_IMAGE_SYMBOL: ConstPtr = ConstPtr(0L)
 
 // kernel/OS.h
-public expect fun createArea(name: ConstPtr, startAddress: MutPtr, addressSpec: UInt, size: ULong, lock: UInt, protection: UInt): AreaId
+public expect fun createArea(name: ConstPtr, startAddress: MutPtr, addressSpec: UInt, size: Usize, lock: UInt, protection: UInt): AreaId
 
 public expect fun cloneArea(name: ConstPtr, destAddress: MutPtr, addressSpec: UInt, protection: UInt, source: AreaId): AreaId
 
@@ -2389,13 +2394,13 @@ public expect fun areaFor(address: MutPtr): AreaId
 
 public expect fun deleteArea(id: AreaId): StatusT
 
-public expect fun resizeArea(id: AreaId, newSize: ULong): StatusT
+public expect fun resizeArea(id: AreaId, newSize: Usize): StatusT
 
 public expect fun setAreaProtection(id: AreaId, newProtection: UInt): StatusT
 
-public expect fun externGetAreaInfo(id: AreaId, areaInfo: MutPtr, size: ULong): StatusT
+public expect fun externGetAreaInfo(id: AreaId, areaInfo: MutPtr, size: Usize): StatusT
 
-public expect fun externGetNextAreaInfo(team: TeamId, cookie: MutPtr, areaInfo: MutPtr, size: ULong): StatusT
+public expect fun externGetNextAreaInfo(team: TeamId, cookie: MutPtr, areaInfo: MutPtr, size: Usize): StatusT
 
 public expect fun createPort(capacity: Int, name: ConstPtr): PortId
 
@@ -2622,7 +2627,7 @@ public expect fun externGetImageInfo(image: ImageId, info: MutPtr, size: SizeT):
 
 public expect fun externGetNextImageInfo(team: TeamId, cookie: MutPtr, info: MutPtr, size: SizeT): StatusT
 
-public expect fun findPath(codePointer: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, pathBuffer: MutPtr, bufferSize: ULong): StatusT
+public expect fun findPath(codePointer: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, pathBuffer: MutPtr, bufferSize: Usize): StatusT
 
 public expect fun findPathEtc(codePointer: ConstPtr, dependency: ConstPtr, architecture: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, flags: UInt, pathBuffer: MutPtr, bufferSize: SizeT): StatusT
 
@@ -2639,33 +2644,33 @@ public expect fun findDirectory(which: DirectoryWhich, volume: DevT, createIt: B
 public expect fun getCpuid(info: MutPtr, eaxRegister: UInt, cpuNum: UInt): StatusT
 
 // The following functions are defined as macros in C/C++
-public fun getCpuInfo(firstCPU: UInt, cpuCount: UInt, info: MutPtr): StatusT = getCpuInfoEtc(firstCPU, cpuCount, info, sizeOf<CpuInfo>(typeLayoutT = CpuInfo.typeLayout()).toULong())
+public fun getCpuInfo(firstCPU: UInt, cpuCount: UInt, info: MutPtr): StatusT = getCpuInfoEtc(firstCPU, cpuCount, info, sizeOf<CpuInfo>(typeLayoutT = CpuInfo.typeLayout()))
 
-public fun getAreaInfo(id: AreaId, info: MutPtr): StatusT = externGetAreaInfo(id, info, (sizeOf<AreaInfo>(typeLayoutT = AreaInfo.typeLayout())).toULong())
+public fun getAreaInfo(id: AreaId, info: MutPtr): StatusT = externGetAreaInfo(id, info, sizeOf<AreaInfo>(typeLayoutT = AreaInfo.typeLayout()))
 
-public fun getNextAreaInfo(team: TeamId, cookie: MutPtr, info: MutPtr): StatusT = externGetNextAreaInfo(team, cookie, info, (sizeOf<AreaInfo>(typeLayoutT = AreaInfo.typeLayout())).toULong())
+public fun getNextAreaInfo(team: TeamId, cookie: MutPtr, info: MutPtr): StatusT = externGetNextAreaInfo(team, cookie, info, sizeOf<AreaInfo>(typeLayoutT = AreaInfo.typeLayout()))
 
-public fun getPortInfo(port: PortId, buf: MutPtr): StatusT = externGetPortInfo(port, buf, sizeOf<PortInfo>(typeLayoutT = PortInfo.typeLayout()).toULong())
+public fun getPortInfo(port: PortId, buf: MutPtr): StatusT = externGetPortInfo(port, buf, sizeOf<PortInfo>(typeLayoutT = PortInfo.typeLayout()))
 
-public fun getNextPortInfo(port: PortId, cookie: MutPtr, portInfo: MutPtr): StatusT = externGetNextPortInfo(port, cookie, portInfo, sizeOf<PortInfo>(typeLayoutT = PortInfo.typeLayout()).toULong())
+public fun getNextPortInfo(port: PortId, cookie: MutPtr, portInfo: MutPtr): StatusT = externGetNextPortInfo(port, cookie, portInfo, sizeOf<PortInfo>(typeLayoutT = PortInfo.typeLayout()))
 
-public fun getPortMessageInfoEtc(port: PortId, info: MutPtr, flags: UInt, timeout: BigtimeT): StatusT = externGetPortMessageInfoEtc(port, info, sizeOf<PortMessageInfo>(typeLayoutT = PortMessageInfo.typeLayout()).toULong(), flags, timeout)
+public fun getPortMessageInfoEtc(port: PortId, info: MutPtr, flags: UInt, timeout: BigtimeT): StatusT = externGetPortMessageInfoEtc(port, info, sizeOf<PortMessageInfo>(typeLayoutT = PortMessageInfo.typeLayout()), flags, timeout)
 
-public fun getSemInfo(id: SemId, info: MutPtr): StatusT = externGetSemInfo(id, info, sizeOf<SemInfo>(typeLayoutT = SemInfo.typeLayout()).toULong())
+public fun getSemInfo(id: SemId, info: MutPtr): StatusT = externGetSemInfo(id, info, sizeOf<SemInfo>(typeLayoutT = SemInfo.typeLayout()))
 
-public fun getNextSemInfo(team: TeamId, cookie: MutPtr, info: MutPtr): StatusT = externGetNextSemInfo(team, cookie, info, sizeOf<SemInfo>(typeLayoutT = SemInfo.typeLayout()).toULong())
+public fun getNextSemInfo(team: TeamId, cookie: MutPtr, info: MutPtr): StatusT = externGetNextSemInfo(team, cookie, info, sizeOf<SemInfo>(typeLayoutT = SemInfo.typeLayout()))
 
-public fun getTeamInfo(team: TeamId, info: MutPtr): StatusT = externGetTeamInfo(team, info, sizeOf<TeamInfo>(typeLayoutT = TeamInfo.typeLayout()).toULong())
+public fun getTeamInfo(team: TeamId, info: MutPtr): StatusT = externGetTeamInfo(team, info, sizeOf<TeamInfo>(typeLayoutT = TeamInfo.typeLayout()))
 
-public fun getNextTeamInfo(cookie: MutPtr, info: MutPtr): StatusT = externGetNextTeamInfo(cookie, info, sizeOf<TeamInfo>(typeLayoutT = TeamInfo.typeLayout()).toULong())
+public fun getNextTeamInfo(cookie: MutPtr, info: MutPtr): StatusT = externGetNextTeamInfo(cookie, info, sizeOf<TeamInfo>(typeLayoutT = TeamInfo.typeLayout()))
 
-public fun getTeamUsageInfo(team: TeamId, who: Int, info: MutPtr): StatusT = externGetTeamUsageInfo(team, who, info, sizeOf<TeamUsageInfo>(typeLayoutT = TeamUsageInfo.typeLayout()).toULong())
+public fun getTeamUsageInfo(team: TeamId, who: Int, info: MutPtr): StatusT = externGetTeamUsageInfo(team, who, info, sizeOf<TeamUsageInfo>(typeLayoutT = TeamUsageInfo.typeLayout()))
 
-public fun getThreadInfo(id: ThreadId, info: MutPtr): StatusT = externGetThreadInfo(id, info, sizeOf<ThreadInfo>(typeLayoutT = ThreadInfo.typeLayout()).toULong())
+public fun getThreadInfo(id: ThreadId, info: MutPtr): StatusT = externGetThreadInfo(id, info, sizeOf<ThreadInfo>(typeLayoutT = ThreadInfo.typeLayout()))
 
-public fun getNextThreadInfo(team: TeamId, cookie: MutPtr, info: MutPtr): StatusT = externGetNextThreadInfo(team, cookie, info, sizeOf<ThreadInfo>(typeLayoutT = ThreadInfo.typeLayout()).toULong())
+public fun getNextThreadInfo(team: TeamId, cookie: MutPtr, info: MutPtr): StatusT = externGetNextThreadInfo(team, cookie, info, sizeOf<ThreadInfo>(typeLayoutT = ThreadInfo.typeLayout()))
 
 // kernel/image.h
-public fun getImageInfo(image: ImageId, info: MutPtr): StatusT = externGetImageInfo(image, info, sizeOf<ImageInfo>(typeLayoutT = NativeHandleTypeLayout<ImageInfo>()).toULong())
+public fun getImageInfo(image: ImageId, info: MutPtr): StatusT = externGetImageInfo(image, info, sizeOf<ImageInfo>(typeLayoutT = NativeHandleTypeLayout<ImageInfo>()))
 
-public fun getNextImageInfo(team: TeamId, cookie: MutPtr, info: MutPtr): StatusT = externGetNextImageInfo(team, cookie, info, sizeOf<ImageInfo>(typeLayoutT = NativeHandleTypeLayout<ImageInfo>()).toULong())
+public fun getNextImageInfo(team: TeamId, cookie: MutPtr, info: MutPtr): StatusT = externGetNextImageInfo(team, cookie, info, sizeOf<ImageInfo>(typeLayoutT = NativeHandleTypeLayout<ImageInfo>()))

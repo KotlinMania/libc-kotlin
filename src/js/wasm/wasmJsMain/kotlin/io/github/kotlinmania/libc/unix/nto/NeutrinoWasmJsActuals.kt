@@ -7,11 +7,17 @@ import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CLong
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.unix.PidT
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
 
-@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
+@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} try { var nested = req('@kotlinmania/libc-native-bindings/node-libc/index.js'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = nested; return nested; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
 private external fun loadUnixNtoNeutrinoNapiAddon(): JsAny?
 
 private val unixNtoNeutrinoNapiAddon: JsAny? = loadUnixNtoNeutrinoNapiAddon()
@@ -596,580 +602,580 @@ private external fun wasmLibcUnixNtoNeutrinoInterruptMask(addon: JsAny?, p0: Int
 private external fun wasmLibcUnixNtoNeutrinoInterruptUnmask(addon: JsAny?, p0: Int, p1: Int): Int
 
 public actual fun channelCreate(flags: CUint): CInt =
-    wasmLibcUnixNtoNeutrinoChannelCreate(unixNtoNeutrinoNapiAddon, flags.toInt())
+    wasmLibcUnixNtoNeutrinoChannelCreate(unixNtoNeutrinoNapiAddon, flags.toInt()).toCInt()
 
 public actual fun channelCreateR(flags: CUint): CInt =
-    wasmLibcUnixNtoNeutrinoChannelCreateR(unixNtoNeutrinoNapiAddon, flags.toInt())
+    wasmLibcUnixNtoNeutrinoChannelCreateR(unixNtoNeutrinoNapiAddon, flags.toInt()).toCInt()
 
 public actual fun channelCreatePulsePool(flags: CUint, config: ConstPtr): CInt =
-    wasmLibcUnixNtoNeutrinoChannelCreatePulsePool(unixNtoNeutrinoNapiAddon, flags.toInt(), config.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoChannelCreatePulsePool(unixNtoNeutrinoNapiAddon, flags.toInt(), config.rawAddress.toString()).toCInt()
 
-public actual fun channelCreateExt(flags: CUint, mode: ModeT, bufsize: ULong, maxnumbuf: CUint, ev: ConstPtr, cred: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoChannelCreateExt(unixNtoNeutrinoNapiAddon, flags.toInt(), mode.toInt(), bufsize.toLong().toString(), maxnumbuf.toInt(), ev.rawAddress.toString(), cred.rawAddress.toString())
+public actual fun channelCreateExt(flags: CUint, mode: ModeT, bufsize: Usize, maxnumbuf: CUint, ev: ConstPtr, cred: MutPtr): CInt =
+    wasmLibcUnixNtoNeutrinoChannelCreateExt(unixNtoNeutrinoNapiAddon, flags.toInt(), mode.toInt(), bufsize.toLong().toString(), maxnumbuf.toInt(), ev.rawAddress.toString(), cred.rawAddress.toString()).toCInt()
 
 public actual fun channelDestroy(chid: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoChannelDestroy(unixNtoNeutrinoNapiAddon, chid)
+    wasmLibcUnixNtoNeutrinoChannelDestroy(unixNtoNeutrinoNapiAddon, chid.toInt()).toCInt()
 
 public actual fun channelDestroyR(chid: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoChannelDestroyR(unixNtoNeutrinoNapiAddon, chid)
+    wasmLibcUnixNtoNeutrinoChannelDestroyR(unixNtoNeutrinoNapiAddon, chid.toInt()).toCInt()
 
 public actual fun connectAttach(nd: UInt, pid: PidT, chid: CInt, index: CUint, flags: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoConnectAttach(unixNtoNeutrinoNapiAddon, nd.toInt(), pid, chid, index.toInt(), flags)
+    wasmLibcUnixNtoNeutrinoConnectAttach(unixNtoNeutrinoNapiAddon, nd.toInt(), pid, chid.toInt(), index.toInt(), flags.toInt()).toCInt()
 
 public actual fun connectAttachR(nd: UInt, pid: PidT, chid: CInt, index: CUint, flags: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoConnectAttachR(unixNtoNeutrinoNapiAddon, nd.toInt(), pid, chid, index.toInt(), flags)
+    wasmLibcUnixNtoNeutrinoConnectAttachR(unixNtoNeutrinoNapiAddon, nd.toInt(), pid, chid.toInt(), index.toInt(), flags.toInt()).toCInt()
 
 public actual fun connectDetach(coid: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoConnectDetach(unixNtoNeutrinoNapiAddon, coid)
+    wasmLibcUnixNtoNeutrinoConnectDetach(unixNtoNeutrinoNapiAddon, coid.toInt()).toCInt()
 
 public actual fun connectDetachR(coid: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoConnectDetachR(unixNtoNeutrinoNapiAddon, coid)
+    wasmLibcUnixNtoNeutrinoConnectDetachR(unixNtoNeutrinoNapiAddon, coid.toInt()).toCInt()
 
 public actual fun connectServerInfo(pid: PidT, coid: CInt, info: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoConnectServerInfo(unixNtoNeutrinoNapiAddon, pid, coid, info.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoConnectServerInfo(unixNtoNeutrinoNapiAddon, pid, coid.toInt(), info.rawAddress.toString()).toCInt()
 
 public actual fun connectServerInfoR(pid: PidT, coid: CInt, info: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoConnectServerInfoR(unixNtoNeutrinoNapiAddon, pid, coid, info.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoConnectServerInfoR(unixNtoNeutrinoNapiAddon, pid, coid.toInt(), info.rawAddress.toString()).toCInt()
 
 public actual fun connectClientInfoExtraArgs(scoid: CInt, infoPp: MutPtr, ngroups: CInt, abilities: MutPtr, nable: CInt, typeId: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoConnectClientInfoExtraArgs(unixNtoNeutrinoNapiAddon, scoid, infoPp.rawAddress.toString(), ngroups, abilities.rawAddress.toString(), nable, typeId.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoConnectClientInfoExtraArgs(unixNtoNeutrinoNapiAddon, scoid.toInt(), infoPp.rawAddress.toString(), ngroups.toInt(), abilities.rawAddress.toString(), nable.toInt(), typeId.rawAddress.toString()).toCInt()
 
 public actual fun connectClientInfoExtraArgsR(scoid: CInt, infoPp: MutPtr, ngroups: CInt, abilities: MutPtr, nable: CInt, typeId: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoConnectClientInfoExtraArgsR(unixNtoNeutrinoNapiAddon, scoid, infoPp.rawAddress.toString(), ngroups, abilities.rawAddress.toString(), nable, typeId.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoConnectClientInfoExtraArgsR(unixNtoNeutrinoNapiAddon, scoid.toInt(), infoPp.rawAddress.toString(), ngroups.toInt(), abilities.rawAddress.toString(), nable.toInt(), typeId.rawAddress.toString()).toCInt()
 
 public actual fun connectClientInfo(scoid: CInt, info: MutPtr, ngroups: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoConnectClientInfo(unixNtoNeutrinoNapiAddon, scoid, info.rawAddress.toString(), ngroups)
+    wasmLibcUnixNtoNeutrinoConnectClientInfo(unixNtoNeutrinoNapiAddon, scoid.toInt(), info.rawAddress.toString(), ngroups.toInt()).toCInt()
 
 public actual fun connectClientInfoR(scoid: CInt, info: MutPtr, ngroups: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoConnectClientInfoR(unixNtoNeutrinoNapiAddon, scoid, info.rawAddress.toString(), ngroups)
+    wasmLibcUnixNtoNeutrinoConnectClientInfoR(unixNtoNeutrinoNapiAddon, scoid.toInt(), info.rawAddress.toString(), ngroups.toInt()).toCInt()
 
 public actual fun connectClientInfoExt(scoid: CInt, infoPp: MutPtr, flags: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoConnectClientInfoExt(unixNtoNeutrinoNapiAddon, scoid, infoPp.rawAddress.toString(), flags)
+    wasmLibcUnixNtoNeutrinoConnectClientInfoExt(unixNtoNeutrinoNapiAddon, scoid.toInt(), infoPp.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun clientInfoExtFree(infoPp: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoClientInfoExtFree(unixNtoNeutrinoNapiAddon, infoPp.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoClientInfoExtFree(unixNtoNeutrinoNapiAddon, infoPp.rawAddress.toString()).toCInt()
 
 public actual fun connectClientInfoAble(scoid: CInt, infoPp: MutPtr, flags: CInt, abilities: MutPtr, nable: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoConnectClientInfoAble(unixNtoNeutrinoNapiAddon, scoid, infoPp.rawAddress.toString(), flags, abilities.rawAddress.toString(), nable)
+    wasmLibcUnixNtoNeutrinoConnectClientInfoAble(unixNtoNeutrinoNapiAddon, scoid.toInt(), infoPp.rawAddress.toString(), flags.toInt(), abilities.rawAddress.toString(), nable.toInt()).toCInt()
 
 public actual fun connectFlags(pid: PidT, coid: CInt, mask: CUint, bits: CUint): CInt =
-    wasmLibcUnixNtoNeutrinoConnectFlags(unixNtoNeutrinoNapiAddon, pid, coid, mask.toInt(), bits.toInt())
+    wasmLibcUnixNtoNeutrinoConnectFlags(unixNtoNeutrinoNapiAddon, pid, coid.toInt(), mask.toInt(), bits.toInt()).toCInt()
 
 public actual fun connectFlagsR(pid: PidT, coid: CInt, mask: CUint, bits: CUint): CInt =
-    wasmLibcUnixNtoNeutrinoConnectFlagsR(unixNtoNeutrinoNapiAddon, pid, coid, mask.toInt(), bits.toInt())
+    wasmLibcUnixNtoNeutrinoConnectFlagsR(unixNtoNeutrinoNapiAddon, pid, coid.toInt(), mask.toInt(), bits.toInt()).toCInt()
 
 public actual fun channelConnectAttr(id: CUint, oldAttr: MutPtr, newAttr: MutPtr, flags: CUint): CInt =
-    wasmLibcUnixNtoNeutrinoChannelConnectAttr(unixNtoNeutrinoNapiAddon, id.toInt(), oldAttr.rawAddress.toString(), newAttr.rawAddress.toString(), flags.toInt())
+    wasmLibcUnixNtoNeutrinoChannelConnectAttr(unixNtoNeutrinoNapiAddon, id.toInt(), oldAttr.rawAddress.toString(), newAttr.rawAddress.toString(), flags.toInt()).toCInt()
 
-public actual fun msgSend(coid: CInt, smsg: ConstPtr, sbytes: ULong, rmsg: MutPtr, rbytes: ULong): CLong =
-    wasmLibcUnixNtoNeutrinoMsgSend(unixNtoNeutrinoNapiAddon, coid, smsg.rawAddress.toString(), sbytes.toLong().toString(), rmsg.rawAddress.toString(), rbytes.toLong().toString()).toLong()
+public actual fun msgSend(coid: CInt, smsg: ConstPtr, sbytes: Usize, rmsg: MutPtr, rbytes: Usize): CLong =
+    wasmLibcUnixNtoNeutrinoMsgSend(unixNtoNeutrinoNapiAddon, coid.toInt(), smsg.rawAddress.toString(), sbytes.toLong().toString(), rmsg.rawAddress.toString(), rbytes.toLong().toString()).toLong().toCLong()
 
-public actual fun msgSendR(coid: CInt, smsg: ConstPtr, sbytes: ULong, rmsg: MutPtr, rbytes: ULong): CLong =
-    wasmLibcUnixNtoNeutrinoMsgSendR(unixNtoNeutrinoNapiAddon, coid, smsg.rawAddress.toString(), sbytes.toLong().toString(), rmsg.rawAddress.toString(), rbytes.toLong().toString()).toLong()
+public actual fun msgSendR(coid: CInt, smsg: ConstPtr, sbytes: Usize, rmsg: MutPtr, rbytes: Usize): CLong =
+    wasmLibcUnixNtoNeutrinoMsgSendR(unixNtoNeutrinoNapiAddon, coid.toInt(), smsg.rawAddress.toString(), sbytes.toLong().toString(), rmsg.rawAddress.toString(), rbytes.toLong().toString()).toLong().toCLong()
 
-public actual fun msgSendnc(coid: CInt, smsg: ConstPtr, sbytes: ULong, rmsg: MutPtr, rbytes: ULong): CLong =
-    wasmLibcUnixNtoNeutrinoMsgSendnc(unixNtoNeutrinoNapiAddon, coid, smsg.rawAddress.toString(), sbytes.toLong().toString(), rmsg.rawAddress.toString(), rbytes.toLong().toString()).toLong()
+public actual fun msgSendnc(coid: CInt, smsg: ConstPtr, sbytes: Usize, rmsg: MutPtr, rbytes: Usize): CLong =
+    wasmLibcUnixNtoNeutrinoMsgSendnc(unixNtoNeutrinoNapiAddon, coid.toInt(), smsg.rawAddress.toString(), sbytes.toLong().toString(), rmsg.rawAddress.toString(), rbytes.toLong().toString()).toLong().toCLong()
 
-public actual fun msgSendncR(coid: CInt, smsg: ConstPtr, sbytes: ULong, rmsg: MutPtr, rbytes: ULong): CLong =
-    wasmLibcUnixNtoNeutrinoMsgSendncR(unixNtoNeutrinoNapiAddon, coid, smsg.rawAddress.toString(), sbytes.toLong().toString(), rmsg.rawAddress.toString(), rbytes.toLong().toString()).toLong()
+public actual fun msgSendncR(coid: CInt, smsg: ConstPtr, sbytes: Usize, rmsg: MutPtr, rbytes: Usize): CLong =
+    wasmLibcUnixNtoNeutrinoMsgSendncR(unixNtoNeutrinoNapiAddon, coid.toInt(), smsg.rawAddress.toString(), sbytes.toLong().toString(), rmsg.rawAddress.toString(), rbytes.toLong().toString()).toLong().toCLong()
 
-public actual fun msgSendsv(coid: CInt, smsg: ConstPtr, sbytes: ULong, riov: ConstPtr, rparts: ULong): CLong =
-    wasmLibcUnixNtoNeutrinoMsgSendsv(unixNtoNeutrinoNapiAddon, coid, smsg.rawAddress.toString(), sbytes.toLong().toString(), riov.rawAddress.toString(), rparts.toLong().toString()).toLong()
+public actual fun msgSendsv(coid: CInt, smsg: ConstPtr, sbytes: Usize, riov: ConstPtr, rparts: Usize): CLong =
+    wasmLibcUnixNtoNeutrinoMsgSendsv(unixNtoNeutrinoNapiAddon, coid.toInt(), smsg.rawAddress.toString(), sbytes.toLong().toString(), riov.rawAddress.toString(), rparts.toLong().toString()).toLong().toCLong()
 
-public actual fun msgSendsvR(coid: CInt, smsg: ConstPtr, sbytes: ULong, riov: ConstPtr, rparts: ULong): CLong =
-    wasmLibcUnixNtoNeutrinoMsgSendsvR(unixNtoNeutrinoNapiAddon, coid, smsg.rawAddress.toString(), sbytes.toLong().toString(), riov.rawAddress.toString(), rparts.toLong().toString()).toLong()
+public actual fun msgSendsvR(coid: CInt, smsg: ConstPtr, sbytes: Usize, riov: ConstPtr, rparts: Usize): CLong =
+    wasmLibcUnixNtoNeutrinoMsgSendsvR(unixNtoNeutrinoNapiAddon, coid.toInt(), smsg.rawAddress.toString(), sbytes.toLong().toString(), riov.rawAddress.toString(), rparts.toLong().toString()).toLong().toCLong()
 
-public actual fun msgSendsvnc(coid: CInt, smsg: ConstPtr, sbytes: ULong, riov: ConstPtr, rparts: ULong): CLong =
-    wasmLibcUnixNtoNeutrinoMsgSendsvnc(unixNtoNeutrinoNapiAddon, coid, smsg.rawAddress.toString(), sbytes.toLong().toString(), riov.rawAddress.toString(), rparts.toLong().toString()).toLong()
+public actual fun msgSendsvnc(coid: CInt, smsg: ConstPtr, sbytes: Usize, riov: ConstPtr, rparts: Usize): CLong =
+    wasmLibcUnixNtoNeutrinoMsgSendsvnc(unixNtoNeutrinoNapiAddon, coid.toInt(), smsg.rawAddress.toString(), sbytes.toLong().toString(), riov.rawAddress.toString(), rparts.toLong().toString()).toLong().toCLong()
 
-public actual fun msgSendsvncR(coid: CInt, smsg: ConstPtr, sbytes: ULong, riov: ConstPtr, rparts: ULong): CLong =
-    wasmLibcUnixNtoNeutrinoMsgSendsvncR(unixNtoNeutrinoNapiAddon, coid, smsg.rawAddress.toString(), sbytes.toLong().toString(), riov.rawAddress.toString(), rparts.toLong().toString()).toLong()
+public actual fun msgSendsvncR(coid: CInt, smsg: ConstPtr, sbytes: Usize, riov: ConstPtr, rparts: Usize): CLong =
+    wasmLibcUnixNtoNeutrinoMsgSendsvncR(unixNtoNeutrinoNapiAddon, coid.toInt(), smsg.rawAddress.toString(), sbytes.toLong().toString(), riov.rawAddress.toString(), rparts.toLong().toString()).toLong().toCLong()
 
-public actual fun msgSendvs(coid: CInt, siov: ConstPtr, sparts: ULong, rmsg: MutPtr, rbytes: ULong): CLong =
-    wasmLibcUnixNtoNeutrinoMsgSendvs(unixNtoNeutrinoNapiAddon, coid, siov.rawAddress.toString(), sparts.toLong().toString(), rmsg.rawAddress.toString(), rbytes.toLong().toString()).toLong()
+public actual fun msgSendvs(coid: CInt, siov: ConstPtr, sparts: Usize, rmsg: MutPtr, rbytes: Usize): CLong =
+    wasmLibcUnixNtoNeutrinoMsgSendvs(unixNtoNeutrinoNapiAddon, coid.toInt(), siov.rawAddress.toString(), sparts.toLong().toString(), rmsg.rawAddress.toString(), rbytes.toLong().toString()).toLong().toCLong()
 
-public actual fun msgSendvsR(coid: CInt, siov: ConstPtr, sparts: ULong, rmsg: MutPtr, rbytes: ULong): CLong =
-    wasmLibcUnixNtoNeutrinoMsgSendvsR(unixNtoNeutrinoNapiAddon, coid, siov.rawAddress.toString(), sparts.toLong().toString(), rmsg.rawAddress.toString(), rbytes.toLong().toString()).toLong()
+public actual fun msgSendvsR(coid: CInt, siov: ConstPtr, sparts: Usize, rmsg: MutPtr, rbytes: Usize): CLong =
+    wasmLibcUnixNtoNeutrinoMsgSendvsR(unixNtoNeutrinoNapiAddon, coid.toInt(), siov.rawAddress.toString(), sparts.toLong().toString(), rmsg.rawAddress.toString(), rbytes.toLong().toString()).toLong().toCLong()
 
-public actual fun msgSendvsnc(coid: CInt, siov: ConstPtr, sparts: ULong, rmsg: MutPtr, rbytes: ULong): CLong =
-    wasmLibcUnixNtoNeutrinoMsgSendvsnc(unixNtoNeutrinoNapiAddon, coid, siov.rawAddress.toString(), sparts.toLong().toString(), rmsg.rawAddress.toString(), rbytes.toLong().toString()).toLong()
+public actual fun msgSendvsnc(coid: CInt, siov: ConstPtr, sparts: Usize, rmsg: MutPtr, rbytes: Usize): CLong =
+    wasmLibcUnixNtoNeutrinoMsgSendvsnc(unixNtoNeutrinoNapiAddon, coid.toInt(), siov.rawAddress.toString(), sparts.toLong().toString(), rmsg.rawAddress.toString(), rbytes.toLong().toString()).toLong().toCLong()
 
-public actual fun msgSendvsncR(coid: CInt, siov: ConstPtr, sparts: ULong, rmsg: MutPtr, rbytes: ULong): CLong =
-    wasmLibcUnixNtoNeutrinoMsgSendvsncR(unixNtoNeutrinoNapiAddon, coid, siov.rawAddress.toString(), sparts.toLong().toString(), rmsg.rawAddress.toString(), rbytes.toLong().toString()).toLong()
+public actual fun msgSendvsncR(coid: CInt, siov: ConstPtr, sparts: Usize, rmsg: MutPtr, rbytes: Usize): CLong =
+    wasmLibcUnixNtoNeutrinoMsgSendvsncR(unixNtoNeutrinoNapiAddon, coid.toInt(), siov.rawAddress.toString(), sparts.toLong().toString(), rmsg.rawAddress.toString(), rbytes.toLong().toString()).toLong().toCLong()
 
-public actual fun msgSendv(coid: CInt, siov: ConstPtr, sparts: ULong, riov: ConstPtr, rparts: ULong): CLong =
-    wasmLibcUnixNtoNeutrinoMsgSendv(unixNtoNeutrinoNapiAddon, coid, siov.rawAddress.toString(), sparts.toLong().toString(), riov.rawAddress.toString(), rparts.toLong().toString()).toLong()
+public actual fun msgSendv(coid: CInt, siov: ConstPtr, sparts: Usize, riov: ConstPtr, rparts: Usize): CLong =
+    wasmLibcUnixNtoNeutrinoMsgSendv(unixNtoNeutrinoNapiAddon, coid.toInt(), siov.rawAddress.toString(), sparts.toLong().toString(), riov.rawAddress.toString(), rparts.toLong().toString()).toLong().toCLong()
 
-public actual fun msgSendvR(coid: CInt, siov: ConstPtr, sparts: ULong, riov: ConstPtr, rparts: ULong): CLong =
-    wasmLibcUnixNtoNeutrinoMsgSendvR(unixNtoNeutrinoNapiAddon, coid, siov.rawAddress.toString(), sparts.toLong().toString(), riov.rawAddress.toString(), rparts.toLong().toString()).toLong()
+public actual fun msgSendvR(coid: CInt, siov: ConstPtr, sparts: Usize, riov: ConstPtr, rparts: Usize): CLong =
+    wasmLibcUnixNtoNeutrinoMsgSendvR(unixNtoNeutrinoNapiAddon, coid.toInt(), siov.rawAddress.toString(), sparts.toLong().toString(), riov.rawAddress.toString(), rparts.toLong().toString()).toLong().toCLong()
 
-public actual fun msgSendvnc(coid: CInt, siov: ConstPtr, sparts: ULong, riov: ConstPtr, rparts: ULong): CLong =
-    wasmLibcUnixNtoNeutrinoMsgSendvnc(unixNtoNeutrinoNapiAddon, coid, siov.rawAddress.toString(), sparts.toLong().toString(), riov.rawAddress.toString(), rparts.toLong().toString()).toLong()
+public actual fun msgSendvnc(coid: CInt, siov: ConstPtr, sparts: Usize, riov: ConstPtr, rparts: Usize): CLong =
+    wasmLibcUnixNtoNeutrinoMsgSendvnc(unixNtoNeutrinoNapiAddon, coid.toInt(), siov.rawAddress.toString(), sparts.toLong().toString(), riov.rawAddress.toString(), rparts.toLong().toString()).toLong().toCLong()
 
-public actual fun msgSendvncR(coid: CInt, siov: ConstPtr, sparts: ULong, riov: ConstPtr, rparts: ULong): CLong =
-    wasmLibcUnixNtoNeutrinoMsgSendvncR(unixNtoNeutrinoNapiAddon, coid, siov.rawAddress.toString(), sparts.toLong().toString(), riov.rawAddress.toString(), rparts.toLong().toString()).toLong()
+public actual fun msgSendvncR(coid: CInt, siov: ConstPtr, sparts: Usize, riov: ConstPtr, rparts: Usize): CLong =
+    wasmLibcUnixNtoNeutrinoMsgSendvncR(unixNtoNeutrinoNapiAddon, coid.toInt(), siov.rawAddress.toString(), sparts.toLong().toString(), riov.rawAddress.toString(), rparts.toLong().toString()).toLong().toCLong()
 
-public actual fun msgReceive(chid: CInt, msg: MutPtr, bytes: ULong, info: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoMsgReceive(unixNtoNeutrinoNapiAddon, chid, msg.rawAddress.toString(), bytes.toLong().toString(), info.rawAddress.toString())
+public actual fun msgReceive(chid: CInt, msg: MutPtr, bytes: Usize, info: MutPtr): CInt =
+    wasmLibcUnixNtoNeutrinoMsgReceive(unixNtoNeutrinoNapiAddon, chid.toInt(), msg.rawAddress.toString(), bytes.toLong().toString(), info.rawAddress.toString()).toCInt()
 
-public actual fun msgReceiveR(chid: CInt, msg: MutPtr, bytes: ULong, info: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoMsgReceiveR(unixNtoNeutrinoNapiAddon, chid, msg.rawAddress.toString(), bytes.toLong().toString(), info.rawAddress.toString())
+public actual fun msgReceiveR(chid: CInt, msg: MutPtr, bytes: Usize, info: MutPtr): CInt =
+    wasmLibcUnixNtoNeutrinoMsgReceiveR(unixNtoNeutrinoNapiAddon, chid.toInt(), msg.rawAddress.toString(), bytes.toLong().toString(), info.rawAddress.toString()).toCInt()
 
-public actual fun msgReceivev(chid: CInt, iov: ConstPtr, parts: ULong, info: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoMsgReceivev(unixNtoNeutrinoNapiAddon, chid, iov.rawAddress.toString(), parts.toLong().toString(), info.rawAddress.toString())
+public actual fun msgReceivev(chid: CInt, iov: ConstPtr, parts: Usize, info: MutPtr): CInt =
+    wasmLibcUnixNtoNeutrinoMsgReceivev(unixNtoNeutrinoNapiAddon, chid.toInt(), iov.rawAddress.toString(), parts.toLong().toString(), info.rawAddress.toString()).toCInt()
 
-public actual fun msgReceivevR(chid: CInt, iov: ConstPtr, parts: ULong, info: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoMsgReceivevR(unixNtoNeutrinoNapiAddon, chid, iov.rawAddress.toString(), parts.toLong().toString(), info.rawAddress.toString())
+public actual fun msgReceivevR(chid: CInt, iov: ConstPtr, parts: Usize, info: MutPtr): CInt =
+    wasmLibcUnixNtoNeutrinoMsgReceivevR(unixNtoNeutrinoNapiAddon, chid.toInt(), iov.rawAddress.toString(), parts.toLong().toString(), info.rawAddress.toString()).toCInt()
 
-public actual fun msgReceivePulse(chid: CInt, pulse: MutPtr, bytes: ULong, info: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoMsgReceivePulse(unixNtoNeutrinoNapiAddon, chid, pulse.rawAddress.toString(), bytes.toLong().toString(), info.rawAddress.toString())
+public actual fun msgReceivePulse(chid: CInt, pulse: MutPtr, bytes: Usize, info: MutPtr): CInt =
+    wasmLibcUnixNtoNeutrinoMsgReceivePulse(unixNtoNeutrinoNapiAddon, chid.toInt(), pulse.rawAddress.toString(), bytes.toLong().toString(), info.rawAddress.toString()).toCInt()
 
-public actual fun msgReceivePulseR(chid: CInt, pulse: MutPtr, bytes: ULong, info: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoMsgReceivePulseR(unixNtoNeutrinoNapiAddon, chid, pulse.rawAddress.toString(), bytes.toLong().toString(), info.rawAddress.toString())
+public actual fun msgReceivePulseR(chid: CInt, pulse: MutPtr, bytes: Usize, info: MutPtr): CInt =
+    wasmLibcUnixNtoNeutrinoMsgReceivePulseR(unixNtoNeutrinoNapiAddon, chid.toInt(), pulse.rawAddress.toString(), bytes.toLong().toString(), info.rawAddress.toString()).toCInt()
 
-public actual fun msgReceivePulsev(chid: CInt, iov: ConstPtr, parts: ULong, info: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoMsgReceivePulsev(unixNtoNeutrinoNapiAddon, chid, iov.rawAddress.toString(), parts.toLong().toString(), info.rawAddress.toString())
+public actual fun msgReceivePulsev(chid: CInt, iov: ConstPtr, parts: Usize, info: MutPtr): CInt =
+    wasmLibcUnixNtoNeutrinoMsgReceivePulsev(unixNtoNeutrinoNapiAddon, chid.toInt(), iov.rawAddress.toString(), parts.toLong().toString(), info.rawAddress.toString()).toCInt()
 
-public actual fun msgReceivePulsevR(chid: CInt, iov: ConstPtr, parts: ULong, info: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoMsgReceivePulsevR(unixNtoNeutrinoNapiAddon, chid, iov.rawAddress.toString(), parts.toLong().toString(), info.rawAddress.toString())
+public actual fun msgReceivePulsevR(chid: CInt, iov: ConstPtr, parts: Usize, info: MutPtr): CInt =
+    wasmLibcUnixNtoNeutrinoMsgReceivePulsevR(unixNtoNeutrinoNapiAddon, chid.toInt(), iov.rawAddress.toString(), parts.toLong().toString(), info.rawAddress.toString()).toCInt()
 
-public actual fun msgReply(rcvid: CInt, status: CLong, msg: ConstPtr, bytes: ULong): CInt =
-    wasmLibcUnixNtoNeutrinoMsgReply(unixNtoNeutrinoNapiAddon, rcvid, status.toString(), msg.rawAddress.toString(), bytes.toLong().toString())
+public actual fun msgReply(rcvid: CInt, status: CLong, msg: ConstPtr, bytes: Usize): CInt =
+    wasmLibcUnixNtoNeutrinoMsgReply(unixNtoNeutrinoNapiAddon, rcvid.toInt(), status.toLong().toString(), msg.rawAddress.toString(), bytes.toLong().toString()).toCInt()
 
-public actual fun msgReplyR(rcvid: CInt, status: CLong, msg: ConstPtr, bytes: ULong): CInt =
-    wasmLibcUnixNtoNeutrinoMsgReplyR(unixNtoNeutrinoNapiAddon, rcvid, status.toString(), msg.rawAddress.toString(), bytes.toLong().toString())
+public actual fun msgReplyR(rcvid: CInt, status: CLong, msg: ConstPtr, bytes: Usize): CInt =
+    wasmLibcUnixNtoNeutrinoMsgReplyR(unixNtoNeutrinoNapiAddon, rcvid.toInt(), status.toLong().toString(), msg.rawAddress.toString(), bytes.toLong().toString()).toCInt()
 
-public actual fun msgReplyv(rcvid: CInt, status: CLong, iov: ConstPtr, parts: ULong): CInt =
-    wasmLibcUnixNtoNeutrinoMsgReplyv(unixNtoNeutrinoNapiAddon, rcvid, status.toString(), iov.rawAddress.toString(), parts.toLong().toString())
+public actual fun msgReplyv(rcvid: CInt, status: CLong, iov: ConstPtr, parts: Usize): CInt =
+    wasmLibcUnixNtoNeutrinoMsgReplyv(unixNtoNeutrinoNapiAddon, rcvid.toInt(), status.toLong().toString(), iov.rawAddress.toString(), parts.toLong().toString()).toCInt()
 
-public actual fun msgReplyvR(rcvid: CInt, status: CLong, iov: ConstPtr, parts: ULong): CInt =
-    wasmLibcUnixNtoNeutrinoMsgReplyvR(unixNtoNeutrinoNapiAddon, rcvid, status.toString(), iov.rawAddress.toString(), parts.toLong().toString())
+public actual fun msgReplyvR(rcvid: CInt, status: CLong, iov: ConstPtr, parts: Usize): CInt =
+    wasmLibcUnixNtoNeutrinoMsgReplyvR(unixNtoNeutrinoNapiAddon, rcvid.toInt(), status.toLong().toString(), iov.rawAddress.toString(), parts.toLong().toString()).toCInt()
 
-public actual fun msgReadiov(rcvid: CInt, iov: ConstPtr, parts: ULong, offset: ULong, flags: CInt): Long =
-    wasmLibcUnixNtoNeutrinoMsgReadiov(unixNtoNeutrinoNapiAddon, rcvid, iov.rawAddress.toString(), parts.toLong().toString(), offset.toLong().toString(), flags).toLong()
+public actual fun msgReadiov(rcvid: CInt, iov: ConstPtr, parts: Usize, offset: Usize, flags: CInt): Isize =
+    wasmLibcUnixNtoNeutrinoMsgReadiov(unixNtoNeutrinoNapiAddon, rcvid.toInt(), iov.rawAddress.toString(), parts.toLong().toString(), offset.toLong().toString(), flags.toInt()).toLong().toIsize()
 
-public actual fun msgReadiovR(rcvid: CInt, iov: ConstPtr, parts: ULong, offset: ULong, flags: CInt): Long =
-    wasmLibcUnixNtoNeutrinoMsgReadiovR(unixNtoNeutrinoNapiAddon, rcvid, iov.rawAddress.toString(), parts.toLong().toString(), offset.toLong().toString(), flags).toLong()
+public actual fun msgReadiovR(rcvid: CInt, iov: ConstPtr, parts: Usize, offset: Usize, flags: CInt): Isize =
+    wasmLibcUnixNtoNeutrinoMsgReadiovR(unixNtoNeutrinoNapiAddon, rcvid.toInt(), iov.rawAddress.toString(), parts.toLong().toString(), offset.toLong().toString(), flags.toInt()).toLong().toIsize()
 
-public actual fun msgRead(rcvid: CInt, msg: MutPtr, bytes: ULong, offset: ULong): Long =
-    wasmLibcUnixNtoNeutrinoMsgRead(unixNtoNeutrinoNapiAddon, rcvid, msg.rawAddress.toString(), bytes.toLong().toString(), offset.toLong().toString()).toLong()
+public actual fun msgRead(rcvid: CInt, msg: MutPtr, bytes: Usize, offset: Usize): Isize =
+    wasmLibcUnixNtoNeutrinoMsgRead(unixNtoNeutrinoNapiAddon, rcvid.toInt(), msg.rawAddress.toString(), bytes.toLong().toString(), offset.toLong().toString()).toLong().toIsize()
 
-public actual fun msgReadR(rcvid: CInt, msg: MutPtr, bytes: ULong, offset: ULong): Long =
-    wasmLibcUnixNtoNeutrinoMsgReadR(unixNtoNeutrinoNapiAddon, rcvid, msg.rawAddress.toString(), bytes.toLong().toString(), offset.toLong().toString()).toLong()
+public actual fun msgReadR(rcvid: CInt, msg: MutPtr, bytes: Usize, offset: Usize): Isize =
+    wasmLibcUnixNtoNeutrinoMsgReadR(unixNtoNeutrinoNapiAddon, rcvid.toInt(), msg.rawAddress.toString(), bytes.toLong().toString(), offset.toLong().toString()).toLong().toIsize()
 
-public actual fun msgReadv(rcvid: CInt, iov: ConstPtr, parts: ULong, offset: ULong): Long =
-    wasmLibcUnixNtoNeutrinoMsgReadv(unixNtoNeutrinoNapiAddon, rcvid, iov.rawAddress.toString(), parts.toLong().toString(), offset.toLong().toString()).toLong()
+public actual fun msgReadv(rcvid: CInt, iov: ConstPtr, parts: Usize, offset: Usize): Isize =
+    wasmLibcUnixNtoNeutrinoMsgReadv(unixNtoNeutrinoNapiAddon, rcvid.toInt(), iov.rawAddress.toString(), parts.toLong().toString(), offset.toLong().toString()).toLong().toIsize()
 
-public actual fun msgReadvR(rcvid: CInt, iov: ConstPtr, parts: ULong, offset: ULong): Long =
-    wasmLibcUnixNtoNeutrinoMsgReadvR(unixNtoNeutrinoNapiAddon, rcvid, iov.rawAddress.toString(), parts.toLong().toString(), offset.toLong().toString()).toLong()
+public actual fun msgReadvR(rcvid: CInt, iov: ConstPtr, parts: Usize, offset: Usize): Isize =
+    wasmLibcUnixNtoNeutrinoMsgReadvR(unixNtoNeutrinoNapiAddon, rcvid.toInt(), iov.rawAddress.toString(), parts.toLong().toString(), offset.toLong().toString()).toLong().toIsize()
 
-public actual fun msgWrite(rcvid: CInt, msg: ConstPtr, bytes: ULong, offset: ULong): Long =
-    wasmLibcUnixNtoNeutrinoMsgWrite(unixNtoNeutrinoNapiAddon, rcvid, msg.rawAddress.toString(), bytes.toLong().toString(), offset.toLong().toString()).toLong()
+public actual fun msgWrite(rcvid: CInt, msg: ConstPtr, bytes: Usize, offset: Usize): Isize =
+    wasmLibcUnixNtoNeutrinoMsgWrite(unixNtoNeutrinoNapiAddon, rcvid.toInt(), msg.rawAddress.toString(), bytes.toLong().toString(), offset.toLong().toString()).toLong().toIsize()
 
-public actual fun msgWriteR(rcvid: CInt, msg: ConstPtr, bytes: ULong, offset: ULong): Long =
-    wasmLibcUnixNtoNeutrinoMsgWriteR(unixNtoNeutrinoNapiAddon, rcvid, msg.rawAddress.toString(), bytes.toLong().toString(), offset.toLong().toString()).toLong()
+public actual fun msgWriteR(rcvid: CInt, msg: ConstPtr, bytes: Usize, offset: Usize): Isize =
+    wasmLibcUnixNtoNeutrinoMsgWriteR(unixNtoNeutrinoNapiAddon, rcvid.toInt(), msg.rawAddress.toString(), bytes.toLong().toString(), offset.toLong().toString()).toLong().toIsize()
 
-public actual fun msgWritev(rcvid: CInt, iov: ConstPtr, parts: ULong, offset: ULong): Long =
-    wasmLibcUnixNtoNeutrinoMsgWritev(unixNtoNeutrinoNapiAddon, rcvid, iov.rawAddress.toString(), parts.toLong().toString(), offset.toLong().toString()).toLong()
+public actual fun msgWritev(rcvid: CInt, iov: ConstPtr, parts: Usize, offset: Usize): Isize =
+    wasmLibcUnixNtoNeutrinoMsgWritev(unixNtoNeutrinoNapiAddon, rcvid.toInt(), iov.rawAddress.toString(), parts.toLong().toString(), offset.toLong().toString()).toLong().toIsize()
 
-public actual fun msgWritevR(rcvid: CInt, iov: ConstPtr, parts: ULong, offset: ULong): Long =
-    wasmLibcUnixNtoNeutrinoMsgWritevR(unixNtoNeutrinoNapiAddon, rcvid, iov.rawAddress.toString(), parts.toLong().toString(), offset.toLong().toString()).toLong()
+public actual fun msgWritevR(rcvid: CInt, iov: ConstPtr, parts: Usize, offset: Usize): Isize =
+    wasmLibcUnixNtoNeutrinoMsgWritevR(unixNtoNeutrinoNapiAddon, rcvid.toInt(), iov.rawAddress.toString(), parts.toLong().toString(), offset.toLong().toString()).toLong().toIsize()
 
 public actual fun msgSendPulse(coid: CInt, priority: CInt, code: CInt, value: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoMsgSendPulse(unixNtoNeutrinoNapiAddon, coid, priority, code, value)
+    wasmLibcUnixNtoNeutrinoMsgSendPulse(unixNtoNeutrinoNapiAddon, coid.toInt(), priority.toInt(), code.toInt(), value.toInt()).toCInt()
 
 public actual fun msgSendPulseR(coid: CInt, priority: CInt, code: CInt, value: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoMsgSendPulseR(unixNtoNeutrinoNapiAddon, coid, priority, code, value)
+    wasmLibcUnixNtoNeutrinoMsgSendPulseR(unixNtoNeutrinoNapiAddon, coid.toInt(), priority.toInt(), code.toInt(), value.toInt()).toCInt()
 
 public actual fun msgSendPulsePtr(coid: CInt, priority: CInt, code: CInt, value: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoMsgSendPulsePtr(unixNtoNeutrinoNapiAddon, coid, priority, code, value.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoMsgSendPulsePtr(unixNtoNeutrinoNapiAddon, coid.toInt(), priority.toInt(), code.toInt(), value.rawAddress.toString()).toCInt()
 
 public actual fun msgSendPulsePtrR(coid: CInt, priority: CInt, code: CInt, value: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoMsgSendPulsePtrR(unixNtoNeutrinoNapiAddon, coid, priority, code, value.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoMsgSendPulsePtrR(unixNtoNeutrinoNapiAddon, coid.toInt(), priority.toInt(), code.toInt(), value.rawAddress.toString()).toCInt()
 
 public actual fun msgDeliverEvent(rcvid: CInt, event: ConstPtr): CInt =
-    wasmLibcUnixNtoNeutrinoMsgDeliverEvent(unixNtoNeutrinoNapiAddon, rcvid, event.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoMsgDeliverEvent(unixNtoNeutrinoNapiAddon, rcvid.toInt(), event.rawAddress.toString()).toCInt()
 
 public actual fun msgDeliverEventR(rcvid: CInt, event: ConstPtr): CInt =
-    wasmLibcUnixNtoNeutrinoMsgDeliverEventR(unixNtoNeutrinoNapiAddon, rcvid, event.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoMsgDeliverEventR(unixNtoNeutrinoNapiAddon, rcvid.toInt(), event.rawAddress.toString()).toCInt()
 
 public actual fun msgVerifyEvent(rcvid: CInt, event: ConstPtr): CInt =
-    wasmLibcUnixNtoNeutrinoMsgVerifyEvent(unixNtoNeutrinoNapiAddon, rcvid, event.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoMsgVerifyEvent(unixNtoNeutrinoNapiAddon, rcvid.toInt(), event.rawAddress.toString()).toCInt()
 
 public actual fun msgVerifyEventR(rcvid: CInt, event: ConstPtr): CInt =
-    wasmLibcUnixNtoNeutrinoMsgVerifyEventR(unixNtoNeutrinoNapiAddon, rcvid, event.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoMsgVerifyEventR(unixNtoNeutrinoNapiAddon, rcvid.toInt(), event.rawAddress.toString()).toCInt()
 
 public actual fun msgRegisterEvent(event: MutPtr, coid: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoMsgRegisterEvent(unixNtoNeutrinoNapiAddon, event.rawAddress.toString(), coid)
+    wasmLibcUnixNtoNeutrinoMsgRegisterEvent(unixNtoNeutrinoNapiAddon, event.rawAddress.toString(), coid.toInt()).toCInt()
 
 public actual fun msgRegisterEventR(event: MutPtr, coid: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoMsgRegisterEventR(unixNtoNeutrinoNapiAddon, event.rawAddress.toString(), coid)
+    wasmLibcUnixNtoNeutrinoMsgRegisterEventR(unixNtoNeutrinoNapiAddon, event.rawAddress.toString(), coid.toInt()).toCInt()
 
 public actual fun msgUnregisterEvent(event: ConstPtr): CInt =
-    wasmLibcUnixNtoNeutrinoMsgUnregisterEvent(unixNtoNeutrinoNapiAddon, event.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoMsgUnregisterEvent(unixNtoNeutrinoNapiAddon, event.rawAddress.toString()).toCInt()
 
 public actual fun msgUnregisterEventR(event: ConstPtr): CInt =
-    wasmLibcUnixNtoNeutrinoMsgUnregisterEventR(unixNtoNeutrinoNapiAddon, event.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoMsgUnregisterEventR(unixNtoNeutrinoNapiAddon, event.rawAddress.toString()).toCInt()
 
 public actual fun msgInfo(rcvid: CInt, info: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoMsgInfo(unixNtoNeutrinoNapiAddon, rcvid, info.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoMsgInfo(unixNtoNeutrinoNapiAddon, rcvid.toInt(), info.rawAddress.toString()).toCInt()
 
 public actual fun msgInfoR(rcvid: CInt, info: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoMsgInfoR(unixNtoNeutrinoNapiAddon, rcvid, info.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoMsgInfoR(unixNtoNeutrinoNapiAddon, rcvid.toInt(), info.rawAddress.toString()).toCInt()
 
 public actual fun msgKeyData(rcvid: CInt, oper: CInt, key: UInt, newkey: MutPtr, iov: ConstPtr, parts: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoMsgKeyData(unixNtoNeutrinoNapiAddon, rcvid, oper, key.toInt(), newkey.rawAddress.toString(), iov.rawAddress.toString(), parts)
+    wasmLibcUnixNtoNeutrinoMsgKeyData(unixNtoNeutrinoNapiAddon, rcvid.toInt(), oper.toInt(), key.toInt(), newkey.rawAddress.toString(), iov.rawAddress.toString(), parts.toInt()).toCInt()
 
 public actual fun msgKeyDataR(rcvid: CInt, oper: CInt, key: UInt, newkey: MutPtr, iov: ConstPtr, parts: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoMsgKeyDataR(unixNtoNeutrinoNapiAddon, rcvid, oper, key.toInt(), newkey.rawAddress.toString(), iov.rawAddress.toString(), parts)
+    wasmLibcUnixNtoNeutrinoMsgKeyDataR(unixNtoNeutrinoNapiAddon, rcvid.toInt(), oper.toInt(), key.toInt(), newkey.rawAddress.toString(), iov.rawAddress.toString(), parts.toInt()).toCInt()
 
 public actual fun msgError(rcvid: CInt, err: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoMsgError(unixNtoNeutrinoNapiAddon, rcvid, err)
+    wasmLibcUnixNtoNeutrinoMsgError(unixNtoNeutrinoNapiAddon, rcvid.toInt(), err.toInt()).toCInt()
 
 public actual fun msgErrorR(rcvid: CInt, err: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoMsgErrorR(unixNtoNeutrinoNapiAddon, rcvid, err)
+    wasmLibcUnixNtoNeutrinoMsgErrorR(unixNtoNeutrinoNapiAddon, rcvid.toInt(), err.toInt()).toCInt()
 
 public actual fun msgCurrent(rcvid: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoMsgCurrent(unixNtoNeutrinoNapiAddon, rcvid)
+    wasmLibcUnixNtoNeutrinoMsgCurrent(unixNtoNeutrinoNapiAddon, rcvid.toInt()).toCInt()
 
 public actual fun msgCurrentR(rcvid: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoMsgCurrentR(unixNtoNeutrinoNapiAddon, rcvid)
+    wasmLibcUnixNtoNeutrinoMsgCurrentR(unixNtoNeutrinoNapiAddon, rcvid.toInt()).toCInt()
 
-public actual fun msgSendAsyncGbl(coid: CInt, smsg: ConstPtr, sbytes: ULong, msgPrio: CUint): CInt =
-    wasmLibcUnixNtoNeutrinoMsgSendAsyncGbl(unixNtoNeutrinoNapiAddon, coid, smsg.rawAddress.toString(), sbytes.toLong().toString(), msgPrio.toInt())
+public actual fun msgSendAsyncGbl(coid: CInt, smsg: ConstPtr, sbytes: Usize, msgPrio: CUint): CInt =
+    wasmLibcUnixNtoNeutrinoMsgSendAsyncGbl(unixNtoNeutrinoNapiAddon, coid.toInt(), smsg.rawAddress.toString(), sbytes.toLong().toString(), msgPrio.toInt()).toCInt()
 
 public actual fun msgSendAsync(coid: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoMsgSendAsync(unixNtoNeutrinoNapiAddon, coid)
+    wasmLibcUnixNtoNeutrinoMsgSendAsync(unixNtoNeutrinoNapiAddon, coid.toInt()).toCInt()
 
-public actual fun msgReceiveAsyncGbl(chid: CInt, rmsg: MutPtr, rbytes: ULong, info: MutPtr, coid: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoMsgReceiveAsyncGbl(unixNtoNeutrinoNapiAddon, chid, rmsg.rawAddress.toString(), rbytes.toLong().toString(), info.rawAddress.toString(), coid)
+public actual fun msgReceiveAsyncGbl(chid: CInt, rmsg: MutPtr, rbytes: Usize, info: MutPtr, coid: CInt): CInt =
+    wasmLibcUnixNtoNeutrinoMsgReceiveAsyncGbl(unixNtoNeutrinoNapiAddon, chid.toInt(), rmsg.rawAddress.toString(), rbytes.toLong().toString(), info.rawAddress.toString(), coid.toInt()).toCInt()
 
 public actual fun msgReceiveAsync(chid: CInt, iov: ConstPtr, parts: CUint): CInt =
-    wasmLibcUnixNtoNeutrinoMsgReceiveAsync(unixNtoNeutrinoNapiAddon, chid, iov.rawAddress.toString(), parts.toInt())
+    wasmLibcUnixNtoNeutrinoMsgReceiveAsync(unixNtoNeutrinoNapiAddon, chid.toInt(), iov.rawAddress.toString(), parts.toInt()).toCInt()
 
 public actual fun msgPause(rcvid: CInt, cookie: CUint): CInt =
-    wasmLibcUnixNtoNeutrinoMsgPause(unixNtoNeutrinoNapiAddon, rcvid, cookie.toInt())
+    wasmLibcUnixNtoNeutrinoMsgPause(unixNtoNeutrinoNapiAddon, rcvid.toInt(), cookie.toInt()).toCInt()
 
 public actual fun msgPauseR(rcvid: CInt, cookie: CUint): CInt =
-    wasmLibcUnixNtoNeutrinoMsgPauseR(unixNtoNeutrinoNapiAddon, rcvid, cookie.toInt())
+    wasmLibcUnixNtoNeutrinoMsgPauseR(unixNtoNeutrinoNapiAddon, rcvid.toInt(), cookie.toInt()).toCInt()
 
 public actual fun signalKill(nd: UInt, pid: PidT, tid: CInt, signo: CInt, code: CInt, value: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoSignalKill(unixNtoNeutrinoNapiAddon, nd.toInt(), pid, tid, signo, code, value)
+    wasmLibcUnixNtoNeutrinoSignalKill(unixNtoNeutrinoNapiAddon, nd.toInt(), pid, tid.toInt(), signo.toInt(), code.toInt(), value.toInt()).toCInt()
 
 public actual fun signalKillR(nd: UInt, pid: PidT, tid: CInt, signo: CInt, code: CInt, value: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoSignalKillR(unixNtoNeutrinoNapiAddon, nd.toInt(), pid, tid, signo, code, value)
+    wasmLibcUnixNtoNeutrinoSignalKillR(unixNtoNeutrinoNapiAddon, nd.toInt(), pid, tid.toInt(), signo.toInt(), code.toInt(), value.toInt()).toCInt()
 
 public actual fun signalKillSigval(nd: UInt, pid: PidT, tid: CInt, signo: CInt, code: CInt, value: ConstPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSignalKillSigval(unixNtoNeutrinoNapiAddon, nd.toInt(), pid, tid, signo, code, value.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSignalKillSigval(unixNtoNeutrinoNapiAddon, nd.toInt(), pid, tid.toInt(), signo.toInt(), code.toInt(), value.rawAddress.toString()).toCInt()
 
 public actual fun signalKillSigvalR(nd: UInt, pid: PidT, tid: CInt, signo: CInt, code: CInt, value: ConstPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSignalKillSigvalR(unixNtoNeutrinoNapiAddon, nd.toInt(), pid, tid, signo, code, value.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSignalKillSigvalR(unixNtoNeutrinoNapiAddon, nd.toInt(), pid, tid.toInt(), signo.toInt(), code.toInt(), value.rawAddress.toString()).toCInt()
 
 public actual fun signalReturn(info: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSignalReturn(unixNtoNeutrinoNapiAddon, info.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSignalReturn(unixNtoNeutrinoNapiAddon, info.rawAddress.toString()).toCInt()
 
-public actual fun signalFault(sigcode: CUint, regs: MutPtr, refaddr: ULong): CInt =
-    wasmLibcUnixNtoNeutrinoSignalFault(unixNtoNeutrinoNapiAddon, sigcode.toInt(), regs.rawAddress.toString(), refaddr.toLong().toString())
+public actual fun signalFault(sigcode: CUint, regs: MutPtr, refaddr: Usize): CInt =
+    wasmLibcUnixNtoNeutrinoSignalFault(unixNtoNeutrinoNapiAddon, sigcode.toInt(), regs.rawAddress.toString(), refaddr.toLong().toString()).toCInt()
 
 public actual fun signalAction(pid: PidT, sigstub: CFnPtr, signo: CInt, act: ConstPtr, oact: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSignalAction(unixNtoNeutrinoNapiAddon, pid, sigstub.rawAddress.toString(), signo, act.rawAddress.toString(), oact.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSignalAction(unixNtoNeutrinoNapiAddon, pid, sigstub.rawAddress.toString(), signo.toInt(), act.rawAddress.toString(), oact.rawAddress.toString()).toCInt()
 
 public actual fun signalActionR(pid: PidT, sigstub: CFnPtr, signo: CInt, act: ConstPtr, oact: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSignalActionR(unixNtoNeutrinoNapiAddon, pid, sigstub.rawAddress.toString(), signo, act.rawAddress.toString(), oact.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSignalActionR(unixNtoNeutrinoNapiAddon, pid, sigstub.rawAddress.toString(), signo.toInt(), act.rawAddress.toString(), oact.rawAddress.toString()).toCInt()
 
 public actual fun signalProcmask(pid: PidT, tid: CInt, how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSignalProcmask(unixNtoNeutrinoNapiAddon, pid, tid, how, set.rawAddress.toString(), oldset.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSignalProcmask(unixNtoNeutrinoNapiAddon, pid, tid.toInt(), how.toInt(), set.rawAddress.toString(), oldset.rawAddress.toString()).toCInt()
 
 public actual fun signalProcmaskR(pid: PidT, tid: CInt, how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSignalProcmaskR(unixNtoNeutrinoNapiAddon, pid, tid, how, set.rawAddress.toString(), oldset.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSignalProcmaskR(unixNtoNeutrinoNapiAddon, pid, tid.toInt(), how.toInt(), set.rawAddress.toString(), oldset.rawAddress.toString()).toCInt()
 
 public actual fun signalSuspend(set: ConstPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSignalSuspend(unixNtoNeutrinoNapiAddon, set.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSignalSuspend(unixNtoNeutrinoNapiAddon, set.rawAddress.toString()).toCInt()
 
 public actual fun signalSuspendR(set: ConstPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSignalSuspendR(unixNtoNeutrinoNapiAddon, set.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSignalSuspendR(unixNtoNeutrinoNapiAddon, set.rawAddress.toString()).toCInt()
 
 public actual fun signalWaitinfo(set: ConstPtr, info: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSignalWaitinfo(unixNtoNeutrinoNapiAddon, set.rawAddress.toString(), info.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSignalWaitinfo(unixNtoNeutrinoNapiAddon, set.rawAddress.toString(), info.rawAddress.toString()).toCInt()
 
 public actual fun signalWaitinfoR(set: ConstPtr, info: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSignalWaitinfoR(unixNtoNeutrinoNapiAddon, set.rawAddress.toString(), info.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSignalWaitinfoR(unixNtoNeutrinoNapiAddon, set.rawAddress.toString(), info.rawAddress.toString()).toCInt()
 
 public actual fun signalWaitinfoMask(set: ConstPtr, info: MutPtr, mask: ConstPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSignalWaitinfoMask(unixNtoNeutrinoNapiAddon, set.rawAddress.toString(), info.rawAddress.toString(), mask.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSignalWaitinfoMask(unixNtoNeutrinoNapiAddon, set.rawAddress.toString(), info.rawAddress.toString(), mask.rawAddress.toString()).toCInt()
 
 public actual fun signalWaitinfoMaskR(set: ConstPtr, info: MutPtr, mask: ConstPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSignalWaitinfoMaskR(unixNtoNeutrinoNapiAddon, set.rawAddress.toString(), info.rawAddress.toString(), mask.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSignalWaitinfoMaskR(unixNtoNeutrinoNapiAddon, set.rawAddress.toString(), info.rawAddress.toString(), mask.rawAddress.toString()).toCInt()
 
 public actual fun threadCreate(pid: PidT, func: CFnPtr, arg: MutPtr, attr: ConstPtr): CInt =
-    wasmLibcUnixNtoNeutrinoThreadCreate(unixNtoNeutrinoNapiAddon, pid, func.rawAddress.toString(), arg.rawAddress.toString(), attr.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoThreadCreate(unixNtoNeutrinoNapiAddon, pid, func.rawAddress.toString(), arg.rawAddress.toString(), attr.rawAddress.toString()).toCInt()
 
 public actual fun threadCreateR(pid: PidT, func: CFnPtr, arg: MutPtr, attr: ConstPtr): CInt =
-    wasmLibcUnixNtoNeutrinoThreadCreateR(unixNtoNeutrinoNapiAddon, pid, func.rawAddress.toString(), arg.rawAddress.toString(), attr.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoThreadCreateR(unixNtoNeutrinoNapiAddon, pid, func.rawAddress.toString(), arg.rawAddress.toString(), attr.rawAddress.toString()).toCInt()
 
 public actual fun threadDestroy(tid: CInt, priority: CInt, status: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoThreadDestroy(unixNtoNeutrinoNapiAddon, tid, priority, status.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoThreadDestroy(unixNtoNeutrinoNapiAddon, tid.toInt(), priority.toInt(), status.rawAddress.toString()).toCInt()
 
 public actual fun threadDestroyR(tid: CInt, priority: CInt, status: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoThreadDestroyR(unixNtoNeutrinoNapiAddon, tid, priority, status.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoThreadDestroyR(unixNtoNeutrinoNapiAddon, tid.toInt(), priority.toInt(), status.rawAddress.toString()).toCInt()
 
 public actual fun threadDetach(tid: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoThreadDetach(unixNtoNeutrinoNapiAddon, tid)
+    wasmLibcUnixNtoNeutrinoThreadDetach(unixNtoNeutrinoNapiAddon, tid.toInt()).toCInt()
 
 public actual fun threadDetachR(tid: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoThreadDetachR(unixNtoNeutrinoNapiAddon, tid)
+    wasmLibcUnixNtoNeutrinoThreadDetachR(unixNtoNeutrinoNapiAddon, tid.toInt()).toCInt()
 
 public actual fun threadJoin(tid: CInt, status: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoThreadJoin(unixNtoNeutrinoNapiAddon, tid, status.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoThreadJoin(unixNtoNeutrinoNapiAddon, tid.toInt(), status.rawAddress.toString()).toCInt()
 
 public actual fun threadJoinR(tid: CInt, status: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoThreadJoinR(unixNtoNeutrinoNapiAddon, tid, status.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoThreadJoinR(unixNtoNeutrinoNapiAddon, tid.toInt(), status.rawAddress.toString()).toCInt()
 
 public actual fun threadCancel(tid: CInt, canstub: CFnPtr): CInt =
-    wasmLibcUnixNtoNeutrinoThreadCancel(unixNtoNeutrinoNapiAddon, tid, canstub.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoThreadCancel(unixNtoNeutrinoNapiAddon, tid.toInt(), canstub.rawAddress.toString()).toCInt()
 
 public actual fun threadCancelR(tid: CInt, canstub: CFnPtr): CInt =
-    wasmLibcUnixNtoNeutrinoThreadCancelR(unixNtoNeutrinoNapiAddon, tid, canstub.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoThreadCancelR(unixNtoNeutrinoNapiAddon, tid.toInt(), canstub.rawAddress.toString()).toCInt()
 
 public actual fun threadCtl(cmd: CInt, data: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoThreadCtl(unixNtoNeutrinoNapiAddon, cmd, data.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoThreadCtl(unixNtoNeutrinoNapiAddon, cmd.toInt(), data.rawAddress.toString()).toCInt()
 
 public actual fun threadCtlR(cmd: CInt, data: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoThreadCtlR(unixNtoNeutrinoNapiAddon, cmd, data.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoThreadCtlR(unixNtoNeutrinoNapiAddon, cmd.toInt(), data.rawAddress.toString()).toCInt()
 
 public actual fun threadCtlExt(pid: PidT, tid: CInt, cmd: CInt, data: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoThreadCtlExt(unixNtoNeutrinoNapiAddon, pid, tid, cmd, data.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoThreadCtlExt(unixNtoNeutrinoNapiAddon, pid, tid.toInt(), cmd.toInt(), data.rawAddress.toString()).toCInt()
 
 public actual fun threadCtlExtR(pid: PidT, tid: CInt, cmd: CInt, data: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoThreadCtlExtR(unixNtoNeutrinoNapiAddon, pid, tid, cmd, data.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoThreadCtlExtR(unixNtoNeutrinoNapiAddon, pid, tid.toInt(), cmd.toInt(), data.rawAddress.toString()).toCInt()
 
 public actual fun interruptHookTrace(handler: CFnPtr?, flags: CUint): CInt =
-    wasmLibcUnixNtoNeutrinoInterruptHookTrace(unixNtoNeutrinoNapiAddon, (handler?.rawAddress ?: 0L).toString(), flags.toInt())
+    wasmLibcUnixNtoNeutrinoInterruptHookTrace(unixNtoNeutrinoNapiAddon, (handler?.rawAddress ?: 0L).toString(), flags.toInt()).toCInt()
 
 public actual fun interruptHookIdle(handler: CFnPtr?, flags: CUint): CInt =
-    wasmLibcUnixNtoNeutrinoInterruptHookIdle(unixNtoNeutrinoNapiAddon, (handler?.rawAddress ?: 0L).toString(), flags.toInt())
+    wasmLibcUnixNtoNeutrinoInterruptHookIdle(unixNtoNeutrinoNapiAddon, (handler?.rawAddress ?: 0L).toString(), flags.toInt()).toCInt()
 
 public actual fun interruptHookIdle2(handler: CFnPtr?, flags: CUint): CInt =
-    wasmLibcUnixNtoNeutrinoInterruptHookIdle2(unixNtoNeutrinoNapiAddon, (handler?.rawAddress ?: 0L).toString(), flags.toInt())
+    wasmLibcUnixNtoNeutrinoInterruptHookIdle2(unixNtoNeutrinoNapiAddon, (handler?.rawAddress ?: 0L).toString(), flags.toInt()).toCInt()
 
 public actual fun interruptHookOverdriveEvent(event: ConstPtr, flags: CUint): CInt =
-    wasmLibcUnixNtoNeutrinoInterruptHookOverdriveEvent(unixNtoNeutrinoNapiAddon, event.rawAddress.toString(), flags.toInt())
+    wasmLibcUnixNtoNeutrinoInterruptHookOverdriveEvent(unixNtoNeutrinoNapiAddon, event.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun interruptAttachEvent(intr: CInt, event: ConstPtr, flags: CUint): CInt =
-    wasmLibcUnixNtoNeutrinoInterruptAttachEvent(unixNtoNeutrinoNapiAddon, intr, event.rawAddress.toString(), flags.toInt())
+    wasmLibcUnixNtoNeutrinoInterruptAttachEvent(unixNtoNeutrinoNapiAddon, intr.toInt(), event.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun interruptAttachEventR(intr: CInt, event: ConstPtr, flags: CUint): CInt =
-    wasmLibcUnixNtoNeutrinoInterruptAttachEventR(unixNtoNeutrinoNapiAddon, intr, event.rawAddress.toString(), flags.toInt())
+    wasmLibcUnixNtoNeutrinoInterruptAttachEventR(unixNtoNeutrinoNapiAddon, intr.toInt(), event.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun interruptAttach(intr: CInt, handler: CFnPtr?, area: ConstPtr, size: CInt, flags: CUint): CInt =
-    wasmLibcUnixNtoNeutrinoInterruptAttach(unixNtoNeutrinoNapiAddon, intr, (handler?.rawAddress ?: 0L).toString(), area.rawAddress.toString(), size, flags.toInt())
+    wasmLibcUnixNtoNeutrinoInterruptAttach(unixNtoNeutrinoNapiAddon, intr.toInt(), (handler?.rawAddress ?: 0L).toString(), area.rawAddress.toString(), size.toInt(), flags.toInt()).toCInt()
 
 public actual fun interruptAttachR(intr: CInt, handler: CFnPtr?, area: ConstPtr, size: CInt, flags: CUint): CInt =
-    wasmLibcUnixNtoNeutrinoInterruptAttachR(unixNtoNeutrinoNapiAddon, intr, (handler?.rawAddress ?: 0L).toString(), area.rawAddress.toString(), size, flags.toInt())
+    wasmLibcUnixNtoNeutrinoInterruptAttachR(unixNtoNeutrinoNapiAddon, intr.toInt(), (handler?.rawAddress ?: 0L).toString(), area.rawAddress.toString(), size.toInt(), flags.toInt()).toCInt()
 
 public actual fun interruptAttachArray(intr: CInt, handler: CFnPtr?, area: ConstPtr, size: CInt, flags: CUint): CInt =
-    wasmLibcUnixNtoNeutrinoInterruptAttachArray(unixNtoNeutrinoNapiAddon, intr, (handler?.rawAddress ?: 0L).toString(), area.rawAddress.toString(), size, flags.toInt())
+    wasmLibcUnixNtoNeutrinoInterruptAttachArray(unixNtoNeutrinoNapiAddon, intr.toInt(), (handler?.rawAddress ?: 0L).toString(), area.rawAddress.toString(), size.toInt(), flags.toInt()).toCInt()
 
 public actual fun interruptAttachArrayR(intr: CInt, handler: CFnPtr?, area: ConstPtr, size: CInt, flags: CUint): CInt =
-    wasmLibcUnixNtoNeutrinoInterruptAttachArrayR(unixNtoNeutrinoNapiAddon, intr, (handler?.rawAddress ?: 0L).toString(), area.rawAddress.toString(), size, flags.toInt())
+    wasmLibcUnixNtoNeutrinoInterruptAttachArrayR(unixNtoNeutrinoNapiAddon, intr.toInt(), (handler?.rawAddress ?: 0L).toString(), area.rawAddress.toString(), size.toInt(), flags.toInt()).toCInt()
 
 public actual fun interruptDetach(id: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoInterruptDetach(unixNtoNeutrinoNapiAddon, id)
+    wasmLibcUnixNtoNeutrinoInterruptDetach(unixNtoNeutrinoNapiAddon, id.toInt()).toCInt()
 
 public actual fun interruptDetachR(id: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoInterruptDetachR(unixNtoNeutrinoNapiAddon, id)
+    wasmLibcUnixNtoNeutrinoInterruptDetachR(unixNtoNeutrinoNapiAddon, id.toInt()).toCInt()
 
 public actual fun interruptWait(flags: CInt, timeout: ConstPtr): CInt =
-    wasmLibcUnixNtoNeutrinoInterruptWait(unixNtoNeutrinoNapiAddon, flags, timeout.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoInterruptWait(unixNtoNeutrinoNapiAddon, flags.toInt(), timeout.rawAddress.toString()).toCInt()
 
 public actual fun interruptWaitR(flags: CInt, timeout: ConstPtr): CInt =
-    wasmLibcUnixNtoNeutrinoInterruptWaitR(unixNtoNeutrinoNapiAddon, flags, timeout.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoInterruptWaitR(unixNtoNeutrinoNapiAddon, flags.toInt(), timeout.rawAddress.toString()).toCInt()
 
 public actual fun interruptCharacteristic(type: CInt, id: CInt, new: MutPtr, old: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoInterruptCharacteristic(unixNtoNeutrinoNapiAddon, type, id, new.rawAddress.toString(), old.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoInterruptCharacteristic(unixNtoNeutrinoNapiAddon, type.toInt(), id.toInt(), new.rawAddress.toString(), old.rawAddress.toString()).toCInt()
 
 public actual fun interruptCharacteristicR(type: CInt, id: CInt, new: MutPtr, old: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoInterruptCharacteristicR(unixNtoNeutrinoNapiAddon, type, id, new.rawAddress.toString(), old.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoInterruptCharacteristicR(unixNtoNeutrinoNapiAddon, type.toInt(), id.toInt(), new.rawAddress.toString(), old.rawAddress.toString()).toCInt()
 
 public actual fun schedGet(pid: PidT, tid: CInt, param: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSchedGet(unixNtoNeutrinoNapiAddon, pid, tid, param.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSchedGet(unixNtoNeutrinoNapiAddon, pid, tid.toInt(), param.rawAddress.toString()).toCInt()
 
 public actual fun schedGetR(pid: PidT, tid: CInt, param: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSchedGetR(unixNtoNeutrinoNapiAddon, pid, tid, param.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSchedGetR(unixNtoNeutrinoNapiAddon, pid, tid.toInt(), param.rawAddress.toString()).toCInt()
 
 public actual fun schedGetCpuNum(): CUint =
-    wasmLibcUnixNtoNeutrinoSchedGetCpuNum(unixNtoNeutrinoNapiAddon).toUInt()
+    wasmLibcUnixNtoNeutrinoSchedGetCpuNum(unixNtoNeutrinoNapiAddon).toCUint()
 
 public actual fun schedSet(pid: PidT, tid: CInt, algorithm: CInt, param: ConstPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSchedSet(unixNtoNeutrinoNapiAddon, pid, tid, algorithm, param.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSchedSet(unixNtoNeutrinoNapiAddon, pid, tid.toInt(), algorithm.toInt(), param.rawAddress.toString()).toCInt()
 
 public actual fun schedSetR(pid: PidT, tid: CInt, algorithm: CInt, param: ConstPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSchedSetR(unixNtoNeutrinoNapiAddon, pid, tid, algorithm, param.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSchedSetR(unixNtoNeutrinoNapiAddon, pid, tid.toInt(), algorithm.toInt(), param.rawAddress.toString()).toCInt()
 
 public actual fun schedInfo(pid: PidT, algorithm: CInt, info: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSchedInfo(unixNtoNeutrinoNapiAddon, pid, algorithm, info.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSchedInfo(unixNtoNeutrinoNapiAddon, pid, algorithm.toInt(), info.rawAddress.toString()).toCInt()
 
 public actual fun schedInfoR(pid: PidT, algorithm: CInt, info: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSchedInfoR(unixNtoNeutrinoNapiAddon, pid, algorithm, info.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSchedInfoR(unixNtoNeutrinoNapiAddon, pid, algorithm.toInt(), info.rawAddress.toString()).toCInt()
 
 public actual fun schedYield(): CInt =
-    wasmLibcUnixNtoNeutrinoSchedYield(unixNtoNeutrinoNapiAddon)
+    wasmLibcUnixNtoNeutrinoSchedYield(unixNtoNeutrinoNapiAddon).toCInt()
 
 public actual fun schedYieldR(): CInt =
-    wasmLibcUnixNtoNeutrinoSchedYieldR(unixNtoNeutrinoNapiAddon)
+    wasmLibcUnixNtoNeutrinoSchedYieldR(unixNtoNeutrinoNapiAddon).toCInt()
 
-public actual fun schedCtl(cmd: CInt, data: MutPtr, length: ULong): CInt =
-    wasmLibcUnixNtoNeutrinoSchedCtl(unixNtoNeutrinoNapiAddon, cmd, data.rawAddress.toString(), length.toLong().toString())
+public actual fun schedCtl(cmd: CInt, data: MutPtr, length: Usize): CInt =
+    wasmLibcUnixNtoNeutrinoSchedCtl(unixNtoNeutrinoNapiAddon, cmd.toInt(), data.rawAddress.toString(), length.toLong().toString()).toCInt()
 
-public actual fun schedCtlR(cmd: CInt, data: MutPtr, length: ULong): CInt =
-    wasmLibcUnixNtoNeutrinoSchedCtlR(unixNtoNeutrinoNapiAddon, cmd, data.rawAddress.toString(), length.toLong().toString())
+public actual fun schedCtlR(cmd: CInt, data: MutPtr, length: Usize): CInt =
+    wasmLibcUnixNtoNeutrinoSchedCtlR(unixNtoNeutrinoNapiAddon, cmd.toInt(), data.rawAddress.toString(), length.toLong().toString()).toCInt()
 
 public actual fun schedJobCreate(job: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSchedJobCreate(unixNtoNeutrinoNapiAddon, job.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSchedJobCreate(unixNtoNeutrinoNapiAddon, job.rawAddress.toString()).toCInt()
 
 public actual fun schedJobCreateR(job: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSchedJobCreateR(unixNtoNeutrinoNapiAddon, job.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSchedJobCreateR(unixNtoNeutrinoNapiAddon, job.rawAddress.toString()).toCInt()
 
 public actual fun schedJobDestroy(job: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSchedJobDestroy(unixNtoNeutrinoNapiAddon, job.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSchedJobDestroy(unixNtoNeutrinoNapiAddon, job.rawAddress.toString()).toCInt()
 
 public actual fun schedJobDestroyR(job: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSchedJobDestroyR(unixNtoNeutrinoNapiAddon, job.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSchedJobDestroyR(unixNtoNeutrinoNapiAddon, job.rawAddress.toString()).toCInt()
 
 public actual fun schedWaypoint(job: MutPtr, new: ConstPtr, max: ConstPtr, old: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSchedWaypoint(unixNtoNeutrinoNapiAddon, job.rawAddress.toString(), new.rawAddress.toString(), max.rawAddress.toString(), old.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSchedWaypoint(unixNtoNeutrinoNapiAddon, job.rawAddress.toString(), new.rawAddress.toString(), max.rawAddress.toString(), old.rawAddress.toString()).toCInt()
 
 public actual fun schedWaypointR(job: MutPtr, new: ConstPtr, max: ConstPtr, old: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSchedWaypointR(unixNtoNeutrinoNapiAddon, job.rawAddress.toString(), new.rawAddress.toString(), max.rawAddress.toString(), old.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSchedWaypointR(unixNtoNeutrinoNapiAddon, job.rawAddress.toString(), new.rawAddress.toString(), max.rawAddress.toString(), old.rawAddress.toString()).toCInt()
 
 public actual fun timerCreate(id: ClockidT, notify: ConstPtr): CInt =
-    wasmLibcUnixNtoNeutrinoTimerCreate(unixNtoNeutrinoNapiAddon, id, notify.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoTimerCreate(unixNtoNeutrinoNapiAddon, id.toInt(), notify.rawAddress.toString()).toCInt()
 
 public actual fun timerCreateR(id: ClockidT, notify: ConstPtr): CInt =
-    wasmLibcUnixNtoNeutrinoTimerCreateR(unixNtoNeutrinoNapiAddon, id, notify.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoTimerCreateR(unixNtoNeutrinoNapiAddon, id.toInt(), notify.rawAddress.toString()).toCInt()
 
 public actual fun timerDestroy(id: TimerT): CInt =
-    wasmLibcUnixNtoNeutrinoTimerDestroy(unixNtoNeutrinoNapiAddon, id)
+    wasmLibcUnixNtoNeutrinoTimerDestroy(unixNtoNeutrinoNapiAddon, id.toInt()).toCInt()
 
 public actual fun timerDestroyR(id: TimerT): CInt =
-    wasmLibcUnixNtoNeutrinoTimerDestroyR(unixNtoNeutrinoNapiAddon, id)
+    wasmLibcUnixNtoNeutrinoTimerDestroyR(unixNtoNeutrinoNapiAddon, id.toInt()).toCInt()
 
 public actual fun timerSettime(id: TimerT, flags: CInt, itime: ConstPtr, oitime: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoTimerSettime(unixNtoNeutrinoNapiAddon, id, flags, itime.rawAddress.toString(), oitime.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoTimerSettime(unixNtoNeutrinoNapiAddon, id.toInt(), flags.toInt(), itime.rawAddress.toString(), oitime.rawAddress.toString()).toCInt()
 
 public actual fun timerSettimeR(id: TimerT, flags: CInt, itime: ConstPtr, oitime: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoTimerSettimeR(unixNtoNeutrinoNapiAddon, id, flags, itime.rawAddress.toString(), oitime.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoTimerSettimeR(unixNtoNeutrinoNapiAddon, id.toInt(), flags.toInt(), itime.rawAddress.toString(), oitime.rawAddress.toString()).toCInt()
 
 public actual fun timerInfo(pid: PidT, id: TimerT, flags: CInt, info: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoTimerInfo(unixNtoNeutrinoNapiAddon, pid, id, flags, info.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoTimerInfo(unixNtoNeutrinoNapiAddon, pid, id.toInt(), flags.toInt(), info.rawAddress.toString()).toCInt()
 
 public actual fun timerInfoR(pid: PidT, id: TimerT, flags: CInt, info: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoTimerInfoR(unixNtoNeutrinoNapiAddon, pid, id, flags, info.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoTimerInfoR(unixNtoNeutrinoNapiAddon, pid, id.toInt(), flags.toInt(), info.rawAddress.toString()).toCInt()
 
 public actual fun timerAlarm(id: ClockidT, itime: ConstPtr, otime: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoTimerAlarm(unixNtoNeutrinoNapiAddon, id, itime.rawAddress.toString(), otime.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoTimerAlarm(unixNtoNeutrinoNapiAddon, id.toInt(), itime.rawAddress.toString(), otime.rawAddress.toString()).toCInt()
 
 public actual fun timerAlarmR(id: ClockidT, itime: ConstPtr, otime: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoTimerAlarmR(unixNtoNeutrinoNapiAddon, id, itime.rawAddress.toString(), otime.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoTimerAlarmR(unixNtoNeutrinoNapiAddon, id.toInt(), itime.rawAddress.toString(), otime.rawAddress.toString()).toCInt()
 
 public actual fun timerTimeout(id: ClockidT, flags: CInt, notify: ConstPtr, ntime: ConstPtr, otime: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoTimerTimeout(unixNtoNeutrinoNapiAddon, id, flags, notify.rawAddress.toString(), ntime.rawAddress.toString(), otime.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoTimerTimeout(unixNtoNeutrinoNapiAddon, id.toInt(), flags.toInt(), notify.rawAddress.toString(), ntime.rawAddress.toString(), otime.rawAddress.toString()).toCInt()
 
 public actual fun timerTimeoutR(id: ClockidT, flags: CInt, notify: ConstPtr, ntime: ConstPtr, otime: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoTimerTimeoutR(unixNtoNeutrinoNapiAddon, id, flags, notify.rawAddress.toString(), ntime.rawAddress.toString(), otime.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoTimerTimeoutR(unixNtoNeutrinoNapiAddon, id.toInt(), flags.toInt(), notify.rawAddress.toString(), ntime.rawAddress.toString(), otime.rawAddress.toString()).toCInt()
 
 public actual fun syncTypeCreate(type: CUint, sync: MutPtr, attr: ConstPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSyncTypeCreate(unixNtoNeutrinoNapiAddon, type.toInt(), sync.rawAddress.toString(), attr.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSyncTypeCreate(unixNtoNeutrinoNapiAddon, type.toInt(), sync.rawAddress.toString(), attr.rawAddress.toString()).toCInt()
 
 public actual fun syncTypeCreateR(type: CUint, sync: MutPtr, attr: ConstPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSyncTypeCreateR(unixNtoNeutrinoNapiAddon, type.toInt(), sync.rawAddress.toString(), attr.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSyncTypeCreateR(unixNtoNeutrinoNapiAddon, type.toInt(), sync.rawAddress.toString(), attr.rawAddress.toString()).toCInt()
 
 public actual fun syncDestroy(sync: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSyncDestroy(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSyncDestroy(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString()).toCInt()
 
 public actual fun syncDestroyR(sync: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSyncDestroyR(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSyncDestroyR(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString()).toCInt()
 
 public actual fun syncCtl(cmd: CInt, sync: MutPtr, data: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSyncCtl(unixNtoNeutrinoNapiAddon, cmd, sync.rawAddress.toString(), data.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSyncCtl(unixNtoNeutrinoNapiAddon, cmd.toInt(), sync.rawAddress.toString(), data.rawAddress.toString()).toCInt()
 
 public actual fun syncCtlR(cmd: CInt, sync: MutPtr, data: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSyncCtlR(unixNtoNeutrinoNapiAddon, cmd, sync.rawAddress.toString(), data.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSyncCtlR(unixNtoNeutrinoNapiAddon, cmd.toInt(), sync.rawAddress.toString(), data.rawAddress.toString()).toCInt()
 
 public actual fun syncMutexEvent(sync: MutPtr, event: ConstPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSyncMutexEvent(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString(), event.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSyncMutexEvent(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString(), event.rawAddress.toString()).toCInt()
 
 public actual fun syncMutexEventR(sync: MutPtr, event: ConstPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSyncMutexEventR(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString(), event.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSyncMutexEventR(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString(), event.rawAddress.toString()).toCInt()
 
 public actual fun syncMutexLock(sync: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSyncMutexLock(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSyncMutexLock(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString()).toCInt()
 
 public actual fun syncMutexLockR(sync: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSyncMutexLockR(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSyncMutexLockR(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString()).toCInt()
 
 public actual fun syncMutexUnlock(sync: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSyncMutexUnlock(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSyncMutexUnlock(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString()).toCInt()
 
 public actual fun syncMutexUnlockR(sync: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSyncMutexUnlockR(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSyncMutexUnlockR(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString()).toCInt()
 
 public actual fun syncMutexRevive(sync: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSyncMutexRevive(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSyncMutexRevive(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString()).toCInt()
 
 public actual fun syncMutexReviveR(sync: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSyncMutexReviveR(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSyncMutexReviveR(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString()).toCInt()
 
 public actual fun syncCondvarWait(sync: MutPtr, mutex: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSyncCondvarWait(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString(), mutex.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSyncCondvarWait(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString(), mutex.rawAddress.toString()).toCInt()
 
 public actual fun syncCondvarWaitR(sync: MutPtr, mutex: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSyncCondvarWaitR(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString(), mutex.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSyncCondvarWaitR(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString(), mutex.rawAddress.toString()).toCInt()
 
 public actual fun syncCondvarSignal(sync: MutPtr, all: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoSyncCondvarSignal(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString(), all)
+    wasmLibcUnixNtoNeutrinoSyncCondvarSignal(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString(), all.toInt()).toCInt()
 
 public actual fun syncCondvarSignalR(sync: MutPtr, all: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoSyncCondvarSignalR(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString(), all)
+    wasmLibcUnixNtoNeutrinoSyncCondvarSignalR(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString(), all.toInt()).toCInt()
 
 public actual fun syncSemPost(sync: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSyncSemPost(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSyncSemPost(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString()).toCInt()
 
 public actual fun syncSemPostR(sync: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoSyncSemPostR(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoSyncSemPostR(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString()).toCInt()
 
 public actual fun syncSemWait(sync: MutPtr, tryto: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoSyncSemWait(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString(), tryto)
+    wasmLibcUnixNtoNeutrinoSyncSemWait(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString(), tryto.toInt()).toCInt()
 
 public actual fun syncSemWaitR(sync: MutPtr, tryto: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoSyncSemWaitR(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString(), tryto)
+    wasmLibcUnixNtoNeutrinoSyncSemWaitR(unixNtoNeutrinoNapiAddon, sync.rawAddress.toString(), tryto.toInt()).toCInt()
 
 public actual fun clockTime(id: ClockidT, new: ConstPtr, old: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoClockTime(unixNtoNeutrinoNapiAddon, id, new.rawAddress.toString(), old.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoClockTime(unixNtoNeutrinoNapiAddon, id.toInt(), new.rawAddress.toString(), old.rawAddress.toString()).toCInt()
 
 public actual fun clockTimeR(id: ClockidT, new: ConstPtr, old: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoClockTimeR(unixNtoNeutrinoNapiAddon, id, new.rawAddress.toString(), old.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoClockTimeR(unixNtoNeutrinoNapiAddon, id.toInt(), new.rawAddress.toString(), old.rawAddress.toString()).toCInt()
 
 public actual fun clockAdjust(id: ClockidT, new: ConstPtr, old: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoClockAdjust(unixNtoNeutrinoNapiAddon, id, new.rawAddress.toString(), old.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoClockAdjust(unixNtoNeutrinoNapiAddon, id.toInt(), new.rawAddress.toString(), old.rawAddress.toString()).toCInt()
 
 public actual fun clockAdjustR(id: ClockidT, new: ConstPtr, old: MutPtr): CInt =
-    wasmLibcUnixNtoNeutrinoClockAdjustR(unixNtoNeutrinoNapiAddon, id, new.rawAddress.toString(), old.rawAddress.toString())
+    wasmLibcUnixNtoNeutrinoClockAdjustR(unixNtoNeutrinoNapiAddon, id.toInt(), new.rawAddress.toString(), old.rawAddress.toString()).toCInt()
 
 public actual fun clockPeriod(id: ClockidT, new: ConstPtr, old: MutPtr, reserved: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoClockPeriod(unixNtoNeutrinoNapiAddon, id, new.rawAddress.toString(), old.rawAddress.toString(), reserved)
+    wasmLibcUnixNtoNeutrinoClockPeriod(unixNtoNeutrinoNapiAddon, id.toInt(), new.rawAddress.toString(), old.rawAddress.toString(), reserved.toInt()).toCInt()
 
 public actual fun clockPeriodR(id: ClockidT, new: ConstPtr, old: MutPtr, reserved: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoClockPeriodR(unixNtoNeutrinoNapiAddon, id, new.rawAddress.toString(), old.rawAddress.toString(), reserved)
+    wasmLibcUnixNtoNeutrinoClockPeriodR(unixNtoNeutrinoNapiAddon, id.toInt(), new.rawAddress.toString(), old.rawAddress.toString(), reserved.toInt()).toCInt()
 
 public actual fun clockId(pid: PidT, tid: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoClockId(unixNtoNeutrinoNapiAddon, pid, tid)
+    wasmLibcUnixNtoNeutrinoClockId(unixNtoNeutrinoNapiAddon, pid, tid.toInt()).toCInt()
 
 public actual fun clockIdR(pid: PidT, tid: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoClockIdR(unixNtoNeutrinoNapiAddon, pid, tid)
+    wasmLibcUnixNtoNeutrinoClockIdR(unixNtoNeutrinoNapiAddon, pid, tid.toInt()).toCInt()
 
 public actual fun interruptMask(intr: CInt, id: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoInterruptMask(unixNtoNeutrinoNapiAddon, intr, id)
+    wasmLibcUnixNtoNeutrinoInterruptMask(unixNtoNeutrinoNapiAddon, intr.toInt(), id.toInt()).toCInt()
 
 public actual fun interruptUnmask(intr: CInt, id: CInt): CInt =
-    wasmLibcUnixNtoNeutrinoInterruptUnmask(unixNtoNeutrinoNapiAddon, intr, id)
+    wasmLibcUnixNtoNeutrinoInterruptUnmask(unixNtoNeutrinoNapiAddon, intr.toInt(), id.toInt()).toCInt()

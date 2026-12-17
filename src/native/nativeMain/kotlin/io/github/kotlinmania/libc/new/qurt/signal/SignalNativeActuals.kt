@@ -21,56 +21,59 @@ import io.github.kotlinmania.libc.new.qurt.signal.cinterop.libcNewQurtSignalSigp
 import io.github.kotlinmania.libc.new.qurt.signal.cinterop.libcNewQurtSignalSigsuspend
 import io.github.kotlinmania.libc.new.qurt.signal.cinterop.libcNewQurtSignalSigtimedwait
 import io.github.kotlinmania.libc.new.qurt.signal.cinterop.libcNewQurtSignalSigwait
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toUsize
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 
 public actual fun signal(sig: CInt, handler: SighandlerT): SighandlerT =
-    libcNewQurtSignalSignal(sig, handler)
+    libcNewQurtSignalSignal(sig.toInt(), handler.toULong()).toUsize()
 
 public actual fun kill(pid: PidT, sig: CInt): CInt =
-    libcNewQurtSignalKill(pid, sig)
+    libcNewQurtSignalKill(pid.toInt(), sig.toInt()).toCInt()
 
 public actual fun raise(sig: CInt): CInt =
-    libcNewQurtSignalRaise(sig)
+    libcNewQurtSignalRaise(sig.toInt()).toCInt()
 
 public actual fun alarm(seconds: CUint): CUint =
-    libcNewQurtSignalAlarm(seconds)
+    libcNewQurtSignalAlarm(seconds.toUInt()).toCUint()
 
 public actual fun pause(): CInt =
-    libcNewQurtSignalPause()
+    libcNewQurtSignalPause().toCInt()
 
 public actual fun sigemptyset(set: MutPtr): CInt =
-    libcNewQurtSignalSigemptyset(set.rawAddress.toCPointer<ByteVar>())
+    libcNewQurtSignalSigemptyset(set.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun sigfillset(set: MutPtr): CInt =
-    libcNewQurtSignalSigfillset(set.rawAddress.toCPointer<ByteVar>())
+    libcNewQurtSignalSigfillset(set.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun sigaddset(set: MutPtr, signum: CInt): CInt =
-    libcNewQurtSignalSigaddset(set.rawAddress.toCPointer<ByteVar>(), signum)
+    libcNewQurtSignalSigaddset(set.rawAddress.toCPointer<ByteVar>(), signum.toInt()).toCInt()
 
 public actual fun sigdelset(set: MutPtr, signum: CInt): CInt =
-    libcNewQurtSignalSigdelset(set.rawAddress.toCPointer<ByteVar>(), signum)
+    libcNewQurtSignalSigdelset(set.rawAddress.toCPointer<ByteVar>(), signum.toInt()).toCInt()
 
 public actual fun sigismember(set: ConstPtr, signum: CInt): CInt =
-    libcNewQurtSignalSigismember(set.rawAddress.toCPointer<ByteVar>(), signum)
+    libcNewQurtSignalSigismember(set.rawAddress.toCPointer<ByteVar>(), signum.toInt()).toCInt()
 
 public actual fun sigprocmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    libcNewQurtSignalSigprocmask(how, set.rawAddress.toCPointer<ByteVar>(), oldset.rawAddress.toCPointer<ByteVar>())
+    libcNewQurtSignalSigprocmask(how.toInt(), set.rawAddress.toCPointer<ByteVar>(), oldset.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun sigpending(set: MutPtr): CInt =
-    libcNewQurtSignalSigpending(set.rawAddress.toCPointer<ByteVar>())
+    libcNewQurtSignalSigpending(set.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun sigsuspend(mask: ConstPtr): CInt =
-    libcNewQurtSignalSigsuspend(mask.rawAddress.toCPointer<ByteVar>())
+    libcNewQurtSignalSigsuspend(mask.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
-    libcNewQurtSignalSigwait(set.rawAddress.toCPointer<ByteVar>(), sig.rawAddress.toCPointer<ByteVar>())
+    libcNewQurtSignalSigwait(set.rawAddress.toCPointer<ByteVar>(), sig.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun sigaction(sig: CInt, act: ConstPtr, oact: MutPtr): CInt =
-    libcNewQurtSignalSigaction(sig, act.rawAddress.toCPointer<ByteVar>(), oact.rawAddress.toCPointer<ByteVar>())
+    libcNewQurtSignalSigaction(sig.toInt(), act.rawAddress.toCPointer<ByteVar>(), oact.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun sigtimedwait(set: ConstPtr, info: MutPtr, timeout: ConstPtr): CInt =
-    libcNewQurtSignalSigtimedwait(set.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>())
+    libcNewQurtSignalSigtimedwait(set.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>()).toCInt()

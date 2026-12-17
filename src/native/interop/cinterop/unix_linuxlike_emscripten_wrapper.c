@@ -81,7 +81,7 @@ int32_t libcUnixLinuxlikeEmscriptenSetrlimit(int32_t resource, void* rlim) {
 }
 
 int32_t libcUnixLinuxlikeEmscriptenStrerrorR(int32_t errnum, char* buf, uint64_t buflen) {
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -113,7 +113,7 @@ int32_t libcUnixLinuxlikeEmscriptenAbs(int32_t i) {
 }
 
 int64_t libcUnixLinuxlikeEmscriptenLabs(int64_t i) {
-    typedef int64_t (*km_fn_t)(int64_t);
+    typedef long (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -355,7 +355,7 @@ int32_t libcUnixLinuxlikeEmscriptenPosixFallocate(int32_t fd, int64_t offset, in
 }
 
 int64_t libcUnixLinuxlikeEmscriptenPwritev(int32_t fd, void* iov, int32_t iovcnt, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -383,7 +383,7 @@ int64_t libcUnixLinuxlikeEmscriptenPwritev(int32_t fd, void* iov, int32_t iovcnt
 }
 
 int64_t libcUnixLinuxlikeEmscriptenPreadv(int32_t fd, void* iov, int32_t iovcnt, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -579,7 +579,7 @@ int32_t libcUnixLinuxlikeEmscriptenMkfifoat(int32_t dirfd, const char* pathname,
 }
 
 void* libcUnixLinuxlikeEmscriptenMremap(void* addr, uint64_t len, uint64_t newLen, int32_t flags, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef void* (*km_fn_t)(void*, uint64_t, uint64_t, int32_t, ...);
+    typedef void* (*km_fn_t)(void*, size_t, size_t, int32_t, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -669,7 +669,7 @@ void libcUnixLinuxlikeEmscriptenGlobfree(void* pglob) {
 }
 
 int32_t libcUnixLinuxlikeEmscriptenPosixMadvise(void* addr, uint64_t len, int32_t advice) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -725,7 +725,7 @@ int32_t libcUnixLinuxlikeEmscriptenShmUnlink(const char* name) {
 }
 
 void libcUnixLinuxlikeEmscriptenSeekdir(void* dirp, int64_t loc) {
-    typedef void (*km_fn_t)(void*, int64_t);
+    typedef void (*km_fn_t)(void*, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -753,7 +753,7 @@ void libcUnixLinuxlikeEmscriptenSeekdir(void* dirp, int64_t loc) {
 }
 
 int64_t libcUnixLinuxlikeEmscriptenTelldir(void* dirp) {
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -781,7 +781,7 @@ int64_t libcUnixLinuxlikeEmscriptenTelldir(void* dirp) {
 }
 
 int32_t libcUnixLinuxlikeEmscriptenMadvise(void* addr, uint64_t len, int32_t advice) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1055,7 +1055,7 @@ int32_t libcUnixLinuxlikeEmscriptenSetpriority(int32_t which, uint32_t who, int3
 }
 
 int32_t libcUnixLinuxlikeEmscriptenGetentropy(void* buf, uint64_t buflen) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1139,7 +1139,7 @@ void* libcUnixLinuxlikeEmscriptenGetgrnam(const char* name) {
 }
 
 int32_t libcUnixLinuxlikeEmscriptenGetgrnamR(const char* name, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1167,7 +1167,7 @@ int32_t libcUnixLinuxlikeEmscriptenGetgrnamR(const char* name, void* grp, char* 
 }
 
 int32_t libcUnixLinuxlikeEmscriptenGetgrgidR(uint32_t gid, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

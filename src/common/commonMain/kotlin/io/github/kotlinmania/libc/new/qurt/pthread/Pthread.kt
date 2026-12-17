@@ -11,57 +11,60 @@ import io.github.kotlinmania.libc.new.qurt.PthreadOnceT
 import io.github.kotlinmania.libc.new.qurt.PthreadT
 import io.github.kotlinmania.libc.new.qurt.SizeT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toUsize
 
 // Header: `pthread.h`
 //
 // QuRT provides a subset of POSIX pthread functionality optimized for real-time systems.
 
 // Thread creation attributes
-public val PTHREAD_CREATE_JOINABLE: CInt = 0
+public val PTHREAD_CREATE_JOINABLE: CInt = 0.toCInt()
 
-public val PTHREAD_CREATE_DETACHED: CInt = 1
+public val PTHREAD_CREATE_DETACHED: CInt = 1.toCInt()
 
 // Mutex types
-public val PTHREAD_MUTEX_NORMAL: CInt = 0
+public val PTHREAD_MUTEX_NORMAL: CInt = 0.toCInt()
 
-public val PTHREAD_MUTEX_RECURSIVE: CInt = 1
+public val PTHREAD_MUTEX_RECURSIVE: CInt = 1.toCInt()
 
-public val PTHREAD_MUTEX_ERRORCHECK: CInt = 2
+public val PTHREAD_MUTEX_ERRORCHECK: CInt = 2.toCInt()
 
 public val PTHREAD_MUTEX_DEFAULT: CInt = PTHREAD_MUTEX_NORMAL
 
 // Mutex protocol
-public val PTHREAD_PRIO_NONE: CInt = 0
+public val PTHREAD_PRIO_NONE: CInt = 0.toCInt()
 
-public val PTHREAD_PRIO_INHERIT: CInt = 1
+public val PTHREAD_PRIO_INHERIT: CInt = 1.toCInt()
 
-public val PTHREAD_PRIO_PROTECT: CInt = 2
+public val PTHREAD_PRIO_PROTECT: CInt = 2.toCInt()
 
 // Thread priority constants
-public val PTHREAD_MIN_PRIORITY: CInt = 0
+public val PTHREAD_MIN_PRIORITY: CInt = 0.toCInt()
 
-public val PTHREAD_MAX_PRIORITY: CInt = 255
+public val PTHREAD_MAX_PRIORITY: CInt = 255.toCInt()
 
 // Initializer constants
-public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT = 0xFFFFFFFFu
+public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT = 0xFFFFFFFFu.toCUint()
 
-public val PTHREAD_COND_INITIALIZER: PthreadCondT = 0xFFFFFFFFu
+public val PTHREAD_COND_INITIALIZER: PthreadCondT = 0xFFFFFFFFu.toCUint()
 
-public val PTHREAD_ONCE_INIT: PthreadOnceT = 0
+public val PTHREAD_ONCE_INIT: PthreadOnceT = 0.toCInt()
 
 // Stack size
-public val PTHREAD_STACK_MIN: SizeT = 8192uL
+public val PTHREAD_STACK_MIN: SizeT = 8192u.toUsize()
 
 // Additional pthread types and attributes
-public val PTHREAD_SCOPE_SYSTEM: CInt = 0
+public val PTHREAD_SCOPE_SYSTEM: CInt = 0.toCInt()
 
-public val PTHREAD_SCOPE_PROCESS: CInt = 1
+public val PTHREAD_SCOPE_PROCESS: CInt = 1.toCInt()
 
-public val PTHREAD_INHERIT_SCHED: CInt = 0
+public val PTHREAD_INHERIT_SCHED: CInt = 0.toCInt()
 
-public val PTHREAD_EXPLICIT_SCHED: CInt = 1
+public val PTHREAD_EXPLICIT_SCHED: CInt = 1.toCInt()
 
 // Thread management
 public expect fun pthreadCreate(thread: MutPtr, attr: ConstPtr, startRoutine: CFnPtr, arg: MutPtr): CInt

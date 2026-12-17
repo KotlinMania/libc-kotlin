@@ -9,11 +9,16 @@ import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCDouble
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
 
-@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
+@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} try { var nested = req('@kotlinmania/libc-native-bindings/node-libc/index.js'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = nested; return nested; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
 private external fun loadUnixHaikuNativeNapiAddon(): JsAny?
 
 private val unixHaikuNativeNapiAddon: JsAny? = loadUnixHaikuNativeNapiAddon()
@@ -396,7 +401,7 @@ private external fun wasmLibcUnixHaikuNativeFindDirectory(addon: JsAny?, p0: Int
 @JsFun("(addon, p0, p1, p2) => addon.libcUnixHaikuNativeGetCpuid(p0, p1, p2)")
 private external fun wasmLibcUnixHaikuNativeGetCpuid(addon: JsAny?, p0: String, p1: Int, p2: Int): Int
 
-public actual fun createArea(name: ConstPtr, startAddress: MutPtr, addressSpec: UInt, size: ULong, lock: UInt, protection: UInt): AreaId =
+public actual fun createArea(name: ConstPtr, startAddress: MutPtr, addressSpec: UInt, size: Usize, lock: UInt, protection: UInt): AreaId =
     wasmLibcUnixHaikuNativeCreateArea(unixHaikuNativeNapiAddon, name.rawAddress.toString(), startAddress.rawAddress.toString(), addressSpec.toInt(), size.toLong().toString(), lock.toInt(), protection.toInt())
 
 public actual fun cloneArea(name: ConstPtr, destAddress: MutPtr, addressSpec: UInt, protection: UInt, source: AreaId): AreaId =
@@ -411,16 +416,16 @@ public actual fun areaFor(address: MutPtr): AreaId =
 public actual fun deleteArea(id: AreaId): StatusT =
     wasmLibcUnixHaikuNativeDeleteArea(unixHaikuNativeNapiAddon, id)
 
-public actual fun resizeArea(id: AreaId, newSize: ULong): StatusT =
+public actual fun resizeArea(id: AreaId, newSize: Usize): StatusT =
     wasmLibcUnixHaikuNativeResizeArea(unixHaikuNativeNapiAddon, id, newSize.toLong().toString())
 
 public actual fun setAreaProtection(id: AreaId, newProtection: UInt): StatusT =
     wasmLibcUnixHaikuNativeSetAreaProtection(unixHaikuNativeNapiAddon, id, newProtection.toInt())
 
-public actual fun externGetAreaInfo(id: AreaId, areaInfo: MutPtr, size: ULong): StatusT =
+public actual fun externGetAreaInfo(id: AreaId, areaInfo: MutPtr, size: Usize): StatusT =
     wasmLibcUnixHaikuNativeExternGetAreaInfo(unixHaikuNativeNapiAddon, id, areaInfo.rawAddress.toString(), size.toLong().toString())
 
-public actual fun externGetNextAreaInfo(team: TeamId, cookie: MutPtr, areaInfo: MutPtr, size: ULong): StatusT =
+public actual fun externGetNextAreaInfo(team: TeamId, cookie: MutPtr, areaInfo: MutPtr, size: Usize): StatusT =
     wasmLibcUnixHaikuNativeExternGetNextAreaInfo(unixHaikuNativeNapiAddon, team, cookie.rawAddress.toString(), areaInfo.rawAddress.toString(), size.toLong().toString())
 
 public actual fun createPort(capacity: Int, name: ConstPtr): PortId =
@@ -430,10 +435,10 @@ public actual fun findPort(name: ConstPtr): PortId =
     wasmLibcUnixHaikuNativeFindPort(unixHaikuNativeNapiAddon, name.rawAddress.toString())
 
 public actual fun readPort(port: PortId, code: MutPtr, buffer: MutPtr, bufferSize: SizeT): SsizeT =
-    wasmLibcUnixHaikuNativeReadPort(unixHaikuNativeNapiAddon, port, code.rawAddress.toString(), buffer.rawAddress.toString(), bufferSize.toLong().toString()).toLong()
+    wasmLibcUnixHaikuNativeReadPort(unixHaikuNativeNapiAddon, port, code.rawAddress.toString(), buffer.rawAddress.toString(), bufferSize.toLong().toString()).toLong().toIsize()
 
 public actual fun readPortEtc(port: PortId, code: MutPtr, buffer: MutPtr, bufferSize: SizeT, flags: UInt, timeout: BigtimeT): SsizeT =
-    wasmLibcUnixHaikuNativeReadPortEtc(unixHaikuNativeNapiAddon, port, code.rawAddress.toString(), buffer.rawAddress.toString(), bufferSize.toLong().toString(), flags.toInt(), timeout.toString()).toLong()
+    wasmLibcUnixHaikuNativeReadPortEtc(unixHaikuNativeNapiAddon, port, code.rawAddress.toString(), buffer.rawAddress.toString(), bufferSize.toLong().toString(), flags.toInt(), timeout.toString()).toLong().toIsize()
 
 public actual fun writePort(port: PortId, code: Int, buffer: ConstPtr, bufferSize: SizeT): StatusT =
     wasmLibcUnixHaikuNativeWritePort(unixHaikuNativeNapiAddon, port, code, buffer.rawAddress.toString(), bufferSize.toLong().toString())
@@ -448,13 +453,13 @@ public actual fun deletePort(port: PortId): StatusT =
     wasmLibcUnixHaikuNativeDeletePort(unixHaikuNativeNapiAddon, port)
 
 public actual fun portBufferSize(port: PortId): SsizeT =
-    wasmLibcUnixHaikuNativePortBufferSize(unixHaikuNativeNapiAddon, port).toLong()
+    wasmLibcUnixHaikuNativePortBufferSize(unixHaikuNativeNapiAddon, port).toLong().toIsize()
 
 public actual fun portBufferSizeEtc(port: PortId, flags: UInt, timeout: BigtimeT): SsizeT =
-    wasmLibcUnixHaikuNativePortBufferSizeEtc(unixHaikuNativeNapiAddon, port, flags.toInt(), timeout.toString()).toLong()
+    wasmLibcUnixHaikuNativePortBufferSizeEtc(unixHaikuNativeNapiAddon, port, flags.toInt(), timeout.toString()).toLong().toIsize()
 
 public actual fun portCount(port: PortId): SsizeT =
-    wasmLibcUnixHaikuNativePortCount(unixHaikuNativeNapiAddon, port).toLong()
+    wasmLibcUnixHaikuNativePortCount(unixHaikuNativeNapiAddon, port).toLong().toIsize()
 
 public actual fun setPortOwner(port: PortId, team: TeamId): StatusT =
     wasmLibcUnixHaikuNativeSetPortOwner(unixHaikuNativeNapiAddon, port, team)
@@ -569,10 +574,10 @@ public actual fun snooze(amount: BigtimeT): StatusT =
     wasmLibcUnixHaikuNativeSnooze(unixHaikuNativeNapiAddon, amount.toString())
 
 public actual fun snoozeEtc(amount: BigtimeT, timeBase: CInt, flags: UInt): StatusT =
-    wasmLibcUnixHaikuNativeSnoozeEtc(unixHaikuNativeNapiAddon, amount.toString(), timeBase, flags.toInt())
+    wasmLibcUnixHaikuNativeSnoozeEtc(unixHaikuNativeNapiAddon, amount.toString(), timeBase.toInt(), flags.toInt())
 
 public actual fun snoozeUntil(time: BigtimeT, timeBase: CInt): StatusT =
-    wasmLibcUnixHaikuNativeSnoozeUntil(unixHaikuNativeNapiAddon, time.toString(), timeBase)
+    wasmLibcUnixHaikuNativeSnoozeUntil(unixHaikuNativeNapiAddon, time.toString(), timeBase.toInt())
 
 public actual fun externGetThreadInfo(id: ThreadId, info: MutPtr, size: SizeT): StatusT =
     wasmLibcUnixHaikuNativeExternGetThreadInfo(unixHaikuNativeNapiAddon, id, info.rawAddress.toString(), size.toLong().toString())
@@ -587,7 +592,7 @@ public actual fun externGetTeamUsageInfo(team: TeamId, who: Int, info: MutPtr, s
     wasmLibcUnixHaikuNativeExternGetTeamUsageInfo(unixHaikuNativeNapiAddon, team, who, info.rawAddress.toString(), size.toLong().toString())
 
 public actual fun realTimeClock(): CUlong =
-    wasmLibcUnixHaikuNativeRealTimeClock(unixHaikuNativeNapiAddon).toULong()
+    wasmLibcUnixHaikuNativeRealTimeClock(unixHaikuNativeNapiAddon).toULong().toCUlong()
 
 public actual fun setRealTimeClock(secsSinceJan1st1970: CUlong) {
     wasmLibcUnixHaikuNativeSetRealTimeClock(unixHaikuNativeNapiAddon, secsSinceJan1st1970.toLong().toString())
@@ -610,7 +615,7 @@ public actual fun debugger(message: ConstPtr) {
 }
 
 public actual fun disableDebugger(state: CInt): CInt =
-    wasmLibcUnixHaikuNativeDisableDebugger(unixHaikuNativeNapiAddon, state)
+    wasmLibcUnixHaikuNativeDisableDebugger(unixHaikuNativeNapiAddon, state.toInt()).toCInt()
 
 public actual fun getSystemInfo(info: MutPtr): StatusT =
     wasmLibcUnixHaikuNativeGetSystemInfo(unixHaikuNativeNapiAddon, info.rawAddress.toString())
@@ -625,41 +630,41 @@ public actual fun isComputerOn(): Int =
     wasmLibcUnixHaikuNativeIsComputerOn(unixHaikuNativeNapiAddon)
 
 public actual fun isComputerOnFire(): CDouble =
-    wasmLibcUnixHaikuNativeIsComputerOnFire(unixHaikuNativeNapiAddon)
+    wasmLibcUnixHaikuNativeIsComputerOnFire(unixHaikuNativeNapiAddon).toCDouble()
 
 public actual fun sendSignal(threadID: ThreadId, signal: CUint): CInt =
-    wasmLibcUnixHaikuNativeSendSignal(unixHaikuNativeNapiAddon, threadID, signal.toInt())
+    wasmLibcUnixHaikuNativeSendSignal(unixHaikuNativeNapiAddon, threadID, signal.toInt()).toCInt()
 
 public actual fun setSignalStack(base: MutPtr, size: SizeT) {
     wasmLibcUnixHaikuNativeSetSignalStack(unixHaikuNativeNapiAddon, base.rawAddress.toString(), size.toLong().toString())
 }
 
 public actual fun waitForObjects(infos: MutPtr, numInfos: CInt): SsizeT =
-    wasmLibcUnixHaikuNativeWaitForObjects(unixHaikuNativeNapiAddon, infos.rawAddress.toString(), numInfos).toLong()
+    wasmLibcUnixHaikuNativeWaitForObjects(unixHaikuNativeNapiAddon, infos.rawAddress.toString(), numInfos.toInt()).toLong().toIsize()
 
 public actual fun waitForObjectsEtc(infos: MutPtr, numInfos: CInt, flags: UInt, timeout: BigtimeT): SsizeT =
-    wasmLibcUnixHaikuNativeWaitForObjectsEtc(unixHaikuNativeNapiAddon, infos.rawAddress.toString(), numInfos, flags.toInt(), timeout.toString()).toLong()
+    wasmLibcUnixHaikuNativeWaitForObjectsEtc(unixHaikuNativeNapiAddon, infos.rawAddress.toString(), numInfos.toInt(), flags.toInt(), timeout.toString()).toLong().toIsize()
 
 public actual fun fsReadAttr(fd: CInt, attribute: ConstPtr, type: UInt, pos: OffT, buffer: MutPtr, readBytes: SizeT): SsizeT =
-    wasmLibcUnixHaikuNativeFsReadAttr(unixHaikuNativeNapiAddon, fd, attribute.rawAddress.toString(), type.toInt(), pos.toString(), buffer.rawAddress.toString(), readBytes.toLong().toString()).toLong()
+    wasmLibcUnixHaikuNativeFsReadAttr(unixHaikuNativeNapiAddon, fd.toInt(), attribute.rawAddress.toString(), type.toInt(), pos.toString(), buffer.rawAddress.toString(), readBytes.toLong().toString()).toLong().toIsize()
 
 public actual fun fsWriteAttr(fd: CInt, attribute: ConstPtr, type: UInt, pos: OffT, buffer: ConstPtr, writeBytes: SizeT): SsizeT =
-    wasmLibcUnixHaikuNativeFsWriteAttr(unixHaikuNativeNapiAddon, fd, attribute.rawAddress.toString(), type.toInt(), pos.toString(), buffer.rawAddress.toString(), writeBytes.toLong().toString()).toLong()
+    wasmLibcUnixHaikuNativeFsWriteAttr(unixHaikuNativeNapiAddon, fd.toInt(), attribute.rawAddress.toString(), type.toInt(), pos.toString(), buffer.rawAddress.toString(), writeBytes.toLong().toString()).toLong().toIsize()
 
 public actual fun fsRemoveAttr(fd: CInt, attribute: ConstPtr): CInt =
-    wasmLibcUnixHaikuNativeFsRemoveAttr(unixHaikuNativeNapiAddon, fd, attribute.rawAddress.toString())
+    wasmLibcUnixHaikuNativeFsRemoveAttr(unixHaikuNativeNapiAddon, fd.toInt(), attribute.rawAddress.toString()).toCInt()
 
 public actual fun fsStatAttr(fd: CInt, attribute: ConstPtr, attrInfo: MutPtr): CInt =
-    wasmLibcUnixHaikuNativeFsStatAttr(unixHaikuNativeNapiAddon, fd, attribute.rawAddress.toString(), attrInfo.rawAddress.toString())
+    wasmLibcUnixHaikuNativeFsStatAttr(unixHaikuNativeNapiAddon, fd.toInt(), attribute.rawAddress.toString(), attrInfo.rawAddress.toString()).toCInt()
 
 public actual fun fsOpenAttr(path: ConstPtr, attribute: ConstPtr, type: UInt, openMode: CInt): CInt =
-    wasmLibcUnixHaikuNativeFsOpenAttr(unixHaikuNativeNapiAddon, path.rawAddress.toString(), attribute.rawAddress.toString(), type.toInt(), openMode)
+    wasmLibcUnixHaikuNativeFsOpenAttr(unixHaikuNativeNapiAddon, path.rawAddress.toString(), attribute.rawAddress.toString(), type.toInt(), openMode.toInt()).toCInt()
 
 public actual fun fsFopenAttr(fd: CInt, attribute: ConstPtr, type: UInt, openMode: CInt): CInt =
-    wasmLibcUnixHaikuNativeFsFopenAttr(unixHaikuNativeNapiAddon, fd, attribute.rawAddress.toString(), type.toInt(), openMode)
+    wasmLibcUnixHaikuNativeFsFopenAttr(unixHaikuNativeNapiAddon, fd.toInt(), attribute.rawAddress.toString(), type.toInt(), openMode.toInt()).toCInt()
 
 public actual fun fsCloseAttr(fd: CInt): CInt =
-    wasmLibcUnixHaikuNativeFsCloseAttr(unixHaikuNativeNapiAddon, fd)
+    wasmLibcUnixHaikuNativeFsCloseAttr(unixHaikuNativeNapiAddon, fd.toInt()).toCInt()
 
 public actual fun fsOpenAttrDir(path: ConstPtr): MutPtr =
     MutPtr(wasmLibcUnixHaikuNativeFsOpenAttrDir(unixHaikuNativeNapiAddon, path.rawAddress.toString()).toLong())
@@ -668,10 +673,10 @@ public actual fun fsLopenAttrDir(path: ConstPtr): MutPtr =
     MutPtr(wasmLibcUnixHaikuNativeFsLopenAttrDir(unixHaikuNativeNapiAddon, path.rawAddress.toString()).toLong())
 
 public actual fun fsFopenAttrDir(fd: CInt): MutPtr =
-    MutPtr(wasmLibcUnixHaikuNativeFsFopenAttrDir(unixHaikuNativeNapiAddon, fd).toLong())
+    MutPtr(wasmLibcUnixHaikuNativeFsFopenAttrDir(unixHaikuNativeNapiAddon, fd.toInt()).toLong())
 
 public actual fun fsCloseAttrDir(dir: MutPtr): CInt =
-    wasmLibcUnixHaikuNativeFsCloseAttrDir(unixHaikuNativeNapiAddon, dir.rawAddress.toString())
+    wasmLibcUnixHaikuNativeFsCloseAttrDir(unixHaikuNativeNapiAddon, dir.rawAddress.toString()).toCInt()
 
 public actual fun fsReadAttrDir(dir: MutPtr): MutPtr =
     MutPtr(wasmLibcUnixHaikuNativeFsReadAttrDir(unixHaikuNativeNapiAddon, dir.rawAddress.toString()).toLong())
@@ -681,19 +686,19 @@ public actual fun fsRewindAttrDir(dir: MutPtr) {
 }
 
 public actual fun fsCreateIndex(device: DevT, name: ConstPtr, type: UInt, flags: UInt): CInt =
-    wasmLibcUnixHaikuNativeFsCreateIndex(unixHaikuNativeNapiAddon, device, name.rawAddress.toString(), type.toInt(), flags.toInt())
+    wasmLibcUnixHaikuNativeFsCreateIndex(unixHaikuNativeNapiAddon, device, name.rawAddress.toString(), type.toInt(), flags.toInt()).toCInt()
 
 public actual fun fsRemoveIndex(device: DevT, name: ConstPtr): CInt =
-    wasmLibcUnixHaikuNativeFsRemoveIndex(unixHaikuNativeNapiAddon, device, name.rawAddress.toString())
+    wasmLibcUnixHaikuNativeFsRemoveIndex(unixHaikuNativeNapiAddon, device, name.rawAddress.toString()).toCInt()
 
 public actual fun fsStatIndex(device: DevT, name: ConstPtr, indexInfo: MutPtr): CInt =
-    wasmLibcUnixHaikuNativeFsStatIndex(unixHaikuNativeNapiAddon, device, name.rawAddress.toString(), indexInfo.rawAddress.toString())
+    wasmLibcUnixHaikuNativeFsStatIndex(unixHaikuNativeNapiAddon, device, name.rawAddress.toString(), indexInfo.rawAddress.toString()).toCInt()
 
 public actual fun fsOpenIndexDir(device: DevT): MutPtr =
     MutPtr(wasmLibcUnixHaikuNativeFsOpenIndexDir(unixHaikuNativeNapiAddon, device).toLong())
 
 public actual fun fsCloseIndexDir(indexDirectory: MutPtr): CInt =
-    wasmLibcUnixHaikuNativeFsCloseIndexDir(unixHaikuNativeNapiAddon, indexDirectory.rawAddress.toString())
+    wasmLibcUnixHaikuNativeFsCloseIndexDir(unixHaikuNativeNapiAddon, indexDirectory.rawAddress.toString()).toCInt()
 
 public actual fun fsReadIndexDir(indexDirectory: MutPtr): MutPtr =
     MutPtr(wasmLibcUnixHaikuNativeFsReadIndexDir(unixHaikuNativeNapiAddon, indexDirectory.rawAddress.toString()).toLong())
@@ -709,7 +714,7 @@ public actual fun nextDev(pos: MutPtr): DevT =
     wasmLibcUnixHaikuNativeNextDev(unixHaikuNativeNapiAddon, pos.rawAddress.toString())
 
 public actual fun fsStatDev(dev: DevT, info: MutPtr): CInt =
-    wasmLibcUnixHaikuNativeFsStatDev(unixHaikuNativeNapiAddon, dev, info.rawAddress.toString())
+    wasmLibcUnixHaikuNativeFsStatDev(unixHaikuNativeNapiAddon, dev, info.rawAddress.toString()).toCInt()
 
 public actual fun fsOpenQuery(device: DevT, query: ConstPtr, flags: UInt): MutPtr =
     MutPtr(wasmLibcUnixHaikuNativeFsOpenQuery(unixHaikuNativeNapiAddon, device, query.rawAddress.toString(), flags.toInt()).toLong())
@@ -718,7 +723,7 @@ public actual fun fsOpenLiveQuery(device: DevT, query: ConstPtr, flags: UInt, po
     MutPtr(wasmLibcUnixHaikuNativeFsOpenLiveQuery(unixHaikuNativeNapiAddon, device, query.rawAddress.toString(), flags.toInt(), port, token).toLong())
 
 public actual fun fsCloseQuery(d: MutPtr): CInt =
-    wasmLibcUnixHaikuNativeFsCloseQuery(unixHaikuNativeNapiAddon, d.rawAddress.toString())
+    wasmLibcUnixHaikuNativeFsCloseQuery(unixHaikuNativeNapiAddon, d.rawAddress.toString()).toCInt()
 
 public actual fun fsReadQuery(d: MutPtr): MutPtr =
     MutPtr(wasmLibcUnixHaikuNativeFsReadQuery(unixHaikuNativeNapiAddon, d.rawAddress.toString()).toLong())
@@ -757,26 +762,26 @@ public actual fun externGetImageInfo(image: ImageId, info: MutPtr, size: SizeT):
 public actual fun externGetNextImageInfo(team: TeamId, cookie: MutPtr, info: MutPtr, size: SizeT): StatusT =
     wasmLibcUnixHaikuNativeExternGetNextImageInfo(unixHaikuNativeNapiAddon, team, cookie.rawAddress.toString(), info.rawAddress.toString(), size.toLong().toString())
 
-public actual fun findPath(codePointer: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, pathBuffer: MutPtr, bufferSize: ULong): StatusT =
-    wasmLibcUnixHaikuNativeFindPath(unixHaikuNativeNapiAddon, codePointer.rawAddress.toString(), baseDirectory, subPath.rawAddress.toString(), pathBuffer.rawAddress.toString(), bufferSize.toLong().toString())
+public actual fun findPath(codePointer: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, pathBuffer: MutPtr, bufferSize: Usize): StatusT =
+    wasmLibcUnixHaikuNativeFindPath(unixHaikuNativeNapiAddon, codePointer.rawAddress.toString(), baseDirectory.toInt(), subPath.rawAddress.toString(), pathBuffer.rawAddress.toString(), bufferSize.toLong().toString())
 
 public actual fun findPathEtc(codePointer: ConstPtr, dependency: ConstPtr, architecture: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, flags: UInt, pathBuffer: MutPtr, bufferSize: SizeT): StatusT =
-    wasmLibcUnixHaikuNativeFindPathEtc(unixHaikuNativeNapiAddon, codePointer.rawAddress.toString(), dependency.rawAddress.toString(), architecture.rawAddress.toString(), baseDirectory, subPath.rawAddress.toString(), flags.toInt(), pathBuffer.rawAddress.toString(), bufferSize.toLong().toString())
+    wasmLibcUnixHaikuNativeFindPathEtc(unixHaikuNativeNapiAddon, codePointer.rawAddress.toString(), dependency.rawAddress.toString(), architecture.rawAddress.toString(), baseDirectory.toInt(), subPath.rawAddress.toString(), flags.toInt(), pathBuffer.rawAddress.toString(), bufferSize.toLong().toString())
 
 public actual fun findPathForPath(path: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, pathBuffer: MutPtr, bufferSize: SizeT): StatusT =
-    wasmLibcUnixHaikuNativeFindPathForPath(unixHaikuNativeNapiAddon, path.rawAddress.toString(), baseDirectory, subPath.rawAddress.toString(), pathBuffer.rawAddress.toString(), bufferSize.toLong().toString())
+    wasmLibcUnixHaikuNativeFindPathForPath(unixHaikuNativeNapiAddon, path.rawAddress.toString(), baseDirectory.toInt(), subPath.rawAddress.toString(), pathBuffer.rawAddress.toString(), bufferSize.toLong().toString())
 
 public actual fun findPathForPathEtc(path: ConstPtr, dependency: ConstPtr, architecture: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, flags: UInt, pathBuffer: MutPtr, bufferSize: SizeT): StatusT =
-    wasmLibcUnixHaikuNativeFindPathForPathEtc(unixHaikuNativeNapiAddon, path.rawAddress.toString(), dependency.rawAddress.toString(), architecture.rawAddress.toString(), baseDirectory, subPath.rawAddress.toString(), flags.toInt(), pathBuffer.rawAddress.toString(), bufferSize.toLong().toString())
+    wasmLibcUnixHaikuNativeFindPathForPathEtc(unixHaikuNativeNapiAddon, path.rawAddress.toString(), dependency.rawAddress.toString(), architecture.rawAddress.toString(), baseDirectory.toInt(), subPath.rawAddress.toString(), flags.toInt(), pathBuffer.rawAddress.toString(), bufferSize.toLong().toString())
 
 public actual fun findPaths(baseDirectory: PathBaseDirectory, subPath: ConstPtr, paths: MutPtr, pathCount: MutPtr): StatusT =
-    wasmLibcUnixHaikuNativeFindPaths(unixHaikuNativeNapiAddon, baseDirectory, subPath.rawAddress.toString(), paths.rawAddress.toString(), pathCount.rawAddress.toString())
+    wasmLibcUnixHaikuNativeFindPaths(unixHaikuNativeNapiAddon, baseDirectory.toInt(), subPath.rawAddress.toString(), paths.rawAddress.toString(), pathCount.rawAddress.toString())
 
 public actual fun findPathsEtc(architecture: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, flags: UInt, paths: MutPtr, pathCount: MutPtr): StatusT =
-    wasmLibcUnixHaikuNativeFindPathsEtc(unixHaikuNativeNapiAddon, architecture.rawAddress.toString(), baseDirectory, subPath.rawAddress.toString(), flags.toInt(), paths.rawAddress.toString(), pathCount.rawAddress.toString())
+    wasmLibcUnixHaikuNativeFindPathsEtc(unixHaikuNativeNapiAddon, architecture.rawAddress.toString(), baseDirectory.toInt(), subPath.rawAddress.toString(), flags.toInt(), paths.rawAddress.toString(), pathCount.rawAddress.toString())
 
 public actual fun findDirectory(which: DirectoryWhich, volume: DevT, createIt: Boolean, pathString: MutPtr, length: Int): StatusT =
-    wasmLibcUnixHaikuNativeFindDirectory(unixHaikuNativeNapiAddon, which, volume, createIt, pathString.rawAddress.toString(), length)
+    wasmLibcUnixHaikuNativeFindDirectory(unixHaikuNativeNapiAddon, which.toInt(), volume, createIt, pathString.rawAddress.toString(), length)
 
 public actual fun getCpuid(info: MutPtr, eaxRegister: UInt, cpuNum: UInt): StatusT =
     wasmLibcUnixHaikuNativeGetCpuid(unixHaikuNativeNapiAddon, info.rawAddress.toString(), eaxRegister.toInt(), cpuNum.toInt())

@@ -22,44 +22,47 @@ import io.github.kotlinmania.libc.unix.newlib.horizon.cinterop.libcUnixNewlibHor
 import io.github.kotlinmania.libc.unix.newlib.horizon.cinterop.libcUnixNewlibHorizonPthreadGetschedparam
 import io.github.kotlinmania.libc.unix.newlib.horizon.cinterop.libcUnixNewlibHorizonPthreadSetschedparam
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 
 public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    libcUnixNewlibHorizonPthreadCreate(native.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), f.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
+    libcUnixNewlibHorizonPthreadCreate(native.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), f.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadAttrGetschedparam(attr: ConstPtr, param: MutPtr): CInt =
-    libcUnixNewlibHorizonPthreadAttrGetschedparam(attr.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>())
+    libcUnixNewlibHorizonPthreadAttrGetschedparam(attr.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadAttrSetschedparam(attr: MutPtr, param: ConstPtr): CInt =
-    libcUnixNewlibHorizonPthreadAttrSetschedparam(attr.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>())
+    libcUnixNewlibHorizonPthreadAttrSetschedparam(attr.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadAttrGetprocessoridNp(attr: ConstPtr, processorId: MutPtr): CInt =
-    libcUnixNewlibHorizonPthreadAttrGetprocessoridNp(attr.rawAddress.toCPointer<ByteVar>(), processorId.rawAddress.toCPointer<ByteVar>())
+    libcUnixNewlibHorizonPthreadAttrGetprocessoridNp(attr.rawAddress.toCPointer<ByteVar>(), processorId.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadAttrSetprocessoridNp(attr: MutPtr, processorId: CInt): CInt =
-    libcUnixNewlibHorizonPthreadAttrSetprocessoridNp(attr.rawAddress.toCPointer<ByteVar>(), processorId)
+    libcUnixNewlibHorizonPthreadAttrSetprocessoridNp(attr.rawAddress.toCPointer<ByteVar>(), processorId.toInt()).toCInt()
 
 public actual fun pthreadGetschedparam(native: PthreadT, policy: MutPtr, param: MutPtr): CInt =
-    libcUnixNewlibHorizonPthreadGetschedparam(native, policy.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>())
+    libcUnixNewlibHorizonPthreadGetschedparam(native.toULong(), policy.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadSetschedparam(native: PthreadT, policy: CInt, param: ConstPtr): CInt =
-    libcUnixNewlibHorizonPthreadSetschedparam(native, policy, param.rawAddress.toCPointer<ByteVar>())
+    libcUnixNewlibHorizonPthreadSetschedparam(native.toULong(), policy.toInt(), param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadCondattrGetclock(attr: ConstPtr, clockId: MutPtr): CInt =
-    libcUnixNewlibHorizonPthreadCondattrGetclock(attr.rawAddress.toCPointer<ByteVar>(), clockId.rawAddress.toCPointer<ByteVar>())
+    libcUnixNewlibHorizonPthreadCondattrGetclock(attr.rawAddress.toCPointer<ByteVar>(), clockId.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    libcUnixNewlibHorizonPthreadCondattrSetclock(attr.rawAddress.toCPointer<ByteVar>(), clockId)
+    libcUnixNewlibHorizonPthreadCondattrSetclock(attr.rawAddress.toCPointer<ByteVar>(), clockId.toULong()).toCInt()
 
 public actual fun pthreadGetprocessoridNp(): CInt =
-    libcUnixNewlibHorizonPthreadGetprocessoridNp()
+    libcUnixNewlibHorizonPthreadGetprocessoridNp().toCInt()
 
 public actual fun getrandom(buf: MutPtr, buflen: SizeT, flags: CUint): SsizeT =
-    libcUnixNewlibHorizonGetrandom(buf.rawAddress.toCPointer<ByteVar>(), buflen, flags)
+    libcUnixNewlibHorizonGetrandom(buf.rawAddress.toCPointer<ByteVar>(), buflen.toULong(), flags.toUInt()).toIsize()
 
 public actual fun gethostid(): CLong =
-    libcUnixNewlibHorizonGethostid()
+    libcUnixNewlibHorizonGethostid().toCLong()

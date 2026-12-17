@@ -9,6 +9,7 @@ import io.github.kotlinmania.libc.new.apple.libpthread.pthread.introspection.cin
 import io.github.kotlinmania.libc.new.apple.libpthread.sys.pthread.pthreadtypes.PthreadKeyT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.PthreadT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
@@ -20,7 +21,7 @@ public actual fun pthreadIntrospectionHookInstall(hook: CFnPtr): CFnPtr =
     CFnPtr.fromRawAddress(libcNewAppleLibpthreadPthreadIntrospectionPthreadIntrospectionHookInstall(hook.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun pthreadIntrospectionSetspecificNp(thread: PthreadT, key: PthreadKeyT, value: ConstPtr): CInt =
-    libcNewAppleLibpthreadPthreadIntrospectionPthreadIntrospectionSetspecificNp(thread, key, value.rawAddress.toCPointer<ByteVar>())
+    libcNewAppleLibpthreadPthreadIntrospectionPthreadIntrospectionSetspecificNp(thread.toULong(), key.toULong(), value.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadIntrospectionGetspecificNp(thread: PthreadT, key: PthreadKeyT): MutPtr =
-    MutPtr(libcNewAppleLibpthreadPthreadIntrospectionPthreadIntrospectionGetspecificNp(thread, key)?.toLong() ?: 0L)
+    MutPtr(libcNewAppleLibpthreadPthreadIntrospectionPthreadIntrospectionGetspecificNp(thread.toULong(), key.toULong())?.toLong() ?: 0L)

@@ -222,11 +222,18 @@ import io.github.kotlinmania.libc.unix.nto.cinterop.libcUnixNtoWait4
 import io.github.kotlinmania.libc.unix.nto.cinterop.libcUnixNtoWaitid
 import io.github.kotlinmania.libc.unix.nto.cinterop.libcUnixNtoWritev
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
 import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
+import io.github.kotlinmania.rustlang.core.slice.get
+import io.github.kotlinmania.rustlang.core.slice.set
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
@@ -242,149 +249,149 @@ internal actual val atexitExternDSO_HANDLE: MutPtr
     get() = MutPtr(libcUnixNtoGetAtexitExternDSOHANDLE()?.toLong() ?: 0L)
 
 public actual fun sendmmsg(sockfd: CInt, msgvec: MutPtr, vlen: CUint, flags: CUint): CInt =
-    libcUnixNtoSendmmsg(sockfd, msgvec.rawAddress.toCPointer<ByteVar>(), vlen, flags)
+    libcUnixNtoSendmmsg(sockfd.toInt(), msgvec.rawAddress.toCPointer<ByteVar>(), vlen.toUInt(), flags.toUInt()).toCInt()
 
 public actual fun recvmmsg(sockfd: CInt, msgvec: MutPtr, vlen: CUint, flags: CUint, timeout: MutPtr): CInt =
-    libcUnixNtoRecvmmsg(sockfd, msgvec.rawAddress.toCPointer<ByteVar>(), vlen, flags, timeout.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoRecvmmsg(sockfd.toInt(), msgvec.rawAddress.toCPointer<ByteVar>(), vlen.toUInt(), flags.toUInt(), timeout.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun semDestroy(sem: MutPtr): CInt =
-    libcUnixNtoSemDestroy(sem.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoSemDestroy(sem.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun semInit(sem: MutPtr, pshared: CInt, value: CUint): CInt =
-    libcUnixNtoSemInit(sem.rawAddress.toCPointer<ByteVar>(), pshared, value)
+    libcUnixNtoSemInit(sem.rawAddress.toCPointer<ByteVar>(), pshared.toInt(), value.toUInt()).toCInt()
 
 public actual fun fdatasync(fd: CInt): CInt =
-    libcUnixNtoFdatasync(fd)
+    libcUnixNtoFdatasync(fd.toInt()).toCInt()
 
 public actual fun getpriority(which: CInt, who: IdT): CInt =
-    libcUnixNtoGetpriority(which, who)
+    libcUnixNtoGetpriority(which.toInt(), who.toInt()).toCInt()
 
 public actual fun setpriority(which: CInt, who: IdT, prio: CInt): CInt =
-    libcUnixNtoSetpriority(which, who, prio)
+    libcUnixNtoSetpriority(which.toInt(), who.toInt(), prio.toInt()).toCInt()
 
 public actual fun mkfifoat(dirfd: CInt, pathname: ConstPtr, mode: ModeT): CInt =
-    libcUnixNtoMkfifoat(dirfd, pathname.rawAddress.toCPointer<ByteVar>(), mode)
+    libcUnixNtoMkfifoat(dirfd.toInt(), pathname.rawAddress.toCPointer<ByteVar>(), mode).toCInt()
 
 public actual fun mknodat(fd: CInt, pathname: ConstPtr, mode: ModeT, dev: DevT): CInt =
-    libcUnixNtoMknodat(fd, pathname.rawAddress.toCPointer<ByteVar>(), mode, dev)
+    libcUnixNtoMknodat(fd.toInt(), pathname.rawAddress.toCPointer<ByteVar>(), mode, dev).toCInt()
 
 public actual fun clockGetres(clkId: ClockidT, tp: MutPtr): CInt =
-    libcUnixNtoClockGetres(clkId, tp.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoClockGetres(clkId.toInt(), tp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun clockGettime(clkId: ClockidT, tp: MutPtr): CInt =
-    libcUnixNtoClockGettime(clkId, tp.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoClockGettime(clkId.toInt(), tp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun clockSettime(clkId: ClockidT, tp: ConstPtr): CInt =
-    libcUnixNtoClockSettime(clkId, tp.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoClockSettime(clkId.toInt(), tp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun clockGetcpuclockid(pid: PidT, clkId: MutPtr): CInt =
-    libcUnixNtoClockGetcpuclockid(pid, clkId.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoClockGetcpuclockid(pid, clkId.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadAttrGetstack(attr: ConstPtr, stackaddr: MutPtr, stacksize: MutPtr): CInt =
-    libcUnixNtoPthreadAttrGetstack(attr.rawAddress.toCPointer<ByteVar>(), stackaddr.rawAddress.toCPointer<ByteVar>(), stacksize.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPthreadAttrGetstack(attr.rawAddress.toCPointer<ByteVar>(), stackaddr.rawAddress.toCPointer<ByteVar>(), stacksize.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun memalign(align: SizeT, size: SizeT): MutPtr =
-    MutPtr(libcUnixNtoMemalign(align, size)?.toLong() ?: 0L)
+    MutPtr(libcUnixNtoMemalign(align.toULong(), size.toULong())?.toLong() ?: 0L)
 
 public actual fun setgroups(ngroups: CInt, ptr: ConstPtr): CInt =
-    libcUnixNtoSetgroups(ngroups, ptr.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoSetgroups(ngroups.toInt(), ptr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixFadvise(fd: CInt, offset: OffT, len: OffT, advise: CInt): CInt =
-    libcUnixNtoPosixFadvise(fd, offset, len, advise)
+    libcUnixNtoPosixFadvise(fd.toInt(), offset, len, advise.toInt()).toCInt()
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
-    libcUnixNtoFutimens(fd, times.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoFutimens(fd.toInt(), times.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun nlLanginfo(item: NlItem): MutPtr =
-    MutPtr(libcUnixNtoNlLanginfo(item)?.toLong() ?: 0L)
+    MutPtr(libcUnixNtoNlLanginfo(item.toInt())?.toLong() ?: 0L)
 
 public actual fun utimensat(dirfd: CInt, path: ConstPtr, times: ConstPtr, flag: CInt): CInt =
-    libcUnixNtoUtimensat(dirfd, path.rawAddress.toCPointer<ByteVar>(), times.rawAddress.toCPointer<ByteVar>(), flag)
+    libcUnixNtoUtimensat(dirfd.toInt(), path.rawAddress.toCPointer<ByteVar>(), times.rawAddress.toCPointer<ByteVar>(), flag.toInt()).toCInt()
 
 public actual fun pthreadCondattrGetclock(attr: ConstPtr, clockId: MutPtr): CInt =
-    libcUnixNtoPthreadCondattrGetclock(attr.rawAddress.toCPointer<ByteVar>(), clockId.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPthreadCondattrGetclock(attr.rawAddress.toCPointer<ByteVar>(), clockId.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    libcUnixNtoPthreadCondattrSetclock(attr.rawAddress.toCPointer<ByteVar>(), clockId)
+    libcUnixNtoPthreadCondattrSetclock(attr.rawAddress.toCPointer<ByteVar>(), clockId.toInt()).toCInt()
 
 public actual fun pthreadCondattrSetpshared(attr: MutPtr, pshared: CInt): CInt =
-    libcUnixNtoPthreadCondattrSetpshared(attr.rawAddress.toCPointer<ByteVar>(), pshared)
+    libcUnixNtoPthreadCondattrSetpshared(attr.rawAddress.toCPointer<ByteVar>(), pshared.toInt()).toCInt()
 
 public actual fun pthreadMutexattrSetpshared(attr: MutPtr, pshared: CInt): CInt =
-    libcUnixNtoPthreadMutexattrSetpshared(attr.rawAddress.toCPointer<ByteVar>(), pshared)
+    libcUnixNtoPthreadMutexattrSetpshared(attr.rawAddress.toCPointer<ByteVar>(), pshared.toInt()).toCInt()
 
 public actual fun pthreadRwlockattrGetpshared(attr: ConstPtr, value: MutPtr): CInt =
-    libcUnixNtoPthreadRwlockattrGetpshared(attr.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPthreadRwlockattrGetpshared(attr.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadRwlockattrSetpshared(attr: MutPtr, value: CInt): CInt =
-    libcUnixNtoPthreadRwlockattrSetpshared(attr.rawAddress.toCPointer<ByteVar>(), value)
+    libcUnixNtoPthreadRwlockattrSetpshared(attr.rawAddress.toCPointer<ByteVar>(), value.toInt()).toCInt()
 
 public actual fun ptsnameR(fd: CInt, buf: MutPtr, buflen: SizeT): MutPtr =
-    MutPtr(libcUnixNtoPtsnameR(fd, buf.rawAddress.toCPointer<ByteVar>(), buflen)?.toLong() ?: 0L)
+    MutPtr(libcUnixNtoPtsnameR(fd.toInt(), buf.rawAddress.toCPointer<ByteVar>(), buflen.toULong())?.toLong() ?: 0L)
 
 public actual fun clearenv(): CInt =
-    libcUnixNtoClearenv()
+    libcUnixNtoClearenv().toCInt()
 
 public actual fun waitid(idtype: IdtypeT, id: IdT, infop: MutPtr, options: CInt): CInt =
-    libcUnixNtoWaitid(idtype, id, infop.rawAddress.toCPointer<ByteVar>(), options)
+    libcUnixNtoWaitid(idtype.toUInt(), id.toInt(), infop.rawAddress.toCPointer<ByteVar>(), options.toInt()).toCInt()
 
 public actual fun wait4(pid: PidT, status: MutPtr, options: CInt, rusage: MutPtr): PidT =
-    libcUnixNtoWait4(pid, status.rawAddress.toCPointer<ByteVar>(), options, rusage.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoWait4(pid, status.rawAddress.toCPointer<ByteVar>(), options.toInt(), rusage.rawAddress.toCPointer<ByteVar>())
 
 public actual fun execvpe(file: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    libcUnixNtoExecvpe(file.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoExecvpe(file.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getifaddrs(ifap: MutPtr): CInt =
-    libcUnixNtoGetifaddrs(ifap.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoGetifaddrs(ifap.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun freeifaddrs(ifa: MutPtr) {
     libcUnixNtoFreeifaddrs(ifa.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun bind(socket: CInt, address: ConstPtr, addressLen: SocklenT): CInt =
-    libcUnixNtoBind(socket, address.rawAddress.toCPointer<ByteVar>(), addressLen)
+    libcUnixNtoBind(socket.toInt(), address.rawAddress.toCPointer<ByteVar>(), addressLen).toCInt()
 
 public actual fun writev(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    libcUnixNtoWritev(fd, iov.rawAddress.toCPointer<ByteVar>(), iovcnt)
+    libcUnixNtoWritev(fd.toInt(), iov.rawAddress.toCPointer<ByteVar>(), iovcnt.toInt()).toIsize()
 
 public actual fun readv(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    libcUnixNtoReadv(fd, iov.rawAddress.toCPointer<ByteVar>(), iovcnt)
+    libcUnixNtoReadv(fd.toInt(), iov.rawAddress.toCPointer<ByteVar>(), iovcnt.toInt()).toIsize()
 
 public actual fun sendmsg(fd: CInt, msg: ConstPtr, flags: CInt): SsizeT =
-    libcUnixNtoSendmsg(fd, msg.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixNtoSendmsg(fd.toInt(), msg.rawAddress.toCPointer<ByteVar>(), flags.toInt()).toIsize()
 
 public actual fun recvmsg(fd: CInt, msg: MutPtr, flags: CInt): SsizeT =
-    libcUnixNtoRecvmsg(fd, msg.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixNtoRecvmsg(fd.toInt(), msg.rawAddress.toCPointer<ByteVar>(), flags.toInt()).toIsize()
 
 public actual fun openpty(amaster: MutPtr, aslave: MutPtr, name: MutPtr, termp: MutPtr, winp: MutPtr): CInt =
-    libcUnixNtoOpenpty(amaster.rawAddress.toCPointer<ByteVar>(), aslave.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), termp.rawAddress.toCPointer<ByteVar>(), winp.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoOpenpty(amaster.rawAddress.toCPointer<ByteVar>(), aslave.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), termp.rawAddress.toCPointer<ByteVar>(), winp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun forkpty(amaster: MutPtr, name: MutPtr, termp: MutPtr, winp: MutPtr): PidT =
     libcUnixNtoForkpty(amaster.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), termp.rawAddress.toCPointer<ByteVar>(), winp.rawAddress.toCPointer<ByteVar>())
 
 public actual fun loginTty(fd: CInt): CInt =
-    libcUnixNtoLoginTty(fd)
+    libcUnixNtoLoginTty(fd.toInt()).toCInt()
 
 public actual fun uname(buf: MutPtr): CInt =
-    libcUnixNtoUname(buf.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoUname(buf.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getpeereid(socket: CInt, euid: MutPtr, egid: MutPtr): CInt =
-    libcUnixNtoGetpeereid(socket, euid.rawAddress.toCPointer<ByteVar>(), egid.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoGetpeereid(socket.toInt(), euid.rawAddress.toCPointer<ByteVar>(), egid.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    libcUnixNtoStrerrorR(errnum, buf.rawAddress.toCPointer<ByteVar>(), buflen)
+    libcUnixNtoStrerrorR(errnum.toInt(), buf.rawAddress.toCPointer<ByteVar>(), buflen.toULong()).toCInt()
 
 public actual fun abs(i: CInt): CInt =
-    libcUnixNtoAbs(i)
+    libcUnixNtoAbs(i.toInt()).toCInt()
 
 public actual fun labs(i: CLong): CLong =
-    libcUnixNtoLabs(i)
+    libcUnixNtoLabs(i.toLong()).toCLong()
 
 public actual fun rand(): CInt =
-    libcUnixNtoRand()
+    libcUnixNtoRand().toCInt()
 
 public actual fun srand(seed: CUint) {
-    libcUnixNtoSrand(seed)
+    libcUnixNtoSrand(seed.toUInt())
 }
 
 public actual fun setpwent() {
@@ -418,31 +425,31 @@ public actual fun endspent() {
 }
 
 public actual fun shmOpen(name: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    libcUnixNtoShmOpen(name.rawAddress.toCPointer<ByteVar>(), oflag, mode)
+    libcUnixNtoShmOpen(name.rawAddress.toCPointer<ByteVar>(), oflag.toInt(), mode).toCInt()
 
 public actual fun ftok(pathname: ConstPtr, projId: CInt): KeyT =
-    libcUnixNtoFtok(pathname.rawAddress.toCPointer<ByteVar>(), projId)
+    libcUnixNtoFtok(pathname.rawAddress.toCPointer<ByteVar>(), projId.toInt()).toCUint()
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    libcUnixNtoMprotect(addr.rawAddress.toCPointer<ByteVar>(), len, prot)
+    libcUnixNtoMprotect(addr.rawAddress.toCPointer<ByteVar>(), len.toULong(), prot.toInt()).toCInt()
 
 public actual fun posixFallocate(fd: CInt, offset: OffT, len: OffT): CInt =
-    libcUnixNtoPosixFallocate(fd, offset, len)
+    libcUnixNtoPosixFallocate(fd.toInt(), offset, len).toCInt()
 
 public actual fun mkostemp(template: MutPtr, flags: CInt): CInt =
-    libcUnixNtoMkostemp(template.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixNtoMkostemp(template.rawAddress.toCPointer<ByteVar>(), flags.toInt()).toCInt()
 
 public actual fun mkostemps(template: MutPtr, suffixlen: CInt, flags: CInt): CInt =
-    libcUnixNtoMkostemps(template.rawAddress.toCPointer<ByteVar>(), suffixlen, flags)
+    libcUnixNtoMkostemps(template.rawAddress.toCPointer<ByteVar>(), suffixlen.toInt(), flags.toInt()).toCInt()
 
 public actual fun sigtimedwait(set: ConstPtr, info: MutPtr, timeout: ConstPtr): CInt =
-    libcUnixNtoSigtimedwait(set.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoSigtimedwait(set.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun sigwaitinfo(set: ConstPtr, info: MutPtr): CInt =
-    libcUnixNtoSigwaitinfo(set.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoSigwaitinfo(set.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadSetschedprio(native: PthreadT, priority: CInt): CInt =
-    libcUnixNtoPthreadSetschedprio(native, priority)
+    libcUnixNtoPthreadSetschedprio(native.toInt(), priority.toInt()).toCInt()
 
 public actual fun ifNameindex(): MutPtr =
     MutPtr(libcUnixNtoIfNameindex()?.toLong() ?: 0L)
@@ -452,316 +459,316 @@ public actual fun ifFreenameindex(ptr: MutPtr) {
 }
 
 public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
-    libcUnixNtoGlob(pattern.rawAddress.toCPointer<ByteVar>(), flags, (errfunc?.rawAddress ?: 0L).toCPointer<ByteVar>(), pglob.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoGlob(pattern.rawAddress.toCPointer<ByteVar>(), flags.toInt(), (errfunc?.rawAddress ?: 0L).toCPointer<ByteVar>(), pglob.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun globfree(pglob: MutPtr) {
     libcUnixNtoGlobfree(pglob.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun posixMadvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    libcUnixNtoPosixMadvise(addr.rawAddress.toCPointer<ByteVar>(), len, advice)
+    libcUnixNtoPosixMadvise(addr.rawAddress.toCPointer<ByteVar>(), len.toULong(), advice.toInt()).toCInt()
 
 public actual fun shmUnlink(name: ConstPtr): CInt =
-    libcUnixNtoShmUnlink(name.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoShmUnlink(name.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun seekdir(dirp: MutPtr, loc: CLong) {
-    libcUnixNtoSeekdir(dirp.rawAddress.toCPointer<ByteVar>(), loc)
+    libcUnixNtoSeekdir(dirp.rawAddress.toCPointer<ByteVar>(), loc.toLong())
 }
 
 public actual fun telldir(dirp: MutPtr): CLong =
-    libcUnixNtoTelldir(dirp.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoTelldir(dirp.rawAddress.toCPointer<ByteVar>()).toCLong()
 
 public actual fun msync(addr: MutPtr, len: SizeT, flags: CInt): CInt =
-    libcUnixNtoMsync(addr.rawAddress.toCPointer<ByteVar>(), len, flags)
+    libcUnixNtoMsync(addr.rawAddress.toCPointer<ByteVar>(), len.toULong(), flags.toInt()).toCInt()
 
 public actual fun recvfrom(socket: CInt, buf: MutPtr, len: SizeT, flags: CInt, addr: MutPtr, addrlen: MutPtr): SsizeT =
-    libcUnixNtoRecvfrom(socket, buf.rawAddress.toCPointer<ByteVar>(), len, flags, addr.rawAddress.toCPointer<ByteVar>(), addrlen.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoRecvfrom(socket.toInt(), buf.rawAddress.toCPointer<ByteVar>(), len.toULong(), flags.toInt(), addr.rawAddress.toCPointer<ByteVar>(), addrlen.rawAddress.toCPointer<ByteVar>()).toIsize()
 
 public actual fun mkstemps(template: MutPtr, suffixlen: CInt): CInt =
-    libcUnixNtoMkstemps(template.rawAddress.toCPointer<ByteVar>(), suffixlen)
+    libcUnixNtoMkstemps(template.rawAddress.toCPointer<ByteVar>(), suffixlen.toInt()).toCInt()
 
 public actual fun getdomainname(name: MutPtr, len: SizeT): CInt =
-    libcUnixNtoGetdomainname(name.rawAddress.toCPointer<ByteVar>(), len)
+    libcUnixNtoGetdomainname(name.rawAddress.toCPointer<ByteVar>(), len.toULong()).toCInt()
 
 public actual fun setdomainname(name: ConstPtr, len: SizeT): CInt =
-    libcUnixNtoSetdomainname(name.rawAddress.toCPointer<ByteVar>(), len)
+    libcUnixNtoSetdomainname(name.rawAddress.toCPointer<ByteVar>(), len.toULong()).toCInt()
 
 public actual fun sync() {
     libcUnixNtoSync()
 }
 
 public actual fun pthreadGetschedparam(native: PthreadT, policy: MutPtr, param: MutPtr): CInt =
-    libcUnixNtoPthreadGetschedparam(native, policy.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPthreadGetschedparam(native.toInt(), policy.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun umount(target: ConstPtr, flags: CInt): CInt =
-    libcUnixNtoUmount(target.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixNtoUmount(target.rawAddress.toCPointer<ByteVar>(), flags.toInt()).toCInt()
 
 public actual fun schedGetPriorityMax(policy: CInt): CInt =
-    libcUnixNtoSchedGetPriorityMax(policy)
+    libcUnixNtoSchedGetPriorityMax(policy.toInt()).toCInt()
 
 public actual fun settimeofday(tv: ConstPtr, tz: ConstPtr): CInt =
-    libcUnixNtoSettimeofday(tv.rawAddress.toCPointer<ByteVar>(), tz.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoSettimeofday(tv.rawAddress.toCPointer<ByteVar>(), tz.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun schedRrGetInterval(pid: PidT, tp: MutPtr): CInt =
-    libcUnixNtoSchedRrGetInterval(pid, tp.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoSchedRrGetInterval(pid, tp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun semTimedwait(sem: MutPtr, abstime: ConstPtr): CInt =
-    libcUnixNtoSemTimedwait(sem.rawAddress.toCPointer<ByteVar>(), abstime.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoSemTimedwait(sem.rawAddress.toCPointer<ByteVar>(), abstime.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun semGetvalue(sem: MutPtr, sval: MutPtr): CInt =
-    libcUnixNtoSemGetvalue(sem.rawAddress.toCPointer<ByteVar>(), sval.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoSemGetvalue(sem.rawAddress.toCPointer<ByteVar>(), sval.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun schedSetparam(pid: PidT, param: ConstPtr): CInt =
-    libcUnixNtoSchedSetparam(pid, param.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoSchedSetparam(pid, param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun mount(specialDevice: ConstPtr, mountDirectory: ConstPtr, flags: CInt, mountType: ConstPtr, mountData: ConstPtr, mountDatalen: CInt): CInt =
-    libcUnixNtoMount(specialDevice.rawAddress.toCPointer<ByteVar>(), mountDirectory.rawAddress.toCPointer<ByteVar>(), flags, mountType.rawAddress.toCPointer<ByteVar>(), mountData.rawAddress.toCPointer<ByteVar>(), mountDatalen)
+    libcUnixNtoMount(specialDevice.rawAddress.toCPointer<ByteVar>(), mountDirectory.rawAddress.toCPointer<ByteVar>(), flags.toInt(), mountType.rawAddress.toCPointer<ByteVar>(), mountData.rawAddress.toCPointer<ByteVar>(), mountDatalen.toInt()).toCInt()
 
 public actual fun schedGetparam(pid: PidT, param: MutPtr): CInt =
-    libcUnixNtoSchedGetparam(pid, param.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoSchedGetparam(pid, param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadMutexConsistent(mutex: MutPtr): CInt =
-    libcUnixNtoPthreadMutexConsistent(mutex.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPthreadMutexConsistent(mutex.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadMutexTimedlock(lock: MutPtr, abstime: ConstPtr): CInt =
-    libcUnixNtoPthreadMutexTimedlock(lock.rawAddress.toCPointer<ByteVar>(), abstime.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPthreadMutexTimedlock(lock.rawAddress.toCPointer<ByteVar>(), abstime.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadSpinInit(lock: MutPtr, pshared: CInt): CInt =
-    libcUnixNtoPthreadSpinInit(lock.rawAddress.toCPointer<ByteVar>(), pshared)
+    libcUnixNtoPthreadSpinInit(lock.rawAddress.toCPointer<ByteVar>(), pshared.toInt()).toCInt()
 
 public actual fun pthreadSpinDestroy(lock: MutPtr): CInt =
-    libcUnixNtoPthreadSpinDestroy(lock.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPthreadSpinDestroy(lock.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadSpinLock(lock: MutPtr): CInt =
-    libcUnixNtoPthreadSpinLock(lock.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPthreadSpinLock(lock.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadSpinTrylock(lock: MutPtr): CInt =
-    libcUnixNtoPthreadSpinTrylock(lock.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPthreadSpinTrylock(lock.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadSpinUnlock(lock: MutPtr): CInt =
-    libcUnixNtoPthreadSpinUnlock(lock.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPthreadSpinUnlock(lock.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadBarrierattrInit(attr: MutPtr): CInt =
-    libcUnixNtoPthreadBarrierattrInit(attr.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPthreadBarrierattrInit(attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadBarrierattrDestroy(attr: MutPtr): CInt =
-    libcUnixNtoPthreadBarrierattrDestroy(attr.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPthreadBarrierattrDestroy(attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadBarrierattrGetpshared(attr: ConstPtr, pshared: MutPtr): CInt =
-    libcUnixNtoPthreadBarrierattrGetpshared(attr.rawAddress.toCPointer<ByteVar>(), pshared.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPthreadBarrierattrGetpshared(attr.rawAddress.toCPointer<ByteVar>(), pshared.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadBarrierattrSetpshared(attr: MutPtr, pshared: CInt): CInt =
-    libcUnixNtoPthreadBarrierattrSetpshared(attr.rawAddress.toCPointer<ByteVar>(), pshared)
+    libcUnixNtoPthreadBarrierattrSetpshared(attr.rawAddress.toCPointer<ByteVar>(), pshared.toInt()).toCInt()
 
 public actual fun pthreadBarrierInit(barrier: MutPtr, attr: ConstPtr, count: CUint): CInt =
-    libcUnixNtoPthreadBarrierInit(barrier.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), count)
+    libcUnixNtoPthreadBarrierInit(barrier.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), count.toUInt()).toCInt()
 
 public actual fun pthreadBarrierDestroy(barrier: MutPtr): CInt =
-    libcUnixNtoPthreadBarrierDestroy(barrier.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPthreadBarrierDestroy(barrier.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadBarrierWait(barrier: MutPtr): CInt =
-    libcUnixNtoPthreadBarrierWait(barrier.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPthreadBarrierWait(barrier.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun schedGetscheduler(pid: PidT): CInt =
-    libcUnixNtoSchedGetscheduler(pid)
+    libcUnixNtoSchedGetscheduler(pid).toCInt()
 
 public actual fun clockNanosleep(clkId: ClockidT, flags: CInt, rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    libcUnixNtoClockNanosleep(clkId, flags, rqtp.rawAddress.toCPointer<ByteVar>(), rmtp.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoClockNanosleep(clkId.toInt(), flags.toInt(), rqtp.rawAddress.toCPointer<ByteVar>(), rmtp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadAttrGetguardsize(attr: ConstPtr, guardsize: MutPtr): CInt =
-    libcUnixNtoPthreadAttrGetguardsize(attr.rawAddress.toCPointer<ByteVar>(), guardsize.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPthreadAttrGetguardsize(attr.rawAddress.toCPointer<ByteVar>(), guardsize.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadAttrSetguardsize(attr: MutPtr, guardsize: SizeT): CInt =
-    libcUnixNtoPthreadAttrSetguardsize(attr.rawAddress.toCPointer<ByteVar>(), guardsize)
+    libcUnixNtoPthreadAttrSetguardsize(attr.rawAddress.toCPointer<ByteVar>(), guardsize.toULong()).toCInt()
 
 public actual fun sethostname(name: ConstPtr, len: SizeT): CInt =
-    libcUnixNtoSethostname(name.rawAddress.toCPointer<ByteVar>(), len)
+    libcUnixNtoSethostname(name.rawAddress.toCPointer<ByteVar>(), len.toULong()).toCInt()
 
 public actual fun schedGetPriorityMin(policy: CInt): CInt =
-    libcUnixNtoSchedGetPriorityMin(policy)
+    libcUnixNtoSchedGetPriorityMin(policy.toInt()).toCInt()
 
 public actual fun pthreadCondattrGetpshared(attr: ConstPtr, pshared: MutPtr): CInt =
-    libcUnixNtoPthreadCondattrGetpshared(attr.rawAddress.toCPointer<ByteVar>(), pshared.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPthreadCondattrGetpshared(attr.rawAddress.toCPointer<ByteVar>(), pshared.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadSetschedparam(native: PthreadT, policy: CInt, param: ConstPtr): CInt =
-    libcUnixNtoPthreadSetschedparam(native, policy, param.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPthreadSetschedparam(native.toInt(), policy.toInt(), param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun schedSetscheduler(pid: PidT, policy: CInt, param: ConstPtr): CInt =
-    libcUnixNtoSchedSetscheduler(pid, policy, param.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoSchedSetscheduler(pid, policy.toInt(), param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun sigsuspend(mask: ConstPtr): CInt =
-    libcUnixNtoSigsuspend(mask.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoSigsuspend(mask.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    libcUnixNtoGetgrgidR(gid, grp.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), buflen, result.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoGetgrgidR(gid, grp.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), buflen.toULong(), result.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun semClose(sem: MutPtr): CInt =
-    libcUnixNtoSemClose(sem.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoSemClose(sem.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getdtablesize(): CInt =
-    libcUnixNtoGetdtablesize()
+    libcUnixNtoGetdtablesize().toCInt()
 
 public actual fun getgrnamR(name: ConstPtr, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    libcUnixNtoGetgrnamR(name.rawAddress.toCPointer<ByteVar>(), grp.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), buflen, result.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoGetgrnamR(name.rawAddress.toCPointer<ByteVar>(), grp.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), buflen.toULong(), result.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun initgroups(user: ConstPtr, group: GidT): CInt =
-    libcUnixNtoInitgroups(user.rawAddress.toCPointer<ByteVar>(), group)
+    libcUnixNtoInitgroups(user.rawAddress.toCPointer<ByteVar>(), group).toCInt()
 
 public actual fun pthreadSigmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    libcUnixNtoPthreadSigmask(how, set.rawAddress.toCPointer<ByteVar>(), oldset.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPthreadSigmask(how.toInt(), set.rawAddress.toCPointer<ByteVar>(), oldset.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun semOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MutPtr =
-    MutPtr(libcUnixNtoSemOpen(name.rawAddress.toCPointer<ByteVar>(), oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)?.toLong() ?: 0L)
+    MutPtr(libcUnixNtoSemOpen(name.rawAddress.toCPointer<ByteVar>(), oflag.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)?.toLong() ?: 0L)
 
 public actual fun getgrnam(name: ConstPtr): MutPtr =
     MutPtr(libcUnixNtoGetgrnam(name.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun pthreadCancel(thread: PthreadT): CInt =
-    libcUnixNtoPthreadCancel(thread)
+    libcUnixNtoPthreadCancel(thread.toInt()).toCInt()
 
 public actual fun pthreadKill(thread: PthreadT, sig: CInt): CInt =
-    libcUnixNtoPthreadKill(thread, sig)
+    libcUnixNtoPthreadKill(thread.toInt(), sig.toInt()).toCInt()
 
 public actual fun semUnlink(name: ConstPtr): CInt =
-    libcUnixNtoSemUnlink(name.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoSemUnlink(name.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun daemon(nochdir: CInt, noclose: CInt): CInt =
-    libcUnixNtoDaemon(nochdir, noclose)
+    libcUnixNtoDaemon(nochdir.toInt(), noclose.toInt()).toCInt()
 
 public actual fun getpwnamR(name: ConstPtr, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    libcUnixNtoGetpwnamR(name.rawAddress.toCPointer<ByteVar>(), pwd.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), buflen, result.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoGetpwnamR(name.rawAddress.toCPointer<ByteVar>(), pwd.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), buflen.toULong(), result.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    libcUnixNtoGetpwuidR(uid, pwd.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), buflen, result.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoGetpwuidR(uid, pwd.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), buflen.toULong(), result.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
-    libcUnixNtoSigwait(set.rawAddress.toCPointer<ByteVar>(), sig.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoSigwait(set.rawAddress.toCPointer<ByteVar>(), sig.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    libcUnixNtoPthreadAtfork((prepare?.rawAddress ?: 0L).toCPointer<ByteVar>(), (parent?.rawAddress ?: 0L).toCPointer<ByteVar>(), (child?.rawAddress ?: 0L).toCPointer<ByteVar>())
+    libcUnixNtoPthreadAtfork((prepare?.rawAddress ?: 0L).toCPointer<ByteVar>(), (parent?.rawAddress ?: 0L).toCPointer<ByteVar>(), (child?.rawAddress ?: 0L).toCPointer<ByteVar>()).toCInt()
 
 public actual fun getgrgid(gid: GidT): MutPtr =
     MutPtr(libcUnixNtoGetgrgid(gid)?.toLong() ?: 0L)
 
 public actual fun getgrouplist(user: ConstPtr, group: GidT, groups: MutPtr, ngroups: MutPtr): CInt =
-    libcUnixNtoGetgrouplist(user.rawAddress.toCPointer<ByteVar>(), group, groups.rawAddress.toCPointer<ByteVar>(), ngroups.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoGetgrouplist(user.rawAddress.toCPointer<ByteVar>(), group, groups.rawAddress.toCPointer<ByteVar>(), ngroups.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadMutexattrGetpshared(attr: ConstPtr, pshared: MutPtr): CInt =
-    libcUnixNtoPthreadMutexattrGetpshared(attr.rawAddress.toCPointer<ByteVar>(), pshared.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPthreadMutexattrGetpshared(attr.rawAddress.toCPointer<ByteVar>(), pshared.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadMutexattrGetrobust(attr: ConstPtr, robustness: MutPtr): CInt =
-    libcUnixNtoPthreadMutexattrGetrobust(attr.rawAddress.toCPointer<ByteVar>(), robustness.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPthreadMutexattrGetrobust(attr.rawAddress.toCPointer<ByteVar>(), robustness.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadMutexattrSetrobust(attr: MutPtr, robustness: CInt): CInt =
-    libcUnixNtoPthreadMutexattrSetrobust(attr.rawAddress.toCPointer<ByteVar>(), robustness)
+    libcUnixNtoPthreadMutexattrSetrobust(attr.rawAddress.toCPointer<ByteVar>(), robustness.toInt()).toCInt()
 
 public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    libcUnixNtoPthreadCreate(native.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), f.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPthreadCreate(native.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), f.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getitimer(which: CInt, currValue: MutPtr): CInt =
-    libcUnixNtoGetitimer(which, currValue.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoGetitimer(which.toInt(), currValue.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun setitimer(which: CInt, value: ConstPtr, ovalue: MutPtr): CInt =
-    libcUnixNtoSetitimer(which, value.rawAddress.toCPointer<ByteVar>(), ovalue.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoSetitimer(which.toInt(), value.rawAddress.toCPointer<ByteVar>(), ovalue.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawn(pid: MutPtr, path: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    libcUnixNtoPosixSpawn(pid.rawAddress.toCPointer<ByteVar>(), path.rawAddress.toCPointer<ByteVar>(), fileActions.rawAddress.toCPointer<ByteVar>(), attrp.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPosixSpawn(pid.rawAddress.toCPointer<ByteVar>(), path.rawAddress.toCPointer<ByteVar>(), fileActions.rawAddress.toCPointer<ByteVar>(), attrp.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnp(pid: MutPtr, file: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    libcUnixNtoPosixSpawnp(pid.rawAddress.toCPointer<ByteVar>(), file.rawAddress.toCPointer<ByteVar>(), fileActions.rawAddress.toCPointer<ByteVar>(), attrp.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPosixSpawnp(pid.rawAddress.toCPointer<ByteVar>(), file.rawAddress.toCPointer<ByteVar>(), fileActions.rawAddress.toCPointer<ByteVar>(), attrp.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrInit(attr: MutPtr): CInt =
-    libcUnixNtoPosixSpawnattrInit(attr.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPosixSpawnattrInit(attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrDestroy(attr: MutPtr): CInt =
-    libcUnixNtoPosixSpawnattrDestroy(attr.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPosixSpawnattrDestroy(attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrGetsigdefault(attr: ConstPtr, default: MutPtr): CInt =
-    libcUnixNtoPosixSpawnattrGetsigdefault(attr.rawAddress.toCPointer<ByteVar>(), default.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPosixSpawnattrGetsigdefault(attr.rawAddress.toCPointer<ByteVar>(), default.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrSetsigdefault(attr: MutPtr, default: ConstPtr): CInt =
-    libcUnixNtoPosixSpawnattrSetsigdefault(attr.rawAddress.toCPointer<ByteVar>(), default.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPosixSpawnattrSetsigdefault(attr.rawAddress.toCPointer<ByteVar>(), default.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrGetsigmask(attr: ConstPtr, default: MutPtr): CInt =
-    libcUnixNtoPosixSpawnattrGetsigmask(attr.rawAddress.toCPointer<ByteVar>(), default.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPosixSpawnattrGetsigmask(attr.rawAddress.toCPointer<ByteVar>(), default.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrSetsigmask(attr: MutPtr, default: ConstPtr): CInt =
-    libcUnixNtoPosixSpawnattrSetsigmask(attr.rawAddress.toCPointer<ByteVar>(), default.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPosixSpawnattrSetsigmask(attr.rawAddress.toCPointer<ByteVar>(), default.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrGetflags(attr: ConstPtr, flags: MutPtr): CInt =
-    libcUnixNtoPosixSpawnattrGetflags(attr.rawAddress.toCPointer<ByteVar>(), flags.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPosixSpawnattrGetflags(attr.rawAddress.toCPointer<ByteVar>(), flags.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrSetflags(attr: MutPtr, flags: CShort): CInt =
-    libcUnixNtoPosixSpawnattrSetflags(attr.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixNtoPosixSpawnattrSetflags(attr.rawAddress.toCPointer<ByteVar>(), flags.toShort()).toCInt()
 
 public actual fun posixSpawnattrGetpgroup(attr: ConstPtr, flags: MutPtr): CInt =
-    libcUnixNtoPosixSpawnattrGetpgroup(attr.rawAddress.toCPointer<ByteVar>(), flags.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPosixSpawnattrGetpgroup(attr.rawAddress.toCPointer<ByteVar>(), flags.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrSetpgroup(attr: MutPtr, flags: PidT): CInt =
-    libcUnixNtoPosixSpawnattrSetpgroup(attr.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixNtoPosixSpawnattrSetpgroup(attr.rawAddress.toCPointer<ByteVar>(), flags).toCInt()
 
 public actual fun posixSpawnattrGetschedpolicy(attr: ConstPtr, flags: MutPtr): CInt =
-    libcUnixNtoPosixSpawnattrGetschedpolicy(attr.rawAddress.toCPointer<ByteVar>(), flags.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPosixSpawnattrGetschedpolicy(attr.rawAddress.toCPointer<ByteVar>(), flags.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrSetschedpolicy(attr: MutPtr, flags: CInt): CInt =
-    libcUnixNtoPosixSpawnattrSetschedpolicy(attr.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixNtoPosixSpawnattrSetschedpolicy(attr.rawAddress.toCPointer<ByteVar>(), flags.toInt()).toCInt()
 
 public actual fun posixSpawnattrGetschedparam(attr: ConstPtr, param: MutPtr): CInt =
-    libcUnixNtoPosixSpawnattrGetschedparam(attr.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPosixSpawnattrGetschedparam(attr.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrSetschedparam(attr: MutPtr, param: ConstPtr): CInt =
-    libcUnixNtoPosixSpawnattrSetschedparam(attr.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPosixSpawnattrSetschedparam(attr.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnFileActionsInit(actions: MutPtr): CInt =
-    libcUnixNtoPosixSpawnFileActionsInit(actions.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPosixSpawnFileActionsInit(actions.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnFileActionsDestroy(actions: MutPtr): CInt =
-    libcUnixNtoPosixSpawnFileActionsDestroy(actions.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPosixSpawnFileActionsDestroy(actions.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnFileActionsAddopen(actions: MutPtr, fd: CInt, path: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    libcUnixNtoPosixSpawnFileActionsAddopen(actions.rawAddress.toCPointer<ByteVar>(), fd, path.rawAddress.toCPointer<ByteVar>(), oflag, mode)
+    libcUnixNtoPosixSpawnFileActionsAddopen(actions.rawAddress.toCPointer<ByteVar>(), fd.toInt(), path.rawAddress.toCPointer<ByteVar>(), oflag.toInt(), mode).toCInt()
 
 public actual fun posixSpawnFileActionsAddclose(actions: MutPtr, fd: CInt): CInt =
-    libcUnixNtoPosixSpawnFileActionsAddclose(actions.rawAddress.toCPointer<ByteVar>(), fd)
+    libcUnixNtoPosixSpawnFileActionsAddclose(actions.rawAddress.toCPointer<ByteVar>(), fd.toInt()).toCInt()
 
 public actual fun posixSpawnFileActionsAdddup2(actions: MutPtr, fd: CInt, newfd: CInt): CInt =
-    libcUnixNtoPosixSpawnFileActionsAdddup2(actions.rawAddress.toCPointer<ByteVar>(), fd, newfd)
+    libcUnixNtoPosixSpawnFileActionsAdddup2(actions.rawAddress.toCPointer<ByteVar>(), fd.toInt(), newfd.toInt()).toCInt()
 
 public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
     MutPtr(libcUnixNtoPopen(command.rawAddress.toCPointer<ByteVar>(), mode.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun faccessat(dirfd: CInt, pathname: ConstPtr, mode: CInt, flags: CInt): CInt =
-    libcUnixNtoFaccessat(dirfd, pathname.rawAddress.toCPointer<ByteVar>(), mode, flags)
+    libcUnixNtoFaccessat(dirfd.toInt(), pathname.rawAddress.toCPointer<ByteVar>(), mode.toInt(), flags.toInt()).toCInt()
 
 public actual fun inotifyRmWatch(fd: CInt, wd: CInt): CInt =
-    libcUnixNtoInotifyRmWatch(fd, wd)
+    libcUnixNtoInotifyRmWatch(fd.toInt(), wd.toInt()).toCInt()
 
 public actual fun inotifyInit(): CInt =
-    libcUnixNtoInotifyInit()
+    libcUnixNtoInotifyInit().toCInt()
 
 public actual fun inotifyAddWatch(fd: CInt, path: ConstPtr, mask: UInt): CInt =
-    libcUnixNtoInotifyAddWatch(fd, path.rawAddress.toCPointer<ByteVar>(), mask)
+    libcUnixNtoInotifyAddWatch(fd.toInt(), path.rawAddress.toCPointer<ByteVar>(), mask).toCInt()
 
 public actual fun gettid(): PidT =
     libcUnixNtoGettid()
 
 public actual fun pthreadGetcpuclockid(thread: PthreadT, clkId: MutPtr): CInt =
-    libcUnixNtoPthreadGetcpuclockid(thread, clkId.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPthreadGetcpuclockid(thread.toInt(), clkId.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostlen: SocklenT, serv: MutPtr, servlen: SocklenT, flags: CInt): CInt =
-    libcUnixNtoGetnameinfo(sa.rawAddress.toCPointer<ByteVar>(), salen, host.rawAddress.toCPointer<ByteVar>(), hostlen, serv.rawAddress.toCPointer<ByteVar>(), servlen, flags)
+    libcUnixNtoGetnameinfo(sa.rawAddress.toCPointer<ByteVar>(), salen, host.rawAddress.toCPointer<ByteVar>(), hostlen, serv.rawAddress.toCPointer<ByteVar>(), servlen, flags.toInt()).toCInt()
 
 public actual fun mallopt(param: CInt, value: Long): CInt =
-    libcUnixNtoMallopt(param, value)
+    libcUnixNtoMallopt(param.toInt(), value).toCInt()
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    libcUnixNtoGettimeofday(tp.rawAddress.toCPointer<ByteVar>(), tz.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoGettimeofday(tp.rawAddress.toCPointer<ByteVar>(), tz.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun ctermid(s: MutPtr): MutPtr =
     MutPtr(libcUnixNtoCtermid(s.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun ioctl(fd: CInt, request: CInt, vararg variadicArgs: Long): CInt =
-    libcUnixNtoIoctl(fd, request, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcUnixNtoIoctl(fd.toInt(), request.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun mallinfo(): Mallinfo {
     val kmRetLayout = Mallinfo.TYPE_LAYOUT
@@ -778,101 +785,101 @@ public actual fun mallinfo(): Mallinfo {
 }
 
 public actual fun getpwentR(pwd: MutPtr, buf: MutPtr, bufsize: CInt, result: MutPtr): CInt =
-    libcUnixNtoGetpwentR(pwd.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), bufsize, result.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoGetpwentR(pwd.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), bufsize.toInt(), result.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadGetnameNp(thread: PthreadT, name: MutPtr, len: CInt): CInt =
-    libcUnixNtoPthreadGetnameNp(thread, name.rawAddress.toCPointer<ByteVar>(), len)
+    libcUnixNtoPthreadGetnameNp(thread.toInt(), name.rawAddress.toCPointer<ByteVar>(), len.toInt()).toCInt()
 
 public actual fun pthreadSetnameNp(thread: PthreadT, name: ConstPtr): CInt =
-    libcUnixNtoPthreadSetnameNp(thread, name.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoPthreadSetnameNp(thread.toInt(), name.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun sysctl(arg0: ConstPtr, arg1: CUint, arg2: MutPtr, arg3: MutPtr, arg4: ConstPtr, arg5: SizeT): CInt =
-    libcUnixNtoSysctl(arg0.rawAddress.toCPointer<ByteVar>(), arg1, arg2.rawAddress.toCPointer<ByteVar>(), arg3.rawAddress.toCPointer<ByteVar>(), arg4.rawAddress.toCPointer<ByteVar>(), arg5)
+    libcUnixNtoSysctl(arg0.rawAddress.toCPointer<ByteVar>(), arg1.toUInt(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.rawAddress.toCPointer<ByteVar>(), arg4.rawAddress.toCPointer<ByteVar>(), arg5.toULong()).toCInt()
 
 public actual fun getrlimit(resource: CInt, rlim: MutPtr): CInt =
-    libcUnixNtoGetrlimit(resource, rlim.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoGetrlimit(resource.toInt(), rlim.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun setrlimit(resource: CInt, rlp: ConstPtr): CInt =
-    libcUnixNtoSetrlimit(resource, rlp.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoSetrlimit(resource.toInt(), rlp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun lioListio(mode: CInt, list: ConstPtr, nent: CInt, sig: MutPtr): CInt =
-    libcUnixNtoLioListio(mode, list.rawAddress.toCPointer<ByteVar>(), nent, sig.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoLioListio(mode.toInt(), list.rawAddress.toCPointer<ByteVar>(), nent.toInt(), sig.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
-    libcUnixNtoDlIteratePhdr((callback?.rawAddress ?: 0L).toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoDlIteratePhdr((callback?.rawAddress ?: 0L).toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun memsetS(s: MutPtr, smax: SizeT, c: CInt, n: SizeT): CInt =
-    libcUnixNtoMemsetS(s.rawAddress.toCPointer<ByteVar>(), smax, c, n)
+    libcUnixNtoMemsetS(s.rawAddress.toCPointer<ByteVar>(), smax.toULong(), c.toInt(), n.toULong()).toCInt()
 
 public actual fun regcomp(preg: MutPtr, pattern: ConstPtr, cflags: CInt): CInt =
-    libcUnixNtoRegcomp(preg.rawAddress.toCPointer<ByteVar>(), pattern.rawAddress.toCPointer<ByteVar>(), cflags)
+    libcUnixNtoRegcomp(preg.rawAddress.toCPointer<ByteVar>(), pattern.rawAddress.toCPointer<ByteVar>(), cflags.toInt()).toCInt()
 
 public actual fun regexec(preg: ConstPtr, str: ConstPtr, nmatch: SizeT, pmatch: MutPtr, eflags: CInt): CInt =
-    libcUnixNtoRegexec(preg.rawAddress.toCPointer<ByteVar>(), str.rawAddress.toCPointer<ByteVar>(), nmatch, pmatch.rawAddress.toCPointer<ByteVar>(), eflags)
+    libcUnixNtoRegexec(preg.rawAddress.toCPointer<ByteVar>(), str.rawAddress.toCPointer<ByteVar>(), nmatch.toULong(), pmatch.rawAddress.toCPointer<ByteVar>(), eflags.toInt()).toCInt()
 
 public actual fun regerror(errcode: CInt, preg: ConstPtr, errbuf: MutPtr, errbufSize: SizeT): SizeT =
-    libcUnixNtoRegerror(errcode, preg.rawAddress.toCPointer<ByteVar>(), errbuf.rawAddress.toCPointer<ByteVar>(), errbufSize)
+    libcUnixNtoRegerror(errcode.toInt(), preg.rawAddress.toCPointer<ByteVar>(), errbuf.rawAddress.toCPointer<ByteVar>(), errbufSize.toULong()).toUsize()
 
 public actual fun regfree(preg: MutPtr) {
     libcUnixNtoRegfree(preg.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun dirfd(dirp: MutPtr): CInt =
-    libcUnixNtoDirfd(dirp.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoDirfd(dirp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun dircntl(dir: MutPtr, cmd: CInt, vararg variadicArgs: Long): CInt =
-    libcUnixNtoDircntl(dir.rawAddress.toCPointer<ByteVar>(), cmd, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcUnixNtoDircntl(dir.rawAddress.toCPointer<ByteVar>(), cmd.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun aioCancel(fd: CInt, aiocbp: MutPtr): CInt =
-    libcUnixNtoAioCancel(fd, aiocbp.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoAioCancel(fd.toInt(), aiocbp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun aioError(aiocbp: ConstPtr): CInt =
-    libcUnixNtoAioError(aiocbp.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoAioError(aiocbp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun aioFsync(operation: CInt, aiocbp: MutPtr): CInt =
-    libcUnixNtoAioFsync(operation, aiocbp.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoAioFsync(operation.toInt(), aiocbp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun aioRead(aiocbp: MutPtr): CInt =
-    libcUnixNtoAioRead(aiocbp.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoAioRead(aiocbp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun aioReturn(aiocpb: MutPtr): SsizeT =
-    libcUnixNtoAioReturn(aiocpb.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoAioReturn(aiocpb.rawAddress.toCPointer<ByteVar>()).toIsize()
 
 public actual fun aioSuspend(list: ConstPtr, nent: CInt, timeout: ConstPtr): CInt =
-    libcUnixNtoAioSuspend(list.rawAddress.toCPointer<ByteVar>(), nent, timeout.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoAioSuspend(list.rawAddress.toCPointer<ByteVar>(), nent.toInt(), timeout.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun aioWrite(aiocpb: MutPtr): CInt =
-    libcUnixNtoAioWrite(aiocpb.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoAioWrite(aiocpb.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun mqClose(mqdes: MqdT): CInt =
-    libcUnixNtoMqClose(mqdes)
+    libcUnixNtoMqClose(mqdes.toInt()).toCInt()
 
 public actual fun mqGetattr(mqdes: MqdT, mqstat: MutPtr): CInt =
-    libcUnixNtoMqGetattr(mqdes, mqstat.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoMqGetattr(mqdes.toInt(), mqstat.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun mqNotify(mqdes: MqdT, notification: ConstPtr): CInt =
-    libcUnixNtoMqNotify(mqdes, notification.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoMqNotify(mqdes.toInt(), notification.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun mqOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MqdT =
-    libcUnixNtoMqOpen(name.rawAddress.toCPointer<ByteVar>(), oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcUnixNtoMqOpen(name.rawAddress.toCPointer<ByteVar>(), oflag.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun mqReceive(mqdes: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr): SsizeT =
-    libcUnixNtoMqReceive(mqdes, msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoMqReceive(mqdes.toInt(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen.toULong(), msgPrio.rawAddress.toCPointer<ByteVar>()).toIsize()
 
 public actual fun mqSend(mqdes: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint): CInt =
-    libcUnixNtoMqSend(mqdes, msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio)
+    libcUnixNtoMqSend(mqdes.toInt(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen.toULong(), msgPrio.toUInt()).toCInt()
 
 public actual fun mqSetattr(mqdes: MqdT, mqstat: ConstPtr, omqstat: MutPtr): CInt =
-    libcUnixNtoMqSetattr(mqdes, mqstat.rawAddress.toCPointer<ByteVar>(), omqstat.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoMqSetattr(mqdes.toInt(), mqstat.rawAddress.toCPointer<ByteVar>(), omqstat.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun mqTimedreceive(mqdes: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr, absTimeout: ConstPtr): SsizeT =
-    libcUnixNtoMqTimedreceive(mqdes, msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio.rawAddress.toCPointer<ByteVar>(), absTimeout.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoMqTimedreceive(mqdes.toInt(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen.toULong(), msgPrio.rawAddress.toCPointer<ByteVar>(), absTimeout.rawAddress.toCPointer<ByteVar>()).toIsize()
 
 public actual fun mqTimedsend(mqdes: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint, absTimeout: ConstPtr): CInt =
-    libcUnixNtoMqTimedsend(mqdes, msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio, absTimeout.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoMqTimedsend(mqdes.toInt(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen.toULong(), msgPrio.toUInt(), absTimeout.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun mqUnlink(name: ConstPtr): CInt =
-    libcUnixNtoMqUnlink(name.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoMqUnlink(name.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getErrnoPtr(): MutPtr =
     MutPtr(libcUnixNtoGetErrnoPtr()?.toLong() ?: 0L)
@@ -882,4 +889,4 @@ public actual fun myThreadExit(valuePtr: MutPtr) {
 }
 
 internal actual fun atexitExternCxaAtexit(cb1: CFnPtr, arg: MutPtr, dso: MutPtr): CInt =
-    libcUnixNtoAtexitExternCxaAtexit(cb1.rawAddress.toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>(), dso.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoAtexitExternCxaAtexit(cb1.rawAddress.toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>(), dso.rawAddress.toCPointer<ByteVar>()).toCInt()

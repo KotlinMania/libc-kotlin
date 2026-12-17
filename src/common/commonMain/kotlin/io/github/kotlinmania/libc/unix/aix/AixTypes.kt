@@ -9,10 +9,14 @@ import io.github.kotlinmania.libc.CUchar
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.TransparentTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.TypeLayout
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
 public typealias CaddrT = MutPtr
 
@@ -145,6 +149,19 @@ public sealed class UioRw(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
+    final override fun toString(): String =
+        when (this) {
+            UioRead -> "UIO_READ"
+            UioWrite -> "UIO_WRITE"
+            UioReadNoMove -> "UIO_READ_NO_MOVE"
+            UioWriteNoMove -> "UIO_WRITE_NO_MOVE"
+            UioPwrite -> "UIO_PWRITE"
+        }
+
     public companion object {
         public fun fromValue(value: UInt): UioRw =
             when (value) {
@@ -182,6 +199,16 @@ public sealed class Action(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
+    final override fun toString(): String =
+        when (this) {
+            Find -> "FIND"
+            Enter -> "ENTER"
+        }
 
     public companion object {
         public fun fromValue(value: UInt): Action =

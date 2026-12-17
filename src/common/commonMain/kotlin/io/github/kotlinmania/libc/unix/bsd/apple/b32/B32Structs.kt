@@ -1,14 +1,12 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
-
 package io.github.kotlinmania.libc.unix.bsd.apple.b32
 
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CUchar
 import io.github.kotlinmania.libc.CUshort
 import io.github.kotlinmania.libc.unix.Timeval
+import io.github.kotlinmania.libc.unix.UintptrT
 import io.github.kotlinmania.rustlang.core.mem.AlignedTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.FieldSpec
-import io.github.kotlinmania.rustlang.core.mem.NativeHandleTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.ReprKind
@@ -17,6 +15,7 @@ import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.TransparentTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.TypeLayout
 import io.github.kotlinmania.rustlang.core.mem.allocateNativeCell
+import io.github.kotlinmania.rustlang.core.mem.fixedListTypeLayout
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 public open class IfData(
@@ -52,7 +51,7 @@ public open class IfData(
 ) {
     public open fun clone(): IfData = IfData(ifiType, ifiTypelen, ifiPhysical, ifiAddrlen, ifiHdrlen, ifiRecvquota, ifiXmitquota, ifiUnused1, ifiMtu, ifiMetric, ifiBaudrate, ifiIpackets, ifiIerrors, ifiOpackets, ifiOerrors, ifiCollisions, ifiIbytes, ifiObytes, ifiImcasts, ifiOmcasts, ifiIqdrops, ifiNoproto, ifiRecvtiming, ifiXmittiming, ifiLastchange, ifiUnused2, ifiHwassist, ifiReserved1, ifiReserved2)
 
-    override fun toString(): String = "IfData(ifiType=$ifiType, ifiTypelen=$ifiTypelen, ifiPhysical=$ifiPhysical, ifiAddrlen=$ifiAddrlen, ifiHdrlen=$ifiHdrlen, ifiRecvquota=$ifiRecvquota, ifiXmitquota=$ifiXmitquota, ifiUnused1=$ifiUnused1, ifiMtu=$ifiMtu, ifiMetric=$ifiMetric, ifiBaudrate=$ifiBaudrate, ifiIpackets=$ifiIpackets, ifiIerrors=$ifiIerrors, ifiOpackets=$ifiOpackets, ifiOerrors=$ifiOerrors, ifiCollisions=$ifiCollisions, ifiIbytes=$ifiIbytes, ifiObytes=$ifiObytes, ifiImcasts=$ifiImcasts, ifiOmcasts=$ifiOmcasts, ifiIqdrops=$ifiIqdrops, ifiNoproto=$ifiNoproto, ifiRecvtiming=$ifiRecvtiming, ifiXmittiming=$ifiXmittiming, ifiLastchange=$ifiLastchange, ifiUnused2=$ifiUnused2, ifiHwassist=$ifiHwassist, ifiReserved1=$ifiReserved1, ifiReserved2=$ifiReserved2)"
+    override fun toString(): String = "if_data { ifi_type: $ifiType, ifi_typelen: $ifiTypelen, ifi_physical: $ifiPhysical, ifi_addrlen: $ifiAddrlen, ifi_hdrlen: $ifiHdrlen, ifi_recvquota: $ifiRecvquota, ifi_xmitquota: $ifiXmitquota, ifi_unused1: $ifiUnused1, ifi_mtu: $ifiMtu, ifi_metric: $ifiMetric, ifi_baudrate: $ifiBaudrate, ifi_ipackets: $ifiIpackets, ifi_ierrors: $ifiIerrors, ifi_opackets: $ifiOpackets, ifi_oerrors: $ifiOerrors, ifi_collisions: $ifiCollisions, ifi_ibytes: $ifiIbytes, ifi_obytes: $ifiObytes, ifi_imcasts: $ifiImcasts, ifi_omcasts: $ifiOmcasts, ifi_iqdrops: $ifiIqdrops, ifi_noproto: $ifiNoproto, ifi_recvtiming: $ifiRecvtiming, ifi_xmittiming: $ifiXmittiming, ifi_lastchange: $ifiLastchange, ifi_unused2: $ifiUnused2, ifi_hwassist: $ifiHwassist, ifi_reserved1: $ifiReserved1, ifi_reserved2: $ifiReserved2 }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<IfData> =
@@ -95,14 +94,14 @@ public open class IfData(
                 ),
                 { addr ->
                     IfData(
-                        (PrimitiveLayouts.U8).readNative(addr),
-                        (PrimitiveLayouts.U8).readNative(addr + 1L),
-                        (PrimitiveLayouts.U8).readNative(addr + 2L),
-                        (PrimitiveLayouts.U8).readNative(addr + 3L),
-                        (PrimitiveLayouts.U8).readNative(addr + 4L),
-                        (PrimitiveLayouts.U8).readNative(addr + 5L),
-                        (PrimitiveLayouts.U8).readNative(addr + 6L),
-                        (PrimitiveLayouts.U8).readNative(addr + 7L),
+                        (PrimitiveLayouts.C_UCHAR).readNative(addr),
+                        (PrimitiveLayouts.C_UCHAR).readNative(addr + 1L),
+                        (PrimitiveLayouts.C_UCHAR).readNative(addr + 2L),
+                        (PrimitiveLayouts.C_UCHAR).readNative(addr + 3L),
+                        (PrimitiveLayouts.C_UCHAR).readNative(addr + 4L),
+                        (PrimitiveLayouts.C_UCHAR).readNative(addr + 5L),
+                        (PrimitiveLayouts.C_UCHAR).readNative(addr + 6L),
+                        (PrimitiveLayouts.C_UCHAR).readNative(addr + 7L),
                         (PrimitiveLayouts.U32).readNative(addr + 8L),
                         (PrimitiveLayouts.U32).readNative(addr + 12L),
                         (PrimitiveLayouts.U32).readNative(addr + 16L),
@@ -127,14 +126,14 @@ public open class IfData(
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.U8).writeNative(addr, value.ifiType)
-                    (PrimitiveLayouts.U8).writeNative(addr + 1L, value.ifiTypelen)
-                    (PrimitiveLayouts.U8).writeNative(addr + 2L, value.ifiPhysical)
-                    (PrimitiveLayouts.U8).writeNative(addr + 3L, value.ifiAddrlen)
-                    (PrimitiveLayouts.U8).writeNative(addr + 4L, value.ifiHdrlen)
-                    (PrimitiveLayouts.U8).writeNative(addr + 5L, value.ifiRecvquota)
-                    (PrimitiveLayouts.U8).writeNative(addr + 6L, value.ifiXmitquota)
-                    (PrimitiveLayouts.U8).writeNative(addr + 7L, value.ifiUnused1)
+                    (PrimitiveLayouts.C_UCHAR).writeNative(addr, value.ifiType)
+                    (PrimitiveLayouts.C_UCHAR).writeNative(addr + 1L, value.ifiTypelen)
+                    (PrimitiveLayouts.C_UCHAR).writeNative(addr + 2L, value.ifiPhysical)
+                    (PrimitiveLayouts.C_UCHAR).writeNative(addr + 3L, value.ifiAddrlen)
+                    (PrimitiveLayouts.C_UCHAR).writeNative(addr + 4L, value.ifiHdrlen)
+                    (PrimitiveLayouts.C_UCHAR).writeNative(addr + 5L, value.ifiRecvquota)
+                    (PrimitiveLayouts.C_UCHAR).writeNative(addr + 6L, value.ifiXmitquota)
+                    (PrimitiveLayouts.C_UCHAR).writeNative(addr + 7L, value.ifiUnused1)
                     (PrimitiveLayouts.U32).writeNative(addr + 8L, value.ifiMtu)
                     (PrimitiveLayouts.U32).writeNative(addr + 12L, value.ifiMetric)
                     (PrimitiveLayouts.U32).writeNative(addr + 16L, value.ifiBaudrate)
@@ -171,7 +170,7 @@ public open class BpfHdr(
 ) {
     public open fun clone(): BpfHdr = BpfHdr(bhTstamp, bhCaplen, bhDatalen, bhHdrlen)
 
-    override fun toString(): String = "BpfHdr(bhTstamp=$bhTstamp, bhCaplen=$bhCaplen, bhDatalen=$bhDatalen, bhHdrlen=$bhHdrlen)"
+    override fun toString(): String = "bpf_hdr { bh_tstamp: $bhTstamp, bh_caplen: $bhCaplen, bh_datalen: $bhDatalen, bh_hdrlen: $bhHdrlen }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<BpfHdr> =
@@ -192,14 +191,14 @@ public open class BpfHdr(
                         (Timeval.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("bhTstamp")),
                         (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("bhCaplen")),
                         (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("bhDatalen")),
-                        (PrimitiveLayouts.U16).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("bhHdrlen")),
+                        (PrimitiveLayouts.C_USHORT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("bhHdrlen")),
                     )
                 },
                 { addr, value ->
                     (Timeval.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("bhTstamp"), value.bhTstamp)
                     (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("bhCaplen"), value.bhCaplen)
                     (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("bhDatalen"), value.bhDatalen)
-                    (PrimitiveLayouts.U16).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("bhHdrlen"), value.bhHdrlen)
+                    (PrimitiveLayouts.C_USHORT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("bhHdrlen"), value.bhHdrlen)
                 },
             )
 
@@ -208,11 +207,11 @@ public open class BpfHdr(
 }
 
 public open class MallocZoneT(
-    public var private: ULongArray,
+    public var private: MutableList<UintptrT>,
 ) {
-    public open fun clone(): MallocZoneT = MallocZoneT(private)
+    public open fun clone(): MallocZoneT = MallocZoneT(private.toMutableList())
 
-    override fun toString(): String = "MallocZoneT(private=$private)"
+    override fun toString(): String = "malloc_zone_t { __private: $private }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<MallocZoneT> =
@@ -221,17 +220,17 @@ public open class MallocZoneT(
                     name = "MallocZoneT",
                     fields =
                         listOf(
-                            FieldSpec("private", 144L, 8L),
+                            FieldSpec("private", ((18).toLong() * (PrimitiveLayouts.USIZE).strideBytes), PrimitiveLayouts.USIZE.alignBytes),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     MallocZoneT(
-                        (PrimitiveArrayLayouts.uLongArray(18)).readNative(addr),
+                        (fixedListTypeLayout(PrimitiveLayouts.USIZE, 18)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("private")).toMutableList(),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveArrayLayouts.uLongArray(18)).writeNative(addr, value.private)
+                    (fixedListTypeLayout(PrimitiveLayouts.USIZE, 18)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("private"), value.private)
                 },
             )
 
@@ -241,7 +240,7 @@ public open class MallocZoneT(
 
 public open class MaxAlignT internal constructor(
     public val fieldStorage: MutPtr,
-    public val fieldLayout: TypeLayout<DoubleArray> = NativeHandleTypeLayout(),
+    public val fieldLayout: TypeLayout<DoubleArray> = PrimitiveArrayLayouts.doubleArray(2),
 ) {
     public var priv: DoubleArray
         get() = fieldLayout.readNative(fieldStorage.rawAddress)
@@ -249,16 +248,16 @@ public open class MaxAlignT internal constructor(
             fieldLayout.writeNative(fieldStorage.rawAddress, value)
         }
 
-    internal constructor(priv: DoubleArray, fieldLayout: TypeLayout<DoubleArray> = NativeHandleTypeLayout()) : this(allocateNativeCell(priv, AlignedTypeLayout(fieldLayout, 16L)), AlignedTypeLayout(fieldLayout, 16L))
+    internal constructor(priv: DoubleArray, fieldLayout: TypeLayout<DoubleArray> = PrimitiveArrayLayouts.doubleArray(2)) : this(allocateNativeCell(priv, AlignedTypeLayout(fieldLayout, 16L)), AlignedTypeLayout(fieldLayout, 16L))
 
     public fun pointerLayout(): TypeLayout<MaxAlignT> = TransparentTypeLayout(fieldLayout, { ptr, layout -> MaxAlignT(ptr, layout) }, { it.priv })
 
     public open fun clone(): MaxAlignT = MaxAlignT(priv, fieldLayout)
 
     public companion object {
-        public operator fun invoke(priv: DoubleArray, fieldLayout: TypeLayout<DoubleArray> = NativeHandleTypeLayout()): MaxAlignT = MaxAlignT(priv, fieldLayout)
+        public operator fun invoke(priv: DoubleArray, fieldLayout: TypeLayout<DoubleArray> = PrimitiveArrayLayouts.doubleArray(2)): MaxAlignT = MaxAlignT(priv, fieldLayout)
 
-        public fun fromFieldStorage(fieldStorage: MutPtr, fieldLayout: TypeLayout<DoubleArray> = NativeHandleTypeLayout()): MaxAlignT = MaxAlignT(fieldStorage, fieldLayout)
+        public fun fromFieldStorage(fieldStorage: MutPtr, fieldLayout: TypeLayout<DoubleArray> = PrimitiveArrayLayouts.doubleArray(2)): MaxAlignT = MaxAlignT(fieldStorage, fieldLayout)
 
         public fun typeLayout(): TypeLayout<MaxAlignT> = TransparentTypeLayout(AlignedTypeLayout(PrimitiveArrayLayouts.doubleArray(2), 16L), { ptr, layout -> MaxAlignT(ptr, layout) }, { it.priv })
     }

@@ -100,7 +100,7 @@ int32_t libcUnixNtoNeutrinoChannelCreatePulsePool(uint32_t flags, void* config) 
 }
 
 int32_t libcUnixNtoNeutrinoChannelCreateExt(uint32_t flags, uint32_t mode, uint64_t bufsize, uint32_t maxnumbuf, void* ev, void* cred) {
-    typedef int32_t (*km_fn_t)(uint32_t, uint32_t, uint64_t, uint32_t, void*, void*);
+    typedef int32_t (*km_fn_t)(uint32_t, uint32_t, size_t, uint32_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -632,7 +632,7 @@ int32_t libcUnixNtoNeutrinoChannelConnectAttr(uint32_t id, void* oldAttr, void* 
 }
 
 int64_t libcUnixNtoNeutrinoMsgSend(int32_t coid, void* smsg, uint64_t sbytes, void* rmsg, uint64_t rbytes) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -660,7 +660,7 @@ int64_t libcUnixNtoNeutrinoMsgSend(int32_t coid, void* smsg, uint64_t sbytes, vo
 }
 
 int64_t libcUnixNtoNeutrinoMsgSendR(int32_t coid, void* smsg, uint64_t sbytes, void* rmsg, uint64_t rbytes) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -688,7 +688,7 @@ int64_t libcUnixNtoNeutrinoMsgSendR(int32_t coid, void* smsg, uint64_t sbytes, v
 }
 
 int64_t libcUnixNtoNeutrinoMsgSendnc(int32_t coid, void* smsg, uint64_t sbytes, void* rmsg, uint64_t rbytes) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -716,7 +716,7 @@ int64_t libcUnixNtoNeutrinoMsgSendnc(int32_t coid, void* smsg, uint64_t sbytes, 
 }
 
 int64_t libcUnixNtoNeutrinoMsgSendncR(int32_t coid, void* smsg, uint64_t sbytes, void* rmsg, uint64_t rbytes) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -744,7 +744,7 @@ int64_t libcUnixNtoNeutrinoMsgSendncR(int32_t coid, void* smsg, uint64_t sbytes,
 }
 
 int64_t libcUnixNtoNeutrinoMsgSendsv(int32_t coid, void* smsg, uint64_t sbytes, void* riov, uint64_t rparts) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -772,7 +772,7 @@ int64_t libcUnixNtoNeutrinoMsgSendsv(int32_t coid, void* smsg, uint64_t sbytes, 
 }
 
 int64_t libcUnixNtoNeutrinoMsgSendsvR(int32_t coid, void* smsg, uint64_t sbytes, void* riov, uint64_t rparts) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -800,7 +800,7 @@ int64_t libcUnixNtoNeutrinoMsgSendsvR(int32_t coid, void* smsg, uint64_t sbytes,
 }
 
 int64_t libcUnixNtoNeutrinoMsgSendsvnc(int32_t coid, void* smsg, uint64_t sbytes, void* riov, uint64_t rparts) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -828,7 +828,7 @@ int64_t libcUnixNtoNeutrinoMsgSendsvnc(int32_t coid, void* smsg, uint64_t sbytes
 }
 
 int64_t libcUnixNtoNeutrinoMsgSendsvncR(int32_t coid, void* smsg, uint64_t sbytes, void* riov, uint64_t rparts) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -856,7 +856,7 @@ int64_t libcUnixNtoNeutrinoMsgSendsvncR(int32_t coid, void* smsg, uint64_t sbyte
 }
 
 int64_t libcUnixNtoNeutrinoMsgSendvs(int32_t coid, void* siov, uint64_t sparts, void* rmsg, uint64_t rbytes) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -884,7 +884,7 @@ int64_t libcUnixNtoNeutrinoMsgSendvs(int32_t coid, void* siov, uint64_t sparts, 
 }
 
 int64_t libcUnixNtoNeutrinoMsgSendvsR(int32_t coid, void* siov, uint64_t sparts, void* rmsg, uint64_t rbytes) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -912,7 +912,7 @@ int64_t libcUnixNtoNeutrinoMsgSendvsR(int32_t coid, void* siov, uint64_t sparts,
 }
 
 int64_t libcUnixNtoNeutrinoMsgSendvsnc(int32_t coid, void* siov, uint64_t sparts, void* rmsg, uint64_t rbytes) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -940,7 +940,7 @@ int64_t libcUnixNtoNeutrinoMsgSendvsnc(int32_t coid, void* siov, uint64_t sparts
 }
 
 int64_t libcUnixNtoNeutrinoMsgSendvsncR(int32_t coid, void* siov, uint64_t sparts, void* rmsg, uint64_t rbytes) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -968,7 +968,7 @@ int64_t libcUnixNtoNeutrinoMsgSendvsncR(int32_t coid, void* siov, uint64_t spart
 }
 
 int64_t libcUnixNtoNeutrinoMsgSendv(int32_t coid, void* siov, uint64_t sparts, void* riov, uint64_t rparts) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -996,7 +996,7 @@ int64_t libcUnixNtoNeutrinoMsgSendv(int32_t coid, void* siov, uint64_t sparts, v
 }
 
 int64_t libcUnixNtoNeutrinoMsgSendvR(int32_t coid, void* siov, uint64_t sparts, void* riov, uint64_t rparts) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1024,7 +1024,7 @@ int64_t libcUnixNtoNeutrinoMsgSendvR(int32_t coid, void* siov, uint64_t sparts, 
 }
 
 int64_t libcUnixNtoNeutrinoMsgSendvnc(int32_t coid, void* siov, uint64_t sparts, void* riov, uint64_t rparts) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1052,7 +1052,7 @@ int64_t libcUnixNtoNeutrinoMsgSendvnc(int32_t coid, void* siov, uint64_t sparts,
 }
 
 int64_t libcUnixNtoNeutrinoMsgSendvncR(int32_t coid, void* siov, uint64_t sparts, void* riov, uint64_t rparts) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1080,7 +1080,7 @@ int64_t libcUnixNtoNeutrinoMsgSendvncR(int32_t coid, void* siov, uint64_t sparts
 }
 
 int32_t libcUnixNtoNeutrinoMsgReceive(int32_t chid, void* msg, uint64_t bytes, void* info) {
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1108,7 +1108,7 @@ int32_t libcUnixNtoNeutrinoMsgReceive(int32_t chid, void* msg, uint64_t bytes, v
 }
 
 int32_t libcUnixNtoNeutrinoMsgReceiveR(int32_t chid, void* msg, uint64_t bytes, void* info) {
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1136,7 +1136,7 @@ int32_t libcUnixNtoNeutrinoMsgReceiveR(int32_t chid, void* msg, uint64_t bytes, 
 }
 
 int32_t libcUnixNtoNeutrinoMsgReceivev(int32_t chid, void* iov, uint64_t parts, void* info) {
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1164,7 +1164,7 @@ int32_t libcUnixNtoNeutrinoMsgReceivev(int32_t chid, void* iov, uint64_t parts, 
 }
 
 int32_t libcUnixNtoNeutrinoMsgReceivevR(int32_t chid, void* iov, uint64_t parts, void* info) {
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1192,7 +1192,7 @@ int32_t libcUnixNtoNeutrinoMsgReceivevR(int32_t chid, void* iov, uint64_t parts,
 }
 
 int32_t libcUnixNtoNeutrinoMsgReceivePulse(int32_t chid, void* pulse, uint64_t bytes, void* info) {
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1220,7 +1220,7 @@ int32_t libcUnixNtoNeutrinoMsgReceivePulse(int32_t chid, void* pulse, uint64_t b
 }
 
 int32_t libcUnixNtoNeutrinoMsgReceivePulseR(int32_t chid, void* pulse, uint64_t bytes, void* info) {
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1248,7 +1248,7 @@ int32_t libcUnixNtoNeutrinoMsgReceivePulseR(int32_t chid, void* pulse, uint64_t 
 }
 
 int32_t libcUnixNtoNeutrinoMsgReceivePulsev(int32_t chid, void* iov, uint64_t parts, void* info) {
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1276,7 +1276,7 @@ int32_t libcUnixNtoNeutrinoMsgReceivePulsev(int32_t chid, void* iov, uint64_t pa
 }
 
 int32_t libcUnixNtoNeutrinoMsgReceivePulsevR(int32_t chid, void* iov, uint64_t parts, void* info) {
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1304,7 +1304,7 @@ int32_t libcUnixNtoNeutrinoMsgReceivePulsevR(int32_t chid, void* iov, uint64_t p
 }
 
 int32_t libcUnixNtoNeutrinoMsgReply(int32_t rcvid, int64_t status, void* msg, uint64_t bytes) {
-    typedef int32_t (*km_fn_t)(int32_t, int64_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, long, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1332,7 +1332,7 @@ int32_t libcUnixNtoNeutrinoMsgReply(int32_t rcvid, int64_t status, void* msg, ui
 }
 
 int32_t libcUnixNtoNeutrinoMsgReplyR(int32_t rcvid, int64_t status, void* msg, uint64_t bytes) {
-    typedef int32_t (*km_fn_t)(int32_t, int64_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, long, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1360,7 +1360,7 @@ int32_t libcUnixNtoNeutrinoMsgReplyR(int32_t rcvid, int64_t status, void* msg, u
 }
 
 int32_t libcUnixNtoNeutrinoMsgReplyv(int32_t rcvid, int64_t status, void* iov, uint64_t parts) {
-    typedef int32_t (*km_fn_t)(int32_t, int64_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, long, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1388,7 +1388,7 @@ int32_t libcUnixNtoNeutrinoMsgReplyv(int32_t rcvid, int64_t status, void* iov, u
 }
 
 int32_t libcUnixNtoNeutrinoMsgReplyvR(int32_t rcvid, int64_t status, void* iov, uint64_t parts) {
-    typedef int32_t (*km_fn_t)(int32_t, int64_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, long, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1416,7 +1416,7 @@ int32_t libcUnixNtoNeutrinoMsgReplyvR(int32_t rcvid, int64_t status, void* iov, 
 }
 
 int64_t libcUnixNtoNeutrinoMsgReadiov(int32_t rcvid, void* iov, uint64_t parts, uint64_t offset, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1444,7 +1444,7 @@ int64_t libcUnixNtoNeutrinoMsgReadiov(int32_t rcvid, void* iov, uint64_t parts, 
 }
 
 int64_t libcUnixNtoNeutrinoMsgReadiovR(int32_t rcvid, void* iov, uint64_t parts, uint64_t offset, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1472,7 +1472,7 @@ int64_t libcUnixNtoNeutrinoMsgReadiovR(int32_t rcvid, void* iov, uint64_t parts,
 }
 
 int64_t libcUnixNtoNeutrinoMsgRead(int32_t rcvid, void* msg, uint64_t bytes, uint64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1500,7 +1500,7 @@ int64_t libcUnixNtoNeutrinoMsgRead(int32_t rcvid, void* msg, uint64_t bytes, uin
 }
 
 int64_t libcUnixNtoNeutrinoMsgReadR(int32_t rcvid, void* msg, uint64_t bytes, uint64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1528,7 +1528,7 @@ int64_t libcUnixNtoNeutrinoMsgReadR(int32_t rcvid, void* msg, uint64_t bytes, ui
 }
 
 int64_t libcUnixNtoNeutrinoMsgReadv(int32_t rcvid, void* iov, uint64_t parts, uint64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1556,7 +1556,7 @@ int64_t libcUnixNtoNeutrinoMsgReadv(int32_t rcvid, void* iov, uint64_t parts, ui
 }
 
 int64_t libcUnixNtoNeutrinoMsgReadvR(int32_t rcvid, void* iov, uint64_t parts, uint64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1584,7 +1584,7 @@ int64_t libcUnixNtoNeutrinoMsgReadvR(int32_t rcvid, void* iov, uint64_t parts, u
 }
 
 int64_t libcUnixNtoNeutrinoMsgWrite(int32_t rcvid, void* msg, uint64_t bytes, uint64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1612,7 +1612,7 @@ int64_t libcUnixNtoNeutrinoMsgWrite(int32_t rcvid, void* msg, uint64_t bytes, ui
 }
 
 int64_t libcUnixNtoNeutrinoMsgWriteR(int32_t rcvid, void* msg, uint64_t bytes, uint64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1640,7 +1640,7 @@ int64_t libcUnixNtoNeutrinoMsgWriteR(int32_t rcvid, void* msg, uint64_t bytes, u
 }
 
 int64_t libcUnixNtoNeutrinoMsgWritev(int32_t rcvid, void* iov, uint64_t parts, uint64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1668,7 +1668,7 @@ int64_t libcUnixNtoNeutrinoMsgWritev(int32_t rcvid, void* iov, uint64_t parts, u
 }
 
 int64_t libcUnixNtoNeutrinoMsgWritevR(int32_t rcvid, void* iov, uint64_t parts, uint64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2256,7 +2256,7 @@ int32_t libcUnixNtoNeutrinoMsgCurrentR(int32_t rcvid) {
 }
 
 int32_t libcUnixNtoNeutrinoMsgSendAsyncGbl(int32_t coid, void* smsg, uint64_t sbytes, uint32_t msgPrio) {
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, uint32_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2312,7 +2312,7 @@ int32_t libcUnixNtoNeutrinoMsgSendAsync(int32_t coid) {
 }
 
 int32_t libcUnixNtoNeutrinoMsgReceiveAsyncGbl(int32_t chid, void* rmsg, uint64_t rbytes, void* info, int32_t coid) {
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*, int32_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2564,7 +2564,7 @@ int32_t libcUnixNtoNeutrinoSignalReturn(void* info) {
 }
 
 int32_t libcUnixNtoNeutrinoSignalFault(uint32_t sigcode, void* regs, uint64_t refaddr) {
-    typedef int32_t (*km_fn_t)(uint32_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3964,7 +3964,7 @@ int32_t libcUnixNtoNeutrinoSchedYieldR(void) {
 }
 
 int32_t libcUnixNtoNeutrinoSchedCtl(int32_t cmd, void* data, uint64_t length) {
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3992,7 +3992,7 @@ int32_t libcUnixNtoNeutrinoSchedCtl(int32_t cmd, void* data, uint64_t length) {
 }
 
 int32_t libcUnixNtoNeutrinoSchedCtlR(int32_t cmd, void* data, uint64_t length) {
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

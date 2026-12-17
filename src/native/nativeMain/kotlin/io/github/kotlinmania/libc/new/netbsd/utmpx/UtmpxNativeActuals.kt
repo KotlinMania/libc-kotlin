@@ -16,6 +16,7 @@ import io.github.kotlinmania.libc.new.netbsd.utmpx.cinterop.libcNewNetbsdUtmpxUp
 import io.github.kotlinmania.libc.new.netbsd.utmpx.cinterop.libcNewNetbsdUtmpxUpdwtmpx
 import io.github.kotlinmania.libc.new.netbsd.utmpx.cinterop.libcNewNetbsdUtmpxUtmpxname
 import io.github.kotlinmania.libc.new.qurt.UidT
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
@@ -44,13 +45,13 @@ public actual fun pututxline(ut: ConstPtr): MutPtr =
     MutPtr(libcNewNetbsdUtmpxPututxline(ut.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun updwtmpx(file: ConstPtr, ut: ConstPtr): CInt =
-    libcNewNetbsdUtmpxUpdwtmpx(file.rawAddress.toCPointer<ByteVar>(), ut.rawAddress.toCPointer<ByteVar>())
+    libcNewNetbsdUtmpxUpdwtmpx(file.rawAddress.toCPointer<ByteVar>(), ut.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getlastlogx(fname: ConstPtr, uid: UidT, ll: MutPtr): MutPtr =
-    MutPtr(libcNewNetbsdUtmpxGetlastlogx(fname.rawAddress.toCPointer<ByteVar>(), uid, ll.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
+    MutPtr(libcNewNetbsdUtmpxGetlastlogx(fname.rawAddress.toCPointer<ByteVar>(), uid.toUInt(), ll.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun updlastlogx(fname: ConstPtr, uid: UidT, ll: MutPtr): CInt =
-    libcNewNetbsdUtmpxUpdlastlogx(fname.rawAddress.toCPointer<ByteVar>(), uid, ll.rawAddress.toCPointer<ByteVar>())
+    libcNewNetbsdUtmpxUpdlastlogx(fname.rawAddress.toCPointer<ByteVar>(), uid.toUInt(), ll.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getutmp(ux: ConstPtr, u: MutPtr) {
     libcNewNetbsdUtmpxGetutmp(ux.rawAddress.toCPointer<ByteVar>(), u.rawAddress.toCPointer<ByteVar>())
@@ -61,4 +62,4 @@ public actual fun getutmpx(u: ConstPtr, ux: MutPtr) {
 }
 
 public actual fun utmpxname(file: ConstPtr): CInt =
-    libcNewNetbsdUtmpxUtmpxname(file.rawAddress.toCPointer<ByteVar>())
+    libcNewNetbsdUtmpxUtmpxname(file.rawAddress.toCPointer<ByteVar>()).toCInt()

@@ -69,16 +69,16 @@ typedef struct km_v_Mallinfo {
 } km_v_Mallinfo_t;
 
 typedef struct km_v_Mallinfo2 {
-    uint64_t m0;
-    uint64_t m1;
-    uint64_t m2;
-    uint64_t m3;
-    uint64_t m4;
-    uint64_t m5;
-    uint64_t m6;
-    uint64_t m7;
-    uint64_t m8;
-    uint64_t m9;
+    size_t m0;
+    size_t m1;
+    size_t m2;
+    size_t m3;
+    size_t m4;
+    size_t m5;
+    size_t m6;
+    size_t m7;
+    size_t m8;
+    size_t m9;
 } km_v_Mallinfo2_t;
 
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdLutimes(JNIEnv* km_env, jclass km_clazz, jlong file, jlong times) {
@@ -575,7 +575,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdIoctl(JNIEnv* km_env, jclass km_clazz, jint fd, jlong request, jint km_vac, jlong km_va0, jlong km_va1, jlong km_va2, jlong km_va3) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, ...);
+    typedef int32_t (*km_fn_t)(int32_t, unsigned long, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -679,7 +679,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdPread64(JNIEnv* km_env, jclass km_clazz, jint fd, jlong buf, jlong count, jlong offset) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int64_t);
+    typedef int64_t (*km_fn_t)(int32_t, void*, size_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -717,7 +717,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdPwrite64(JNIEnv* km_env, jclass km_clazz, jint fd, jlong buf, jlong count, jlong offset) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int64_t);
+    typedef int64_t (*km_fn_t)(int32_t, void*, size_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -821,7 +821,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdPreadv(JNIEnv* km_env, jclass km_clazz, jint fd, jlong iovec, jint count, jlong offset) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -854,7 +854,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdPwritev(JNIEnv* km_env, jclass km_clazz, jint fd, jlong iovec, jint count, jlong offset) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -963,7 +963,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdFreadUnlocked(JNIEnv* km_env, jclass km_clazz, jlong buf, jlong size, jlong nobj, jlong stream) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(void*, uint64_t, uint64_t, void*);
+    typedef size_t (*km_fn_t)(void*, size_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -983,7 +983,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "fread_unlocked");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((void*)(uintptr_t)buf, (uint64_t)size, (uint64_t)nobj, (void*)(uintptr_t)stream);
     } else {
@@ -1364,7 +1364,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdMqReceive(JNIEnv* km_env, jclass km_clazz, jint mqd, jlong msgPtr, jlong msgLen, jlong msgPrio) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, char*, uint64_t, void*);
+    typedef int64_t (*km_fn_t)(int32_t, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1397,7 +1397,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdMqTimedreceive(JNIEnv* km_env, jclass km_clazz, jint mqd, jlong msgPtr, jlong msgLen, jlong msgPrio, jlong absTimeout) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, char*, uint64_t, void*, void*);
+    typedef int64_t (*km_fn_t)(int32_t, char*, size_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1430,7 +1430,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdMqSend(JNIEnv* km_env, jclass km_clazz, jint mqd, jlong msgPtr, jlong msgLen, jint msgPrio) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, const char*, uint64_t, uint32_t);
+    typedef int32_t (*km_fn_t)(int32_t, const char*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1463,7 +1463,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdMqTimedsend(JNIEnv* km_env, jclass km_clazz, jint mqd, jlong msgPtr, jlong msgLen, jint msgPrio, jlong absTimeout) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, const char*, uint64_t, uint32_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, const char*, size_t, uint32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1600,17 +1600,19 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdLseek(JNIEnv* km_env, jclass km_clazz, jint fd, jlong offset, jint whence) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, int64_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, long, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
         HMODULE km_h_ucrt = GetModuleHandleA("ucrtbase.dll");
         if (km_h_ucrt == NULL) km_h_ucrt = LoadLibraryA("ucrtbase.dll");
-        if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lseeki64");
+        if (km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "lseek");
+        if (km_fn_ptr == NULL && km_h_ucrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_ucrt, "_lseek");
         if (km_fn_ptr == NULL) {
             HMODULE km_h_msvcrt = GetModuleHandleA("msvcrt.dll");
             if (km_h_msvcrt == NULL) km_h_msvcrt = LoadLibraryA("msvcrt.dll");
-            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lseeki64");
+            if (km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "lseek");
+            if (km_fn_ptr == NULL && km_h_msvcrt != NULL) km_fn_ptr = (km_fn_t)(void*)GetProcAddress(km_h_msvcrt, "_lseek");
         }
     }
 #else
@@ -1618,7 +1620,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "lseek");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)fd, (int64_t)offset, (int32_t)whence);
     } else {
@@ -1849,7 +1851,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdPpoll(JNIEnv* km_env, jclass km_clazz, jlong fds, jlong nfds, jlong timeout, jlong sigmask) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t, void*, void*);
+    typedef int32_t (*km_fn_t)(void*, unsigned long, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1948,7 +1950,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdRecvfrom(JNIEnv* km_env, jclass km_clazz, jint arg0Socket, jlong buf, jlong len, jint flags, jlong addr, jlong addrlen) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int32_t, void*, void*);
+    typedef int64_t (*km_fn_t)(int32_t, void*, size_t, int32_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1981,7 +1983,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdSendfile(JNIEnv* km_env, jclass km_clazz, jint outFd, jint inFd, jlong offset, jlong count) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, void*, uint64_t);
+    typedef int64_t (*km_fn_t)(int32_t, int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2014,7 +2016,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdSendfile64(JNIEnv* km_env, jclass km_clazz, jint outFd, jint inFd, jlong offset, jlong count) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, void*, uint64_t);
+    typedef int64_t (*km_fn_t)(int32_t, int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2085,7 +2087,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdSethostname(JNIEnv* km_env, jclass km_clazz, jlong name, jlong len) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2118,7 +2120,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdGetdomainname(JNIEnv* km_env, jclass km_clazz, jlong name, jlong len) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(char*, uint64_t);
+    typedef int32_t (*km_fn_t)(char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2151,7 +2153,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdSetdomainname(JNIEnv* km_env, jclass km_clazz, jlong name, jlong len) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2376,7 +2378,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdGethostid(JNIEnv* km_env, jclass km_clazz) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2396,7 +2398,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "gethostid");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr();
     } else {
@@ -2409,7 +2411,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdSethostid(JNIEnv* km_env, jclass km_clazz, jlong hostid) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int64_t);
+    typedef int32_t (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2754,7 +2756,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdGetpwentR(JNIEnv* km_env, jclass km_clazz, jlong pwd, jlong buf, jlong buflen, jlong result) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2787,7 +2789,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdGetgrentR(JNIEnv* km_env, jclass km_clazz, jlong grp, jlong buf, jlong buflen, jlong result) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2820,7 +2822,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdFgetpwentR(JNIEnv* km_env, jclass km_clazz, jlong stream, jlong pwd, jlong buf, jlong buflen, jlong result) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2853,7 +2855,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdFgetgrentR(JNIEnv* km_env, jclass km_clazz, jlong stream, jlong grp, jlong buf, jlong buflen, jlong result) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2952,7 +2954,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdGetpwnamR(JNIEnv* km_env, jclass km_clazz, jlong name, jlong pwd, jlong buf, jlong buflen, jlong result) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2985,7 +2987,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdGetpwuidR(JNIEnv* km_env, jclass km_clazz, jint uid, jlong pwd, jlong buf, jlong buflen, jlong result) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3018,7 +3020,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdFgetspentR(JNIEnv* km_env, jclass km_clazz, jlong fp, jlong spbuf, jlong buf, jlong buflen, jlong spbufp) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3051,7 +3053,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdSgetspentR(JNIEnv* km_env, jclass km_clazz, jlong s, jlong spbuf, jlong buf, jlong buflen, jlong spbufp) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3084,7 +3086,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdGetspentR(JNIEnv* km_env, jclass km_clazz, jlong spbuf, jlong buf, jlong buflen, jlong spbufp) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3117,7 +3119,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdGetspnamR(JNIEnv* km_env, jclass km_clazz, jlong name, jlong spbuf, jlong buf, jlong buflen, jlong spbufp) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3639,7 +3641,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdGetgrgidR(JNIEnv* km_env, jclass km_clazz, jint gid, jlong grp, jlong buf, jlong buflen, jlong result) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3705,7 +3707,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdGetgrnamR(JNIEnv* km_env, jclass km_clazz, jlong name, jlong grp, jlong buf, jlong buflen, jlong result) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3771,7 +3773,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdSetgroups(JNIEnv* km_env, jclass km_clazz, jlong ngroups, jlong ptr) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+    typedef int32_t (*km_fn_t)(size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4035,7 +4037,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdPthreadKill(JNIEnv* km_env, jclass km_clazz, jlong threadid, jint signo) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int64_t, int32_t);
+    typedef int32_t (*km_fn_t)(long, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4068,7 +4070,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdPthreadCancel(JNIEnv* km_env, jclass km_clazz, jlong thread) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int64_t);
+    typedef int32_t (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4101,7 +4103,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdPthreadEqual(JNIEnv* km_env, jclass km_clazz, jlong t1, jlong t2) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int64_t, int64_t);
+    typedef int32_t (*km_fn_t)(long, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4132,7 +4134,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdPthreadGetattrNp(JNIEnv* km_env, jclass km_clazz, jlong thr, jlong attr) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int64_t, void*);
+    typedef int32_t (*km_fn_t)(long, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4198,7 +4200,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdPthreadAttrSetguardsize(JNIEnv* km_env, jclass km_clazz, jlong attr, jlong guardsize) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5188,7 +5190,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdPthreadGetschedparam(JNIEnv* km_env, jclass km_clazz, jlong native, jlong policy, jlong param) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int64_t, void*, void*);
+    typedef int32_t (*km_fn_t)(long, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5221,7 +5223,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdPthreadSetschedparam(JNIEnv* km_env, jclass km_clazz, jlong native, jint policy, jlong param) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int64_t, int32_t, void*);
+    typedef int32_t (*km_fn_t)(long, int32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5254,7 +5256,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdPthreadGetcpuclockid(JNIEnv* km_env, jclass km_clazz, jlong thread, jlong clkId) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int64_t, void*);
+    typedef int32_t (*km_fn_t)(long, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5716,7 +5718,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdStrftime(JNIEnv* km_env, jclass km_clazz, jlong s, jlong max, jlong format, jlong tm) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(char*, uint64_t, const char*, void*);
+    typedef size_t (*km_fn_t)(char*, size_t, const char*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5736,7 +5738,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "strftime");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((char*)(uintptr_t)s, (uint64_t)max, (const char*)(uintptr_t)format, (void*)(uintptr_t)tm);
     } else {
@@ -6122,7 +6124,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdFtruncate(JNIEnv* km_env, jclass km_clazz, jint fd, jlong length) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, int64_t);
+    typedef int32_t (*km_fn_t)(int32_t, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7197,7 +7199,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdPtsnameR(JNIEnv* km_env, jclass km_clazz, jint fd, jlong buf, jlong buflen) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8659,7 +8661,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdSeekdir(JNIEnv* km_env, jclass km_clazz, jlong dirp, jlong loc) {
     (void)km_env;
     (void)km_clazz;
-    typedef void (*km_fn_t)(void*, int64_t);
+    typedef void (*km_fn_t)(void*, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8689,7 +8691,7 @@ JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdTelldir(JNIEnv* km_env, jclass km_clazz, jlong dirp) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8709,7 +8711,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "telldir");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((void*)(uintptr_t)dirp);
     } else {
@@ -8755,7 +8757,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdStrerrorR(JNIEnv* km_env, jclass km_clazz, jint errnum, jlong buf, jlong buflen) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8817,7 +8819,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdMmap64(JNIEnv* km_env, jclass km_clazz, jlong addr, jlong len, jint prot, jint flags, jint fd, jlong offset) {
     (void)km_env;
     (void)km_clazz;
-    typedef void* (*km_fn_t)(void*, uint64_t, int32_t, int32_t, int32_t, int64_t);
+    typedef void* (*km_fn_t)(void*, size_t, int32_t, int32_t, int32_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8855,7 +8857,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdMremap(JNIEnv* km_env, jclass km_clazz, jlong addr, jlong len, jlong newLen, jint flags, jint km_vac, jlong km_va0, jlong km_va1, jlong km_va2, jlong km_va3) {
     (void)km_env;
     (void)km_clazz;
-    typedef void* (*km_fn_t)(void*, uint64_t, uint64_t, int32_t, ...);
+    typedef void* (*km_fn_t)(void*, size_t, size_t, int32_t, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8893,7 +8895,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdMprotect(JNIEnv* km_env, jclass km_clazz, jlong addr, jlong len, jint prot) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8926,7 +8928,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdMsync(JNIEnv* km_env, jclass km_clazz, jlong addr, jlong len, jint flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9093,7 +9095,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdPosixFallocate(JNIEnv* km_env, jclass km_clazz, jint fd, jlong offset, jlong len) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, int64_t, int64_t);
+    typedef int32_t (*km_fn_t)(int32_t, long, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9164,7 +9166,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdPosixFadvise(JNIEnv* km_env, jclass km_clazz, jint fd, jlong offset, jlong len, jint advise) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, int64_t, int64_t, int32_t);
+    typedef int32_t (*km_fn_t)(int32_t, long, long, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9235,7 +9237,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdMadvise(JNIEnv* km_env, jclass km_clazz, jlong addr, jlong len, jint advice) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9268,7 +9270,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdPosixMadvise(JNIEnv* km_env, jclass km_clazz, jlong addr, jlong len, jint advice) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9509,7 +9511,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdGetrandom(JNIEnv* km_env, jclass km_clazz, jlong buffer, jlong length, jint flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(void*, uint64_t, uint32_t);
+    typedef int64_t (*km_fn_t)(void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9542,7 +9544,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdGetentropy(JNIEnv* km_env, jclass km_clazz, jlong buffer, jlong length) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9575,7 +9577,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdMemrchr(JNIEnv* km_env, jclass km_clazz, jlong cx, jint c, jlong n) {
     (void)km_env;
     (void)km_clazz;
-    typedef void* (*km_fn_t)(void*, int32_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9608,7 +9610,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdMemmem(JNIEnv* km_env, jclass km_clazz, jlong haystack, jlong haystacklen, jlong needle, jlong needlelen) {
     (void)km_env;
     (void)km_clazz;
-    typedef void* (*km_fn_t)(void*, uint64_t, void*, uint64_t);
+    typedef void* (*km_fn_t)(void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9707,7 +9709,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdLabs(JNIEnv* km_env, jclass km_clazz, jlong i) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int64_t);
+    typedef long (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9727,7 +9729,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "labs");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int64_t)i);
     } else {
@@ -9869,7 +9871,7 @@ JNIEXPORT jdouble JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniB
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdLrand48(JNIEnv* km_env, jclass km_clazz) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9889,7 +9891,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "lrand48");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr();
     } else {
@@ -9902,7 +9904,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdNrand48(JNIEnv* km_env, jclass km_clazz, jlong xseed) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9922,7 +9924,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "nrand48");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((void*)(uintptr_t)xseed);
     } else {
@@ -9935,7 +9937,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdMrand48(JNIEnv* km_env, jclass km_clazz) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9955,7 +9957,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "mrand48");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr();
     } else {
@@ -9968,7 +9970,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdJrand48(JNIEnv* km_env, jclass km_clazz, jlong xseed) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9988,7 +9990,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "jrand48");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((void*)(uintptr_t)xseed);
     } else {
@@ -10001,7 +10003,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdSrand48(JNIEnv* km_env, jclass km_clazz, jlong seed) {
     (void)km_env;
     (void)km_clazz;
-    typedef void (*km_fn_t)(int64_t);
+    typedef void (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -10094,7 +10096,7 @@ JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdQsortR(JNIEnv* km_env, jclass km_clazz, jlong base, jlong num, jlong size, jlong compar, jlong arg) {
     (void)km_env;
     (void)km_clazz;
-    typedef void (*km_fn_t)(void*, uint64_t, uint64_t, void*, void*);
+    typedef void (*km_fn_t)(void*, size_t, size_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -10190,7 +10192,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdMemalign(JNIEnv* km_env, jclass km_clazz, jlong align, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -10349,7 +10351,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdMallocUsableSize(JNIEnv* km_env, jclass km_clazz, jlong ptr) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(void*);
+    typedef size_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -10369,7 +10371,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "malloc_usable_size");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((void*)(uintptr_t)ptr);
     } else {
@@ -10382,7 +10384,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdMallocTrim(JNIEnv* km_env, jclass km_clazz, jlong pad) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint64_t);
+    typedef int32_t (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -10448,7 +10450,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdIconv(JNIEnv* km_env, jclass km_clazz, jlong cd, jlong inbuf, jlong inbytesleft, jlong outbuf, jlong outbytesleft) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(void*, void*, void*, void*, void*);
+    typedef size_t (*km_fn_t)(void*, void*, void*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -10468,7 +10470,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "iconv");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((void*)(uintptr_t)cd, (void*)(uintptr_t)inbuf, (void*)(uintptr_t)inbytesleft, (void*)(uintptr_t)outbuf, (void*)(uintptr_t)outbytesleft);
     } else {
@@ -10646,7 +10648,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdRegexec(JNIEnv* km_env, jclass km_clazz, jlong preg, jlong input, jlong nmatch, jlong pmatch, jint eflags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t, void*, int32_t);
+    typedef int32_t (*km_fn_t)(void*, const char*, size_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -10679,7 +10681,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdRegerror(JNIEnv* km_env, jclass km_clazz, jint errcode, jlong preg, jlong errbuf, jlong errbufSize) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(int32_t, void*, char*, uint64_t);
+    typedef size_t (*km_fn_t)(int32_t, void*, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -10699,7 +10701,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "regerror");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)errcode, (void*)(uintptr_t)preg, (char*)(uintptr_t)errbuf, (uint64_t)errbufSize);
     } else {
@@ -10878,7 +10880,7 @@ JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdGetxattr(JNIEnv* km_env, jclass km_clazz, jlong path, jlong name, jlong value, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(const char*, const char*, void*, uint64_t);
+    typedef int64_t (*km_fn_t)(const char*, const char*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -10911,7 +10913,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdLgetxattr(JNIEnv* km_env, jclass km_clazz, jlong path, jlong name, jlong value, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(const char*, const char*, void*, uint64_t);
+    typedef int64_t (*km_fn_t)(const char*, const char*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -10944,7 +10946,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdFgetxattr(JNIEnv* km_env, jclass km_clazz, jint filedes, jlong name, jlong value, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, const char*, void*, uint64_t);
+    typedef int64_t (*km_fn_t)(int32_t, const char*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -10977,7 +10979,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdSetxattr(JNIEnv* km_env, jclass km_clazz, jlong path, jlong name, jlong value, jlong size, jint flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(const char*, const char*, void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(const char*, const char*, void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -11010,7 +11012,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdLsetxattr(JNIEnv* km_env, jclass km_clazz, jlong path, jlong name, jlong value, jlong size, jint flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(const char*, const char*, void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(const char*, const char*, void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -11043,7 +11045,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdFsetxattr(JNIEnv* km_env, jclass km_clazz, jint filedes, jlong name, jlong value, jlong size, jint flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, const char*, void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(int32_t, const char*, void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -11076,7 +11078,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBrid
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdListxattr(JNIEnv* km_env, jclass km_clazz, jlong path, jlong list, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(const char*, char*, uint64_t);
+    typedef int64_t (*km_fn_t)(const char*, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -11109,7 +11111,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdLlistxattr(JNIEnv* km_env, jclass km_clazz, jlong path, jlong list, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(const char*, char*, uint64_t);
+    typedef int64_t (*km_fn_t)(const char*, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -11142,7 +11144,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdFlistxattr(JNIEnv* km_env, jclass km_clazz, jint filedes, jlong list, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int64_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -11371,7 +11373,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBri
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_hurd_UnixHurdJniBridge_libcUnixHurdDlmopen(JNIEnv* km_env, jclass km_clazz, jlong lmid, jlong filename, jint flag) {
     (void)km_env;
     (void)km_clazz;
-    typedef void* (*km_fn_t)(int64_t, const char*, int32_t);
+    typedef void* (*km_fn_t)(long, const char*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

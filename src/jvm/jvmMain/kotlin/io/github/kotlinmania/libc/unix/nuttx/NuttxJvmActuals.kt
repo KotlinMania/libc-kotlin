@@ -3,9 +3,12 @@
 package io.github.kotlinmania.libc.unix.nuttx
 
 import io.github.kotlinmania.libc.*
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
 
 private object UnixNuttxJniBridge {
     init {
@@ -135,7 +138,7 @@ public actual fun ioctl(fd: Int, request: Int, vararg variadicArgs: Long): Int =
 public actual fun dirfd(dirp: MutPtr): Int =
     UnixNuttxJniBridge.libcUnixNuttxDirfd(dirp.rawAddress)
 
-public actual fun recvfrom(sockfd: Int, buf: MutPtr, len: ULong, flags: Int, srcAddr: MutPtr, addrlen: MutPtr): Int =
+public actual fun recvfrom(sockfd: Int, buf: MutPtr, len: Usize, flags: Int, srcAddr: MutPtr, addrlen: MutPtr): Int =
     UnixNuttxJniBridge.libcUnixNuttxRecvfrom(sockfd, buf.rawAddress, len.toLong(), flags, srcAddr.rawAddress, addrlen.rawAddress)
 
 public actual fun pthreadCreate(thread: MutPtr, attr: ConstPtr, startRoutine: CFnPtr, arg: MutPtr): Int =
@@ -153,15 +156,15 @@ public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): Int 
 public actual fun pthreadSetnameNp(thread: PthreadT, name: ConstPtr): Int =
     UnixNuttxJniBridge.libcUnixNuttxPthreadSetnameNp(thread, name.rawAddress)
 
-public actual fun pthreadGetnameNp(thread: PthreadT, name: MutPtr, len: ULong): Int =
+public actual fun pthreadGetnameNp(thread: PthreadT, name: MutPtr, len: Usize): Int =
     UnixNuttxJniBridge.libcUnixNuttxPthreadGetnameNp(thread, name.rawAddress, len.toLong())
 
-public actual fun getrandom(buf: MutPtr, buflen: ULong, flags: UInt): Long =
-    UnixNuttxJniBridge.libcUnixNuttxGetrandom(buf.rawAddress, buflen.toLong(), flags.toInt())
+public actual fun getrandom(buf: MutPtr, buflen: Usize, flags: UInt): Isize =
+    UnixNuttxJniBridge.libcUnixNuttxGetrandom(buf.rawAddress, buflen.toLong(), flags.toInt()).toIsize()
 
 public actual fun arc4random(): UInt =
     UnixNuttxJniBridge.libcUnixNuttxArc4random().toUInt()
 
-public actual fun arc4randomBuf(bytes: MutPtr, nbytes: ULong) {
+public actual fun arc4randomBuf(bytes: MutPtr, nbytes: Usize) {
     UnixNuttxJniBridge.libcUnixNuttxArc4randomBuf(bytes.rawAddress, nbytes.toLong())
 }

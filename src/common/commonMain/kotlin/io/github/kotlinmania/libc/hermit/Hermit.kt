@@ -4,10 +4,13 @@
 package io.github.kotlinmania.libc.hermit
 
 import io.github.kotlinmania.libc.*
+import io.github.kotlinmania.libc.CChar
 import io.github.kotlinmania.libc.CInt
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.mem.AlignedTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.FieldSpec
-import io.github.kotlinmania.rustlang.core.mem.NativeHandleTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.ReprKind
@@ -16,6 +19,7 @@ import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.TransparentTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.TypeLayout
 import io.github.kotlinmania.rustlang.core.mem.allocateNativeCell
+import io.github.kotlinmania.rustlang.core.mem.fixedListTypeLayout
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -25,15 +29,15 @@ public typealias IntmaxT = Long
 
 public typealias UintmaxT = ULong
 
-public typealias IntptrT = Long
+public typealias IntptrT = Isize
 
-public typealias UintptrT = ULong
+public typealias UintptrT = Usize
 
-public typealias SizeT = ULong
+public typealias SizeT = Usize
 
-public typealias SsizeT = Long
+public typealias SsizeT = Isize
 
-public typealias PtrdiffT = Long
+public typealias PtrdiffT = Isize
 
 public typealias ClockidT = Int
 
@@ -43,7 +47,7 @@ public typealias InPortT = UShort
 
 public typealias ModeT = UInt
 
-public typealias NfdsT = ULong
+public typealias NfdsT = Usize
 
 public typealias PidT = Int
 
@@ -74,7 +78,7 @@ public open class Addrinfo internal constructor(
 
     public open fun clone(): Addrinfo = Addrinfo(aiFlags, aiFamily, aiSocktype, aiProtocol, aiAddrlen, aiCanonname, aiAddr, aiNext)
 
-    override fun toString(): String = "Addrinfo(aiFlags=$aiFlags, aiFamily=$aiFamily, aiSocktype=$aiSocktype, aiProtocol=$aiProtocol, aiAddrlen=$aiAddrlen, aiCanonname=$aiCanonname, aiAddr=$aiAddr, aiNext=$aiNext)"
+    override fun toString(): String = "addrinfo { ai_flags: $aiFlags, ai_family: $aiFamily, ai_socktype: $aiSocktype, ai_protocol: $aiProtocol, ai_addrlen: $aiAddrlen, ai_canonname: $aiCanonname, ai_addr: $aiAddr, ai_next: $aiNext }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Addrinfo> =
@@ -148,11 +152,11 @@ public open class Dirent64(
     public var dOff: Long,
     public var dReclen: UShort,
     public var dType: UByte,
-    public var dName: UByteArray,
+    public var dName: MutableList<CChar>,
 ) {
-    public open fun clone(): Dirent64 = Dirent64(dIno, dOff, dReclen, dType, dName)
+    public open fun clone(): Dirent64 = Dirent64(dIno, dOff, dReclen, dType, dName.toMutableList())
 
-    override fun toString(): String = "Dirent64(dIno=$dIno, dOff=$dOff, dReclen=$dReclen, dType=$dType, dName=$dName)"
+    override fun toString(): String = "dirent64 { d_ino: $dIno, d_off: $dOff, d_reclen: $dReclen, d_type: $dType, d_name: $dName }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Dirent64> =
@@ -175,7 +179,7 @@ public open class Dirent64(
                         (PrimitiveLayouts.I64).readNative(addr + 8L),
                         (PrimitiveLayouts.U16).readNative(addr + 16L),
                         (PrimitiveLayouts.U8).readNative(addr + 18L),
-                        (PrimitiveArrayLayouts.uByteArray(256)).readNative(addr + 19L),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 256)).readNative(addr + 19L).toMutableList(),
                     )
                 },
                 { addr, value ->
@@ -183,7 +187,7 @@ public open class Dirent64(
                     (PrimitiveLayouts.I64).writeNative(addr + 8L, value.dOff)
                     (PrimitiveLayouts.U16).writeNative(addr + 16L, value.dReclen)
                     (PrimitiveLayouts.U8).writeNative(addr + 18L, value.dType)
-                    (PrimitiveArrayLayouts.uByteArray(256)).writeNative(addr + 19L, value.dName)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 256)).writeNative(addr + 19L, value.dName)
                 },
             )
 
@@ -193,7 +197,7 @@ public open class Dirent64(
 
 public open class In6Addr internal constructor(
     public val fieldStorage: MutPtr,
-    public val fieldLayout: TypeLayout<UByteArray> = NativeHandleTypeLayout(),
+    public val fieldLayout: TypeLayout<UByteArray> = PrimitiveArrayLayouts.uByteArray(16),
 ) {
     public var s6Addr: UByteArray
         get() = fieldLayout.readNative(fieldStorage.rawAddress)
@@ -201,16 +205,16 @@ public open class In6Addr internal constructor(
             fieldLayout.writeNative(fieldStorage.rawAddress, value)
         }
 
-    internal constructor(s6Addr: UByteArray, fieldLayout: TypeLayout<UByteArray> = NativeHandleTypeLayout()) : this(allocateNativeCell(s6Addr, AlignedTypeLayout(fieldLayout, 4L)), AlignedTypeLayout(fieldLayout, 4L))
+    internal constructor(s6Addr: UByteArray, fieldLayout: TypeLayout<UByteArray> = PrimitiveArrayLayouts.uByteArray(16)) : this(allocateNativeCell(s6Addr, AlignedTypeLayout(fieldLayout, 4L)), AlignedTypeLayout(fieldLayout, 4L))
 
     public fun pointerLayout(): TypeLayout<In6Addr> = TransparentTypeLayout(fieldLayout, { ptr, layout -> In6Addr(ptr, layout) }, { it.s6Addr })
 
     public open fun clone(): In6Addr = In6Addr(s6Addr, fieldLayout)
 
     public companion object {
-        public operator fun invoke(s6Addr: UByteArray, fieldLayout: TypeLayout<UByteArray> = NativeHandleTypeLayout()): In6Addr = In6Addr(s6Addr, fieldLayout)
+        public operator fun invoke(s6Addr: UByteArray, fieldLayout: TypeLayout<UByteArray> = PrimitiveArrayLayouts.uByteArray(16)): In6Addr = In6Addr(s6Addr, fieldLayout)
 
-        public fun fromFieldStorage(fieldStorage: MutPtr, fieldLayout: TypeLayout<UByteArray> = NativeHandleTypeLayout()): In6Addr = In6Addr(fieldStorage, fieldLayout)
+        public fun fromFieldStorage(fieldStorage: MutPtr, fieldLayout: TypeLayout<UByteArray> = PrimitiveArrayLayouts.uByteArray(16)): In6Addr = In6Addr(fieldStorage, fieldLayout)
 
         public fun typeLayout(): TypeLayout<In6Addr> = TransparentTypeLayout(AlignedTypeLayout(PrimitiveArrayLayouts.uByteArray(16), 4L), { ptr, layout -> In6Addr(ptr, layout) }, { it.s6Addr })
     }
@@ -221,7 +225,7 @@ public open class InAddr(
 ) {
     public open fun clone(): InAddr = InAddr(sAddr)
 
-    override fun toString(): String = "InAddr(sAddr=$sAddr)"
+    override fun toString(): String = "in_addr { s_addr: $sAddr }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<InAddr> =
@@ -250,14 +254,14 @@ public open class InAddr(
 
 public open class Iovec internal constructor(
     iovBaseCtorArg: MutPtr,
-    public var iovLen: Int,
+    public var iovLen: Usize,
 ) {
     public var iovBase: MutPtr = iovBaseCtorArg
         internal set
 
     public open fun clone(): Iovec = Iovec(iovBase, iovLen)
 
-    override fun toString(): String = "Iovec(iovBase=$iovBase, iovLen=$iovLen)"
+    override fun toString(): String = "iovec { iov_base: $iovBase, iov_len: $iovLen }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Iovec> =
@@ -267,19 +271,19 @@ public open class Iovec internal constructor(
                     fields =
                         listOf(
                             FieldSpec("iovBase", 8L, 8L),
-                            FieldSpec("iovLen", 4L, 4L),
+                            FieldSpec("iovLen", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     Iovec(
                         (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr),
-                        (PrimitiveLayouts.USIZE32).readNative(addr + 8L),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("iovLen")),
                     )
                 },
                 { addr, value ->
                     (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr, value.iovBase)
-                    (PrimitiveLayouts.USIZE32).writeNative(addr + 8L, value.iovLen)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("iovLen"), value.iovLen)
                 },
             )
 
@@ -287,7 +291,7 @@ public open class Iovec internal constructor(
 
         public operator fun invoke(
             iovBase: MutPtr,
-            iovLen: Int,
+            iovLen: Usize,
         ): Iovec =
             Iovec(
                 iovBaseCtorArg = iovBase,
@@ -303,7 +307,7 @@ public open class Pollfd(
 ) {
     public open fun clone(): Pollfd = Pollfd(fd, events, revents)
 
-    override fun toString(): String = "Pollfd(fd=$fd, events=$events, revents=$revents)"
+    override fun toString(): String = "pollfd { fd: $fd, events: $events, revents: $revents }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Pollfd> =
@@ -339,11 +343,11 @@ public open class Pollfd(
 public open class Sockaddr(
     public var saLen: UByte,
     public var saFamily: SaFamilyT,
-    public var saData: UByteArray,
+    public var saData: MutableList<CChar>,
 ) {
-    public open fun clone(): Sockaddr = Sockaddr(saLen, saFamily, saData)
+    public open fun clone(): Sockaddr = Sockaddr(saLen, saFamily, saData.toMutableList())
 
-    override fun toString(): String = "Sockaddr(saLen=$saLen, saFamily=$saFamily, saData=$saData)"
+    override fun toString(): String = "sockaddr { sa_len: $saLen, sa_family: $saFamily, sa_data: $saData }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Sockaddr> =
@@ -362,13 +366,13 @@ public open class Sockaddr(
                     Sockaddr(
                         (PrimitiveLayouts.U8).readNative(addr),
                         (PrimitiveLayouts.U8).readNative(addr + 1L),
-                        (PrimitiveArrayLayouts.uByteArray(14)).readNative(addr + 2L),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 14)).readNative(addr + 2L).toMutableList(),
                     )
                 },
                 { addr, value ->
                     (PrimitiveLayouts.U8).writeNative(addr, value.saLen)
                     (PrimitiveLayouts.U8).writeNative(addr + 1L, value.saFamily)
-                    (PrimitiveArrayLayouts.uByteArray(14)).writeNative(addr + 2L, value.saData)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 14)).writeNative(addr + 2L, value.saData)
                 },
             )
 
@@ -381,11 +385,11 @@ public open class SockaddrIn(
     public var sinFamily: SaFamilyT,
     public var sinPort: InPortT,
     public var sinAddr: InAddr,
-    public var sinZero: UByteArray,
+    public var sinZero: MutableList<CChar>,
 ) {
-    public open fun clone(): SockaddrIn = SockaddrIn(sinLen, sinFamily, sinPort, sinAddr, sinZero)
+    public open fun clone(): SockaddrIn = SockaddrIn(sinLen, sinFamily, sinPort, sinAddr, sinZero.toMutableList())
 
-    override fun toString(): String = "SockaddrIn(sinLen=$sinLen, sinFamily=$sinFamily, sinPort=$sinPort, sinAddr=$sinAddr, sinZero=$sinZero)"
+    override fun toString(): String = "sockaddr_in { sin_len: $sinLen, sin_family: $sinFamily, sin_port: $sinPort, sin_addr: $sinAddr, sin_zero: $sinZero }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SockaddrIn> =
@@ -408,7 +412,7 @@ public open class SockaddrIn(
                         (PrimitiveLayouts.U8).readNative(addr + 1L),
                         (PrimitiveLayouts.U16).readNative(addr + 2L),
                         (InAddr.typeLayout()).readNative(addr + 4L),
-                        (PrimitiveArrayLayouts.uByteArray(8)).readNative(addr + 8L),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 8)).readNative(addr + 8L).toMutableList(),
                     )
                 },
                 { addr, value ->
@@ -416,7 +420,7 @@ public open class SockaddrIn(
                     (PrimitiveLayouts.U8).writeNative(addr + 1L, value.sinFamily)
                     (PrimitiveLayouts.U16).writeNative(addr + 2L, value.sinPort)
                     (InAddr.typeLayout()).writeNative(addr + 4L, value.sinAddr)
-                    (PrimitiveArrayLayouts.uByteArray(8)).writeNative(addr + 8L, value.sinZero)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 8)).writeNative(addr + 8L, value.sinZero)
                 },
             )
 
@@ -434,7 +438,7 @@ public open class SockaddrIn6(
 ) {
     public open fun clone(): SockaddrIn6 = SockaddrIn6(sin6Len, sin6Family, sin6Port, sin6Flowinfo, sin6Addr, sin6ScopeId)
 
-    override fun toString(): String = "SockaddrIn6(sin6Len=$sin6Len, sin6Family=$sin6Family, sin6Port=$sin6Port, sin6Flowinfo=$sin6Flowinfo, sin6Addr=$sin6Addr, sin6ScopeId=$sin6ScopeId)"
+    override fun toString(): String = "sockaddr_in6 { sin6_len: $sin6Len, sin6_family: $sin6Family, sin6_port: $sin6Port, sin6_flowinfo: $sin6Flowinfo, sin6_addr: $sin6Addr, sin6_scope_id: $sin6ScopeId }"
 
     public companion object
 }
@@ -446,9 +450,9 @@ public open class SockaddrStorage(
     public var ssAlign: Long,
     public var ssPad2: UByteArray,
 ) {
-    public open fun clone(): SockaddrStorage = SockaddrStorage(ssLen, ssFamily, ssPad1, ssAlign, ssPad2)
+    public open fun clone(): SockaddrStorage = SockaddrStorage(ssLen, ssFamily, ssPad1.copyOf(), ssAlign, ssPad2.copyOf())
 
-    override fun toString(): String = "SockaddrStorage(ssLen=$ssLen, ssFamily=$ssFamily, ssPad1=$ssPad1, ssAlign=$ssAlign, ssPad2=$ssPad2)"
+    override fun toString(): String = "sockaddr_storage { ss_len: $ssLen, ss_family: $ssFamily, __ss_pad1: ${ssPad1.asList()}, __ss_align: $ssAlign, __ss_pad2: ${ssPad2.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SockaddrStorage> =
@@ -504,7 +508,7 @@ public open class Stat(
 ) {
     public open fun clone(): Stat = Stat(stDev, stIno, stNlink, stMode, stUid, stGid, stRdev, stSize, stBlksize, stBlocks, stAtim, stMtim, stCtim)
 
-    override fun toString(): String = "Stat(stDev=$stDev, stIno=$stIno, stNlink=$stNlink, stMode=$stMode, stUid=$stUid, stGid=$stGid, stRdev=$stRdev, stSize=$stSize, stBlksize=$stBlksize, stBlocks=$stBlocks, stAtim=$stAtim, stMtim=$stMtim, stCtim=$stCtim)"
+    override fun toString(): String = "stat { st_dev: $stDev, st_ino: $stIno, st_nlink: $stNlink, st_mode: $stMode, st_uid: $stUid, st_gid: $stGid, st_rdev: $stRdev, st_size: $stSize, st_blksize: $stBlksize, st_blocks: $stBlocks, st_atim: $stAtim, st_mtim: $stMtim, st_ctim: $stCtim }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Stat> =
@@ -573,7 +577,7 @@ public open class Timespec(
 ) {
     public open fun clone(): Timespec = Timespec(tvSec, tvNsec)
 
-    override fun toString(): String = "Timespec(tvSec=$tvSec, tvNsec=$tvNsec)"
+    override fun toString(): String = "timespec { tv_sec: $tvSec, tv_nsec: $tvNsec }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Timespec> =
@@ -821,11 +825,11 @@ public val SOCK_CLOEXEC: Int = 16384
 
 public val SOL_SOCKET: Int = 4095
 
-public val STDIN_FILENO: CInt = 0
+public val STDIN_FILENO: CInt = 0.toCInt()
 
-public val STDOUT_FILENO: CInt = 1
+public val STDOUT_FILENO: CInt = 1.toCInt()
 
-public val STDERR_FILENO: CInt = 2
+public val STDERR_FILENO: CInt = 2.toCInt()
 
 public val TCP_NODELAY: Int = 1
 
@@ -1095,13 +1099,13 @@ public val ERFKILL: Int = 132
 
 public val EHWPOISON: Int = 133
 
-public expect fun alloc(size: ULong, align: ULong): MutPtr
+public expect fun alloc(size: Usize, align: Usize): MutPtr
 
-public expect fun allocZeroed(size: ULong, align: ULong): MutPtr
+public expect fun allocZeroed(size: Usize, align: Usize): MutPtr
 
-public expect fun realloc(ptr: MutPtr, size: ULong, align: ULong, newSize: ULong): MutPtr
+public expect fun realloc(ptr: MutPtr, size: Usize, align: Usize, newSize: Usize): MutPtr
 
-public expect fun dealloc(ptr: MutPtr, size: ULong, align: ULong)
+public expect fun dealloc(ptr: MutPtr, size: Usize, align: Usize)
 
 public expect fun exit(status: Int): Nothing
 
@@ -1113,7 +1117,7 @@ public expect fun clockGettime(clockid: ClockidT, tp: MutPtr): Int
 
 public expect fun nanosleep(req: ConstPtr): Int
 
-public expect fun availableParallelism(): ULong
+public expect fun availableParallelism(): Usize
 
 public expect fun futexWait(address: MutPtr, expected: UInt, timeout: ConstPtr, flags: UInt): Int
 
@@ -1133,13 +1137,13 @@ public expect fun mkdir(path: ConstPtr, mode: ModeT): Int
 
 public expect fun rmdir(path: ConstPtr): Int
 
-public expect fun read(fd: Int, buf: MutPtr, len: ULong): Long
+public expect fun read(fd: Int, buf: MutPtr, len: Usize): Isize
 
-public expect fun write(fd: Int, buf: ConstPtr, len: ULong): Long
+public expect fun write(fd: Int, buf: ConstPtr, len: Usize): Isize
 
-public expect fun readv(fd: Int, iov: ConstPtr, iovcnt: ULong): Long
+public expect fun readv(fd: Int, iov: ConstPtr, iovcnt: Usize): Isize
 
-public expect fun writev(fd: Int, iov: ConstPtr, iovcnt: ULong): Long
+public expect fun writev(fd: Int, iov: ConstPtr, iovcnt: Usize): Isize
 
 public expect fun close(fd: Int): Int
 
@@ -1147,7 +1151,7 @@ public expect fun dup(fd: Int): Int
 
 public expect fun fcntl(fd: Int, cmd: Int, arg: Int): Int
 
-public expect fun getdents64(fd: Int, dirp: MutPtr, count: ULong): Long
+public expect fun getdents64(fd: Int, dirp: MutPtr, count: Usize): Isize
 
 public expect fun getaddrinfo(nodename: ConstPtr, servname: ConstPtr, hints: ConstPtr, res: MutPtr): Int
 
@@ -1163,13 +1167,13 @@ public expect fun accept(sockfd: Int, addr: MutPtr, addrlen: MutPtr): Int
 
 public expect fun connect(sockfd: Int, addr: ConstPtr, addrlen: SocklenT): Int
 
-public expect fun recv(sockfd: Int, buf: MutPtr, len: ULong, flags: Int): Long
+public expect fun recv(sockfd: Int, buf: MutPtr, len: Usize, flags: Int): Isize
 
-public expect fun recvfrom(sockfd: Int, buf: MutPtr, len: ULong, flags: Int, addr: MutPtr, addrlen: MutPtr): Long
+public expect fun recvfrom(sockfd: Int, buf: MutPtr, len: Usize, flags: Int, addr: MutPtr, addrlen: MutPtr): Isize
 
-public expect fun send(sockfd: Int, buf: ConstPtr, len: ULong, flags: Int): Long
+public expect fun send(sockfd: Int, buf: ConstPtr, len: Usize, flags: Int): Isize
 
-public expect fun sendto(sockfd: Int, buf: ConstPtr, len: ULong, flags: Int, to: ConstPtr, tolen: SocklenT): Long
+public expect fun sendto(sockfd: Int, buf: ConstPtr, len: Usize, flags: Int, to: ConstPtr, tolen: SocklenT): Isize
 
 public expect fun getpeername(sockfd: Int, addr: MutPtr, addrlen: MutPtr): Int
 

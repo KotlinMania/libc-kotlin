@@ -1,38 +1,39 @@
 // port-lint: source new/netbsd/utmp_.rs
-@file:OptIn(ExperimentalUnsignedTypes::class)
-
 package io.github.kotlinmania.libc.new.netbsd.utmp
 
 import io.github.kotlinmania.libc.*
+import io.github.kotlinmania.libc.CChar
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.new.qurt.TimeT
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.mem.FieldSpec
-import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.ReprKind
 import io.github.kotlinmania.rustlang.core.mem.StructLayout
 import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
+import io.github.kotlinmania.rustlang.core.mem.fixedListTypeLayout
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toUsize
 
 // Header: `utmp.h`
 //
 // <https://github.com/NetBSD/src/blob/master/include/utmp.h>
 
-public val UT_NAMESIZE: Int = 8
+public val UT_NAMESIZE: Usize = 8u.toUsize()
 
-public val UT_LINESIZE: Int = 8
+public val UT_LINESIZE: Usize = 8u.toUsize()
 
-public val UT_HOSTSIZE: Int = 16
+public val UT_HOSTSIZE: Usize = 16u.toUsize()
 
 public open class Lastlog(
     public var llTime: TimeT,
-    public var llLine: UByteArray,
-    public var llHost: UByteArray,
+    public var llLine: MutableList<CChar>,
+    public var llHost: MutableList<CChar>,
 ) {
-    public open fun clone(): Lastlog = Lastlog(llTime, llLine, llHost)
+    public open fun clone(): Lastlog = Lastlog(llTime, llLine.toMutableList(), llHost.toMutableList())
 
-    override fun toString(): String = "Lastlog(llTime=$llTime, llLine=$llLine, llHost=$llHost)"
+    override fun toString(): String = "lastlog { ll_time: $llTime, ll_line: $llLine, ll_host: $llHost }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Lastlog> =
@@ -41,23 +42,23 @@ public open class Lastlog(
                     name = "Lastlog",
                     fields =
                         listOf(
-                            FieldSpec("llTime", 8L, 8L),
-                            FieldSpec("llLine", ((UT_LINESIZE).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                            FieldSpec("llHost", ((UT_HOSTSIZE).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
+                            FieldSpec("llTime", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("llLine", ((UT_LINESIZE).toLong() * (PrimitiveLayouts.C_CHAR).strideBytes), 1L),
+                            FieldSpec("llHost", ((UT_HOSTSIZE).toLong() * (PrimitiveLayouts.C_CHAR).strideBytes), 1L),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     Lastlog(
-                        (PrimitiveLayouts.I64).readNative(addr),
-                        (PrimitiveArrayLayouts.uByteArray(UT_LINESIZE)).readNative(addr + 8L),
-                        (PrimitiveArrayLayouts.uByteArray(UT_HOSTSIZE)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("llHost")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("llTime")),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, UT_LINESIZE.toIndex())).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("llLine")).toMutableList(),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, UT_HOSTSIZE.toIndex())).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("llHost")).toMutableList(),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.I64).writeNative(addr, value.llTime)
-                    (PrimitiveArrayLayouts.uByteArray(UT_LINESIZE)).writeNative(addr + 8L, value.llLine)
-                    (PrimitiveArrayLayouts.uByteArray(UT_HOSTSIZE)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("llHost"), value.llHost)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("llTime"), value.llTime)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, UT_LINESIZE.toIndex())).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("llLine"), value.llLine)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, UT_HOSTSIZE.toIndex())).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("llHost"), value.llHost)
                 },
             )
 
@@ -66,14 +67,14 @@ public open class Lastlog(
 }
 
 public open class Utmp(
-    public var utLine: UByteArray,
-    public var utName: UByteArray,
-    public var utHost: UByteArray,
+    public var utLine: MutableList<CChar>,
+    public var utName: MutableList<CChar>,
+    public var utHost: MutableList<CChar>,
     public var utTime: TimeT,
 ) {
-    public open fun clone(): Utmp = Utmp(utLine, utName, utHost, utTime)
+    public open fun clone(): Utmp = Utmp(utLine.toMutableList(), utName.toMutableList(), utHost.toMutableList(), utTime)
 
-    override fun toString(): String = "Utmp(utLine=$utLine, utName=$utName, utHost=$utHost, utTime=$utTime)"
+    override fun toString(): String = "utmp { ut_line: $utLine, ut_name: $utName, ut_host: $utHost, ut_time: $utTime }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Utmp> =
@@ -82,26 +83,26 @@ public open class Utmp(
                     name = "Utmp",
                     fields =
                         listOf(
-                            FieldSpec("utLine", ((UT_LINESIZE).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                            FieldSpec("utName", ((UT_NAMESIZE).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                            FieldSpec("utHost", ((UT_HOSTSIZE).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                            FieldSpec("utTime", 8L, 8L),
+                            FieldSpec("utLine", ((UT_LINESIZE).toLong() * (PrimitiveLayouts.C_CHAR).strideBytes), 1L),
+                            FieldSpec("utName", ((UT_NAMESIZE).toLong() * (PrimitiveLayouts.C_CHAR).strideBytes), 1L),
+                            FieldSpec("utHost", ((UT_HOSTSIZE).toLong() * (PrimitiveLayouts.C_CHAR).strideBytes), 1L),
+                            FieldSpec("utTime", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     Utmp(
-                        (PrimitiveArrayLayouts.uByteArray(UT_LINESIZE)).readNative(addr),
-                        (PrimitiveArrayLayouts.uByteArray(UT_NAMESIZE)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("utName")),
-                        (PrimitiveArrayLayouts.uByteArray(UT_HOSTSIZE)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("utHost")),
-                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("utTime")),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, UT_LINESIZE.toIndex())).readNative(addr).toMutableList(),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, UT_NAMESIZE.toIndex())).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("utName")).toMutableList(),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, UT_HOSTSIZE.toIndex())).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("utHost")).toMutableList(),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("utTime")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveArrayLayouts.uByteArray(UT_LINESIZE)).writeNative(addr, value.utLine)
-                    (PrimitiveArrayLayouts.uByteArray(UT_NAMESIZE)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("utName"), value.utName)
-                    (PrimitiveArrayLayouts.uByteArray(UT_HOSTSIZE)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("utHost"), value.utHost)
-                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("utTime"), value.utTime)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, UT_LINESIZE.toIndex())).writeNative(addr, value.utLine)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, UT_NAMESIZE.toIndex())).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("utName"), value.utName)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, UT_HOSTSIZE.toIndex())).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("utHost"), value.utHost)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("utTime"), value.utTime)
                 },
             )
 

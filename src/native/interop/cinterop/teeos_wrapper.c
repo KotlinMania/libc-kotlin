@@ -43,7 +43,7 @@ void* libcTeeosRealloc(void* p, uint64_t size) {
 }
 
 void* libcTeeosAlignedAlloc(uint64_t align, uint64_t len) {
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -75,7 +75,7 @@ void libcTeeosFree(void* p) {
 }
 
 int32_t libcTeeosPosixMemalign(void* memptr, uint64_t align, uint64_t size) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -107,7 +107,7 @@ void* libcTeeosMemchr(void* cx, int32_t c, uint64_t n) {
 }
 
 void* libcTeeosWmemchr(void* cx, uint32_t c, uint64_t n) {
-    typedef void* (*km_fn_t)(void*, uint32_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, uint32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -151,7 +151,7 @@ void* libcTeeosMemset(void* dest, int32_t c, uint64_t n) {
 }
 
 uint64_t libcTeeosPthreadSelf(void) {
-    typedef uint64_t (*km_fn_t)(void);
+    typedef unsigned long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -179,7 +179,7 @@ uint64_t libcTeeosPthreadSelf(void) {
 }
 
 int32_t libcTeeosPthreadJoin(uint64_t native, void* value) {
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -319,7 +319,7 @@ int32_t libcTeeosPthreadAttrGetstack(void* attr, void* stackaddr, void* stacksiz
 }
 
 int32_t libcTeeosPthreadAttrSetstacksize(void* attr, uint64_t stackSize) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1159,7 +1159,7 @@ int32_t libcTeeosPthreadSpinUnlock(void* lock) {
 }
 
 int32_t libcTeeosPthreadSetschedprio(uint64_t native, int32_t priority) {
-    typedef int32_t (*km_fn_t)(uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(unsigned long, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1215,7 +1215,7 @@ int32_t libcTeeosPthreadOnce(void* pot, void* f) {
 }
 
 int32_t libcTeeosPthreadEqual(uint64_t p1, uint64_t p2) {
-    typedef int32_t (*km_fn_t)(uint64_t, uint64_t);
+    typedef int32_t (*km_fn_t)(unsigned long, unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1271,7 +1271,7 @@ int32_t libcTeeosPthreadMutexattrSetprotocol(void* a, int32_t protocol) {
 }
 
 int32_t libcTeeosPthreadAttrSetstack(void* attr, void* stack, uint64_t size) {
-    typedef int32_t (*km_fn_t)(void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1299,7 +1299,7 @@ int32_t libcTeeosPthreadAttrSetstack(void* attr, void* stack, uint64_t size) {
 }
 
 int32_t libcTeeosPthreadSetaffinityNp(uint64_t td, uint64_t size, void* set) {
-    typedef int32_t (*km_fn_t)(uint64_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1327,7 +1327,7 @@ int32_t libcTeeosPthreadSetaffinityNp(uint64_t td, uint64_t size, void* set) {
 }
 
 int32_t libcTeeosPthreadGetaffinityNp(uint64_t td, uint64_t size, void* set) {
-    typedef int32_t (*km_fn_t)(uint64_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1423,7 +1423,7 @@ int32_t libcTeeosScanf(const char* fmt, int32_t km_vac, int64_t km_va0, int64_t 
 }
 
 int32_t libcTeeosSnprintf(char* s, uint64_t n, const char* fmt, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef int32_t (*km_fn_t)(char*, uint64_t, const char*, ...);
+    typedef int32_t (*km_fn_t)(char*, size_t, const char*, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1491,7 +1491,7 @@ int32_t libcTeeosSprintf(char* s, const char* fmt, int32_t km_vac, int64_t km_va
 }
 
 int32_t libcTeeosVsnprintf(char* s, uint64_t n, const char* fmt, char* ap) {
-    typedef int32_t (*km_fn_t)(char*, uint64_t, const char*, char*);
+    typedef int32_t (*km_fn_t)(char*, size_t, const char*, char*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1551,7 +1551,7 @@ void libcTeeosAbort(void) {
 }
 
 int32_t libcTeeosSchedGetaffinity(int32_t pid, uint64_t cpusetsize, void* cpuset) {
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1579,7 +1579,7 @@ int32_t libcTeeosSchedGetaffinity(int32_t pid, uint64_t cpusetsize, void* cpuset
 }
 
 int32_t libcTeeosSchedSetaffinity(int32_t pid, uint64_t cpusetsize, void* cpuset) {
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1987,7 +1987,7 @@ double libcTeeosStrtod(const char* s, void* p) {
 }
 
 uint64_t libcTeeosMbrtowc(void* wc, const char* src, uint64_t n, void* st) {
-    typedef uint64_t (*km_fn_t)(void*, const char*, uint64_t, void*);
+    typedef size_t (*km_fn_t)(void*, const char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2015,7 +2015,7 @@ uint64_t libcTeeosMbrtowc(void* wc, const char* src, uint64_t n, void* st) {
 }
 
 uint64_t libcTeeosWcrtomb(char* s, uint32_t wc, void* st) {
-    typedef uint64_t (*km_fn_t)(char*, uint32_t, void*);
+    typedef size_t (*km_fn_t)(char*, uint32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2099,7 +2099,7 @@ void libcTeeosSrandom(uint32_t seed) {
 }
 
 char* libcTeeosInitstate(uint32_t seed, char* state, uint64_t size) {
-    typedef char* (*km_fn_t)(uint32_t, char*, uint64_t);
+    typedef char* (*km_fn_t)(uint32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2155,7 +2155,7 @@ char* libcTeeosSetstate(char* state) {
 }
 
 int64_t libcTeeosRandom(void) {
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2247,7 +2247,7 @@ void* libcTeeosWcschr(void* s, uint32_t c) {
 }
 
 uint64_t libcTeeosWcslen(void* s) {
-    typedef uint64_t (*km_fn_t)(void*);
+    typedef size_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2323,7 +2323,7 @@ int32_t libcTeeosIsspace(int32_t c) {
 }
 
 int32_t libcTeeosIswctype(uint32_t wc, uint64_t ttype) {
-    typedef int32_t (*km_fn_t)(uint32_t, uint64_t);
+    typedef int32_t (*km_fn_t)(uint32_t, unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2711,7 +2711,7 @@ int64_t libcTeeosAtoll(const char* s) {
 }
 
 void* libcTeeosBsearch(void* key, void* base, uint64_t nel, uint64_t width, void* cmp) {
-    typedef void* (*km_fn_t)(void*, void*, uint64_t, uint64_t, void*);
+    typedef void* (*km_fn_t)(void*, void*, size_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2827,7 +2827,7 @@ int64_t libcTeeosLlabs(int64_t a) {
 }
 
 void libcTeeosQsort(void* base, uint64_t nel, uint64_t width, void* cmp) {
-    typedef void (*km_fn_t)(void*, uint64_t, uint64_t, void*);
+    typedef void (*km_fn_t)(void*, size_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

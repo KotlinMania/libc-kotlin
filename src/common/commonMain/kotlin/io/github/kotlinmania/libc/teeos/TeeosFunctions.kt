@@ -8,8 +8,10 @@ import io.github.kotlinmania.libc.CLong
 import io.github.kotlinmania.libc.CLonglong
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.mem.NativeHandleTypeLayout
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
 import io.github.kotlinmania.rustlang.core.mem.sizeOfVal
 import io.github.kotlinmania.rustlang.core.num.countOnes
@@ -328,15 +330,15 @@ public expect fun strtol(s: ConstPtr, p: MutPtr, base: CInt): CLong
 
 public expect fun wcstod(s: ConstPtr, p: MutPtr): CDouble
 
-public fun errno(): CInt = (NativeHandleTypeLayout<CInt>()).readNative((errnoLocation()).rawAddress)
+public fun errno(): CInt = (PrimitiveLayouts.C_INT).readNative((errnoLocation()).rawAddress)
 
-public fun cpuCountS(size: Int, cpuset: CpuSetT): CInt {
+public fun cpuCountS(size: Usize, cpuset: CpuSetT): CInt {
     var s: UInt = 0u
     val sizeOfMask = sizeOfVal(cpuset.bits[0])
-    for (i in ((cpuset.bits).sliceArray(0 until (size / sizeOfMask)))) {
-        s += i.countOnes()
+    for (i in ((cpuset.bits).subList(0, (size / sizeOfMask).toIndex()))) {
+        s += (i.toULong()).countOnes()
     }
-    return s.toInt()
+    return s.toCInt()
 }
 
 public fun cpuCount(cpuset: CpuSetT): CInt = cpuCountS(sizeOf<CpuSetT>(typeLayoutT = CpuSetT.typeLayout()), cpuset)

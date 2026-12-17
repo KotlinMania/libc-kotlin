@@ -141,7 +141,7 @@ int32_t libcUnixBsdFreebsdlikeDragonflyAioWaitcomplete(void* iocbp, void* timeou
 }
 
 char* libcUnixBsdFreebsdlikeDragonflyDevnameR(uint32_t dev, uint16_t mode, char* buf, uint64_t len) {
-    typedef char* (*km_fn_t)(uint32_t, uint16_t, char*, uint64_t);
+    typedef char* (*km_fn_t)(uint32_t, uint16_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -337,7 +337,7 @@ int32_t libcUnixBsdFreebsdlikeDragonflyUname(void* buf) {
 }
 
 void* libcUnixBsdFreebsdlikeDragonflyMemmem(void* haystack, uint64_t haystacklen, void* needle, uint64_t needlelen) {
-    typedef void* (*km_fn_t)(void*, uint64_t, void*, uint64_t);
+    typedef void* (*km_fn_t)(void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -505,7 +505,7 @@ int32_t libcUnixBsdFreebsdlikeDragonflyPthreadSpinUnlock(void* lock) {
 }
 
 int32_t libcUnixBsdFreebsdlikeDragonflySchedGetaffinity(int32_t pid, uint64_t cpusetsize, void* mask) {
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -533,7 +533,7 @@ int32_t libcUnixBsdFreebsdlikeDragonflySchedGetaffinity(int32_t pid, uint64_t cp
 }
 
 int32_t libcUnixBsdFreebsdlikeDragonflySchedSetaffinity(int32_t pid, uint64_t cpusetsize, void* mask) {
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -623,7 +623,7 @@ void libcUnixBsdFreebsdlikeDragonflySetproctitle(const char* fmt, int32_t km_vac
 }
 
 int32_t libcUnixBsdFreebsdlikeDragonflyShmget(int64_t key, uint64_t size, int32_t shmflg) {
-    typedef int32_t (*km_fn_t)(int64_t, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(int64_t, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1239,7 +1239,7 @@ int32_t libcUnixBsdFreebsdlikeDragonflyAioRead(void* aiocbp) {
 }
 
 int64_t libcUnixBsdFreebsdlikeDragonflyAioReturn(void* aiocbp) {
-    typedef int64_t (*km_fn_t)(void*);
+    typedef ptrdiff_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1351,7 +1351,7 @@ int32_t libcUnixBsdFreebsdlikeDragonflyLioListio(int32_t mode, void* aiocbList, 
 }
 
 void* libcUnixBsdFreebsdlikeDragonflyReallocf(void* ptr, uint64_t size) {
-    typedef void* (*km_fn_t)(void*, uint64_t);
+    typedef void* (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1379,7 +1379,7 @@ void* libcUnixBsdFreebsdlikeDragonflyReallocf(void* ptr, uint64_t size) {
 }
 
 void libcUnixBsdFreebsdlikeDragonflyFreezero(void* ptr, uint64_t size) {
-    typedef void (*km_fn_t)(void*, uint64_t);
+    typedef void (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

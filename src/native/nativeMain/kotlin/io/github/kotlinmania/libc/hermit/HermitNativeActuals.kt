@@ -48,25 +48,29 @@ import io.github.kotlinmania.libc.hermit.cinterop.libcHermitStat
 import io.github.kotlinmania.libc.hermit.cinterop.libcHermitUnlink
 import io.github.kotlinmania.libc.hermit.cinterop.libcHermitWrite
 import io.github.kotlinmania.libc.hermit.cinterop.libcHermitWritev
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
-public actual fun alloc(size: ULong, align: ULong): MutPtr =
-    MutPtr(libcHermitAlloc(size, align)?.toLong() ?: 0L)
+public actual fun alloc(size: Usize, align: Usize): MutPtr =
+    MutPtr(libcHermitAlloc(size.toULong(), align.toULong())?.toLong() ?: 0L)
 
-public actual fun allocZeroed(size: ULong, align: ULong): MutPtr =
-    MutPtr(libcHermitAllocZeroed(size, align)?.toLong() ?: 0L)
+public actual fun allocZeroed(size: Usize, align: Usize): MutPtr =
+    MutPtr(libcHermitAllocZeroed(size.toULong(), align.toULong())?.toLong() ?: 0L)
 
-public actual fun realloc(ptr: MutPtr, size: ULong, align: ULong, newSize: ULong): MutPtr =
-    MutPtr(libcHermitRealloc(ptr.rawAddress.toCPointer<ByteVar>(), size, align, newSize)?.toLong() ?: 0L)
+public actual fun realloc(ptr: MutPtr, size: Usize, align: Usize, newSize: Usize): MutPtr =
+    MutPtr(libcHermitRealloc(ptr.rawAddress.toCPointer<ByteVar>(), size.toULong(), align.toULong(), newSize.toULong())?.toLong() ?: 0L)
 
-public actual fun dealloc(ptr: MutPtr, size: ULong, align: ULong) {
-    libcHermitDealloc(ptr.rawAddress.toCPointer<ByteVar>(), size, align)
+public actual fun dealloc(ptr: MutPtr, size: Usize, align: Usize) {
+    libcHermitDealloc(ptr.rawAddress.toCPointer<ByteVar>(), size.toULong(), align.toULong())
 }
 
 public actual fun exit(status: Int): Nothing {
@@ -88,8 +92,8 @@ public actual fun clockGettime(clockid: ClockidT, tp: MutPtr): Int =
 public actual fun nanosleep(req: ConstPtr): Int =
     libcHermitNanosleep(req.rawAddress.toCPointer<ByteVar>())
 
-public actual fun availableParallelism(): ULong =
-    libcHermitAvailableParallelism()
+public actual fun availableParallelism(): Usize =
+    libcHermitAvailableParallelism().toUsize()
 
 public actual fun futexWait(address: MutPtr, expected: UInt, timeout: ConstPtr, flags: UInt): Int =
     libcHermitFutexWait(address.rawAddress.toCPointer<ByteVar>(), expected, timeout.rawAddress.toCPointer<ByteVar>(), flags)
@@ -118,17 +122,17 @@ public actual fun mkdir(path: ConstPtr, mode: ModeT): Int =
 public actual fun rmdir(path: ConstPtr): Int =
     libcHermitRmdir(path.rawAddress.toCPointer<ByteVar>())
 
-public actual fun read(fd: Int, buf: MutPtr, len: ULong): Long =
-    libcHermitRead(fd, buf.rawAddress.toCPointer<ByteVar>(), len)
+public actual fun read(fd: Int, buf: MutPtr, len: Usize): Isize =
+    libcHermitRead(fd, buf.rawAddress.toCPointer<ByteVar>(), len.toULong()).toIsize()
 
-public actual fun write(fd: Int, buf: ConstPtr, len: ULong): Long =
-    libcHermitWrite(fd, buf.rawAddress.toCPointer<ByteVar>(), len)
+public actual fun write(fd: Int, buf: ConstPtr, len: Usize): Isize =
+    libcHermitWrite(fd, buf.rawAddress.toCPointer<ByteVar>(), len.toULong()).toIsize()
 
-public actual fun readv(fd: Int, iov: ConstPtr, iovcnt: ULong): Long =
-    libcHermitReadv(fd, iov.rawAddress.toCPointer<ByteVar>(), iovcnt)
+public actual fun readv(fd: Int, iov: ConstPtr, iovcnt: Usize): Isize =
+    libcHermitReadv(fd, iov.rawAddress.toCPointer<ByteVar>(), iovcnt.toULong()).toIsize()
 
-public actual fun writev(fd: Int, iov: ConstPtr, iovcnt: ULong): Long =
-    libcHermitWritev(fd, iov.rawAddress.toCPointer<ByteVar>(), iovcnt)
+public actual fun writev(fd: Int, iov: ConstPtr, iovcnt: Usize): Isize =
+    libcHermitWritev(fd, iov.rawAddress.toCPointer<ByteVar>(), iovcnt.toULong()).toIsize()
 
 public actual fun close(fd: Int): Int =
     libcHermitClose(fd)
@@ -139,8 +143,8 @@ public actual fun dup(fd: Int): Int =
 public actual fun fcntl(fd: Int, cmd: Int, arg: Int): Int =
     libcHermitFcntl(fd, cmd, arg)
 
-public actual fun getdents64(fd: Int, dirp: MutPtr, count: ULong): Long =
-    libcHermitGetdents64(fd, dirp.rawAddress.toCPointer<ByteVar>(), count)
+public actual fun getdents64(fd: Int, dirp: MutPtr, count: Usize): Isize =
+    libcHermitGetdents64(fd, dirp.rawAddress.toCPointer<ByteVar>(), count.toULong()).toIsize()
 
 public actual fun getaddrinfo(nodename: ConstPtr, servname: ConstPtr, hints: ConstPtr, res: MutPtr): Int =
     libcHermitGetaddrinfo(nodename.rawAddress.toCPointer<ByteVar>(), servname.rawAddress.toCPointer<ByteVar>(), hints.rawAddress.toCPointer<ByteVar>(), res.rawAddress.toCPointer<ByteVar>())
@@ -164,17 +168,17 @@ public actual fun accept(sockfd: Int, addr: MutPtr, addrlen: MutPtr): Int =
 public actual fun connect(sockfd: Int, addr: ConstPtr, addrlen: SocklenT): Int =
     libcHermitConnect(sockfd, addr.rawAddress.toCPointer<ByteVar>(), addrlen)
 
-public actual fun recv(sockfd: Int, buf: MutPtr, len: ULong, flags: Int): Long =
-    libcHermitRecv(sockfd, buf.rawAddress.toCPointer<ByteVar>(), len, flags)
+public actual fun recv(sockfd: Int, buf: MutPtr, len: Usize, flags: Int): Isize =
+    libcHermitRecv(sockfd, buf.rawAddress.toCPointer<ByteVar>(), len.toULong(), flags).toIsize()
 
-public actual fun recvfrom(sockfd: Int, buf: MutPtr, len: ULong, flags: Int, addr: MutPtr, addrlen: MutPtr): Long =
-    libcHermitRecvfrom(sockfd, buf.rawAddress.toCPointer<ByteVar>(), len, flags, addr.rawAddress.toCPointer<ByteVar>(), addrlen.rawAddress.toCPointer<ByteVar>())
+public actual fun recvfrom(sockfd: Int, buf: MutPtr, len: Usize, flags: Int, addr: MutPtr, addrlen: MutPtr): Isize =
+    libcHermitRecvfrom(sockfd, buf.rawAddress.toCPointer<ByteVar>(), len.toULong(), flags, addr.rawAddress.toCPointer<ByteVar>(), addrlen.rawAddress.toCPointer<ByteVar>()).toIsize()
 
-public actual fun send(sockfd: Int, buf: ConstPtr, len: ULong, flags: Int): Long =
-    libcHermitSend(sockfd, buf.rawAddress.toCPointer<ByteVar>(), len, flags)
+public actual fun send(sockfd: Int, buf: ConstPtr, len: Usize, flags: Int): Isize =
+    libcHermitSend(sockfd, buf.rawAddress.toCPointer<ByteVar>(), len.toULong(), flags).toIsize()
 
-public actual fun sendto(sockfd: Int, buf: ConstPtr, len: ULong, flags: Int, to: ConstPtr, tolen: SocklenT): Long =
-    libcHermitSendto(sockfd, buf.rawAddress.toCPointer<ByteVar>(), len, flags, to.rawAddress.toCPointer<ByteVar>(), tolen)
+public actual fun sendto(sockfd: Int, buf: ConstPtr, len: Usize, flags: Int, to: ConstPtr, tolen: SocklenT): Isize =
+    libcHermitSendto(sockfd, buf.rawAddress.toCPointer<ByteVar>(), len.toULong(), flags, to.rawAddress.toCPointer<ByteVar>(), tolen).toIsize()
 
 public actual fun getpeername(sockfd: Int, addr: MutPtr, addrlen: MutPtr): Int =
     libcHermitGetpeername(sockfd, addr.rawAddress.toCPointer<ByteVar>(), addrlen.rawAddress.toCPointer<ByteVar>())
@@ -198,4 +202,4 @@ public actual fun eventfd(initval: ULong, flags: Short): Int =
     libcHermitEventfd(initval, flags)
 
 public actual fun poll(fds: MutPtr, nfds: NfdsT, timeout: Int): Int =
-    libcHermitPoll(fds.rawAddress.toCPointer<ByteVar>(), nfds, timeout)
+    libcHermitPoll(fds.rawAddress.toCPointer<ByteVar>(), nfds.toULong(), timeout)

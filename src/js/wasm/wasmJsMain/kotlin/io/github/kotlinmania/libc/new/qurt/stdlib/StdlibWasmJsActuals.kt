@@ -16,13 +16,20 @@ import io.github.kotlinmania.libc.new.qurt.LdivT
 import io.github.kotlinmania.libc.new.qurt.LldivT
 import io.github.kotlinmania.libc.new.qurt.SizeT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCDouble
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCFloat
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLonglong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlonglong
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
 import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
+@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} try { var nested = req('@kotlinmania/libc-native-bindings/node-libc/index.js'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = nested; return nested; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
 private external fun loadNewQurtStdlibNapiAddon(): JsAny?
 
 private val newQurtStdlibNapiAddon: JsAny? = loadNewQurtStdlibNapiAddon()
@@ -133,51 +140,51 @@ public actual fun abort(): Nothing {
 }
 
 public actual fun exit(status: CInt): Nothing {
-    wasmLibcNewQurtStdlibExit(newQurtStdlibNapiAddon, status)
+    wasmLibcNewQurtStdlibExit(newQurtStdlibNapiAddon, status.toInt())
     kmAbort()
 }
 
 public actual fun atexit(function: CFnPtr): CInt =
-    wasmLibcNewQurtStdlibAtexit(newQurtStdlibNapiAddon, function.rawAddress.toString())
+    wasmLibcNewQurtStdlibAtexit(newQurtStdlibNapiAddon, function.rawAddress.toString()).toCInt()
 
 public actual fun getenv(name: ConstPtr): MutPtr =
     MutPtr(wasmLibcNewQurtStdlibGetenv(newQurtStdlibNapiAddon, name.rawAddress.toString()).toLong())
 
 public actual fun setenv(name: ConstPtr, value: ConstPtr, overwrite: CInt): CInt =
-    wasmLibcNewQurtStdlibSetenv(newQurtStdlibNapiAddon, name.rawAddress.toString(), value.rawAddress.toString(), overwrite)
+    wasmLibcNewQurtStdlibSetenv(newQurtStdlibNapiAddon, name.rawAddress.toString(), value.rawAddress.toString(), overwrite.toInt()).toCInt()
 
 public actual fun unsetenv(name: ConstPtr): CInt =
-    wasmLibcNewQurtStdlibUnsetenv(newQurtStdlibNapiAddon, name.rawAddress.toString())
+    wasmLibcNewQurtStdlibUnsetenv(newQurtStdlibNapiAddon, name.rawAddress.toString()).toCInt()
 
 public actual fun atoi(nptr: ConstPtr): CInt =
-    wasmLibcNewQurtStdlibAtoi(newQurtStdlibNapiAddon, nptr.rawAddress.toString())
+    wasmLibcNewQurtStdlibAtoi(newQurtStdlibNapiAddon, nptr.rawAddress.toString()).toCInt()
 
 public actual fun atol(nptr: ConstPtr): CLong =
-    wasmLibcNewQurtStdlibAtol(newQurtStdlibNapiAddon, nptr.rawAddress.toString()).toLong()
+    wasmLibcNewQurtStdlibAtol(newQurtStdlibNapiAddon, nptr.rawAddress.toString()).toLong().toCLong()
 
 public actual fun atoll(nptr: ConstPtr): CLonglong =
-    wasmLibcNewQurtStdlibAtoll(newQurtStdlibNapiAddon, nptr.rawAddress.toString()).toLong()
+    wasmLibcNewQurtStdlibAtoll(newQurtStdlibNapiAddon, nptr.rawAddress.toString()).toLong().toCLonglong()
 
 public actual fun strtol(nptr: ConstPtr, endptr: MutPtr, base: CInt): CLong =
-    wasmLibcNewQurtStdlibStrtol(newQurtStdlibNapiAddon, nptr.rawAddress.toString(), endptr.rawAddress.toString(), base).toLong()
+    wasmLibcNewQurtStdlibStrtol(newQurtStdlibNapiAddon, nptr.rawAddress.toString(), endptr.rawAddress.toString(), base.toInt()).toLong().toCLong()
 
 public actual fun strtoul(nptr: ConstPtr, endptr: MutPtr, base: CInt): CUlong =
-    wasmLibcNewQurtStdlibStrtoul(newQurtStdlibNapiAddon, nptr.rawAddress.toString(), endptr.rawAddress.toString(), base).toULong()
+    wasmLibcNewQurtStdlibStrtoul(newQurtStdlibNapiAddon, nptr.rawAddress.toString(), endptr.rawAddress.toString(), base.toInt()).toULong().toCUlong()
 
 public actual fun strtoll(nptr: ConstPtr, endptr: MutPtr, base: CInt): CLonglong =
-    wasmLibcNewQurtStdlibStrtoll(newQurtStdlibNapiAddon, nptr.rawAddress.toString(), endptr.rawAddress.toString(), base).toLong()
+    wasmLibcNewQurtStdlibStrtoll(newQurtStdlibNapiAddon, nptr.rawAddress.toString(), endptr.rawAddress.toString(), base.toInt()).toLong().toCLonglong()
 
 public actual fun strtoull(nptr: ConstPtr, endptr: MutPtr, base: CInt): CUlonglong =
-    wasmLibcNewQurtStdlibStrtoull(newQurtStdlibNapiAddon, nptr.rawAddress.toString(), endptr.rawAddress.toString(), base).toULong()
+    wasmLibcNewQurtStdlibStrtoull(newQurtStdlibNapiAddon, nptr.rawAddress.toString(), endptr.rawAddress.toString(), base.toInt()).toULong().toCUlonglong()
 
 public actual fun strtod(nptr: ConstPtr, endptr: MutPtr): CDouble =
-    wasmLibcNewQurtStdlibStrtod(newQurtStdlibNapiAddon, nptr.rawAddress.toString(), endptr.rawAddress.toString())
+    wasmLibcNewQurtStdlibStrtod(newQurtStdlibNapiAddon, nptr.rawAddress.toString(), endptr.rawAddress.toString()).toCDouble()
 
 public actual fun strtof(nptr: ConstPtr, endptr: MutPtr): CFloat =
-    wasmLibcNewQurtStdlibStrtof(newQurtStdlibNapiAddon, nptr.rawAddress.toString(), endptr.rawAddress.toString()).toFloat()
+    wasmLibcNewQurtStdlibStrtof(newQurtStdlibNapiAddon, nptr.rawAddress.toString(), endptr.rawAddress.toString()).toFloat().toCFloat()
 
 public actual fun rand(): CInt =
-    wasmLibcNewQurtStdlibRand(newQurtStdlibNapiAddon)
+    wasmLibcNewQurtStdlibRand(newQurtStdlibNapiAddon).toCInt()
 
 public actual fun srand(seed: CUint) {
     wasmLibcNewQurtStdlibSrand(newQurtStdlibNapiAddon, seed.toInt())
@@ -191,13 +198,13 @@ public actual fun bsearch(key: ConstPtr, base: ConstPtr, nmemb: SizeT, size: Siz
     MutPtr(wasmLibcNewQurtStdlibBsearch(newQurtStdlibNapiAddon, key.rawAddress.toString(), base.rawAddress.toString(), nmemb.toLong().toString(), size.toLong().toString(), compar.rawAddress.toString()).toLong())
 
 public actual fun abs(j: CInt): CInt =
-    wasmLibcNewQurtStdlibAbs(newQurtStdlibNapiAddon, j)
+    wasmLibcNewQurtStdlibAbs(newQurtStdlibNapiAddon, j.toInt()).toCInt()
 
 public actual fun labs(j: CLong): CLong =
-    wasmLibcNewQurtStdlibLabs(newQurtStdlibNapiAddon, j.toString()).toLong()
+    wasmLibcNewQurtStdlibLabs(newQurtStdlibNapiAddon, j.toLong().toString()).toLong().toCLong()
 
 public actual fun llabs(j: CLonglong): CLonglong =
-    wasmLibcNewQurtStdlibLlabs(newQurtStdlibNapiAddon, j.toString()).toLong()
+    wasmLibcNewQurtStdlibLlabs(newQurtStdlibNapiAddon, j.toLong().toString()).toLong().toCLonglong()
 
 public actual fun div(numer: CInt, denom: CInt): DivT {
     val kmRetLayout = DivT.typeLayout()
@@ -206,7 +213,7 @@ public actual fun div(numer: CInt, denom: CInt): DivT {
     var kmRetAddr = 0L
     try {
         kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        wasmLibcNewQurtStdlibDiv(newQurtStdlibNapiAddon, numer, denom, kmRetAddr.toString())
+        wasmLibcNewQurtStdlibDiv(newQurtStdlibNapiAddon, numer.toInt(), denom.toInt(), kmRetAddr.toString())
         return kmRetLayout.readNative(kmRetAddr)
     } finally {
         if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
@@ -220,7 +227,7 @@ public actual fun ldiv(numer: CLong, denom: CLong): LdivT {
     var kmRetAddr = 0L
     try {
         kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        wasmLibcNewQurtStdlibLdiv(newQurtStdlibNapiAddon, numer.toString(), denom.toString(), kmRetAddr.toString())
+        wasmLibcNewQurtStdlibLdiv(newQurtStdlibNapiAddon, numer.toLong().toString(), denom.toLong().toString(), kmRetAddr.toString())
         return kmRetLayout.readNative(kmRetAddr)
     } finally {
         if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
@@ -234,7 +241,7 @@ public actual fun lldiv(numer: CLonglong, denom: CLonglong): LldivT {
     var kmRetAddr = 0L
     try {
         kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        wasmLibcNewQurtStdlibLldiv(newQurtStdlibNapiAddon, numer.toString(), denom.toString(), kmRetAddr.toString())
+        wasmLibcNewQurtStdlibLldiv(newQurtStdlibNapiAddon, numer.toLong().toString(), denom.toLong().toString(), kmRetAddr.toString())
         return kmRetLayout.readNative(kmRetAddr)
     } finally {
         if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)

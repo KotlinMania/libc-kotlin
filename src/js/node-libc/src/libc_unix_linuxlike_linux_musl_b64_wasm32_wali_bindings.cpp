@@ -56,7 +56,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysRead_napi(co
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     uint32_t a3 = static_cast<uint32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, uint32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -76,7 +76,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysRead_napi(co
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_read"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -91,7 +91,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysWrite_napi(c
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     uint32_t a3 = static_cast<uint32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, uint32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -111,7 +111,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysWrite_napi(c
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_write"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -126,7 +126,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysOpen_napi(co
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -146,7 +146,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysOpen_napi(co
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_open"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -159,7 +159,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysOpen_napi(co
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysClose_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -179,7 +179,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysClose_napi(c
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_close"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1);
     } else {
@@ -193,7 +193,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysStat_napi(co
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -213,7 +213,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysStat_napi(co
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_stat"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -227,7 +227,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFstat_napi(c
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -247,7 +247,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFstat_napi(c
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_fstat"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -261,7 +261,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysLstat_napi(c
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -281,7 +281,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysLstat_napi(c
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_lstat"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -296,7 +296,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysPoll_napi(co
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     uint32_t a2 = static_cast<uint32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, uint32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, uint32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -316,7 +316,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysPoll_napi(co
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_poll"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -331,7 +331,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysLseek_napi(c
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int64_t a2 = km_info.Length() > 1 ? km_napi_arg_i64(km_info[1]) : 0;
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int64_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int64_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -351,7 +351,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysLseek_napi(c
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_lseek"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -369,7 +369,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysMmap_napi(co
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
     int32_t a5 = static_cast<int32_t>(km_info.Length() > 4 ? km_info[4].ToNumber().Int32Value() : 0);
     int64_t a6 = km_info.Length() > 5 ? km_napi_arg_i64(km_info[5]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, uint32_t, int32_t, int32_t, int32_t, int64_t);
+    typedef long (*km_fn_t)(int32_t, uint32_t, int32_t, int32_t, int32_t, int64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -389,7 +389,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysMmap_napi(co
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_mmap"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4, a5, a6);
     } else {
@@ -404,7 +404,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysMprotect_nap
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     uint32_t a2 = static_cast<uint32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, uint32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, uint32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -424,7 +424,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysMprotect_nap
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_mprotect"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -438,7 +438,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysMunmap_napi(
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     uint32_t a2 = static_cast<uint32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, uint32_t);
+    typedef long (*km_fn_t)(int32_t, uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -458,7 +458,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysMunmap_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_munmap"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -471,7 +471,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysMunmap_napi(
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysBrk_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -491,7 +491,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysBrk_napi(con
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_brk"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1);
     } else {
@@ -507,7 +507,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysRtSigaction_
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     uint32_t a4 = static_cast<uint32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t, uint32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t, uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -527,7 +527,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysRtSigaction_
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_rt_sigaction"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4);
     } else {
@@ -543,7 +543,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysRtSigprocmas
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     uint32_t a4 = static_cast<uint32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t, uint32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t, uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -563,7 +563,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysRtSigprocmas
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_rt_sigprocmask"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4);
     } else {
@@ -576,7 +576,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysRtSigprocmas
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysRtSigreturn_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int64_t a1 = km_info.Length() > 0 ? km_napi_arg_i64(km_info[0]) : 0;
-    typedef int64_t (*km_fn_t)(int64_t);
+    typedef long (*km_fn_t)(int64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -596,7 +596,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysRtSigreturn_
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_rt_sigreturn"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1);
     } else {
@@ -611,7 +611,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysIoctl_napi(c
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -631,7 +631,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysIoctl_napi(c
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_ioctl"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -647,7 +647,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysPread64_napi
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     uint32_t a3 = static_cast<uint32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int64_t a4 = km_info.Length() > 3 ? km_napi_arg_i64(km_info[3]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, uint32_t, int64_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, uint32_t, int64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -672,7 +672,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysPread64_napi
 #endif
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4);
     } else {
@@ -688,7 +688,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysPwrite64_nap
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     uint32_t a3 = static_cast<uint32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int64_t a4 = km_info.Length() > 3 ? km_napi_arg_i64(km_info[3]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, uint32_t, int64_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, uint32_t, int64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -713,7 +713,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysPwrite64_nap
 #endif
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4);
     } else {
@@ -728,7 +728,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysReadv_napi(c
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -748,7 +748,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysReadv_napi(c
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_readv"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -763,7 +763,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysWritev_napi(
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -783,7 +783,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysWritev_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_writev"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -797,7 +797,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysAccess_napi(
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -817,7 +817,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysAccess_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_access"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -830,7 +830,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysAccess_napi(
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysPipe_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -850,7 +850,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysPipe_napi(co
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_pipe"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1);
     } else {
@@ -867,7 +867,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSelect_napi(
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
     int32_t a5 = static_cast<int32_t>(km_info.Length() > 4 ? km_info[4].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -887,7 +887,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSelect_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_select"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4, a5);
     } else {
@@ -899,7 +899,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSelect_napi(
 
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSchedYield_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -919,7 +919,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSchedYield_n
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_sched_yield"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr();
     } else {
@@ -936,7 +936,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysMremap_napi(
     uint32_t a3 = static_cast<uint32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
     int32_t a5 = static_cast<int32_t>(km_info.Length() > 4 ? km_info[4].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, uint32_t, uint32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, uint32_t, uint32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -956,7 +956,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysMremap_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_mremap"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4, a5);
     } else {
@@ -971,7 +971,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysMsync_napi(c
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     uint32_t a2 = static_cast<uint32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, uint32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, uint32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -991,7 +991,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysMsync_napi(c
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_msync"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -1006,7 +1006,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysMadvise_napi
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     uint32_t a2 = static_cast<uint32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, uint32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, uint32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1026,7 +1026,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysMadvise_napi
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_madvise"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -1039,7 +1039,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysMadvise_napi
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysDup_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1059,7 +1059,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysDup_napi(con
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_dup"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1);
     } else {
@@ -1073,7 +1073,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysDup2_napi(co
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1093,7 +1093,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysDup2_napi(co
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_dup2"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -1107,7 +1107,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysNanosleep_na
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1127,7 +1127,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysNanosleep_na
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_nanosleep"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -1140,7 +1140,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysNanosleep_na
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysAlarm_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1160,7 +1160,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysAlarm_napi(c
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_alarm"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1);
     } else {
@@ -1175,7 +1175,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetitimer_na
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1195,7 +1195,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetitimer_na
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_setitimer"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -1207,7 +1207,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetitimer_na
 
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetpid_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1227,7 +1227,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetpid_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_getpid"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr();
     } else {
@@ -1242,7 +1242,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSocket_napi(
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1262,7 +1262,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSocket_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_socket"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -1277,7 +1277,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysConnect_napi
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     uint32_t a3 = static_cast<uint32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, uint32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1297,7 +1297,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysConnect_napi
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_connect"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -1312,7 +1312,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysAccept_napi(
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1332,7 +1332,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysAccept_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_accept"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -1350,7 +1350,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSendto_napi(
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
     int32_t a5 = static_cast<int32_t>(km_info.Length() > 4 ? km_info[4].ToNumber().Int32Value() : 0);
     uint32_t a6 = static_cast<uint32_t>(km_info.Length() > 5 ? km_info[5].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, uint32_t, int32_t, int32_t, uint32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, uint32_t, int32_t, int32_t, uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1370,7 +1370,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSendto_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_sendto"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4, a5, a6);
     } else {
@@ -1388,7 +1388,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysRecvfrom_nap
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
     int32_t a5 = static_cast<int32_t>(km_info.Length() > 4 ? km_info[4].ToNumber().Int32Value() : 0);
     int32_t a6 = static_cast<int32_t>(km_info.Length() > 5 ? km_info[5].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, uint32_t, int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, uint32_t, int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1408,7 +1408,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysRecvfrom_nap
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_recvfrom"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4, a5, a6);
     } else {
@@ -1423,7 +1423,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSendmsg_napi
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1443,7 +1443,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSendmsg_napi
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_sendmsg"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -1458,7 +1458,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysRecvmsg_napi
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1478,7 +1478,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysRecvmsg_napi
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_recvmsg"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -1492,7 +1492,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysShutdown_nap
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1512,7 +1512,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysShutdown_nap
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_shutdown"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -1527,7 +1527,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysBind_napi(co
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     uint32_t a3 = static_cast<uint32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, uint32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1547,7 +1547,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysBind_napi(co
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_bind"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -1561,7 +1561,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysListen_napi(
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1581,7 +1581,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysListen_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_listen"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -1596,7 +1596,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetsockname_
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1616,7 +1616,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetsockname_
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_getsockname"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -1631,7 +1631,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetpeername_
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1651,7 +1651,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetpeername_
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_getpeername"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -1667,7 +1667,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSocketpair_n
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1687,7 +1687,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSocketpair_n
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_socketpair"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4);
     } else {
@@ -1704,7 +1704,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetsockopt_n
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
     uint32_t a5 = static_cast<uint32_t>(km_info.Length() > 4 ? km_info[4].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t, int32_t, uint32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t, int32_t, uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1724,7 +1724,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetsockopt_n
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_setsockopt"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4, a5);
     } else {
@@ -1741,7 +1741,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetsockopt_n
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
     int32_t a5 = static_cast<int32_t>(km_info.Length() > 4 ? km_info[4].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1761,7 +1761,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetsockopt_n
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_getsockopt"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4, a5);
     } else {
@@ -1773,7 +1773,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetsockopt_n
 
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFork_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1793,7 +1793,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFork_napi(co
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_fork"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr();
     } else {
@@ -1808,7 +1808,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysExecve_napi(
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1828,7 +1828,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysExecve_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_execve"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -1841,7 +1841,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysExecve_napi(
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysExit_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1861,7 +1861,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysExit_napi(co
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_exit"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1);
     } else {
@@ -1877,7 +1877,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysWait4_napi(c
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1897,7 +1897,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysWait4_napi(c
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_wait4"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4);
     } else {
@@ -1911,7 +1911,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysKill_napi(co
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1931,7 +1931,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysKill_napi(co
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_kill"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -1944,7 +1944,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysKill_napi(co
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysUname_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1964,7 +1964,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysUname_napi(c
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_uname"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1);
     } else {
@@ -1979,7 +1979,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFcntl_napi(c
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1999,7 +1999,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFcntl_napi(c
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_fcntl"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -2013,7 +2013,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFlock_napi(c
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2033,7 +2033,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFlock_napi(c
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_flock"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -2046,7 +2046,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFlock_napi(c
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFsync_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2066,7 +2066,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFsync_napi(c
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_fsync"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1);
     } else {
@@ -2079,7 +2079,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFsync_napi(c
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFdatasync_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2099,7 +2099,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFdatasync_na
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_fdatasync"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1);
     } else {
@@ -2113,7 +2113,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFtruncate_na
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int64_t a2 = km_info.Length() > 1 ? km_napi_arg_i64(km_info[1]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, int64_t);
+    typedef long (*km_fn_t)(int32_t, int64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2133,7 +2133,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFtruncate_na
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_ftruncate"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -2148,7 +2148,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetdents_nap
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2168,7 +2168,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetdents_nap
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_getdents"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -2182,7 +2182,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetcwd_napi(
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     uint32_t a2 = static_cast<uint32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, uint32_t);
+    typedef long (*km_fn_t)(int32_t, uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2202,7 +2202,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetcwd_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_getcwd"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -2215,7 +2215,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetcwd_napi(
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysChdir_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2235,7 +2235,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysChdir_napi(c
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_chdir"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1);
     } else {
@@ -2248,7 +2248,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysChdir_napi(c
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFchdir_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2268,7 +2268,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFchdir_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_fchdir"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1);
     } else {
@@ -2282,7 +2282,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysRename_napi(
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2302,7 +2302,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysRename_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_rename"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -2316,7 +2316,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysMkdir_napi(c
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2336,7 +2336,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysMkdir_napi(c
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_mkdir"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -2349,7 +2349,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysMkdir_napi(c
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysRmdir_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2369,7 +2369,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysRmdir_napi(c
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_rmdir"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1);
     } else {
@@ -2383,7 +2383,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysLink_napi(co
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2403,7 +2403,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysLink_napi(co
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_link"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -2416,7 +2416,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysLink_napi(co
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysUnlink_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2436,7 +2436,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysUnlink_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_unlink"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1);
     } else {
@@ -2450,7 +2450,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSymlink_napi
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2470,7 +2470,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSymlink_napi
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_symlink"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -2485,7 +2485,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysReadlink_nap
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     uint32_t a3 = static_cast<uint32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, uint32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2505,7 +2505,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysReadlink_nap
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_readlink"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -2519,7 +2519,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysChmod_napi(c
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2539,7 +2539,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysChmod_napi(c
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_chmod"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -2553,7 +2553,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFchmod_napi(
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2573,7 +2573,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFchmod_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_fchmod"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -2588,7 +2588,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysChown_napi(c
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2608,7 +2608,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysChown_napi(c
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_chown"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -2623,7 +2623,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFchown_napi(
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2643,7 +2643,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFchown_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_fchown"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -2656,7 +2656,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFchown_napi(
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysUmask_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2676,7 +2676,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysUmask_napi(c
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_umask"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1);
     } else {
@@ -2690,7 +2690,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetrlimit_na
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2710,7 +2710,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetrlimit_na
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_getrlimit"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -2724,7 +2724,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetrusage_na
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2744,7 +2744,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetrusage_na
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_getrusage"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -2757,7 +2757,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetrusage_na
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSysinfo_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2777,7 +2777,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSysinfo_napi
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_sysinfo"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1);
     } else {
@@ -2789,7 +2789,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSysinfo_napi
 
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetuid_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2809,7 +2809,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetuid_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_getuid"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr();
     } else {
@@ -2821,7 +2821,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetuid_napi(
 
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetgid_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2841,7 +2841,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetgid_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_getgid"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr();
     } else {
@@ -2854,7 +2854,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetgid_napi(
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetuid_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2874,7 +2874,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetuid_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_setuid"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1);
     } else {
@@ -2887,7 +2887,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetuid_napi(
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetgid_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2907,7 +2907,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetgid_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_setgid"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1);
     } else {
@@ -2919,7 +2919,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetgid_napi(
 
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGeteuid_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2939,7 +2939,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGeteuid_napi
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_geteuid"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr();
     } else {
@@ -2951,7 +2951,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGeteuid_napi
 
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetegid_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2971,7 +2971,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetegid_napi
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_getegid"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr();
     } else {
@@ -2985,7 +2985,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetpgid_napi
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3005,7 +3005,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetpgid_napi
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_setpgid"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -3017,7 +3017,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetpgid_napi
 
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetppid_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3037,7 +3037,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetppid_napi
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_getppid"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr();
     } else {
@@ -3049,7 +3049,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetppid_napi
 
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetsid_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3069,7 +3069,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetsid_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_setsid"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr();
     } else {
@@ -3083,7 +3083,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetreuid_nap
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3103,7 +3103,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetreuid_nap
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_setreuid"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -3117,7 +3117,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetregid_nap
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3137,7 +3137,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetregid_nap
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_setregid"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -3151,7 +3151,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetgroups_na
     Napi::Env km_env = km_info.Env();
     uint32_t a1 = static_cast<uint32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(uint32_t, int32_t);
+    typedef long (*km_fn_t)(uint32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3171,7 +3171,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetgroups_na
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_getgroups"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -3185,7 +3185,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetgroups_na
     Napi::Env km_env = km_info.Env();
     uint32_t a1 = static_cast<uint32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(uint32_t, int32_t);
+    typedef long (*km_fn_t)(uint32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3205,7 +3205,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetgroups_na
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_setgroups"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -3220,7 +3220,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetresuid_na
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3240,7 +3240,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetresuid_na
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_setresuid"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -3255,7 +3255,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetresgid_na
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3275,7 +3275,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetresgid_na
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_setresgid"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -3288,7 +3288,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetresgid_na
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetpgid_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3308,7 +3308,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetpgid_napi
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_getpgid"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1);
     } else {
@@ -3321,7 +3321,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetpgid_napi
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetsid_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3341,7 +3341,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetsid_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_getsid"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1);
     } else {
@@ -3355,7 +3355,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysRtSigpending
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     uint32_t a2 = static_cast<uint32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, uint32_t);
+    typedef long (*km_fn_t)(int32_t, uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3375,7 +3375,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysRtSigpending
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_rt_sigpending"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -3389,7 +3389,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysRtSigsuspend
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     uint32_t a2 = static_cast<uint32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, uint32_t);
+    typedef long (*km_fn_t)(int32_t, uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3409,7 +3409,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysRtSigsuspend
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_rt_sigsuspend"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -3423,7 +3423,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSigaltstack_
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3443,7 +3443,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSigaltstack_
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_sigaltstack"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -3457,7 +3457,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysUtime_napi(c
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3477,7 +3477,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysUtime_napi(c
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_utime"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -3491,7 +3491,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysStatfs_napi(
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3511,7 +3511,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysStatfs_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_statfs"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -3525,7 +3525,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFstatfs_napi
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3545,7 +3545,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFstatfs_napi
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_fstatfs"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -3562,7 +3562,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysPrctl_napi(c
     uint64_t a3 = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     uint64_t a4 = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
     uint64_t a5 = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, uint64_t, uint64_t, uint64_t, uint64_t);
+    typedef long (*km_fn_t)(int32_t, uint64_t, uint64_t, uint64_t, uint64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3582,7 +3582,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysPrctl_napi(c
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_prctl"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4, a5);
     } else {
@@ -3596,7 +3596,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetrlimit_na
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3616,7 +3616,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetrlimit_na
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_setrlimit"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -3629,7 +3629,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetrlimit_na
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysChroot_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3649,7 +3649,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysChroot_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_chroot"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1);
     } else {
@@ -3661,7 +3661,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysChroot_napi(
 
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGettid_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3681,7 +3681,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGettid_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_gettid"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr();
     } else {
@@ -3695,7 +3695,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysTkill_napi(c
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3715,7 +3715,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysTkill_napi(c
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_tkill"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -3733,7 +3733,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFutex_napi(c
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
     int32_t a5 = static_cast<int32_t>(km_info.Length() > 4 ? km_info[4].ToNumber().Int32Value() : 0);
     int32_t a6 = static_cast<int32_t>(km_info.Length() > 5 ? km_info[5].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t, int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t, int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3753,7 +3753,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFutex_napi(c
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_futex"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4, a5, a6);
     } else {
@@ -3768,7 +3768,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSchedGetaffi
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     uint32_t a2 = static_cast<uint32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, uint32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, uint32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3788,7 +3788,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSchedGetaffi
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_sched_getaffinity"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -3803,7 +3803,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetdents64_n
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3828,7 +3828,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetdents64_n
 #endif
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -3841,7 +3841,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetdents64_n
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetTidAddress_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3861,7 +3861,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSetTidAddres
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_set_tid_address"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1);
     } else {
@@ -3877,7 +3877,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFadvise_napi
     int64_t a2 = km_info.Length() > 1 ? km_napi_arg_i64(km_info[1]) : 0;
     int64_t a3 = km_info.Length() > 2 ? km_napi_arg_i64(km_info[2]) : 0;
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int64_t, int64_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int64_t, int64_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3897,7 +3897,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFadvise_napi
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_fadvise"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4);
     } else {
@@ -3911,7 +3911,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysClockGettime
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3931,7 +3931,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysClockGettime
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_clock_gettime"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -3945,7 +3945,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysClockGetres_
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3965,7 +3965,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysClockGetres_
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_clock_getres"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -3981,7 +3981,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysClockNanosle
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4001,7 +4001,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysClockNanosle
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_clock_nanosleep"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4);
     } else {
@@ -4014,7 +4014,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysClockNanosle
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysExitGroup_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4034,7 +4034,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysExitGroup_na
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_exit_group"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1);
     } else {
@@ -4050,7 +4050,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysEpollCtl_nap
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4070,7 +4070,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysEpollCtl_nap
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_epoll_ctl"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4);
     } else {
@@ -4086,7 +4086,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysOpenat_napi(
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4106,7 +4106,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysOpenat_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_openat"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4);
     } else {
@@ -4121,7 +4121,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysMkdirat_napi
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4141,7 +4141,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysMkdirat_napi
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_mkdirat"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -4158,7 +4158,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFchownat_nap
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
     int32_t a5 = static_cast<int32_t>(km_info.Length() > 4 ? km_info[4].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4178,7 +4178,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFchownat_nap
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_fchownat"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4, a5);
     } else {
@@ -4194,7 +4194,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFstatat_napi
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4214,7 +4214,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFstatat_napi
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_fstatat"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4);
     } else {
@@ -4229,7 +4229,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysUnlinkat_nap
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4249,7 +4249,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysUnlinkat_nap
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_unlinkat"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -4266,7 +4266,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysLinkat_napi(
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
     int32_t a5 = static_cast<int32_t>(km_info.Length() > 4 ? km_info[4].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4286,7 +4286,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysLinkat_napi(
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_linkat"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4, a5);
     } else {
@@ -4301,7 +4301,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSymlinkat_na
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4321,7 +4321,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysSymlinkat_na
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_symlinkat"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -4337,7 +4337,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysReadlinkat_n
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     uint32_t a4 = static_cast<uint32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t, uint32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t, uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4357,7 +4357,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysReadlinkat_n
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_readlinkat"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4);
     } else {
@@ -4373,7 +4373,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFchmodat_nap
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4393,7 +4393,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFchmodat_nap
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_fchmodat"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4);
     } else {
@@ -4409,7 +4409,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFaccessat_na
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4429,7 +4429,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFaccessat_na
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_faccessat"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4);
     } else {
@@ -4447,7 +4447,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysPselect6_nap
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
     int32_t a5 = static_cast<int32_t>(km_info.Length() > 4 ? km_info[4].ToNumber().Int32Value() : 0);
     int32_t a6 = static_cast<int32_t>(km_info.Length() > 5 ? km_info[5].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t, int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t, int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4467,7 +4467,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysPselect6_nap
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_pselect6"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4, a5, a6);
     } else {
@@ -4484,7 +4484,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysPpoll_napi(c
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
     uint32_t a5 = static_cast<uint32_t>(km_info.Length() > 4 ? km_info[4].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, uint32_t, int32_t, int32_t, uint32_t);
+    typedef long (*km_fn_t)(int32_t, uint32_t, int32_t, int32_t, uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4504,7 +4504,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysPpoll_napi(c
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_ppoll"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4, a5);
     } else {
@@ -4520,7 +4520,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysUtimensat_na
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4540,7 +4540,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysUtimensat_na
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_utimensat"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4);
     } else {
@@ -4558,7 +4558,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysEpollPwait_n
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
     int32_t a5 = static_cast<int32_t>(km_info.Length() > 4 ? km_info[4].ToNumber().Int32Value() : 0);
     uint32_t a6 = static_cast<uint32_t>(km_info.Length() > 5 ? km_info[5].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t, int32_t, int32_t, uint32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t, int32_t, int32_t, uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4578,7 +4578,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysEpollPwait_n
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_epoll_pwait"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4, a5, a6);
     } else {
@@ -4591,7 +4591,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysEpollPwait_n
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysEventfd_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4611,7 +4611,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysEventfd_napi
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_eventfd"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1);
     } else {
@@ -4627,7 +4627,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysAccept4_napi
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4647,7 +4647,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysAccept4_napi
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_accept4"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4);
     } else {
@@ -4661,7 +4661,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysEventfd2_nap
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4681,7 +4681,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysEventfd2_nap
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_eventfd2"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -4694,7 +4694,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysEventfd2_nap
 static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysEpollCreate1_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4714,7 +4714,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysEpollCreate1
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_epoll_create1"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1);
     } else {
@@ -4729,7 +4729,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysDup3_napi(co
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4749,7 +4749,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysDup3_napi(co
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_dup3"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -4763,7 +4763,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysPipe2_napi(c
     Napi::Env km_env = km_info.Env();
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4783,7 +4783,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysPipe2_napi(c
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_pipe2"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2);
     } else {
@@ -4799,7 +4799,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysPrlimit64_na
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4824,7 +4824,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysPrlimit64_na
 #endif
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4);
     } else {
@@ -4841,7 +4841,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysRenameat2_na
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
     int32_t a5 = static_cast<int32_t>(km_info.Length() > 4 ? km_info[4].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4861,7 +4861,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysRenameat2_na
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_renameat2"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4, a5);
     } else {
@@ -4876,7 +4876,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetrandom_na
     int32_t a1 = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     uint32_t a2 = static_cast<uint32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, uint32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, uint32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4896,7 +4896,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysGetrandom_na
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_getrandom"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3);
     } else {
@@ -4913,7 +4913,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysStatx_napi(c
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
     int32_t a5 = static_cast<int32_t>(km_info.Length() > 4 ? km_info[4].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4933,7 +4933,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysStatx_napi(c
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_statx"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4, a5);
     } else {
@@ -4949,7 +4949,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFaccessat2_n
     int32_t a2 = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int32_t a3 = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int32_t a4 = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4969,7 +4969,7 @@ static Napi::Value libcUnixLinuxlikeLinuxMuslB64Wasm32WaliSyscallSysFaccessat2_n
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "SYS_faccessat2"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(a1, a2, a3, a4);
     } else {

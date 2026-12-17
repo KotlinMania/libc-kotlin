@@ -10,6 +10,8 @@ import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
 import io.github.kotlinmania.libc.CUshort
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 // PUB_TYPE
@@ -19,15 +21,15 @@ public typealias UintmaxT = ULong
 
 public typealias LocaleT = MutPtr
 
-public typealias SizeT = ULong
+public typealias SizeT = Usize
 
-public typealias PtrdiffT = Long
+public typealias PtrdiffT = Isize
 
-public typealias IntptrT = Long
+public typealias IntptrT = Isize
 
-public typealias UintptrT = ULong
+public typealias UintptrT = Usize
 
-public typealias SsizeT = Long
+public typealias SsizeT = Isize
 
 public typealias PidT = Int
 

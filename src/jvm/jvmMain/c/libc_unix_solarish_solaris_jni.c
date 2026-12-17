@@ -91,7 +91,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_solaris_Uni
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_solaris_UnixSolarishSolarisJniBridge_libcUnixSolarishSolarisMincore(JNIEnv* km_env, jclass km_clazz, jlong addr, jlong len, jlong vec) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t, char*);
+    typedef int32_t (*km_fn_t)(void*, size_t, char*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -157,7 +157,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_solaris_Uni
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_solaris_UnixSolarishSolarisJniBridge_libcUnixSolarishSolarisDoorReturn(JNIEnv* km_env, jclass km_clazz, jlong dataPtr, jlong dataSize, jlong descPtr, jint numDesc) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(char*, uint64_t, void*, uint32_t);
+    typedef int32_t (*km_fn_t)(char*, size_t, void*, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

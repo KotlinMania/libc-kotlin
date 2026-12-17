@@ -89,7 +89,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_windows_msvc_WindowsMsvcJ
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_windows_msvc_WindowsMsvcJniBridge_libcWindowsMsvcStrnicmp(JNIEnv* km_env, jclass km_clazz, jlong s1, jlong s2, jlong n) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(const char*, const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -120,7 +120,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_windows_msvc_WindowsMsvcJ
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_windows_msvc_WindowsMsvcJniBridge_libcWindowsMsvcMemccpy(JNIEnv* km_env, jclass km_clazz, jlong dest, jlong src, jint c, jlong count) {
     (void)km_env;
     (void)km_clazz;
-    typedef void* (*km_fn_t)(void*, void*, int32_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, void*, int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

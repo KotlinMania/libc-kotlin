@@ -157,7 +157,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJ
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoChannelCreateExt(JNIEnv* km_env, jclass km_clazz, jint flags, jint mode, jlong bufsize, jint maxnumbuf, jlong ev, jlong cred) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint32_t, uint32_t, uint64_t, uint32_t, void*, void*);
+    typedef int32_t (*km_fn_t)(uint32_t, uint32_t, size_t, uint32_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -784,7 +784,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJ
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgSend(JNIEnv* km_env, jclass km_clazz, jint coid, jlong smsg, jlong sbytes, jlong rmsg, jlong rbytes) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -804,7 +804,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "MsgSend");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)coid, (void*)(uintptr_t)smsg, (uint64_t)sbytes, (void*)(uintptr_t)rmsg, (uint64_t)rbytes);
     } else {
@@ -817,7 +817,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgSendR(JNIEnv* km_env, jclass km_clazz, jint coid, jlong smsg, jlong sbytes, jlong rmsg, jlong rbytes) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -837,7 +837,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "MsgSend_r");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)coid, (void*)(uintptr_t)smsg, (uint64_t)sbytes, (void*)(uintptr_t)rmsg, (uint64_t)rbytes);
     } else {
@@ -850,7 +850,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgSendnc(JNIEnv* km_env, jclass km_clazz, jint coid, jlong smsg, jlong sbytes, jlong rmsg, jlong rbytes) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -870,7 +870,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "MsgSendnc");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)coid, (void*)(uintptr_t)smsg, (uint64_t)sbytes, (void*)(uintptr_t)rmsg, (uint64_t)rbytes);
     } else {
@@ -883,7 +883,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgSendncR(JNIEnv* km_env, jclass km_clazz, jint coid, jlong smsg, jlong sbytes, jlong rmsg, jlong rbytes) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -903,7 +903,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "MsgSendnc_r");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)coid, (void*)(uintptr_t)smsg, (uint64_t)sbytes, (void*)(uintptr_t)rmsg, (uint64_t)rbytes);
     } else {
@@ -916,7 +916,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgSendsv(JNIEnv* km_env, jclass km_clazz, jint coid, jlong smsg, jlong sbytes, jlong riov, jlong rparts) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -936,7 +936,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "MsgSendsv");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)coid, (void*)(uintptr_t)smsg, (uint64_t)sbytes, (void*)(uintptr_t)riov, (uint64_t)rparts);
     } else {
@@ -949,7 +949,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgSendsvR(JNIEnv* km_env, jclass km_clazz, jint coid, jlong smsg, jlong sbytes, jlong riov, jlong rparts) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -969,7 +969,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "MsgSendsv_r");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)coid, (void*)(uintptr_t)smsg, (uint64_t)sbytes, (void*)(uintptr_t)riov, (uint64_t)rparts);
     } else {
@@ -982,7 +982,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgSendsvnc(JNIEnv* km_env, jclass km_clazz, jint coid, jlong smsg, jlong sbytes, jlong riov, jlong rparts) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1002,7 +1002,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "MsgSendsvnc");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)coid, (void*)(uintptr_t)smsg, (uint64_t)sbytes, (void*)(uintptr_t)riov, (uint64_t)rparts);
     } else {
@@ -1015,7 +1015,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgSendsvncR(JNIEnv* km_env, jclass km_clazz, jint coid, jlong smsg, jlong sbytes, jlong riov, jlong rparts) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1035,7 +1035,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "MsgSendsvnc_r");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)coid, (void*)(uintptr_t)smsg, (uint64_t)sbytes, (void*)(uintptr_t)riov, (uint64_t)rparts);
     } else {
@@ -1048,7 +1048,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgSendvs(JNIEnv* km_env, jclass km_clazz, jint coid, jlong siov, jlong sparts, jlong rmsg, jlong rbytes) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1068,7 +1068,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "MsgSendvs");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)coid, (void*)(uintptr_t)siov, (uint64_t)sparts, (void*)(uintptr_t)rmsg, (uint64_t)rbytes);
     } else {
@@ -1081,7 +1081,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgSendvsR(JNIEnv* km_env, jclass km_clazz, jint coid, jlong siov, jlong sparts, jlong rmsg, jlong rbytes) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1101,7 +1101,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "MsgSendvs_r");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)coid, (void*)(uintptr_t)siov, (uint64_t)sparts, (void*)(uintptr_t)rmsg, (uint64_t)rbytes);
     } else {
@@ -1114,7 +1114,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgSendvsnc(JNIEnv* km_env, jclass km_clazz, jint coid, jlong siov, jlong sparts, jlong rmsg, jlong rbytes) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1134,7 +1134,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "MsgSendvsnc");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)coid, (void*)(uintptr_t)siov, (uint64_t)sparts, (void*)(uintptr_t)rmsg, (uint64_t)rbytes);
     } else {
@@ -1147,7 +1147,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgSendvsncR(JNIEnv* km_env, jclass km_clazz, jint coid, jlong siov, jlong sparts, jlong rmsg, jlong rbytes) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1167,7 +1167,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "MsgSendvsnc_r");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)coid, (void*)(uintptr_t)siov, (uint64_t)sparts, (void*)(uintptr_t)rmsg, (uint64_t)rbytes);
     } else {
@@ -1180,7 +1180,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgSendv(JNIEnv* km_env, jclass km_clazz, jint coid, jlong siov, jlong sparts, jlong riov, jlong rparts) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1200,7 +1200,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "MsgSendv");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)coid, (void*)(uintptr_t)siov, (uint64_t)sparts, (void*)(uintptr_t)riov, (uint64_t)rparts);
     } else {
@@ -1213,7 +1213,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgSendvR(JNIEnv* km_env, jclass km_clazz, jint coid, jlong siov, jlong sparts, jlong riov, jlong rparts) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1233,7 +1233,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "MsgSendv_r");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)coid, (void*)(uintptr_t)siov, (uint64_t)sparts, (void*)(uintptr_t)riov, (uint64_t)rparts);
     } else {
@@ -1246,7 +1246,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgSendvnc(JNIEnv* km_env, jclass km_clazz, jint coid, jlong siov, jlong sparts, jlong riov, jlong rparts) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1266,7 +1266,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "MsgSendvnc");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)coid, (void*)(uintptr_t)siov, (uint64_t)sparts, (void*)(uintptr_t)riov, (uint64_t)rparts);
     } else {
@@ -1279,7 +1279,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgSendvncR(JNIEnv* km_env, jclass km_clazz, jint coid, jlong siov, jlong sparts, jlong riov, jlong rparts) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1299,7 +1299,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "MsgSendvnc_r");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)coid, (void*)(uintptr_t)siov, (uint64_t)sparts, (void*)(uintptr_t)riov, (uint64_t)rparts);
     } else {
@@ -1312,7 +1312,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgReceive(JNIEnv* km_env, jclass km_clazz, jint chid, jlong msg, jlong bytes, jlong info) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1345,7 +1345,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJ
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgReceiveR(JNIEnv* km_env, jclass km_clazz, jint chid, jlong msg, jlong bytes, jlong info) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1378,7 +1378,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJ
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgReceivev(JNIEnv* km_env, jclass km_clazz, jint chid, jlong iov, jlong parts, jlong info) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1411,7 +1411,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJ
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgReceivevR(JNIEnv* km_env, jclass km_clazz, jint chid, jlong iov, jlong parts, jlong info) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1444,7 +1444,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJ
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgReceivePulse(JNIEnv* km_env, jclass km_clazz, jint chid, jlong pulse, jlong bytes, jlong info) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1477,7 +1477,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJ
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgReceivePulseR(JNIEnv* km_env, jclass km_clazz, jint chid, jlong pulse, jlong bytes, jlong info) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1510,7 +1510,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJ
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgReceivePulsev(JNIEnv* km_env, jclass km_clazz, jint chid, jlong iov, jlong parts, jlong info) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1543,7 +1543,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJ
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgReceivePulsevR(JNIEnv* km_env, jclass km_clazz, jint chid, jlong iov, jlong parts, jlong info) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1576,7 +1576,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJ
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgReply(JNIEnv* km_env, jclass km_clazz, jint rcvid, jlong status, jlong msg, jlong bytes) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, int64_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, long, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1609,7 +1609,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJ
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgReplyR(JNIEnv* km_env, jclass km_clazz, jint rcvid, jlong status, jlong msg, jlong bytes) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, int64_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, long, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1642,7 +1642,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJ
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgReplyv(JNIEnv* km_env, jclass km_clazz, jint rcvid, jlong status, jlong iov, jlong parts) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, int64_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, long, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1675,7 +1675,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJ
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgReplyvR(JNIEnv* km_env, jclass km_clazz, jint rcvid, jlong status, jlong iov, jlong parts) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, int64_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, long, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1708,7 +1708,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJ
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgReadiov(JNIEnv* km_env, jclass km_clazz, jint rcvid, jlong iov, jlong parts, jlong offset, jint flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1728,7 +1728,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "MsgReadiov");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)rcvid, (void*)(uintptr_t)iov, (uint64_t)parts, (uint64_t)offset, (int32_t)flags);
     } else {
@@ -1741,7 +1741,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgReadiovR(JNIEnv* km_env, jclass km_clazz, jint rcvid, jlong iov, jlong parts, jlong offset, jint flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1761,7 +1761,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "MsgReadiov_r");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)rcvid, (void*)(uintptr_t)iov, (uint64_t)parts, (uint64_t)offset, (int32_t)flags);
     } else {
@@ -1774,7 +1774,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgRead(JNIEnv* km_env, jclass km_clazz, jint rcvid, jlong msg, jlong bytes, jlong offset) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1794,7 +1794,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "MsgRead");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)rcvid, (void*)(uintptr_t)msg, (uint64_t)bytes, (uint64_t)offset);
     } else {
@@ -1807,7 +1807,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgReadR(JNIEnv* km_env, jclass km_clazz, jint rcvid, jlong msg, jlong bytes, jlong offset) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1827,7 +1827,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "MsgRead_r");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)rcvid, (void*)(uintptr_t)msg, (uint64_t)bytes, (uint64_t)offset);
     } else {
@@ -1840,7 +1840,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgReadv(JNIEnv* km_env, jclass km_clazz, jint rcvid, jlong iov, jlong parts, jlong offset) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1860,7 +1860,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "MsgReadv");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)rcvid, (void*)(uintptr_t)iov, (uint64_t)parts, (uint64_t)offset);
     } else {
@@ -1873,7 +1873,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgReadvR(JNIEnv* km_env, jclass km_clazz, jint rcvid, jlong iov, jlong parts, jlong offset) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1893,7 +1893,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "MsgReadv_r");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)rcvid, (void*)(uintptr_t)iov, (uint64_t)parts, (uint64_t)offset);
     } else {
@@ -1906,7 +1906,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgWrite(JNIEnv* km_env, jclass km_clazz, jint rcvid, jlong msg, jlong bytes, jlong offset) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1926,7 +1926,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "MsgWrite");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)rcvid, (void*)(uintptr_t)msg, (uint64_t)bytes, (uint64_t)offset);
     } else {
@@ -1939,7 +1939,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgWriteR(JNIEnv* km_env, jclass km_clazz, jint rcvid, jlong msg, jlong bytes, jlong offset) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1959,7 +1959,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "MsgWrite_r");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)rcvid, (void*)(uintptr_t)msg, (uint64_t)bytes, (uint64_t)offset);
     } else {
@@ -1972,7 +1972,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgWritev(JNIEnv* km_env, jclass km_clazz, jint rcvid, jlong iov, jlong parts, jlong offset) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1992,7 +1992,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "MsgWritev");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)rcvid, (void*)(uintptr_t)iov, (uint64_t)parts, (uint64_t)offset);
     } else {
@@ -2005,7 +2005,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgWritevR(JNIEnv* km_env, jclass km_clazz, jint rcvid, jlong iov, jlong parts, jlong offset) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2025,7 +2025,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrino
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "MsgWritev_r");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)rcvid, (void*)(uintptr_t)iov, (uint64_t)parts, (uint64_t)offset);
     } else {
@@ -2698,7 +2698,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJ
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgSendAsyncGbl(JNIEnv* km_env, jclass km_clazz, jint coid, jlong smsg, jlong sbytes, jint msgPrio) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, uint32_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2764,7 +2764,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJ
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoMsgReceiveAsyncGbl(JNIEnv* km_env, jclass km_clazz, jint chid, jlong rmsg, jlong rbytes, jlong info, jint coid) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*, int32_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3061,7 +3061,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJ
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoSignalFault(JNIEnv* km_env, jclass km_clazz, jint sigcode, jlong regs, jlong refaddr) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint32_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4711,7 +4711,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJ
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoSchedCtl(JNIEnv* km_env, jclass km_clazz, jint cmd, jlong data, jlong length) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4744,7 +4744,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJ
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nto_UnixNtoNeutrinoJniBridge_libcUnixNtoNeutrinoSchedCtlR(JNIEnv* km_env, jclass km_clazz, jint cmd, jlong data, jlong length) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

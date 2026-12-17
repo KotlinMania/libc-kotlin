@@ -259,7 +259,7 @@ public typealias SpeedT = CInt
 
 public typealias GregT = CInt
 
-public typealias GregsetT = IntArray
+public typealias GregsetT = MutableList<GregT>
 
 public typealias IoctlDir = CUint
 

@@ -16,7 +16,7 @@
 #endif
 
 int32_t libcUnixLinuxlikeLinuxGnuB32Sysctl(void* name, int32_t namelen, void* oldp, void* oldlenp, void* newp, uint64_t newlen) {
-    typedef int32_t (*km_fn_t)(void*, int32_t, void*, void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, int32_t, void*, void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

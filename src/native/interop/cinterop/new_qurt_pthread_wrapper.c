@@ -243,7 +243,7 @@ int32_t libcNewQurtPthreadPthreadAttrDestroy(void* attr) {
 }
 
 int32_t libcNewQurtPthreadPthreadAttrSetstacksize(void* attr, uint64_t stacksize) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -999,7 +999,7 @@ int32_t libcNewQurtPthreadPthreadOnce(void* onceControl, void* initRoutine) {
 }
 
 int32_t libcNewQurtPthreadPthreadGetnameNp(uint32_t thread, char* name, uint64_t len) {
-    typedef int32_t (*km_fn_t)(uint32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(uint32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1027,7 +1027,7 @@ int32_t libcNewQurtPthreadPthreadGetnameNp(uint32_t thread, char* name, uint64_t
 }
 
 int32_t libcNewQurtPthreadPthreadAttrSetaffinityNp(void* attr, uint64_t cpusetsize, void* cpuset) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1055,7 +1055,7 @@ int32_t libcNewQurtPthreadPthreadAttrSetaffinityNp(void* attr, uint64_t cpusetsi
 }
 
 int32_t libcNewQurtPthreadPthreadAttrGetaffinityNp(void* attr, uint64_t cpusetsize, void* cpuset) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1083,7 +1083,7 @@ int32_t libcNewQurtPthreadPthreadAttrGetaffinityNp(void* attr, uint64_t cpusetsi
 }
 
 int32_t libcNewQurtPthreadPosixMemalign(void* memptr, uint64_t alignment, uint64_t size) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

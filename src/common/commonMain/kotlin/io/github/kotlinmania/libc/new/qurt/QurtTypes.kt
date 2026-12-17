@@ -7,14 +7,16 @@ import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
 import io.github.kotlinmania.libc.CUshort
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 // Basic C types for QuRT
-public typealias IntptrT = Long
+public typealias IntptrT = Isize
 
-public typealias UintptrT = ULong
+public typealias UintptrT = Usize
 
-public typealias PtrdiffT = Long
+public typealias PtrdiffT = Isize
 
 public typealias SizeT = UintptrT
 
@@ -120,7 +122,7 @@ public typealias SigsetT = CUlong
 public typealias VaList = MutPtr
 
 // Additional missing types
-public typealias CSchar = Byte
+public typealias CSchar = io.github.kotlinmania.rustlang.core.ffi.primitives.CSchar
 
 // Wide character type (hexagon-specific)
 public typealias WcharT = UInt

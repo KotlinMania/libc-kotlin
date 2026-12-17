@@ -6,7 +6,7 @@ import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
+// The C wrapper is import module libc, over this module's linear memory.
 @kotlin.wasm.WasmImport("libc", "libcUnixLinuxlikeAndroidB64SystemPropertyWait")
 private external fun wasiLibcUnixLinuxlikeAndroidB64SystemPropertyWait(p0: Int, p1: Int, p2: Int, p3: Int): Int
 

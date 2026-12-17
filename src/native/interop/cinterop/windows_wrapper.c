@@ -154,7 +154,7 @@ int32_t libcWindowsToupper(int32_t c) {
 }
 
 void libcWindowsQsort(void* base, uint64_t num, uint64_t size, void* compar) {
-    typedef void (*km_fn_t)(void*, uint64_t, uint64_t, void*);
+    typedef void (*km_fn_t)(void*, size_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -182,7 +182,7 @@ void libcWindowsQsort(void* base, uint64_t num, uint64_t size, void* compar) {
 }
 
 void libcWindowsQsortS(void* base, uint64_t num, uint64_t size, void* compar, void* arg) {
-    typedef void (*km_fn_t)(void*, uint64_t, uint64_t, void*, void*);
+    typedef void (*km_fn_t)(void*, size_t, size_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -414,7 +414,7 @@ void* libcWindowsMalloc(uint64_t size) {
 }
 
 uint64_t libcWindowsMsize(void* p) {
-    typedef uint64_t (*km_fn_t)(void*);
+    typedef size_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -600,7 +600,7 @@ uint64_t libcWindowsStrxfrm(char* s, const char* ct, uint64_t n) {
 }
 
 uint64_t libcWindowsWcslen(void* buf) {
-    typedef uint64_t (*km_fn_t)(void*);
+    typedef size_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -628,7 +628,7 @@ uint64_t libcWindowsWcslen(void* buf) {
 }
 
 uint64_t libcWindowsWcsnlen(void* str, uint64_t numberOfElements) {
-    typedef uint64_t (*km_fn_t)(void*, uint64_t);
+    typedef size_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -656,7 +656,7 @@ uint64_t libcWindowsWcsnlen(void* str, uint64_t numberOfElements) {
 }
 
 uint64_t libcWindowsWcstombs(char* dest, void* src, uint64_t n) {
-    typedef uint64_t (*km_fn_t)(char*, void*, uint64_t);
+    typedef size_t (*km_fn_t)(char*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -708,7 +708,7 @@ int32_t libcWindowsAbs(int32_t i) {
 }
 
 int64_t libcWindowsLabs(int64_t i) {
-    typedef int64_t (*km_fn_t)(int64_t);
+    typedef long (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -744,7 +744,7 @@ void libcWindowsSrand(uint32_t seed) {
 }
 
 uint64_t libcWindowsSignal(int32_t signum, uint64_t handler) {
-    typedef uint64_t (*km_fn_t)(int32_t, uint64_t);
+    typedef size_t (*km_fn_t)(int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -892,7 +892,7 @@ int32_t libcWindowsGetTimezone(void* seconds) {
 }
 
 int32_t libcWindowsGetTzname(void* pReturnValue, char* timeZoneName, uint64_t sizeInBytes, int32_t arg3Index) {
-    typedef int32_t (*km_fn_t)(void*, char*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, char*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1553,7 +1553,7 @@ int32_t libcWindowsDup2(int32_t src, int32_t dst) {
 }
 
 int64_t libcWindowsExecl(const char* path, const char* arg0, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef int64_t (*km_fn_t)(const char*, const char*, ...);
+    typedef ptrdiff_t (*km_fn_t)(const char*, const char*, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1585,7 +1585,7 @@ int64_t libcWindowsExecl(const char* path, const char* arg0, int32_t km_vac, int
 }
 
 int64_t libcWindowsWexecl(void* path, void* arg0, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef int64_t (*km_fn_t)(void*, void*, ...);
+    typedef ptrdiff_t (*km_fn_t)(void*, void*, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1617,7 +1617,7 @@ int64_t libcWindowsWexecl(void* path, void* arg0, int32_t km_vac, int64_t km_va0
 }
 
 int64_t libcWindowsExecle(const char* path, const char* arg0, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef int64_t (*km_fn_t)(const char*, const char*, ...);
+    typedef ptrdiff_t (*km_fn_t)(const char*, const char*, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1649,7 +1649,7 @@ int64_t libcWindowsExecle(const char* path, const char* arg0, int32_t km_vac, in
 }
 
 int64_t libcWindowsWexecle(void* path, void* arg0, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef int64_t (*km_fn_t)(void*, void*, ...);
+    typedef ptrdiff_t (*km_fn_t)(void*, void*, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1681,7 +1681,7 @@ int64_t libcWindowsWexecle(void* path, void* arg0, int32_t km_vac, int64_t km_va
 }
 
 int64_t libcWindowsExeclp(const char* path, const char* arg0, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef int64_t (*km_fn_t)(const char*, const char*, ...);
+    typedef ptrdiff_t (*km_fn_t)(const char*, const char*, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1713,7 +1713,7 @@ int64_t libcWindowsExeclp(const char* path, const char* arg0, int32_t km_vac, in
 }
 
 int64_t libcWindowsWexeclp(void* path, void* arg0, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef int64_t (*km_fn_t)(void*, void*, ...);
+    typedef ptrdiff_t (*km_fn_t)(void*, void*, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1745,7 +1745,7 @@ int64_t libcWindowsWexeclp(void* path, void* arg0, int32_t km_vac, int64_t km_va
 }
 
 int64_t libcWindowsExeclpe(const char* path, const char* arg0, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef int64_t (*km_fn_t)(const char*, const char*, ...);
+    typedef ptrdiff_t (*km_fn_t)(const char*, const char*, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1777,7 +1777,7 @@ int64_t libcWindowsExeclpe(const char* path, const char* arg0, int32_t km_vac, i
 }
 
 int64_t libcWindowsWexeclpe(void* path, void* arg0, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef int64_t (*km_fn_t)(void*, void*, ...);
+    typedef ptrdiff_t (*km_fn_t)(void*, void*, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1809,7 +1809,7 @@ int64_t libcWindowsWexeclpe(void* path, void* arg0, int32_t km_vac, int64_t km_v
 }
 
 int64_t libcWindowsExecv(const char* prog, void* argv) {
-    typedef int64_t (*km_fn_t)(const char*, void*);
+    typedef ptrdiff_t (*km_fn_t)(const char*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1913,7 +1913,7 @@ int32_t libcWindowsExecvpe(const char* c, void* argv, void* envp) {
 }
 
 int64_t libcWindowsWexecv(void* prog, void* argv) {
-    typedef int64_t (*km_fn_t)(void*, void*);
+    typedef ptrdiff_t (*km_fn_t)(void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1939,7 +1939,7 @@ int64_t libcWindowsWexecv(void* prog, void* argv) {
 }
 
 int64_t libcWindowsWexecve(void* prog, void* argv, void* envp) {
-    typedef int64_t (*km_fn_t)(void*, void*, void*);
+    typedef ptrdiff_t (*km_fn_t)(void*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1965,7 +1965,7 @@ int64_t libcWindowsWexecve(void* prog, void* argv, void* envp) {
 }
 
 int64_t libcWindowsWexecvp(void* c, void* argv) {
-    typedef int64_t (*km_fn_t)(void*, void*);
+    typedef ptrdiff_t (*km_fn_t)(void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1991,7 +1991,7 @@ int64_t libcWindowsWexecvp(void* c, void* argv) {
 }
 
 int64_t libcWindowsWexecvpe(void* c, void* argv, void* envp) {
-    typedef int64_t (*km_fn_t)(void*, void*, void*);
+    typedef ptrdiff_t (*km_fn_t)(void*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2095,7 +2095,7 @@ int32_t libcWindowsIsatty(int32_t fd) {
 }
 
 int64_t libcWindowsLseek(int32_t fd, int64_t offset, int32_t origin) {
-    typedef int64_t (*km_fn_t)(int32_t, int64_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, long, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2308,7 +2308,7 @@ int32_t libcWindowsCommit(int32_t fd) {
 }
 
 int64_t libcWindowsGetOsfhandle(int32_t fd) {
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2334,7 +2334,7 @@ int64_t libcWindowsGetOsfhandle(int32_t fd) {
 }
 
 int32_t libcWindowsOpenOsfhandle(int64_t osfhandle, int32_t flags) {
-    typedef int32_t (*km_fn_t)(int64_t, int32_t);
+    typedef int32_t (*km_fn_t)(ptrdiff_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2390,7 +2390,7 @@ void* libcWindowsWsetlocale(int32_t category, void* locale) {
 }
 
 void* libcWindowsAlignedMalloc(uint64_t size, uint64_t alignment) {
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2442,7 +2442,7 @@ void libcWindowsAlignedFree(void* ptr) {
 }
 
 void* libcWindowsAlignedRealloc(void* memblock, uint64_t size, uint64_t alignment) {
-    typedef void* (*km_fn_t)(void*, uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

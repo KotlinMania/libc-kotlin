@@ -100,7 +100,7 @@ int32_t libcUnixLinuxlikeLinuxUclibcPthreadRwlockattrSetkindNp(void* attr, int32
 }
 
 int64_t libcUnixLinuxlikeLinuxUclibcPtrace(uint32_t request, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef int64_t (*km_fn_t)(uint32_t, ...);
+    typedef long (*km_fn_t)(uint32_t, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -274,7 +274,7 @@ int32_t libcUnixLinuxlikeLinuxUclibcGetnameinfo(void* sa, uint32_t salen, char* 
 }
 
 int64_t libcUnixLinuxlikeLinuxUclibcPwritev(int32_t fd, void* iov, int32_t iovcnt, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -302,7 +302,7 @@ int64_t libcUnixLinuxlikeLinuxUclibcPwritev(int32_t fd, void* iov, int32_t iovcn
 }
 
 int64_t libcUnixLinuxlikeLinuxUclibcPreadv(int32_t fd, void* iov, int32_t iovcnt, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -330,7 +330,7 @@ int64_t libcUnixLinuxlikeLinuxUclibcPreadv(int32_t fd, void* iov, int32_t iovcnt
 }
 
 int32_t libcUnixLinuxlikeLinuxUclibcSethostid(int64_t hostid) {
-    typedef int32_t (*km_fn_t)(int64_t);
+    typedef int32_t (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -386,7 +386,7 @@ int32_t libcUnixLinuxlikeLinuxUclibcFanotifyMark(int32_t fd, uint32_t flags, uin
 }
 
 int32_t libcUnixLinuxlikeLinuxUclibcGetrlimit64(uint64_t resource, void* rlim) {
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -419,7 +419,7 @@ int32_t libcUnixLinuxlikeLinuxUclibcGetrlimit64(uint64_t resource, void* rlim) {
 }
 
 int32_t libcUnixLinuxlikeLinuxUclibcSetrlimit64(uint64_t resource, void* rlim) {
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -452,7 +452,7 @@ int32_t libcUnixLinuxlikeLinuxUclibcSetrlimit64(uint64_t resource, void* rlim) {
 }
 
 int32_t libcUnixLinuxlikeLinuxUclibcGetrlimit(uint64_t resource, void* rlim) {
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -480,7 +480,7 @@ int32_t libcUnixLinuxlikeLinuxUclibcGetrlimit(uint64_t resource, void* rlim) {
 }
 
 int32_t libcUnixLinuxlikeLinuxUclibcSetrlimit(uint64_t resource, void* rlim) {
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -564,7 +564,7 @@ int32_t libcUnixLinuxlikeLinuxUclibcSetpriority(uint32_t which, uint32_t who, in
 }
 
 uint64_t libcUnixLinuxlikeLinuxUclibcGetauxval(uint64_t type) {
-    typedef uint64_t (*km_fn_t)(uint64_t);
+    typedef unsigned long (*km_fn_t)(unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

@@ -9,8 +9,12 @@ import io.github.kotlinmania.libc.new.qurt.ClockT
 import io.github.kotlinmania.libc.new.qurt.ClockidT
 import io.github.kotlinmania.libc.new.qurt.SizeT
 import io.github.kotlinmania.libc.new.qurt.TimeT
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCDouble
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toUsize
 
 private object NewQurtTimeJniBridge {
     init {
@@ -67,16 +71,16 @@ private object NewQurtTimeJniBridge {
 }
 
 public actual fun time(tloc: MutPtr): TimeT =
-    NewQurtTimeJniBridge.libcNewQurtTimeTime(tloc.rawAddress)
+    NewQurtTimeJniBridge.libcNewQurtTimeTime(tloc.rawAddress).toCLong()
 
 public actual fun clock(): ClockT =
-    NewQurtTimeJniBridge.libcNewQurtTimeClock()
+    NewQurtTimeJniBridge.libcNewQurtTimeClock().toCLong()
 
 public actual fun difftime(time1: TimeT, time0: TimeT): CDouble =
-    NewQurtTimeJniBridge.libcNewQurtTimeDifftime(time1, time0)
+    NewQurtTimeJniBridge.libcNewQurtTimeDifftime(time1.toLong(), time0.toLong()).toCDouble()
 
 public actual fun mktime(tm: MutPtr): TimeT =
-    NewQurtTimeJniBridge.libcNewQurtTimeMktime(tm.rawAddress)
+    NewQurtTimeJniBridge.libcNewQurtTimeMktime(tm.rawAddress).toCLong()
 
 public actual fun gmtime(timep: ConstPtr): MutPtr =
     MutPtr(NewQurtTimeJniBridge.libcNewQurtTimeGmtime(timep.rawAddress))
@@ -103,13 +107,13 @@ public actual fun ctimeR(timep: ConstPtr, buf: MutPtr): MutPtr =
     MutPtr(NewQurtTimeJniBridge.libcNewQurtTimeCtimeR(timep.rawAddress, buf.rawAddress))
 
 public actual fun strftime(s: MutPtr, maxsize: SizeT, format: ConstPtr, timeptr: ConstPtr): SizeT =
-    NewQurtTimeJniBridge.libcNewQurtTimeStrftime(s.rawAddress, maxsize.toLong(), format.rawAddress, timeptr.rawAddress).toULong()
+    NewQurtTimeJniBridge.libcNewQurtTimeStrftime(s.rawAddress, maxsize.toLong(), format.rawAddress, timeptr.rawAddress).toUsize()
 
 public actual fun strptime(s: ConstPtr, format: ConstPtr, tm: MutPtr): MutPtr =
     MutPtr(NewQurtTimeJniBridge.libcNewQurtTimeStrptime(s.rawAddress, format.rawAddress, tm.rawAddress))
 
 public actual fun clockGettime(clkId: ClockidT, tp: MutPtr): CInt =
-    NewQurtTimeJniBridge.libcNewQurtTimeClockGettime(clkId, tp.rawAddress)
+    NewQurtTimeJniBridge.libcNewQurtTimeClockGettime(clkId.toInt(), tp.rawAddress).toCInt()
 
 public actual fun nanosleep(req: ConstPtr, rem: MutPtr): CInt =
-    NewQurtTimeJniBridge.libcNewQurtTimeNanosleep(req.rawAddress, rem.rawAddress)
+    NewQurtTimeJniBridge.libcNewQurtTimeNanosleep(req.rawAddress, rem.rawAddress).toCInt()

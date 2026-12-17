@@ -9,10 +9,11 @@ import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.bsd.apple.ClockidT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.PthreadT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
+@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} try { var nested = req('@kotlinmania/libc-native-bindings/node-libc/index.js'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = nested; return nested; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
 private external fun loadNewCommonPosixPthreadNapiAddon(): JsAny?
 
 private val newCommonPosixPthreadNapiAddon: JsAny? = loadNewCommonPosixPthreadNapiAddon()
@@ -156,139 +157,139 @@ private external fun wasmLibcNewCommonPosixPthreadPthreadSpinTrylock(addon: JsAn
 private external fun wasmLibcNewCommonPosixPthreadPthreadSpinUnlock(addon: JsAny?, p0: String): Int
 
 public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadAtfork(newCommonPosixPthreadNapiAddon, (prepare?.rawAddress ?: 0L).toString(), (parent?.rawAddress ?: 0L).toString(), (child?.rawAddress ?: 0L).toString())
+    wasmLibcNewCommonPosixPthreadPthreadAtfork(newCommonPosixPthreadNapiAddon, (prepare?.rawAddress ?: 0L).toString(), (parent?.rawAddress ?: 0L).toString(), (child?.rawAddress ?: 0L).toString()).toCInt()
 
 public actual fun pthreadAttrGetguardsize(attr: ConstPtr, guardsize: MutPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadAttrGetguardsize(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), guardsize.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadAttrGetguardsize(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), guardsize.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrGetinheritsched(attr: ConstPtr, inheritsched: MutPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadAttrGetinheritsched(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), inheritsched.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadAttrGetinheritsched(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), inheritsched.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrGetschedparam(attr: ConstPtr, param: MutPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadAttrGetschedparam(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), param.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadAttrGetschedparam(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), param.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrGetschedpolicy(attr: ConstPtr, policy: MutPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadAttrGetschedpolicy(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), policy.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadAttrGetschedpolicy(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), policy.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrGetstack(attr: ConstPtr, stackaddr: MutPtr, stacksize: MutPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadAttrGetstack(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), stackaddr.rawAddress.toString(), stacksize.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadAttrGetstack(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), stackaddr.rawAddress.toString(), stacksize.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrSetguardsize(attr: MutPtr, guardsize: SizeT): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadAttrSetguardsize(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), guardsize.toLong().toString())
+    wasmLibcNewCommonPosixPthreadPthreadAttrSetguardsize(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), guardsize.toLong().toString()).toCInt()
 
 public actual fun pthreadAttrSetinheritsched(attr: MutPtr, inheritsched: CInt): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadAttrSetinheritsched(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), inheritsched)
+    wasmLibcNewCommonPosixPthreadPthreadAttrSetinheritsched(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), inheritsched.toInt()).toCInt()
 
 public actual fun pthreadAttrSetschedparam(attr: MutPtr, param: ConstPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadAttrSetschedparam(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), param.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadAttrSetschedparam(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), param.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrSetschedpolicy(attr: MutPtr, policy: CInt): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadAttrSetschedpolicy(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), policy)
+    wasmLibcNewCommonPosixPthreadPthreadAttrSetschedpolicy(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), policy.toInt()).toCInt()
 
 public actual fun pthreadAttrSetstack(attr: MutPtr, stackaddr: MutPtr, stacksize: SizeT): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadAttrSetstack(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), stackaddr.rawAddress.toString(), stacksize.toLong().toString())
+    wasmLibcNewCommonPosixPthreadPthreadAttrSetstack(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), stackaddr.rawAddress.toString(), stacksize.toLong().toString()).toCInt()
 
 public actual fun pthreadBarrierDestroy(barrier: MutPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadBarrierDestroy(newCommonPosixPthreadNapiAddon, barrier.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadBarrierDestroy(newCommonPosixPthreadNapiAddon, barrier.rawAddress.toString()).toCInt()
 
 public actual fun pthreadBarrierInit(barrier: MutPtr, attr: ConstPtr, count: CUint): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadBarrierInit(newCommonPosixPthreadNapiAddon, barrier.rawAddress.toString(), attr.rawAddress.toString(), count.toInt())
+    wasmLibcNewCommonPosixPthreadPthreadBarrierInit(newCommonPosixPthreadNapiAddon, barrier.rawAddress.toString(), attr.rawAddress.toString(), count.toInt()).toCInt()
 
 public actual fun pthreadBarrierWait(barrier: MutPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadBarrierWait(newCommonPosixPthreadNapiAddon, barrier.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadBarrierWait(newCommonPosixPthreadNapiAddon, barrier.rawAddress.toString()).toCInt()
 
 public actual fun pthreadBarrierattrDestroy(attr: MutPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadBarrierattrDestroy(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadBarrierattrDestroy(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadBarrierattrGetpshared(attr: ConstPtr, shared: MutPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadBarrierattrGetpshared(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), shared.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadBarrierattrGetpshared(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), shared.rawAddress.toString()).toCInt()
 
 public actual fun pthreadBarrierattrInit(attr: MutPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadBarrierattrInit(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadBarrierattrInit(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadBarrierattrSetpshared(attr: MutPtr, shared: CInt): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadBarrierattrSetpshared(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), shared)
+    wasmLibcNewCommonPosixPthreadPthreadBarrierattrSetpshared(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), shared.toInt()).toCInt()
 
 public actual fun pthreadCancel(thread: PthreadT): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadCancel(newCommonPosixPthreadNapiAddon, thread.toLong().toString())
+    wasmLibcNewCommonPosixPthreadPthreadCancel(newCommonPosixPthreadNapiAddon, thread.toLong().toString()).toCInt()
 
 public actual fun pthreadCondattrGetclock(attr: ConstPtr, clockId: MutPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadCondattrGetclock(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), clockId.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadCondattrGetclock(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), clockId.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondattrGetpshared(attr: ConstPtr, pshared: MutPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadCondattrGetpshared(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), pshared.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadCondattrGetpshared(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), pshared.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadCondattrSetclock(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), clockId.toInt())
+    wasmLibcNewCommonPosixPthreadPthreadCondattrSetclock(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), clockId.toInt()).toCInt()
 
 public actual fun pthreadCondattrSetpshared(attr: MutPtr, pshared: CInt): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadCondattrSetpshared(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), pshared)
+    wasmLibcNewCommonPosixPthreadPthreadCondattrSetpshared(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), pshared.toInt()).toCInt()
 
 public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadCreate(newCommonPosixPthreadNapiAddon, native.rawAddress.toString(), attr.rawAddress.toString(), f.rawAddress.toString(), value.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadCreate(newCommonPosixPthreadNapiAddon, native.rawAddress.toString(), attr.rawAddress.toString(), f.rawAddress.toString(), value.rawAddress.toString()).toCInt()
 
 public actual fun pthreadGetcpuclockid(thread: PthreadT, clkId: MutPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadGetcpuclockid(newCommonPosixPthreadNapiAddon, thread.toLong().toString(), clkId.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadGetcpuclockid(newCommonPosixPthreadNapiAddon, thread.toLong().toString(), clkId.rawAddress.toString()).toCInt()
 
 public actual fun pthreadGetschedparam(native: PthreadT, policy: MutPtr, param: MutPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadGetschedparam(newCommonPosixPthreadNapiAddon, native.toLong().toString(), policy.rawAddress.toString(), param.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadGetschedparam(newCommonPosixPthreadNapiAddon, native.toLong().toString(), policy.rawAddress.toString(), param.rawAddress.toString()).toCInt()
 
 public actual fun pthreadKill(thread: PthreadT, sig: CInt): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadKill(newCommonPosixPthreadNapiAddon, thread.toLong().toString(), sig)
+    wasmLibcNewCommonPosixPthreadPthreadKill(newCommonPosixPthreadNapiAddon, thread.toLong().toString(), sig.toInt()).toCInt()
 
 public actual fun pthreadMutexConsistent(mutex: MutPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadMutexConsistent(newCommonPosixPthreadNapiAddon, mutex.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadMutexConsistent(newCommonPosixPthreadNapiAddon, mutex.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexTimedlock(lock: MutPtr, abstime: ConstPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadMutexTimedlock(newCommonPosixPthreadNapiAddon, lock.rawAddress.toString(), abstime.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadMutexTimedlock(newCommonPosixPthreadNapiAddon, lock.rawAddress.toString(), abstime.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexattrGetprotocol(attr: ConstPtr, protocol: MutPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadMutexattrGetprotocol(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), protocol.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadMutexattrGetprotocol(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), protocol.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexattrGetpshared(attr: ConstPtr, pshared: MutPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadMutexattrGetpshared(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), pshared.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadMutexattrGetpshared(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), pshared.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexattrGetrobust(attr: ConstPtr, robustness: MutPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadMutexattrGetrobust(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), robustness.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadMutexattrGetrobust(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), robustness.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexattrSetprotocol(attr: MutPtr, protocol: CInt): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadMutexattrSetprotocol(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), protocol)
+    wasmLibcNewCommonPosixPthreadPthreadMutexattrSetprotocol(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), protocol.toInt()).toCInt()
 
 public actual fun pthreadMutexattrSetpshared(attr: MutPtr, pshared: CInt): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadMutexattrSetpshared(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), pshared)
+    wasmLibcNewCommonPosixPthreadPthreadMutexattrSetpshared(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), pshared.toInt()).toCInt()
 
 public actual fun pthreadMutexattrSetrobust(attr: MutPtr, robustness: CInt): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadMutexattrSetrobust(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), robustness)
+    wasmLibcNewCommonPosixPthreadPthreadMutexattrSetrobust(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), robustness.toInt()).toCInt()
 
 public actual fun pthreadRwlockattrGetpshared(attr: ConstPtr, value: MutPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadRwlockattrGetpshared(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), value.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadRwlockattrGetpshared(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), value.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockattrSetpshared(attr: MutPtr, value: CInt): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadRwlockattrSetpshared(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), value)
+    wasmLibcNewCommonPosixPthreadPthreadRwlockattrSetpshared(newCommonPosixPthreadNapiAddon, attr.rawAddress.toString(), value.toInt()).toCInt()
 
 public actual fun pthreadOnce(control: MutPtr, routine: CFnPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadOnce(newCommonPosixPthreadNapiAddon, control.rawAddress.toString(), routine.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadOnce(newCommonPosixPthreadNapiAddon, control.rawAddress.toString(), routine.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSetschedparam(native: PthreadT, policy: CInt, param: ConstPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadSetschedparam(newCommonPosixPthreadNapiAddon, native.toLong().toString(), policy, param.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadSetschedparam(newCommonPosixPthreadNapiAddon, native.toLong().toString(), policy.toInt(), param.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSetschedprio(native: PthreadT, priority: CInt): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadSetschedprio(newCommonPosixPthreadNapiAddon, native.toLong().toString(), priority)
+    wasmLibcNewCommonPosixPthreadPthreadSetschedprio(newCommonPosixPthreadNapiAddon, native.toLong().toString(), priority.toInt()).toCInt()
 
 public actual fun pthreadSigmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadSigmask(newCommonPosixPthreadNapiAddon, how, set.rawAddress.toString(), oldset.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadSigmask(newCommonPosixPthreadNapiAddon, how.toInt(), set.rawAddress.toString(), oldset.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSpinDestroy(lock: MutPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadSpinDestroy(newCommonPosixPthreadNapiAddon, lock.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadSpinDestroy(newCommonPosixPthreadNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSpinInit(lock: MutPtr, pshared: CInt): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadSpinInit(newCommonPosixPthreadNapiAddon, lock.rawAddress.toString(), pshared)
+    wasmLibcNewCommonPosixPthreadPthreadSpinInit(newCommonPosixPthreadNapiAddon, lock.rawAddress.toString(), pshared.toInt()).toCInt()
 
 public actual fun pthreadSpinLock(lock: MutPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadSpinLock(newCommonPosixPthreadNapiAddon, lock.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadSpinLock(newCommonPosixPthreadNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSpinTrylock(lock: MutPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadSpinTrylock(newCommonPosixPthreadNapiAddon, lock.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadSpinTrylock(newCommonPosixPthreadNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSpinUnlock(lock: MutPtr): CInt =
-    wasmLibcNewCommonPosixPthreadPthreadSpinUnlock(newCommonPosixPthreadNapiAddon, lock.rawAddress.toString())
+    wasmLibcNewCommonPosixPthreadPthreadSpinUnlock(newCommonPosixPthreadNapiAddon, lock.rawAddress.toString()).toCInt()

@@ -23,7 +23,7 @@ public open class DarwinArmExceptionState64(
 ) {
     public open fun clone(): DarwinArmExceptionState64 = DarwinArmExceptionState64(far, esr, exception)
 
-    override fun toString(): String = "DarwinArmExceptionState64(far=$far, esr=$esr, exception=$exception)"
+    override fun toString(): String = "__darwin_arm_exception_state64 { __far: $far, __esr: $esr, __exception: $exception }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<DarwinArmExceptionState64> =
@@ -65,9 +65,9 @@ public open class DarwinArmThreadState64(
     public var cpsr: UInt,
     public var pad: UInt,
 ) {
-    public open fun clone(): DarwinArmThreadState64 = DarwinArmThreadState64(x, fp, lr, sp, pc, cpsr, pad)
+    public open fun clone(): DarwinArmThreadState64 = DarwinArmThreadState64(x.copyOf(), fp, lr, sp, pc, cpsr, pad)
 
-    override fun toString(): String = "DarwinArmThreadState64(x=$x, fp=$fp, lr=$lr, sp=$sp, pc=$pc, cpsr=$cpsr, pad=$pad)"
+    override fun toString(): String = "__darwin_arm_thread_state64 { __x: ${x.asList()}, __fp: $fp, __lr: $lr, __sp: $sp, __pc: $pc, __cpsr: $cpsr, __pad: $pad }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<DarwinArmThreadState64> =
@@ -119,7 +119,7 @@ public open class DarwinArmNeonState64(
 ) {
     public open fun clone(): DarwinArmNeonState64 = DarwinArmNeonState64(v, fpsr, fpcr)
 
-    override fun toString(): String = "DarwinArmNeonState64(v=$v, fpsr=$fpsr, fpcr=$fpcr)"
+    override fun toString(): String = "__darwin_arm_neon_state64 { __v: $v, __fpsr: $fpsr, __fpcr: $fpcr }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<DarwinArmNeonState64> =

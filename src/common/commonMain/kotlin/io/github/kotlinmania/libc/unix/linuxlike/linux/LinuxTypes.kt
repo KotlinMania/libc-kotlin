@@ -9,9 +9,13 @@ import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUshort
 import io.github.kotlinmania.libc.types.CEnumRepr
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.TransparentTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.TypeLayout
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
 public typealias DevT = ULong
 
@@ -89,6 +93,17 @@ public sealed class TpacketVersions(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
+    final override fun toString(): String =
+        when (this) {
+            TpacketV1 -> "TPACKET_V1"
+            TpacketV2 -> "TPACKET_V2"
+            TpacketV3 -> "TPACKET_V3"
+        }
 
     public companion object {
         public fun fromValue(value: UInt): TpacketVersions =

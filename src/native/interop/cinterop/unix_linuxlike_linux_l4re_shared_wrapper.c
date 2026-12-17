@@ -53,7 +53,7 @@ int32_t libcUnixLinuxlikeLinuxL4reSharedIopl(int32_t level) {
 }
 
 int32_t libcUnixLinuxlikeLinuxL4reSharedIoperm(uint64_t from, uint64_t num, int32_t turnOn) {
-    typedef int32_t (*km_fn_t)(uint64_t, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(unsigned long, unsigned long, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -193,7 +193,7 @@ int32_t libcUnixLinuxlikeLinuxL4reSharedAioError(void* aiocbp) {
 }
 
 int64_t libcUnixLinuxlikeLinuxL4reSharedAioReturn(void* aiocbp) {
-    typedef int64_t (*km_fn_t)(void*);
+    typedef ptrdiff_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -305,7 +305,7 @@ int32_t libcUnixLinuxlikeLinuxL4reSharedLioListio(int32_t mode, void* aiocbList,
 }
 
 int64_t libcUnixLinuxlikeLinuxL4reSharedPwritev(int32_t fd, void* iov, int32_t iovcnt, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -333,7 +333,7 @@ int64_t libcUnixLinuxlikeLinuxL4reSharedPwritev(int32_t fd, void* iov, int32_t i
 }
 
 int64_t libcUnixLinuxlikeLinuxL4reSharedPreadv(int32_t fd, void* iov, int32_t iovcnt, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -417,7 +417,7 @@ int32_t libcUnixLinuxlikeLinuxL4reSharedGetloadavg(void* loadavg, int32_t nelem)
 }
 
 int64_t libcUnixLinuxlikeLinuxL4reSharedProcessVmReadv(int32_t pid, void* localIov, uint64_t liovcnt, void* remoteIov, uint64_t riovcnt, uint64_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, unsigned long, void*, unsigned long, unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -445,7 +445,7 @@ int64_t libcUnixLinuxlikeLinuxL4reSharedProcessVmReadv(int32_t pid, void* localI
 }
 
 int64_t libcUnixLinuxlikeLinuxL4reSharedProcessVmWritev(int32_t pid, void* localIov, uint64_t liovcnt, void* remoteIov, uint64_t riovcnt, uint64_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, unsigned long, void*, unsigned long, unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -501,7 +501,7 @@ int32_t libcUnixLinuxlikeLinuxL4reSharedFutimes(int32_t fd, void* times) {
 }
 
 int32_t libcUnixLinuxlikeLinuxL4reSharedStrerrorR(int32_t errnum, char* buf, uint64_t buflen) {
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -533,7 +533,7 @@ int32_t libcUnixLinuxlikeLinuxL4reSharedAbs(int32_t i) {
 }
 
 int64_t libcUnixLinuxlikeLinuxL4reSharedLabs(int64_t i) {
-    typedef int64_t (*km_fn_t)(int64_t);
+    typedef long (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -625,7 +625,7 @@ double libcUnixLinuxlikeLinuxL4reSharedErand48(void* xseed) {
 }
 
 int64_t libcUnixLinuxlikeLinuxL4reSharedLrand48(void) {
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -653,7 +653,7 @@ int64_t libcUnixLinuxlikeLinuxL4reSharedLrand48(void) {
 }
 
 int64_t libcUnixLinuxlikeLinuxL4reSharedNrand48(void* xseed) {
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -681,7 +681,7 @@ int64_t libcUnixLinuxlikeLinuxL4reSharedNrand48(void* xseed) {
 }
 
 int64_t libcUnixLinuxlikeLinuxL4reSharedJrand48(void* xseed) {
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -709,7 +709,7 @@ int64_t libcUnixLinuxlikeLinuxL4reSharedJrand48(void* xseed) {
 }
 
 void libcUnixLinuxlikeLinuxL4reSharedSrand48(int64_t seed) {
-    typedef void (*km_fn_t)(int64_t);
+    typedef void (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1017,7 +1017,7 @@ void* libcUnixLinuxlikeLinuxL4reSharedGetspnam(const char* name) {
 }
 
 int32_t libcUnixLinuxlikeLinuxL4reSharedShmget(int32_t key, uint64_t size, int32_t shmflg) {
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1167,7 +1167,7 @@ void* libcUnixLinuxlikeLinuxL4reSharedErrnoLocation(void) {
 }
 
 void* libcUnixLinuxlikeLinuxL4reSharedMremap(void* addr, uint64_t len, uint64_t newLen, int32_t flags, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef void* (*km_fn_t)(void*, uint64_t, uint64_t, int32_t, ...);
+    typedef void* (*km_fn_t)(void*, size_t, size_t, int32_t, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1257,7 +1257,7 @@ void libcUnixLinuxlikeLinuxL4reSharedGlobfree(void* pglob) {
 }
 
 void libcUnixLinuxlikeLinuxL4reSharedSeekdir(void* dirp, int64_t loc) {
-    typedef void (*km_fn_t)(void*, int64_t);
+    typedef void (*km_fn_t)(void*, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1285,7 +1285,7 @@ void libcUnixLinuxlikeLinuxL4reSharedSeekdir(void* dirp, int64_t loc) {
 }
 
 int64_t libcUnixLinuxlikeLinuxL4reSharedTelldir(void* dirp) {
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1313,7 +1313,7 @@ int64_t libcUnixLinuxlikeLinuxL4reSharedTelldir(void* dirp) {
 }
 
 int32_t libcUnixLinuxlikeLinuxL4reSharedMadvise(void* addr, uint64_t len, int32_t advice) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1413,7 +1413,7 @@ char* libcUnixLinuxlikeLinuxL4reSharedNlLanginfoL(int32_t item, void* locale) {
 }
 
 int32_t libcUnixLinuxlikeLinuxL4reSharedSchedGetaffinity(int32_t pid, uint64_t cpusetsize, void* cpuset) {
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1553,7 +1553,7 @@ int32_t libcUnixLinuxlikeLinuxL4reSharedSemGetvalue(void* sem, void* sval) {
 }
 
 int32_t libcUnixLinuxlikeLinuxL4reSharedMount(const char* src, const char* target, const char* fstype, uint64_t flags, void* data) {
-    typedef int32_t (*km_fn_t)(const char*, const char*, const char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, const char*, const char*, unsigned long, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1643,7 +1643,7 @@ int32_t libcUnixLinuxlikeLinuxL4reSharedPpoll(void* fds, uint64_t nfds, void* ti
 }
 
 int32_t libcUnixLinuxlikeLinuxL4reSharedSethostname(const char* name, uint64_t len) {
-    typedef int32_t (*km_fn_t)(const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1755,7 +1755,7 @@ int32_t libcUnixLinuxlikeLinuxL4reSharedSigsuspend(void* mask) {
 }
 
 int32_t libcUnixLinuxlikeLinuxL4reSharedGetgrgidR(uint32_t gid, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1811,7 +1811,7 @@ int32_t libcUnixLinuxlikeLinuxL4reSharedSemClose(void* sem) {
 }
 
 int32_t libcUnixLinuxlikeLinuxL4reSharedGetgrnamR(const char* name, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2293,7 +2293,7 @@ int32_t libcUnixLinuxlikeLinuxL4reSharedRegcomp(void* preg, const char* pattern,
 }
 
 int32_t libcUnixLinuxlikeLinuxL4reSharedRegexec(void* preg, const char* input, uint64_t nmatch, void* pmatch, int32_t eflags) {
-    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t, void*, int32_t);
+    typedef int32_t (*km_fn_t)(void*, const char*, size_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2321,7 +2321,7 @@ int32_t libcUnixLinuxlikeLinuxL4reSharedRegexec(void* preg, const char* input, u
 }
 
 uint64_t libcUnixLinuxlikeLinuxL4reSharedRegerror(int32_t errcode, void* preg, char* errbuf, uint64_t errbufSize) {
-    typedef uint64_t (*km_fn_t)(int32_t, void*, char*, uint64_t);
+    typedef size_t (*km_fn_t)(int32_t, void*, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2405,7 +2405,7 @@ void* libcUnixLinuxlikeLinuxL4reSharedIconvOpen(const char* tocode, const char* 
 }
 
 uint64_t libcUnixLinuxlikeLinuxL4reSharedIconv(void* cd, void* inbuf, void* inbytesleft, void* outbuf, void* outbytesleft) {
-    typedef uint64_t (*km_fn_t)(void*, void*, void*, void*, void*);
+    typedef size_t (*km_fn_t)(void*, void*, void*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2629,7 +2629,7 @@ int32_t libcUnixLinuxlikeLinuxL4reSharedTimerSettime(void* timerid, int32_t flag
 }
 
 void* libcUnixLinuxlikeLinuxL4reSharedMemmem(void* haystack, uint64_t haystacklen, void* needle, uint64_t needlelen) {
-    typedef void* (*km_fn_t)(void*, uint64_t, void*, uint64_t);
+    typedef void* (*km_fn_t)(void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2713,7 +2713,7 @@ int32_t libcUnixLinuxlikeLinuxL4reSharedGetoptLong(int32_t argc, void* argv, con
 }
 
 int64_t libcUnixLinuxlikeLinuxL4reSharedCopyFileRange(int32_t fdIn, void* offIn, int32_t fdOut, void* offOut, uint64_t len, uint32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, void*, uint64_t, uint32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

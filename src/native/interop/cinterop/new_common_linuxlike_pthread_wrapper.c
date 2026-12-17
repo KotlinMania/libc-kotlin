@@ -16,7 +16,7 @@
 #endif
 
 int32_t libcNewCommonLinuxlikePthreadPthreadGetaffinityNp(uint64_t thread, uint64_t cpusetsize, void* cpuset) {
-    typedef int32_t (*km_fn_t)(uint64_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint64_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -72,7 +72,7 @@ int32_t libcNewCommonLinuxlikePthreadPthreadGetattrNp(uint64_t native, void* att
 }
 
 int32_t libcNewCommonLinuxlikePthreadPthreadGetnameNp(uint64_t thread, char* name, uint64_t len) {
-    typedef int32_t (*km_fn_t)(uint64_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(uint64_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -100,7 +100,7 @@ int32_t libcNewCommonLinuxlikePthreadPthreadGetnameNp(uint64_t thread, char* nam
 }
 
 int32_t libcNewCommonLinuxlikePthreadPthreadSetaffinityNp(uint64_t thread, uint64_t cpusetsize, void* cpuset) {
-    typedef int32_t (*km_fn_t)(uint64_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint64_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

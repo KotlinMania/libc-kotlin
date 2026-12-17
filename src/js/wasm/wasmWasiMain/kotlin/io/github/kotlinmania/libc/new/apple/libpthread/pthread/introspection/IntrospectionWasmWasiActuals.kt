@@ -7,10 +7,11 @@ import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.new.apple.libpthread.sys.pthread.pthreadtypes.PthreadKeyT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.PthreadT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
+// The C wrapper is import module libc, over this module's linear memory.
 @kotlin.wasm.WasmImport("libc", "libcNewAppleLibpthreadPthreadIntrospectionPthreadIntrospectionHookInstall")
 private external fun wasiLibcNewAppleLibpthreadPthreadIntrospectionPthreadIntrospectionHookInstall(p0: Int): Int
 
@@ -21,7 +22,7 @@ public actual fun pthreadIntrospectionHookInstall(hook: CFnPtr): CFnPtr =
 private external fun wasiLibcNewAppleLibpthreadPthreadIntrospectionPthreadIntrospectionSetspecificNp(p0: Long, p1: Long, p2: Int): Int
 
 public actual fun pthreadIntrospectionSetspecificNp(thread: PthreadT, key: PthreadKeyT, value: ConstPtr): CInt =
-    wasiLibcNewAppleLibpthreadPthreadIntrospectionPthreadIntrospectionSetspecificNp(thread.toLong(), key.toLong(), value.rawAddress.toInt())
+    wasiLibcNewAppleLibpthreadPthreadIntrospectionPthreadIntrospectionSetspecificNp(thread.toLong(), key.toLong(), value.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcNewAppleLibpthreadPthreadIntrospectionPthreadIntrospectionGetspecificNp")
 private external fun wasiLibcNewAppleLibpthreadPthreadIntrospectionPthreadIntrospectionGetspecificNp(p0: Long, p1: Long): Int

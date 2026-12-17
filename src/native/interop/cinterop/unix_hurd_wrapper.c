@@ -449,7 +449,7 @@ int32_t libcUnixHurdSigaltstack(void* ss, void* oss) {
 }
 
 int32_t libcUnixHurdIoctl(int32_t fd, uint64_t request, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, ...);
+    typedef int32_t (*km_fn_t)(int32_t, unsigned long, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -539,7 +539,7 @@ int32_t libcUnixHurdDup3(int32_t oldfd, int32_t newfd, int32_t flags) {
 }
 
 int64_t libcUnixHurdPread64(int32_t fd, void* buf, uint64_t count, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int64_t);
+    typedef int64_t (*km_fn_t)(int32_t, void*, size_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -572,7 +572,7 @@ int64_t libcUnixHurdPread64(int32_t fd, void* buf, uint64_t count, int64_t offse
 }
 
 int64_t libcUnixHurdPwrite64(int32_t fd, void* buf, uint64_t count, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int64_t);
+    typedef int64_t (*km_fn_t)(int32_t, void*, size_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -661,7 +661,7 @@ int64_t libcUnixHurdWritev(int32_t fd, void* iovec, int32_t count) {
 }
 
 int64_t libcUnixHurdPreadv(int32_t fd, void* iovec, int32_t count, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -689,7 +689,7 @@ int64_t libcUnixHurdPreadv(int32_t fd, void* iovec, int32_t count, int64_t offse
 }
 
 int64_t libcUnixHurdPwritev(int32_t fd, void* iovec, int32_t count, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -783,7 +783,7 @@ int64_t libcUnixHurdPwritev64(int32_t fd, void* iov, int32_t iovcnt, int64_t off
 }
 
 uint64_t libcUnixHurdFreadUnlocked(void* buf, uint64_t size, uint64_t nobj, void* stream) {
-    typedef uint64_t (*km_fn_t)(void*, uint64_t, uint64_t, void*);
+    typedef size_t (*km_fn_t)(void*, size_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1125,7 +1125,7 @@ int32_t libcUnixHurdMqUnlink(const char* name) {
 }
 
 int64_t libcUnixHurdMqReceive(int32_t mqd, char* msgPtr, uint64_t msgLen, void* msgPrio) {
-    typedef int64_t (*km_fn_t)(int32_t, char*, uint64_t, void*);
+    typedef int64_t (*km_fn_t)(int32_t, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1153,7 +1153,7 @@ int64_t libcUnixHurdMqReceive(int32_t mqd, char* msgPtr, uint64_t msgLen, void* 
 }
 
 int64_t libcUnixHurdMqTimedreceive(int32_t mqd, char* msgPtr, uint64_t msgLen, void* msgPrio, void* absTimeout) {
-    typedef int64_t (*km_fn_t)(int32_t, char*, uint64_t, void*, void*);
+    typedef int64_t (*km_fn_t)(int32_t, char*, size_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1181,7 +1181,7 @@ int64_t libcUnixHurdMqTimedreceive(int32_t mqd, char* msgPtr, uint64_t msgLen, v
 }
 
 int32_t libcUnixHurdMqSend(int32_t mqd, const char* msgPtr, uint64_t msgLen, uint32_t msgPrio) {
-    typedef int32_t (*km_fn_t)(int32_t, const char*, uint64_t, uint32_t);
+    typedef int32_t (*km_fn_t)(int32_t, const char*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1209,7 +1209,7 @@ int32_t libcUnixHurdMqSend(int32_t mqd, const char* msgPtr, uint64_t msgLen, uin
 }
 
 int32_t libcUnixHurdMqTimedsend(int32_t mqd, const char* msgPtr, uint64_t msgLen, uint32_t msgPrio, void* absTimeout) {
-    typedef int32_t (*km_fn_t)(int32_t, const char*, uint64_t, uint32_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, const char*, size_t, uint32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1494,7 +1494,7 @@ int32_t libcUnixHurdAccept4(int32_t fd, void* addr, void* len, int32_t flg) {
 }
 
 int32_t libcUnixHurdPpoll(void* fds, uint64_t nfds, void* timeout, void* sigmask) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, void*, void*);
+    typedef int32_t (*km_fn_t)(void*, unsigned long, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1582,7 +1582,7 @@ int64_t libcUnixHurdRecvfrom(int32_t arg0Socket, void* buf, uint64_t len, int32_
 }
 
 int64_t libcUnixHurdSendfile(int32_t outFd, int32_t inFd, void* offset, uint64_t count) {
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, void*, uint64_t);
+    typedef int64_t (*km_fn_t)(int32_t, int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1610,7 +1610,7 @@ int64_t libcUnixHurdSendfile(int32_t outFd, int32_t inFd, void* offset, uint64_t
 }
 
 int64_t libcUnixHurdSendfile64(int32_t outFd, int32_t inFd, void* offset, uint64_t count) {
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, void*, uint64_t);
+    typedef int64_t (*km_fn_t)(int32_t, int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1647,7 +1647,7 @@ int32_t libcUnixHurdShutdown(int32_t fd, int32_t how) {
 }
 
 int32_t libcUnixHurdSethostname(const char* name, uint64_t len) {
-    typedef int32_t (*km_fn_t)(const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1675,7 +1675,7 @@ int32_t libcUnixHurdSethostname(const char* name, uint64_t len) {
 }
 
 int32_t libcUnixHurdGetdomainname(char* name, uint64_t len) {
-    typedef int32_t (*km_fn_t)(char*, uint64_t);
+    typedef int32_t (*km_fn_t)(char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1703,7 +1703,7 @@ int32_t libcUnixHurdGetdomainname(char* name, uint64_t len) {
 }
 
 int32_t libcUnixHurdSetdomainname(const char* name, uint64_t len) {
-    typedef int32_t (*km_fn_t)(const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1899,7 +1899,7 @@ int32_t libcUnixHurdUname(void* buf) {
 }
 
 int64_t libcUnixHurdGethostid(void) {
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1927,7 +1927,7 @@ int64_t libcUnixHurdGethostid(void) {
 }
 
 int32_t libcUnixHurdSethostid(int64_t hostid) {
-    typedef int32_t (*km_fn_t)(int64_t);
+    typedef int32_t (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2235,7 +2235,7 @@ void* libcUnixHurdGetspnam(const char* name) {
 }
 
 int32_t libcUnixHurdGetpwentR(void* pwd, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2263,7 +2263,7 @@ int32_t libcUnixHurdGetpwentR(void* pwd, char* buf, uint64_t buflen, void* resul
 }
 
 int32_t libcUnixHurdGetgrentR(void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2291,7 +2291,7 @@ int32_t libcUnixHurdGetgrentR(void* grp, char* buf, uint64_t buflen, void* resul
 }
 
 int32_t libcUnixHurdFgetpwentR(void* stream, void* pwd, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(void*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2319,7 +2319,7 @@ int32_t libcUnixHurdFgetpwentR(void* stream, void* pwd, char* buf, uint64_t bufl
 }
 
 int32_t libcUnixHurdFgetgrentR(void* stream, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(void*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2403,7 +2403,7 @@ int32_t libcUnixHurdPutgrent(void* grp, void* stream) {
 }
 
 int32_t libcUnixHurdGetpwnamR(const char* name, void* pwd, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2431,7 +2431,7 @@ int32_t libcUnixHurdGetpwnamR(const char* name, void* pwd, char* buf, uint64_t b
 }
 
 int32_t libcUnixHurdGetpwuidR(uint32_t uid, void* pwd, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2459,7 +2459,7 @@ int32_t libcUnixHurdGetpwuidR(uint32_t uid, void* pwd, char* buf, uint64_t bufle
 }
 
 int32_t libcUnixHurdFgetspentR(void* fp, void* spbuf, char* buf, uint64_t buflen, void* spbufp) {
-    typedef int32_t (*km_fn_t)(void*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2487,7 +2487,7 @@ int32_t libcUnixHurdFgetspentR(void* fp, void* spbuf, char* buf, uint64_t buflen
 }
 
 int32_t libcUnixHurdSgetspentR(const char* s, void* spbuf, char* buf, uint64_t buflen, void* spbufp) {
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2515,7 +2515,7 @@ int32_t libcUnixHurdSgetspentR(const char* s, void* spbuf, char* buf, uint64_t b
 }
 
 int32_t libcUnixHurdGetspentR(void* spbuf, char* buf, uint64_t buflen, void* spbufp) {
-    typedef int32_t (*km_fn_t)(void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2543,7 +2543,7 @@ int32_t libcUnixHurdGetspentR(void* spbuf, char* buf, uint64_t buflen, void* spb
 }
 
 int32_t libcUnixHurdGetspnamR(const char* name, void* spbuf, char* buf, uint64_t buflen, void* spbufp) {
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2991,7 +2991,7 @@ void* libcUnixHurdGetgrgid(uint32_t gid) {
 }
 
 int32_t libcUnixHurdGetgrgidR(uint32_t gid, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3047,7 +3047,7 @@ void* libcUnixHurdGetgrnam(const char* name) {
 }
 
 int32_t libcUnixHurdGetgrnamR(const char* name, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3103,7 +3103,7 @@ int32_t libcUnixHurdGetgrouplist(const char* user, uint32_t group, void* groups,
 }
 
 int32_t libcUnixHurdSetgroups(uint64_t ngroups, void* ptr) {
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+    typedef int32_t (*km_fn_t)(size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3327,7 +3327,7 @@ int32_t libcUnixHurdPthreadCreate(void* native, void* attr, void* f, void* value
 }
 
 int32_t libcUnixHurdPthreadKill(int64_t threadid, int32_t signo) {
-    typedef int32_t (*km_fn_t)(int64_t, int32_t);
+    typedef int32_t (*km_fn_t)(long, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3355,7 +3355,7 @@ int32_t libcUnixHurdPthreadKill(int64_t threadid, int32_t signo) {
 }
 
 int32_t libcUnixHurdPthreadCancel(int64_t thread) {
-    typedef int32_t (*km_fn_t)(int64_t);
+    typedef int32_t (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3383,7 +3383,7 @@ int32_t libcUnixHurdPthreadCancel(int64_t thread) {
 }
 
 int32_t libcUnixHurdPthreadEqual(int64_t t1, int64_t t2) {
-    typedef int32_t (*km_fn_t)(int64_t, int64_t);
+    typedef int32_t (*km_fn_t)(long, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3409,7 +3409,7 @@ int32_t libcUnixHurdPthreadEqual(int64_t t1, int64_t t2) {
 }
 
 int32_t libcUnixHurdPthreadGetattrNp(int64_t thr, void* attr) {
-    typedef int32_t (*km_fn_t)(int64_t, void*);
+    typedef int32_t (*km_fn_t)(long, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3465,7 +3465,7 @@ int32_t libcUnixHurdPthreadAttrGetguardsize(void* attr, void* guardsize) {
 }
 
 int32_t libcUnixHurdPthreadAttrSetguardsize(void* attr, uint64_t guardsize) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4305,7 +4305,7 @@ int32_t libcUnixHurdSchedSetscheduler(int32_t pid, int32_t policy, void* param) 
 }
 
 int32_t libcUnixHurdPthreadGetschedparam(int64_t native, void* policy, void* param) {
-    typedef int32_t (*km_fn_t)(int64_t, void*, void*);
+    typedef int32_t (*km_fn_t)(long, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4333,7 +4333,7 @@ int32_t libcUnixHurdPthreadGetschedparam(int64_t native, void* policy, void* par
 }
 
 int32_t libcUnixHurdPthreadSetschedparam(int64_t native, int32_t policy, void* param) {
-    typedef int32_t (*km_fn_t)(int64_t, int32_t, void*);
+    typedef int32_t (*km_fn_t)(long, int32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4361,7 +4361,7 @@ int32_t libcUnixHurdPthreadSetschedparam(int64_t native, int32_t policy, void* p
 }
 
 int32_t libcUnixHurdPthreadGetcpuclockid(int64_t thread, void* clkId) {
-    typedef int32_t (*km_fn_t)(int64_t, void*);
+    typedef int32_t (*km_fn_t)(long, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5946,7 +5946,7 @@ int32_t libcUnixHurdGetpt(void) {
 }
 
 int32_t libcUnixHurdPtsnameR(int32_t fd, char* buf, uint64_t buflen) {
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7146,7 +7146,7 @@ int32_t libcUnixHurdReaddir64R(void* dirp, void* entry, void* result) {
 }
 
 void libcUnixHurdSeekdir(void* dirp, int64_t loc) {
-    typedef void (*km_fn_t)(void*, int64_t);
+    typedef void (*km_fn_t)(void*, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7174,7 +7174,7 @@ void libcUnixHurdSeekdir(void* dirp, int64_t loc) {
 }
 
 int64_t libcUnixHurdTelldir(void* dirp) {
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7230,7 +7230,7 @@ int32_t libcUnixHurdDirfd(void* dirp) {
 }
 
 int32_t libcUnixHurdStrerrorR(int32_t errnum, char* buf, uint64_t buflen) {
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7282,7 +7282,7 @@ void* libcUnixHurdErrnoLocation(void) {
 }
 
 void* libcUnixHurdMmap64(void* addr, uint64_t len, int32_t prot, int32_t flags, int32_t fd, int64_t offset) {
-    typedef void* (*km_fn_t)(void*, uint64_t, int32_t, int32_t, int32_t, int64_t);
+    typedef void* (*km_fn_t)(void*, size_t, int32_t, int32_t, int32_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7315,7 +7315,7 @@ void* libcUnixHurdMmap64(void* addr, uint64_t len, int32_t prot, int32_t flags, 
 }
 
 void* libcUnixHurdMremap(void* addr, uint64_t len, uint64_t newLen, int32_t flags, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef void* (*km_fn_t)(void*, uint64_t, uint64_t, int32_t, ...);
+    typedef void* (*km_fn_t)(void*, size_t, size_t, int32_t, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7490,7 +7490,7 @@ int32_t libcUnixHurdFallocate64(int32_t fd, int32_t mode, int64_t offset, int64_
 }
 
 int32_t libcUnixHurdPosixFallocate(int32_t fd, int64_t offset, int64_t len) {
-    typedef int32_t (*km_fn_t)(int32_t, int64_t, int64_t);
+    typedef int32_t (*km_fn_t)(int32_t, long, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7551,7 +7551,7 @@ int32_t libcUnixHurdPosixFallocate64(int32_t fd, int64_t offset, int64_t len) {
 }
 
 int32_t libcUnixHurdPosixFadvise(int32_t fd, int64_t offset, int64_t len, int32_t advise) {
-    typedef int32_t (*km_fn_t)(int32_t, int64_t, int64_t, int32_t);
+    typedef int32_t (*km_fn_t)(int32_t, long, long, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7612,7 +7612,7 @@ int32_t libcUnixHurdPosixFadvise64(int32_t fd, int64_t offset, int64_t len, int3
 }
 
 int32_t libcUnixHurdMadvise(void* addr, uint64_t len, int32_t advice) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7640,7 +7640,7 @@ int32_t libcUnixHurdMadvise(void* addr, uint64_t len, int32_t advice) {
 }
 
 int32_t libcUnixHurdPosixMadvise(void* addr, uint64_t len, int32_t advice) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7846,7 +7846,7 @@ int32_t libcUnixHurdSetpriority(uint32_t which, uint32_t who, int32_t prio) {
 }
 
 int64_t libcUnixHurdGetrandom(void* buffer, uint64_t length, uint32_t flags) {
-    typedef int64_t (*km_fn_t)(void*, uint64_t, uint32_t);
+    typedef int64_t (*km_fn_t)(void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7874,7 +7874,7 @@ int64_t libcUnixHurdGetrandom(void* buffer, uint64_t length, uint32_t flags) {
 }
 
 int32_t libcUnixHurdGetentropy(void* buffer, uint64_t length) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7902,7 +7902,7 @@ int32_t libcUnixHurdGetentropy(void* buffer, uint64_t length) {
 }
 
 void* libcUnixHurdMemrchr(void* cx, int32_t c, uint64_t n) {
-    typedef void* (*km_fn_t)(void*, int32_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7930,7 +7930,7 @@ void* libcUnixHurdMemrchr(void* cx, int32_t c, uint64_t n) {
 }
 
 void* libcUnixHurdMemmem(void* haystack, uint64_t haystacklen, void* needle, uint64_t needlelen) {
-    typedef void* (*km_fn_t)(void*, uint64_t, void*, uint64_t);
+    typedef void* (*km_fn_t)(void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7990,7 +7990,7 @@ int32_t libcUnixHurdAbs(int32_t i) {
 }
 
 int64_t libcUnixHurdLabs(int64_t i) {
-    typedef int64_t (*km_fn_t)(int64_t);
+    typedef long (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8082,7 +8082,7 @@ double libcUnixHurdErand48(void* xseed) {
 }
 
 int64_t libcUnixHurdLrand48(void) {
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8110,7 +8110,7 @@ int64_t libcUnixHurdLrand48(void) {
 }
 
 int64_t libcUnixHurdNrand48(void* xseed) {
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8138,7 +8138,7 @@ int64_t libcUnixHurdNrand48(void* xseed) {
 }
 
 int64_t libcUnixHurdMrand48(void) {
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8166,7 +8166,7 @@ int64_t libcUnixHurdMrand48(void) {
 }
 
 int64_t libcUnixHurdJrand48(void* xseed) {
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8194,7 +8194,7 @@ int64_t libcUnixHurdJrand48(void* xseed) {
 }
 
 void libcUnixHurdSrand48(int64_t seed) {
-    typedef void (*km_fn_t)(int64_t);
+    typedef void (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8278,7 +8278,7 @@ void libcUnixHurdLcong48(void* p) {
 }
 
 void libcUnixHurdQsortR(void* base, uint64_t num, uint64_t size, void* compar, void* arg) {
-    typedef void (*km_fn_t)(void*, uint64_t, uint64_t, void*, void*);
+    typedef void (*km_fn_t)(void*, size_t, size_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8362,7 +8362,7 @@ void* libcUnixHurdSbrk(int64_t increment) {
 }
 
 void* libcUnixHurdMemalign(uint64_t align, uint64_t size) {
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8502,7 +8502,7 @@ int32_t libcUnixHurdMallocInfo(int32_t options, void* stream) {
 }
 
 uint64_t libcUnixHurdMallocUsableSize(void* ptr) {
-    typedef uint64_t (*km_fn_t)(void*);
+    typedef size_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8530,7 +8530,7 @@ uint64_t libcUnixHurdMallocUsableSize(void* ptr) {
 }
 
 int32_t libcUnixHurdMallocTrim(uint64_t pad) {
-    typedef int32_t (*km_fn_t)(uint64_t);
+    typedef int32_t (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8586,7 +8586,7 @@ void* libcUnixHurdIconvOpen(const char* tocode, const char* fromcode) {
 }
 
 uint64_t libcUnixHurdIconv(void* cd, void* inbuf, void* inbytesleft, void* outbuf, void* outbytesleft) {
-    typedef uint64_t (*km_fn_t)(void*, void*, void*, void*, void*);
+    typedef size_t (*km_fn_t)(void*, void*, void*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8754,7 +8754,7 @@ int32_t libcUnixHurdGetloadavg(void* loadavg, int32_t nelem) {
 }
 
 int32_t libcUnixHurdRegexec(void* preg, const char* input, uint64_t nmatch, void* pmatch, int32_t eflags) {
-    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t, void*, int32_t);
+    typedef int32_t (*km_fn_t)(void*, const char*, size_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8782,7 +8782,7 @@ int32_t libcUnixHurdRegexec(void* preg, const char* input, uint64_t nmatch, void
 }
 
 uint64_t libcUnixHurdRegerror(int32_t errcode, void* preg, char* errbuf, uint64_t errbufSize) {
-    typedef uint64_t (*km_fn_t)(int32_t, void*, char*, uint64_t);
+    typedef size_t (*km_fn_t)(int32_t, void*, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8960,7 +8960,7 @@ void libcUnixHurdGlobfree64(void* pglob) {
 }
 
 int64_t libcUnixHurdGetxattr(const char* path, const char* name, void* value, uint64_t size) {
-    typedef int64_t (*km_fn_t)(const char*, const char*, void*, uint64_t);
+    typedef int64_t (*km_fn_t)(const char*, const char*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8988,7 +8988,7 @@ int64_t libcUnixHurdGetxattr(const char* path, const char* name, void* value, ui
 }
 
 int64_t libcUnixHurdLgetxattr(const char* path, const char* name, void* value, uint64_t size) {
-    typedef int64_t (*km_fn_t)(const char*, const char*, void*, uint64_t);
+    typedef int64_t (*km_fn_t)(const char*, const char*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9016,7 +9016,7 @@ int64_t libcUnixHurdLgetxattr(const char* path, const char* name, void* value, u
 }
 
 int64_t libcUnixHurdFgetxattr(int32_t filedes, const char* name, void* value, uint64_t size) {
-    typedef int64_t (*km_fn_t)(int32_t, const char*, void*, uint64_t);
+    typedef int64_t (*km_fn_t)(int32_t, const char*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9044,7 +9044,7 @@ int64_t libcUnixHurdFgetxattr(int32_t filedes, const char* name, void* value, ui
 }
 
 int32_t libcUnixHurdSetxattr(const char* path, const char* name, void* value, uint64_t size, int32_t flags) {
-    typedef int32_t (*km_fn_t)(const char*, const char*, void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(const char*, const char*, void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9072,7 +9072,7 @@ int32_t libcUnixHurdSetxattr(const char* path, const char* name, void* value, ui
 }
 
 int32_t libcUnixHurdLsetxattr(const char* path, const char* name, void* value, uint64_t size, int32_t flags) {
-    typedef int32_t (*km_fn_t)(const char*, const char*, void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(const char*, const char*, void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9100,7 +9100,7 @@ int32_t libcUnixHurdLsetxattr(const char* path, const char* name, void* value, u
 }
 
 int32_t libcUnixHurdFsetxattr(int32_t filedes, const char* name, void* value, uint64_t size, int32_t flags) {
-    typedef int32_t (*km_fn_t)(int32_t, const char*, void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(int32_t, const char*, void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9128,7 +9128,7 @@ int32_t libcUnixHurdFsetxattr(int32_t filedes, const char* name, void* value, ui
 }
 
 int64_t libcUnixHurdListxattr(const char* path, char* list, uint64_t size) {
-    typedef int64_t (*km_fn_t)(const char*, char*, uint64_t);
+    typedef int64_t (*km_fn_t)(const char*, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9156,7 +9156,7 @@ int64_t libcUnixHurdListxattr(const char* path, char* list, uint64_t size) {
 }
 
 int64_t libcUnixHurdLlistxattr(const char* path, char* list, uint64_t size) {
-    typedef int64_t (*km_fn_t)(const char*, char*, uint64_t);
+    typedef int64_t (*km_fn_t)(const char*, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9184,7 +9184,7 @@ int64_t libcUnixHurdLlistxattr(const char* path, char* list, uint64_t size) {
 }
 
 int64_t libcUnixHurdFlistxattr(int32_t filedes, char* list, uint64_t size) {
-    typedef int64_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int64_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9378,7 +9378,7 @@ char* libcUnixHurdGnuBasename(const char* path) {
 }
 
 void* libcUnixHurdDlmopen(int64_t lmid, const char* filename, int32_t flag) {
-    typedef void* (*km_fn_t)(int64_t, const char*, int32_t);
+    typedef void* (*km_fn_t)(long, const char*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

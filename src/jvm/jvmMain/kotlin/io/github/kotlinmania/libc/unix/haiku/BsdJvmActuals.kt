@@ -9,8 +9,11 @@ import io.github.kotlinmania.libc.unix.PidT
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLonglong
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
 
 private object UnixHaikuBsdJniBridge {
     init {
@@ -159,7 +162,7 @@ private object UnixHaikuBsdJniBridge {
 }
 
 public actual fun daemon(nochdir: CInt, noclose: CInt): CInt =
-    UnixHaikuBsdJniBridge.libcUnixHaikuBsdDaemon(nochdir, noclose)
+    UnixHaikuBsdJniBridge.libcUnixHaikuBsdDaemon(nochdir.toInt(), noclose.toInt()).toCInt()
 
 public actual fun getprogname(): ConstPtr =
     ConstPtr(UnixHaikuBsdJniBridge.libcUnixHaikuBsdGetprogname())
@@ -179,16 +182,16 @@ public actual fun arc4randomBuf(buf: MutPtr, n: SizeT) {
 }
 
 public actual fun mkstemps(template: MutPtr, suffixlen: CInt): CInt =
-    UnixHaikuBsdJniBridge.libcUnixHaikuBsdMkstemps(template.rawAddress, suffixlen)
+    UnixHaikuBsdJniBridge.libcUnixHaikuBsdMkstemps(template.rawAddress, suffixlen.toInt()).toCInt()
 
 public actual fun strtonum(nptr: ConstPtr, minval: CLonglong, maxval: CLonglong, errstr: MutPtr): CLonglong =
-    UnixHaikuBsdJniBridge.libcUnixHaikuBsdStrtonum(nptr.rawAddress, minval, maxval, errstr.rawAddress)
+    UnixHaikuBsdJniBridge.libcUnixHaikuBsdStrtonum(nptr.rawAddress, minval.toLong(), maxval.toLong(), errstr.rawAddress).toCLonglong()
 
 public actual fun openpty(amaster: MutPtr, aslave: MutPtr, name: MutPtr, termp: MutPtr, winp: MutPtr): CInt =
-    UnixHaikuBsdJniBridge.libcUnixHaikuBsdOpenpty(amaster.rawAddress, aslave.rawAddress, name.rawAddress, termp.rawAddress, winp.rawAddress)
+    UnixHaikuBsdJniBridge.libcUnixHaikuBsdOpenpty(amaster.rawAddress, aslave.rawAddress, name.rawAddress, termp.rawAddress, winp.rawAddress).toCInt()
 
 public actual fun loginTty(fd: CInt): CInt =
-    UnixHaikuBsdJniBridge.libcUnixHaikuBsdLoginTty(fd)
+    UnixHaikuBsdJniBridge.libcUnixHaikuBsdLoginTty(fd.toInt()).toCInt()
 
 public actual fun forkpty(amaster: MutPtr, name: MutPtr, termp: MutPtr, winp: MutPtr): PidT =
     UnixHaikuBsdJniBridge.libcUnixHaikuBsdForkpty(amaster.rawAddress, name.rawAddress, termp.rawAddress, winp.rawAddress)
@@ -204,32 +207,32 @@ public actual fun slInit(): MutPtr =
     MutPtr(UnixHaikuBsdJniBridge.libcUnixHaikuBsdSlInit())
 
 public actual fun slAdd(sl: MutPtr, n: MutPtr): CInt =
-    UnixHaikuBsdJniBridge.libcUnixHaikuBsdSlAdd(sl.rawAddress, n.rawAddress)
+    UnixHaikuBsdJniBridge.libcUnixHaikuBsdSlAdd(sl.rawAddress, n.rawAddress).toCInt()
 
 public actual fun slFree(sl: MutPtr, i: CInt) {
-    UnixHaikuBsdJniBridge.libcUnixHaikuBsdSlFree(sl.rawAddress, i)
+    UnixHaikuBsdJniBridge.libcUnixHaikuBsdSlFree(sl.rawAddress, i.toInt())
 }
 
 public actual fun slFind(sl: MutPtr, n: MutPtr): MutPtr =
     MutPtr(UnixHaikuBsdJniBridge.libcUnixHaikuBsdSlFind(sl.rawAddress, n.rawAddress))
 
 public actual fun kqueue(): CInt =
-    UnixHaikuBsdJniBridge.libcUnixHaikuBsdKqueue()
+    UnixHaikuBsdJniBridge.libcUnixHaikuBsdKqueue().toCInt()
 
 public actual fun kevent(kq: CInt, changelist: ConstPtr, nchanges: CInt, eventlist: MutPtr, nevents: CInt, timeout: ConstPtr): CInt =
-    UnixHaikuBsdJniBridge.libcUnixHaikuBsdKevent(kq, changelist.rawAddress, nchanges, eventlist.rawAddress, nevents, timeout.rawAddress)
+    UnixHaikuBsdJniBridge.libcUnixHaikuBsdKevent(kq.toInt(), changelist.rawAddress, nchanges.toInt(), eventlist.rawAddress, nevents.toInt(), timeout.rawAddress).toCInt()
 
 public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
-    UnixHaikuBsdJniBridge.libcUnixHaikuBsdDlIteratePhdr((callback?.rawAddress ?: 0L), data.rawAddress)
+    UnixHaikuBsdJniBridge.libcUnixHaikuBsdDlIteratePhdr((callback?.rawAddress ?: 0L), data.rawAddress).toCInt()
 
 public actual fun lutimes(file: ConstPtr, times: ConstPtr): CInt =
-    UnixHaikuBsdJniBridge.libcUnixHaikuBsdLutimes(file.rawAddress, times.rawAddress)
+    UnixHaikuBsdJniBridge.libcUnixHaikuBsdLutimes(file.rawAddress, times.rawAddress).toCInt()
 
 public actual fun preadv(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    UnixHaikuBsdJniBridge.libcUnixHaikuBsdPreadv(fd, iov.rawAddress, iovcnt, offset)
+    UnixHaikuBsdJniBridge.libcUnixHaikuBsdPreadv(fd.toInt(), iov.rawAddress, iovcnt.toInt(), offset).toIsize()
 
 public actual fun pwritev(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    UnixHaikuBsdJniBridge.libcUnixHaikuBsdPwritev(fd, iov.rawAddress, iovcnt, offset)
+    UnixHaikuBsdJniBridge.libcUnixHaikuBsdPwritev(fd.toInt(), iov.rawAddress, iovcnt.toInt(), offset).toIsize()
 
 public actual fun wait4(pid: PidT, status: MutPtr, options: CInt, rusage: MutPtr): PidT =
-    UnixHaikuBsdJniBridge.libcUnixHaikuBsdWait4(pid, status.rawAddress, options, rusage.rawAddress)
+    UnixHaikuBsdJniBridge.libcUnixHaikuBsdWait4(pid, status.rawAddress, options.toInt(), rusage.rawAddress)

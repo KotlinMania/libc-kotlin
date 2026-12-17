@@ -4,8 +4,10 @@ package io.github.kotlinmania.libc.new.qurt
 
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toUsize
 
 private object NewQurtJniBridge {
     init {
@@ -164,34 +166,34 @@ public actual fun readdir(dirp: MutPtr): MutPtr =
     MutPtr(NewQurtJniBridge.libcNewQurtReaddir(dirp.rawAddress))
 
 public actual fun closedir(dirp: ConstPtr): CInt =
-    NewQurtJniBridge.libcNewQurtClosedir(dirp.rawAddress)
+    NewQurtJniBridge.libcNewQurtClosedir(dirp.rawAddress).toCInt()
 
 public actual fun mkdir(path: ConstPtr, mode: ModeT): CInt =
-    NewQurtJniBridge.libcNewQurtMkdir(path.rawAddress, mode.toInt())
+    NewQurtJniBridge.libcNewQurtMkdir(path.rawAddress, mode.toInt()).toCInt()
 
 public actual fun pthreadAttrGetstack(attr: ConstPtr, stackaddr: MutPtr, stacksize: MutPtr): CInt =
-    NewQurtJniBridge.libcNewQurtPthreadAttrGetstack(attr.rawAddress, stackaddr.rawAddress, stacksize.rawAddress)
+    NewQurtJniBridge.libcNewQurtPthreadAttrGetstack(attr.rawAddress, stackaddr.rawAddress, stacksize.rawAddress).toCInt()
 
 public actual fun pthreadAttrSetstack(attr: MutPtr, stackaddr: MutPtr, stacksize: SizeT): CInt =
-    NewQurtJniBridge.libcNewQurtPthreadAttrSetstack(attr.rawAddress, stackaddr.rawAddress, stacksize.toLong())
+    NewQurtJniBridge.libcNewQurtPthreadAttrSetstack(attr.rawAddress, stackaddr.rawAddress, stacksize.toLong()).toCInt()
 
 public actual fun clockGetcpuclockid(pid: PidT, clockId: MutPtr): CInt =
-    NewQurtJniBridge.libcNewQurtClockGetcpuclockid(pid, clockId.rawAddress)
+    NewQurtJniBridge.libcNewQurtClockGetcpuclockid(pid.toInt(), clockId.rawAddress).toCInt()
 
 public actual fun semOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MutPtr =
-    MutPtr(NewQurtJniBridge.libcNewQurtSemOpen(name.rawAddress, oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L))
+    MutPtr(NewQurtJniBridge.libcNewQurtSemOpen(name.rawAddress, oflag.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L))
 
 public actual fun semClose(sem: MutPtr): CInt =
-    NewQurtJniBridge.libcNewQurtSemClose(sem.rawAddress)
+    NewQurtJniBridge.libcNewQurtSemClose(sem.rawAddress).toCInt()
 
 public actual fun semUnlink(name: ConstPtr): CInt =
-    NewQurtJniBridge.libcNewQurtSemUnlink(name.rawAddress)
+    NewQurtJniBridge.libcNewQurtSemUnlink(name.rawAddress).toCInt()
 
 public actual fun alignedAlloc(alignment: SizeT, size: SizeT): MutPtr =
     MutPtr(NewQurtJniBridge.libcNewQurtAlignedAlloc(alignment.toLong(), size.toLong()))
 
 public actual fun strlen(s: ConstPtr): SizeT =
-    NewQurtJniBridge.libcNewQurtStrlen(s.rawAddress).toULong()
+    NewQurtJniBridge.libcNewQurtStrlen(s.rawAddress).toUsize()
 
 public actual fun strcpy(dest: MutPtr, src: ConstPtr): MutPtr =
     MutPtr(NewQurtJniBridge.libcNewQurtStrcpy(dest.rawAddress, src.rawAddress))
@@ -206,28 +208,28 @@ public actual fun strncat(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
     MutPtr(NewQurtJniBridge.libcNewQurtStrncat(dest.rawAddress, src.rawAddress, n.toLong()))
 
 public actual fun strcmp(s1: ConstPtr, s2: ConstPtr): CInt =
-    NewQurtJniBridge.libcNewQurtStrcmp(s1.rawAddress, s2.rawAddress)
+    NewQurtJniBridge.libcNewQurtStrcmp(s1.rawAddress, s2.rawAddress).toCInt()
 
 public actual fun strncmp(s1: ConstPtr, s2: ConstPtr, n: SizeT): CInt =
-    NewQurtJniBridge.libcNewQurtStrncmp(s1.rawAddress, s2.rawAddress, n.toLong())
+    NewQurtJniBridge.libcNewQurtStrncmp(s1.rawAddress, s2.rawAddress, n.toLong()).toCInt()
 
 public actual fun strcoll(s1: ConstPtr, s2: ConstPtr): CInt =
-    NewQurtJniBridge.libcNewQurtStrcoll(s1.rawAddress, s2.rawAddress)
+    NewQurtJniBridge.libcNewQurtStrcoll(s1.rawAddress, s2.rawAddress).toCInt()
 
 public actual fun strxfrm(dest: MutPtr, src: ConstPtr, n: SizeT): SizeT =
-    NewQurtJniBridge.libcNewQurtStrxfrm(dest.rawAddress, src.rawAddress, n.toLong()).toULong()
+    NewQurtJniBridge.libcNewQurtStrxfrm(dest.rawAddress, src.rawAddress, n.toLong()).toUsize()
 
 public actual fun strchr(s: ConstPtr, c: CInt): MutPtr =
-    MutPtr(NewQurtJniBridge.libcNewQurtStrchr(s.rawAddress, c))
+    MutPtr(NewQurtJniBridge.libcNewQurtStrchr(s.rawAddress, c.toInt()))
 
 public actual fun strrchr(s: ConstPtr, c: CInt): MutPtr =
-    MutPtr(NewQurtJniBridge.libcNewQurtStrrchr(s.rawAddress, c))
+    MutPtr(NewQurtJniBridge.libcNewQurtStrrchr(s.rawAddress, c.toInt()))
 
 public actual fun strspn(s: ConstPtr, accept: ConstPtr): SizeT =
-    NewQurtJniBridge.libcNewQurtStrspn(s.rawAddress, accept.rawAddress).toULong()
+    NewQurtJniBridge.libcNewQurtStrspn(s.rawAddress, accept.rawAddress).toUsize()
 
 public actual fun strcspn(s: ConstPtr, reject: ConstPtr): SizeT =
-    NewQurtJniBridge.libcNewQurtStrcspn(s.rawAddress, reject.rawAddress).toULong()
+    NewQurtJniBridge.libcNewQurtStrcspn(s.rawAddress, reject.rawAddress).toUsize()
 
 public actual fun strpbrk(s: ConstPtr, accept: ConstPtr): MutPtr =
     MutPtr(NewQurtJniBridge.libcNewQurtStrpbrk(s.rawAddress, accept.rawAddress))
@@ -239,13 +241,13 @@ public actual fun strtok(s: MutPtr, delim: ConstPtr): MutPtr =
     MutPtr(NewQurtJniBridge.libcNewQurtStrtok(s.rawAddress, delim.rawAddress))
 
 public actual fun strerror(errnum: CInt): MutPtr =
-    MutPtr(NewQurtJniBridge.libcNewQurtStrerror(errnum))
+    MutPtr(NewQurtJniBridge.libcNewQurtStrerror(errnum.toInt()))
 
 public actual fun memchr(s: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(NewQurtJniBridge.libcNewQurtMemchr(s.rawAddress, c, n.toLong()))
+    MutPtr(NewQurtJniBridge.libcNewQurtMemchr(s.rawAddress, c.toInt(), n.toLong()))
 
 public actual fun memcmp(s1: ConstPtr, s2: ConstPtr, n: SizeT): CInt =
-    NewQurtJniBridge.libcNewQurtMemcmp(s1.rawAddress, s2.rawAddress, n.toLong())
+    NewQurtJniBridge.libcNewQurtMemcmp(s1.rawAddress, s2.rawAddress, n.toLong()).toCInt()
 
 public actual fun memcpy(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
     MutPtr(NewQurtJniBridge.libcNewQurtMemcpy(dest.rawAddress, src.rawAddress, n.toLong()))
@@ -254,49 +256,49 @@ public actual fun memmove(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
     MutPtr(NewQurtJniBridge.libcNewQurtMemmove(dest.rawAddress, src.rawAddress, n.toLong()))
 
 public actual fun memset(s: MutPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(NewQurtJniBridge.libcNewQurtMemset(s.rawAddress, c, n.toLong()))
+    MutPtr(NewQurtJniBridge.libcNewQurtMemset(s.rawAddress, c.toInt(), n.toLong()))
 
 public actual fun fork(): PidT =
-    NewQurtJniBridge.libcNewQurtFork()
+    NewQurtJniBridge.libcNewQurtFork().toCInt()
 
 public actual fun execve(filename: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    NewQurtJniBridge.libcNewQurtExecve(filename.rawAddress, argv.rawAddress, envp.rawAddress)
+    NewQurtJniBridge.libcNewQurtExecve(filename.rawAddress, argv.rawAddress, envp.rawAddress).toCInt()
 
 public actual fun isalnum(c: CInt): CInt =
-    NewQurtJniBridge.libcNewQurtIsalnum(c)
+    NewQurtJniBridge.libcNewQurtIsalnum(c.toInt()).toCInt()
 
 public actual fun isalpha(c: CInt): CInt =
-    NewQurtJniBridge.libcNewQurtIsalpha(c)
+    NewQurtJniBridge.libcNewQurtIsalpha(c.toInt()).toCInt()
 
 public actual fun iscntrl(c: CInt): CInt =
-    NewQurtJniBridge.libcNewQurtIscntrl(c)
+    NewQurtJniBridge.libcNewQurtIscntrl(c.toInt()).toCInt()
 
 public actual fun isdigit(c: CInt): CInt =
-    NewQurtJniBridge.libcNewQurtIsdigit(c)
+    NewQurtJniBridge.libcNewQurtIsdigit(c.toInt()).toCInt()
 
 public actual fun isgraph(c: CInt): CInt =
-    NewQurtJniBridge.libcNewQurtIsgraph(c)
+    NewQurtJniBridge.libcNewQurtIsgraph(c.toInt()).toCInt()
 
 public actual fun islower(c: CInt): CInt =
-    NewQurtJniBridge.libcNewQurtIslower(c)
+    NewQurtJniBridge.libcNewQurtIslower(c.toInt()).toCInt()
 
 public actual fun isprint(c: CInt): CInt =
-    NewQurtJniBridge.libcNewQurtIsprint(c)
+    NewQurtJniBridge.libcNewQurtIsprint(c.toInt()).toCInt()
 
 public actual fun ispunct(c: CInt): CInt =
-    NewQurtJniBridge.libcNewQurtIspunct(c)
+    NewQurtJniBridge.libcNewQurtIspunct(c.toInt()).toCInt()
 
 public actual fun isspace(c: CInt): CInt =
-    NewQurtJniBridge.libcNewQurtIsspace(c)
+    NewQurtJniBridge.libcNewQurtIsspace(c.toInt()).toCInt()
 
 public actual fun isupper(c: CInt): CInt =
-    NewQurtJniBridge.libcNewQurtIsupper(c)
+    NewQurtJniBridge.libcNewQurtIsupper(c.toInt()).toCInt()
 
 public actual fun isxdigit(c: CInt): CInt =
-    NewQurtJniBridge.libcNewQurtIsxdigit(c)
+    NewQurtJniBridge.libcNewQurtIsxdigit(c.toInt()).toCInt()
 
 public actual fun tolower(c: CInt): CInt =
-    NewQurtJniBridge.libcNewQurtTolower(c)
+    NewQurtJniBridge.libcNewQurtTolower(c.toInt()).toCInt()
 
 public actual fun toupper(c: CInt): CInt =
-    NewQurtJniBridge.libcNewQurtToupper(c)
+    NewQurtJniBridge.libcNewQurtToupper(c.toInt()).toCInt()

@@ -156,7 +156,7 @@ int32_t libcUnixLinuxlikeL4reUclibcGetnameinfo(void* sa, uint32_t salen, char* h
 }
 
 int64_t libcUnixLinuxlikeL4reUclibcPwritev(int32_t fd, void* iov, int32_t iovcnt, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -184,7 +184,7 @@ int64_t libcUnixLinuxlikeL4reUclibcPwritev(int32_t fd, void* iov, int32_t iovcnt
 }
 
 int64_t libcUnixLinuxlikeL4reUclibcPreadv(int32_t fd, void* iov, int32_t iovcnt, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -334,7 +334,7 @@ int32_t libcUnixLinuxlikeL4reUclibcSetrlimit(int32_t resource, void* rlim) {
 }
 
 uint64_t libcUnixLinuxlikeL4reUclibcGetauxval(uint64_t type) {
-    typedef uint64_t (*km_fn_t)(uint64_t);
+    typedef unsigned long (*km_fn_t)(unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

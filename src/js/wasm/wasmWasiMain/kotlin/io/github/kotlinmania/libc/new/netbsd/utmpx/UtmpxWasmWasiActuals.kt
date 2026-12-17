@@ -5,10 +5,11 @@ package io.github.kotlinmania.libc.new.netbsd.utmpx
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.new.qurt.UidT
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
+// The C wrapper is import module libc, over this module's linear memory.
 @kotlin.wasm.WasmImport("libc", "libcNewNetbsdUtmpxSetutxent")
 private external fun wasiLibcNewNetbsdUtmpxSetutxent()
 
@@ -51,7 +52,7 @@ public actual fun pututxline(ut: ConstPtr): MutPtr =
 private external fun wasiLibcNewNetbsdUtmpxUpdwtmpx(p0: Int, p1: Int): Int
 
 public actual fun updwtmpx(file: ConstPtr, ut: ConstPtr): CInt =
-    wasiLibcNewNetbsdUtmpxUpdwtmpx(file.rawAddress.toInt(), ut.rawAddress.toInt())
+    wasiLibcNewNetbsdUtmpxUpdwtmpx(file.rawAddress.toInt(), ut.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcNewNetbsdUtmpxGetlastlogx")
 private external fun wasiLibcNewNetbsdUtmpxGetlastlogx(p0: Int, p1: Int, p2: Int): Int
@@ -63,7 +64,7 @@ public actual fun getlastlogx(fname: ConstPtr, uid: UidT, ll: MutPtr): MutPtr =
 private external fun wasiLibcNewNetbsdUtmpxUpdlastlogx(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun updlastlogx(fname: ConstPtr, uid: UidT, ll: MutPtr): CInt =
-    wasiLibcNewNetbsdUtmpxUpdlastlogx(fname.rawAddress.toInt(), uid.toInt(), ll.rawAddress.toInt())
+    wasiLibcNewNetbsdUtmpxUpdlastlogx(fname.rawAddress.toInt(), uid.toInt(), ll.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcNewNetbsdUtmpxGetutmp")
 private external fun wasiLibcNewNetbsdUtmpxGetutmp(p0: Int, p1: Int)
@@ -83,4 +84,4 @@ public actual fun getutmpx(u: ConstPtr, ux: MutPtr) {
 private external fun wasiLibcNewNetbsdUtmpxUtmpxname(p0: Int): Int
 
 public actual fun utmpxname(file: ConstPtr): CInt =
-    wasiLibcNewNetbsdUtmpxUtmpxname(file.rawAddress.toInt())
+    wasiLibcNewNetbsdUtmpxUtmpxname(file.rawAddress.toInt()).toCInt()

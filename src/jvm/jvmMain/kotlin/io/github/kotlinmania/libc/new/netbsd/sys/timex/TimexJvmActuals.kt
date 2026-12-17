@@ -4,6 +4,7 @@ package io.github.kotlinmania.libc.new.netbsd.sys.timex
 
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 private object NewNetbsdSysTimexJniBridge {
@@ -87,7 +88,7 @@ private object NewNetbsdSysTimexJniBridge {
 }
 
 public actual fun ntpGettime(buf: MutPtr): CInt =
-    NewNetbsdSysTimexJniBridge.libcNewNetbsdSysTimexNtpGettime(buf.rawAddress)
+    NewNetbsdSysTimexJniBridge.libcNewNetbsdSysTimexNtpGettime(buf.rawAddress).toCInt()
 
 public actual fun ntpAdjtime(buf: MutPtr): CInt =
-    NewNetbsdSysTimexJniBridge.libcNewNetbsdSysTimexNtpAdjtime(buf.rawAddress)
+    NewNetbsdSysTimexJniBridge.libcNewNetbsdSysTimexNtpAdjtime(buf.rawAddress).toCInt()

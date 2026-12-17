@@ -187,7 +187,7 @@ int32_t libcNewCommonPosixPthreadPthreadAttrGetstack(void* attr, void* stackaddr
 }
 
 int32_t libcNewCommonPosixPthreadPthreadAttrSetguardsize(void* attr, uint64_t guardsize) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -299,7 +299,7 @@ int32_t libcNewCommonPosixPthreadPthreadAttrSetschedpolicy(void* attr, int32_t p
 }
 
 int32_t libcNewCommonPosixPthreadPthreadAttrSetstack(void* attr, void* stackaddr, uint64_t stacksize) {
-    typedef int32_t (*km_fn_t)(void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

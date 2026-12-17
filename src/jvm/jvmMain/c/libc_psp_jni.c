@@ -943,7 +943,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspS
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspSceAtracSetDataAndGetID(JNIEnv* km_env, jclass km_clazz, jlong buf, jlong bufsize) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2065,7 +2065,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspS
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspSceDisplaySetMode(JNIEnv* km_env, jclass km_clazz, jint mode, jlong width, jlong height) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint32_t (*km_fn_t)(uint32_t, uint64_t, uint64_t);
+    typedef uint32_t (*km_fn_t)(uint32_t, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2131,7 +2131,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspS
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspSceDisplaySetFrameBuf(JNIEnv* km_env, jclass km_clazz, jlong topAddr, jlong bufferWidth, jint pixelFormat, jint sync) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint32_t (*km_fn_t)(void*, uint64_t, uint32_t, uint32_t);
+    typedef uint32_t (*km_fn_t)(void*, size_t, uint32_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3316,7 +3316,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspS
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspSceKernelTotalFreeMemSize(JNIEnv* km_env, jclass km_clazz) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(void);
+    typedef size_t (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3336,7 +3336,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPsp
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "sceKernelTotalFreeMemSize");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr();
     } else {
@@ -3349,7 +3349,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPsp
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspSceKernelMaxFreeMemSize(JNIEnv* km_env, jclass km_clazz) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(void);
+    typedef size_t (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3369,7 +3369,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPsp
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "sceKernelMaxFreeMemSize");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr();
     } else {
@@ -4543,7 +4543,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspS
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspSceKernelLoadModuleBufferUsbWlan(JNIEnv* km_env, jclass km_clazz, jlong bufSize, jlong buf, jint flags, jlong option) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint64_t, void*, int32_t, void*);
+    typedef int32_t (*km_fn_t)(size_t, void*, int32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4576,7 +4576,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspS
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspSceKernelStartModule(JNIEnv* km_env, jclass km_clazz, jint modId, jlong argSize, jlong argp, jlong status, jlong option) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, void*, void*, void*);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, void*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4609,7 +4609,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspS
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspSceKernelStopModule(JNIEnv* km_env, jclass km_clazz, jint modId, jlong argSize, jlong argp, jlong status, jlong option) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, void*, void*, void*);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, void*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4675,7 +4675,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspS
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspSceKernelSelfStopUnloadModule(JNIEnv* km_env, jclass km_clazz, jint unknown, jlong argSize, jlong argp) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4708,7 +4708,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspS
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspSceKernelStopUnloadSelfModule(JNIEnv* km_env, jclass km_clazz, jlong argSize, jlong argp, jlong status, jlong option) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint64_t, void*, void*, void*);
+    typedef int32_t (*km_fn_t)(size_t, void*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5104,7 +5104,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspS
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspSceKernelStartThread(JNIEnv* km_env, jclass km_clazz, jint id, jlong argLen, jlong argP) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9262,7 +9262,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspS
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspSceUsbCamStillInputBlocking(JNIEnv* km_env, jclass km_clazz, jlong buf, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9295,7 +9295,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspS
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspSceUsbCamStillInput(JNIEnv* km_env, jclass km_clazz, jlong buf, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9592,7 +9592,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspS
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspSceUsbCamReadVideoFrameBlocking(JNIEnv* km_env, jclass km_clazz, jlong buf, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9625,7 +9625,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspS
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspSceUsbCamReadVideoFrame(JNIEnv* km_env, jclass km_clazz, jlong buf, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -12991,7 +12991,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspS
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspSceIoWrite(JNIEnv* km_env, jclass km_clazz, jint fd, jlong data, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -14113,7 +14113,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspS
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspSceJpegDecodeMJpeg(JNIEnv* km_env, jclass km_clazz, jlong jpegBuf, jlong size, jlong rgba, jint unk) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t, void*, uint32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, void*, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -20116,7 +20116,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspS
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspSceRegGetKeyValue(JNIEnv* km_env, jclass km_clazz, jint dirHandle, jint keyHandle, jlong buf, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint32_t, uint32_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(uint32_t, uint32_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -20149,7 +20149,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspS
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspSceRegGetKeyValueByName(JNIEnv* km_env, jclass km_clazz, jint dirHandle, jlong name, jlong buf, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint32_t, void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -20182,7 +20182,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspS
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspSceRegSetKeyValue(JNIEnv* km_env, jclass km_clazz, jint dirHandle, jlong name, jlong buf, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint32_t, void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -20281,7 +20281,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspS
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspSceRegCreateKey(JNIEnv* km_env, jclass km_clazz, jint dirHandle, jlong name, jint type, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint32_t, void*, int32_t, uint64_t);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -24484,7 +24484,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspS
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspSceNetInetRecv(JNIEnv* km_env, jclass km_clazz, jint s, jlong buf, jlong len, jint flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(int32_t, void*, uint64_t, int32_t);
+    typedef size_t (*km_fn_t)(int32_t, void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -24504,7 +24504,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPsp
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "sceNetInetRecv");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)s, (void*)(uintptr_t)buf, (uint64_t)len, (int32_t)flags);
     } else {
@@ -24517,7 +24517,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPsp
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspSceNetInetRecvfrom(JNIEnv* km_env, jclass km_clazz, jint s, jlong buf, jlong flags, jint arg1, jlong from, jlong fromLen) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(int32_t, void*, uint64_t, int32_t, void*, void*);
+    typedef size_t (*km_fn_t)(int32_t, void*, size_t, int32_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -24537,7 +24537,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPsp
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "sceNetInetRecvfrom");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)s, (void*)(uintptr_t)buf, (uint64_t)flags, (int32_t)arg1, (void*)(uintptr_t)from, (void*)(uintptr_t)fromLen);
     } else {
@@ -24550,7 +24550,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPsp
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspSceNetInetSend(JNIEnv* km_env, jclass km_clazz, jint s, jlong buf, jlong len, jint flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(int32_t, void*, uint64_t, int32_t);
+    typedef size_t (*km_fn_t)(int32_t, void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -24570,7 +24570,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPsp
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "sceNetInetSend");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)s, (void*)(uintptr_t)buf, (uint64_t)len, (int32_t)flags);
     } else {
@@ -24583,7 +24583,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPsp
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspSceNetInetSendto(JNIEnv* km_env, jclass km_clazz, jint s, jlong buf, jlong len, jint flags, jlong to, jint toLen) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(int32_t, void*, uint64_t, int32_t, void*, uint32_t);
+    typedef size_t (*km_fn_t)(int32_t, void*, size_t, int32_t, void*, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -24603,7 +24603,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPsp
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "sceNetInetSendto");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)s, (void*)(uintptr_t)buf, (uint64_t)len, (int32_t)flags, (void*)(uintptr_t)to, (uint32_t)toLen);
     } else {
@@ -26233,7 +26233,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspS
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspSceHttpGetProxy(JNIEnv* km_env, jclass km_clazz, jint id, jlong activateFlag, jlong mode, jlong proxyHost, jlong len, jlong proxyPort) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, void*, void*, void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, void*, void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -26266,7 +26266,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspS
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_psp_PspJniBridge_libcPspSceHttpInitCache(JNIEnv* km_env, jclass km_clazz, jlong maxSize) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint64_t);
+    typedef int32_t (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

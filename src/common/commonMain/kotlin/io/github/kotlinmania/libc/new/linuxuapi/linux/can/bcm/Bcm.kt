@@ -19,7 +19,7 @@ public open class BcmTimeval(
 ) {
     public open fun clone(): BcmTimeval = BcmTimeval(tvSec, tvUsec)
 
-    override fun toString(): String = "BcmTimeval(tvSec=$tvSec, tvUsec=$tvUsec)"
+    override fun toString(): String = "bcm_timeval { tv_sec: $tvSec, tv_usec: $tvUsec }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<BcmTimeval> =
@@ -28,20 +28,20 @@ public open class BcmTimeval(
                     name = "BcmTimeval",
                     fields =
                         listOf(
-                            FieldSpec("tvSec", 8L, 8L),
-                            FieldSpec("tvUsec", 8L, 8L),
+                            FieldSpec("tvSec", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("tvUsec", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     BcmTimeval(
-                        (PrimitiveLayouts.I64).readNative(addr),
-                        (PrimitiveLayouts.I64).readNative(addr + 8L),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("tvSec")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("tvUsec")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.I64).writeNative(addr, value.tvSec)
-                    (PrimitiveLayouts.I64).writeNative(addr + 8L, value.tvUsec)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("tvSec"), value.tvSec)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("tvUsec"), value.tvUsec)
                 },
             )
 
@@ -59,9 +59,9 @@ public open class BcmMsgHead(
     public var nframes: UInt,
     public var frames: List<CanFrame>,
 ) {
-    public open fun clone(): BcmMsgHead = BcmMsgHead(opcode, flags, count, ival1, ival2, canId, nframes, frames)
+    public open fun clone(): BcmMsgHead = BcmMsgHead(opcode, flags, count, ival1.clone(), ival2.clone(), canId, nframes, frames)
 
-    override fun toString(): String = "BcmMsgHead(opcode=$opcode, flags=$flags, count=$count, ival1=$ival1, ival2=$ival2, canId=$canId, nframes=$nframes, frames=$frames)"
+    override fun toString(): String = "bcm_msg_head { opcode: $opcode, flags: $flags, count: $count, ival1: $ival1, ival2: $ival2, can_id: $canId, nframes: $nframes, frames: $frames }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<BcmMsgHead> =
@@ -73,8 +73,8 @@ public open class BcmMsgHead(
                             FieldSpec("opcode", 4L, 4L),
                             FieldSpec("flags", 4L, 4L),
                             FieldSpec("count", 4L, 4L),
-                            FieldSpec("ival1", 16L, 8L),
-                            FieldSpec("ival2", 16L, 8L),
+                            FieldSpec("ival1", BcmTimeval.typeLayout().sizeBytes, BcmTimeval.typeLayout().alignBytes),
+                            FieldSpec("ival2", BcmTimeval.typeLayout().sizeBytes, BcmTimeval.typeLayout().alignBytes),
                             FieldSpec("canId", 4L, 4L),
                             FieldSpec("nframes", 4L, 4L),
                             FieldSpec("frames", ((0).toLong() * (CanFrame.typeLayout()).strideBytes), CanFrame.typeLayout().alignBytes),
@@ -86,10 +86,10 @@ public open class BcmMsgHead(
                         (PrimitiveLayouts.U32).readNative(addr),
                         (PrimitiveLayouts.U32).readNative(addr + 4L),
                         (PrimitiveLayouts.U32).readNative(addr + 8L),
-                        (BcmTimeval.typeLayout()).readNative(addr + 16L),
-                        (BcmTimeval.typeLayout()).readNative(addr + 32L),
-                        (PrimitiveLayouts.U32).readNative(addr + 48L),
-                        (PrimitiveLayouts.U32).readNative(addr + 52L),
+                        (BcmTimeval.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ival1")),
+                        (BcmTimeval.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ival2")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("canId")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("nframes")),
                         (fixedListTypeLayout(CanFrame.typeLayout(), 0)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("frames")),
                     )
                 },
@@ -97,10 +97,10 @@ public open class BcmMsgHead(
                     (PrimitiveLayouts.U32).writeNative(addr, value.opcode)
                     (PrimitiveLayouts.U32).writeNative(addr + 4L, value.flags)
                     (PrimitiveLayouts.U32).writeNative(addr + 8L, value.count)
-                    (BcmTimeval.typeLayout()).writeNative(addr + 16L, value.ival1)
-                    (BcmTimeval.typeLayout()).writeNative(addr + 32L, value.ival2)
-                    (PrimitiveLayouts.U32).writeNative(addr + 48L, value.canId)
-                    (PrimitiveLayouts.U32).writeNative(addr + 52L, value.nframes)
+                    (BcmTimeval.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ival1"), value.ival1)
+                    (BcmTimeval.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ival2"), value.ival2)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("canId"), value.canId)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("nframes"), value.nframes)
                     (fixedListTypeLayout(CanFrame.typeLayout(), 0)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("frames"), value.frames)
                 },
             )

@@ -54,7 +54,7 @@ void* libcUnixRedoxErrnoLocation(void) {
 }
 
 int32_t libcUnixRedoxStrerrorR(int32_t errnum, char* buf, uint64_t buflen) {
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -390,7 +390,7 @@ void* libcUnixRedoxGetgrgid(int32_t gid) {
 }
 
 int32_t libcUnixRedoxGetgrgidR(int32_t gid, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(int32_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -446,7 +446,7 @@ void* libcUnixRedoxGetgrnam(const char* name) {
 }
 
 int32_t libcUnixRedoxGetgrnamR(const char* name, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -502,7 +502,7 @@ int32_t libcUnixRedoxGetgrouplist(const char* user, int32_t group, void* groups,
 }
 
 void* libcUnixRedoxMemalign(uint64_t align, uint64_t size) {
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -754,7 +754,7 @@ void libcUnixRedoxEndpwent(void) {
 }
 
 int32_t libcUnixRedoxGetpwnamR(const char* name, void* pwd, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -782,7 +782,7 @@ int32_t libcUnixRedoxGetpwnamR(const char* name, void* pwd, char* buf, uint64_t 
 }
 
 int32_t libcUnixRedoxGetpwuidR(int32_t uid, void* pwd, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(int32_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1034,7 +1034,7 @@ int32_t libcUnixRedoxMkostemps(char* arg0Template, int32_t suffixlen, int32_t fl
 }
 
 void* libcUnixRedoxReallocarray(void* ptr, uint64_t nmemb, uint64_t size) {
-    typedef void* (*km_fn_t)(void*, uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1090,7 +1090,7 @@ int32_t libcUnixRedoxRenameat2(int32_t olddirfd, const char* oldpath, int32_t ne
 }
 
 void libcUnixRedoxExplicitBzero(void* p, uint64_t len) {
-    typedef void (*km_fn_t)(void*, uint64_t);
+    typedef void (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1118,7 +1118,7 @@ void libcUnixRedoxExplicitBzero(void* p, uint64_t len) {
 }
 
 uint64_t libcUnixRedoxStrlcat(char* dst, const char* src, uint64_t siz) {
-    typedef uint64_t (*km_fn_t)(char*, const char*, uint64_t);
+    typedef size_t (*km_fn_t)(char*, const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1146,7 +1146,7 @@ uint64_t libcUnixRedoxStrlcat(char* dst, const char* src, uint64_t siz) {
 }
 
 uint64_t libcUnixRedoxStrlcpy(char* dst, const char* src, uint64_t siz) {
-    typedef uint64_t (*km_fn_t)(char*, const char*, uint64_t);
+    typedef size_t (*km_fn_t)(char*, const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1220,7 +1220,7 @@ int32_t libcUnixRedoxEpollCtl(int32_t epfd, int32_t op, int32_t fd, void* event)
 }
 
 int32_t libcUnixRedoxIoctl(int32_t fd, uint64_t request, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, ...);
+    typedef int32_t (*km_fn_t)(int32_t, unsigned long, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1254,7 +1254,7 @@ int32_t libcUnixRedoxIoctl(int32_t fd, uint64_t request, int32_t km_vac, int64_t
 }
 
 int32_t libcUnixRedoxMadvise(void* addr, uint64_t len, int32_t advice) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1566,7 +1566,7 @@ int64_t libcUnixRedoxRecvfrom(int32_t arg0Socket, void* buf, uint64_t len, int32
 }
 
 int64_t libcUnixRedoxRecvmsg(int32_t arg0Socket, void* msg, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1594,7 +1594,7 @@ int64_t libcUnixRedoxRecvmsg(int32_t arg0Socket, void* msg, int32_t flags) {
 }
 
 int64_t libcUnixRedoxSendmsg(int32_t arg0Socket, void* msg, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1650,7 +1650,7 @@ int32_t libcUnixRedoxFutimens(int32_t fd, void* times) {
 }
 
 int64_t libcUnixRedoxPreadv(int32_t fd, void* iov, int32_t iovcnt, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1678,7 +1678,7 @@ int64_t libcUnixRedoxPreadv(int32_t fd, void* iov, int32_t iovcnt, int64_t offse
 }
 
 int64_t libcUnixRedoxPwritev(int32_t fd, void* iov, int32_t iovcnt, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1706,7 +1706,7 @@ int64_t libcUnixRedoxPwritev(int32_t fd, void* iov, int32_t iovcnt, int64_t offs
 }
 
 int64_t libcUnixRedoxReadv(int32_t fd, void* iov, int32_t iovcnt) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1734,7 +1734,7 @@ int64_t libcUnixRedoxReadv(int32_t fd, void* iov, int32_t iovcnt) {
 }
 
 int64_t libcUnixRedoxWritev(int32_t fd, void* iov, int32_t iovcnt) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

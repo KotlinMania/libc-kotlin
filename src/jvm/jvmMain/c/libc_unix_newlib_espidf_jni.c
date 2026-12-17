@@ -91,7 +91,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_newlib_espidf_UnixNe
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_newlib_espidf_UnixNewlibEspidfJniBridge_libcUnixNewlibEspidfGetrandom(JNIEnv* km_env, jclass km_clazz, jlong buf, jlong buflen, jint flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(void*, uint64_t, uint32_t);
+    typedef ptrdiff_t (*km_fn_t)(void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -111,7 +111,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_newlib_espidf_UnixN
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "getrandom");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((void*)(uintptr_t)buf, (uint64_t)buflen, (uint32_t)flags);
     } else {
@@ -124,7 +124,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_newlib_espidf_UnixN
 JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_unix_newlib_espidf_UnixNewlibEspidfJniBridge_libcUnixNewlibEspidfGethostname(JNIEnv* km_env, jclass km_clazz, jlong name, jlong namelen) {
     (void)km_env;
     (void)km_clazz;
-    typedef void (*km_fn_t)(char*, int64_t);
+    typedef void (*km_fn_t)(char*, ptrdiff_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -154,7 +154,7 @@ JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_unix_newlib_espidf_UnixNe
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_newlib_espidf_UnixNewlibEspidfJniBridge_libcUnixNewlibEspidfSendmsg(JNIEnv* km_env, jclass km_clazz, jint s, jlong msg, jint flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -174,7 +174,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_newlib_espidf_UnixN
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "lwip_sendmsg");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)s, (void*)(uintptr_t)msg, (int32_t)flags);
     } else {
@@ -187,7 +187,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_newlib_espidf_UnixN
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_newlib_espidf_UnixNewlibEspidfJniBridge_libcUnixNewlibEspidfRecvmsg(JNIEnv* km_env, jclass km_clazz, jint s, jlong msg, jint flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -207,7 +207,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_newlib_espidf_UnixN
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "lwip_recvmsg");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)s, (void*)(uintptr_t)msg, (int32_t)flags);
     } else {

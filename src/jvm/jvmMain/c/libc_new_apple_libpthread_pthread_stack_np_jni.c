@@ -58,7 +58,7 @@ struct JNINativeInterface_ {
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_new_apple_libpthread_pthread_stacknp_NewAppleLibpthreadPthreadStackNpJniBridge_libcNewAppleLibpthreadPthreadStackNpPthreadStackFrameDecodeNp(JNIEnv* km_env, jclass km_clazz, jlong frameAddr, jlong returnAddr) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(uint64_t, void*);
+    typedef size_t (*km_fn_t)(size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -78,7 +78,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_new_apple_libpthread_pth
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "pthread_stack_frame_decode_np");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((uint64_t)frameAddr, (void*)(uintptr_t)returnAddr);
     } else {

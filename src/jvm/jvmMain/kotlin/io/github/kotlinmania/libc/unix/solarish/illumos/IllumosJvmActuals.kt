@@ -14,8 +14,10 @@ import io.github.kotlinmania.libc.unix.solarish.IdT
 import io.github.kotlinmania.libc.unix.solarish.OffT
 import io.github.kotlinmania.libc.unix.solarish.PsetidT
 import io.github.kotlinmania.libc.unix.solarish.PthreadT
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
 
 private object UnixSolarishIllumosJniBridge {
     init {
@@ -167,76 +169,76 @@ private object UnixSolarishIllumosJniBridge {
 }
 
 public actual fun eventfd(initval: CUint, flags: CInt): CInt =
-    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosEventfd(initval.toInt(), flags)
+    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosEventfd(initval.toInt(), flags.toInt()).toCInt()
 
 public actual fun epollPwait(epfd: CInt, events: MutPtr, maxevents: CInt, timeout: CInt, sigmask: ConstPtr): CInt =
-    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosEpollPwait(epfd, events.rawAddress, maxevents, timeout, sigmask.rawAddress)
+    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosEpollPwait(epfd.toInt(), events.rawAddress, maxevents.toInt(), timeout.toInt(), sigmask.rawAddress).toCInt()
 
 public actual fun epollCreate(size: CInt): CInt =
-    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosEpollCreate(size)
+    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosEpollCreate(size.toInt()).toCInt()
 
 public actual fun epollCreate1(flags: CInt): CInt =
-    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosEpollCreate1(flags)
+    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosEpollCreate1(flags.toInt()).toCInt()
 
 public actual fun epollWait(epfd: CInt, events: MutPtr, maxevents: CInt, timeout: CInt): CInt =
-    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosEpollWait(epfd, events.rawAddress, maxevents, timeout)
+    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosEpollWait(epfd.toInt(), events.rawAddress, maxevents.toInt(), timeout.toInt()).toCInt()
 
 public actual fun epollCtl(epfd: CInt, op: CInt, fd: CInt, event: MutPtr): CInt =
-    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosEpollCtl(epfd, op, fd, event.rawAddress)
+    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosEpollCtl(epfd.toInt(), op.toInt(), fd.toInt(), event.rawAddress).toCInt()
 
 public actual fun mincore(addr: CaddrT, len: SizeT, vec: MutPtr): CInt =
-    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosMincore(addr.rawAddress, len.toLong(), vec.rawAddress)
+    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosMincore(addr.rawAddress, len.toLong(), vec.rawAddress).toCInt()
 
 public actual fun psetBindLwp(pset: PsetidT, id: IdT, pid: PidT, opset: MutPtr): CInt =
-    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosPsetBindLwp(pset, id, pid, opset.rawAddress)
+    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosPsetBindLwp(pset.toInt(), id.toInt(), pid, opset.rawAddress).toCInt()
 
 public actual fun psetGetloadavg(pset: PsetidT, load: MutPtr, num: CInt): CInt =
-    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosPsetGetloadavg(pset, load.rawAddress, num)
+    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosPsetGetloadavg(pset.toInt(), load.rawAddress, num.toInt()).toCInt()
 
 public actual fun pthreadAttrGetNp(thread: PthreadT, attr: MutPtr): CInt =
-    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosPthreadAttrGetNp(thread.toInt(), attr.rawAddress)
+    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosPthreadAttrGetNp(thread.toInt(), attr.rawAddress).toCInt()
 
 public actual fun pthreadAttrGetstackaddr(attr: ConstPtr, stackaddr: MutPtr): CInt =
-    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosPthreadAttrGetstackaddr(attr.rawAddress, stackaddr.rawAddress)
+    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosPthreadAttrGetstackaddr(attr.rawAddress, stackaddr.rawAddress).toCInt()
 
 public actual fun pthreadAttrSetstack(attr: MutPtr, stackaddr: MutPtr, stacksize: SizeT): CInt =
-    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosPthreadAttrSetstack(attr.rawAddress, stackaddr.rawAddress, stacksize.toLong())
+    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosPthreadAttrSetstack(attr.rawAddress, stackaddr.rawAddress, stacksize.toLong()).toCInt()
 
 public actual fun pthreadAttrSetstackaddr(attr: MutPtr, stackaddr: MutPtr): CInt =
-    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosPthreadAttrSetstackaddr(attr.rawAddress, stackaddr.rawAddress)
+    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosPthreadAttrSetstackaddr(attr.rawAddress, stackaddr.rawAddress).toCInt()
 
 public actual fun posixFadvise(fd: CInt, offset: OffT, len: OffT, advice: CInt): CInt =
-    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosPosixFadvise(fd, offset, len, advice)
+    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosPosixFadvise(fd.toInt(), offset.toLong(), len.toLong(), advice.toInt()).toCInt()
 
 public actual fun preadv(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosPreadv(fd, iov.rawAddress, iovcnt, offset)
+    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosPreadv(fd.toInt(), iov.rawAddress, iovcnt.toInt(), offset.toLong()).toIsize()
 
 public actual fun pwritev(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosPwritev(fd, iov.rawAddress, iovcnt, offset)
+    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosPwritev(fd.toInt(), iov.rawAddress, iovcnt.toInt(), offset.toLong()).toIsize()
 
 public actual fun getpagesizes2(pagesize: MutPtr, nelem: CInt): CInt =
-    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosGetpagesizes2(pagesize.rawAddress, nelem)
+    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosGetpagesizes2(pagesize.rawAddress, nelem.toInt()).toCInt()
 
 public actual fun posixSpawnFileActionsAddfchdirNp(fileActions: MutPtr, fd: CInt): CInt =
-    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosPosixSpawnFileActionsAddfchdirNp(fileActions.rawAddress, fd)
+    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosPosixSpawnFileActionsAddfchdirNp(fileActions.rawAddress, fd.toInt()).toCInt()
 
 public actual fun ptsnameR(fildes: CInt, name: MutPtr, namelen: SizeT): CInt =
-    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosPtsnameR(fildes, name.rawAddress, namelen.toLong())
+    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosPtsnameR(fildes.toInt(), name.rawAddress, namelen.toLong()).toCInt()
 
 public actual fun syncfs(fd: CInt): CInt =
-    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosSyncfs(fd)
+    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosSyncfs(fd.toInt()).toCInt()
 
 public actual fun strcasecmpL(s1: ConstPtr, s2: ConstPtr, loc: LocaleT): CInt =
-    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosStrcasecmpL(s1.rawAddress, s2.rawAddress, loc.rawAddress)
+    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosStrcasecmpL(s1.rawAddress, s2.rawAddress, loc.rawAddress).toCInt()
 
 public actual fun strncasecmpL(s1: ConstPtr, s2: ConstPtr, n: SizeT, loc: LocaleT): CInt =
-    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosStrncasecmpL(s1.rawAddress, s2.rawAddress, n.toLong(), loc.rawAddress)
+    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosStrncasecmpL(s1.rawAddress, s2.rawAddress, n.toLong(), loc.rawAddress).toCInt()
 
 public actual fun timerfdCreate(clockid: CInt, flags: CInt): CInt =
-    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosTimerfdCreate(clockid, flags)
+    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosTimerfdCreate(clockid.toInt(), flags.toInt()).toCInt()
 
 public actual fun timerfdGettime(fd: CInt, currValue: MutPtr): CInt =
-    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosTimerfdGettime(fd, currValue.rawAddress)
+    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosTimerfdGettime(fd.toInt(), currValue.rawAddress).toCInt()
 
 public actual fun timerfdSettime(fd: CInt, flags: CInt, newValue: ConstPtr, oldValue: MutPtr): CInt =
-    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosTimerfdSettime(fd, flags, newValue.rawAddress, oldValue.rawAddress)
+    UnixSolarishIllumosJniBridge.libcUnixSolarishIllumosTimerfdSettime(fd.toInt(), flags.toInt(), newValue.rawAddress, oldValue.rawAddress).toCInt()

@@ -9,23 +9,24 @@ import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.newlib.ClockidT
 import io.github.kotlinmania.libc.unix.newlib.PthreadT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 // Horizon OS works doesn't or can't hold any of this information
 public fun wifstopped(status: CInt): Boolean = false
 
-public fun wstopsig(status: CInt): CInt = 0
+public fun wstopsig(status: CInt): CInt = 0.toCInt()
 
 public fun wifcontinued(status: CInt): Boolean = true
 
 public fun wifsignaled(status: CInt): Boolean = false
 
-public fun wtermsig(status: CInt): CInt = 0
+public fun wtermsig(status: CInt): CInt = 0.toCInt()
 
 public fun wifexited(status: CInt): Boolean = true
 
-public fun wexitstatus(status: CInt): CInt = 0
+public fun wexitstatus(status: CInt): CInt = 0.toCInt()
 
 public fun wcoredump(status: CInt): Boolean = false
 

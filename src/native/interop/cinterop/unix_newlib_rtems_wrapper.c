@@ -44,7 +44,7 @@ int32_t libcUnixNewlibRtemsFutimens(int32_t fd, void* times) {
 }
 
 int64_t libcUnixNewlibRtemsWritev(int32_t fd, void* iov, int32_t iovcnt) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -72,7 +72,7 @@ int64_t libcUnixNewlibRtemsWritev(int32_t fd, void* iov, int32_t iovcnt) {
 }
 
 int64_t libcUnixNewlibRtemsReadv(int32_t fd, void* iov, int32_t iovcnt) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -156,7 +156,7 @@ int32_t libcUnixNewlibRtemsPthreadCondattrSetclock(void* attr, uint64_t clockId)
 }
 
 int32_t libcUnixNewlibRtemsGetentropy(void* buf, uint64_t buflen) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -184,7 +184,7 @@ int32_t libcUnixNewlibRtemsGetentropy(void* buf, uint64_t buflen) {
 }
 
 void libcUnixNewlibRtemsArc4randomBuf(void* buf, uint64_t nbytes) {
-    typedef void (*km_fn_t)(void*, uint64_t);
+    typedef void (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

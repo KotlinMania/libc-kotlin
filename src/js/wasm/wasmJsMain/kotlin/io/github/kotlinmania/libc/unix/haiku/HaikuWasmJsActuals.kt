@@ -18,13 +18,19 @@ import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.UidT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCDouble
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAlloc
 import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
+import io.github.kotlinmania.rustlang.core.slice.set
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
-@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
+@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} try { var nested = req('@kotlinmania/libc-native-bindings/node-libc/index.js'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = nested; return nested; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
 private external fun loadUnixHaikuNapiAddon(): JsAny?
 
 private val unixHaikuNapiAddon: JsAny? = loadUnixHaikuNapiAddon()
@@ -561,16 +567,16 @@ private external fun wasmLibcUnixHaikuPthreadGetnameNp(addon: JsAny?, p0: String
 private external fun wasmLibcUnixHaikuPthreadSetnameNp(addon: JsAny?, p0: String, p1: String): Int
 
 public actual fun getrlimit(resource: CInt, rlim: MutPtr): CInt =
-    wasmLibcUnixHaikuGetrlimit(unixHaikuNapiAddon, resource, rlim.rawAddress.toString())
+    wasmLibcUnixHaikuGetrlimit(unixHaikuNapiAddon, resource.toInt(), rlim.rawAddress.toString()).toCInt()
 
 public actual fun setrlimit(resource: CInt, rlim: ConstPtr): CInt =
-    wasmLibcUnixHaikuSetrlimit(unixHaikuNapiAddon, resource, rlim.rawAddress.toString())
+    wasmLibcUnixHaikuSetrlimit(unixHaikuNapiAddon, resource.toInt(), rlim.rawAddress.toString()).toCInt()
 
 public actual fun getpriority(which: CInt, who: IdT): CInt =
-    wasmLibcUnixHaikuGetpriority(unixHaikuNapiAddon, which, who)
+    wasmLibcUnixHaikuGetpriority(unixHaikuNapiAddon, which.toInt(), who).toCInt()
 
 public actual fun setpriority(which: CInt, who: IdT, priority: CInt): CInt =
-    wasmLibcUnixHaikuSetpriority(unixHaikuNapiAddon, which, who, priority)
+    wasmLibcUnixHaikuSetpriority(unixHaikuNapiAddon, which.toInt(), who, priority.toInt()).toCInt()
 
 public actual fun endusershell() {
     wasmLibcUnixHaikuEndusershell(unixHaikuNapiAddon)
@@ -583,52 +589,52 @@ public actual fun getusershell(): MutPtr =
     MutPtr(wasmLibcUnixHaikuGetusershell(unixHaikuNapiAddon).toLong())
 
 public actual fun issetugid(): CInt =
-    wasmLibcUnixHaikuIssetugid(unixHaikuNapiAddon)
+    wasmLibcUnixHaikuIssetugid(unixHaikuNapiAddon).toCInt()
 
 public actual fun setusershell() {
     wasmLibcUnixHaikuSetusershell(unixHaikuNapiAddon)
 }
 
 public actual fun utimensat(fd: CInt, path: ConstPtr, times: ConstPtr, flag: CInt): CInt =
-    wasmLibcUnixHaikuUtimensat(unixHaikuNapiAddon, fd, path.rawAddress.toString(), times.rawAddress.toString(), flag)
+    wasmLibcUnixHaikuUtimensat(unixHaikuNapiAddon, fd.toInt(), path.rawAddress.toString(), times.rawAddress.toString(), flag.toInt()).toCInt()
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
-    wasmLibcUnixHaikuFutimens(unixHaikuNapiAddon, fd, times.rawAddress.toString())
+    wasmLibcUnixHaikuFutimens(unixHaikuNapiAddon, fd.toInt(), times.rawAddress.toString()).toCInt()
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    wasmLibcUnixHaikuStrerrorR(unixHaikuNapiAddon, errnum, buf.rawAddress.toString(), buflen.toLong().toString())
+    wasmLibcUnixHaikuStrerrorR(unixHaikuNapiAddon, errnum.toInt(), buf.rawAddress.toString(), buflen.toLong().toString()).toCInt()
 
 public actual fun errnop(): MutPtr =
     MutPtr(wasmLibcUnixHaikuErrnop(unixHaikuNapiAddon).toLong())
 
 public actual fun abs(i: CInt): CInt =
-    wasmLibcUnixHaikuAbs(unixHaikuNapiAddon, i)
+    wasmLibcUnixHaikuAbs(unixHaikuNapiAddon, i.toInt()).toCInt()
 
 public actual fun labs(i: CLong): CLong =
-    wasmLibcUnixHaikuLabs(unixHaikuNapiAddon, i.toString()).toLong()
+    wasmLibcUnixHaikuLabs(unixHaikuNapiAddon, i.toLong().toString()).toLong().toCLong()
 
 public actual fun rand(): CInt =
-    wasmLibcUnixHaikuRand(unixHaikuNapiAddon)
+    wasmLibcUnixHaikuRand(unixHaikuNapiAddon).toCInt()
 
 public actual fun srand(seed: CUint) {
     wasmLibcUnixHaikuSrand(unixHaikuNapiAddon, seed.toInt())
 }
 
 public actual fun getifaddrs(ifap: MutPtr): CInt =
-    wasmLibcUnixHaikuGetifaddrs(unixHaikuNapiAddon, ifap.rawAddress.toString())
+    wasmLibcUnixHaikuGetifaddrs(unixHaikuNapiAddon, ifap.rawAddress.toString()).toCInt()
 
 public actual fun freeifaddrs(ifa: MutPtr) {
     wasmLibcUnixHaikuFreeifaddrs(unixHaikuNapiAddon, ifa.rawAddress.toString())
 }
 
 public actual fun ppoll(fds: MutPtr, numfds: NfdsT, timeout: ConstPtr, sigMask: ConstPtr): CInt =
-    wasmLibcUnixHaikuPpoll(unixHaikuNapiAddon, fds.rawAddress.toString(), numfds.toLong().toString(), timeout.rawAddress.toString(), sigMask.rawAddress.toString())
+    wasmLibcUnixHaikuPpoll(unixHaikuNapiAddon, fds.rawAddress.toString(), numfds.toLong().toString(), timeout.rawAddress.toString(), sigMask.rawAddress.toString()).toCInt()
 
 public actual fun getspent(): MutPtr =
     MutPtr(wasmLibcUnixHaikuGetspent(unixHaikuNapiAddon).toLong())
 
 public actual fun getspentR(pwd: MutPtr, buf: MutPtr, bufferSize: SizeT, res: MutPtr): CInt =
-    wasmLibcUnixHaikuGetspentR(unixHaikuNapiAddon, pwd.rawAddress.toString(), buf.rawAddress.toString(), bufferSize.toLong().toString(), res.rawAddress.toString())
+    wasmLibcUnixHaikuGetspentR(unixHaikuNapiAddon, pwd.rawAddress.toString(), buf.rawAddress.toString(), bufferSize.toLong().toString(), res.rawAddress.toString()).toCInt()
 
 public actual fun setspent() {
     wasmLibcUnixHaikuSetspent(unixHaikuNapiAddon)
@@ -642,91 +648,91 @@ public actual fun getspnam(name: ConstPtr): MutPtr =
     MutPtr(wasmLibcUnixHaikuGetspnam(unixHaikuNapiAddon, name.rawAddress.toString()).toLong())
 
 public actual fun getspnamR(name: ConstPtr, spwd: MutPtr, buffer: MutPtr, bufferSize: SizeT, res: MutPtr): CInt =
-    wasmLibcUnixHaikuGetspnamR(unixHaikuNapiAddon, name.rawAddress.toString(), spwd.rawAddress.toString(), buffer.rawAddress.toString(), bufferSize.toLong().toString(), res.rawAddress.toString())
+    wasmLibcUnixHaikuGetspnamR(unixHaikuNapiAddon, name.rawAddress.toString(), spwd.rawAddress.toString(), buffer.rawAddress.toString(), bufferSize.toLong().toString(), res.rawAddress.toString()).toCInt()
 
 public actual fun sgetspent(line: ConstPtr): MutPtr =
     MutPtr(wasmLibcUnixHaikuSgetspent(unixHaikuNapiAddon, line.rawAddress.toString()).toLong())
 
 public actual fun sgetspentR(line: ConstPtr, spwd: MutPtr, buffer: MutPtr, bufferSize: SizeT, res: MutPtr): CInt =
-    wasmLibcUnixHaikuSgetspentR(unixHaikuNapiAddon, line.rawAddress.toString(), spwd.rawAddress.toString(), buffer.rawAddress.toString(), bufferSize.toLong().toString(), res.rawAddress.toString())
+    wasmLibcUnixHaikuSgetspentR(unixHaikuNapiAddon, line.rawAddress.toString(), spwd.rawAddress.toString(), buffer.rawAddress.toString(), bufferSize.toLong().toString(), res.rawAddress.toString()).toCInt()
 
 public actual fun fgetspent(file: MutPtr): MutPtr =
     MutPtr(wasmLibcUnixHaikuFgetspent(unixHaikuNapiAddon, file.rawAddress.toString()).toLong())
 
 public actual fun fgetspentR(file: MutPtr, spwd: MutPtr, buffer: MutPtr, bufferSize: SizeT, res: MutPtr): CInt =
-    wasmLibcUnixHaikuFgetspentR(unixHaikuNapiAddon, file.rawAddress.toString(), spwd.rawAddress.toString(), buffer.rawAddress.toString(), bufferSize.toLong().toString(), res.rawAddress.toString())
+    wasmLibcUnixHaikuFgetspentR(unixHaikuNapiAddon, file.rawAddress.toString(), spwd.rawAddress.toString(), buffer.rawAddress.toString(), bufferSize.toLong().toString(), res.rawAddress.toString()).toCInt()
 
 public actual fun mkfifoat(dirfd: CInt, pathname: ConstPtr, mode: ModeT): CInt =
-    wasmLibcUnixHaikuMkfifoat(unixHaikuNapiAddon, dirfd, pathname.rawAddress.toString(), mode.toInt())
+    wasmLibcUnixHaikuMkfifoat(unixHaikuNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), mode.toInt()).toCInt()
 
 public actual fun mknodat(dirfd: CInt, pathname: ConstPtr, mode: ModeT, dev: DevT): CInt =
-    wasmLibcUnixHaikuMknodat(unixHaikuNapiAddon, dirfd, pathname.rawAddress.toString(), mode.toInt(), dev)
+    wasmLibcUnixHaikuMknodat(unixHaikuNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), mode.toInt(), dev).toCInt()
 
 public actual fun semDestroy(sem: MutPtr): CInt =
-    wasmLibcUnixHaikuSemDestroy(unixHaikuNapiAddon, sem.rawAddress.toString())
+    wasmLibcUnixHaikuSemDestroy(unixHaikuNapiAddon, sem.rawAddress.toString()).toCInt()
 
 public actual fun semInit(sem: MutPtr, pshared: CInt, value: CUint): CInt =
-    wasmLibcUnixHaikuSemInit(unixHaikuNapiAddon, sem.rawAddress.toString(), pshared, value.toInt())
+    wasmLibcUnixHaikuSemInit(unixHaikuNapiAddon, sem.rawAddress.toString(), pshared.toInt(), value.toInt()).toCInt()
 
 public actual fun clockGetres(clkId: ClockidT, tp: MutPtr): CInt =
-    wasmLibcUnixHaikuClockGetres(unixHaikuNapiAddon, clkId, tp.rawAddress.toString())
+    wasmLibcUnixHaikuClockGetres(unixHaikuNapiAddon, clkId, tp.rawAddress.toString()).toCInt()
 
 public actual fun clockGettime(clkId: ClockidT, tp: MutPtr): CInt =
-    wasmLibcUnixHaikuClockGettime(unixHaikuNapiAddon, clkId, tp.rawAddress.toString())
+    wasmLibcUnixHaikuClockGettime(unixHaikuNapiAddon, clkId, tp.rawAddress.toString()).toCInt()
 
 public actual fun clockSettime(clkId: ClockidT, tp: ConstPtr): CInt =
-    wasmLibcUnixHaikuClockSettime(unixHaikuNapiAddon, clkId, tp.rawAddress.toString())
+    wasmLibcUnixHaikuClockSettime(unixHaikuNapiAddon, clkId, tp.rawAddress.toString()).toCInt()
 
 public actual fun clockGetcpuclockid(pid: PidT, clkId: MutPtr): CInt =
-    wasmLibcUnixHaikuClockGetcpuclockid(unixHaikuNapiAddon, pid, clkId.rawAddress.toString())
+    wasmLibcUnixHaikuClockGetcpuclockid(unixHaikuNapiAddon, pid, clkId.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCreate(thread: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    wasmLibcUnixHaikuPthreadCreate(unixHaikuNapiAddon, thread.rawAddress.toString(), attr.rawAddress.toString(), f.rawAddress.toString(), value.rawAddress.toString())
+    wasmLibcUnixHaikuPthreadCreate(unixHaikuNapiAddon, thread.rawAddress.toString(), attr.rawAddress.toString(), f.rawAddress.toString(), value.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrGetguardsize(attr: ConstPtr, guardsize: MutPtr): CInt =
-    wasmLibcUnixHaikuPthreadAttrGetguardsize(unixHaikuNapiAddon, attr.rawAddress.toString(), guardsize.rawAddress.toString())
+    wasmLibcUnixHaikuPthreadAttrGetguardsize(unixHaikuNapiAddon, attr.rawAddress.toString(), guardsize.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrSetguardsize(attr: MutPtr, guardsize: SizeT): CInt =
-    wasmLibcUnixHaikuPthreadAttrSetguardsize(unixHaikuNapiAddon, attr.rawAddress.toString(), guardsize.toLong().toString())
+    wasmLibcUnixHaikuPthreadAttrSetguardsize(unixHaikuNapiAddon, attr.rawAddress.toString(), guardsize.toLong().toString()).toCInt()
 
 public actual fun pthreadAttrGetstack(attr: ConstPtr, stackaddr: MutPtr, stacksize: MutPtr): CInt =
-    wasmLibcUnixHaikuPthreadAttrGetstack(unixHaikuNapiAddon, attr.rawAddress.toString(), stackaddr.rawAddress.toString(), stacksize.rawAddress.toString())
+    wasmLibcUnixHaikuPthreadAttrGetstack(unixHaikuNapiAddon, attr.rawAddress.toString(), stackaddr.rawAddress.toString(), stacksize.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondattrGetclock(attr: ConstPtr, clockId: MutPtr): CInt =
-    wasmLibcUnixHaikuPthreadCondattrGetclock(unixHaikuNapiAddon, attr.rawAddress.toString(), clockId.rawAddress.toString())
+    wasmLibcUnixHaikuPthreadCondattrGetclock(unixHaikuNapiAddon, attr.rawAddress.toString(), clockId.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    wasmLibcUnixHaikuPthreadCondattrSetclock(unixHaikuNapiAddon, attr.rawAddress.toString(), clockId)
+    wasmLibcUnixHaikuPthreadCondattrSetclock(unixHaikuNapiAddon, attr.rawAddress.toString(), clockId).toCInt()
 
 public actual fun valloc(numBytes: SizeT): MutPtr =
     MutPtr(wasmLibcUnixHaikuValloc(unixHaikuNapiAddon, numBytes.toLong().toString()).toLong())
 
 public actual fun mallocUsableSize(ptr: MutPtr): SizeT =
-    wasmLibcUnixHaikuMallocUsableSize(unixHaikuNapiAddon, ptr.rawAddress.toString()).toULong()
+    wasmLibcUnixHaikuMallocUsableSize(unixHaikuNapiAddon, ptr.rawAddress.toString()).toULong().toUsize()
 
 public actual fun memalign(align: SizeT, size: SizeT): MutPtr =
     MutPtr(wasmLibcUnixHaikuMemalign(unixHaikuNapiAddon, align.toLong().toString(), size.toLong().toString()).toLong())
 
 public actual fun setgroups(ngroups: CInt, ptr: ConstPtr): CInt =
-    wasmLibcUnixHaikuSetgroups(unixHaikuNapiAddon, ngroups, ptr.rawAddress.toString())
+    wasmLibcUnixHaikuSetgroups(unixHaikuNapiAddon, ngroups.toInt(), ptr.rawAddress.toString()).toCInt()
 
 public actual fun initgroups(name: ConstPtr, basegid: GidT): CInt =
-    wasmLibcUnixHaikuInitgroups(unixHaikuNapiAddon, name.rawAddress.toString(), basegid.toInt())
+    wasmLibcUnixHaikuInitgroups(unixHaikuNapiAddon, name.rawAddress.toString(), basegid.toInt()).toCInt()
 
 public actual fun ioctl(fd: CInt, request: CUlong, vararg variadicArgs: Long): CInt =
-    wasmLibcUnixHaikuIoctl(unixHaikuNapiAddon, fd, request.toLong().toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcUnixHaikuIoctl(unixHaikuNapiAddon, fd.toInt(), request.toLong().toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    wasmLibcUnixHaikuMprotect(unixHaikuNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot)
+    wasmLibcUnixHaikuMprotect(unixHaikuNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot.toInt()).toCInt()
 
 public actual fun dirfd(dirp: MutPtr): CInt =
-    wasmLibcUnixHaikuDirfd(unixHaikuNapiAddon, dirp.rawAddress.toString())
+    wasmLibcUnixHaikuDirfd(unixHaikuNapiAddon, dirp.rawAddress.toString()).toCInt()
 
 public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostlen: SocklenT, serv: MutPtr, servlen: SocklenT, flags: CInt): CInt =
-    wasmLibcUnixHaikuGetnameinfo(unixHaikuNapiAddon, sa.rawAddress.toString(), salen.toInt(), host.rawAddress.toString(), hostlen.toInt(), serv.rawAddress.toString(), servlen.toInt(), flags)
+    wasmLibcUnixHaikuGetnameinfo(unixHaikuNapiAddon, sa.rawAddress.toString(), salen.toInt(), host.rawAddress.toString(), hostlen.toInt(), serv.rawAddress.toString(), servlen.toInt(), flags.toInt()).toCInt()
 
 public actual fun pthreadMutexTimedlock(lock: MutPtr, abstime: ConstPtr): CInt =
-    wasmLibcUnixHaikuPthreadMutexTimedlock(unixHaikuNapiAddon, lock.rawAddress.toString(), abstime.rawAddress.toString())
+    wasmLibcUnixHaikuPthreadMutexTimedlock(unixHaikuNapiAddon, lock.rawAddress.toString(), abstime.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSigqueue(thread: PthreadT, sig: CInt, value: Sigval): CInt {
     val valueLayout = Sigval.typeLayout()
@@ -736,7 +742,7 @@ public actual fun pthreadSigqueue(thread: PthreadT, sig: CInt, value: Sigval): C
     try {
         valueAddr = kmAlloc(valueSize, valueAlign)
         valueLayout.writeNative(valueAddr, value)
-        val kmResult = wasmLibcUnixHaikuPthreadSigqueue(unixHaikuNapiAddon, thread.toLong().toString(), sig, valueAddr.toString())
+        val kmResult = wasmLibcUnixHaikuPthreadSigqueue(unixHaikuNapiAddon, thread.toLong().toString(), sig.toInt(), valueAddr.toString()).toCInt()
         return kmResult
     } finally {
         if (valueAddr != 0L) kmDealloc(valueAddr, valueSize, valueAlign)
@@ -744,129 +750,129 @@ public actual fun pthreadSigqueue(thread: PthreadT, sig: CInt, value: Sigval): C
 }
 
 public actual fun pthreadSpinInit(lock: MutPtr, pshared: CInt): CInt =
-    wasmLibcUnixHaikuPthreadSpinInit(unixHaikuNapiAddon, lock.rawAddress.toString(), pshared)
+    wasmLibcUnixHaikuPthreadSpinInit(unixHaikuNapiAddon, lock.rawAddress.toString(), pshared.toInt()).toCInt()
 
 public actual fun pthreadSpinDestroy(lock: MutPtr): CInt =
-    wasmLibcUnixHaikuPthreadSpinDestroy(unixHaikuNapiAddon, lock.rawAddress.toString())
+    wasmLibcUnixHaikuPthreadSpinDestroy(unixHaikuNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSpinLock(lock: MutPtr): CInt =
-    wasmLibcUnixHaikuPthreadSpinLock(unixHaikuNapiAddon, lock.rawAddress.toString())
+    wasmLibcUnixHaikuPthreadSpinLock(unixHaikuNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSpinTrylock(lock: MutPtr): CInt =
-    wasmLibcUnixHaikuPthreadSpinTrylock(unixHaikuNapiAddon, lock.rawAddress.toString())
+    wasmLibcUnixHaikuPthreadSpinTrylock(unixHaikuNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSpinUnlock(lock: MutPtr): CInt =
-    wasmLibcUnixHaikuPthreadSpinUnlock(unixHaikuNapiAddon, lock.rawAddress.toString())
+    wasmLibcUnixHaikuPthreadSpinUnlock(unixHaikuNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun waitid(idtype: IdtypeT, id: IdT, infop: MutPtr, options: CInt): CInt =
-    wasmLibcUnixHaikuWaitid(unixHaikuNapiAddon, idtype, id, infop.rawAddress.toString(), options)
+    wasmLibcUnixHaikuWaitid(unixHaikuNapiAddon, idtype.toInt(), id, infop.rawAddress.toString(), options.toInt()).toCInt()
 
 public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
-    wasmLibcUnixHaikuGlob(unixHaikuNapiAddon, pattern.rawAddress.toString(), flags, (errfunc?.rawAddress ?: 0L).toString(), pglob.rawAddress.toString())
+    wasmLibcUnixHaikuGlob(unixHaikuNapiAddon, pattern.rawAddress.toString(), flags.toInt(), (errfunc?.rawAddress ?: 0L).toString(), pglob.rawAddress.toString()).toCInt()
 
 public actual fun globfree(pglob: MutPtr) {
     wasmLibcUnixHaikuGlobfree(unixHaikuNapiAddon, pglob.rawAddress.toString())
 }
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    wasmLibcUnixHaikuGettimeofday(unixHaikuNapiAddon, tp.rawAddress.toString(), tz.rawAddress.toString())
+    wasmLibcUnixHaikuGettimeofday(unixHaikuNapiAddon, tp.rawAddress.toString(), tz.rawAddress.toString()).toCInt()
 
 public actual fun posixMadvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    wasmLibcUnixHaikuPosixMadvise(unixHaikuNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), advice)
+    wasmLibcUnixHaikuPosixMadvise(unixHaikuNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), advice.toInt()).toCInt()
 
 public actual fun posixFadvise(fd: CInt, offset: OffT, len: OffT, advice: CInt): CInt =
-    wasmLibcUnixHaikuPosixFadvise(unixHaikuNapiAddon, fd, offset.toString(), len.toString(), advice)
+    wasmLibcUnixHaikuPosixFadvise(unixHaikuNapiAddon, fd.toInt(), offset.toString(), len.toString(), advice.toInt()).toCInt()
 
 public actual fun posixFallocate(fd: CInt, offset: OffT, len: OffT): CInt =
-    wasmLibcUnixHaikuPosixFallocate(unixHaikuNapiAddon, fd, offset.toString(), len.toString())
+    wasmLibcUnixHaikuPosixFallocate(unixHaikuNapiAddon, fd.toInt(), offset.toString(), len.toString()).toCInt()
 
 public actual fun shmOpen(name: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    wasmLibcUnixHaikuShmOpen(unixHaikuNapiAddon, name.rawAddress.toString(), oflag, mode.toInt())
+    wasmLibcUnixHaikuShmOpen(unixHaikuNapiAddon, name.rawAddress.toString(), oflag.toInt(), mode.toInt()).toCInt()
 
 public actual fun shmUnlink(name: ConstPtr): CInt =
-    wasmLibcUnixHaikuShmUnlink(unixHaikuNapiAddon, name.rawAddress.toString())
+    wasmLibcUnixHaikuShmUnlink(unixHaikuNapiAddon, name.rawAddress.toString()).toCInt()
 
 public actual fun seekdir(dirp: MutPtr, loc: CLong) {
-    wasmLibcUnixHaikuSeekdir(unixHaikuNapiAddon, dirp.rawAddress.toString(), loc.toString())
+    wasmLibcUnixHaikuSeekdir(unixHaikuNapiAddon, dirp.rawAddress.toString(), loc.toLong().toString())
 }
 
 public actual fun telldir(dirp: MutPtr): CLong =
-    wasmLibcUnixHaikuTelldir(unixHaikuNapiAddon, dirp.rawAddress.toString()).toLong()
+    wasmLibcUnixHaikuTelldir(unixHaikuNapiAddon, dirp.rawAddress.toString()).toLong().toCLong()
 
 public actual fun madvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    wasmLibcUnixHaikuMadvise(unixHaikuNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), advice)
+    wasmLibcUnixHaikuMadvise(unixHaikuNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), advice.toInt()).toCInt()
 
 public actual fun msync(addr: MutPtr, len: SizeT, flags: CInt): CInt =
-    wasmLibcUnixHaikuMsync(unixHaikuNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), flags)
+    wasmLibcUnixHaikuMsync(unixHaikuNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), flags.toInt()).toCInt()
 
 public actual fun recvfrom(socket: CInt, buf: MutPtr, len: SizeT, flags: CInt, addr: MutPtr, addrlen: MutPtr): SsizeT =
-    wasmLibcUnixHaikuRecvfrom(unixHaikuNapiAddon, socket, buf.rawAddress.toString(), len.toLong().toString(), flags, addr.rawAddress.toString(), addrlen.rawAddress.toString()).toLong()
+    wasmLibcUnixHaikuRecvfrom(unixHaikuNapiAddon, socket.toInt(), buf.rawAddress.toString(), len.toLong().toString(), flags.toInt(), addr.rawAddress.toString(), addrlen.rawAddress.toString()).toLong().toIsize()
 
 public actual fun nlLanginfo(item: NlItem): MutPtr =
-    MutPtr(wasmLibcUnixHaikuNlLanginfo(unixHaikuNapiAddon, item).toLong())
+    MutPtr(wasmLibcUnixHaikuNlLanginfo(unixHaikuNapiAddon, item.toInt()).toLong())
 
 public actual fun bind(socket: CInt, address: ConstPtr, addressLen: SocklenT): CInt =
-    wasmLibcUnixHaikuBind(unixHaikuNapiAddon, socket, address.rawAddress.toString(), addressLen.toInt())
+    wasmLibcUnixHaikuBind(unixHaikuNapiAddon, socket.toInt(), address.rawAddress.toString(), addressLen.toInt()).toCInt()
 
 public actual fun accept4(socket: CInt, address: MutPtr, addressLength: MutPtr, flags: CInt): CInt =
-    wasmLibcUnixHaikuAccept4(unixHaikuNapiAddon, socket, address.rawAddress.toString(), addressLength.rawAddress.toString(), flags)
+    wasmLibcUnixHaikuAccept4(unixHaikuNapiAddon, socket.toInt(), address.rawAddress.toString(), addressLength.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun writev(fd: CInt, iov: ConstPtr, count: CInt): SsizeT =
-    wasmLibcUnixHaikuWritev(unixHaikuNapiAddon, fd, iov.rawAddress.toString(), count).toLong()
+    wasmLibcUnixHaikuWritev(unixHaikuNapiAddon, fd.toInt(), iov.rawAddress.toString(), count.toInt()).toLong().toIsize()
 
 public actual fun readv(fd: CInt, iov: ConstPtr, count: CInt): SsizeT =
-    wasmLibcUnixHaikuReadv(unixHaikuNapiAddon, fd, iov.rawAddress.toString(), count).toLong()
+    wasmLibcUnixHaikuReadv(unixHaikuNapiAddon, fd.toInt(), iov.rawAddress.toString(), count.toInt()).toLong().toIsize()
 
 public actual fun sendmsg(fd: CInt, msg: ConstPtr, flags: CInt): SsizeT =
-    wasmLibcUnixHaikuSendmsg(unixHaikuNapiAddon, fd, msg.rawAddress.toString(), flags).toLong()
+    wasmLibcUnixHaikuSendmsg(unixHaikuNapiAddon, fd.toInt(), msg.rawAddress.toString(), flags.toInt()).toLong().toIsize()
 
 public actual fun recvmsg(fd: CInt, msg: MutPtr, flags: CInt): SsizeT =
-    wasmLibcUnixHaikuRecvmsg(unixHaikuNapiAddon, fd, msg.rawAddress.toString(), flags).toLong()
+    wasmLibcUnixHaikuRecvmsg(unixHaikuNapiAddon, fd.toInt(), msg.rawAddress.toString(), flags.toInt()).toLong().toIsize()
 
 public actual fun execvpe(file: ConstPtr, argv: ConstPtr, environment: ConstPtr): CInt =
-    wasmLibcUnixHaikuExecvpe(unixHaikuNapiAddon, file.rawAddress.toString(), argv.rawAddress.toString(), environment.rawAddress.toString())
+    wasmLibcUnixHaikuExecvpe(unixHaikuNapiAddon, file.rawAddress.toString(), argv.rawAddress.toString(), environment.rawAddress.toString()).toCInt()
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixHaikuGetgrgidR(unixHaikuNapiAddon, gid.toInt(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    wasmLibcUnixHaikuGetgrgidR(unixHaikuNapiAddon, gid.toInt(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun getgrouplist(user: ConstPtr, basegroup: GidT, grouplist: MutPtr, groupcount: MutPtr): CInt =
-    wasmLibcUnixHaikuGetgrouplist(unixHaikuNapiAddon, user.rawAddress.toString(), basegroup.toInt(), grouplist.rawAddress.toString(), groupcount.rawAddress.toString())
+    wasmLibcUnixHaikuGetgrouplist(unixHaikuNapiAddon, user.rawAddress.toString(), basegroup.toInt(), grouplist.rawAddress.toString(), groupcount.rawAddress.toString()).toCInt()
 
 public actual fun sigaltstack(ss: ConstPtr, oss: MutPtr): CInt =
-    wasmLibcUnixHaikuSigaltstack(unixHaikuNapiAddon, ss.rawAddress.toString(), oss.rawAddress.toString())
+    wasmLibcUnixHaikuSigaltstack(unixHaikuNapiAddon, ss.rawAddress.toString(), oss.rawAddress.toString()).toCInt()
 
 public actual fun sigsuspend(mask: ConstPtr): CInt =
-    wasmLibcUnixHaikuSigsuspend(unixHaikuNapiAddon, mask.rawAddress.toString())
+    wasmLibcUnixHaikuSigsuspend(unixHaikuNapiAddon, mask.rawAddress.toString()).toCInt()
 
 public actual fun semClose(sem: MutPtr): CInt =
-    wasmLibcUnixHaikuSemClose(unixHaikuNapiAddon, sem.rawAddress.toString())
+    wasmLibcUnixHaikuSemClose(unixHaikuNapiAddon, sem.rawAddress.toString()).toCInt()
 
 public actual fun getdtablesize(): CInt =
-    wasmLibcUnixHaikuGetdtablesize(unixHaikuNapiAddon)
+    wasmLibcUnixHaikuGetdtablesize(unixHaikuNapiAddon).toCInt()
 
 public actual fun getgrnamR(name: ConstPtr, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixHaikuGetgrnamR(unixHaikuNapiAddon, name.rawAddress.toString(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    wasmLibcUnixHaikuGetgrnamR(unixHaikuNapiAddon, name.rawAddress.toString(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSigmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    wasmLibcUnixHaikuPthreadSigmask(unixHaikuNapiAddon, how, set.rawAddress.toString(), oldset.rawAddress.toString())
+    wasmLibcUnixHaikuPthreadSigmask(unixHaikuNapiAddon, how.toInt(), set.rawAddress.toString(), oldset.rawAddress.toString()).toCInt()
 
 public actual fun semOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MutPtr =
-    MutPtr(wasmLibcUnixHaikuSemOpen(unixHaikuNapiAddon, name.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong())
+    MutPtr(wasmLibcUnixHaikuSemOpen(unixHaikuNapiAddon, name.rawAddress.toString(), oflag.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong())
 
 public actual fun getgrnam(name: ConstPtr): MutPtr =
     MutPtr(wasmLibcUnixHaikuGetgrnam(unixHaikuNapiAddon, name.rawAddress.toString()).toLong())
 
 public actual fun pthreadKill(thread: PthreadT, sig: CInt): CInt =
-    wasmLibcUnixHaikuPthreadKill(unixHaikuNapiAddon, thread.toLong().toString(), sig)
+    wasmLibcUnixHaikuPthreadKill(unixHaikuNapiAddon, thread.toLong().toString(), sig.toInt()).toCInt()
 
 public actual fun semUnlink(name: ConstPtr): CInt =
-    wasmLibcUnixHaikuSemUnlink(unixHaikuNapiAddon, name.rawAddress.toString())
+    wasmLibcUnixHaikuSemUnlink(unixHaikuNapiAddon, name.rawAddress.toString()).toCInt()
 
 public actual fun getpwnamR(name: ConstPtr, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixHaikuGetpwnamR(unixHaikuNapiAddon, name.rawAddress.toString(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    wasmLibcUnixHaikuGetpwnamR(unixHaikuNapiAddon, name.rawAddress.toString(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixHaikuGetpwuidR(unixHaikuNapiAddon, uid.toInt(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    wasmLibcUnixHaikuGetpwuidR(unixHaikuNapiAddon, uid.toInt(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun getpwent(): MutPtr =
     MutPtr(wasmLibcUnixHaikuGetpwent(unixHaikuNapiAddon).toLong())
@@ -891,10 +897,10 @@ public actual fun setgrent() {
 }
 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
-    wasmLibcUnixHaikuSigwait(unixHaikuNapiAddon, set.rawAddress.toString(), sig.rawAddress.toString())
+    wasmLibcUnixHaikuSigwait(unixHaikuNapiAddon, set.rawAddress.toString(), sig.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    wasmLibcUnixHaikuPthreadAtfork(unixHaikuNapiAddon, (prepare?.rawAddress ?: 0L).toString(), (parent?.rawAddress ?: 0L).toString(), (child?.rawAddress ?: 0L).toString())
+    wasmLibcUnixHaikuPthreadAtfork(unixHaikuNapiAddon, (prepare?.rawAddress ?: 0L).toString(), (parent?.rawAddress ?: 0L).toString(), (child?.rawAddress ?: 0L).toString()).toCInt()
 
 public actual fun getgrgid(gid: GidT): MutPtr =
     MutPtr(wasmLibcUnixHaikuGetgrgid(unixHaikuNapiAddon, gid.toInt()).toLong())
@@ -903,10 +909,10 @@ public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
     MutPtr(wasmLibcUnixHaikuPopen(unixHaikuNapiAddon, command.rawAddress.toString(), mode.rawAddress.toString()).toLong())
 
 public actual fun sethostname(name: ConstPtr, len: SizeT): CInt =
-    wasmLibcUnixHaikuSethostname(unixHaikuNapiAddon, name.rawAddress.toString(), len.toLong().toString())
+    wasmLibcUnixHaikuSethostname(unixHaikuNapiAddon, name.rawAddress.toString(), len.toLong().toString()).toCInt()
 
 public actual fun uname(buf: MutPtr): CInt =
-    wasmLibcUnixHaikuUname(unixHaikuNapiAddon, buf.rawAddress.toString())
+    wasmLibcUnixHaikuUname(unixHaikuNapiAddon, buf.rawAddress.toString()).toCInt()
 
 public actual fun getutxent(): MutPtr =
     MutPtr(wasmLibcUnixHaikuGetutxent(unixHaikuNapiAddon).toLong())
@@ -929,59 +935,59 @@ public actual fun endutxent() {
 }
 
 public actual fun faccessat(dirfd: CInt, pathname: ConstPtr, mode: CInt, flags: CInt): CInt =
-    wasmLibcUnixHaikuFaccessat(unixHaikuNapiAddon, dirfd, pathname.rawAddress.toString(), mode, flags)
+    wasmLibcUnixHaikuFaccessat(unixHaikuNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), mode.toInt(), flags.toInt()).toCInt()
 
 public actual fun sigtimedwait(set: ConstPtr, info: MutPtr, timeout: ConstPtr): CInt =
-    wasmLibcUnixHaikuSigtimedwait(unixHaikuNapiAddon, set.rawAddress.toString(), info.rawAddress.toString(), timeout.rawAddress.toString())
+    wasmLibcUnixHaikuSigtimedwait(unixHaikuNapiAddon, set.rawAddress.toString(), info.rawAddress.toString(), timeout.rawAddress.toString()).toCInt()
 
 public actual fun sigwaitinfo(set: ConstPtr, info: MutPtr): CInt =
-    wasmLibcUnixHaikuSigwaitinfo(unixHaikuNapiAddon, set.rawAddress.toString(), info.rawAddress.toString())
+    wasmLibcUnixHaikuSigwaitinfo(unixHaikuNapiAddon, set.rawAddress.toString(), info.rawAddress.toString()).toCInt()
 
 public actual fun getitimer(which: CInt, currValue: MutPtr): CInt =
-    wasmLibcUnixHaikuGetitimer(unixHaikuNapiAddon, which, currValue.rawAddress.toString())
+    wasmLibcUnixHaikuGetitimer(unixHaikuNapiAddon, which.toInt(), currValue.rawAddress.toString()).toCInt()
 
 public actual fun setitimer(which: CInt, newValue: ConstPtr, oldValue: MutPtr): CInt =
-    wasmLibcUnixHaikuSetitimer(unixHaikuNapiAddon, which, newValue.rawAddress.toString(), oldValue.rawAddress.toString())
+    wasmLibcUnixHaikuSetitimer(unixHaikuNapiAddon, which.toInt(), newValue.rawAddress.toString(), oldValue.rawAddress.toString()).toCInt()
 
 public actual fun regcomp(preg: MutPtr, pattern: ConstPtr, cflags: CInt): CInt =
-    wasmLibcUnixHaikuRegcomp(unixHaikuNapiAddon, preg.rawAddress.toString(), pattern.rawAddress.toString(), cflags)
+    wasmLibcUnixHaikuRegcomp(unixHaikuNapiAddon, preg.rawAddress.toString(), pattern.rawAddress.toString(), cflags.toInt()).toCInt()
 
 public actual fun regexec(preg: ConstPtr, input: ConstPtr, nmatch: SizeT, pmatch: MutPtr, eflags: CInt): CInt =
-    wasmLibcUnixHaikuRegexec(unixHaikuNapiAddon, preg.rawAddress.toString(), input.rawAddress.toString(), nmatch.toLong().toString(), pmatch.rawAddress.toString(), eflags)
+    wasmLibcUnixHaikuRegexec(unixHaikuNapiAddon, preg.rawAddress.toString(), input.rawAddress.toString(), nmatch.toLong().toString(), pmatch.rawAddress.toString(), eflags.toInt()).toCInt()
 
 public actual fun regerror(errcode: CInt, preg: ConstPtr, errbuf: MutPtr, errbufSize: SizeT): SizeT =
-    wasmLibcUnixHaikuRegerror(unixHaikuNapiAddon, errcode, preg.rawAddress.toString(), errbuf.rawAddress.toString(), errbufSize.toLong().toString()).toULong()
+    wasmLibcUnixHaikuRegerror(unixHaikuNapiAddon, errcode.toInt(), preg.rawAddress.toString(), errbuf.rawAddress.toString(), errbufSize.toLong().toString()).toULong().toUsize()
 
 public actual fun regfree(preg: MutPtr) {
     wasmLibcUnixHaikuRegfree(unixHaikuNapiAddon, preg.rawAddress.toString())
 }
 
 public actual fun msgctl(msqid: CInt, cmd: CInt, buf: MutPtr): CInt =
-    wasmLibcUnixHaikuMsgctl(unixHaikuNapiAddon, msqid, cmd, buf.rawAddress.toString())
+    wasmLibcUnixHaikuMsgctl(unixHaikuNapiAddon, msqid.toInt(), cmd.toInt(), buf.rawAddress.toString()).toCInt()
 
 public actual fun msgget(key: KeyT, msgflg: CInt): CInt =
-    wasmLibcUnixHaikuMsgget(unixHaikuNapiAddon, key, msgflg)
+    wasmLibcUnixHaikuMsgget(unixHaikuNapiAddon, key, msgflg.toInt()).toCInt()
 
 public actual fun msgrcv(msqid: CInt, msgp: MutPtr, msgsz: SizeT, msgtype: CLong, msgflg: CInt): SsizeT =
-    wasmLibcUnixHaikuMsgrcv(unixHaikuNapiAddon, msqid, msgp.rawAddress.toString(), msgsz.toLong().toString(), msgtype.toString(), msgflg).toLong()
+    wasmLibcUnixHaikuMsgrcv(unixHaikuNapiAddon, msqid.toInt(), msgp.rawAddress.toString(), msgsz.toLong().toString(), msgtype.toLong().toString(), msgflg.toInt()).toLong().toIsize()
 
 public actual fun msgsnd(msqid: CInt, msgp: ConstPtr, msgsz: SizeT, msgflg: CInt): CInt =
-    wasmLibcUnixHaikuMsgsnd(unixHaikuNapiAddon, msqid, msgp.rawAddress.toString(), msgsz.toLong().toString(), msgflg)
+    wasmLibcUnixHaikuMsgsnd(unixHaikuNapiAddon, msqid.toInt(), msgp.rawAddress.toString(), msgsz.toLong().toString(), msgflg.toInt()).toCInt()
 
 public actual fun semget(key: KeyT, nsems: CInt, semflg: CInt): CInt =
-    wasmLibcUnixHaikuSemget(unixHaikuNapiAddon, key, nsems, semflg)
+    wasmLibcUnixHaikuSemget(unixHaikuNapiAddon, key, nsems.toInt(), semflg.toInt()).toCInt()
 
 public actual fun semctl(semid: CInt, semnum: CInt, cmd: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcUnixHaikuSemctl(unixHaikuNapiAddon, semid, semnum, cmd, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcUnixHaikuSemctl(unixHaikuNapiAddon, semid.toInt(), semnum.toInt(), cmd.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun semop(semid: CInt, sops: MutPtr, nsops: SizeT): CInt =
-    wasmLibcUnixHaikuSemop(unixHaikuNapiAddon, semid, sops.rawAddress.toString(), nsops.toLong().toString())
+    wasmLibcUnixHaikuSemop(unixHaikuNapiAddon, semid.toInt(), sops.rawAddress.toString(), nsops.toLong().toString()).toCInt()
 
 public actual fun ftok(pathname: ConstPtr, projId: CInt): KeyT =
-    wasmLibcUnixHaikuFtok(unixHaikuNapiAddon, pathname.rawAddress.toString(), projId)
+    wasmLibcUnixHaikuFtok(unixHaikuNapiAddon, pathname.rawAddress.toString(), projId.toInt())
 
 public actual fun memrchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(wasmLibcUnixHaikuMemrchr(unixHaikuNapiAddon, cx.rawAddress.toString(), c, n.toLong().toString()).toLong())
+    MutPtr(wasmLibcUnixHaikuMemrchr(unixHaikuNapiAddon, cx.rawAddress.toString(), c.toInt(), n.toLong().toString()).toLong())
 
 public actual fun lsearch(key: ConstPtr, base: MutPtr, nelp: MutPtr, width: SizeT, compar: CFnPtr?): MutPtr =
     MutPtr(wasmLibcUnixHaikuLsearch(unixHaikuNapiAddon, key.rawAddress.toString(), base.rawAddress.toString(), nelp.rawAddress.toString(), width.toLong().toString(), (compar?.rawAddress ?: 0L).toString()).toLong())
@@ -990,7 +996,7 @@ public actual fun lfind(key: ConstPtr, base: ConstPtr, nelp: MutPtr, width: Size
     MutPtr(wasmLibcUnixHaikuLfind(unixHaikuNapiAddon, key.rawAddress.toString(), base.rawAddress.toString(), nelp.rawAddress.toString(), width.toLong().toString(), (compar?.rawAddress ?: 0L).toString()).toLong())
 
 public actual fun hcreate(nelt: SizeT): CInt =
-    wasmLibcUnixHaikuHcreate(unixHaikuNapiAddon, nelt.toLong().toString())
+    wasmLibcUnixHaikuHcreate(unixHaikuNapiAddon, nelt.toLong().toString()).toCInt()
 
 public actual fun hdestroy() {
     wasmLibcUnixHaikuHdestroy(unixHaikuNapiAddon)
@@ -1004,7 +1010,7 @@ public actual fun hsearch(entry: Entry, action: Action): MutPtr {
     try {
         entryAddr = kmAlloc(entrySize, entryAlign)
         entryLayout.writeNative(entryAddr, entry)
-        val kmResult = MutPtr(wasmLibcUnixHaikuHsearch(unixHaikuNapiAddon, entryAddr.toString(), action).toLong())
+        val kmResult = MutPtr(wasmLibcUnixHaikuHsearch(unixHaikuNapiAddon, entryAddr.toString(), action.toInt()).toLong())
         return kmResult
     } finally {
         if (entryAddr != 0L) kmDealloc(entryAddr, entrySize, entryAlign)
@@ -1012,25 +1018,25 @@ public actual fun hsearch(entry: Entry, action: Action): MutPtr {
 }
 
 public actual fun drand48(): CDouble =
-    wasmLibcUnixHaikuDrand48(unixHaikuNapiAddon)
+    wasmLibcUnixHaikuDrand48(unixHaikuNapiAddon).toCDouble()
 
 public actual fun erand48(xseed: MutPtr): CDouble =
-    wasmLibcUnixHaikuErand48(unixHaikuNapiAddon, xseed.rawAddress.toString())
+    wasmLibcUnixHaikuErand48(unixHaikuNapiAddon, xseed.rawAddress.toString()).toCDouble()
 
 public actual fun lrand48(): CLong =
-    wasmLibcUnixHaikuLrand48(unixHaikuNapiAddon).toLong()
+    wasmLibcUnixHaikuLrand48(unixHaikuNapiAddon).toLong().toCLong()
 
 public actual fun nrand48(xseed: MutPtr): CLong =
-    wasmLibcUnixHaikuNrand48(unixHaikuNapiAddon, xseed.rawAddress.toString()).toLong()
+    wasmLibcUnixHaikuNrand48(unixHaikuNapiAddon, xseed.rawAddress.toString()).toLong().toCLong()
 
 public actual fun mrand48(): CLong =
-    wasmLibcUnixHaikuMrand48(unixHaikuNapiAddon).toLong()
+    wasmLibcUnixHaikuMrand48(unixHaikuNapiAddon).toLong().toCLong()
 
 public actual fun jrand48(xseed: MutPtr): CLong =
-    wasmLibcUnixHaikuJrand48(unixHaikuNapiAddon, xseed.rawAddress.toString()).toLong()
+    wasmLibcUnixHaikuJrand48(unixHaikuNapiAddon, xseed.rawAddress.toString()).toLong().toCLong()
 
 public actual fun srand48(seed: CLong) {
-    wasmLibcUnixHaikuSrand48(unixHaikuNapiAddon, seed.toString())
+    wasmLibcUnixHaikuSrand48(unixHaikuNapiAddon, seed.toLong().toString())
 }
 
 public actual fun seed48(xseed: MutPtr): MutPtr =
@@ -1041,7 +1047,7 @@ public actual fun lcong48(p: MutPtr) {
 }
 
 public actual fun clearenv(): CInt =
-    wasmLibcUnixHaikuClearenv(unixHaikuNapiAddon)
+    wasmLibcUnixHaikuClearenv(unixHaikuNapiAddon).toCInt()
 
 public actual fun ctermid(s: MutPtr): MutPtr =
     MutPtr(wasmLibcUnixHaikuCtermid(unixHaikuNapiAddon, s.rawAddress.toString()).toLong())
@@ -1051,85 +1057,85 @@ public actual fun sync() {
 }
 
 public actual fun getpagesize(): CInt =
-    wasmLibcUnixHaikuGetpagesize(unixHaikuNapiAddon)
+    wasmLibcUnixHaikuGetpagesize(unixHaikuNapiAddon).toCInt()
 
 public actual fun brk(addr: MutPtr): CInt =
-    wasmLibcUnixHaikuBrk(unixHaikuNapiAddon, addr.rawAddress.toString())
+    wasmLibcUnixHaikuBrk(unixHaikuNapiAddon, addr.rawAddress.toString()).toCInt()
 
 public actual fun sbrk(increment: IntptrT): MutPtr =
-    MutPtr(wasmLibcUnixHaikuSbrk(unixHaikuNapiAddon, increment.toString()).toLong())
+    MutPtr(wasmLibcUnixHaikuSbrk(unixHaikuNapiAddon, increment.toLong().toString()).toLong())
 
 public actual fun posixSpawn(pid: MutPtr, path: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcUnixHaikuPosixSpawn(unixHaikuNapiAddon, pid.rawAddress.toString(), path.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString())
+    wasmLibcUnixHaikuPosixSpawn(unixHaikuNapiAddon, pid.rawAddress.toString(), path.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnp(pid: MutPtr, file: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcUnixHaikuPosixSpawnp(unixHaikuNapiAddon, pid.rawAddress.toString(), file.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString())
+    wasmLibcUnixHaikuPosixSpawnp(unixHaikuNapiAddon, pid.rawAddress.toString(), file.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnFileActionsInit(fileActions: MutPtr): CInt =
-    wasmLibcUnixHaikuPosixSpawnFileActionsInit(unixHaikuNapiAddon, fileActions.rawAddress.toString())
+    wasmLibcUnixHaikuPosixSpawnFileActionsInit(unixHaikuNapiAddon, fileActions.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnFileActionsDestroy(fileActions: MutPtr): CInt =
-    wasmLibcUnixHaikuPosixSpawnFileActionsDestroy(unixHaikuNapiAddon, fileActions.rawAddress.toString())
+    wasmLibcUnixHaikuPosixSpawnFileActionsDestroy(unixHaikuNapiAddon, fileActions.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnFileActionsAddopen(fileActions: MutPtr, fildes: CInt, path: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    wasmLibcUnixHaikuPosixSpawnFileActionsAddopen(unixHaikuNapiAddon, fileActions.rawAddress.toString(), fildes, path.rawAddress.toString(), oflag, mode.toInt())
+    wasmLibcUnixHaikuPosixSpawnFileActionsAddopen(unixHaikuNapiAddon, fileActions.rawAddress.toString(), fildes.toInt(), path.rawAddress.toString(), oflag.toInt(), mode.toInt()).toCInt()
 
 public actual fun posixSpawnFileActionsAddclose(fileActions: MutPtr, fildes: CInt): CInt =
-    wasmLibcUnixHaikuPosixSpawnFileActionsAddclose(unixHaikuNapiAddon, fileActions.rawAddress.toString(), fildes)
+    wasmLibcUnixHaikuPosixSpawnFileActionsAddclose(unixHaikuNapiAddon, fileActions.rawAddress.toString(), fildes.toInt()).toCInt()
 
 public actual fun posixSpawnFileActionsAdddup2(fileActions: MutPtr, fildes: CInt, newfildes: CInt): CInt =
-    wasmLibcUnixHaikuPosixSpawnFileActionsAdddup2(unixHaikuNapiAddon, fileActions.rawAddress.toString(), fildes, newfildes)
+    wasmLibcUnixHaikuPosixSpawnFileActionsAdddup2(unixHaikuNapiAddon, fileActions.rawAddress.toString(), fildes.toInt(), newfildes.toInt()).toCInt()
 
 public actual fun posixSpawnattrInit(attr: MutPtr): CInt =
-    wasmLibcUnixHaikuPosixSpawnattrInit(unixHaikuNapiAddon, attr.rawAddress.toString())
+    wasmLibcUnixHaikuPosixSpawnattrInit(unixHaikuNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrDestroy(attr: MutPtr): CInt =
-    wasmLibcUnixHaikuPosixSpawnattrDestroy(unixHaikuNapiAddon, attr.rawAddress.toString())
+    wasmLibcUnixHaikuPosixSpawnattrDestroy(unixHaikuNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrGetflags(attr: ConstPtr, flags: MutPtr): CInt =
-    wasmLibcUnixHaikuPosixSpawnattrGetflags(unixHaikuNapiAddon, attr.rawAddress.toString(), flags.rawAddress.toString())
+    wasmLibcUnixHaikuPosixSpawnattrGetflags(unixHaikuNapiAddon, attr.rawAddress.toString(), flags.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrSetflags(attr: MutPtr, flags: CShort): CInt =
-    wasmLibcUnixHaikuPosixSpawnattrSetflags(unixHaikuNapiAddon, attr.rawAddress.toString(), flags.toInt())
+    wasmLibcUnixHaikuPosixSpawnattrSetflags(unixHaikuNapiAddon, attr.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun posixSpawnattrGetpgroup(attr: ConstPtr, pgroup: MutPtr): CInt =
-    wasmLibcUnixHaikuPosixSpawnattrGetpgroup(unixHaikuNapiAddon, attr.rawAddress.toString(), pgroup.rawAddress.toString())
+    wasmLibcUnixHaikuPosixSpawnattrGetpgroup(unixHaikuNapiAddon, attr.rawAddress.toString(), pgroup.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrSetpgroup(attr: MutPtr, pgroup: PidT): CInt =
-    wasmLibcUnixHaikuPosixSpawnattrSetpgroup(unixHaikuNapiAddon, attr.rawAddress.toString(), pgroup)
+    wasmLibcUnixHaikuPosixSpawnattrSetpgroup(unixHaikuNapiAddon, attr.rawAddress.toString(), pgroup).toCInt()
 
 public actual fun posixSpawnattrGetsigdefault(attr: ConstPtr, sigdefault: MutPtr): CInt =
-    wasmLibcUnixHaikuPosixSpawnattrGetsigdefault(unixHaikuNapiAddon, attr.rawAddress.toString(), sigdefault.rawAddress.toString())
+    wasmLibcUnixHaikuPosixSpawnattrGetsigdefault(unixHaikuNapiAddon, attr.rawAddress.toString(), sigdefault.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrSetsigdefault(attr: MutPtr, sigdefault: ConstPtr): CInt =
-    wasmLibcUnixHaikuPosixSpawnattrSetsigdefault(unixHaikuNapiAddon, attr.rawAddress.toString(), sigdefault.rawAddress.toString())
+    wasmLibcUnixHaikuPosixSpawnattrSetsigdefault(unixHaikuNapiAddon, attr.rawAddress.toString(), sigdefault.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrGetsigmask(attr: ConstPtr, sigmask: MutPtr): CInt =
-    wasmLibcUnixHaikuPosixSpawnattrGetsigmask(unixHaikuNapiAddon, attr.rawAddress.toString(), sigmask.rawAddress.toString())
+    wasmLibcUnixHaikuPosixSpawnattrGetsigmask(unixHaikuNapiAddon, attr.rawAddress.toString(), sigmask.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrSetsigmask(attr: MutPtr, sigmask: ConstPtr): CInt =
-    wasmLibcUnixHaikuPosixSpawnattrSetsigmask(unixHaikuNapiAddon, attr.rawAddress.toString(), sigmask.rawAddress.toString())
+    wasmLibcUnixHaikuPosixSpawnattrSetsigmask(unixHaikuNapiAddon, attr.rawAddress.toString(), sigmask.rawAddress.toString()).toCInt()
 
 public actual fun getoptLong(argc: CInt, argv: ConstPtr, optstring: ConstPtr, longopts: ConstPtr, longindex: MutPtr): CInt =
-    wasmLibcUnixHaikuGetoptLong(unixHaikuNapiAddon, argc, argv.rawAddress.toString(), optstring.rawAddress.toString(), longopts.rawAddress.toString(), longindex.rawAddress.toString())
+    wasmLibcUnixHaikuGetoptLong(unixHaikuNapiAddon, argc.toInt(), argv.rawAddress.toString(), optstring.rawAddress.toString(), longopts.rawAddress.toString(), longindex.rawAddress.toString()).toCInt()
 
 public actual fun strcasecmpL(string1: ConstPtr, string2: ConstPtr, locale: LocaleT): CInt =
-    wasmLibcUnixHaikuStrcasecmpL(unixHaikuNapiAddon, string1.rawAddress.toString(), string2.rawAddress.toString(), locale.rawAddress.toString())
+    wasmLibcUnixHaikuStrcasecmpL(unixHaikuNapiAddon, string1.rawAddress.toString(), string2.rawAddress.toString(), locale.rawAddress.toString()).toCInt()
 
 public actual fun strncasecmpL(string1: ConstPtr, string2: ConstPtr, length: SizeT, locale: LocaleT): CInt =
-    wasmLibcUnixHaikuStrncasecmpL(unixHaikuNapiAddon, string1.rawAddress.toString(), string2.rawAddress.toString(), length.toLong().toString(), locale.rawAddress.toString())
+    wasmLibcUnixHaikuStrncasecmpL(unixHaikuNapiAddon, string1.rawAddress.toString(), string2.rawAddress.toString(), length.toLong().toString(), locale.rawAddress.toString()).toCInt()
 
 public actual fun getentropy(buf: MutPtr, buflen: SizeT): CInt =
-    wasmLibcUnixHaikuGetentropy(unixHaikuNapiAddon, buf.rawAddress.toString(), buflen.toLong().toString())
+    wasmLibcUnixHaikuGetentropy(unixHaikuNapiAddon, buf.rawAddress.toString(), buflen.toLong().toString()).toCInt()
 
 public actual fun memmem(source: ConstPtr, sourceLength: SizeT, search: ConstPtr, searchLength: SizeT): MutPtr =
     MutPtr(wasmLibcUnixHaikuMemmem(unixHaikuNapiAddon, source.rawAddress.toString(), sourceLength.toLong().toString(), search.rawAddress.toString(), searchLength.toLong().toString()).toLong())
 
 public actual fun pthreadGetattrNp(thread: PthreadT, attr: MutPtr): CInt =
-    wasmLibcUnixHaikuPthreadGetattrNp(unixHaikuNapiAddon, thread.toLong().toString(), attr.rawAddress.toString())
+    wasmLibcUnixHaikuPthreadGetattrNp(unixHaikuNapiAddon, thread.toLong().toString(), attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadGetnameNp(thread: PthreadT, buffer: MutPtr, length: SizeT): CInt =
-    wasmLibcUnixHaikuPthreadGetnameNp(unixHaikuNapiAddon, thread.toLong().toString(), buffer.rawAddress.toString(), length.toLong().toString())
+    wasmLibcUnixHaikuPthreadGetnameNp(unixHaikuNapiAddon, thread.toLong().toString(), buffer.rawAddress.toString(), length.toLong().toString()).toCInt()
 
 public actual fun pthreadSetnameNp(thread: PthreadT, name: ConstPtr): CInt =
-    wasmLibcUnixHaikuPthreadSetnameNp(unixHaikuNapiAddon, thread.toLong().toString(), name.rawAddress.toString())
+    wasmLibcUnixHaikuPthreadSetnameNp(unixHaikuNapiAddon, thread.toLong().toString(), name.rawAddress.toString()).toCInt()

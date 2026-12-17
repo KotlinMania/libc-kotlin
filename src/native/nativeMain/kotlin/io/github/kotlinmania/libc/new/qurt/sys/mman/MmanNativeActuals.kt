@@ -13,6 +13,7 @@ import io.github.kotlinmania.libc.new.qurt.sys.mman.cinterop.libcNewQurtSysMmanM
 import io.github.kotlinmania.libc.new.qurt.sys.mman.cinterop.libcNewQurtSysMmanMunlock
 import io.github.kotlinmania.libc.new.qurt.sys.mman.cinterop.libcNewQurtSysMmanMunlockall
 import io.github.kotlinmania.libc.new.qurt.sys.mman.cinterop.libcNewQurtSysMmanMunmap
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
@@ -21,25 +22,25 @@ import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
 public actual fun mmap(addr: MutPtr, len: SizeT, prot: CInt, flags: CInt, fd: CInt, offset: OffT): MutPtr =
-    MutPtr(libcNewQurtSysMmanMmap(addr.rawAddress.toCPointer<ByteVar>(), len, prot, flags, fd, offset)?.toLong() ?: 0L)
+    MutPtr(libcNewQurtSysMmanMmap(addr.rawAddress.toCPointer<ByteVar>(), len.toULong(), prot.toInt(), flags.toInt(), fd.toInt(), offset.toLong())?.toLong() ?: 0L)
 
 public actual fun munmap(addr: MutPtr, len: SizeT): CInt =
-    libcNewQurtSysMmanMunmap(addr.rawAddress.toCPointer<ByteVar>(), len)
+    libcNewQurtSysMmanMunmap(addr.rawAddress.toCPointer<ByteVar>(), len.toULong()).toCInt()
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    libcNewQurtSysMmanMprotect(addr.rawAddress.toCPointer<ByteVar>(), len, prot)
+    libcNewQurtSysMmanMprotect(addr.rawAddress.toCPointer<ByteVar>(), len.toULong(), prot.toInt()).toCInt()
 
 public actual fun mlock(addr: ConstPtr, len: SizeT): CInt =
-    libcNewQurtSysMmanMlock(addr.rawAddress.toCPointer<ByteVar>(), len)
+    libcNewQurtSysMmanMlock(addr.rawAddress.toCPointer<ByteVar>(), len.toULong()).toCInt()
 
 public actual fun munlock(addr: ConstPtr, len: SizeT): CInt =
-    libcNewQurtSysMmanMunlock(addr.rawAddress.toCPointer<ByteVar>(), len)
+    libcNewQurtSysMmanMunlock(addr.rawAddress.toCPointer<ByteVar>(), len.toULong()).toCInt()
 
 public actual fun mlockall(flags: CInt): CInt =
-    libcNewQurtSysMmanMlockall(flags)
+    libcNewQurtSysMmanMlockall(flags.toInt()).toCInt()
 
 public actual fun munlockall(): CInt =
-    libcNewQurtSysMmanMunlockall()
+    libcNewQurtSysMmanMunlockall().toCInt()
 
 public actual fun msync(addr: MutPtr, len: SizeT, flags: CInt): CInt =
-    libcNewQurtSysMmanMsync(addr.rawAddress.toCPointer<ByteVar>(), len, flags)
+    libcNewQurtSysMmanMsync(addr.rawAddress.toCPointer<ByteVar>(), len.toULong(), flags.toInt()).toCInt()

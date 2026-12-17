@@ -33,15 +33,18 @@ import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuBsdStrsep
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuBsdStrtonum
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuBsdWait4
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLonglong
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
 public actual fun daemon(nochdir: CInt, noclose: CInt): CInt =
-    libcUnixHaikuBsdDaemon(nochdir, noclose)
+    libcUnixHaikuBsdDaemon(nochdir.toInt(), noclose.toInt()).toCInt()
 
 public actual fun getprogname(): ConstPtr =
     ConstPtr(libcUnixHaikuBsdGetprogname()?.toLong() ?: 0L)
@@ -57,20 +60,20 @@ public actual fun arc4randomUniform(upperBound: UInt): UInt =
     libcUnixHaikuBsdArc4randomUniform(upperBound)
 
 public actual fun arc4randomBuf(buf: MutPtr, n: SizeT) {
-    libcUnixHaikuBsdArc4randomBuf(buf.rawAddress.toCPointer<ByteVar>(), n)
+    libcUnixHaikuBsdArc4randomBuf(buf.rawAddress.toCPointer<ByteVar>(), n.toULong())
 }
 
 public actual fun mkstemps(template: MutPtr, suffixlen: CInt): CInt =
-    libcUnixHaikuBsdMkstemps(template.rawAddress.toCPointer<ByteVar>(), suffixlen)
+    libcUnixHaikuBsdMkstemps(template.rawAddress.toCPointer<ByteVar>(), suffixlen.toInt()).toCInt()
 
 public actual fun strtonum(nptr: ConstPtr, minval: CLonglong, maxval: CLonglong, errstr: MutPtr): CLonglong =
-    libcUnixHaikuBsdStrtonum(nptr.rawAddress.toCPointer<ByteVar>(), minval, maxval, errstr.rawAddress.toCPointer<ByteVar>())
+    libcUnixHaikuBsdStrtonum(nptr.rawAddress.toCPointer<ByteVar>(), minval.toLong(), maxval.toLong(), errstr.rawAddress.toCPointer<ByteVar>()).toCLonglong()
 
 public actual fun openpty(amaster: MutPtr, aslave: MutPtr, name: MutPtr, termp: MutPtr, winp: MutPtr): CInt =
-    libcUnixHaikuBsdOpenpty(amaster.rawAddress.toCPointer<ByteVar>(), aslave.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), termp.rawAddress.toCPointer<ByteVar>(), winp.rawAddress.toCPointer<ByteVar>())
+    libcUnixHaikuBsdOpenpty(amaster.rawAddress.toCPointer<ByteVar>(), aslave.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), termp.rawAddress.toCPointer<ByteVar>(), winp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun loginTty(fd: CInt): CInt =
-    libcUnixHaikuBsdLoginTty(fd)
+    libcUnixHaikuBsdLoginTty(fd.toInt()).toCInt()
 
 public actual fun forkpty(amaster: MutPtr, name: MutPtr, termp: MutPtr, winp: MutPtr): PidT =
     libcUnixHaikuBsdForkpty(amaster.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), termp.rawAddress.toCPointer<ByteVar>(), winp.rawAddress.toCPointer<ByteVar>())
@@ -79,39 +82,39 @@ public actual fun strsep(string: MutPtr, delimiters: ConstPtr): MutPtr =
     MutPtr(libcUnixHaikuBsdStrsep(string.rawAddress.toCPointer<ByteVar>(), delimiters.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun explicitBzero(buf: MutPtr, len: SizeT) {
-    libcUnixHaikuBsdExplicitBzero(buf.rawAddress.toCPointer<ByteVar>(), len)
+    libcUnixHaikuBsdExplicitBzero(buf.rawAddress.toCPointer<ByteVar>(), len.toULong())
 }
 
 public actual fun slInit(): MutPtr =
     MutPtr(libcUnixHaikuBsdSlInit()?.toLong() ?: 0L)
 
 public actual fun slAdd(sl: MutPtr, n: MutPtr): CInt =
-    libcUnixHaikuBsdSlAdd(sl.rawAddress.toCPointer<ByteVar>(), n.rawAddress.toCPointer<ByteVar>())
+    libcUnixHaikuBsdSlAdd(sl.rawAddress.toCPointer<ByteVar>(), n.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun slFree(sl: MutPtr, i: CInt) {
-    libcUnixHaikuBsdSlFree(sl.rawAddress.toCPointer<ByteVar>(), i)
+    libcUnixHaikuBsdSlFree(sl.rawAddress.toCPointer<ByteVar>(), i.toInt())
 }
 
 public actual fun slFind(sl: MutPtr, n: MutPtr): MutPtr =
     MutPtr(libcUnixHaikuBsdSlFind(sl.rawAddress.toCPointer<ByteVar>(), n.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun kqueue(): CInt =
-    libcUnixHaikuBsdKqueue()
+    libcUnixHaikuBsdKqueue().toCInt()
 
 public actual fun kevent(kq: CInt, changelist: ConstPtr, nchanges: CInt, eventlist: MutPtr, nevents: CInt, timeout: ConstPtr): CInt =
-    libcUnixHaikuBsdKevent(kq, changelist.rawAddress.toCPointer<ByteVar>(), nchanges, eventlist.rawAddress.toCPointer<ByteVar>(), nevents, timeout.rawAddress.toCPointer<ByteVar>())
+    libcUnixHaikuBsdKevent(kq.toInt(), changelist.rawAddress.toCPointer<ByteVar>(), nchanges.toInt(), eventlist.rawAddress.toCPointer<ByteVar>(), nevents.toInt(), timeout.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
-    libcUnixHaikuBsdDlIteratePhdr((callback?.rawAddress ?: 0L).toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>())
+    libcUnixHaikuBsdDlIteratePhdr((callback?.rawAddress ?: 0L).toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun lutimes(file: ConstPtr, times: ConstPtr): CInt =
-    libcUnixHaikuBsdLutimes(file.rawAddress.toCPointer<ByteVar>(), times.rawAddress.toCPointer<ByteVar>())
+    libcUnixHaikuBsdLutimes(file.rawAddress.toCPointer<ByteVar>(), times.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun preadv(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    libcUnixHaikuBsdPreadv(fd, iov.rawAddress.toCPointer<ByteVar>(), iovcnt, offset)
+    libcUnixHaikuBsdPreadv(fd.toInt(), iov.rawAddress.toCPointer<ByteVar>(), iovcnt.toInt(), offset).toIsize()
 
 public actual fun pwritev(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    libcUnixHaikuBsdPwritev(fd, iov.rawAddress.toCPointer<ByteVar>(), iovcnt, offset)
+    libcUnixHaikuBsdPwritev(fd.toInt(), iov.rawAddress.toCPointer<ByteVar>(), iovcnt.toInt(), offset).toIsize()
 
 public actual fun wait4(pid: PidT, status: MutPtr, options: CInt, rusage: MutPtr): PidT =
-    libcUnixHaikuBsdWait4(pid, status.rawAddress.toCPointer<ByteVar>(), options, rusage.rawAddress.toCPointer<ByteVar>())
+    libcUnixHaikuBsdWait4(pid, status.rawAddress.toCPointer<ByteVar>(), options.toInt(), rusage.rawAddress.toCPointer<ByteVar>())

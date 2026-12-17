@@ -11,13 +11,20 @@ import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
 import io.github.kotlinmania.libc.solid.aarch64.WcharT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLonglong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlonglong
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
 import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toUsize
 
-@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
+@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} try { var nested = req('@kotlinmania/libc-native-bindings/node-libc/index.js'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = nested; return nested; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
 private external fun loadSolidNapiAddon(): JsAny?
 
 private val solidNapiAddon: JsAny? = loadSolidNapiAddon()
@@ -935,27 +942,27 @@ public actual var OPTARG: MutPtr
     }
 
 public actual var OPTERR: CInt
-    get() = wasmLibcSolidGetOPTERR(solidNapiAddon)
+    get() = wasmLibcSolidGetOPTERR(solidNapiAddon).toCInt()
     set(value) {
-        wasmLibcSolidSetOPTERR(solidNapiAddon, value)
+        wasmLibcSolidSetOPTERR(solidNapiAddon, value.toInt())
     }
 
 public actual var OPTIND: CInt
-    get() = wasmLibcSolidGetOPTIND(solidNapiAddon)
+    get() = wasmLibcSolidGetOPTIND(solidNapiAddon).toCInt()
     set(value) {
-        wasmLibcSolidSetOPTIND(solidNapiAddon, value)
+        wasmLibcSolidSetOPTIND(solidNapiAddon, value.toInt())
     }
 
 public actual var OPTOPT: CInt
-    get() = wasmLibcSolidGetOPTOPT(solidNapiAddon)
+    get() = wasmLibcSolidGetOPTOPT(solidNapiAddon).toCInt()
     set(value) {
-        wasmLibcSolidSetOPTOPT(solidNapiAddon, value)
+        wasmLibcSolidSetOPTOPT(solidNapiAddon, value.toInt())
     }
 
 public actual var OPTRESET: CInt
-    get() = wasmLibcSolidGetOPTRESET(solidNapiAddon)
+    get() = wasmLibcSolidGetOPTRESET(solidNapiAddon).toCInt()
     set(value) {
-        wasmLibcSolidSetOPTRESET(solidNapiAddon, value)
+        wasmLibcSolidSetOPTRESET(solidNapiAddon, value.toInt())
     }
 
 public actual var SUBOPTARG: MutPtr
@@ -965,277 +972,277 @@ public actual var SUBOPTARG: MutPtr
     }
 
 public actual fun isalnum(c: CInt): CInt =
-    wasmLibcSolidIsalnum(solidNapiAddon, c)
+    wasmLibcSolidIsalnum(solidNapiAddon, c.toInt()).toCInt()
 
 public actual fun isalpha(c: CInt): CInt =
-    wasmLibcSolidIsalpha(solidNapiAddon, c)
+    wasmLibcSolidIsalpha(solidNapiAddon, c.toInt()).toCInt()
 
 public actual fun iscntrl(c: CInt): CInt =
-    wasmLibcSolidIscntrl(solidNapiAddon, c)
+    wasmLibcSolidIscntrl(solidNapiAddon, c.toInt()).toCInt()
 
 public actual fun isdigit(c: CInt): CInt =
-    wasmLibcSolidIsdigit(solidNapiAddon, c)
+    wasmLibcSolidIsdigit(solidNapiAddon, c.toInt()).toCInt()
 
 public actual fun isgraph(c: CInt): CInt =
-    wasmLibcSolidIsgraph(solidNapiAddon, c)
+    wasmLibcSolidIsgraph(solidNapiAddon, c.toInt()).toCInt()
 
 public actual fun islower(c: CInt): CInt =
-    wasmLibcSolidIslower(solidNapiAddon, c)
+    wasmLibcSolidIslower(solidNapiAddon, c.toInt()).toCInt()
 
 public actual fun isprint(c: CInt): CInt =
-    wasmLibcSolidIsprint(solidNapiAddon, c)
+    wasmLibcSolidIsprint(solidNapiAddon, c.toInt()).toCInt()
 
 public actual fun ispunct(c: CInt): CInt =
-    wasmLibcSolidIspunct(solidNapiAddon, c)
+    wasmLibcSolidIspunct(solidNapiAddon, c.toInt()).toCInt()
 
 public actual fun isspace(c: CInt): CInt =
-    wasmLibcSolidIsspace(solidNapiAddon, c)
+    wasmLibcSolidIsspace(solidNapiAddon, c.toInt()).toCInt()
 
 public actual fun isupper(c: CInt): CInt =
-    wasmLibcSolidIsupper(solidNapiAddon, c)
+    wasmLibcSolidIsupper(solidNapiAddon, c.toInt()).toCInt()
 
 public actual fun isxdigit(c: CInt): CInt =
-    wasmLibcSolidIsxdigit(solidNapiAddon, c)
+    wasmLibcSolidIsxdigit(solidNapiAddon, c.toInt()).toCInt()
 
 public actual fun isblank(c: CInt): CInt =
-    wasmLibcSolidIsblank(solidNapiAddon, c)
+    wasmLibcSolidIsblank(solidNapiAddon, c.toInt()).toCInt()
 
 public actual fun tolower(c: CInt): CInt =
-    wasmLibcSolidTolower(solidNapiAddon, c)
+    wasmLibcSolidTolower(solidNapiAddon, c.toInt()).toCInt()
 
 public actual fun toupper(c: CInt): CInt =
-    wasmLibcSolidToupper(solidNapiAddon, c)
+    wasmLibcSolidToupper(solidNapiAddon, c.toInt()).toCInt()
 
 public actual fun getStdioFile(fileno: CInt): MutPtr =
-    MutPtr(wasmLibcSolidGetStdioFile(solidNapiAddon, fileno).toLong())
+    MutPtr(wasmLibcSolidGetStdioFile(solidNapiAddon, fileno.toInt()).toLong())
 
 public actual fun clearerr(arg1: MutPtr) {
     wasmLibcSolidClearerr(solidNapiAddon, arg1.rawAddress.toString())
 }
 
 public actual fun fclose(arg1: MutPtr): CInt =
-    wasmLibcSolidFclose(solidNapiAddon, arg1.rawAddress.toString())
+    wasmLibcSolidFclose(solidNapiAddon, arg1.rawAddress.toString()).toCInt()
 
 public actual fun feof(arg1: MutPtr): CInt =
-    wasmLibcSolidFeof(solidNapiAddon, arg1.rawAddress.toString())
+    wasmLibcSolidFeof(solidNapiAddon, arg1.rawAddress.toString()).toCInt()
 
 public actual fun ferror(arg1: MutPtr): CInt =
-    wasmLibcSolidFerror(solidNapiAddon, arg1.rawAddress.toString())
+    wasmLibcSolidFerror(solidNapiAddon, arg1.rawAddress.toString()).toCInt()
 
 public actual fun fflush(arg1: MutPtr): CInt =
-    wasmLibcSolidFflush(solidNapiAddon, arg1.rawAddress.toString())
+    wasmLibcSolidFflush(solidNapiAddon, arg1.rawAddress.toString()).toCInt()
 
 public actual fun fgetc(arg1: MutPtr): CInt =
-    wasmLibcSolidFgetc(solidNapiAddon, arg1.rawAddress.toString())
+    wasmLibcSolidFgetc(solidNapiAddon, arg1.rawAddress.toString()).toCInt()
 
 public actual fun fgets(arg1: MutPtr, arg2: CInt, arg3: MutPtr): MutPtr =
-    MutPtr(wasmLibcSolidFgets(solidNapiAddon, arg1.rawAddress.toString(), arg2, arg3.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcSolidFgets(solidNapiAddon, arg1.rawAddress.toString(), arg2.toInt(), arg3.rawAddress.toString()).toLong())
 
 public actual fun fopen(arg1: ConstPtr, arg2: ConstPtr): MutPtr =
     MutPtr(wasmLibcSolidFopen(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toLong())
 
 public actual fun fprintf(arg1: MutPtr, arg2: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcSolidFprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcSolidFprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun fputc(arg1: CInt, arg2: MutPtr): CInt =
-    wasmLibcSolidFputc(solidNapiAddon, arg1, arg2.rawAddress.toString())
+    wasmLibcSolidFputc(solidNapiAddon, arg1.toInt(), arg2.rawAddress.toString()).toCInt()
 
 public actual fun fputs(arg1: ConstPtr, arg2: MutPtr): CInt =
-    wasmLibcSolidFputs(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString())
+    wasmLibcSolidFputs(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toCInt()
 
 public actual fun fread(arg1: MutPtr, arg2: SizeT, arg3: SizeT, arg4: MutPtr): SizeT =
-    wasmLibcSolidFread(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString(), arg3.toLong().toString(), arg4.rawAddress.toString()).toULong()
+    wasmLibcSolidFread(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString(), arg3.toLong().toString(), arg4.rawAddress.toString()).toULong().toUsize()
 
 public actual fun freopen(arg1: ConstPtr, arg2: ConstPtr, arg3: MutPtr): MutPtr =
     MutPtr(wasmLibcSolidFreopen(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.rawAddress.toString()).toLong())
 
 public actual fun fscanf(arg1: MutPtr, arg2: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcSolidFscanf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcSolidFscanf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun fseek(arg1: MutPtr, arg2: CLong, arg3: CInt): CInt =
-    wasmLibcSolidFseek(solidNapiAddon, arg1.rawAddress.toString(), arg2.toString(), arg3)
+    wasmLibcSolidFseek(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString(), arg3.toInt()).toCInt()
 
 public actual fun ftell(arg1: MutPtr): CLong =
-    wasmLibcSolidFtell(solidNapiAddon, arg1.rawAddress.toString()).toLong()
+    wasmLibcSolidFtell(solidNapiAddon, arg1.rawAddress.toString()).toLong().toCLong()
 
 public actual fun fwrite(arg1: ConstPtr, arg2: SizeT, arg3: SizeT, arg4: MutPtr): SizeT =
-    wasmLibcSolidFwrite(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString(), arg3.toLong().toString(), arg4.rawAddress.toString()).toULong()
+    wasmLibcSolidFwrite(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString(), arg3.toLong().toString(), arg4.rawAddress.toString()).toULong().toUsize()
 
 public actual fun getc(arg1: MutPtr): CInt =
-    wasmLibcSolidGetc(solidNapiAddon, arg1.rawAddress.toString())
+    wasmLibcSolidGetc(solidNapiAddon, arg1.rawAddress.toString()).toCInt()
 
 public actual fun getchar(): CInt =
-    wasmLibcSolidGetchar(solidNapiAddon)
+    wasmLibcSolidGetchar(solidNapiAddon).toCInt()
 
 public actual fun perror(arg1: ConstPtr) {
     wasmLibcSolidPerror(solidNapiAddon, arg1.rawAddress.toString())
 }
 
 public actual fun printf(arg1: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcSolidPrintf(solidNapiAddon, arg1.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcSolidPrintf(solidNapiAddon, arg1.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun putc(arg1: CInt, arg2: MutPtr): CInt =
-    wasmLibcSolidPutc(solidNapiAddon, arg1, arg2.rawAddress.toString())
+    wasmLibcSolidPutc(solidNapiAddon, arg1.toInt(), arg2.rawAddress.toString()).toCInt()
 
 public actual fun putchar(arg1: CInt): CInt =
-    wasmLibcSolidPutchar(solidNapiAddon, arg1)
+    wasmLibcSolidPutchar(solidNapiAddon, arg1.toInt()).toCInt()
 
 public actual fun puts(arg1: ConstPtr): CInt =
-    wasmLibcSolidPuts(solidNapiAddon, arg1.rawAddress.toString())
+    wasmLibcSolidPuts(solidNapiAddon, arg1.rawAddress.toString()).toCInt()
 
 public actual fun remove(arg1: ConstPtr): CInt =
-    wasmLibcSolidRemove(solidNapiAddon, arg1.rawAddress.toString())
+    wasmLibcSolidRemove(solidNapiAddon, arg1.rawAddress.toString()).toCInt()
 
 public actual fun rewind(arg1: MutPtr) {
     wasmLibcSolidRewind(solidNapiAddon, arg1.rawAddress.toString())
 }
 
 public actual fun scanf(arg1: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcSolidScanf(solidNapiAddon, arg1.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcSolidScanf(solidNapiAddon, arg1.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun setbuf(arg1: MutPtr, arg2: MutPtr) {
     wasmLibcSolidSetbuf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString())
 }
 
 public actual fun setvbuf(arg1: MutPtr, arg2: MutPtr, arg3: CInt, arg4: SizeT): CInt =
-    wasmLibcSolidSetvbuf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3, arg4.toLong().toString())
+    wasmLibcSolidSetvbuf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toInt(), arg4.toLong().toString()).toCInt()
 
 public actual fun sscanf(arg1: ConstPtr, arg2: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcSolidSscanf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcSolidSscanf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun tmpfile(): MutPtr =
     MutPtr(wasmLibcSolidTmpfile(solidNapiAddon).toLong())
 
 public actual fun ungetc(arg1: CInt, arg2: MutPtr): CInt =
-    wasmLibcSolidUngetc(solidNapiAddon, arg1, arg2.rawAddress.toString())
+    wasmLibcSolidUngetc(solidNapiAddon, arg1.toInt(), arg2.rawAddress.toString()).toCInt()
 
 public actual fun vfprintf(arg1: MutPtr, arg2: ConstPtr, arg3: VaList): CInt =
-    wasmLibcSolidVfprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.rawAddress.toString())
+    wasmLibcSolidVfprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.rawAddress.toString()).toCInt()
 
 public actual fun vprintf(arg1: ConstPtr, arg2: VaList): CInt =
-    wasmLibcSolidVprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString())
+    wasmLibcSolidVprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toCInt()
 
 public actual fun gets(arg1: MutPtr): MutPtr =
     MutPtr(wasmLibcSolidGets(solidNapiAddon, arg1.rawAddress.toString()).toLong())
 
 public actual fun sprintf(arg1: MutPtr, arg2: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcSolidSprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcSolidSprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun tmpnam(arg1: ConstPtr): MutPtr =
     MutPtr(wasmLibcSolidTmpnam(solidNapiAddon, arg1.rawAddress.toString()).toLong())
 
 public actual fun vsprintf(arg1: MutPtr, arg2: ConstPtr, arg3: VaList): CInt =
-    wasmLibcSolidVsprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.rawAddress.toString())
+    wasmLibcSolidVsprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.rawAddress.toString()).toCInt()
 
 public actual fun rename(arg1: ConstPtr, arg2: ConstPtr): CInt =
-    wasmLibcSolidRename(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString())
+    wasmLibcSolidRename(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toCInt()
 
 public actual fun asiprintf(arg1: MutPtr, arg2: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcSolidAsiprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcSolidAsiprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun fiprintf(arg1: MutPtr, arg2: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcSolidFiprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcSolidFiprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun fiscanf(arg1: MutPtr, arg2: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcSolidFiscanf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcSolidFiscanf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun iprintf(arg1: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcSolidIprintf(solidNapiAddon, arg1.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcSolidIprintf(solidNapiAddon, arg1.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun iscanf(arg1: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcSolidIscanf(solidNapiAddon, arg1.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcSolidIscanf(solidNapiAddon, arg1.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun siprintf(arg1: MutPtr, arg2: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcSolidSiprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcSolidSiprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun siscanf(arg1: MutPtr, arg2: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcSolidSiscanf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcSolidSiscanf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun sniprintf(arg1: MutPtr, arg2: SizeT, arg3: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcSolidSniprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString(), arg3.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcSolidSniprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString(), arg3.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun vasiprintf(arg1: MutPtr, arg2: ConstPtr, arg3: VaList): CInt =
-    wasmLibcSolidVasiprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.rawAddress.toString())
+    wasmLibcSolidVasiprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.rawAddress.toString()).toCInt()
 
 public actual fun vfiprintf(arg1: MutPtr, arg2: ConstPtr, arg3: VaList): CInt =
-    wasmLibcSolidVfiprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.rawAddress.toString())
+    wasmLibcSolidVfiprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.rawAddress.toString()).toCInt()
 
 public actual fun vfiscanf(arg1: MutPtr, arg2: ConstPtr, arg3: VaList): CInt =
-    wasmLibcSolidVfiscanf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.rawAddress.toString())
+    wasmLibcSolidVfiscanf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.rawAddress.toString()).toCInt()
 
 public actual fun viprintf(arg1: ConstPtr, arg2: VaList): CInt =
-    wasmLibcSolidViprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString())
+    wasmLibcSolidViprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toCInt()
 
 public actual fun viscanf(arg1: ConstPtr, arg2: VaList): CInt =
-    wasmLibcSolidViscanf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString())
+    wasmLibcSolidViscanf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toCInt()
 
 public actual fun vsiprintf(arg1: MutPtr, arg2: ConstPtr, arg3: VaList): CInt =
-    wasmLibcSolidVsiprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.rawAddress.toString())
+    wasmLibcSolidVsiprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.rawAddress.toString()).toCInt()
 
 public actual fun vsiscanf(arg1: ConstPtr, arg2: ConstPtr, arg3: VaList): CInt =
-    wasmLibcSolidVsiscanf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.rawAddress.toString())
+    wasmLibcSolidVsiscanf(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.rawAddress.toString()).toCInt()
 
 public actual fun vsniprintf(arg1: MutPtr, arg2: SizeT, arg3: ConstPtr, arg4: VaList): CInt =
-    wasmLibcSolidVsniprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString(), arg3.rawAddress.toString(), arg4.rawAddress.toString())
+    wasmLibcSolidVsniprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString(), arg3.rawAddress.toString(), arg4.rawAddress.toString()).toCInt()
 
 public actual fun vdiprintf(arg1: CInt, arg2: ConstPtr, arg3: VaList): CInt =
-    wasmLibcSolidVdiprintf(solidNapiAddon, arg1, arg2.rawAddress.toString(), arg3.rawAddress.toString())
+    wasmLibcSolidVdiprintf(solidNapiAddon, arg1.toInt(), arg2.rawAddress.toString(), arg3.rawAddress.toString()).toCInt()
 
 public actual fun diprintf(arg1: CInt, arg2: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcSolidDiprintf(solidNapiAddon, arg1, arg2.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcSolidDiprintf(solidNapiAddon, arg1.toInt(), arg2.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun fgetpos(arg1: MutPtr, arg2: MutPtr): CInt =
-    wasmLibcSolidFgetpos(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString())
+    wasmLibcSolidFgetpos(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toCInt()
 
 public actual fun fsetpos(arg1: MutPtr, arg2: ConstPtr): CInt =
-    wasmLibcSolidFsetpos(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString())
+    wasmLibcSolidFsetpos(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toCInt()
 
 public actual fun fdopen(arg1: CInt, arg2: ConstPtr): MutPtr =
-    MutPtr(wasmLibcSolidFdopen(solidNapiAddon, arg1, arg2.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcSolidFdopen(solidNapiAddon, arg1.toInt(), arg2.rawAddress.toString()).toLong())
 
 public actual fun fileno(arg1: MutPtr): CInt =
-    wasmLibcSolidFileno(solidNapiAddon, arg1.rawAddress.toString())
+    wasmLibcSolidFileno(solidNapiAddon, arg1.rawAddress.toString()).toCInt()
 
 public actual fun flockfile(arg1: MutPtr) {
     wasmLibcSolidFlockfile(solidNapiAddon, arg1.rawAddress.toString())
 }
 
 public actual fun ftrylockfile(arg1: MutPtr): CInt =
-    wasmLibcSolidFtrylockfile(solidNapiAddon, arg1.rawAddress.toString())
+    wasmLibcSolidFtrylockfile(solidNapiAddon, arg1.rawAddress.toString()).toCInt()
 
 public actual fun funlockfile(arg1: MutPtr) {
     wasmLibcSolidFunlockfile(solidNapiAddon, arg1.rawAddress.toString())
 }
 
 public actual fun getcUnlocked(arg1: MutPtr): CInt =
-    wasmLibcSolidGetcUnlocked(solidNapiAddon, arg1.rawAddress.toString())
+    wasmLibcSolidGetcUnlocked(solidNapiAddon, arg1.rawAddress.toString()).toCInt()
 
 public actual fun getcharUnlocked(): CInt =
-    wasmLibcSolidGetcharUnlocked(solidNapiAddon)
+    wasmLibcSolidGetcharUnlocked(solidNapiAddon).toCInt()
 
 public actual fun putcUnlocked(arg1: CInt, arg2: MutPtr): CInt =
-    wasmLibcSolidPutcUnlocked(solidNapiAddon, arg1, arg2.rawAddress.toString())
+    wasmLibcSolidPutcUnlocked(solidNapiAddon, arg1.toInt(), arg2.rawAddress.toString()).toCInt()
 
 public actual fun putcharUnlocked(arg1: CInt): CInt =
-    wasmLibcSolidPutcharUnlocked(solidNapiAddon, arg1)
+    wasmLibcSolidPutcharUnlocked(solidNapiAddon, arg1.toInt()).toCInt()
 
 public actual fun snprintf(arg1: MutPtr, arg2: SizeT, arg3: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcSolidSnprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString(), arg3.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcSolidSnprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString(), arg3.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun vsnprintf(arg1: MutPtr, arg2: SizeT, arg3: ConstPtr, arg4: VaList): CInt =
-    wasmLibcSolidVsnprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString(), arg3.rawAddress.toString(), arg4.rawAddress.toString())
+    wasmLibcSolidVsnprintf(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString(), arg3.rawAddress.toString(), arg4.rawAddress.toString()).toCInt()
 
 public actual fun getw(arg1: MutPtr): CInt =
-    wasmLibcSolidGetw(solidNapiAddon, arg1.rawAddress.toString())
+    wasmLibcSolidGetw(solidNapiAddon, arg1.rawAddress.toString()).toCInt()
 
 public actual fun putw(arg1: CInt, arg2: MutPtr): CInt =
-    wasmLibcSolidPutw(solidNapiAddon, arg1, arg2.rawAddress.toString())
+    wasmLibcSolidPutw(solidNapiAddon, arg1.toInt(), arg2.rawAddress.toString()).toCInt()
 
 public actual fun tempnam(arg1: ConstPtr, arg2: ConstPtr): MutPtr =
     MutPtr(wasmLibcSolidTempnam(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toLong())
 
 public actual fun fseeko(stream: MutPtr, offset: OffT, whence: CInt): CInt =
-    wasmLibcSolidFseeko(solidNapiAddon, stream.rawAddress.toString(), offset.toString(), whence)
+    wasmLibcSolidFseeko(solidNapiAddon, stream.rawAddress.toString(), offset.toString(), whence.toInt()).toCInt()
 
 public actual fun ftello(stream: MutPtr): OffT =
     wasmLibcSolidFtello(solidNapiAddon, stream.rawAddress.toString()).toLong()
@@ -1268,7 +1275,7 @@ public actual fun strtoldL(arg1: ConstPtr, arg2: MutPtr, arg3: LocaleT): Double 
     wasmLibcSolidStrtoldL(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString())
 
 public actual fun exit(arg1: CInt): Nothing {
-    wasmLibcSolidExit(solidNapiAddon, arg1)
+    wasmLibcSolidExit(solidNapiAddon, arg1.toInt())
     kmAbort()
 }
 
@@ -1278,25 +1285,25 @@ public actual fun abort(): Nothing {
 }
 
 public actual fun abs(arg1: CInt): CInt =
-    wasmLibcSolidAbs(solidNapiAddon, arg1)
+    wasmLibcSolidAbs(solidNapiAddon, arg1.toInt()).toCInt()
 
 public actual fun atexit(arg1: CFnPtr?): CInt =
-    wasmLibcSolidAtexit(solidNapiAddon, (arg1?.rawAddress ?: 0L).toString())
+    wasmLibcSolidAtexit(solidNapiAddon, (arg1?.rawAddress ?: 0L).toString()).toCInt()
 
 public actual fun atoi(arg1: ConstPtr): CInt =
-    wasmLibcSolidAtoi(solidNapiAddon, arg1.rawAddress.toString())
+    wasmLibcSolidAtoi(solidNapiAddon, arg1.rawAddress.toString()).toCInt()
 
 public actual fun atol(arg1: ConstPtr): CLong =
-    wasmLibcSolidAtol(solidNapiAddon, arg1.rawAddress.toString()).toLong()
+    wasmLibcSolidAtol(solidNapiAddon, arg1.rawAddress.toString()).toLong().toCLong()
 
 public actual fun itoa(arg1: CInt, arg2: MutPtr, arg3: CInt): MutPtr =
-    MutPtr(wasmLibcSolidItoa(solidNapiAddon, arg1, arg2.rawAddress.toString(), arg3).toLong())
+    MutPtr(wasmLibcSolidItoa(solidNapiAddon, arg1.toInt(), arg2.rawAddress.toString(), arg3.toInt()).toLong())
 
 public actual fun ltoa(arg1: CLong, arg2: MutPtr, arg3: CInt): MutPtr =
-    MutPtr(wasmLibcSolidLtoa(solidNapiAddon, arg1.toString(), arg2.rawAddress.toString(), arg3).toLong())
+    MutPtr(wasmLibcSolidLtoa(solidNapiAddon, arg1.toLong().toString(), arg2.rawAddress.toString(), arg3.toInt()).toLong())
 
 public actual fun ultoa(arg1: CUlong, arg2: MutPtr, arg3: CInt): MutPtr =
-    MutPtr(wasmLibcSolidUltoa(solidNapiAddon, arg1.toLong().toString(), arg2.rawAddress.toString(), arg3).toLong())
+    MutPtr(wasmLibcSolidUltoa(solidNapiAddon, arg1.toLong().toString(), arg2.rawAddress.toString(), arg3.toInt()).toLong())
 
 public actual fun bsearch(arg1: ConstPtr, arg2: ConstPtr, arg3: SizeT, arg4: SizeT, arg5: CFnPtr?): MutPtr =
     MutPtr(wasmLibcSolidBsearch(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString(), arg4.toLong().toString(), (arg5?.rawAddress ?: 0L).toString()).toLong())
@@ -1311,7 +1318,7 @@ public actual fun div(arg1: CInt, arg2: CInt): DivT {
     var kmRetAddr = 0L
     try {
         kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        wasmLibcSolidDiv(solidNapiAddon, arg1, arg2, kmRetAddr.toString())
+        wasmLibcSolidDiv(solidNapiAddon, arg1.toInt(), arg2.toInt(), kmRetAddr.toString())
         return kmRetLayout.readNative(kmRetAddr)
     } finally {
         if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
@@ -1326,7 +1333,7 @@ public actual fun getenv(arg1: ConstPtr): MutPtr =
     MutPtr(wasmLibcSolidGetenv(solidNapiAddon, arg1.rawAddress.toString()).toLong())
 
 public actual fun labs(arg1: CLong): CLong =
-    wasmLibcSolidLabs(solidNapiAddon, arg1.toString()).toLong()
+    wasmLibcSolidLabs(solidNapiAddon, arg1.toLong().toString()).toLong().toCLong()
 
 public actual fun ldiv(arg1: CLong, arg2: CLong): LdivT {
     val kmRetLayout = LdivT.TYPE_LAYOUT
@@ -1335,7 +1342,7 @@ public actual fun ldiv(arg1: CLong, arg2: CLong): LdivT {
     var kmRetAddr = 0L
     try {
         kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        wasmLibcSolidLdiv(solidNapiAddon, arg1.toString(), arg2.toString(), kmRetAddr.toString())
+        wasmLibcSolidLdiv(solidNapiAddon, arg1.toLong().toString(), arg2.toLong().toString(), kmRetAddr.toString())
         return kmRetLayout.readNative(kmRetAddr)
     } finally {
         if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
@@ -1350,7 +1357,7 @@ public actual fun qsort(arg1: MutPtr, arg2: SizeT, arg3: SizeT, arg4: CFnPtr?) {
 }
 
 public actual fun rand(): CInt =
-    wasmLibcSolidRand(solidNapiAddon)
+    wasmLibcSolidRand(solidNapiAddon).toCInt()
 
 public actual fun realloc(arg1: MutPtr, arg2: SizeT): MutPtr =
     MutPtr(wasmLibcSolidRealloc(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString()).toLong())
@@ -1360,63 +1367,63 @@ public actual fun srand(arg1: CUint) {
 }
 
 public actual fun strtol(arg1: ConstPtr, arg2: MutPtr, arg3: CInt): CLong =
-    wasmLibcSolidStrtol(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3).toLong()
+    wasmLibcSolidStrtol(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toInt()).toLong().toCLong()
 
 public actual fun strtoul(arg1: ConstPtr, arg2: MutPtr, arg3: CInt): CUlong =
-    wasmLibcSolidStrtoul(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3).toULong()
+    wasmLibcSolidStrtoul(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toInt()).toULong().toCUlong()
 
 public actual fun mblen(arg1: ConstPtr, arg2: SizeT): CInt =
-    wasmLibcSolidMblen(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString())
+    wasmLibcSolidMblen(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString()).toCInt()
 
 public actual fun mbstowcs(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT): SizeT =
-    wasmLibcSolidMbstowcs(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString()).toULong()
+    wasmLibcSolidMbstowcs(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString()).toULong().toUsize()
 
 public actual fun wctomb(arg1: MutPtr, arg2: WcharT): CInt =
-    wasmLibcSolidWctomb(solidNapiAddon, arg1.rawAddress.toString(), arg2.toInt())
+    wasmLibcSolidWctomb(solidNapiAddon, arg1.rawAddress.toString(), arg2.toInt()).toCInt()
 
 public actual fun mbtowc(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT): CInt =
-    wasmLibcSolidMbtowc(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString())
+    wasmLibcSolidMbtowc(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString()).toCInt()
 
 public actual fun wcstombs(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT): SizeT =
-    wasmLibcSolidWcstombs(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString()).toULong()
+    wasmLibcSolidWcstombs(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString()).toULong().toUsize()
 
 public actual fun randR(arg1: MutPtr): CInt =
-    wasmLibcSolidRandR(solidNapiAddon, arg1.rawAddress.toString())
+    wasmLibcSolidRandR(solidNapiAddon, arg1.rawAddress.toString()).toCInt()
 
 public actual fun jrand48(arg1: MutPtr): CLong =
-    wasmLibcSolidJrand48(solidNapiAddon, arg1.rawAddress.toString()).toLong()
+    wasmLibcSolidJrand48(solidNapiAddon, arg1.rawAddress.toString()).toLong().toCLong()
 
 public actual fun lcong48(arg1: MutPtr) {
     wasmLibcSolidLcong48(solidNapiAddon, arg1.rawAddress.toString())
 }
 
 public actual fun lrand48(): CLong =
-    wasmLibcSolidLrand48(solidNapiAddon).toLong()
+    wasmLibcSolidLrand48(solidNapiAddon).toLong().toCLong()
 
 public actual fun mrand48(): CLong =
-    wasmLibcSolidMrand48(solidNapiAddon).toLong()
+    wasmLibcSolidMrand48(solidNapiAddon).toLong().toCLong()
 
 public actual fun nrand48(arg1: MutPtr): CLong =
-    wasmLibcSolidNrand48(solidNapiAddon, arg1.rawAddress.toString()).toLong()
+    wasmLibcSolidNrand48(solidNapiAddon, arg1.rawAddress.toString()).toLong().toCLong()
 
 public actual fun seed48(arg1: MutPtr): MutPtr =
     MutPtr(wasmLibcSolidSeed48(solidNapiAddon, arg1.rawAddress.toString()).toLong())
 
 public actual fun srand48(arg1: CLong) {
-    wasmLibcSolidSrand48(solidNapiAddon, arg1.toString())
+    wasmLibcSolidSrand48(solidNapiAddon, arg1.toLong().toString())
 }
 
 public actual fun putenv(arg1: MutPtr): CInt =
-    wasmLibcSolidPutenv(solidNapiAddon, arg1.rawAddress.toString())
+    wasmLibcSolidPutenv(solidNapiAddon, arg1.rawAddress.toString()).toCInt()
 
 public actual fun a64l(arg1: ConstPtr): CLong =
-    wasmLibcSolidA64l(solidNapiAddon, arg1.rawAddress.toString()).toLong()
+    wasmLibcSolidA64l(solidNapiAddon, arg1.rawAddress.toString()).toLong().toCLong()
 
 public actual fun l64a(arg1: CLong): MutPtr =
-    MutPtr(wasmLibcSolidL64a(solidNapiAddon, arg1.toString()).toLong())
+    MutPtr(wasmLibcSolidL64a(solidNapiAddon, arg1.toLong().toString()).toLong())
 
 public actual fun random(): CLong =
-    wasmLibcSolidRandom(solidNapiAddon).toLong()
+    wasmLibcSolidRandom(solidNapiAddon).toLong().toCLong()
 
 public actual fun setstate(arg1: MutPtr): MutPtr =
     MutPtr(wasmLibcSolidSetstate(solidNapiAddon, arg1.rawAddress.toString()).toLong())
@@ -1429,25 +1436,25 @@ public actual fun srandom(arg1: CUint) {
 }
 
 public actual fun mkostemp(arg1: MutPtr, arg2: CInt): CInt =
-    wasmLibcSolidMkostemp(solidNapiAddon, arg1.rawAddress.toString(), arg2)
+    wasmLibcSolidMkostemp(solidNapiAddon, arg1.rawAddress.toString(), arg2.toInt()).toCInt()
 
 public actual fun mkostemps(arg1: MutPtr, arg2: CInt, arg3: CInt): CInt =
-    wasmLibcSolidMkostemps(solidNapiAddon, arg1.rawAddress.toString(), arg2, arg3)
+    wasmLibcSolidMkostemps(solidNapiAddon, arg1.rawAddress.toString(), arg2.toInt(), arg3.toInt()).toCInt()
 
 public actual fun mkdtemp(arg1: MutPtr): MutPtr =
     MutPtr(wasmLibcSolidMkdtemp(solidNapiAddon, arg1.rawAddress.toString()).toLong())
 
 public actual fun mkstemp(arg1: MutPtr): CInt =
-    wasmLibcSolidMkstemp(solidNapiAddon, arg1.rawAddress.toString())
+    wasmLibcSolidMkstemp(solidNapiAddon, arg1.rawAddress.toString()).toCInt()
 
 public actual fun mktemp(arg1: MutPtr): MutPtr =
     MutPtr(wasmLibcSolidMktemp(solidNapiAddon, arg1.rawAddress.toString()).toLong())
 
 public actual fun atoll(arg1: ConstPtr): CLonglong =
-    wasmLibcSolidAtoll(solidNapiAddon, arg1.rawAddress.toString()).toLong()
+    wasmLibcSolidAtoll(solidNapiAddon, arg1.rawAddress.toString()).toLong().toCLonglong()
 
 public actual fun llabs(arg1: CLonglong): CLonglong =
-    wasmLibcSolidLlabs(solidNapiAddon, arg1.toString()).toLong()
+    wasmLibcSolidLlabs(solidNapiAddon, arg1.toLong().toString()).toLong().toCLonglong()
 
 public actual fun lldiv(arg1: CLonglong, arg2: CLonglong): LldivT {
     val kmRetLayout = LldivT.TYPE_LAYOUT
@@ -1456,7 +1463,7 @@ public actual fun lldiv(arg1: CLonglong, arg2: CLonglong): LldivT {
     var kmRetAddr = 0L
     try {
         kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        wasmLibcSolidLldiv(solidNapiAddon, arg1.toString(), arg2.toString(), kmRetAddr.toString())
+        wasmLibcSolidLldiv(solidNapiAddon, arg1.toLong().toString(), arg2.toLong().toString(), kmRetAddr.toString())
         return kmRetLayout.readNative(kmRetAddr)
     } finally {
         if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
@@ -1464,47 +1471,47 @@ public actual fun lldiv(arg1: CLonglong, arg2: CLonglong): LldivT {
 }
 
 public actual fun strtoll(arg1: ConstPtr, arg2: MutPtr, arg3: CInt): CLonglong =
-    wasmLibcSolidStrtoll(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3).toLong()
+    wasmLibcSolidStrtoll(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toInt()).toLong().toCLonglong()
 
 public actual fun strtoull(arg1: ConstPtr, arg2: MutPtr, arg3: CInt): CUlonglong =
-    wasmLibcSolidStrtoull(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3).toULong()
+    wasmLibcSolidStrtoull(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toInt()).toULong().toCUlonglong()
 
 public actual fun alignedAlloc(arg1: SizeT, arg2: SizeT): MutPtr =
     MutPtr(wasmLibcSolidAlignedAlloc(solidNapiAddon, arg1.toLong().toString(), arg2.toLong().toString()).toLong())
 
 public actual fun atQuickExit(arg1: CFnPtr?): CInt =
-    wasmLibcSolidAtQuickExit(solidNapiAddon, (arg1?.rawAddress ?: 0L).toString())
+    wasmLibcSolidAtQuickExit(solidNapiAddon, (arg1?.rawAddress ?: 0L).toString()).toCInt()
 
 public actual fun quickExit(arg1: CInt) {
-    wasmLibcSolidQuickExit(solidNapiAddon, arg1)
+    wasmLibcSolidQuickExit(solidNapiAddon, arg1.toInt())
 }
 
 public actual fun setenv(arg1: ConstPtr, arg2: ConstPtr, arg3: CInt): CInt =
-    wasmLibcSolidSetenv(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3)
+    wasmLibcSolidSetenv(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toInt()).toCInt()
 
 public actual fun unsetenv(arg1: ConstPtr): CInt =
-    wasmLibcSolidUnsetenv(solidNapiAddon, arg1.rawAddress.toString())
+    wasmLibcSolidUnsetenv(solidNapiAddon, arg1.rawAddress.toString()).toCInt()
 
 public actual fun humanizeNumber(arg1: MutPtr, arg2: SizeT, arg3: Long, arg4: ConstPtr, arg5: CInt, arg6: CInt): CInt =
-    wasmLibcSolidHumanizeNumber(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString(), arg3.toString(), arg4.rawAddress.toString(), arg5, arg6)
+    wasmLibcSolidHumanizeNumber(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString(), arg3.toString(), arg4.rawAddress.toString(), arg5.toInt(), arg6.toInt()).toCInt()
 
 public actual fun dehumanizeNumber(arg1: ConstPtr, arg2: MutPtr): CInt =
-    wasmLibcSolidDehumanizeNumber(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString())
+    wasmLibcSolidDehumanizeNumber(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toCInt()
 
 public actual fun getenvR(arg1: ConstPtr, arg2: MutPtr, arg3: SizeT): CInt =
-    wasmLibcSolidGetenvR(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString())
+    wasmLibcSolidGetenvR(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString()).toCInt()
 
 public actual fun heapsort(arg1: MutPtr, arg2: SizeT, arg3: SizeT, arg4: CFnPtr?): CInt =
-    wasmLibcSolidHeapsort(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString(), arg3.toLong().toString(), (arg4?.rawAddress ?: 0L).toString())
+    wasmLibcSolidHeapsort(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString(), arg3.toLong().toString(), (arg4?.rawAddress ?: 0L).toString()).toCInt()
 
 public actual fun mergesort(arg1: MutPtr, arg2: SizeT, arg3: SizeT, arg4: CFnPtr?): CInt =
-    wasmLibcSolidMergesort(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString(), arg3.toLong().toString(), (arg4?.rawAddress ?: 0L).toString())
+    wasmLibcSolidMergesort(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString(), arg3.toLong().toString(), (arg4?.rawAddress ?: 0L).toString()).toCInt()
 
 public actual fun radixsort(arg1: MutPtr, arg2: CInt, arg3: ConstPtr, arg4: CUint): CInt =
-    wasmLibcSolidRadixsort(solidNapiAddon, arg1.rawAddress.toString(), arg2, arg3.rawAddress.toString(), arg4.toInt())
+    wasmLibcSolidRadixsort(solidNapiAddon, arg1.rawAddress.toString(), arg2.toInt(), arg3.rawAddress.toString(), arg4.toInt()).toCInt()
 
 public actual fun sradixsort(arg1: MutPtr, arg2: CInt, arg3: ConstPtr, arg4: CUint): CInt =
-    wasmLibcSolidSradixsort(solidNapiAddon, arg1.rawAddress.toString(), arg2, arg3.rawAddress.toString(), arg4.toInt())
+    wasmLibcSolidSradixsort(solidNapiAddon, arg1.rawAddress.toString(), arg2.toInt(), arg3.rawAddress.toString(), arg4.toInt()).toCInt()
 
 public actual fun getprogname(): ConstPtr =
     ConstPtr(wasmLibcSolidGetprogname(solidNapiAddon).toLong())
@@ -1517,19 +1524,19 @@ public actual fun qabs(arg1: QuadT): QuadT =
     wasmLibcSolidQabs(solidNapiAddon, arg1.toString()).toLong()
 
 public actual fun strtoq(arg1: ConstPtr, arg2: MutPtr, arg3: CInt): QuadT =
-    wasmLibcSolidStrtoq(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3).toLong()
+    wasmLibcSolidStrtoq(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toInt()).toLong()
 
 public actual fun strtouq(arg1: ConstPtr, arg2: MutPtr, arg3: CInt): UQuadT =
-    wasmLibcSolidStrtouq(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3).toULong()
+    wasmLibcSolidStrtouq(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toInt()).toULong()
 
 public actual fun strsuftoll(arg1: ConstPtr, arg2: ConstPtr, arg3: CLonglong, arg4: CLonglong): CLonglong =
-    wasmLibcSolidStrsuftoll(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toString(), arg4.toString()).toLong()
+    wasmLibcSolidStrsuftoll(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString(), arg4.toLong().toString()).toLong().toCLonglong()
 
 public actual fun strsuftollx(arg1: ConstPtr, arg2: ConstPtr, arg3: CLonglong, arg4: CLonglong, arg5: MutPtr, arg6: SizeT): CLonglong =
-    wasmLibcSolidStrsuftollx(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toString(), arg4.toString(), arg5.rawAddress.toString(), arg6.toLong().toString()).toLong()
+    wasmLibcSolidStrsuftollx(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString(), arg4.toLong().toString(), arg5.rawAddress.toString(), arg6.toLong().toString()).toLong().toCLonglong()
 
 public actual fun l64aR(arg1: CLong, arg2: MutPtr, arg3: CInt): CInt =
-    wasmLibcSolidL64aR(solidNapiAddon, arg1.toString(), arg2.rawAddress.toString(), arg3)
+    wasmLibcSolidL64aR(solidNapiAddon, arg1.toLong().toString(), arg2.rawAddress.toString(), arg3.toInt()).toCInt()
 
 public actual fun qdiv(arg1: QuadT, arg2: QuadT): QdivT {
     val kmRetLayout = QdivT.TYPE_LAYOUT
@@ -1546,46 +1553,46 @@ public actual fun qdiv(arg1: QuadT, arg2: QuadT): QdivT {
 }
 
 public actual fun strtolL(arg1: ConstPtr, arg2: MutPtr, arg3: CInt, arg4: LocaleT): CLong =
-    wasmLibcSolidStrtolL(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3, arg4.toLong().toString()).toLong()
+    wasmLibcSolidStrtolL(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toInt(), arg4.toLong().toString()).toLong().toCLong()
 
 public actual fun strtoulL(arg1: ConstPtr, arg2: MutPtr, arg3: CInt, arg4: LocaleT): CUlong =
-    wasmLibcSolidStrtoulL(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3, arg4.toLong().toString()).toULong()
+    wasmLibcSolidStrtoulL(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toInt(), arg4.toLong().toString()).toULong().toCUlong()
 
 public actual fun strtollL(arg1: ConstPtr, arg2: MutPtr, arg3: CInt, arg4: LocaleT): CLonglong =
-    wasmLibcSolidStrtollL(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3, arg4.toLong().toString()).toLong()
+    wasmLibcSolidStrtollL(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toInt(), arg4.toLong().toString()).toLong().toCLonglong()
 
 public actual fun strtoullL(arg1: ConstPtr, arg2: MutPtr, arg3: CInt, arg4: LocaleT): CUlonglong =
-    wasmLibcSolidStrtoullL(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3, arg4.toLong().toString()).toULong()
+    wasmLibcSolidStrtoullL(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toInt(), arg4.toLong().toString()).toULong().toCUlonglong()
 
 public actual fun strtoqL(arg1: ConstPtr, arg2: MutPtr, arg3: CInt, arg4: LocaleT): QuadT =
-    wasmLibcSolidStrtoqL(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3, arg4.toLong().toString()).toLong()
+    wasmLibcSolidStrtoqL(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toInt(), arg4.toLong().toString()).toLong()
 
 public actual fun strtouqL(arg1: ConstPtr, arg2: MutPtr, arg3: CInt, arg4: LocaleT): UQuadT =
-    wasmLibcSolidStrtouqL(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3, arg4.toLong().toString()).toULong()
+    wasmLibcSolidStrtouqL(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toInt(), arg4.toLong().toString()).toULong()
 
 public actual fun mbCurMaxL(arg1: LocaleT): SizeT =
-    wasmLibcSolidMbCurMaxL(solidNapiAddon, arg1.toLong().toString()).toULong()
+    wasmLibcSolidMbCurMaxL(solidNapiAddon, arg1.toLong().toString()).toULong().toUsize()
 
 public actual fun mblenL(arg1: ConstPtr, arg2: SizeT, arg3: LocaleT): CInt =
-    wasmLibcSolidMblenL(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString(), arg3.toLong().toString())
+    wasmLibcSolidMblenL(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString(), arg3.toLong().toString()).toCInt()
 
 public actual fun mbstowcsL(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT, arg4: LocaleT): SizeT =
-    wasmLibcSolidMbstowcsL(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString(), arg4.toLong().toString()).toULong()
+    wasmLibcSolidMbstowcsL(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString(), arg4.toLong().toString()).toULong().toUsize()
 
 public actual fun wctombL(arg1: MutPtr, arg2: WcharT, arg3: LocaleT): CInt =
-    wasmLibcSolidWctombL(solidNapiAddon, arg1.rawAddress.toString(), arg2.toInt(), arg3.toLong().toString())
+    wasmLibcSolidWctombL(solidNapiAddon, arg1.rawAddress.toString(), arg2.toInt(), arg3.toLong().toString()).toCInt()
 
 public actual fun mbtowcL(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT, arg4: LocaleT): CInt =
-    wasmLibcSolidMbtowcL(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString(), arg4.toLong().toString())
+    wasmLibcSolidMbtowcL(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString(), arg4.toLong().toString()).toCInt()
 
 public actual fun wcstombsL(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT, arg4: LocaleT): SizeT =
-    wasmLibcSolidWcstombsL(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString(), arg4.toLong().toString()).toULong()
+    wasmLibcSolidWcstombsL(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString(), arg4.toLong().toString()).toULong().toUsize()
 
 public actual fun memchr(arg1: ConstPtr, arg2: CInt, arg3: SizeT): MutPtr =
-    MutPtr(wasmLibcSolidMemchr(solidNapiAddon, arg1.rawAddress.toString(), arg2, arg3.toLong().toString()).toLong())
+    MutPtr(wasmLibcSolidMemchr(solidNapiAddon, arg1.rawAddress.toString(), arg2.toInt(), arg3.toLong().toString()).toLong())
 
 public actual fun memcmp(arg1: ConstPtr, arg2: ConstPtr, arg3: SizeT): CInt =
-    wasmLibcSolidMemcmp(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString())
+    wasmLibcSolidMemcmp(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString()).toCInt()
 
 public actual fun memcpy(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT): MutPtr =
     MutPtr(wasmLibcSolidMemcpy(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString()).toLong())
@@ -1594,37 +1601,37 @@ public actual fun memmove(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT): MutPtr =
     MutPtr(wasmLibcSolidMemmove(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString()).toLong())
 
 public actual fun memset(arg1: MutPtr, arg2: CInt, arg3: SizeT): MutPtr =
-    MutPtr(wasmLibcSolidMemset(solidNapiAddon, arg1.rawAddress.toString(), arg2, arg3.toLong().toString()).toLong())
+    MutPtr(wasmLibcSolidMemset(solidNapiAddon, arg1.rawAddress.toString(), arg2.toInt(), arg3.toLong().toString()).toLong())
 
 public actual fun strcat(arg1: MutPtr, arg2: ConstPtr): MutPtr =
     MutPtr(wasmLibcSolidStrcat(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toLong())
 
 public actual fun strchr(arg1: ConstPtr, arg2: CInt): MutPtr =
-    MutPtr(wasmLibcSolidStrchr(solidNapiAddon, arg1.rawAddress.toString(), arg2).toLong())
+    MutPtr(wasmLibcSolidStrchr(solidNapiAddon, arg1.rawAddress.toString(), arg2.toInt()).toLong())
 
 public actual fun strcmp(arg1: ConstPtr, arg2: ConstPtr): CInt =
-    wasmLibcSolidStrcmp(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString())
+    wasmLibcSolidStrcmp(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toCInt()
 
 public actual fun strcoll(arg1: ConstPtr, arg2: ConstPtr): CInt =
-    wasmLibcSolidStrcoll(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString())
+    wasmLibcSolidStrcoll(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toCInt()
 
 public actual fun strcpy(arg1: MutPtr, arg2: ConstPtr): MutPtr =
     MutPtr(wasmLibcSolidStrcpy(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toLong())
 
 public actual fun strcspn(arg1: ConstPtr, arg2: ConstPtr): SizeT =
-    wasmLibcSolidStrcspn(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toULong()
+    wasmLibcSolidStrcspn(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toULong().toUsize()
 
 public actual fun strerror(arg1: CInt): MutPtr =
-    MutPtr(wasmLibcSolidStrerror(solidNapiAddon, arg1).toLong())
+    MutPtr(wasmLibcSolidStrerror(solidNapiAddon, arg1.toInt()).toLong())
 
 public actual fun strlen(arg1: ConstPtr): SizeT =
-    wasmLibcSolidStrlen(solidNapiAddon, arg1.rawAddress.toString()).toULong()
+    wasmLibcSolidStrlen(solidNapiAddon, arg1.rawAddress.toString()).toULong().toUsize()
 
 public actual fun strncat(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT): MutPtr =
     MutPtr(wasmLibcSolidStrncat(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString()).toLong())
 
 public actual fun strncmp(arg1: ConstPtr, arg2: ConstPtr, arg3: SizeT): CInt =
-    wasmLibcSolidStrncmp(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString())
+    wasmLibcSolidStrncmp(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString()).toCInt()
 
 public actual fun strncpy(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT): MutPtr =
     MutPtr(wasmLibcSolidStrncpy(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString()).toLong())
@@ -1633,10 +1640,10 @@ public actual fun strpbrk(arg1: ConstPtr, arg2: ConstPtr): MutPtr =
     MutPtr(wasmLibcSolidStrpbrk(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toLong())
 
 public actual fun strrchr(arg1: ConstPtr, arg2: CInt): MutPtr =
-    MutPtr(wasmLibcSolidStrrchr(solidNapiAddon, arg1.rawAddress.toString(), arg2).toLong())
+    MutPtr(wasmLibcSolidStrrchr(solidNapiAddon, arg1.rawAddress.toString(), arg2.toInt()).toLong())
 
 public actual fun strspn(arg1: ConstPtr, arg2: ConstPtr): SizeT =
-    wasmLibcSolidStrspn(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toULong()
+    wasmLibcSolidStrspn(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toULong().toUsize()
 
 public actual fun strstr(arg1: ConstPtr, arg2: ConstPtr): MutPtr =
     MutPtr(wasmLibcSolidStrstr(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toLong())
@@ -1648,13 +1655,13 @@ public actual fun strtokR(arg1: MutPtr, arg2: ConstPtr, arg3: MutPtr): MutPtr =
     MutPtr(wasmLibcSolidStrtokR(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.rawAddress.toString()).toLong())
 
 public actual fun strerrorR(arg1: CInt, arg2: MutPtr, arg3: SizeT): CInt =
-    wasmLibcSolidStrerrorR(solidNapiAddon, arg1, arg2.rawAddress.toString(), arg3.toLong().toString())
+    wasmLibcSolidStrerrorR(solidNapiAddon, arg1.toInt(), arg2.rawAddress.toString(), arg3.toLong().toString()).toCInt()
 
 public actual fun strxfrm(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT): SizeT =
-    wasmLibcSolidStrxfrm(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString()).toULong()
+    wasmLibcSolidStrxfrm(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString()).toULong().toUsize()
 
 public actual fun memccpy(arg1: MutPtr, arg2: ConstPtr, arg3: CInt, arg4: SizeT): MutPtr =
-    MutPtr(wasmLibcSolidMemccpy(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3, arg4.toLong().toString()).toLong())
+    MutPtr(wasmLibcSolidMemccpy(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toInt(), arg4.toLong().toString()).toLong())
 
 public actual fun strdup(arg1: ConstPtr): MutPtr =
     MutPtr(wasmLibcSolidStrdup(solidNapiAddon, arg1.rawAddress.toString()).toLong())
@@ -1666,7 +1673,7 @@ public actual fun stpncpy(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT): MutPtr =
     MutPtr(wasmLibcSolidStpncpy(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString()).toLong())
 
 public actual fun strnlen(arg1: ConstPtr, arg2: SizeT): SizeT =
-    wasmLibcSolidStrnlen(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString()).toULong()
+    wasmLibcSolidStrnlen(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString()).toULong().toUsize()
 
 public actual fun memmem(arg1: ConstPtr, arg2: SizeT, arg3: ConstPtr, arg4: SizeT): MutPtr =
     MutPtr(wasmLibcSolidMemmem(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString(), arg3.rawAddress.toString(), arg4.toLong().toString()).toLong())
@@ -1675,40 +1682,40 @@ public actual fun strcasestr(arg1: ConstPtr, arg2: ConstPtr): MutPtr =
     MutPtr(wasmLibcSolidStrcasestr(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toLong())
 
 public actual fun strlcat(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT): SizeT =
-    wasmLibcSolidStrlcat(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString()).toULong()
+    wasmLibcSolidStrlcat(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString()).toULong().toUsize()
 
 public actual fun strlcpy(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT): SizeT =
-    wasmLibcSolidStrlcpy(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString()).toULong()
+    wasmLibcSolidStrlcpy(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString()).toULong().toUsize()
 
 public actual fun strsep(arg1: MutPtr, arg2: ConstPtr): MutPtr =
     MutPtr(wasmLibcSolidStrsep(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toLong())
 
 public actual fun stresep(arg1: MutPtr, arg2: ConstPtr, arg3: CInt): MutPtr =
-    MutPtr(wasmLibcSolidStresep(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3).toLong())
+    MutPtr(wasmLibcSolidStresep(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toInt()).toLong())
 
 public actual fun strndup(arg1: ConstPtr, arg2: SizeT): MutPtr =
     MutPtr(wasmLibcSolidStrndup(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString()).toLong())
 
 public actual fun memrchr(arg1: ConstPtr, arg2: CInt, arg3: SizeT): MutPtr =
-    MutPtr(wasmLibcSolidMemrchr(solidNapiAddon, arg1.rawAddress.toString(), arg2, arg3.toLong().toString()).toLong())
+    MutPtr(wasmLibcSolidMemrchr(solidNapiAddon, arg1.rawAddress.toString(), arg2.toInt(), arg3.toLong().toString()).toLong())
 
 public actual fun explicitMemset(arg1: MutPtr, arg2: CInt, arg3: SizeT): MutPtr =
-    MutPtr(wasmLibcSolidExplicitMemset(solidNapiAddon, arg1.rawAddress.toString(), arg2, arg3.toLong().toString()).toLong())
+    MutPtr(wasmLibcSolidExplicitMemset(solidNapiAddon, arg1.rawAddress.toString(), arg2.toInt(), arg3.toLong().toString()).toLong())
 
 public actual fun consttimeMemequal(arg1: ConstPtr, arg2: ConstPtr, arg3: SizeT): CInt =
-    wasmLibcSolidConsttimeMemequal(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString())
+    wasmLibcSolidConsttimeMemequal(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString()).toCInt()
 
 public actual fun strcollL(arg1: ConstPtr, arg2: ConstPtr, arg3: LocaleT): CInt =
-    wasmLibcSolidStrcollL(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString())
+    wasmLibcSolidStrcollL(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString()).toCInt()
 
 public actual fun strxfrmL(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT, arg4: LocaleT): SizeT =
-    wasmLibcSolidStrxfrmL(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString(), arg4.toLong().toString()).toULong()
+    wasmLibcSolidStrxfrmL(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString(), arg4.toLong().toString()).toULong().toUsize()
 
 public actual fun strerrorL(arg1: CInt, arg2: LocaleT): MutPtr =
-    MutPtr(wasmLibcSolidStrerrorL(solidNapiAddon, arg1, arg2.toLong().toString()).toLong())
+    MutPtr(wasmLibcSolidStrerrorL(solidNapiAddon, arg1.toInt(), arg2.toLong().toString()).toLong())
 
 public actual fun bcmp(arg1: ConstPtr, arg2: ConstPtr, arg3: SizeT): CInt =
-    wasmLibcSolidBcmp(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString())
+    wasmLibcSolidBcmp(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString()).toCInt()
 
 public actual fun bcopy(arg1: ConstPtr, arg2: MutPtr, arg3: SizeT) {
     wasmLibcSolidBcopy(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString())
@@ -1719,43 +1726,43 @@ public actual fun bzero(arg1: MutPtr, arg2: SizeT) {
 }
 
 public actual fun ffs(arg1: CInt): CInt =
-    wasmLibcSolidFfs(solidNapiAddon, arg1)
+    wasmLibcSolidFfs(solidNapiAddon, arg1.toInt()).toCInt()
 
 public actual fun popcount(arg1: CUint): CUint =
-    wasmLibcSolidPopcount(solidNapiAddon, arg1.toInt()).toUInt()
+    wasmLibcSolidPopcount(solidNapiAddon, arg1.toInt()).toCUint()
 
 public actual fun popcountl(arg1: CUlong): CUint =
-    wasmLibcSolidPopcountl(solidNapiAddon, arg1.toLong().toString()).toUInt()
+    wasmLibcSolidPopcountl(solidNapiAddon, arg1.toLong().toString()).toCUint()
 
 public actual fun popcountll(arg1: CUlonglong): CUint =
-    wasmLibcSolidPopcountll(solidNapiAddon, arg1.toLong().toString()).toUInt()
+    wasmLibcSolidPopcountll(solidNapiAddon, arg1.toLong().toString()).toCUint()
 
 public actual fun popcount32(arg1: kotlin.UInt): CUint =
-    wasmLibcSolidPopcount32(solidNapiAddon, arg1.toInt()).toUInt()
+    wasmLibcSolidPopcount32(solidNapiAddon, arg1.toInt()).toCUint()
 
 public actual fun popcount64(arg1: kotlin.ULong): CUint =
-    wasmLibcSolidPopcount64(solidNapiAddon, arg1.toLong().toString()).toUInt()
+    wasmLibcSolidPopcount64(solidNapiAddon, arg1.toLong().toString()).toCUint()
 
 public actual fun rindex(arg1: ConstPtr, arg2: CInt): MutPtr =
-    MutPtr(wasmLibcSolidRindex(solidNapiAddon, arg1.rawAddress.toString(), arg2).toLong())
+    MutPtr(wasmLibcSolidRindex(solidNapiAddon, arg1.rawAddress.toString(), arg2.toInt()).toLong())
 
 public actual fun strcasecmp(arg1: ConstPtr, arg2: ConstPtr): CInt =
-    wasmLibcSolidStrcasecmp(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString())
+    wasmLibcSolidStrcasecmp(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toCInt()
 
 public actual fun strncasecmp(arg1: ConstPtr, arg2: ConstPtr, arg3: SizeT): CInt =
-    wasmLibcSolidStrncasecmp(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString())
+    wasmLibcSolidStrncasecmp(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.toLong().toString()).toCInt()
 
 public actual fun signal(arg1: CInt, arg2: SighandlerT): SighandlerT =
-    wasmLibcSolidSignal(solidNapiAddon, arg1, arg2.toLong().toString()).toULong()
+    wasmLibcSolidSignal(solidNapiAddon, arg1.toInt(), arg2.toLong().toString()).toULong().toUsize()
 
 public actual fun raise(arg1: CInt): CInt =
-    wasmLibcSolidRaise(solidNapiAddon, arg1)
+    wasmLibcSolidRaise(solidNapiAddon, arg1.toInt()).toCInt()
 
 public actual fun asctime(arg1: ConstPtr): MutPtr =
     MutPtr(wasmLibcSolidAsctime(solidNapiAddon, arg1.rawAddress.toString()).toLong())
 
 public actual fun clock(): ClockT =
-    wasmLibcSolidClock(solidNapiAddon).toUInt()
+    wasmLibcSolidClock(solidNapiAddon).toCUint()
 
 public actual fun ctime(arg1: ConstPtr): MutPtr =
     MutPtr(wasmLibcSolidCtime(solidNapiAddon, arg1.rawAddress.toString()).toLong())
@@ -1776,10 +1783,10 @@ public actual fun mktime(arg1: MutPtr): TimeT =
     wasmLibcSolidMktime(solidNapiAddon, arg1.rawAddress.toString()).toLong()
 
 public actual fun strftime(arg1: MutPtr, arg2: SizeT, arg3: ConstPtr, arg4: ConstPtr): SizeT =
-    wasmLibcSolidStrftime(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString(), arg3.rawAddress.toString(), arg4.rawAddress.toString()).toULong()
+    wasmLibcSolidStrftime(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString(), arg3.rawAddress.toString(), arg4.rawAddress.toString()).toULong().toUsize()
 
 public actual fun utime(arg1: ConstPtr, arg2: MutPtr): CInt =
-    wasmLibcSolidUtime(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString())
+    wasmLibcSolidUtime(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toCInt()
 
 public actual fun asctimeR(arg1: ConstPtr, arg2: MutPtr): MutPtr =
     MutPtr(wasmLibcSolidAsctimeR(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toLong())
@@ -1794,55 +1801,55 @@ public actual fun localtimeR(arg1: ConstPtr, arg2: MutPtr): MutPtr =
     MutPtr(wasmLibcSolidLocaltimeR(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toLong())
 
 public actual fun stat(arg1: ConstPtr, arg2: MutPtr): CInt =
-    wasmLibcSolidStat(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString())
+    wasmLibcSolidStat(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toCInt()
 
 public actual fun lstat(arg1: ConstPtr, arg2: MutPtr): CInt =
-    wasmLibcSolidLstat(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString())
+    wasmLibcSolidLstat(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString()).toCInt()
 
 public actual fun fstat(arg1: CInt, arg2: MutPtr): CInt =
-    wasmLibcSolidFstat(solidNapiAddon, arg1, arg2.rawAddress.toString())
+    wasmLibcSolidFstat(solidNapiAddon, arg1.toInt(), arg2.rawAddress.toString()).toCInt()
 
 public actual fun chmod(arg1: ConstPtr, arg2: ModeT): CInt =
-    wasmLibcSolidChmod(solidNapiAddon, arg1.rawAddress.toString(), arg2.toInt())
+    wasmLibcSolidChmod(solidNapiAddon, arg1.rawAddress.toString(), arg2.toInt()).toCInt()
 
 public actual fun mkdir(arg1: ConstPtr, arg2: ModeT): CInt =
-    wasmLibcSolidMkdir(solidNapiAddon, arg1.rawAddress.toString(), arg2.toInt())
+    wasmLibcSolidMkdir(solidNapiAddon, arg1.rawAddress.toString(), arg2.toInt()).toCInt()
 
 public actual fun open(arg1: ConstPtr, arg2: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcSolidOpen(solidNapiAddon, arg1.rawAddress.toString(), arg2, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcSolidOpen(solidNapiAddon, arg1.rawAddress.toString(), arg2.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun creat(arg1: ConstPtr, arg2: CInt): CInt =
-    wasmLibcSolidCreat(solidNapiAddon, arg1.rawAddress.toString(), arg2)
+    wasmLibcSolidCreat(solidNapiAddon, arg1.rawAddress.toString(), arg2.toInt()).toCInt()
 
 public actual fun close(arg1: CInt): CInt =
-    wasmLibcSolidClose(solidNapiAddon, arg1)
+    wasmLibcSolidClose(solidNapiAddon, arg1.toInt()).toCInt()
 
 public actual fun read(arg1: CInt, arg2: MutPtr, arg3: CInt): CInt =
-    wasmLibcSolidRead(solidNapiAddon, arg1, arg2.rawAddress.toString(), arg3)
+    wasmLibcSolidRead(solidNapiAddon, arg1.toInt(), arg2.rawAddress.toString(), arg3.toInt()).toCInt()
 
 public actual fun write(arg1: CInt, arg2: ConstPtr, arg3: CInt): CInt =
-    wasmLibcSolidWrite(solidNapiAddon, arg1, arg2.rawAddress.toString(), arg3)
+    wasmLibcSolidWrite(solidNapiAddon, arg1.toInt(), arg2.rawAddress.toString(), arg3.toInt()).toCInt()
 
 public actual fun unlink(arg1: ConstPtr): CInt =
-    wasmLibcSolidUnlink(solidNapiAddon, arg1.rawAddress.toString())
+    wasmLibcSolidUnlink(solidNapiAddon, arg1.rawAddress.toString()).toCInt()
 
 public actual fun tell(arg1: CInt): CLong =
-    wasmLibcSolidTell(solidNapiAddon, arg1).toLong()
+    wasmLibcSolidTell(solidNapiAddon, arg1.toInt()).toLong().toCLong()
 
 public actual fun dup(arg1: CInt): CInt =
-    wasmLibcSolidDup(solidNapiAddon, arg1)
+    wasmLibcSolidDup(solidNapiAddon, arg1.toInt()).toCInt()
 
 public actual fun dup2(arg1: CInt, arg2: CInt): CInt =
-    wasmLibcSolidDup2(solidNapiAddon, arg1, arg2)
+    wasmLibcSolidDup2(solidNapiAddon, arg1.toInt(), arg2.toInt()).toCInt()
 
 public actual fun access(arg1: ConstPtr, arg2: CInt): CInt =
-    wasmLibcSolidAccess(solidNapiAddon, arg1.rawAddress.toString(), arg2)
+    wasmLibcSolidAccess(solidNapiAddon, arg1.rawAddress.toString(), arg2.toInt()).toCInt()
 
 public actual fun rmdir(arg1: ConstPtr): CInt =
-    wasmLibcSolidRmdir(solidNapiAddon, arg1.rawAddress.toString())
+    wasmLibcSolidRmdir(solidNapiAddon, arg1.rawAddress.toString()).toCInt()
 
 public actual fun chdir(arg1: ConstPtr): CInt =
-    wasmLibcSolidChdir(solidNapiAddon, arg1.rawAddress.toString())
+    wasmLibcSolidChdir(solidNapiAddon, arg1.rawAddress.toString()).toCInt()
 
 public actual fun getwd(arg1: MutPtr): MutPtr =
     MutPtr(wasmLibcSolidGetwd(solidNapiAddon, arg1.rawAddress.toString()).toLong())
@@ -1851,31 +1858,31 @@ public actual fun getcwd(arg1: MutPtr, arg2: SizeT): MutPtr =
     MutPtr(wasmLibcSolidGetcwd(solidNapiAddon, arg1.rawAddress.toString(), arg2.toLong().toString()).toLong())
 
 public actual fun getopt(arg1: CInt, arg2: MutPtr, arg3: ConstPtr): CInt =
-    wasmLibcSolidGetopt(solidNapiAddon, arg1, arg2.rawAddress.toString(), arg3.rawAddress.toString())
+    wasmLibcSolidGetopt(solidNapiAddon, arg1.toInt(), arg2.rawAddress.toString(), arg3.rawAddress.toString()).toCInt()
 
 public actual fun getsubopt(arg1: MutPtr, arg2: ConstPtr, arg3: MutPtr): CInt =
-    wasmLibcSolidGetsubopt(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.rawAddress.toString())
+    wasmLibcSolidGetsubopt(solidNapiAddon, arg1.rawAddress.toString(), arg2.rawAddress.toString(), arg3.rawAddress.toString()).toCInt()
 
 public actual fun fcntl(arg1: CInt, arg2: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcSolidFcntl(solidNapiAddon, arg1, arg2, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcSolidFcntl(solidNapiAddon, arg1.toInt(), arg2.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun getpid(): PidT =
     wasmLibcSolidGetpid(solidNapiAddon)
 
 public actual fun sleep(arg1: CUint): CUint =
-    wasmLibcSolidSleep(solidNapiAddon, arg1.toInt()).toUInt()
+    wasmLibcSolidSleep(solidNapiAddon, arg1.toInt()).toCUint()
 
 public actual fun usleep(arg1: UsecondsT): CInt =
-    wasmLibcSolidUsleep(solidNapiAddon, arg1.toInt())
+    wasmLibcSolidUsleep(solidNapiAddon, arg1.toInt()).toCInt()
 
 public actual fun localeconv(): MutPtr =
     MutPtr(wasmLibcSolidLocaleconv(solidNapiAddon).toLong())
 
 public actual fun setlocale(arg1: CInt, arg2: ConstPtr): MutPtr =
-    MutPtr(wasmLibcSolidSetlocale(solidNapiAddon, arg1, arg2.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcSolidSetlocale(solidNapiAddon, arg1.toInt(), arg2.rawAddress.toString()).toLong())
 
 public actual fun duplocale(arg1: LocaleT): LocaleT =
-    wasmLibcSolidDuplocale(solidNapiAddon, arg1.toLong().toString()).toULong()
+    wasmLibcSolidDuplocale(solidNapiAddon, arg1.toLong().toString()).toULong().toUsize()
 
 public actual fun freelocale(arg1: LocaleT) {
     wasmLibcSolidFreelocale(solidNapiAddon, arg1.toLong().toString())
@@ -1885,16 +1892,16 @@ public actual fun localeconvL(arg1: LocaleT): MutPtr =
     MutPtr(wasmLibcSolidLocaleconvL(solidNapiAddon, arg1.toLong().toString()).toLong())
 
 public actual fun newlocale(arg1: CInt, arg2: ConstPtr, arg3: LocaleT): LocaleT =
-    wasmLibcSolidNewlocale(solidNapiAddon, arg1, arg2.rawAddress.toString(), arg3.toLong().toString()).toULong()
+    wasmLibcSolidNewlocale(solidNapiAddon, arg1.toInt(), arg2.rawAddress.toString(), arg3.toLong().toString()).toULong().toUsize()
 
 public actual fun nlLanginfo(item: NlItem): MutPtr =
-    MutPtr(wasmLibcSolidNlLanginfo(solidNapiAddon, item.toString()).toLong())
+    MutPtr(wasmLibcSolidNlLanginfo(solidNapiAddon, item.toLong().toString()).toLong())
 
 public actual fun nlLanginfoL(item: NlItem, locale: LocaleT): MutPtr =
-    MutPtr(wasmLibcSolidNlLanginfoL(solidNapiAddon, item.toString(), locale.toLong().toString()).toLong())
+    MutPtr(wasmLibcSolidNlLanginfoL(solidNapiAddon, item.toLong().toString(), locale.toLong().toString()).toLong())
 
 public actual fun memalign(align: SizeT, size: SizeT): MutPtr =
     MutPtr(wasmLibcSolidMemalign(solidNapiAddon, align.toLong().toString(), size.toLong().toString()).toLong())
 
 public actual fun lseek(arg1: CInt, arg2: OffT, arg3: CInt): OffT =
-    wasmLibcSolidLseek(solidNapiAddon, arg1, arg2.toString(), arg3).toLong()
+    wasmLibcSolidLseek(solidNapiAddon, arg1.toInt(), arg2.toString(), arg3.toInt()).toLong()

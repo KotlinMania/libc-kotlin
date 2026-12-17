@@ -13,12 +13,14 @@ import io.github.kotlinmania.libc.unix.UidT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.IdT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.KeyT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.ModeT
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
 import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
+// The C wrapper is import module libc, over this module's linear memory.
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyErrnoLocation")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyErrnoLocation(): Int
 
@@ -36,19 +38,19 @@ public actual fun setgrent() {
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyMprotect(p0: Int, p1: Long, p2: Int): Int
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyMprotect(addr.rawAddress.toInt(), len.toLong(), prot)
+    wasiLibcUnixBsdFreebsdlikeDragonflyMprotect(addr.rawAddress.toInt(), len.toLong(), prot.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflySetutxdb")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflySetutxdb(p0: Int, p1: Int): Int
 
 public actual fun setutxdb(type: CUint, file: MutPtr): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflySetutxdb(type.toInt(), file.rawAddress.toInt())
+    wasiLibcUnixBsdFreebsdlikeDragonflySetutxdb(type.toInt(), file.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyAioWaitcomplete")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyAioWaitcomplete(p0: Int, p1: Int): Int
 
 public actual fun aioWaitcomplete(iocbp: MutPtr, timeout: MutPtr): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyAioWaitcomplete(iocbp.rawAddress.toInt(), timeout.rawAddress.toInt())
+    wasiLibcUnixBsdFreebsdlikeDragonflyAioWaitcomplete(iocbp.rawAddress.toInt(), timeout.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyDevnameR")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyDevnameR(p0: Int, p1: Int, p2: Int, p3: Long): Int
@@ -60,7 +62,7 @@ public actual fun devnameR(dev: DevT, mode: ModeT, buf: MutPtr, len: SizeT): Mut
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyWaitid(p0: Int, p1: Long, p2: Int, p3: Int): Int
 
 public actual fun waitid(idtype: IdtypeT, id: IdT, infop: MutPtr, options: CInt): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyWaitid(idtype.toInt(), id, infop.rawAddress.toInt(), options)
+    wasiLibcUnixBsdFreebsdlikeDragonflyWaitid(idtype.toInt(), id, infop.rawAddress.toInt(), options.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyFreelocale")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyFreelocale(p0: Int)
@@ -73,25 +75,25 @@ public actual fun freelocale(loc: LocaleT) {
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyLwpRtprio(p0: Int, p1: Int, p2: Int, p3: Int): Int
 
 public actual fun lwpRtprio(function: CInt, pid: PidT, lwpid: LwpidT, rtp: MutPtr): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyLwpRtprio(function, pid, lwpid, rtp.rawAddress.toInt())
+    wasiLibcUnixBsdFreebsdlikeDragonflyLwpRtprio(function.toInt(), pid, lwpid, rtp.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyStatfs")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyStatfs(p0: Int, p1: Int): Int
 
 public actual fun statfs(path: ConstPtr, buf: MutPtr): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyStatfs(path.rawAddress.toInt(), buf.rawAddress.toInt())
+    wasiLibcUnixBsdFreebsdlikeDragonflyStatfs(path.rawAddress.toInt(), buf.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyFstatfs")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyFstatfs(p0: Int, p1: Int): Int
 
 public actual fun fstatfs(fd: CInt, buf: MutPtr): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyFstatfs(fd, buf.rawAddress.toInt())
+    wasiLibcUnixBsdFreebsdlikeDragonflyFstatfs(fd.toInt(), buf.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyUname")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyUname(p0: Int): Int
 
 public actual fun uname(buf: MutPtr): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyUname(buf.rawAddress.toInt())
+    wasiLibcUnixBsdFreebsdlikeDragonflyUname(buf.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyMemmem")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyMemmem(p0: Int, p1: Long, p2: Int, p3: Long): Int
@@ -103,49 +105,49 @@ public actual fun memmem(haystack: ConstPtr, haystacklen: SizeT, needle: ConstPt
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyPthreadSpinInit(p0: Int, p1: Int): Int
 
 public actual fun pthreadSpinInit(lock: MutPtr, pshared: CInt): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyPthreadSpinInit(lock.rawAddress.toInt(), pshared)
+    wasiLibcUnixBsdFreebsdlikeDragonflyPthreadSpinInit(lock.rawAddress.toInt(), pshared.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyPthreadSpinDestroy")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyPthreadSpinDestroy(p0: Int): Int
 
 public actual fun pthreadSpinDestroy(lock: MutPtr): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyPthreadSpinDestroy(lock.rawAddress.toInt())
+    wasiLibcUnixBsdFreebsdlikeDragonflyPthreadSpinDestroy(lock.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyPthreadSpinLock")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyPthreadSpinLock(p0: Int): Int
 
 public actual fun pthreadSpinLock(lock: MutPtr): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyPthreadSpinLock(lock.rawAddress.toInt())
+    wasiLibcUnixBsdFreebsdlikeDragonflyPthreadSpinLock(lock.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyPthreadSpinTrylock")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyPthreadSpinTrylock(p0: Int): Int
 
 public actual fun pthreadSpinTrylock(lock: MutPtr): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyPthreadSpinTrylock(lock.rawAddress.toInt())
+    wasiLibcUnixBsdFreebsdlikeDragonflyPthreadSpinTrylock(lock.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyPthreadSpinUnlock")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyPthreadSpinUnlock(p0: Int): Int
 
 public actual fun pthreadSpinUnlock(lock: MutPtr): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyPthreadSpinUnlock(lock.rawAddress.toInt())
+    wasiLibcUnixBsdFreebsdlikeDragonflyPthreadSpinUnlock(lock.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflySchedGetaffinity")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflySchedGetaffinity(p0: Int, p1: Long, p2: Int): Int
 
 public actual fun schedGetaffinity(pid: PidT, cpusetsize: SizeT, mask: MutPtr): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflySchedGetaffinity(pid, cpusetsize.toLong(), mask.rawAddress.toInt())
+    wasiLibcUnixBsdFreebsdlikeDragonflySchedGetaffinity(pid, cpusetsize.toLong(), mask.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflySchedSetaffinity")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflySchedSetaffinity(p0: Int, p1: Long, p2: Int): Int
 
 public actual fun schedSetaffinity(pid: PidT, cpusetsize: SizeT, mask: ConstPtr): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflySchedSetaffinity(pid, cpusetsize.toLong(), mask.rawAddress.toInt())
+    wasiLibcUnixBsdFreebsdlikeDragonflySchedSetaffinity(pid, cpusetsize.toLong(), mask.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflySchedGetcpu")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflySchedGetcpu(): Int
 
 public actual fun schedGetcpu(): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflySchedGetcpu()
+    wasiLibcUnixBsdFreebsdlikeDragonflySchedGetcpu().toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflySetproctitle")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflySetproctitle(p0: Int, p1: Int, p2: Long, p3: Long, p4: Long, p5: Long)
@@ -158,37 +160,37 @@ public actual fun setproctitle(fmt: ConstPtr, vararg variadicArgs: Long) {
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyShmget(p0: Long, p1: Long, p2: Int): Int
 
 public actual fun shmget(key: KeyT, size: SizeT, shmflg: CInt): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyShmget(key, size.toLong(), shmflg)
+    wasiLibcUnixBsdFreebsdlikeDragonflyShmget(key.toLong(), size.toLong(), shmflg.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyShmat")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyShmat(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun shmat(shmid: CInt, shmaddr: ConstPtr, shmflg: CInt): MutPtr =
-    MutPtr(wasiLibcUnixBsdFreebsdlikeDragonflyShmat(shmid, shmaddr.rawAddress.toInt(), shmflg).toUInt().toLong())
+    MutPtr(wasiLibcUnixBsdFreebsdlikeDragonflyShmat(shmid.toInt(), shmaddr.rawAddress.toInt(), shmflg.toInt()).toUInt().toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyShmdt")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyShmdt(p0: Int): Int
 
 public actual fun shmdt(shmaddr: ConstPtr): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyShmdt(shmaddr.rawAddress.toInt())
+    wasiLibcUnixBsdFreebsdlikeDragonflyShmdt(shmaddr.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyShmctl")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyShmctl(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun shmctl(shmid: CInt, cmd: CInt, buf: MutPtr): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyShmctl(shmid, cmd, buf.rawAddress.toInt())
+    wasiLibcUnixBsdFreebsdlikeDragonflyShmctl(shmid.toInt(), cmd.toInt(), buf.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyProcctl")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyProcctl(p0: Int, p1: Long, p2: Int, p3: Int): Int
 
 public actual fun procctl(idtype: IdtypeT, id: IdT, cmd: CInt, data: MutPtr): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyProcctl(idtype.toInt(), id, cmd, data.rawAddress.toInt())
+    wasiLibcUnixBsdFreebsdlikeDragonflyProcctl(idtype.toInt(), id, cmd.toInt(), data.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyUpdwtmpx")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyUpdwtmpx(p0: Int, p1: Int): Int
 
 public actual fun updwtmpx(file: ConstPtr, ut: ConstPtr): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyUpdwtmpx(file.rawAddress.toInt(), ut.rawAddress.toInt())
+    wasiLibcUnixBsdFreebsdlikeDragonflyUpdwtmpx(file.rawAddress.toInt(), ut.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyGetlastlogx")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyGetlastlogx(p0: Int, p1: Int, p2: Int): Int
@@ -200,7 +202,7 @@ public actual fun getlastlogx(fname: ConstPtr, uid: UidT, ll: MutPtr): MutPtr =
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyUpdlastlogx(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun updlastlogx(fname: ConstPtr, uid: UidT, ll: MutPtr): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyUpdlastlogx(fname.rawAddress.toInt(), uid.toInt(), ll.rawAddress.toInt())
+    wasiLibcUnixBsdFreebsdlikeDragonflyUpdlastlogx(fname.rawAddress.toInt(), uid.toInt(), ll.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyGetutxuser")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyGetutxuser(p0: Int, p1: Int)
@@ -223,25 +225,25 @@ public actual fun getutxuser(name: ConstPtr): Utmpx {
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyUtmpxname(p0: Int): Int
 
 public actual fun utmpxname(file: ConstPtr): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyUtmpxname(file.rawAddress.toInt())
+    wasiLibcUnixBsdFreebsdlikeDragonflyUtmpxname(file.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflySysCheckpoint")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflySysCheckpoint(p0: Int, p1: Int, p2: Int, p3: Int): Int
 
 public actual fun sysCheckpoint(tpe: CInt, fd: CInt, pid: PidT, retval: CInt): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflySysCheckpoint(tpe, fd, pid, retval)
+    wasiLibcUnixBsdFreebsdlikeDragonflySysCheckpoint(tpe.toInt(), fd.toInt(), pid, retval.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyUmtxSleep")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyUmtxSleep(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun umtxSleep(ptr: ConstPtr, value: CInt, timeout: CInt): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyUmtxSleep(ptr.rawAddress.toInt(), value, timeout)
+    wasiLibcUnixBsdFreebsdlikeDragonflyUmtxSleep(ptr.rawAddress.toInt(), value.toInt(), timeout.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyUmtxWakeup")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyUmtxWakeup(p0: Int, p1: Int): Int
 
 public actual fun umtxWakeup(ptr: ConstPtr, count: CInt): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyUmtxWakeup(ptr.rawAddress.toInt(), count)
+    wasiLibcUnixBsdFreebsdlikeDragonflyUmtxWakeup(ptr.rawAddress.toInt(), count.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyDirname")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyDirname(p0: Int): Int
@@ -259,67 +261,67 @@ public actual fun basename(path: MutPtr): MutPtr =
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyGetmntinfo(p0: Int, p1: Int): Int
 
 public actual fun getmntinfo(mntbufp: MutPtr, flags: CInt): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyGetmntinfo(mntbufp.rawAddress.toInt(), flags)
+    wasiLibcUnixBsdFreebsdlikeDragonflyGetmntinfo(mntbufp.rawAddress.toInt(), flags.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyGetmntvinfo")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyGetmntvinfo(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun getmntvinfo(mntbufp: MutPtr, mntvbufp: MutPtr, flags: CInt): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyGetmntvinfo(mntbufp.rawAddress.toInt(), mntvbufp.rawAddress.toInt(), flags)
+    wasiLibcUnixBsdFreebsdlikeDragonflyGetmntvinfo(mntbufp.rawAddress.toInt(), mntvbufp.rawAddress.toInt(), flags.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyClosefrom")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyClosefrom(p0: Int): Int
 
 public actual fun closefrom(lowfd: CInt): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyClosefrom(lowfd)
+    wasiLibcUnixBsdFreebsdlikeDragonflyClosefrom(lowfd.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyAioCancel")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyAioCancel(p0: Int, p1: Int): Int
 
 public actual fun aioCancel(fd: CInt, aiocbp: MutPtr): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyAioCancel(fd, aiocbp.rawAddress.toInt())
+    wasiLibcUnixBsdFreebsdlikeDragonflyAioCancel(fd.toInt(), aiocbp.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyAioError")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyAioError(p0: Int): Int
 
 public actual fun aioError(aiocbp: ConstPtr): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyAioError(aiocbp.rawAddress.toInt())
+    wasiLibcUnixBsdFreebsdlikeDragonflyAioError(aiocbp.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyAioFsync")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyAioFsync(p0: Int, p1: Int): Int
 
 public actual fun aioFsync(op: CInt, aiocbp: MutPtr): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyAioFsync(op, aiocbp.rawAddress.toInt())
+    wasiLibcUnixBsdFreebsdlikeDragonflyAioFsync(op.toInt(), aiocbp.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyAioRead")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyAioRead(p0: Int): Int
 
 public actual fun aioRead(aiocbp: MutPtr): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyAioRead(aiocbp.rawAddress.toInt())
+    wasiLibcUnixBsdFreebsdlikeDragonflyAioRead(aiocbp.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyAioReturn")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyAioReturn(p0: Int): Long
 
 public actual fun aioReturn(aiocbp: MutPtr): SsizeT =
-    wasiLibcUnixBsdFreebsdlikeDragonflyAioReturn(aiocbp.rawAddress.toInt())
+    wasiLibcUnixBsdFreebsdlikeDragonflyAioReturn(aiocbp.rawAddress.toInt()).toIsize()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyAioSuspend")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyAioSuspend(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun aioSuspend(aiocbList: ConstPtr, nitems: CInt, timeout: ConstPtr): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyAioSuspend(aiocbList.rawAddress.toInt(), nitems, timeout.rawAddress.toInt())
+    wasiLibcUnixBsdFreebsdlikeDragonflyAioSuspend(aiocbList.rawAddress.toInt(), nitems.toInt(), timeout.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyAioWrite")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyAioWrite(p0: Int): Int
 
 public actual fun aioWrite(aiocbp: MutPtr): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyAioWrite(aiocbp.rawAddress.toInt())
+    wasiLibcUnixBsdFreebsdlikeDragonflyAioWrite(aiocbp.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyLioListio")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyLioListio(p0: Int, p1: Int, p2: Int, p3: Int): Int
 
 public actual fun lioListio(mode: CInt, aiocbList: ConstPtr, nitems: CInt, sevp: MutPtr): CInt =
-    wasiLibcUnixBsdFreebsdlikeDragonflyLioListio(mode, aiocbList.rawAddress.toInt(), nitems, sevp.rawAddress.toInt())
+    wasiLibcUnixBsdFreebsdlikeDragonflyLioListio(mode.toInt(), aiocbList.rawAddress.toInt(), nitems.toInt(), sevp.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixBsdFreebsdlikeDragonflyReallocf")
 private external fun wasiLibcUnixBsdFreebsdlikeDragonflyReallocf(p0: Int, p1: Long): Int

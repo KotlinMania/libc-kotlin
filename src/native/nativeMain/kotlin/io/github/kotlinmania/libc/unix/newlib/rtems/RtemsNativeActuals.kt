@@ -15,33 +15,35 @@ import io.github.kotlinmania.libc.unix.newlib.rtems.cinterop.libcUnixNewlibRtems
 import io.github.kotlinmania.libc.unix.newlib.rtems.cinterop.libcUnixNewlibRtemsSetgroups
 import io.github.kotlinmania.libc.unix.newlib.rtems.cinterop.libcUnixNewlibRtemsWritev
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
-    libcUnixNewlibRtemsFutimens(fd, times.rawAddress.toCPointer<ByteVar>())
+    libcUnixNewlibRtemsFutimens(fd.toInt(), times.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun writev(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    libcUnixNewlibRtemsWritev(fd, iov.rawAddress.toCPointer<ByteVar>(), iovcnt)
+    libcUnixNewlibRtemsWritev(fd.toInt(), iov.rawAddress.toCPointer<ByteVar>(), iovcnt.toInt()).toIsize()
 
 public actual fun readv(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    libcUnixNewlibRtemsReadv(fd, iov.rawAddress.toCPointer<ByteVar>(), iovcnt)
+    libcUnixNewlibRtemsReadv(fd.toInt(), iov.rawAddress.toCPointer<ByteVar>(), iovcnt.toInt()).toIsize()
 
 public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    libcUnixNewlibRtemsPthreadCreate(native.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), f.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
+    libcUnixNewlibRtemsPthreadCreate(native.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), f.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    libcUnixNewlibRtemsPthreadCondattrSetclock(attr.rawAddress.toCPointer<ByteVar>(), clockId)
+    libcUnixNewlibRtemsPthreadCondattrSetclock(attr.rawAddress.toCPointer<ByteVar>(), clockId.toULong()).toCInt()
 
 public actual fun getentropy(buf: MutPtr, buflen: SizeT): CInt =
-    libcUnixNewlibRtemsGetentropy(buf.rawAddress.toCPointer<ByteVar>(), buflen)
+    libcUnixNewlibRtemsGetentropy(buf.rawAddress.toCPointer<ByteVar>(), buflen.toULong()).toCInt()
 
 public actual fun arc4randomBuf(buf: MutPtr, nbytes: SizeT) {
-    libcUnixNewlibRtemsArc4randomBuf(buf.rawAddress.toCPointer<ByteVar>(), nbytes)
+    libcUnixNewlibRtemsArc4randomBuf(buf.rawAddress.toCPointer<ByteVar>(), nbytes.toULong())
 }
 
 public actual fun setgroups(ngroups: CInt, grouplist: ConstPtr): CInt =
-    libcUnixNewlibRtemsSetgroups(ngroups, grouplist.rawAddress.toCPointer<ByteVar>())
+    libcUnixNewlibRtemsSetgroups(ngroups.toInt(), grouplist.rawAddress.toCPointer<ByteVar>()).toCInt()

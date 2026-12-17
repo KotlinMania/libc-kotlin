@@ -46,7 +46,7 @@ public open class X8664CpuRegisters(
 ) {
     public open fun clone(): X8664CpuRegisters = X8664CpuRegisters(rdi, rsi, rdx, r10, r8, r9, rax, rbx, rbp, rcx, r11, r12, r13, r14, r15, rip, cs, rsvd1, rflags, rsp, ss, rsvd2)
 
-    override fun toString(): String = "X8664CpuRegisters(rdi=$rdi, rsi=$rsi, rdx=$rdx, r10=$r10, r8=$r8, r9=$r9, rax=$rax, rbx=$rbx, rbp=$rbp, rcx=$rcx, r11=$r11, r12=$r12, r13=$r13, r14=$r14, r15=$r15, rip=$rip, cs=$cs, rsvd1=$rsvd1, rflags=$rflags, rsp=$rsp, ss=$ss, rsvd2=$rsvd2)"
+    override fun toString(): String = "x86_64_cpu_registers { rdi: $rdi, rsi: $rsi, rdx: $rdx, r10: $r10, r8: $r8, r9: $r9, rax: $rax, rbx: $rbx, rbp: $rbp, rcx: $rcx, r11: $r11, r12: $r12, r13: $r13, r14: $r14, r15: $r15, rip: $rip, cs: $cs, rsvd1: $rsvd1, rflags: $rflags, rsp: $rsp, ss: $ss, rsvd2: $rsvd2 }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<X8664CpuRegisters> =
@@ -143,7 +143,7 @@ public open class McontextT(
 ) {
     public open fun clone(): McontextT = McontextT(cpu, fpu)
 
-    override fun toString(): String = "McontextT(cpu=$cpu, fpu=$fpu)"
+    override fun toString(): String = "mcontext_t { cpu: $cpu, fpu: $fpu }"
 
     public companion object
 }
@@ -158,7 +158,7 @@ public open class StackT internal constructor(
 
     public open fun clone(): StackT = StackT(ssSp, ssSize, ssFlags)
 
-    override fun toString(): String = "StackT(ssSp=$ssSp, ssSize=$ssSize, ssFlags=$ssFlags)"
+    override fun toString(): String = "stack_t { ss_sp: $ssSp, ss_size: $ssSize, ss_flags: $ssFlags }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<StackT> =
@@ -168,7 +168,7 @@ public open class StackT internal constructor(
                     fields =
                         listOf(
                             FieldSpec("ssSp", 8L, 8L),
-                            FieldSpec("ssSize", 8L, 8L),
+                            FieldSpec("ssSize", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                             FieldSpec("ssFlags", 4L, 4L),
                         ),
                     repr = ReprKind.C,
@@ -176,14 +176,14 @@ public open class StackT internal constructor(
                 { addr ->
                     StackT(
                         (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr),
-                        (PrimitiveLayouts.U64).readNative(addr + 8L),
-                        (PrimitiveLayouts.I32).readNative(addr + 16L),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ssSize")),
+                        (PrimitiveLayouts.C_INT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ssFlags")),
                     )
                 },
                 { addr, value ->
                     (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr, value.ssSp)
-                    (PrimitiveLayouts.U64).writeNative(addr + 8L, value.ssSize)
-                    (PrimitiveLayouts.I32).writeNative(addr + 16L, value.ssFlags)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ssSize"), value.ssSize)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ssFlags"), value.ssFlags)
                 },
             )
 
@@ -212,9 +212,9 @@ public open class FsaveArea64(
     public var fpuDs: UInt,
     public var stRegs: UByteArray,
 ) {
-    public open fun clone(): FsaveArea64 = FsaveArea64(fpuControlWord, fpuStatusWord, fpuTagWord, fpuIp, fpuCs, fpuOp, fpuDs, stRegs)
+    public open fun clone(): FsaveArea64 = FsaveArea64(fpuControlWord, fpuStatusWord, fpuTagWord, fpuIp, fpuCs, fpuOp, fpuDs, stRegs.copyOf())
 
-    override fun toString(): String = "FsaveArea64(fpuControlWord=$fpuControlWord, fpuStatusWord=$fpuStatusWord, fpuTagWord=$fpuTagWord, fpuIp=$fpuIp, fpuCs=$fpuCs, fpuOp=$fpuOp, fpuDs=$fpuDs, stRegs=$stRegs)"
+    override fun toString(): String = "fsave_area_64 { fpu_control_word: $fpuControlWord, fpu_status_word: $fpuStatusWord, fpu_tag_word: $fpuTagWord, fpu_ip: $fpuIp, fpu_cs: $fpuCs, fpu_op: $fpuOp, fpu_ds: $fpuDs, st_regs: ${stRegs.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<FsaveArea64> =
@@ -275,9 +275,9 @@ public open class FxsaveArea64(
     public var xmmRegs: UByteArray,
     public var reserved2: UByteArray,
 ) {
-    public open fun clone(): FxsaveArea64 = FxsaveArea64(fpuControlWord, fpuStatusWord, fpuTagWord, fpuOperand, fpuRip, fpuRdp, mxcsr, mxcsrMask, stRegs, xmmRegs, reserved2)
+    public open fun clone(): FxsaveArea64 = FxsaveArea64(fpuControlWord, fpuStatusWord, fpuTagWord, fpuOperand, fpuRip, fpuRdp, mxcsr, mxcsrMask, stRegs.copyOf(), xmmRegs.copyOf(), reserved2.copyOf())
 
-    override fun toString(): String = "FxsaveArea64(fpuControlWord=$fpuControlWord, fpuStatusWord=$fpuStatusWord, fpuTagWord=$fpuTagWord, fpuOperand=$fpuOperand, fpuRip=$fpuRip, fpuRdp=$fpuRdp, mxcsr=$mxcsr, mxcsrMask=$mxcsrMask, stRegs=$stRegs, xmmRegs=$xmmRegs, reserved2=$reserved2)"
+    override fun toString(): String = "fxsave_area_64 { fpu_control_word: $fpuControlWord, fpu_status_word: $fpuStatusWord, fpu_tag_word: $fpuTagWord, fpu_operand: $fpuOperand, fpu_rip: $fpuRip, fpu_rdp: $fpuRdp, mxcsr: $mxcsr, mxcsr_mask: $mxcsrMask, st_regs: ${stRegs.asList()}, xmm_regs: ${xmmRegs.asList()}, reserved2: ${reserved2.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<FxsaveArea64> =
@@ -340,9 +340,9 @@ public open class FpuExtentionSavearea64(
     public var xstateUndef: ULongArray,
     public var xstateInfo: UByteArray,
 ) {
-    public open fun clone(): FpuExtentionSavearea64 = FpuExtentionSavearea64(other, xstateBv, xstateUndef, xstateInfo)
+    public open fun clone(): FpuExtentionSavearea64 = FpuExtentionSavearea64(other.copyOf(), xstateBv, xstateUndef.copyOf(), xstateInfo.copyOf())
 
-    override fun toString(): String = "FpuExtentionSavearea64(other=$other, xstateBv=$xstateBv, xstateUndef=$xstateUndef, xstateInfo=$xstateInfo)"
+    override fun toString(): String = "fpu_extention_savearea_64 { other: ${other.asList()}, xstate_bv: $xstateBv, xstate_undef: ${xstateUndef.asList()}, xstate_info: ${xstateInfo.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<FpuExtentionSavearea64> =

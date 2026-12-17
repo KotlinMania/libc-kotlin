@@ -20,15 +20,16 @@ import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.ClockidT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.MqdT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.freebsd11.DevT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 // link.h
-public fun wifcontinued(status: CInt): Boolean = status == 0x13
+public fun wifcontinued(status: CInt): Boolean = status == 0x13.toCInt()
 
 public fun wstopsig(status: CInt): CInt = status shr 8
 
-public fun wifstopped(status: CInt): Boolean = (status and 127) == 127
+public fun wifstopped(status: CInt): Boolean = (status and 127.toCInt()) == 127.toCInt()
 
 public expect fun semDestroy(sem: MutPtr): CInt
 

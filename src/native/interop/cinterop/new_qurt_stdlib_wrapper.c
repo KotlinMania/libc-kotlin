@@ -150,7 +150,7 @@ void libcNewQurtStdlibSrand(uint32_t seed) {
 }
 
 void libcNewQurtStdlibQsort(void* base, uint64_t nmemb, uint64_t size, void* compar) {
-    typedef void (*km_fn_t)(void*, uint64_t, uint64_t, void*);
+    typedef void (*km_fn_t)(void*, size_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -178,7 +178,7 @@ void libcNewQurtStdlibQsort(void* base, uint64_t nmemb, uint64_t size, void* com
 }
 
 void* libcNewQurtStdlibBsearch(void* key, void* base, uint64_t nmemb, uint64_t size, void* compar) {
-    typedef void* (*km_fn_t)(void*, void*, uint64_t, uint64_t, void*);
+    typedef void* (*km_fn_t)(void*, void*, size_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -210,7 +210,7 @@ int32_t libcNewQurtStdlibAbs(int32_t j) {
 }
 
 int64_t libcNewQurtStdlibLabs(int64_t j) {
-    typedef int64_t (*km_fn_t)(int64_t);
+    typedef long (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -270,7 +270,7 @@ void libcNewQurtStdlibDiv(int32_t numer, int32_t denom, void* km_ret) {
 }
 
 void libcNewQurtStdlibLdiv(int64_t numer, int64_t denom, void* km_ret) {
-    typedef km_v_LdivT_t (*km_fn_t)(int64_t, int64_t);
+    typedef km_v_LdivT_t (*km_fn_t)(long, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

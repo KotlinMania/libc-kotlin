@@ -7,1287 +7,1293 @@ import io.github.kotlinmania.libc.CShort
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.linuxlike.SpeedT
 import io.github.kotlinmania.libc.unix.linuxlike.TcflagT
+import io.github.kotlinmania.rustlang.core.Usize
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCShort
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
+import io.github.kotlinmania.rustlang.core.toUsize
 
 // Syscall table
-public val SYS_READ: CLong = 0L
+public val SYS_READ: CLong = 0.toCLong()
 
-public val SYS_WRITE: CLong = 1L
+public val SYS_WRITE: CLong = 1.toCLong()
 
-public val SYS_OPEN: CLong = 2L
+public val SYS_OPEN: CLong = 2.toCLong()
 
-public val SYS_CLOSE: CLong = 3L
+public val SYS_CLOSE: CLong = 3.toCLong()
 
-public val SYS_STAT: CLong = 4L
+public val SYS_STAT: CLong = 4.toCLong()
 
-public val SYS_FSTAT: CLong = 5L
+public val SYS_FSTAT: CLong = 5.toCLong()
 
-public val SYS_LSTAT: CLong = 6L
+public val SYS_LSTAT: CLong = 6.toCLong()
 
-public val SYS_POLL: CLong = 7L
+public val SYS_POLL: CLong = 7.toCLong()
 
-public val SYS_LSEEK: CLong = 8L
+public val SYS_LSEEK: CLong = 8.toCLong()
 
-public val SYS_MMAP: CLong = 9L
+public val SYS_MMAP: CLong = 9.toCLong()
 
-public val SYS_MPROTECT: CLong = 10L
+public val SYS_MPROTECT: CLong = 10.toCLong()
 
-public val SYS_MUNMAP: CLong = 11L
+public val SYS_MUNMAP: CLong = 11.toCLong()
 
-public val SYS_BRK: CLong = 12L
+public val SYS_BRK: CLong = 12.toCLong()
 
-public val SYS_RT_SIGACTION: CLong = 13L
+public val SYS_RT_SIGACTION: CLong = 13.toCLong()
 
-public val SYS_RT_SIGPROCMASK: CLong = 14L
+public val SYS_RT_SIGPROCMASK: CLong = 14.toCLong()
 
-public val SYS_RT_SIGRETURN: CLong = 15L
+public val SYS_RT_SIGRETURN: CLong = 15.toCLong()
 
-public val SYS_IOCTL: CLong = 16L
+public val SYS_IOCTL: CLong = 16.toCLong()
 
-public val SYS_PREAD64: CLong = 17L
+public val SYS_PREAD64: CLong = 17.toCLong()
 
-public val SYS_PWRITE64: CLong = 18L
+public val SYS_PWRITE64: CLong = 18.toCLong()
 
-public val SYS_READV: CLong = 19L
+public val SYS_READV: CLong = 19.toCLong()
 
-public val SYS_WRITEV: CLong = 20L
+public val SYS_WRITEV: CLong = 20.toCLong()
 
-public val SYS_ACCESS: CLong = 21L
+public val SYS_ACCESS: CLong = 21.toCLong()
 
-public val SYS_PIPE: CLong = 22L
+public val SYS_PIPE: CLong = 22.toCLong()
 
-public val SYS_SELECT: CLong = 23L
+public val SYS_SELECT: CLong = 23.toCLong()
 
-public val SYS_SCHED_YIELD: CLong = 24L
+public val SYS_SCHED_YIELD: CLong = 24.toCLong()
 
-public val SYS_MREMAP: CLong = 25L
+public val SYS_MREMAP: CLong = 25.toCLong()
 
-public val SYS_MSYNC: CLong = 26L
+public val SYS_MSYNC: CLong = 26.toCLong()
 
-public val SYS_MINCORE: CLong = 27L
+public val SYS_MINCORE: CLong = 27.toCLong()
 
-public val SYS_MADVISE: CLong = 28L
+public val SYS_MADVISE: CLong = 28.toCLong()
 
-public val SYS_SHMGET: CLong = 29L
+public val SYS_SHMGET: CLong = 29.toCLong()
 
-public val SYS_SHMAT: CLong = 30L
+public val SYS_SHMAT: CLong = 30.toCLong()
 
-public val SYS_SHMCTL: CLong = 31L
+public val SYS_SHMCTL: CLong = 31.toCLong()
 
-public val SYS_DUP: CLong = 32L
+public val SYS_DUP: CLong = 32.toCLong()
 
-public val SYS_DUP2: CLong = 33L
+public val SYS_DUP2: CLong = 33.toCLong()
 
-public val SYS_PAUSE: CLong = 34L
+public val SYS_PAUSE: CLong = 34.toCLong()
 
-public val SYS_NANOSLEEP: CLong = 35L
+public val SYS_NANOSLEEP: CLong = 35.toCLong()
 
-public val SYS_GETITIMER: CLong = 36L
+public val SYS_GETITIMER: CLong = 36.toCLong()
 
-public val SYS_ALARM: CLong = 37L
+public val SYS_ALARM: CLong = 37.toCLong()
 
-public val SYS_SETITIMER: CLong = 38L
+public val SYS_SETITIMER: CLong = 38.toCLong()
 
-public val SYS_GETPID: CLong = 39L
+public val SYS_GETPID: CLong = 39.toCLong()
 
-public val SYS_SENDFILE: CLong = 40L
+public val SYS_SENDFILE: CLong = 40.toCLong()
 
-public val SYS_SOCKET: CLong = 41L
+public val SYS_SOCKET: CLong = 41.toCLong()
 
-public val SYS_CONNECT: CLong = 42L
+public val SYS_CONNECT: CLong = 42.toCLong()
 
-public val SYS_ACCEPT: CLong = 43L
+public val SYS_ACCEPT: CLong = 43.toCLong()
 
-public val SYS_SENDTO: CLong = 44L
+public val SYS_SENDTO: CLong = 44.toCLong()
 
-public val SYS_RECVFROM: CLong = 45L
+public val SYS_RECVFROM: CLong = 45.toCLong()
 
-public val SYS_SENDMSG: CLong = 46L
+public val SYS_SENDMSG: CLong = 46.toCLong()
 
-public val SYS_RECVMSG: CLong = 47L
+public val SYS_RECVMSG: CLong = 47.toCLong()
 
-public val SYS_SHUTDOWN: CLong = 48L
+public val SYS_SHUTDOWN: CLong = 48.toCLong()
 
-public val SYS_BIND: CLong = 49L
+public val SYS_BIND: CLong = 49.toCLong()
 
-public val SYS_LISTEN: CLong = 50L
+public val SYS_LISTEN: CLong = 50.toCLong()
 
-public val SYS_GETSOCKNAME: CLong = 51L
+public val SYS_GETSOCKNAME: CLong = 51.toCLong()
 
-public val SYS_GETPEERNAME: CLong = 52L
+public val SYS_GETPEERNAME: CLong = 52.toCLong()
 
-public val SYS_SOCKETPAIR: CLong = 53L
+public val SYS_SOCKETPAIR: CLong = 53.toCLong()
 
-public val SYS_SETSOCKOPT: CLong = 54L
+public val SYS_SETSOCKOPT: CLong = 54.toCLong()
 
-public val SYS_GETSOCKOPT: CLong = 55L
+public val SYS_GETSOCKOPT: CLong = 55.toCLong()
 
-public val SYS_CLONE: CLong = 56L
+public val SYS_CLONE: CLong = 56.toCLong()
 
-public val SYS_FORK: CLong = 57L
+public val SYS_FORK: CLong = 57.toCLong()
 
-public val SYS_VFORK: CLong = 58L
+public val SYS_VFORK: CLong = 58.toCLong()
 
-public val SYS_EXECVE: CLong = 59L
+public val SYS_EXECVE: CLong = 59.toCLong()
 
-public val SYS_EXIT: CLong = 60L
+public val SYS_EXIT: CLong = 60.toCLong()
 
-public val SYS_WAIT4: CLong = 61L
+public val SYS_WAIT4: CLong = 61.toCLong()
 
-public val SYS_KILL: CLong = 62L
+public val SYS_KILL: CLong = 62.toCLong()
 
-public val SYS_UNAME: CLong = 63L
+public val SYS_UNAME: CLong = 63.toCLong()
 
-public val SYS_SEMGET: CLong = 64L
+public val SYS_SEMGET: CLong = 64.toCLong()
 
-public val SYS_SEMOP: CLong = 65L
+public val SYS_SEMOP: CLong = 65.toCLong()
 
-public val SYS_SEMCTL: CLong = 66L
+public val SYS_SEMCTL: CLong = 66.toCLong()
 
-public val SYS_SHMDT: CLong = 67L
+public val SYS_SHMDT: CLong = 67.toCLong()
 
-public val SYS_MSGGET: CLong = 68L
+public val SYS_MSGGET: CLong = 68.toCLong()
 
-public val SYS_MSGSND: CLong = 69L
+public val SYS_MSGSND: CLong = 69.toCLong()
 
-public val SYS_MSGRCV: CLong = 70L
+public val SYS_MSGRCV: CLong = 70.toCLong()
 
-public val SYS_MSGCTL: CLong = 71L
+public val SYS_MSGCTL: CLong = 71.toCLong()
 
-public val SYS_FCNTL: CLong = 72L
+public val SYS_FCNTL: CLong = 72.toCLong()
 
-public val SYS_FLOCK: CLong = 73L
+public val SYS_FLOCK: CLong = 73.toCLong()
 
-public val SYS_FSYNC: CLong = 74L
+public val SYS_FSYNC: CLong = 74.toCLong()
 
-public val SYS_FDATASYNC: CLong = 75L
+public val SYS_FDATASYNC: CLong = 75.toCLong()
 
-public val SYS_TRUNCATE: CLong = 76L
+public val SYS_TRUNCATE: CLong = 76.toCLong()
 
-public val SYS_FTRUNCATE: CLong = 77L
+public val SYS_FTRUNCATE: CLong = 77.toCLong()
 
-public val SYS_GETDENTS: CLong = 78L
+public val SYS_GETDENTS: CLong = 78.toCLong()
 
-public val SYS_GETCWD: CLong = 79L
+public val SYS_GETCWD: CLong = 79.toCLong()
 
-public val SYS_CHDIR: CLong = 80L
+public val SYS_CHDIR: CLong = 80.toCLong()
 
-public val SYS_FCHDIR: CLong = 81L
+public val SYS_FCHDIR: CLong = 81.toCLong()
 
-public val SYS_RENAME: CLong = 82L
+public val SYS_RENAME: CLong = 82.toCLong()
 
-public val SYS_MKDIR: CLong = 83L
+public val SYS_MKDIR: CLong = 83.toCLong()
 
-public val SYS_RMDIR: CLong = 84L
+public val SYS_RMDIR: CLong = 84.toCLong()
 
-public val SYS_CREAT: CLong = 85L
+public val SYS_CREAT: CLong = 85.toCLong()
 
-public val SYS_LINK: CLong = 86L
+public val SYS_LINK: CLong = 86.toCLong()
 
-public val SYS_UNLINK: CLong = 87L
+public val SYS_UNLINK: CLong = 87.toCLong()
 
-public val SYS_SYMLINK: CLong = 88L
+public val SYS_SYMLINK: CLong = 88.toCLong()
 
-public val SYS_READLINK: CLong = 89L
+public val SYS_READLINK: CLong = 89.toCLong()
 
-public val SYS_CHMOD: CLong = 90L
+public val SYS_CHMOD: CLong = 90.toCLong()
 
-public val SYS_FCHMOD: CLong = 91L
+public val SYS_FCHMOD: CLong = 91.toCLong()
 
-public val SYS_CHOWN: CLong = 92L
+public val SYS_CHOWN: CLong = 92.toCLong()
 
-public val SYS_FCHOWN: CLong = 93L
+public val SYS_FCHOWN: CLong = 93.toCLong()
 
-public val SYS_LCHOWN: CLong = 94L
+public val SYS_LCHOWN: CLong = 94.toCLong()
 
-public val SYS_UMASK: CLong = 95L
+public val SYS_UMASK: CLong = 95.toCLong()
 
-public val SYS_GETTIMEOFDAY: CLong = 96L
+public val SYS_GETTIMEOFDAY: CLong = 96.toCLong()
 
-public val SYS_GETRLIMIT: CLong = 97L
+public val SYS_GETRLIMIT: CLong = 97.toCLong()
 
-public val SYS_GETRUSAGE: CLong = 98L
+public val SYS_GETRUSAGE: CLong = 98.toCLong()
 
-public val SYS_SYSINFO: CLong = 99L
+public val SYS_SYSINFO: CLong = 99.toCLong()
 
-public val SYS_TIMES: CLong = 100L
+public val SYS_TIMES: CLong = 100.toCLong()
 
-public val SYS_PTRACE: CLong = 101L
+public val SYS_PTRACE: CLong = 101.toCLong()
 
-public val SYS_GETUID: CLong = 102L
+public val SYS_GETUID: CLong = 102.toCLong()
 
-public val SYS_SYSLOG: CLong = 103L
+public val SYS_SYSLOG: CLong = 103.toCLong()
 
-public val SYS_GETGID: CLong = 104L
+public val SYS_GETGID: CLong = 104.toCLong()
 
-public val SYS_SETUID: CLong = 105L
+public val SYS_SETUID: CLong = 105.toCLong()
 
-public val SYS_SETGID: CLong = 106L
+public val SYS_SETGID: CLong = 106.toCLong()
 
-public val SYS_GETEUID: CLong = 107L
+public val SYS_GETEUID: CLong = 107.toCLong()
 
-public val SYS_GETEGID: CLong = 108L
+public val SYS_GETEGID: CLong = 108.toCLong()
 
-public val SYS_SETPGID: CLong = 109L
+public val SYS_SETPGID: CLong = 109.toCLong()
 
-public val SYS_GETPPID: CLong = 110L
+public val SYS_GETPPID: CLong = 110.toCLong()
 
-public val SYS_GETPGRP: CLong = 111L
+public val SYS_GETPGRP: CLong = 111.toCLong()
 
-public val SYS_SETSID: CLong = 112L
+public val SYS_SETSID: CLong = 112.toCLong()
 
-public val SYS_SETREUID: CLong = 113L
+public val SYS_SETREUID: CLong = 113.toCLong()
 
-public val SYS_SETREGID: CLong = 114L
+public val SYS_SETREGID: CLong = 114.toCLong()
 
-public val SYS_GETGROUPS: CLong = 115L
+public val SYS_GETGROUPS: CLong = 115.toCLong()
 
-public val SYS_SETGROUPS: CLong = 116L
+public val SYS_SETGROUPS: CLong = 116.toCLong()
 
-public val SYS_SETRESUID: CLong = 117L
+public val SYS_SETRESUID: CLong = 117.toCLong()
 
-public val SYS_GETRESUID: CLong = 118L
+public val SYS_GETRESUID: CLong = 118.toCLong()
 
-public val SYS_SETRESGID: CLong = 119L
+public val SYS_SETRESGID: CLong = 119.toCLong()
 
-public val SYS_GETRESGID: CLong = 120L
+public val SYS_GETRESGID: CLong = 120.toCLong()
 
-public val SYS_GETPGID: CLong = 121L
+public val SYS_GETPGID: CLong = 121.toCLong()
 
-public val SYS_SETFSUID: CLong = 122L
+public val SYS_SETFSUID: CLong = 122.toCLong()
 
-public val SYS_SETFSGID: CLong = 123L
+public val SYS_SETFSGID: CLong = 123.toCLong()
 
-public val SYS_GETSID: CLong = 124L
+public val SYS_GETSID: CLong = 124.toCLong()
 
-public val SYS_CAPGET: CLong = 125L
+public val SYS_CAPGET: CLong = 125.toCLong()
 
-public val SYS_CAPSET: CLong = 126L
+public val SYS_CAPSET: CLong = 126.toCLong()
 
-public val SYS_RT_SIGPENDING: CLong = 127L
+public val SYS_RT_SIGPENDING: CLong = 127.toCLong()
 
-public val SYS_RT_SIGTIMEDWAIT: CLong = 128L
+public val SYS_RT_SIGTIMEDWAIT: CLong = 128.toCLong()
 
-public val SYS_RT_SIGQUEUEINFO: CLong = 129L
+public val SYS_RT_SIGQUEUEINFO: CLong = 129.toCLong()
 
-public val SYS_RT_SIGSUSPEND: CLong = 130L
+public val SYS_RT_SIGSUSPEND: CLong = 130.toCLong()
 
-public val SYS_SIGALTSTACK: CLong = 131L
+public val SYS_SIGALTSTACK: CLong = 131.toCLong()
 
-public val SYS_UTIME: CLong = 132L
+public val SYS_UTIME: CLong = 132.toCLong()
 
-public val SYS_MKNOD: CLong = 133L
+public val SYS_MKNOD: CLong = 133.toCLong()
 
-public val SYS_USELIB: CLong = 134L
+public val SYS_USELIB: CLong = 134.toCLong()
 
-public val SYS_PERSONALITY: CLong = 135L
+public val SYS_PERSONALITY: CLong = 135.toCLong()
 
-public val SYS_USTAT: CLong = 136L
+public val SYS_USTAT: CLong = 136.toCLong()
 
-public val SYS_STATFS: CLong = 137L
+public val SYS_STATFS: CLong = 137.toCLong()
 
-public val SYS_FSTATFS: CLong = 138L
+public val SYS_FSTATFS: CLong = 138.toCLong()
 
-public val SYS_SYSFS: CLong = 139L
+public val SYS_SYSFS: CLong = 139.toCLong()
 
-public val SYS_GETPRIORITY: CLong = 140L
+public val SYS_GETPRIORITY: CLong = 140.toCLong()
 
-public val SYS_SETPRIORITY: CLong = 141L
+public val SYS_SETPRIORITY: CLong = 141.toCLong()
 
-public val SYS_SCHED_SETPARAM: CLong = 142L
+public val SYS_SCHED_SETPARAM: CLong = 142.toCLong()
 
-public val SYS_SCHED_GETPARAM: CLong = 143L
+public val SYS_SCHED_GETPARAM: CLong = 143.toCLong()
 
-public val SYS_SCHED_SETSCHEDULER: CLong = 144L
+public val SYS_SCHED_SETSCHEDULER: CLong = 144.toCLong()
 
-public val SYS_SCHED_GETSCHEDULER: CLong = 145L
+public val SYS_SCHED_GETSCHEDULER: CLong = 145.toCLong()
 
-public val SYS_SCHED_GET_PRIORITY_MAX: CLong = 146L
+public val SYS_SCHED_GET_PRIORITY_MAX: CLong = 146.toCLong()
 
-public val SYS_SCHED_GET_PRIORITY_MIN: CLong = 147L
+public val SYS_SCHED_GET_PRIORITY_MIN: CLong = 147.toCLong()
 
-public val SYS_SCHED_RR_GET_INTERVAL: CLong = 148L
+public val SYS_SCHED_RR_GET_INTERVAL: CLong = 148.toCLong()
 
-public val SYS_MLOCK: CLong = 149L
+public val SYS_MLOCK: CLong = 149.toCLong()
 
-public val SYS_MUNLOCK: CLong = 150L
+public val SYS_MUNLOCK: CLong = 150.toCLong()
 
-public val SYS_MLOCKALL: CLong = 151L
+public val SYS_MLOCKALL: CLong = 151.toCLong()
 
-public val SYS_MUNLOCKALL: CLong = 152L
+public val SYS_MUNLOCKALL: CLong = 152.toCLong()
 
-public val SYS_VHANGUP: CLong = 153L
+public val SYS_VHANGUP: CLong = 153.toCLong()
 
-public val SYS_MODIFY_LDT: CLong = 154L
+public val SYS_MODIFY_LDT: CLong = 154.toCLong()
 
-public val SYS_PIVOT_ROOT: CLong = 155L
+public val SYS_PIVOT_ROOT: CLong = 155.toCLong()
 
-public val SYS_SYSCTL: CLong = 156L
+public val SYS_SYSCTL: CLong = 156.toCLong()
 
-public val SYS_PRCTL: CLong = 157L
+public val SYS_PRCTL: CLong = 157.toCLong()
 
-public val SYS_ARCH_PRCTL: CLong = 158L
+public val SYS_ARCH_PRCTL: CLong = 158.toCLong()
 
-public val SYS_ADJTIMEX: CLong = 159L
+public val SYS_ADJTIMEX: CLong = 159.toCLong()
 
-public val SYS_SETRLIMIT: CLong = 160L
+public val SYS_SETRLIMIT: CLong = 160.toCLong()
 
-public val SYS_CHROOT: CLong = 161L
+public val SYS_CHROOT: CLong = 161.toCLong()
 
-public val SYS_SYNC: CLong = 162L
+public val SYS_SYNC: CLong = 162.toCLong()
 
-public val SYS_ACCT: CLong = 163L
+public val SYS_ACCT: CLong = 163.toCLong()
 
-public val SYS_SETTIMEOFDAY: CLong = 164L
+public val SYS_SETTIMEOFDAY: CLong = 164.toCLong()
 
-public val SYS_MOUNT: CLong = 165L
+public val SYS_MOUNT: CLong = 165.toCLong()
 
-public val SYS_UMOUNT2: CLong = 166L
+public val SYS_UMOUNT2: CLong = 166.toCLong()
 
-public val SYS_SWAPON: CLong = 167L
+public val SYS_SWAPON: CLong = 167.toCLong()
 
-public val SYS_SWAPOFF: CLong = 168L
+public val SYS_SWAPOFF: CLong = 168.toCLong()
 
-public val SYS_REBOOT: CLong = 169L
+public val SYS_REBOOT: CLong = 169.toCLong()
 
-public val SYS_SETHOSTNAME: CLong = 170L
+public val SYS_SETHOSTNAME: CLong = 170.toCLong()
 
-public val SYS_SETDOMAINNAME: CLong = 171L
+public val SYS_SETDOMAINNAME: CLong = 171.toCLong()
 
-public val SYS_IOPL: CLong = 172L
+public val SYS_IOPL: CLong = 172.toCLong()
 
-public val SYS_IOPERM: CLong = 173L
+public val SYS_IOPERM: CLong = 173.toCLong()
 
-public val SYS_CREATE_MODULE: CLong = 174L
+public val SYS_CREATE_MODULE: CLong = 174.toCLong()
 
-public val SYS_INIT_MODULE: CLong = 175L
+public val SYS_INIT_MODULE: CLong = 175.toCLong()
 
-public val SYS_DELETE_MODULE: CLong = 176L
+public val SYS_DELETE_MODULE: CLong = 176.toCLong()
 
-public val SYS_GET_KERNEL_SYMS: CLong = 177L
+public val SYS_GET_KERNEL_SYMS: CLong = 177.toCLong()
 
-public val SYS_QUERY_MODULE: CLong = 178L
+public val SYS_QUERY_MODULE: CLong = 178.toCLong()
 
-public val SYS_QUOTACTL: CLong = 179L
+public val SYS_QUOTACTL: CLong = 179.toCLong()
 
-public val SYS_NFSSERVCTL: CLong = 180L
+public val SYS_NFSSERVCTL: CLong = 180.toCLong()
 
-public val SYS_GETPMSG: CLong = 181L
+public val SYS_GETPMSG: CLong = 181.toCLong()
 
-public val SYS_PUTPMSG: CLong = 182L
+public val SYS_PUTPMSG: CLong = 182.toCLong()
 
-public val SYS_AFS_SYSCALL: CLong = 183L
+public val SYS_AFS_SYSCALL: CLong = 183.toCLong()
 
-public val SYS_TUXCALL: CLong = 184L
+public val SYS_TUXCALL: CLong = 184.toCLong()
 
-public val SYS_SECURITY: CLong = 185L
+public val SYS_SECURITY: CLong = 185.toCLong()
 
-public val SYS_GETTID: CLong = 186L
+public val SYS_GETTID: CLong = 186.toCLong()
 
-public val SYS_READAHEAD: CLong = 187L
+public val SYS_READAHEAD: CLong = 187.toCLong()
 
-public val SYS_SETXATTR: CLong = 188L
+public val SYS_SETXATTR: CLong = 188.toCLong()
 
-public val SYS_LSETXATTR: CLong = 189L
+public val SYS_LSETXATTR: CLong = 189.toCLong()
 
-public val SYS_FSETXATTR: CLong = 190L
+public val SYS_FSETXATTR: CLong = 190.toCLong()
 
-public val SYS_GETXATTR: CLong = 191L
+public val SYS_GETXATTR: CLong = 191.toCLong()
 
-public val SYS_LGETXATTR: CLong = 192L
+public val SYS_LGETXATTR: CLong = 192.toCLong()
 
-public val SYS_FGETXATTR: CLong = 193L
+public val SYS_FGETXATTR: CLong = 193.toCLong()
 
-public val SYS_LISTXATTR: CLong = 194L
+public val SYS_LISTXATTR: CLong = 194.toCLong()
 
-public val SYS_LLISTXATTR: CLong = 195L
+public val SYS_LLISTXATTR: CLong = 195.toCLong()
 
-public val SYS_FLISTXATTR: CLong = 196L
+public val SYS_FLISTXATTR: CLong = 196.toCLong()
 
-public val SYS_REMOVEXATTR: CLong = 197L
+public val SYS_REMOVEXATTR: CLong = 197.toCLong()
 
-public val SYS_LREMOVEXATTR: CLong = 198L
+public val SYS_LREMOVEXATTR: CLong = 198.toCLong()
 
-public val SYS_FREMOVEXATTR: CLong = 199L
+public val SYS_FREMOVEXATTR: CLong = 199.toCLong()
 
-public val SYS_TKILL: CLong = 200L
+public val SYS_TKILL: CLong = 200.toCLong()
 
-public val SYS_TIME: CLong = 201L
+public val SYS_TIME: CLong = 201.toCLong()
 
-public val SYS_FUTEX: CLong = 202L
+public val SYS_FUTEX: CLong = 202.toCLong()
 
-public val SYS_SCHED_SETAFFINITY: CLong = 203L
+public val SYS_SCHED_SETAFFINITY: CLong = 203.toCLong()
 
-public val SYS_SCHED_GETAFFINITY: CLong = 204L
+public val SYS_SCHED_GETAFFINITY: CLong = 204.toCLong()
 
-public val SYS_SET_THREAD_AREA: CLong = 205L
+public val SYS_SET_THREAD_AREA: CLong = 205.toCLong()
 
-public val SYS_IO_SETUP: CLong = 206L
+public val SYS_IO_SETUP: CLong = 206.toCLong()
 
-public val SYS_IO_DESTROY: CLong = 207L
+public val SYS_IO_DESTROY: CLong = 207.toCLong()
 
-public val SYS_IO_GETEVENTS: CLong = 208L
+public val SYS_IO_GETEVENTS: CLong = 208.toCLong()
 
-public val SYS_IO_SUBMIT: CLong = 209L
+public val SYS_IO_SUBMIT: CLong = 209.toCLong()
 
-public val SYS_IO_CANCEL: CLong = 210L
+public val SYS_IO_CANCEL: CLong = 210.toCLong()
 
-public val SYS_GET_THREAD_AREA: CLong = 211L
+public val SYS_GET_THREAD_AREA: CLong = 211.toCLong()
 
-public val SYS_LOOKUP_DCOOKIE: CLong = 212L
+public val SYS_LOOKUP_DCOOKIE: CLong = 212.toCLong()
 
-public val SYS_EPOLL_CREATE: CLong = 213L
+public val SYS_EPOLL_CREATE: CLong = 213.toCLong()
 
-public val SYS_EPOLL_CTL_OLD: CLong = 214L
+public val SYS_EPOLL_CTL_OLD: CLong = 214.toCLong()
 
-public val SYS_EPOLL_WAIT_OLD: CLong = 215L
+public val SYS_EPOLL_WAIT_OLD: CLong = 215.toCLong()
 
-public val SYS_REMAP_FILE_PAGES: CLong = 216L
+public val SYS_REMAP_FILE_PAGES: CLong = 216.toCLong()
 
-public val SYS_GETDENTS64: CLong = 217L
+public val SYS_GETDENTS64: CLong = 217.toCLong()
 
-public val SYS_SET_TID_ADDRESS: CLong = 218L
+public val SYS_SET_TID_ADDRESS: CLong = 218.toCLong()
 
-public val SYS_RESTART_SYSCALL: CLong = 219L
+public val SYS_RESTART_SYSCALL: CLong = 219.toCLong()
 
-public val SYS_SEMTIMEDOP: CLong = 220L
+public val SYS_SEMTIMEDOP: CLong = 220.toCLong()
 
-public val SYS_FADVISE64: CLong = 221L
+public val SYS_FADVISE64: CLong = 221.toCLong()
 
-public val SYS_TIMER_CREATE: CLong = 222L
+public val SYS_TIMER_CREATE: CLong = 222.toCLong()
 
-public val SYS_TIMER_SETTIME: CLong = 223L
+public val SYS_TIMER_SETTIME: CLong = 223.toCLong()
 
-public val SYS_TIMER_GETTIME: CLong = 224L
+public val SYS_TIMER_GETTIME: CLong = 224.toCLong()
 
-public val SYS_TIMER_GETOVERRUN: CLong = 225L
+public val SYS_TIMER_GETOVERRUN: CLong = 225.toCLong()
 
-public val SYS_TIMER_DELETE: CLong = 226L
+public val SYS_TIMER_DELETE: CLong = 226.toCLong()
 
-public val SYS_CLOCK_SETTIME: CLong = 227L
+public val SYS_CLOCK_SETTIME: CLong = 227.toCLong()
 
-public val SYS_CLOCK_GETTIME: CLong = 228L
+public val SYS_CLOCK_GETTIME: CLong = 228.toCLong()
 
-public val SYS_CLOCK_GETRES: CLong = 229L
+public val SYS_CLOCK_GETRES: CLong = 229.toCLong()
 
-public val SYS_CLOCK_NANOSLEEP: CLong = 230L
+public val SYS_CLOCK_NANOSLEEP: CLong = 230.toCLong()
 
-public val SYS_EXIT_GROUP: CLong = 231L
+public val SYS_EXIT_GROUP: CLong = 231.toCLong()
 
-public val SYS_EPOLL_WAIT: CLong = 232L
+public val SYS_EPOLL_WAIT: CLong = 232.toCLong()
 
-public val SYS_EPOLL_CTL: CLong = 233L
+public val SYS_EPOLL_CTL: CLong = 233.toCLong()
 
-public val SYS_TGKILL: CLong = 234L
+public val SYS_TGKILL: CLong = 234.toCLong()
 
-public val SYS_UTIMES: CLong = 235L
+public val SYS_UTIMES: CLong = 235.toCLong()
 
-public val SYS_VSERVER: CLong = 236L
+public val SYS_VSERVER: CLong = 236.toCLong()
 
-public val SYS_MBIND: CLong = 237L
+public val SYS_MBIND: CLong = 237.toCLong()
 
-public val SYS_SET_MEMPOLICY: CLong = 238L
+public val SYS_SET_MEMPOLICY: CLong = 238.toCLong()
 
-public val SYS_GET_MEMPOLICY: CLong = 239L
+public val SYS_GET_MEMPOLICY: CLong = 239.toCLong()
 
-public val SYS_MQ_OPEN: CLong = 240L
+public val SYS_MQ_OPEN: CLong = 240.toCLong()
 
-public val SYS_MQ_UNLINK: CLong = 241L
+public val SYS_MQ_UNLINK: CLong = 241.toCLong()
 
-public val SYS_MQ_TIMEDSEND: CLong = 242L
+public val SYS_MQ_TIMEDSEND: CLong = 242.toCLong()
 
-public val SYS_MQ_TIMEDRECEIVE: CLong = 243L
+public val SYS_MQ_TIMEDRECEIVE: CLong = 243.toCLong()
 
-public val SYS_MQ_NOTIFY: CLong = 244L
+public val SYS_MQ_NOTIFY: CLong = 244.toCLong()
 
-public val SYS_MQ_GETSETATTR: CLong = 245L
+public val SYS_MQ_GETSETATTR: CLong = 245.toCLong()
 
-public val SYS_KEXEC_LOAD: CLong = 246L
+public val SYS_KEXEC_LOAD: CLong = 246.toCLong()
 
-public val SYS_WAITID: CLong = 247L
+public val SYS_WAITID: CLong = 247.toCLong()
 
-public val SYS_ADD_KEY: CLong = 248L
+public val SYS_ADD_KEY: CLong = 248.toCLong()
 
-public val SYS_REQUEST_KEY: CLong = 249L
+public val SYS_REQUEST_KEY: CLong = 249.toCLong()
 
-public val SYS_KEYCTL: CLong = 250L
+public val SYS_KEYCTL: CLong = 250.toCLong()
 
-public val SYS_IOPRIO_SET: CLong = 251L
+public val SYS_IOPRIO_SET: CLong = 251.toCLong()
 
-public val SYS_IOPRIO_GET: CLong = 252L
+public val SYS_IOPRIO_GET: CLong = 252.toCLong()
 
-public val SYS_INOTIFY_INIT: CLong = 253L
+public val SYS_INOTIFY_INIT: CLong = 253.toCLong()
 
-public val SYS_INOTIFY_ADD_WATCH: CLong = 254L
+public val SYS_INOTIFY_ADD_WATCH: CLong = 254.toCLong()
 
-public val SYS_INOTIFY_RM_WATCH: CLong = 255L
+public val SYS_INOTIFY_RM_WATCH: CLong = 255.toCLong()
 
-public val SYS_MIGRATE_PAGES: CLong = 256L
+public val SYS_MIGRATE_PAGES: CLong = 256.toCLong()
 
-public val SYS_OPENAT: CLong = 257L
+public val SYS_OPENAT: CLong = 257.toCLong()
 
-public val SYS_MKDIRAT: CLong = 258L
+public val SYS_MKDIRAT: CLong = 258.toCLong()
 
-public val SYS_MKNODAT: CLong = 259L
+public val SYS_MKNODAT: CLong = 259.toCLong()
 
-public val SYS_FCHOWNAT: CLong = 260L
+public val SYS_FCHOWNAT: CLong = 260.toCLong()
 
-public val SYS_FUTIMESAT: CLong = 261L
+public val SYS_FUTIMESAT: CLong = 261.toCLong()
 
-public val SYS_NEWFSTATAT: CLong = 262L
+public val SYS_NEWFSTATAT: CLong = 262.toCLong()
 
-public val SYS_UNLINKAT: CLong = 263L
+public val SYS_UNLINKAT: CLong = 263.toCLong()
 
-public val SYS_RENAMEAT: CLong = 264L
+public val SYS_RENAMEAT: CLong = 264.toCLong()
 
-public val SYS_LINKAT: CLong = 265L
+public val SYS_LINKAT: CLong = 265.toCLong()
 
-public val SYS_SYMLINKAT: CLong = 266L
+public val SYS_SYMLINKAT: CLong = 266.toCLong()
 
-public val SYS_READLINKAT: CLong = 267L
+public val SYS_READLINKAT: CLong = 267.toCLong()
 
-public val SYS_FCHMODAT: CLong = 268L
+public val SYS_FCHMODAT: CLong = 268.toCLong()
 
-public val SYS_FACCESSAT: CLong = 269L
+public val SYS_FACCESSAT: CLong = 269.toCLong()
 
-public val SYS_PSELECT6: CLong = 270L
+public val SYS_PSELECT6: CLong = 270.toCLong()
 
-public val SYS_PPOLL: CLong = 271L
+public val SYS_PPOLL: CLong = 271.toCLong()
 
-public val SYS_UNSHARE: CLong = 272L
+public val SYS_UNSHARE: CLong = 272.toCLong()
 
-public val SYS_SET_ROBUST_LIST: CLong = 273L
+public val SYS_SET_ROBUST_LIST: CLong = 273.toCLong()
 
-public val SYS_GET_ROBUST_LIST: CLong = 274L
+public val SYS_GET_ROBUST_LIST: CLong = 274.toCLong()
 
-public val SYS_SPLICE: CLong = 275L
+public val SYS_SPLICE: CLong = 275.toCLong()
 
-public val SYS_TEE: CLong = 276L
+public val SYS_TEE: CLong = 276.toCLong()
 
-public val SYS_SYNC_FILE_RANGE: CLong = 277L
+public val SYS_SYNC_FILE_RANGE: CLong = 277.toCLong()
 
-public val SYS_VMSPLICE: CLong = 278L
+public val SYS_VMSPLICE: CLong = 278.toCLong()
 
-public val SYS_MOVE_PAGES: CLong = 279L
+public val SYS_MOVE_PAGES: CLong = 279.toCLong()
 
-public val SYS_UTIMENSAT: CLong = 280L
+public val SYS_UTIMENSAT: CLong = 280.toCLong()
 
-public val SYS_EPOLL_PWAIT: CLong = 281L
+public val SYS_EPOLL_PWAIT: CLong = 281.toCLong()
 
-public val SYS_SIGNALFD: CLong = 282L
+public val SYS_SIGNALFD: CLong = 282.toCLong()
 
-public val SYS_TIMERFD_CREATE: CLong = 283L
+public val SYS_TIMERFD_CREATE: CLong = 283.toCLong()
 
-public val SYS_EVENTFD: CLong = 284L
+public val SYS_EVENTFD: CLong = 284.toCLong()
 
-public val SYS_FALLOCATE: CLong = 285L
+public val SYS_FALLOCATE: CLong = 285.toCLong()
 
-public val SYS_TIMERFD_SETTIME: CLong = 286L
+public val SYS_TIMERFD_SETTIME: CLong = 286.toCLong()
 
-public val SYS_TIMERFD_GETTIME: CLong = 287L
+public val SYS_TIMERFD_GETTIME: CLong = 287.toCLong()
 
-public val SYS_ACCEPT4: CLong = 288L
+public val SYS_ACCEPT4: CLong = 288.toCLong()
 
-public val SYS_SIGNALFD4: CLong = 289L
+public val SYS_SIGNALFD4: CLong = 289.toCLong()
 
-public val SYS_EVENTFD2: CLong = 290L
+public val SYS_EVENTFD2: CLong = 290.toCLong()
 
-public val SYS_EPOLL_CREATE1: CLong = 291L
+public val SYS_EPOLL_CREATE1: CLong = 291.toCLong()
 
-public val SYS_DUP3: CLong = 292L
+public val SYS_DUP3: CLong = 292.toCLong()
 
-public val SYS_PIPE2: CLong = 293L
+public val SYS_PIPE2: CLong = 293.toCLong()
 
-public val SYS_INOTIFY_INIT1: CLong = 294L
+public val SYS_INOTIFY_INIT1: CLong = 294.toCLong()
 
-public val SYS_PREADV: CLong = 295L
+public val SYS_PREADV: CLong = 295.toCLong()
 
-public val SYS_PWRITEV: CLong = 296L
+public val SYS_PWRITEV: CLong = 296.toCLong()
 
-public val SYS_RT_TGSIGQUEUEINFO: CLong = 297L
+public val SYS_RT_TGSIGQUEUEINFO: CLong = 297.toCLong()
 
-public val SYS_PERF_EVENT_OPEN: CLong = 298L
+public val SYS_PERF_EVENT_OPEN: CLong = 298.toCLong()
 
-public val SYS_RECVMMSG: CLong = 299L
+public val SYS_RECVMMSG: CLong = 299.toCLong()
 
-public val SYS_FANOTIFY_INIT: CLong = 300L
+public val SYS_FANOTIFY_INIT: CLong = 300.toCLong()
 
-public val SYS_FANOTIFY_MARK: CLong = 301L
+public val SYS_FANOTIFY_MARK: CLong = 301.toCLong()
 
-public val SYS_PRLIMIT64: CLong = 302L
+public val SYS_PRLIMIT64: CLong = 302.toCLong()
 
-public val SYS_NAME_TO_HANDLE_AT: CLong = 303L
+public val SYS_NAME_TO_HANDLE_AT: CLong = 303.toCLong()
 
-public val SYS_OPEN_BY_HANDLE_AT: CLong = 304L
+public val SYS_OPEN_BY_HANDLE_AT: CLong = 304.toCLong()
 
-public val SYS_CLOCK_ADJTIME: CLong = 305L
+public val SYS_CLOCK_ADJTIME: CLong = 305.toCLong()
 
-public val SYS_SYNCFS: CLong = 306L
+public val SYS_SYNCFS: CLong = 306.toCLong()
 
-public val SYS_SENDMMSG: CLong = 307L
+public val SYS_SENDMMSG: CLong = 307.toCLong()
 
-public val SYS_SETNS: CLong = 308L
+public val SYS_SETNS: CLong = 308.toCLong()
 
-public val SYS_GETCPU: CLong = 309L
+public val SYS_GETCPU: CLong = 309.toCLong()
 
-public val SYS_PROCESS_VM_READV: CLong = 310L
+public val SYS_PROCESS_VM_READV: CLong = 310.toCLong()
 
-public val SYS_PROCESS_VM_WRITEV: CLong = 311L
+public val SYS_PROCESS_VM_WRITEV: CLong = 311.toCLong()
 
-public val SYS_KCMP: CLong = 312L
+public val SYS_KCMP: CLong = 312.toCLong()
 
-public val SYS_FINIT_MODULE: CLong = 313L
+public val SYS_FINIT_MODULE: CLong = 313.toCLong()
 
-public val SYS_SCHED_SETATTR: CLong = 314L
+public val SYS_SCHED_SETATTR: CLong = 314.toCLong()
 
-public val SYS_SCHED_GETATTR: CLong = 315L
+public val SYS_SCHED_GETATTR: CLong = 315.toCLong()
 
-public val SYS_RENAMEAT2: CLong = 316L
+public val SYS_RENAMEAT2: CLong = 316.toCLong()
 
-public val SYS_SECCOMP: CLong = 317L
+public val SYS_SECCOMP: CLong = 317.toCLong()
 
-public val SYS_GETRANDOM: CLong = 318L
+public val SYS_GETRANDOM: CLong = 318.toCLong()
 
-public val SYS_MEMFD_CREATE: CLong = 319L
+public val SYS_MEMFD_CREATE: CLong = 319.toCLong()
 
-public val SYS_KEXEC_FILE_LOAD: CLong = 320L
+public val SYS_KEXEC_FILE_LOAD: CLong = 320.toCLong()
 
-public val SYS_BPF: CLong = 321L
+public val SYS_BPF: CLong = 321.toCLong()
 
-public val SYS_EXECVEAT: CLong = 322L
+public val SYS_EXECVEAT: CLong = 322.toCLong()
 
-public val SYS_USERFAULTFD: CLong = 323L
+public val SYS_USERFAULTFD: CLong = 323.toCLong()
 
-public val SYS_MEMBARRIER: CLong = 324L
+public val SYS_MEMBARRIER: CLong = 324.toCLong()
 
-public val SYS_MLOCK2: CLong = 325L
+public val SYS_MLOCK2: CLong = 325.toCLong()
 
-public val SYS_COPY_FILE_RANGE: CLong = 326L
+public val SYS_COPY_FILE_RANGE: CLong = 326.toCLong()
 
-public val SYS_PREADV2: CLong = 327L
+public val SYS_PREADV2: CLong = 327.toCLong()
 
-public val SYS_PWRITEV2: CLong = 328L
+public val SYS_PWRITEV2: CLong = 328.toCLong()
 
-public val SYS_PKEY_MPROTECT: CLong = 329L
+public val SYS_PKEY_MPROTECT: CLong = 329.toCLong()
 
-public val SYS_PKEY_ALLOC: CLong = 330L
+public val SYS_PKEY_ALLOC: CLong = 330.toCLong()
 
-public val SYS_PKEY_FREE: CLong = 331L
+public val SYS_PKEY_FREE: CLong = 331.toCLong()
 
-public val SYS_STATX: CLong = 332L
+public val SYS_STATX: CLong = 332.toCLong()
 
-public val SYS_IO_PGETEVENTS: CLong = 333L
+public val SYS_IO_PGETEVENTS: CLong = 333.toCLong()
 
-public val SYS_RSEQ: CLong = 334L
+public val SYS_RSEQ: CLong = 334.toCLong()
 
-public val SYS_PIDFD_SEND_SIGNAL: CLong = 424L
+public val SYS_PIDFD_SEND_SIGNAL: CLong = 424.toCLong()
 
-public val SYS_IO_URING_SETUP: CLong = 425L
+public val SYS_IO_URING_SETUP: CLong = 425.toCLong()
 
-public val SYS_IO_URING_ENTER: CLong = 426L
+public val SYS_IO_URING_ENTER: CLong = 426.toCLong()
 
-public val SYS_IO_URING_REGISTER: CLong = 427L
+public val SYS_IO_URING_REGISTER: CLong = 427.toCLong()
 
-public val SYS_OPEN_TREE: CLong = 428L
+public val SYS_OPEN_TREE: CLong = 428.toCLong()
 
-public val SYS_MOVE_MOUNT: CLong = 429L
+public val SYS_MOVE_MOUNT: CLong = 429.toCLong()
 
-public val SYS_FSOPEN: CLong = 430L
+public val SYS_FSOPEN: CLong = 430.toCLong()
 
-public val SYS_FSCONFIG: CLong = 431L
+public val SYS_FSCONFIG: CLong = 431.toCLong()
 
-public val SYS_FSMOUNT: CLong = 432L
+public val SYS_FSMOUNT: CLong = 432.toCLong()
 
-public val SYS_FSPICK: CLong = 433L
+public val SYS_FSPICK: CLong = 433.toCLong()
 
-public val SYS_PIDFD_OPEN: CLong = 434L
+public val SYS_PIDFD_OPEN: CLong = 434.toCLong()
 
-public val SYS_CLONE3: CLong = 435L
+public val SYS_CLONE3: CLong = 435.toCLong()
 
-public val SYS_CLOSE_RANGE: CLong = 436L
+public val SYS_CLOSE_RANGE: CLong = 436.toCLong()
 
-public val SYS_OPENAT2: CLong = 437L
+public val SYS_OPENAT2: CLong = 437.toCLong()
 
-public val SYS_PIDFD_GETFD: CLong = 438L
+public val SYS_PIDFD_GETFD: CLong = 438.toCLong()
 
-public val SYS_FACCESSAT2: CLong = 439L
+public val SYS_FACCESSAT2: CLong = 439.toCLong()
 
-public val SYS_PROCESS_MADVISE: CLong = 440L
+public val SYS_PROCESS_MADVISE: CLong = 440.toCLong()
 
-public val SYS_EPOLL_PWAIT2: CLong = 441L
+public val SYS_EPOLL_PWAIT2: CLong = 441.toCLong()
 
-public val SYS_MOUNT_SETATTR: CLong = 442L
+public val SYS_MOUNT_SETATTR: CLong = 442.toCLong()
 
-public val SYS_QUOTACTL_FD: CLong = 443L
+public val SYS_QUOTACTL_FD: CLong = 443.toCLong()
 
-public val SYS_LANDLOCK_CREATE_RULESET: CLong = 444L
+public val SYS_LANDLOCK_CREATE_RULESET: CLong = 444.toCLong()
 
-public val SYS_LANDLOCK_ADD_RULE: CLong = 445L
+public val SYS_LANDLOCK_ADD_RULE: CLong = 445.toCLong()
 
-public val SYS_LANDLOCK_RESTRICT_SELF: CLong = 446L
+public val SYS_LANDLOCK_RESTRICT_SELF: CLong = 446.toCLong()
 
-public val SYS_MEMFD_SECRET: CLong = 447L
+public val SYS_MEMFD_SECRET: CLong = 447.toCLong()
 
-public val SYS_PROCESS_MRELEASE: CLong = 448L
+public val SYS_PROCESS_MRELEASE: CLong = 448.toCLong()
 
-public val SYS_FUTEX_WAITV: CLong = 449L
+public val SYS_FUTEX_WAITV: CLong = 449.toCLong()
 
-public val SYS_SET_MEMPOLICY_HOME_NODE: CLong = 450L
+public val SYS_SET_MEMPOLICY_HOME_NODE: CLong = 450.toCLong()
 
-public val SYS_FCHMODAT2: CLong = 452L
+public val SYS_FCHMODAT2: CLong = 452.toCLong()
 
-public val SYS_MSEAL: CLong = 462L
+public val SYS_MSEAL: CLong = 462.toCLong()
 
 // offsets in userRegsStructs, from sys/reg.h
-public val R15: CInt = 0
+public val R15: CInt = 0.toCInt()
 
-public val R14: CInt = 1
+public val R14: CInt = 1.toCInt()
 
-public val R13: CInt = 2
+public val R13: CInt = 2.toCInt()
 
-public val R12: CInt = 3
+public val R12: CInt = 3.toCInt()
 
-public val RBP: CInt = 4
+public val RBP: CInt = 4.toCInt()
 
-public val RBX: CInt = 5
+public val RBX: CInt = 5.toCInt()
 
-public val R11: CInt = 6
+public val R11: CInt = 6.toCInt()
 
-public val R10: CInt = 7
+public val R10: CInt = 7.toCInt()
 
-public val R9: CInt = 8
+public val R9: CInt = 8.toCInt()
 
-public val R8: CInt = 9
+public val R8: CInt = 9.toCInt()
 
-public val RAX: CInt = 10
+public val RAX: CInt = 10.toCInt()
 
-public val RCX: CInt = 11
+public val RCX: CInt = 11.toCInt()
 
-public val RDX: CInt = 12
+public val RDX: CInt = 12.toCInt()
 
-public val RSI: CInt = 13
+public val RSI: CInt = 13.toCInt()
 
-public val RDI: CInt = 14
+public val RDI: CInt = 14.toCInt()
 
-public val ORIG_RAX: CInt = 15
+public val ORIG_RAX: CInt = 15.toCInt()
 
-public val RIP: CInt = 16
+public val RIP: CInt = 16.toCInt()
 
-public val CS: CInt = 17
+public val CS: CInt = 17.toCInt()
 
-public val EFLAGS: CInt = 18
+public val EFLAGS: CInt = 18.toCInt()
 
-public val RSP: CInt = 19
+public val RSP: CInt = 19.toCInt()
 
-public val SS: CInt = 20
+public val SS: CInt = 20.toCInt()
 
-public val FS_BASE: CInt = 21
+public val FS_BASE: CInt = 21.toCInt()
 
-public val GS_BASE: CInt = 22
+public val GS_BASE: CInt = 22.toCInt()
 
-public val DS: CInt = 23
+public val DS: CInt = 23.toCInt()
 
-public val ES: CInt = 24
+public val ES: CInt = 24.toCInt()
 
-public val FS: CInt = 25
+public val FS: CInt = 25.toCInt()
 
-public val GS: CInt = 26
+public val GS: CInt = 26.toCInt()
 
 // offsets in mcontextT.gregs from bits/signal.h
 // GitHub repo: ifduyue/musl/
 // commit: b4b1e10364c8737a632be61582e05a8d3acf5690
 // file: arch/x8664/bits/signal.h#L9-L56
-public val REG_R8: CInt = 0
+public val REG_R8: CInt = 0.toCInt()
 
-public val REG_R9: CInt = 1
+public val REG_R9: CInt = 1.toCInt()
 
-public val REG_R10: CInt = 2
+public val REG_R10: CInt = 2.toCInt()
 
-public val REG_R11: CInt = 3
+public val REG_R11: CInt = 3.toCInt()
 
-public val REG_R12: CInt = 4
+public val REG_R12: CInt = 4.toCInt()
 
-public val REG_R13: CInt = 5
+public val REG_R13: CInt = 5.toCInt()
 
-public val REG_R14: CInt = 6
+public val REG_R14: CInt = 6.toCInt()
 
-public val REG_R15: CInt = 7
+public val REG_R15: CInt = 7.toCInt()
 
-public val REG_RDI: CInt = 8
+public val REG_RDI: CInt = 8.toCInt()
 
-public val REG_RSI: CInt = 9
+public val REG_RSI: CInt = 9.toCInt()
 
-public val REG_RBP: CInt = 10
+public val REG_RBP: CInt = 10.toCInt()
 
-public val REG_RBX: CInt = 11
+public val REG_RBX: CInt = 11.toCInt()
 
-public val REG_RDX: CInt = 12
+public val REG_RDX: CInt = 12.toCInt()
 
-public val REG_RAX: CInt = 13
+public val REG_RAX: CInt = 13.toCInt()
 
-public val REG_RCX: CInt = 14
+public val REG_RCX: CInt = 14.toCInt()
 
-public val REG_RSP: CInt = 15
+public val REG_RSP: CInt = 15.toCInt()
 
-public val REG_RIP: CInt = 16
+public val REG_RIP: CInt = 16.toCInt()
 
-public val REG_EFL: CInt = 17
+public val REG_EFL: CInt = 17.toCInt()
 
-public val REG_CSGSFS: CInt = 18
+public val REG_CSGSFS: CInt = 18.toCInt()
 
-public val REG_ERR: CInt = 19
+public val REG_ERR: CInt = 19.toCInt()
 
-public val REG_TRAPNO: CInt = 20
+public val REG_TRAPNO: CInt = 20.toCInt()
 
-public val REG_OLDMASK: CInt = 21
+public val REG_OLDMASK: CInt = 21.toCInt()
 
-public val REG_CR2: CInt = 22
+public val REG_CR2: CInt = 22.toCInt()
 
-public val MADV_SOFT_OFFLINE: CInt = 101
+public val MADV_SOFT_OFFLINE: CInt = 101.toCInt()
 
-public val MAP_32BIT: CInt = 0x0040
+public val MAP_32BIT: CInt = 0x0040.toCInt()
 
-public val O_APPEND: CInt = 1024
+public val O_APPEND: CInt = 1024.toCInt()
 
-public val O_DIRECT: CInt = 0x4000
+public val O_DIRECT: CInt = 0x4000.toCInt()
 
-public val O_DIRECTORY: CInt = 0x10000
+public val O_DIRECTORY: CInt = 0x10000.toCInt()
 
-public val O_LARGEFILE: CInt = 32768
+public val O_LARGEFILE: CInt = 32768.toCInt()
 
-public val O_NOFOLLOW: CInt = 0x20000
+public val O_NOFOLLOW: CInt = 0x20000.toCInt()
 
-public val O_CREAT: CInt = 64
+public val O_CREAT: CInt = 64.toCInt()
 
-public val O_EXCL: CInt = 128
+public val O_EXCL: CInt = 128.toCInt()
 
-public val O_NOCTTY: CInt = 256
+public val O_NOCTTY: CInt = 256.toCInt()
 
-public val O_NONBLOCK: CInt = 2048
+public val O_NONBLOCK: CInt = 2048.toCInt()
 
-public val O_SYNC: CInt = 1052672
+public val O_SYNC: CInt = 1052672.toCInt()
 
-public val O_RSYNC: CInt = 1052672
+public val O_RSYNC: CInt = 1052672.toCInt()
 
-public val O_DSYNC: CInt = 4096
+public val O_DSYNC: CInt = 4096.toCInt()
 
-public val O_ASYNC: CInt = 0x2000
+public val O_ASYNC: CInt = 0x2000.toCInt()
 
-public val PTRACE_SYSEMU: CInt = 31
+public val PTRACE_SYSEMU: CInt = 31.toCInt()
 
-public val PTRACE_SYSEMU_SINGLESTEP: CInt = 32
+public val PTRACE_SYSEMU_SINGLESTEP: CInt = 32.toCInt()
 
-public val SIGSTKSZ: SizeT = 8192uL
+public val SIGSTKSZ: SizeT = 8192u.toUsize()
 
-public val MINSIGSTKSZ: SizeT = 2048uL
+public val MINSIGSTKSZ: SizeT = 2048u.toUsize()
 
-public val ENAMETOOLONG: CInt = 36
+public val ENAMETOOLONG: CInt = 36.toCInt()
 
-public val ENOLCK: CInt = 37
+public val ENOLCK: CInt = 37.toCInt()
 
-public val ENOSYS: CInt = 38
+public val ENOSYS: CInt = 38.toCInt()
 
-public val ENOTEMPTY: CInt = 39
+public val ENOTEMPTY: CInt = 39.toCInt()
 
-public val ELOOP: CInt = 40
+public val ELOOP: CInt = 40.toCInt()
 
-public val ENOMSG: CInt = 42
+public val ENOMSG: CInt = 42.toCInt()
 
-public val EIDRM: CInt = 43
+public val EIDRM: CInt = 43.toCInt()
 
-public val ECHRNG: CInt = 44
+public val ECHRNG: CInt = 44.toCInt()
 
-public val EL2NSYNC: CInt = 45
+public val EL2NSYNC: CInt = 45.toCInt()
 
-public val EL3HLT: CInt = 46
+public val EL3HLT: CInt = 46.toCInt()
 
-public val EL3RST: CInt = 47
+public val EL3RST: CInt = 47.toCInt()
 
-public val ELNRNG: CInt = 48
+public val ELNRNG: CInt = 48.toCInt()
 
-public val EUNATCH: CInt = 49
+public val EUNATCH: CInt = 49.toCInt()
 
-public val ENOCSI: CInt = 50
+public val ENOCSI: CInt = 50.toCInt()
 
-public val EL2HLT: CInt = 51
+public val EL2HLT: CInt = 51.toCInt()
 
-public val EBADE: CInt = 52
+public val EBADE: CInt = 52.toCInt()
 
-public val EBADR: CInt = 53
+public val EBADR: CInt = 53.toCInt()
 
-public val EXFULL: CInt = 54
+public val EXFULL: CInt = 54.toCInt()
 
-public val ENOANO: CInt = 55
+public val ENOANO: CInt = 55.toCInt()
 
-public val EBADRQC: CInt = 56
+public val EBADRQC: CInt = 56.toCInt()
 
-public val EBADSLT: CInt = 57
+public val EBADSLT: CInt = 57.toCInt()
 
-public val EMULTIHOP: CInt = 72
+public val EMULTIHOP: CInt = 72.toCInt()
 
-public val EBADMSG: CInt = 74
+public val EBADMSG: CInt = 74.toCInt()
 
-public val EOVERFLOW: CInt = 75
+public val EOVERFLOW: CInt = 75.toCInt()
 
-public val ENOTUNIQ: CInt = 76
+public val ENOTUNIQ: CInt = 76.toCInt()
 
-public val EBADFD: CInt = 77
+public val EBADFD: CInt = 77.toCInt()
 
-public val EREMCHG: CInt = 78
+public val EREMCHG: CInt = 78.toCInt()
 
-public val ELIBACC: CInt = 79
+public val ELIBACC: CInt = 79.toCInt()
 
-public val ELIBBAD: CInt = 80
+public val ELIBBAD: CInt = 80.toCInt()
 
-public val ELIBSCN: CInt = 81
+public val ELIBSCN: CInt = 81.toCInt()
 
-public val ELIBMAX: CInt = 82
+public val ELIBMAX: CInt = 82.toCInt()
 
-public val ELIBEXEC: CInt = 83
+public val ELIBEXEC: CInt = 83.toCInt()
 
-public val EILSEQ: CInt = 84
+public val EILSEQ: CInt = 84.toCInt()
 
-public val ERESTART: CInt = 85
+public val ERESTART: CInt = 85.toCInt()
 
-public val ESTRPIPE: CInt = 86
+public val ESTRPIPE: CInt = 86.toCInt()
 
-public val EUSERS: CInt = 87
+public val EUSERS: CInt = 87.toCInt()
 
-public val ENOTSOCK: CInt = 88
+public val ENOTSOCK: CInt = 88.toCInt()
 
-public val EDESTADDRREQ: CInt = 89
+public val EDESTADDRREQ: CInt = 89.toCInt()
 
-public val EMSGSIZE: CInt = 90
+public val EMSGSIZE: CInt = 90.toCInt()
 
-public val EPROTOTYPE: CInt = 91
+public val EPROTOTYPE: CInt = 91.toCInt()
 
-public val ENOPROTOOPT: CInt = 92
+public val ENOPROTOOPT: CInt = 92.toCInt()
 
-public val EPROTONOSUPPORT: CInt = 93
+public val EPROTONOSUPPORT: CInt = 93.toCInt()
 
-public val ESOCKTNOSUPPORT: CInt = 94
+public val ESOCKTNOSUPPORT: CInt = 94.toCInt()
 
-public val EOPNOTSUPP: CInt = 95
+public val EOPNOTSUPP: CInt = 95.toCInt()
 
 public val ENOTSUP: CInt = EOPNOTSUPP
 
-public val EPFNOSUPPORT: CInt = 96
+public val EPFNOSUPPORT: CInt = 96.toCInt()
 
-public val EAFNOSUPPORT: CInt = 97
+public val EAFNOSUPPORT: CInt = 97.toCInt()
 
-public val EADDRINUSE: CInt = 98
+public val EADDRINUSE: CInt = 98.toCInt()
 
-public val EADDRNOTAVAIL: CInt = 99
+public val EADDRNOTAVAIL: CInt = 99.toCInt()
 
-public val ENETDOWN: CInt = 100
+public val ENETDOWN: CInt = 100.toCInt()
 
-public val ENETUNREACH: CInt = 101
+public val ENETUNREACH: CInt = 101.toCInt()
 
-public val ENETRESET: CInt = 102
+public val ENETRESET: CInt = 102.toCInt()
 
-public val ECONNABORTED: CInt = 103
+public val ECONNABORTED: CInt = 103.toCInt()
 
-public val ECONNRESET: CInt = 104
+public val ECONNRESET: CInt = 104.toCInt()
 
-public val ENOBUFS: CInt = 105
+public val ENOBUFS: CInt = 105.toCInt()
 
-public val EISCONN: CInt = 106
+public val EISCONN: CInt = 106.toCInt()
 
-public val ENOTCONN: CInt = 107
+public val ENOTCONN: CInt = 107.toCInt()
 
-public val ESHUTDOWN: CInt = 108
+public val ESHUTDOWN: CInt = 108.toCInt()
 
-public val ETOOMANYREFS: CInt = 109
+public val ETOOMANYREFS: CInt = 109.toCInt()
 
-public val ETIMEDOUT: CInt = 110
+public val ETIMEDOUT: CInt = 110.toCInt()
 
-public val ECONNREFUSED: CInt = 111
+public val ECONNREFUSED: CInt = 111.toCInt()
 
-public val EHOSTDOWN: CInt = 112
+public val EHOSTDOWN: CInt = 112.toCInt()
 
-public val EHOSTUNREACH: CInt = 113
+public val EHOSTUNREACH: CInt = 113.toCInt()
 
-public val EALREADY: CInt = 114
+public val EALREADY: CInt = 114.toCInt()
 
-public val EINPROGRESS: CInt = 115
+public val EINPROGRESS: CInt = 115.toCInt()
 
-public val ESTALE: CInt = 116
+public val ESTALE: CInt = 116.toCInt()
 
-public val EUCLEAN: CInt = 117
+public val EUCLEAN: CInt = 117.toCInt()
 
-public val ENOTNAM: CInt = 118
+public val ENOTNAM: CInt = 118.toCInt()
 
-public val ENAVAIL: CInt = 119
+public val ENAVAIL: CInt = 119.toCInt()
 
-public val EISNAM: CInt = 120
+public val EISNAM: CInt = 120.toCInt()
 
-public val EREMOTEIO: CInt = 121
+public val EREMOTEIO: CInt = 121.toCInt()
 
-public val EDQUOT: CInt = 122
+public val EDQUOT: CInt = 122.toCInt()
 
-public val ENOMEDIUM: CInt = 123
+public val ENOMEDIUM: CInt = 123.toCInt()
 
-public val EMEDIUMTYPE: CInt = 124
+public val EMEDIUMTYPE: CInt = 124.toCInt()
 
-public val ECANCELED: CInt = 125
+public val ECANCELED: CInt = 125.toCInt()
 
-public val ENOKEY: CInt = 126
+public val ENOKEY: CInt = 126.toCInt()
 
-public val EKEYEXPIRED: CInt = 127
+public val EKEYEXPIRED: CInt = 127.toCInt()
 
-public val EKEYREVOKED: CInt = 128
+public val EKEYREVOKED: CInt = 128.toCInt()
 
-public val EKEYREJECTED: CInt = 129
+public val EKEYREJECTED: CInt = 129.toCInt()
 
-public val EOWNERDEAD: CInt = 130
+public val EOWNERDEAD: CInt = 130.toCInt()
 
-public val ENOTRECOVERABLE: CInt = 131
+public val ENOTRECOVERABLE: CInt = 131.toCInt()
 
-public val ERFKILL: CInt = 132
+public val ERFKILL: CInt = 132.toCInt()
 
-public val EHWPOISON: CInt = 133
+public val EHWPOISON: CInt = 133.toCInt()
 
-public val SA_ONSTACK: CInt = 0x08000000
+public val SA_ONSTACK: CInt = 0x08000000.toCInt()
 
-public val SA_SIGINFO: CInt = 0x00000004
+public val SA_SIGINFO: CInt = 0x00000004.toCInt()
 
-public val SA_NOCLDWAIT: CInt = 0x00000002
+public val SA_NOCLDWAIT: CInt = 0x00000002.toCInt()
 
-public val SIGCHLD: CInt = 17
+public val SIGCHLD: CInt = 17.toCInt()
 
-public val SIGBUS: CInt = 7
+public val SIGBUS: CInt = 7.toCInt()
 
-public val SIGTTIN: CInt = 21
+public val SIGTTIN: CInt = 21.toCInt()
 
-public val SIGTTOU: CInt = 22
+public val SIGTTOU: CInt = 22.toCInt()
 
-public val SIGXCPU: CInt = 24
+public val SIGXCPU: CInt = 24.toCInt()
 
-public val SIGXFSZ: CInt = 25
+public val SIGXFSZ: CInt = 25.toCInt()
 
-public val SIGVTALRM: CInt = 26
+public val SIGVTALRM: CInt = 26.toCInt()
 
-public val SIGPROF: CInt = 27
+public val SIGPROF: CInt = 27.toCInt()
 
-public val SIGWINCH: CInt = 28
+public val SIGWINCH: CInt = 28.toCInt()
 
-public val SIGUSR1: CInt = 10
+public val SIGUSR1: CInt = 10.toCInt()
 
-public val SIGUSR2: CInt = 12
+public val SIGUSR2: CInt = 12.toCInt()
 
-public val SIGCONT: CInt = 18
+public val SIGCONT: CInt = 18.toCInt()
 
-public val SIGSTOP: CInt = 19
+public val SIGSTOP: CInt = 19.toCInt()
 
-public val SIGTSTP: CInt = 20
+public val SIGTSTP: CInt = 20.toCInt()
 
-public val SIGURG: CInt = 23
+public val SIGURG: CInt = 23.toCInt()
 
-public val SIGIO: CInt = 29
+public val SIGIO: CInt = 29.toCInt()
 
-public val SIGSYS: CInt = 31
+public val SIGSYS: CInt = 31.toCInt()
 
-public val SIGSTKFLT: CInt = 16
+public val SIGSTKFLT: CInt = 16.toCInt()
 
-public val SIGPOLL: CInt = 29
+public val SIGPOLL: CInt = 29.toCInt()
 
-public val SIGPWR: CInt = 30
+public val SIGPWR: CInt = 30.toCInt()
 
-public val SIG_SETMASK: CInt = 2
+public val SIG_SETMASK: CInt = 2.toCInt()
 
-public val SIG_BLOCK: CInt = 0x000000
+public val SIG_BLOCK: CInt = 0x000000.toCInt()
 
-public val SIG_UNBLOCK: CInt = 0x01
+public val SIG_UNBLOCK: CInt = 0x01.toCInt()
 
-public val F_GETLK: CInt = 5
+public val F_GETLK: CInt = 5.toCInt()
 
-public val F_GETOWN: CInt = 9
+public val F_GETOWN: CInt = 9.toCInt()
 
-public val F_SETLK: CInt = 6
+public val F_SETLK: CInt = 6.toCInt()
 
-public val F_SETLKW: CInt = 7
+public val F_SETLKW: CInt = 7.toCInt()
 
-public val F_SETOWN: CInt = 8
+public val F_SETOWN: CInt = 8.toCInt()
 
-public val VEOF: Int = 4
+public val VEOF: Usize = 4u.toUsize()
 
-public val POLLWRNORM: CShort = 0x100
+public val POLLWRNORM: CShort = 0x100.toCShort()
 
-public val POLLWRBAND: CShort = 0x200
+public val POLLWRBAND: CShort = 0x200.toCShort()
 
-public val MAP_ANON: CInt = 0x0020
+public val MAP_ANON: CInt = 0x0020.toCInt()
 
-public val MAP_GROWSDOWN: CInt = 0x0100
+public val MAP_GROWSDOWN: CInt = 0x0100.toCInt()
 
-public val MAP_DENYWRITE: CInt = 0x0800
+public val MAP_DENYWRITE: CInt = 0x0800.toCInt()
 
-public val MAP_EXECUTABLE: CInt = 0x01000
+public val MAP_EXECUTABLE: CInt = 0x01000.toCInt()
 
-public val MAP_LOCKED: CInt = 0x02000
+public val MAP_LOCKED: CInt = 0x02000.toCInt()
 
-public val MAP_NORESERVE: CInt = 0x04000
+public val MAP_NORESERVE: CInt = 0x04000.toCInt()
 
-public val MAP_POPULATE: CInt = 0x08000
+public val MAP_POPULATE: CInt = 0x08000.toCInt()
 
-public val MAP_NONBLOCK: CInt = 0x010000
+public val MAP_NONBLOCK: CInt = 0x010000.toCInt()
 
-public val MAP_STACK: CInt = 0x020000
+public val MAP_STACK: CInt = 0x020000.toCInt()
 
-public val MAP_HUGETLB: CInt = 0x040000
+public val MAP_HUGETLB: CInt = 0x040000.toCInt()
 
-public val MAP_SYNC: CInt = 0x080000
+public val MAP_SYNC: CInt = 0x080000.toCInt()
 
-public val MCL_CURRENT: CInt = 0x0001
+public val MCL_CURRENT: CInt = 0x0001.toCInt()
 
-public val MCL_FUTURE: CInt = 0x0002
+public val MCL_FUTURE: CInt = 0x0002.toCInt()
 
-public val MCL_ONFAULT: CInt = 0x0004
+public val MCL_ONFAULT: CInt = 0x0004.toCInt()
 
-public val CBAUD: TcflagT = 4111u
+public val CBAUD: TcflagT = 4111u.toCUint()
 
-public val TAB1: CInt = 0x00000800
+public val TAB1: CInt = 0x00000800.toCInt()
 
-public val TAB2: CInt = 0x00001000
+public val TAB2: CInt = 0x00001000.toCInt()
 
-public val TAB3: CInt = 0x00001800
+public val TAB3: CInt = 0x00001800.toCInt()
 
-public val CR1: CInt = 0x00000200
+public val CR1: CInt = 0x00000200.toCInt()
 
-public val CR2: CInt = 0x00000400
+public val CR2: CInt = 0x00000400.toCInt()
 
-public val CR3: CInt = 0x00000600
+public val CR3: CInt = 0x00000600.toCInt()
 
-public val FF1: CInt = 0x00008000
+public val FF1: CInt = 0x00008000.toCInt()
 
-public val BS1: CInt = 0x00002000
+public val BS1: CInt = 0x00002000.toCInt()
 
-public val VT1: CInt = 0x00004000
+public val VT1: CInt = 0x00004000.toCInt()
 
-public val VWERASE: Int = 14
+public val VWERASE: Usize = 14u.toUsize()
 
-public val VREPRINT: Int = 12
+public val VREPRINT: Usize = 12u.toUsize()
 
-public val VSUSP: Int = 10
+public val VSUSP: Usize = 10u.toUsize()
 
-public val VSTART: Int = 8
+public val VSTART: Usize = 8u.toUsize()
 
-public val VSTOP: Int = 9
+public val VSTOP: Usize = 9u.toUsize()
 
-public val VDISCARD: Int = 13
+public val VDISCARD: Usize = 13u.toUsize()
 
-public val VTIME: Int = 5
+public val VTIME: Usize = 5u.toUsize()
 
-public val IXON: TcflagT = 0x00000400u
+public val IXON: TcflagT = 0x00000400u.toCUint()
 
-public val IXOFF: TcflagT = 0x00001000u
+public val IXOFF: TcflagT = 0x00001000u.toCUint()
 
-public val ONLCR: TcflagT = 0x4u
+public val ONLCR: TcflagT = 0x4u.toCUint()
 
-public val CSIZE: TcflagT = 0x00000030u
+public val CSIZE: TcflagT = 0x00000030u.toCUint()
 
-public val CS6: TcflagT = 0x00000010u
+public val CS6: TcflagT = 0x00000010u.toCUint()
 
-public val CS7: TcflagT = 0x00000020u
+public val CS7: TcflagT = 0x00000020u.toCUint()
 
-public val CS8: TcflagT = 0x00000030u
+public val CS8: TcflagT = 0x00000030u.toCUint()
 
-public val CSTOPB: TcflagT = 0x00000040u
+public val CSTOPB: TcflagT = 0x00000040u.toCUint()
 
-public val CREAD: TcflagT = 0x00000080u
+public val CREAD: TcflagT = 0x00000080u.toCUint()
 
-public val PARENB: TcflagT = 0x00000100u
+public val PARENB: TcflagT = 0x00000100u.toCUint()
 
-public val PARODD: TcflagT = 0x00000200u
+public val PARODD: TcflagT = 0x00000200u.toCUint()
 
-public val HUPCL: TcflagT = 0x00000400u
+public val HUPCL: TcflagT = 0x00000400u.toCUint()
 
-public val CLOCAL: TcflagT = 0x00000800u
+public val CLOCAL: TcflagT = 0x00000800u.toCUint()
 
-public val ECHOKE: TcflagT = 0x00000800u
+public val ECHOKE: TcflagT = 0x00000800u.toCUint()
 
-public val ECHOE: TcflagT = 0x00000010u
+public val ECHOE: TcflagT = 0x00000010u.toCUint()
 
-public val ECHOK: TcflagT = 0x00000020u
+public val ECHOK: TcflagT = 0x00000020u.toCUint()
 
-public val ECHONL: TcflagT = 0x00000040u
+public val ECHONL: TcflagT = 0x00000040u.toCUint()
 
-public val ECHOPRT: TcflagT = 0x00000400u
+public val ECHOPRT: TcflagT = 0x00000400u.toCUint()
 
-public val ECHOCTL: TcflagT = 0x00000200u
+public val ECHOCTL: TcflagT = 0x00000200u.toCUint()
 
-public val ISIG: TcflagT = 0x00000001u
+public val ISIG: TcflagT = 0x00000001u.toCUint()
 
-public val ICANON: TcflagT = 0x00000002u
+public val ICANON: TcflagT = 0x00000002u.toCUint()
 
-public val PENDIN: TcflagT = 0x00004000u
+public val PENDIN: TcflagT = 0x00004000u.toCUint()
 
-public val NOFLSH: TcflagT = 0x00000080u
+public val NOFLSH: TcflagT = 0x00000080u.toCUint()
 
-public val CIBAUD: TcflagT = 269418496u
+public val CIBAUD: TcflagT = 269418496u.toCUint()
 
-public val CBAUDEX: TcflagT = 4096u
+public val CBAUDEX: TcflagT = 4096u.toCUint()
 
-public val VSWTC: Int = 7
+public val VSWTC: Usize = 7u.toUsize()
 
-public val OLCUC: TcflagT = 2u
+public val OLCUC: TcflagT = 2u.toCUint()
 
-public val NLDLY: TcflagT = 256u
+public val NLDLY: TcflagT = 256u.toCUint()
 
-public val CRDLY: TcflagT = 1536u
+public val CRDLY: TcflagT = 1536u.toCUint()
 
-public val TABDLY: TcflagT = 6144u
+public val TABDLY: TcflagT = 6144u.toCUint()
 
-public val BSDLY: TcflagT = 8192u
+public val BSDLY: TcflagT = 8192u.toCUint()
 
-public val FFDLY: TcflagT = 32768u
+public val FFDLY: TcflagT = 32768u.toCUint()
 
-public val VTDLY: TcflagT = 16384u
+public val VTDLY: TcflagT = 16384u.toCUint()
 
-public val XTABS: TcflagT = 6144u
+public val XTABS: TcflagT = 6144u.toCUint()
 
-public val B57600: SpeedT = 4097u
+public val B57600: SpeedT = 4097u.toCUint()
 
-public val B115200: SpeedT = 4098u
+public val B115200: SpeedT = 4098u.toCUint()
 
-public val B230400: SpeedT = 4099u
+public val B230400: SpeedT = 4099u.toCUint()
 
-public val B460800: SpeedT = 4100u
+public val B460800: SpeedT = 4100u.toCUint()
 
-public val B500000: SpeedT = 4101u
+public val B500000: SpeedT = 4101u.toCUint()
 
-public val B576000: SpeedT = 4102u
+public val B576000: SpeedT = 4102u.toCUint()
 
-public val B921600: SpeedT = 4103u
+public val B921600: SpeedT = 4103u.toCUint()
 
-public val B1000000: SpeedT = 4104u
+public val B1000000: SpeedT = 4104u.toCUint()
 
-public val B1152000: SpeedT = 4105u
+public val B1152000: SpeedT = 4105u.toCUint()
 
-public val B1500000: SpeedT = 4106u
+public val B1500000: SpeedT = 4106u.toCUint()
 
-public val B2000000: SpeedT = 4107u
+public val B2000000: SpeedT = 4107u.toCUint()
 
-public val B2500000: SpeedT = 4108u
+public val B2500000: SpeedT = 4108u.toCUint()
 
-public val B3000000: SpeedT = 4109u
+public val B3000000: SpeedT = 4109u.toCUint()
 
-public val B3500000: SpeedT = 4110u
+public val B3500000: SpeedT = 4110u.toCUint()
 
-public val B4000000: SpeedT = 4111u
+public val B4000000: SpeedT = 4111u.toCUint()
 
-public val EDEADLK: CInt = 35
+public val EDEADLK: CInt = 35.toCInt()
 
 public val EDEADLOCK: CInt = EDEADLK
 
-public val EXTPROC: TcflagT = 0x00010000u
+public val EXTPROC: TcflagT = 0x00010000u.toCUint()
 
-public val VEOL: Int = 11
+public val VEOL: Usize = 11u.toUsize()
 
-public val VEOL2: Int = 16
+public val VEOL2: Usize = 16u.toUsize()
 
-public val VMIN: Int = 6
+public val VMIN: Usize = 6u.toUsize()
 
-public val IEXTEN: TcflagT = 0x00008000u
+public val IEXTEN: TcflagT = 0x00008000u.toCUint()
 
-public val TOSTOP: TcflagT = 0x00000100u
+public val TOSTOP: TcflagT = 0x00000100u.toCUint()
 
-public val FLUSHO: TcflagT = 0x00001000u
+public val FLUSHO: TcflagT = 0x00001000u.toCUint()

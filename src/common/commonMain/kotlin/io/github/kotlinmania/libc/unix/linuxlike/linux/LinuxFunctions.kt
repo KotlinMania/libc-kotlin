@@ -17,16 +17,22 @@ import io.github.kotlinmania.libc.unix.linuxlike.SockFilter
 import io.github.kotlinmania.libc.unix.linuxlike.SockaddrUn
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.OffT
 import io.github.kotlinmania.libc.unix.strlen
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
-import io.github.kotlinmania.rustlang.core.mem.asPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUchar
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutRef
 import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
+import io.github.kotlinmania.rustlang.core.slice.asPtr
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
-internal fun issecureMask(x: CInt): CInt = 1 shl x
+internal fun issecureMask(x: CInt): CInt = 1.toCInt() shl x.toInt()
 
-public fun futexOp(op: CInt, oparg: CInt, cmp: CInt, cmparg: CInt): CInt = ((op and 0xf) shl 28) or ((cmp and 0xf) shl 24) or ((oparg and 0xfff) shl 12) or (cmparg and 0xfff)
+public fun futexOp(op: CInt, oparg: CInt, cmp: CInt, cmparg: CInt): CInt = ((op and 0xf.toCInt()) shl 28) or ((cmp and 0xf.toCInt()) shl 24) or ((oparg and 0xfff.toCInt()) shl 12) or (cmparg and 0xfff.toCInt())
 
 // linux/cnProc.h
 // These functions are not available on OpenHarmony
@@ -51,29 +57,29 @@ public fun sctpPrSetPolicy(flags: MutRef<CInt>, policy: CInt) {
     }
 }
 
-public fun soEeOffender(ee: ConstPtr): MutPtr = (ee.offset(1, SockExtendedErr.typeLayout())).let { ptrSrc -> MutPtr(ptrSrc.rawAddress, ptrSrc.rawMeta) }
+public fun soEeOffender(ee: ConstPtr): MutPtr = (ee.offset(1.toIsize(), SockExtendedErr.typeLayout())).let { ptrSrc -> MutPtr(ptrSrc.rawAddress, ptrSrc.rawMeta) }
 
-public fun tpacketAlign(x: Int): Int = (x + TPACKET_ALIGNMENT - 1) and (TPACKET_ALIGNMENT - 1).inv()
+public fun tpacketAlign(x: Usize): Usize = (x + TPACKET_ALIGNMENT - 1u) and (TPACKET_ALIGNMENT - 1u).inv()
 
-public fun bpfClass(code: U32): U32 = code and 0x07u
+public fun bpfClass(code: U32): U32 = code and 0x07u.toCUint()
 
-public fun bpfSize(code: U32): U32 = code and 0x18u
+public fun bpfSize(code: U32): U32 = code and 0x18u.toCUint()
 
-public fun bpfMode(code: U32): U32 = code and 0xe0u
+public fun bpfMode(code: U32): U32 = code and 0xe0u.toCUint()
 
-public fun bpfOp(code: U32): U32 = code and 0xf0u
+public fun bpfOp(code: U32): U32 = code and 0xf0u.toCUint()
 
-public fun bpfSrc(code: U32): U32 = code and 0x08u
+public fun bpfSrc(code: U32): U32 = code and 0x08u.toCUint()
 
-public fun bpfRval(code: U32): U32 = code and 0x18u
+public fun bpfRval(code: U32): U32 = code and 0x18u.toCUint()
 
-public fun bpfMiscop(code: U32): U32 = code and 0xf8u
+public fun bpfMiscop(code: U32): U32 = code and 0xf8u.toCUint()
 
-public fun bpfStmt(code: U16, k: U32): SockFilter = SockFilter(code = code, jt = 0u.toUByte(), jf = 0u.toUByte(), k = k)
+public fun bpfStmt(code: U16, k: U32): SockFilter = SockFilter(code = code, jt = 0u.toCUchar(), jf = 0u.toCUchar(), k = k)
 
 public fun bpfJump(code: U16, k: U32, jt: U8, jf: U8): SockFilter = SockFilter(code = code, jt = jt, jf = jf, k = k)
 
-public fun sunLen(s: SockaddrUn): Int = 0 + strlen(s.sunPath.asPtr()).toInt()
+public fun sunLen(s: SockaddrUn): Usize = 0u.toUsize() + strlen(s.sunPath.asPtr())
 
 public fun sctpPrTtlEnabled(policy: CInt): Boolean = policy == SCTP_PR_SCTP_TTL
 

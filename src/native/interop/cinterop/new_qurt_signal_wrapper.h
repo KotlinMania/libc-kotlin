@@ -10,7 +10,7 @@ extern "C" {
 #endif
 
 typedef struct km_c_Sigval {
-    int32_t sivalInt;
+    int sivalInt;
     void* sivalPtr;
 } km_c_Sigval_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L

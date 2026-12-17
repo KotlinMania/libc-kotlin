@@ -16,9 +16,12 @@ import io.github.kotlinmania.libc.unix.nuttx.cinterop.libcUnixNuttxPthreadCreate
 import io.github.kotlinmania.libc.unix.nuttx.cinterop.libcUnixNuttxPthreadGetnameNp
 import io.github.kotlinmania.libc.unix.nuttx.cinterop.libcUnixNuttxPthreadSetnameNp
 import io.github.kotlinmania.libc.unix.nuttx.cinterop.libcUnixNuttxRecvfrom
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
@@ -36,8 +39,8 @@ public actual fun ioctl(fd: Int, request: Int, vararg variadicArgs: Long): Int =
 public actual fun dirfd(dirp: MutPtr): Int =
     libcUnixNuttxDirfd(dirp.rawAddress.toCPointer<ByteVar>())
 
-public actual fun recvfrom(sockfd: Int, buf: MutPtr, len: ULong, flags: Int, srcAddr: MutPtr, addrlen: MutPtr): Int =
-    libcUnixNuttxRecvfrom(sockfd, buf.rawAddress.toCPointer<ByteVar>(), len, flags, srcAddr.rawAddress.toCPointer<ByteVar>(), addrlen.rawAddress.toCPointer<ByteVar>())
+public actual fun recvfrom(sockfd: Int, buf: MutPtr, len: Usize, flags: Int, srcAddr: MutPtr, addrlen: MutPtr): Int =
+    libcUnixNuttxRecvfrom(sockfd, buf.rawAddress.toCPointer<ByteVar>(), len.toULong(), flags, srcAddr.rawAddress.toCPointer<ByteVar>(), addrlen.rawAddress.toCPointer<ByteVar>())
 
 public actual fun pthreadCreate(thread: MutPtr, attr: ConstPtr, startRoutine: CFnPtr, arg: MutPtr): Int =
     libcUnixNuttxPthreadCreate(thread.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), startRoutine.rawAddress.toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>())
@@ -54,15 +57,15 @@ public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): Int 
 public actual fun pthreadSetnameNp(thread: PthreadT, name: ConstPtr): Int =
     libcUnixNuttxPthreadSetnameNp(thread, name.rawAddress.toCPointer<ByteVar>())
 
-public actual fun pthreadGetnameNp(thread: PthreadT, name: MutPtr, len: ULong): Int =
-    libcUnixNuttxPthreadGetnameNp(thread, name.rawAddress.toCPointer<ByteVar>(), len)
+public actual fun pthreadGetnameNp(thread: PthreadT, name: MutPtr, len: Usize): Int =
+    libcUnixNuttxPthreadGetnameNp(thread, name.rawAddress.toCPointer<ByteVar>(), len.toULong())
 
-public actual fun getrandom(buf: MutPtr, buflen: ULong, flags: UInt): Long =
-    libcUnixNuttxGetrandom(buf.rawAddress.toCPointer<ByteVar>(), buflen, flags)
+public actual fun getrandom(buf: MutPtr, buflen: Usize, flags: UInt): Isize =
+    libcUnixNuttxGetrandom(buf.rawAddress.toCPointer<ByteVar>(), buflen.toULong(), flags).toIsize()
 
 public actual fun arc4random(): UInt =
     libcUnixNuttxArc4random()
 
-public actual fun arc4randomBuf(bytes: MutPtr, nbytes: ULong) {
-    libcUnixNuttxArc4randomBuf(bytes.rawAddress.toCPointer<ByteVar>(), nbytes)
+public actual fun arc4randomBuf(bytes: MutPtr, nbytes: Usize) {
+    libcUnixNuttxArc4randomBuf(bytes.rawAddress.toCPointer<ByteVar>(), nbytes.toULong())
 }

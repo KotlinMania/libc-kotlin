@@ -11,13 +11,21 @@ import io.github.kotlinmania.libc.CLonglong
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCDouble
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCFloat
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLonglong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
 import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toUsize
 
-@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
+@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} try { var nested = req('@kotlinmania/libc-native-bindings/node-libc/index.js'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = nested; return nested; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
 private external fun loadTeeosNapiAddon(): JsAny?
 
 private val teeosNapiAddon: JsAny? = loadTeeosNapiAddon()
@@ -471,16 +479,16 @@ public actual fun free(p: MutPtr) {
 }
 
 public actual fun posixMemalign(memptr: MutPtr, align: SizeT, size: SizeT): CInt =
-    wasmLibcTeeosPosixMemalign(teeosNapiAddon, memptr.rawAddress.toString(), align.toLong().toString(), size.toLong().toString())
+    wasmLibcTeeosPosixMemalign(teeosNapiAddon, memptr.rawAddress.toString(), align.toLong().toString(), size.toLong().toString()).toCInt()
 
 public actual fun memchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(wasmLibcTeeosMemchr(teeosNapiAddon, cx.rawAddress.toString(), c, n.toLong().toString()).toLong())
+    MutPtr(wasmLibcTeeosMemchr(teeosNapiAddon, cx.rawAddress.toString(), c.toInt(), n.toLong().toString()).toLong())
 
 public actual fun wmemchr(cx: ConstPtr, c: WcharT, n: SizeT): MutPtr =
     MutPtr(wasmLibcTeeosWmemchr(teeosNapiAddon, cx.rawAddress.toString(), c.toInt(), n.toLong().toString()).toLong())
 
 public actual fun memcmp(cx: ConstPtr, ct: ConstPtr, n: SizeT): CInt =
-    wasmLibcTeeosMemcmp(teeosNapiAddon, cx.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString())
+    wasmLibcTeeosMemcmp(teeosNapiAddon, cx.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString()).toCInt()
 
 public actual fun memcpy(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
     MutPtr(wasmLibcTeeosMemcpy(teeosNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toLong())
@@ -489,13 +497,13 @@ public actual fun memmove(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
     MutPtr(wasmLibcTeeosMemmove(teeosNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toLong())
 
 public actual fun memset(dest: MutPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(wasmLibcTeeosMemset(teeosNapiAddon, dest.rawAddress.toString(), c, n.toLong().toString()).toLong())
+    MutPtr(wasmLibcTeeosMemset(teeosNapiAddon, dest.rawAddress.toString(), c.toInt(), n.toLong().toString()).toLong())
 
 public actual fun pthreadSelf(): PthreadT =
-    wasmLibcTeeosPthreadSelf(teeosNapiAddon).toULong()
+    wasmLibcTeeosPthreadSelf(teeosNapiAddon).toULong().toCUlong()
 
 public actual fun pthreadJoin(native: PthreadT, value: MutPtr): CInt =
-    wasmLibcTeeosPthreadJoin(teeosNapiAddon, native.toLong().toString(), value.rawAddress.toString())
+    wasmLibcTeeosPthreadJoin(teeosNapiAddon, native.toLong().toString(), value.rawAddress.toString()).toCInt()
 
 public actual fun pthreadExit(value: MutPtr): Nothing {
     wasmLibcTeeosPthreadExit(teeosNapiAddon, value.rawAddress.toString())
@@ -503,142 +511,142 @@ public actual fun pthreadExit(value: MutPtr): Nothing {
 }
 
 public actual fun pthreadAttrInit(attr: MutPtr): CInt =
-    wasmLibcTeeosPthreadAttrInit(teeosNapiAddon, attr.rawAddress.toString())
+    wasmLibcTeeosPthreadAttrInit(teeosNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrDestroy(attr: MutPtr): CInt =
-    wasmLibcTeeosPthreadAttrDestroy(teeosNapiAddon, attr.rawAddress.toString())
+    wasmLibcTeeosPthreadAttrDestroy(teeosNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrGetstack(attr: ConstPtr, stackaddr: MutPtr, stacksize: MutPtr): CInt =
-    wasmLibcTeeosPthreadAttrGetstack(teeosNapiAddon, attr.rawAddress.toString(), stackaddr.rawAddress.toString(), stacksize.rawAddress.toString())
+    wasmLibcTeeosPthreadAttrGetstack(teeosNapiAddon, attr.rawAddress.toString(), stackaddr.rawAddress.toString(), stacksize.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrSetstacksize(attr: MutPtr, stackSize: SizeT): CInt =
-    wasmLibcTeeosPthreadAttrSetstacksize(teeosNapiAddon, attr.rawAddress.toString(), stackSize.toLong().toString())
+    wasmLibcTeeosPthreadAttrSetstacksize(teeosNapiAddon, attr.rawAddress.toString(), stackSize.toLong().toString()).toCInt()
 
 public actual fun pthreadAttrGetstacksize(attr: ConstPtr, size: MutPtr): CInt =
-    wasmLibcTeeosPthreadAttrGetstacksize(teeosNapiAddon, attr.rawAddress.toString(), size.rawAddress.toString())
+    wasmLibcTeeosPthreadAttrGetstacksize(teeosNapiAddon, attr.rawAddress.toString(), size.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrSettee(attr: MutPtr, ca: CInt, taskId: CInt, shadow: CInt): CInt =
-    wasmLibcTeeosPthreadAttrSettee(teeosNapiAddon, attr.rawAddress.toString(), ca, taskId, shadow)
+    wasmLibcTeeosPthreadAttrSettee(teeosNapiAddon, attr.rawAddress.toString(), ca.toInt(), taskId.toInt(), shadow.toInt()).toCInt()
 
 public actual fun schedYield(): CInt =
-    wasmLibcTeeosSchedYield(teeosNapiAddon)
+    wasmLibcTeeosSchedYield(teeosNapiAddon).toCInt()
 
 public actual fun pthreadKeyCreate(key: MutPtr, dtor: CFnPtr?): CInt =
-    wasmLibcTeeosPthreadKeyCreate(teeosNapiAddon, key.rawAddress.toString(), (dtor?.rawAddress ?: 0L).toString())
+    wasmLibcTeeosPthreadKeyCreate(teeosNapiAddon, key.rawAddress.toString(), (dtor?.rawAddress ?: 0L).toString()).toCInt()
 
 public actual fun pthreadKeyDelete(key: PthreadKeyT): CInt =
-    wasmLibcTeeosPthreadKeyDelete(teeosNapiAddon, key.toInt())
+    wasmLibcTeeosPthreadKeyDelete(teeosNapiAddon, key.toInt()).toCInt()
 
 public actual fun pthreadGetspecific(key: PthreadKeyT): MutPtr =
     MutPtr(wasmLibcTeeosPthreadGetspecific(teeosNapiAddon, key.toInt()).toLong())
 
 public actual fun pthreadSetspecific(key: PthreadKeyT, value: ConstPtr): CInt =
-    wasmLibcTeeosPthreadSetspecific(teeosNapiAddon, key.toInt(), value.rawAddress.toString())
+    wasmLibcTeeosPthreadSetspecific(teeosNapiAddon, key.toInt(), value.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexDestroy(lock: MutPtr): CInt =
-    wasmLibcTeeosPthreadMutexDestroy(teeosNapiAddon, lock.rawAddress.toString())
+    wasmLibcTeeosPthreadMutexDestroy(teeosNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexInit(lock: MutPtr, attr: ConstPtr): CInt =
-    wasmLibcTeeosPthreadMutexInit(teeosNapiAddon, lock.rawAddress.toString(), attr.rawAddress.toString())
+    wasmLibcTeeosPthreadMutexInit(teeosNapiAddon, lock.rawAddress.toString(), attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexLock(lock: MutPtr): CInt =
-    wasmLibcTeeosPthreadMutexLock(teeosNapiAddon, lock.rawAddress.toString())
+    wasmLibcTeeosPthreadMutexLock(teeosNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexTrylock(lock: MutPtr): CInt =
-    wasmLibcTeeosPthreadMutexTrylock(teeosNapiAddon, lock.rawAddress.toString())
+    wasmLibcTeeosPthreadMutexTrylock(teeosNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexUnlock(lock: MutPtr): CInt =
-    wasmLibcTeeosPthreadMutexUnlock(teeosNapiAddon, lock.rawAddress.toString())
+    wasmLibcTeeosPthreadMutexUnlock(teeosNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexattrDestroy(attr: MutPtr): CInt =
-    wasmLibcTeeosPthreadMutexattrDestroy(teeosNapiAddon, attr.rawAddress.toString())
+    wasmLibcTeeosPthreadMutexattrDestroy(teeosNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexattrInit(attr: MutPtr): CInt =
-    wasmLibcTeeosPthreadMutexattrInit(teeosNapiAddon, attr.rawAddress.toString())
+    wasmLibcTeeosPthreadMutexattrInit(teeosNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexattrSettype(attr: MutPtr, type: CInt): CInt =
-    wasmLibcTeeosPthreadMutexattrSettype(teeosNapiAddon, attr.rawAddress.toString(), type)
+    wasmLibcTeeosPthreadMutexattrSettype(teeosNapiAddon, attr.rawAddress.toString(), type.toInt()).toCInt()
 
 public actual fun pthreadMutexattrSetpshared(attr: MutPtr, pshared: CInt): CInt =
-    wasmLibcTeeosPthreadMutexattrSetpshared(teeosNapiAddon, attr.rawAddress.toString(), pshared)
+    wasmLibcTeeosPthreadMutexattrSetpshared(teeosNapiAddon, attr.rawAddress.toString(), pshared.toInt()).toCInt()
 
 public actual fun pthreadCondBroadcast(cond: MutPtr): CInt =
-    wasmLibcTeeosPthreadCondBroadcast(teeosNapiAddon, cond.rawAddress.toString())
+    wasmLibcTeeosPthreadCondBroadcast(teeosNapiAddon, cond.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondDestroy(cond: MutPtr): CInt =
-    wasmLibcTeeosPthreadCondDestroy(teeosNapiAddon, cond.rawAddress.toString())
+    wasmLibcTeeosPthreadCondDestroy(teeosNapiAddon, cond.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondInit(cond: MutPtr, attr: ConstPtr): CInt =
-    wasmLibcTeeosPthreadCondInit(teeosNapiAddon, cond.rawAddress.toString(), attr.rawAddress.toString())
+    wasmLibcTeeosPthreadCondInit(teeosNapiAddon, cond.rawAddress.toString(), attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondSignal(cond: MutPtr): CInt =
-    wasmLibcTeeosPthreadCondSignal(teeosNapiAddon, cond.rawAddress.toString())
+    wasmLibcTeeosPthreadCondSignal(teeosNapiAddon, cond.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondWait(cond: MutPtr, lock: MutPtr): CInt =
-    wasmLibcTeeosPthreadCondWait(teeosNapiAddon, cond.rawAddress.toString(), lock.rawAddress.toString())
+    wasmLibcTeeosPthreadCondWait(teeosNapiAddon, cond.rawAddress.toString(), lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondTimedwait(cond: MutPtr, lock: MutPtr, abstime: ConstPtr): CInt =
-    wasmLibcTeeosPthreadCondTimedwait(teeosNapiAddon, cond.rawAddress.toString(), lock.rawAddress.toString(), abstime.rawAddress.toString())
+    wasmLibcTeeosPthreadCondTimedwait(teeosNapiAddon, cond.rawAddress.toString(), lock.rawAddress.toString(), abstime.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexattrSetrobust(attr: MutPtr, robustness: CInt): CInt =
-    wasmLibcTeeosPthreadMutexattrSetrobust(teeosNapiAddon, attr.rawAddress.toString(), robustness)
+    wasmLibcTeeosPthreadMutexattrSetrobust(teeosNapiAddon, attr.rawAddress.toString(), robustness.toInt()).toCInt()
 
 public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    wasmLibcTeeosPthreadCreate(teeosNapiAddon, native.rawAddress.toString(), attr.rawAddress.toString(), f.rawAddress.toString(), value.rawAddress.toString())
+    wasmLibcTeeosPthreadCreate(teeosNapiAddon, native.rawAddress.toString(), attr.rawAddress.toString(), f.rawAddress.toString(), value.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSpinInit(lock: MutPtr, pshared: CInt): CInt =
-    wasmLibcTeeosPthreadSpinInit(teeosNapiAddon, lock.rawAddress.toString(), pshared)
+    wasmLibcTeeosPthreadSpinInit(teeosNapiAddon, lock.rawAddress.toString(), pshared.toInt()).toCInt()
 
 public actual fun pthreadSpinDestroy(lock: MutPtr): CInt =
-    wasmLibcTeeosPthreadSpinDestroy(teeosNapiAddon, lock.rawAddress.toString())
+    wasmLibcTeeosPthreadSpinDestroy(teeosNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSpinLock(lock: MutPtr): CInt =
-    wasmLibcTeeosPthreadSpinLock(teeosNapiAddon, lock.rawAddress.toString())
+    wasmLibcTeeosPthreadSpinLock(teeosNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSpinTrylock(lock: MutPtr): CInt =
-    wasmLibcTeeosPthreadSpinTrylock(teeosNapiAddon, lock.rawAddress.toString())
+    wasmLibcTeeosPthreadSpinTrylock(teeosNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSpinUnlock(lock: MutPtr): CInt =
-    wasmLibcTeeosPthreadSpinUnlock(teeosNapiAddon, lock.rawAddress.toString())
+    wasmLibcTeeosPthreadSpinUnlock(teeosNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSetschedprio(native: PthreadT, priority: CInt): CInt =
-    wasmLibcTeeosPthreadSetschedprio(teeosNapiAddon, native.toLong().toString(), priority)
+    wasmLibcTeeosPthreadSetschedprio(teeosNapiAddon, native.toLong().toString(), priority.toInt()).toCInt()
 
 public actual fun pthreadOnce(pot: MutPtr, f: CFnPtr?): CInt =
-    wasmLibcTeeosPthreadOnce(teeosNapiAddon, pot.rawAddress.toString(), (f?.rawAddress ?: 0L).toString())
+    wasmLibcTeeosPthreadOnce(teeosNapiAddon, pot.rawAddress.toString(), (f?.rawAddress ?: 0L).toString()).toCInt()
 
 public actual fun pthreadEqual(p1: PthreadT, p2: PthreadT): CInt =
-    wasmLibcTeeosPthreadEqual(teeosNapiAddon, p1.toLong().toString(), p2.toLong().toString())
+    wasmLibcTeeosPthreadEqual(teeosNapiAddon, p1.toLong().toString(), p2.toLong().toString()).toCInt()
 
 public actual fun pthreadMutexattrSetprotocol(a: MutPtr, protocol: CInt): CInt =
-    wasmLibcTeeosPthreadMutexattrSetprotocol(teeosNapiAddon, a.rawAddress.toString(), protocol)
+    wasmLibcTeeosPthreadMutexattrSetprotocol(teeosNapiAddon, a.rawAddress.toString(), protocol.toInt()).toCInt()
 
 public actual fun pthreadAttrSetstack(attr: MutPtr, stack: MutPtr, size: SizeT): CInt =
-    wasmLibcTeeosPthreadAttrSetstack(teeosNapiAddon, attr.rawAddress.toString(), stack.rawAddress.toString(), size.toLong().toString())
+    wasmLibcTeeosPthreadAttrSetstack(teeosNapiAddon, attr.rawAddress.toString(), stack.rawAddress.toString(), size.toLong().toString()).toCInt()
 
 public actual fun pthreadSetaffinityNp(td: PthreadT, size: SizeT, set: ConstPtr): CInt =
-    wasmLibcTeeosPthreadSetaffinityNp(teeosNapiAddon, td.toLong().toString(), size.toLong().toString(), set.rawAddress.toString())
+    wasmLibcTeeosPthreadSetaffinityNp(teeosNapiAddon, td.toLong().toString(), size.toLong().toString(), set.rawAddress.toString()).toCInt()
 
 public actual fun pthreadGetaffinityNp(td: PthreadT, size: SizeT, set: MutPtr): CInt =
-    wasmLibcTeeosPthreadGetaffinityNp(teeosNapiAddon, td.toLong().toString(), size.toLong().toString(), set.rawAddress.toString())
+    wasmLibcTeeosPthreadGetaffinityNp(teeosNapiAddon, td.toLong().toString(), size.toLong().toString(), set.rawAddress.toString()).toCInt()
 
 public actual fun printf(fmt: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcTeeosPrintf(teeosNapiAddon, fmt.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcTeeosPrintf(teeosNapiAddon, fmt.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun scanf(fmt: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcTeeosScanf(teeosNapiAddon, fmt.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcTeeosScanf(teeosNapiAddon, fmt.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun snprintf(s: MutPtr, n: SizeT, fmt: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcTeeosSnprintf(teeosNapiAddon, s.rawAddress.toString(), n.toLong().toString(), fmt.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcTeeosSnprintf(teeosNapiAddon, s.rawAddress.toString(), n.toLong().toString(), fmt.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun sprintf(s: MutPtr, fmt: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcTeeosSprintf(teeosNapiAddon, s.rawAddress.toString(), fmt.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcTeeosSprintf(teeosNapiAddon, s.rawAddress.toString(), fmt.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun vsnprintf(s: MutPtr, n: SizeT, fmt: ConstPtr, ap: VaList): CInt =
-    wasmLibcTeeosVsnprintf(teeosNapiAddon, s.rawAddress.toString(), n.toLong().toString(), fmt.rawAddress.toString(), ap.rawAddress.toString())
+    wasmLibcTeeosVsnprintf(teeosNapiAddon, s.rawAddress.toString(), n.toLong().toString(), fmt.rawAddress.toString(), ap.rawAddress.toString()).toCInt()
 
 public actual fun vsprintf(s: MutPtr, fmt: ConstPtr, ap: VaList): CInt =
-    wasmLibcTeeosVsprintf(teeosNapiAddon, s.rawAddress.toString(), fmt.rawAddress.toString(), ap.rawAddress.toString())
+    wasmLibcTeeosVsprintf(teeosNapiAddon, s.rawAddress.toString(), fmt.rawAddress.toString(), ap.rawAddress.toString()).toCInt()
 
 public actual fun abort(): Nothing {
     wasmLibcTeeosAbort(teeosNapiAddon)
@@ -646,85 +654,85 @@ public actual fun abort(): Nothing {
 }
 
 public actual fun schedGetaffinity(pid: PidT, cpusetsize: SizeT, cpuset: MutPtr): CInt =
-    wasmLibcTeeosSchedGetaffinity(teeosNapiAddon, pid, cpusetsize.toLong().toString(), cpuset.rawAddress.toString())
+    wasmLibcTeeosSchedGetaffinity(teeosNapiAddon, pid.toInt(), cpusetsize.toLong().toString(), cpuset.rawAddress.toString()).toCInt()
 
 public actual fun schedSetaffinity(pid: PidT, cpusetsize: SizeT, cpuset: ConstPtr): CInt =
-    wasmLibcTeeosSchedSetaffinity(teeosNapiAddon, pid, cpusetsize.toLong().toString(), cpuset.rawAddress.toString())
+    wasmLibcTeeosSchedSetaffinity(teeosNapiAddon, pid.toInt(), cpusetsize.toLong().toString(), cpuset.rawAddress.toString()).toCInt()
 
 public actual fun sysconf(name: CInt): CLong =
-    wasmLibcTeeosSysconf(teeosNapiAddon, name).toLong()
+    wasmLibcTeeosSysconf(teeosNapiAddon, name.toInt()).toLong().toCLong()
 
 public actual fun mmap(addr: MutPtr, len: SizeT, prot: CInt, flags: CInt, fd: CInt, offset: OffT): MutPtr =
-    MutPtr(wasmLibcTeeosMmap(teeosNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot, flags, fd, offset.toString()).toLong())
+    MutPtr(wasmLibcTeeosMmap(teeosNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot.toInt(), flags.toInt(), fd.toInt(), offset.toString()).toLong())
 
 public actual fun munmap(addr: MutPtr, len: SizeT): CInt =
-    wasmLibcTeeosMunmap(teeosNapiAddon, addr.rawAddress.toString(), len.toLong().toString())
+    wasmLibcTeeosMunmap(teeosNapiAddon, addr.rawAddress.toString(), len.toLong().toString()).toCInt()
 
 public actual fun errnoLocation(): MutPtr =
     MutPtr(wasmLibcTeeosErrnoLocation(teeosNapiAddon).toLong())
 
 public actual fun strerror(e: CInt): MutPtr =
-    MutPtr(wasmLibcTeeosStrerror(teeosNapiAddon, e).toLong())
+    MutPtr(wasmLibcTeeosStrerror(teeosNapiAddon, e.toInt()).toLong())
 
 public actual fun clockGettime(clockId: ClockidT, tp: MutPtr): CInt =
-    wasmLibcTeeosClockGettime(teeosNapiAddon, clockId, tp.rawAddress.toString())
+    wasmLibcTeeosClockGettime(teeosNapiAddon, clockId.toInt(), tp.rawAddress.toString()).toCInt()
 
 public actual fun getpid(): PidT =
-    wasmLibcTeeosGetpid(teeosNapiAddon)
+    wasmLibcTeeosGetpid(teeosNapiAddon).toCInt()
 
 public actual fun gettimeofday(tv: MutPtr, tz: MutPtr): CInt =
-    wasmLibcTeeosGettimeofday(teeosNapiAddon, tv.rawAddress.toString(), tz.rawAddress.toString())
+    wasmLibcTeeosGettimeofday(teeosNapiAddon, tv.rawAddress.toString(), tz.rawAddress.toString()).toCInt()
 
 public actual fun strftime(restrict: MutPtr, sz: SizeT, restrict1: ConstPtr, restrict2: ConstPtr): SizeT =
-    wasmLibcTeeosStrftime(teeosNapiAddon, restrict.rawAddress.toString(), sz.toLong().toString(), restrict1.rawAddress.toString(), restrict2.rawAddress.toString()).toULong()
+    wasmLibcTeeosStrftime(teeosNapiAddon, restrict.rawAddress.toString(), sz.toLong().toString(), restrict1.rawAddress.toString(), restrict2.rawAddress.toString()).toULong().toUsize()
 
 public actual fun time(t: MutPtr): TimeT =
-    wasmLibcTeeosTime(teeosNapiAddon, t.rawAddress.toString()).toLong()
+    wasmLibcTeeosTime(teeosNapiAddon, t.rawAddress.toString()).toLong().toCLong()
 
 public actual fun semClose(sem: MutPtr): CInt =
-    wasmLibcTeeosSemClose(teeosNapiAddon, sem.rawAddress.toString())
+    wasmLibcTeeosSemClose(teeosNapiAddon, sem.rawAddress.toString()).toCInt()
 
 public actual fun semDestroy(sem: MutPtr): CInt =
-    wasmLibcTeeosSemDestroy(teeosNapiAddon, sem.rawAddress.toString())
+    wasmLibcTeeosSemDestroy(teeosNapiAddon, sem.rawAddress.toString()).toCInt()
 
 public actual fun semGetvalue(sem: MutPtr, valp: MutPtr): CInt =
-    wasmLibcTeeosSemGetvalue(teeosNapiAddon, sem.rawAddress.toString(), valp.rawAddress.toString())
+    wasmLibcTeeosSemGetvalue(teeosNapiAddon, sem.rawAddress.toString(), valp.rawAddress.toString()).toCInt()
 
 public actual fun semInit(sem: MutPtr, pshared: CInt, value: CUint): CInt =
-    wasmLibcTeeosSemInit(teeosNapiAddon, sem.rawAddress.toString(), pshared, value.toInt())
+    wasmLibcTeeosSemInit(teeosNapiAddon, sem.rawAddress.toString(), pshared.toInt(), value.toInt()).toCInt()
 
 public actual fun semOpen(name: ConstPtr, flags: CInt, vararg variadicArgs: Long): MutPtr =
-    MutPtr(wasmLibcTeeosSemOpen(teeosNapiAddon, name.rawAddress.toString(), flags, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong())
+    MutPtr(wasmLibcTeeosSemOpen(teeosNapiAddon, name.rawAddress.toString(), flags.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong())
 
 public actual fun semPost(sem: MutPtr): CInt =
-    wasmLibcTeeosSemPost(teeosNapiAddon, sem.rawAddress.toString())
+    wasmLibcTeeosSemPost(teeosNapiAddon, sem.rawAddress.toString()).toCInt()
 
 public actual fun semUnlink(name: ConstPtr): CInt =
-    wasmLibcTeeosSemUnlink(teeosNapiAddon, name.rawAddress.toString())
+    wasmLibcTeeosSemUnlink(teeosNapiAddon, name.rawAddress.toString()).toCInt()
 
 public actual fun semWait(sem: MutPtr): CInt =
-    wasmLibcTeeosSemWait(teeosNapiAddon, sem.rawAddress.toString())
+    wasmLibcTeeosSemWait(teeosNapiAddon, sem.rawAddress.toString()).toCInt()
 
 public actual fun setlocale(cat: CInt, name: ConstPtr): MutPtr =
-    MutPtr(wasmLibcTeeosSetlocale(teeosNapiAddon, cat, name.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcTeeosSetlocale(teeosNapiAddon, cat.toInt(), name.rawAddress.toString()).toLong())
 
 public actual fun strcoll(l: ConstPtr, r: ConstPtr): CInt =
-    wasmLibcTeeosStrcoll(teeosNapiAddon, l.rawAddress.toString(), r.rawAddress.toString())
+    wasmLibcTeeosStrcoll(teeosNapiAddon, l.rawAddress.toString(), r.rawAddress.toString()).toCInt()
 
 public actual fun strxfrm(dest: MutPtr, src: ConstPtr, n: SizeT): SizeT =
-    wasmLibcTeeosStrxfrm(teeosNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toULong()
+    wasmLibcTeeosStrxfrm(teeosNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toULong().toUsize()
 
 public actual fun strtod(s: ConstPtr, p: MutPtr): CDouble =
-    wasmLibcTeeosStrtod(teeosNapiAddon, s.rawAddress.toString(), p.rawAddress.toString())
+    wasmLibcTeeosStrtod(teeosNapiAddon, s.rawAddress.toString(), p.rawAddress.toString()).toCDouble()
 
 public actual fun mbrtowc(wc: MutPtr, src: ConstPtr, n: SizeT, st: MutPtr): SizeT =
-    wasmLibcTeeosMbrtowc(teeosNapiAddon, wc.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString(), st.rawAddress.toString()).toULong()
+    wasmLibcTeeosMbrtowc(teeosNapiAddon, wc.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString(), st.rawAddress.toString()).toULong().toUsize()
 
 public actual fun wcrtomb(s: MutPtr, wc: WcharT, st: MutPtr): SizeT =
-    wasmLibcTeeosWcrtomb(teeosNapiAddon, s.rawAddress.toString(), wc.toInt(), st.rawAddress.toString()).toULong()
+    wasmLibcTeeosWcrtomb(teeosNapiAddon, s.rawAddress.toString(), wc.toInt(), st.rawAddress.toString()).toULong().toUsize()
 
 public actual fun wctob(c: WintT): CInt =
-    wasmLibcTeeosWctob(teeosNapiAddon, c.toInt())
+    wasmLibcTeeosWctob(teeosNapiAddon, c.toInt()).toCInt()
 
 public actual fun srandom(seed: CUint) {
     wasmLibcTeeosSrandom(teeosNapiAddon, seed.toInt())
@@ -737,31 +745,31 @@ public actual fun setstate(state: MutPtr): MutPtr =
     MutPtr(wasmLibcTeeosSetstate(teeosNapiAddon, state.rawAddress.toString()).toLong())
 
 public actual fun random(): CLong =
-    wasmLibcTeeosRandom(teeosNapiAddon).toLong()
+    wasmLibcTeeosRandom(teeosNapiAddon).toLong().toCLong()
 
 public actual fun strchr(s: ConstPtr, c: CInt): MutPtr =
-    MutPtr(wasmLibcTeeosStrchr(teeosNapiAddon, s.rawAddress.toString(), c).toLong())
+    MutPtr(wasmLibcTeeosStrchr(teeosNapiAddon, s.rawAddress.toString(), c.toInt()).toLong())
 
 public actual fun strlen(cs: ConstPtr): SizeT =
-    wasmLibcTeeosStrlen(teeosNapiAddon, cs.rawAddress.toString()).toULong()
+    wasmLibcTeeosStrlen(teeosNapiAddon, cs.rawAddress.toString()).toULong().toUsize()
 
 public actual fun strcmp(l: ConstPtr, r: ConstPtr): CInt =
-    wasmLibcTeeosStrcmp(teeosNapiAddon, l.rawAddress.toString(), r.rawAddress.toString())
+    wasmLibcTeeosStrcmp(teeosNapiAddon, l.rawAddress.toString(), r.rawAddress.toString()).toCInt()
 
 public actual fun strcpy(dest: MutPtr, src: ConstPtr): MutPtr =
     MutPtr(wasmLibcTeeosStrcpy(teeosNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString()).toLong())
 
 public actual fun strncmp(l: ConstPtr, r: ConstPtr, n: SizeT): CInt =
-    wasmLibcTeeosStrncmp(teeosNapiAddon, l.rawAddress.toString(), r.rawAddress.toString(), n.toLong().toString())
+    wasmLibcTeeosStrncmp(teeosNapiAddon, l.rawAddress.toString(), r.rawAddress.toString(), n.toLong().toString()).toCInt()
 
 public actual fun strncpy(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
     MutPtr(wasmLibcTeeosStrncpy(teeosNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toLong())
 
 public actual fun strnlen(cs: ConstPtr, n: SizeT): SizeT =
-    wasmLibcTeeosStrnlen(teeosNapiAddon, cs.rawAddress.toString(), n.toLong().toString()).toULong()
+    wasmLibcTeeosStrnlen(teeosNapiAddon, cs.rawAddress.toString(), n.toLong().toString()).toULong().toUsize()
 
 public actual fun strrchr(s: ConstPtr, c: CInt): MutPtr =
-    MutPtr(wasmLibcTeeosStrrchr(teeosNapiAddon, s.rawAddress.toString(), c).toLong())
+    MutPtr(wasmLibcTeeosStrrchr(teeosNapiAddon, s.rawAddress.toString(), c.toInt()).toLong())
 
 public actual fun strstr(h: ConstPtr, n: ConstPtr): MutPtr =
     MutPtr(wasmLibcTeeosStrstr(teeosNapiAddon, h.rawAddress.toString(), n.rawAddress.toString()).toLong())
@@ -770,100 +778,100 @@ public actual fun wcschr(s: ConstPtr, c: WcharT): MutPtr =
     MutPtr(wasmLibcTeeosWcschr(teeosNapiAddon, s.rawAddress.toString(), c.toInt()).toLong())
 
 public actual fun wcslen(s: ConstPtr): SizeT =
-    wasmLibcTeeosWcslen(teeosNapiAddon, s.rawAddress.toString()).toULong()
+    wasmLibcTeeosWcslen(teeosNapiAddon, s.rawAddress.toString()).toULong().toUsize()
 
 public actual fun isalpha(c: CInt): CInt =
-    wasmLibcTeeosIsalpha(teeosNapiAddon, c)
+    wasmLibcTeeosIsalpha(teeosNapiAddon, c.toInt()).toCInt()
 
 public actual fun isascii(c: CInt): CInt =
-    wasmLibcTeeosIsascii(teeosNapiAddon, c)
+    wasmLibcTeeosIsascii(teeosNapiAddon, c.toInt()).toCInt()
 
 public actual fun isdigit(c: CInt): CInt =
-    wasmLibcTeeosIsdigit(teeosNapiAddon, c)
+    wasmLibcTeeosIsdigit(teeosNapiAddon, c.toInt()).toCInt()
 
 public actual fun islower(c: CInt): CInt =
-    wasmLibcTeeosIslower(teeosNapiAddon, c)
+    wasmLibcTeeosIslower(teeosNapiAddon, c.toInt()).toCInt()
 
 public actual fun isprint(c: CInt): CInt =
-    wasmLibcTeeosIsprint(teeosNapiAddon, c)
+    wasmLibcTeeosIsprint(teeosNapiAddon, c.toInt()).toCInt()
 
 public actual fun isspace(c: CInt): CInt =
-    wasmLibcTeeosIsspace(teeosNapiAddon, c)
+    wasmLibcTeeosIsspace(teeosNapiAddon, c.toInt()).toCInt()
 
 public actual fun iswctype(wc: WintT, ttype: WctypeT): CInt =
-    wasmLibcTeeosIswctype(teeosNapiAddon, wc.toInt(), ttype.toLong().toString())
+    wasmLibcTeeosIswctype(teeosNapiAddon, wc.toInt(), ttype.toLong().toString()).toCInt()
 
 public actual fun iswdigit(wc: WintT): CInt =
-    wasmLibcTeeosIswdigit(teeosNapiAddon, wc.toInt())
+    wasmLibcTeeosIswdigit(teeosNapiAddon, wc.toInt()).toCInt()
 
 public actual fun iswlower(wc: WintT): CInt =
-    wasmLibcTeeosIswlower(teeosNapiAddon, wc.toInt())
+    wasmLibcTeeosIswlower(teeosNapiAddon, wc.toInt()).toCInt()
 
 public actual fun iswspace(wc: WintT): CInt =
-    wasmLibcTeeosIswspace(teeosNapiAddon, wc.toInt())
+    wasmLibcTeeosIswspace(teeosNapiAddon, wc.toInt()).toCInt()
 
 public actual fun iswupper(wc: WintT): CInt =
-    wasmLibcTeeosIswupper(teeosNapiAddon, wc.toInt())
+    wasmLibcTeeosIswupper(teeosNapiAddon, wc.toInt()).toCInt()
 
 public actual fun towupper(wc: WintT): WintT =
-    wasmLibcTeeosTowupper(teeosNapiAddon, wc.toInt()).toUInt()
+    wasmLibcTeeosTowupper(teeosNapiAddon, wc.toInt()).toCUint()
 
 public actual fun towlower(wc: WintT): WintT =
-    wasmLibcTeeosTowlower(teeosNapiAddon, wc.toInt()).toUInt()
+    wasmLibcTeeosTowlower(teeosNapiAddon, wc.toInt()).toCUint()
 
 public actual fun atan(x: CDouble): CDouble =
-    wasmLibcTeeosAtan(teeosNapiAddon, x)
+    wasmLibcTeeosAtan(teeosNapiAddon, x.toDouble()).toCDouble()
 
 public actual fun ceil(x: CDouble): CDouble =
-    wasmLibcTeeosCeil(teeosNapiAddon, x)
+    wasmLibcTeeosCeil(teeosNapiAddon, x.toDouble()).toCDouble()
 
 public actual fun ceilf(x: CFloat): CFloat =
-    wasmLibcTeeosCeilf(teeosNapiAddon, x.toDouble()).toFloat()
+    wasmLibcTeeosCeilf(teeosNapiAddon, x.toDouble()).toFloat().toCFloat()
 
 public actual fun exp(x: CDouble): CDouble =
-    wasmLibcTeeosExp(teeosNapiAddon, x)
+    wasmLibcTeeosExp(teeosNapiAddon, x.toDouble()).toCDouble()
 
 public actual fun fabs(x: CDouble): CDouble =
-    wasmLibcTeeosFabs(teeosNapiAddon, x)
+    wasmLibcTeeosFabs(teeosNapiAddon, x.toDouble()).toCDouble()
 
 public actual fun floor(x: CDouble): CDouble =
-    wasmLibcTeeosFloor(teeosNapiAddon, x)
+    wasmLibcTeeosFloor(teeosNapiAddon, x.toDouble()).toCDouble()
 
 public actual fun frexp(x: CDouble, e: MutPtr): CDouble =
-    wasmLibcTeeosFrexp(teeosNapiAddon, x, e.rawAddress.toString())
+    wasmLibcTeeosFrexp(teeosNapiAddon, x.toDouble(), e.rawAddress.toString()).toCDouble()
 
 public actual fun log(x: CDouble): CDouble =
-    wasmLibcTeeosLog(teeosNapiAddon, x)
+    wasmLibcTeeosLog(teeosNapiAddon, x.toDouble()).toCDouble()
 
 public actual fun log2(x: CDouble): CDouble =
-    wasmLibcTeeosLog2(teeosNapiAddon, x)
+    wasmLibcTeeosLog2(teeosNapiAddon, x.toDouble()).toCDouble()
 
 public actual fun pow(x: CDouble, y: CDouble): CDouble =
-    wasmLibcTeeosPow(teeosNapiAddon, x, y)
+    wasmLibcTeeosPow(teeosNapiAddon, x.toDouble(), y.toDouble()).toCDouble()
 
 public actual fun roundf(x: CFloat): CFloat =
-    wasmLibcTeeosRoundf(teeosNapiAddon, x.toDouble()).toFloat()
+    wasmLibcTeeosRoundf(teeosNapiAddon, x.toDouble()).toFloat().toCFloat()
 
 public actual fun scalbn(x: CDouble, n: CInt): CDouble =
-    wasmLibcTeeosScalbn(teeosNapiAddon, x, n)
+    wasmLibcTeeosScalbn(teeosNapiAddon, x.toDouble(), n.toInt()).toCDouble()
 
 public actual fun sqrt(x: CDouble): CDouble =
-    wasmLibcTeeosSqrt(teeosNapiAddon, x)
+    wasmLibcTeeosSqrt(teeosNapiAddon, x.toDouble()).toCDouble()
 
 public actual fun abs(x: CInt): CInt =
-    wasmLibcTeeosAbs(teeosNapiAddon, x)
+    wasmLibcTeeosAbs(teeosNapiAddon, x.toInt()).toCInt()
 
 public actual fun atof(s: ConstPtr): CDouble =
-    wasmLibcTeeosAtof(teeosNapiAddon, s.rawAddress.toString())
+    wasmLibcTeeosAtof(teeosNapiAddon, s.rawAddress.toString()).toCDouble()
 
 public actual fun atoi(s: ConstPtr): CInt =
-    wasmLibcTeeosAtoi(teeosNapiAddon, s.rawAddress.toString())
+    wasmLibcTeeosAtoi(teeosNapiAddon, s.rawAddress.toString()).toCInt()
 
 public actual fun atol(s: ConstPtr): CLong =
-    wasmLibcTeeosAtol(teeosNapiAddon, s.rawAddress.toString()).toLong()
+    wasmLibcTeeosAtol(teeosNapiAddon, s.rawAddress.toString()).toLong().toCLong()
 
 public actual fun atoll(s: ConstPtr): CLonglong =
-    wasmLibcTeeosAtoll(teeosNapiAddon, s.rawAddress.toString()).toLong()
+    wasmLibcTeeosAtoll(teeosNapiAddon, s.rawAddress.toString()).toLong().toCLonglong()
 
 public actual fun bsearch(key: ConstPtr, base: ConstPtr, nel: SizeT, width: SizeT, cmp: CFnPtr): MutPtr =
     MutPtr(wasmLibcTeeosBsearch(teeosNapiAddon, key.rawAddress.toString(), base.rawAddress.toString(), nel.toLong().toString(), width.toLong().toString(), cmp.rawAddress.toString()).toLong())
@@ -875,7 +883,7 @@ public actual fun div(num: CInt, den: CInt): DivT {
     var kmRetAddr = 0L
     try {
         kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        wasmLibcTeeosDiv(teeosNapiAddon, num, den, kmRetAddr.toString())
+        wasmLibcTeeosDiv(teeosNapiAddon, num.toInt(), den.toInt(), kmRetAddr.toString())
         return kmRetLayout.readNative(kmRetAddr)
     } finally {
         if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
@@ -883,23 +891,23 @@ public actual fun div(num: CInt, den: CInt): DivT {
 }
 
 public actual fun ecvt(x: CDouble, n: CInt, dp: MutPtr, sign: MutPtr): MutPtr =
-    MutPtr(wasmLibcTeeosEcvt(teeosNapiAddon, x, n, dp.rawAddress.toString(), sign.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcTeeosEcvt(teeosNapiAddon, x.toDouble(), n.toInt(), dp.rawAddress.toString(), sign.rawAddress.toString()).toLong())
 
 public actual fun imaxabs(a: IntmaxT): IntmaxT =
     wasmLibcTeeosImaxabs(teeosNapiAddon, a.toString()).toLong()
 
 public actual fun llabs(a: CLonglong): CLonglong =
-    wasmLibcTeeosLlabs(teeosNapiAddon, a.toString()).toLong()
+    wasmLibcTeeosLlabs(teeosNapiAddon, a.toLong().toString()).toLong().toCLonglong()
 
 public actual fun qsort(base: MutPtr, nel: SizeT, width: SizeT, cmp: CFnPtr) {
     wasmLibcTeeosQsort(teeosNapiAddon, base.rawAddress.toString(), nel.toLong().toString(), width.toLong().toString(), cmp.rawAddress.toString())
 }
 
 public actual fun strtoul(s: ConstPtr, p: MutPtr, base: CInt): CUlong =
-    wasmLibcTeeosStrtoul(teeosNapiAddon, s.rawAddress.toString(), p.rawAddress.toString(), base).toULong()
+    wasmLibcTeeosStrtoul(teeosNapiAddon, s.rawAddress.toString(), p.rawAddress.toString(), base.toInt()).toULong().toCUlong()
 
 public actual fun strtol(s: ConstPtr, p: MutPtr, base: CInt): CLong =
-    wasmLibcTeeosStrtol(teeosNapiAddon, s.rawAddress.toString(), p.rawAddress.toString(), base).toLong()
+    wasmLibcTeeosStrtol(teeosNapiAddon, s.rawAddress.toString(), p.rawAddress.toString(), base.toInt()).toLong().toCLong()
 
 public actual fun wcstod(s: ConstPtr, p: MutPtr): CDouble =
-    wasmLibcTeeosWcstod(teeosNapiAddon, s.rawAddress.toString(), p.rawAddress.toString())
+    wasmLibcTeeosWcstod(teeosNapiAddon, s.rawAddress.toString(), p.rawAddress.toString()).toCDouble()

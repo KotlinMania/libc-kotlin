@@ -17,12 +17,18 @@ import io.github.kotlinmania.libc.unix.linuxlike.IdT
 import io.github.kotlinmania.libc.unix.linuxlike.android.b64.Off64T
 import io.github.kotlinmania.libc.unix.linuxlike.android.b64.SocklenT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
 import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
 import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
+import io.github.kotlinmania.rustlang.core.slice.set
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
 private object UnixLinuxlikeAndroidJniBridge {
     init {
@@ -560,64 +566,64 @@ public actual fun getgrent(): MutPtr =
     MutPtr(UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetgrent())
 
 public actual fun getrlimit64(resource: CInt, rlim: MutPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetrlimit64(resource, rlim.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetrlimit64(resource.toInt(), rlim.rawAddress).toCInt()
 
 public actual fun setrlimit64(resource: CInt, rlim: ConstPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSetrlimit64(resource, rlim.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSetrlimit64(resource.toInt(), rlim.rawAddress).toCInt()
 
 public actual fun getrlimit(resource: CInt, rlim: MutPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetrlimit(resource, rlim.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetrlimit(resource.toInt(), rlim.rawAddress).toCInt()
 
 public actual fun setrlimit(resource: CInt, rlim: ConstPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSetrlimit(resource, rlim.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSetrlimit(resource.toInt(), rlim.rawAddress).toCInt()
 
 public actual fun prlimit(pid: PidT, resource: CInt, newLimit: ConstPtr, oldLimit: MutPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidPrlimit(pid, resource, newLimit.rawAddress, oldLimit.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidPrlimit(pid, resource.toInt(), newLimit.rawAddress, oldLimit.rawAddress).toCInt()
 
 public actual fun prlimit64(pid: PidT, resource: CInt, newLimit: ConstPtr, oldLimit: MutPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidPrlimit64(pid, resource, newLimit.rawAddress, oldLimit.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidPrlimit64(pid, resource.toInt(), newLimit.rawAddress, oldLimit.rawAddress).toCInt()
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidStrerrorR(errnum, buf.rawAddress, buflen.toLong())
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidStrerrorR(errnum.toInt(), buf.rawAddress, buflen.toLong()).toCInt()
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGettimeofday(tp.rawAddress, tz.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGettimeofday(tp.rawAddress, tz.rawAddress).toCInt()
 
 public actual fun mlock2(addr: ConstPtr, len: SizeT, flags: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidMlock2(addr.rawAddress, len.toLong(), flags)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidMlock2(addr.rawAddress, len.toLong(), flags.toInt()).toCInt()
 
 public actual fun madvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidMadvise(addr.rawAddress, len.toLong(), advice)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidMadvise(addr.rawAddress, len.toLong(), advice.toInt()).toCInt()
 
 public actual fun msync(addr: MutPtr, len: SizeT, flags: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidMsync(addr.rawAddress, len.toLong(), flags)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidMsync(addr.rawAddress, len.toLong(), flags.toInt()).toCInt()
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidMprotect(addr.rawAddress, len.toLong(), prot)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidMprotect(addr.rawAddress, len.toLong(), prot.toInt()).toCInt()
 
 public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostlen: SizeT, serv: MutPtr, servlen: SizeT, flags: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetnameinfo(sa.rawAddress, salen.toInt(), host.rawAddress, hostlen.toLong(), serv.rawAddress, servlen.toLong(), flags)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetnameinfo(sa.rawAddress, salen.toInt(), host.rawAddress, hostlen.toLong(), serv.rawAddress, servlen.toLong(), flags.toInt()).toCInt()
 
 public actual fun preadv(fd: CInt, iov: ConstPtr, count: CInt, offset: OffT): SsizeT =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidPreadv(fd, iov.rawAddress, count, offset)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidPreadv(fd.toInt(), iov.rawAddress, count.toInt(), offset.toLong()).toIsize()
 
 public actual fun pwritev(fd: CInt, iov: ConstPtr, count: CInt, offset: OffT): SsizeT =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidPwritev(fd, iov.rawAddress, count, offset)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidPwritev(fd.toInt(), iov.rawAddress, count.toInt(), offset.toLong()).toIsize()
 
 public actual fun processVmReadv(pid: PidT, localIov: ConstPtr, localIovCount: CUlong, remoteIov: ConstPtr, remoteIovCount: CUlong, flags: CUlong): SsizeT =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidProcessVmReadv(pid, localIov.rawAddress, localIovCount.toLong(), remoteIov.rawAddress, remoteIovCount.toLong(), flags.toLong())
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidProcessVmReadv(pid, localIov.rawAddress, localIovCount.toLong(), remoteIov.rawAddress, remoteIovCount.toLong(), flags.toLong()).toIsize()
 
 public actual fun processVmWritev(pid: PidT, localIov: ConstPtr, localIovCount: CUlong, remoteIov: ConstPtr, remoteIovCount: CUlong, flags: CUlong): SsizeT =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidProcessVmWritev(pid, localIov.rawAddress, localIovCount.toLong(), remoteIov.rawAddress, remoteIovCount.toLong(), flags.toLong())
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidProcessVmWritev(pid, localIov.rawAddress, localIovCount.toLong(), remoteIov.rawAddress, remoteIovCount.toLong(), flags.toLong()).toIsize()
 
 public actual fun ptrace(request: CInt, vararg variadicArgs: Long): CLong =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidPtrace(request, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidPtrace(request.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCLong()
 
 public actual fun getpriority(which: CInt, who: IdT): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetpriority(which, who.toInt())
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetpriority(which.toInt(), who.toInt()).toCInt()
 
 public actual fun setpriority(which: CInt, who: IdT, prio: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSetpriority(which, who.toInt(), prio)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSetpriority(which.toInt(), who.toInt(), prio.toInt()).toCInt()
 
 public actual fun schedCpualloc(count: SizeT): MutPtr =
     MutPtr(UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSchedCpualloc(count.toLong()))
@@ -627,10 +633,10 @@ public actual fun schedCpufree(set: MutPtr) {
 }
 
 public actual fun schedCpucount(setsize: SizeT, set: ConstPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSchedCpucount(setsize.toLong(), set.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSchedCpucount(setsize.toLong(), set.rawAddress).toCInt()
 
 public actual fun schedGetcpu(): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSchedGetcpu()
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSchedGetcpu().toCInt()
 
 public actual fun mallinfo(): Mallinfo {
     val kmRetLayout = Mallinfo.TYPE_LAYOUT
@@ -647,13 +653,13 @@ public actual fun mallinfo(): Mallinfo {
 }
 
 public actual fun mallocInfo(options: CInt, stream: MutPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidMallocInfo(options, stream.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidMallocInfo(options.toInt(), stream.rawAddress).toCInt()
 
 public actual fun mallocUsableSize(ptr: ConstPtr): SizeT =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidMallocUsableSize(ptr.rawAddress).toULong()
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidMallocUsableSize(ptr.rawAddress).toUsize()
 
 public actual fun utmpname(name: ConstPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidUtmpname(name.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidUtmpname(name.rawAddress).toCInt()
 
 public actual fun setutent() {
     UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSetutent()
@@ -663,266 +669,266 @@ public actual fun getutent(): MutPtr =
     MutPtr(UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetutent())
 
 public actual fun seekdir(dirp: MutPtr, loc: CLong) {
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSeekdir(dirp.rawAddress, loc)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSeekdir(dirp.rawAddress, loc.toLong())
 }
 
 public actual fun telldir(dirp: MutPtr): CLong =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidTelldir(dirp.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidTelldir(dirp.rawAddress).toCLong()
 
 public actual fun fallocate(fd: CInt, mode: CInt, offset: OffT, len: OffT): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidFallocate(fd, mode, offset, len)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidFallocate(fd.toInt(), mode.toInt(), offset.toLong(), len.toLong()).toCInt()
 
 public actual fun fallocate64(fd: CInt, mode: CInt, offset: Off64T, len: Off64T): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidFallocate64(fd, mode, offset, len)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidFallocate64(fd.toInt(), mode.toInt(), offset, len).toCInt()
 
 public actual fun posixFallocate(fd: CInt, offset: OffT, len: OffT): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidPosixFallocate(fd, offset, len)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidPosixFallocate(fd.toInt(), offset.toLong(), len.toLong()).toCInt()
 
 public actual fun posixFallocate64(fd: CInt, offset: Off64T, len: Off64T): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidPosixFallocate64(fd, offset, len)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidPosixFallocate64(fd.toInt(), offset, len).toCInt()
 
 public actual fun getxattr(path: ConstPtr, name: ConstPtr, value: MutPtr, size: SizeT): SsizeT =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetxattr(path.rawAddress, name.rawAddress, value.rawAddress, size.toLong())
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetxattr(path.rawAddress, name.rawAddress, value.rawAddress, size.toLong()).toIsize()
 
 public actual fun lgetxattr(path: ConstPtr, name: ConstPtr, value: MutPtr, size: SizeT): SsizeT =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidLgetxattr(path.rawAddress, name.rawAddress, value.rawAddress, size.toLong())
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidLgetxattr(path.rawAddress, name.rawAddress, value.rawAddress, size.toLong()).toIsize()
 
 public actual fun fgetxattr(filedes: CInt, name: ConstPtr, value: MutPtr, size: SizeT): SsizeT =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidFgetxattr(filedes, name.rawAddress, value.rawAddress, size.toLong())
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidFgetxattr(filedes.toInt(), name.rawAddress, value.rawAddress, size.toLong()).toIsize()
 
 public actual fun setxattr(path: ConstPtr, name: ConstPtr, value: ConstPtr, size: SizeT, flags: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSetxattr(path.rawAddress, name.rawAddress, value.rawAddress, size.toLong(), flags)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSetxattr(path.rawAddress, name.rawAddress, value.rawAddress, size.toLong(), flags.toInt()).toCInt()
 
 public actual fun lsetxattr(path: ConstPtr, name: ConstPtr, value: ConstPtr, size: SizeT, flags: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidLsetxattr(path.rawAddress, name.rawAddress, value.rawAddress, size.toLong(), flags)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidLsetxattr(path.rawAddress, name.rawAddress, value.rawAddress, size.toLong(), flags.toInt()).toCInt()
 
 public actual fun fsetxattr(filedes: CInt, name: ConstPtr, value: ConstPtr, size: SizeT, flags: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidFsetxattr(filedes, name.rawAddress, value.rawAddress, size.toLong(), flags)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidFsetxattr(filedes.toInt(), name.rawAddress, value.rawAddress, size.toLong(), flags.toInt()).toCInt()
 
 public actual fun listxattr(path: ConstPtr, list: MutPtr, size: SizeT): SsizeT =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidListxattr(path.rawAddress, list.rawAddress, size.toLong())
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidListxattr(path.rawAddress, list.rawAddress, size.toLong()).toIsize()
 
 public actual fun llistxattr(path: ConstPtr, list: MutPtr, size: SizeT): SsizeT =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidLlistxattr(path.rawAddress, list.rawAddress, size.toLong())
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidLlistxattr(path.rawAddress, list.rawAddress, size.toLong()).toIsize()
 
 public actual fun flistxattr(filedes: CInt, list: MutPtr, size: SizeT): SsizeT =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidFlistxattr(filedes, list.rawAddress, size.toLong())
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidFlistxattr(filedes.toInt(), list.rawAddress, size.toLong()).toIsize()
 
 public actual fun removexattr(path: ConstPtr, name: ConstPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidRemovexattr(path.rawAddress, name.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidRemovexattr(path.rawAddress, name.rawAddress).toCInt()
 
 public actual fun lremovexattr(path: ConstPtr, name: ConstPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidLremovexattr(path.rawAddress, name.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidLremovexattr(path.rawAddress, name.rawAddress).toCInt()
 
 public actual fun fremovexattr(filedes: CInt, name: ConstPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidFremovexattr(filedes, name.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidFremovexattr(filedes.toInt(), name.rawAddress).toCInt()
 
 public actual fun signalfd(fd: CInt, mask: ConstPtr, flags: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSignalfd(fd, mask.rawAddress, flags)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSignalfd(fd.toInt(), mask.rawAddress, flags.toInt()).toCInt()
 
 public actual fun timerfdCreate(clock: ClockidT, flags: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidTimerfdCreate(clock, flags)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidTimerfdCreate(clock.toInt(), flags.toInt()).toCInt()
 
 public actual fun timerfdGettime(fd: CInt, currentValue: MutPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidTimerfdGettime(fd, currentValue.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidTimerfdGettime(fd.toInt(), currentValue.rawAddress).toCInt()
 
 public actual fun timerfdSettime(fd: CInt, flags: CInt, newValue: ConstPtr, oldValue: MutPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidTimerfdSettime(fd, flags, newValue.rawAddress, oldValue.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidTimerfdSettime(fd.toInt(), flags.toInt(), newValue.rawAddress, oldValue.rawAddress).toCInt()
 
 public actual fun syscall(num: CLong, vararg variadicArgs: Long): CLong =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSyscall(num, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSyscall(num.toLong(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCLong()
 
 public actual fun schedGetaffinity(pid: PidT, cpusetsize: SizeT, cpuset: MutPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSchedGetaffinity(pid, cpusetsize.toLong(), cpuset.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSchedGetaffinity(pid, cpusetsize.toLong(), cpuset.rawAddress).toCInt()
 
 public actual fun schedSetaffinity(pid: PidT, cpusetsize: SizeT, cpuset: ConstPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSchedSetaffinity(pid, cpusetsize.toLong(), cpuset.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSchedSetaffinity(pid, cpusetsize.toLong(), cpuset.rawAddress).toCInt()
 
 public actual fun epollCreate(size: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidEpollCreate(size)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidEpollCreate(size.toInt()).toCInt()
 
 public actual fun epollCreate1(flags: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidEpollCreate1(flags)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidEpollCreate1(flags.toInt()).toCInt()
 
 public actual fun epollWait(epfd: CInt, events: MutPtr, maxevents: CInt, timeout: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidEpollWait(epfd, events.rawAddress, maxevents, timeout)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidEpollWait(epfd.toInt(), events.rawAddress, maxevents.toInt(), timeout.toInt()).toCInt()
 
 public actual fun epollCtl(epfd: CInt, op: CInt, fd: CInt, event: MutPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidEpollCtl(epfd, op, fd, event.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidEpollCtl(epfd.toInt(), op.toInt(), fd.toInt(), event.rawAddress).toCInt()
 
 public actual fun unshare(flags: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidUnshare(flags)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidUnshare(flags.toInt()).toCInt()
 
 public actual fun umount(target: ConstPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidUmount(target.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidUmount(target.rawAddress).toCInt()
 
 public actual fun schedGetPriorityMax(policy: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSchedGetPriorityMax(policy)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSchedGetPriorityMax(policy.toInt()).toCInt()
 
 public actual fun tee(fdIn: CInt, fdOut: CInt, len: SizeT, flags: CUint): SsizeT =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidTee(fdIn, fdOut, len.toLong(), flags.toInt())
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidTee(fdIn.toInt(), fdOut.toInt(), len.toLong(), flags.toInt()).toIsize()
 
 public actual fun settimeofday(tv: ConstPtr, tz: ConstPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSettimeofday(tv.rawAddress, tz.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSettimeofday(tv.rawAddress, tz.rawAddress).toCInt()
 
 public actual fun splice(fdIn: CInt, offIn: MutPtr, fdOut: CInt, offOut: MutPtr, len: SizeT, flags: CUint): SsizeT =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSplice(fdIn, offIn.rawAddress, fdOut, offOut.rawAddress, len.toLong(), flags.toInt())
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSplice(fdIn.toInt(), offIn.rawAddress, fdOut.toInt(), offOut.rawAddress, len.toLong(), flags.toInt()).toIsize()
 
 public actual fun eventfd(initval: CUint, flags: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidEventfd(initval.toInt(), flags)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidEventfd(initval.toInt(), flags.toInt()).toCInt()
 
 public actual fun eventfdRead(fd: CInt, value: MutPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidEventfdRead(fd, value.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidEventfdRead(fd.toInt(), value.rawAddress).toCInt()
 
 public actual fun eventfdWrite(fd: CInt, value: EventfdT): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidEventfdWrite(fd, value.toLong())
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidEventfdWrite(fd.toInt(), value.toLong()).toCInt()
 
 public actual fun schedRrGetInterval(pid: PidT, tp: MutPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSchedRrGetInterval(pid, tp.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSchedRrGetInterval(pid, tp.rawAddress).toCInt()
 
 public actual fun semTimedwait(sem: MutPtr, abstime: ConstPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSemTimedwait(sem.rawAddress, abstime.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSemTimedwait(sem.rawAddress, abstime.rawAddress).toCInt()
 
 public actual fun semGetvalue(sem: MutPtr, sval: MutPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSemGetvalue(sem.rawAddress, sval.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSemGetvalue(sem.rawAddress, sval.rawAddress).toCInt()
 
 public actual fun schedSetparam(pid: PidT, param: ConstPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSchedSetparam(pid, param.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSchedSetparam(pid, param.rawAddress).toCInt()
 
 public actual fun setns(fd: CInt, nstype: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSetns(fd, nstype)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSetns(fd.toInt(), nstype.toInt()).toCInt()
 
 public actual fun swapoff(puath: ConstPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSwapoff(puath.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSwapoff(puath.rawAddress).toCInt()
 
 public actual fun vmsplice(fd: CInt, iov: ConstPtr, nrSegs: SizeT, flags: CUint): SsizeT =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidVmsplice(fd, iov.rawAddress, nrSegs.toLong(), flags.toInt())
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidVmsplice(fd.toInt(), iov.rawAddress, nrSegs.toLong(), flags.toInt()).toIsize()
 
 public actual fun mount(src: ConstPtr, target: ConstPtr, fstype: ConstPtr, flags: CUlong, data: ConstPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidMount(src.rawAddress, target.rawAddress, fstype.rawAddress, flags.toLong(), data.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidMount(src.rawAddress, target.rawAddress, fstype.rawAddress, flags.toLong(), data.rawAddress).toCInt()
 
 public actual fun personality(persona: CUint): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidPersonality(persona.toInt())
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidPersonality(persona.toInt()).toCInt()
 
 public actual fun prctl(option: CInt, vararg variadicArgs: Long): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidPrctl(option, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidPrctl(option.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun schedGetparam(pid: PidT, param: MutPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSchedGetparam(pid, param.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSchedGetparam(pid, param.rawAddress).toCInt()
 
 public actual fun ppoll(fds: MutPtr, nfds: NfdsT, timeout: ConstPtr, sigmask: ConstPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidPpoll(fds.rawAddress, nfds.toInt(), timeout.rawAddress, sigmask.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidPpoll(fds.rawAddress, nfds.toInt(), timeout.rawAddress, sigmask.rawAddress).toCInt()
 
 public actual fun clone(cb: CFnPtr, childStack: MutPtr, flags: CInt, arg: MutPtr, vararg variadicArgs: Long): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidClone(cb.rawAddress, childStack.rawAddress, flags, arg.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidClone(cb.rawAddress, childStack.rawAddress, flags.toInt(), arg.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun schedGetscheduler(pid: PidT): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSchedGetscheduler(pid)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSchedGetscheduler(pid).toCInt()
 
 public actual fun clockNanosleep(clkId: ClockidT, flags: CInt, rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidClockNanosleep(clkId, flags, rqtp.rawAddress, rmtp.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidClockNanosleep(clkId.toInt(), flags.toInt(), rqtp.rawAddress, rmtp.rawAddress).toCInt()
 
 public actual fun sethostname(name: ConstPtr, len: SizeT): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSethostname(name.rawAddress, len.toLong())
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSethostname(name.rawAddress, len.toLong()).toCInt()
 
 public actual fun schedGetPriorityMin(policy: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSchedGetPriorityMin(policy)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSchedGetPriorityMin(policy.toInt()).toCInt()
 
 public actual fun sysinfo(info: MutPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSysinfo(info.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSysinfo(info.rawAddress).toCInt()
 
 public actual fun umount2(target: ConstPtr, flags: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidUmount2(target.rawAddress, flags)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidUmount2(target.rawAddress, flags.toInt()).toCInt()
 
 public actual fun swapon(path: ConstPtr, swapflags: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSwapon(path.rawAddress, swapflags)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSwapon(path.rawAddress, swapflags.toInt()).toCInt()
 
 public actual fun schedSetscheduler(pid: PidT, policy: CInt, param: ConstPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSchedSetscheduler(pid, policy, param.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSchedSetscheduler(pid, policy.toInt(), param.rawAddress).toCInt()
 
 public actual fun sendfile(outFd: CInt, inFd: CInt, offset: MutPtr, count: SizeT): SsizeT =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSendfile(outFd, inFd, offset.rawAddress, count.toLong())
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSendfile(outFd.toInt(), inFd.toInt(), offset.rawAddress, count.toLong()).toIsize()
 
 public actual fun sendfile64(outFd: CInt, inFd: CInt, offset: MutPtr, count: SizeT): SsizeT =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSendfile64(outFd, inFd, offset.rawAddress, count.toLong())
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSendfile64(outFd.toInt(), inFd.toInt(), offset.rawAddress, count.toLong()).toIsize()
 
 public actual fun setfsgid(gid: GidT): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSetfsgid(gid.toInt())
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSetfsgid(gid.toInt()).toCInt()
 
 public actual fun setfsuid(uid: UidT): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSetfsuid(uid.toInt())
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSetfsuid(uid.toInt()).toCInt()
 
 public actual fun sigsuspend(mask: ConstPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSigsuspend(mask.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSigsuspend(mask.rawAddress).toCInt()
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetgrgidR(gid.toInt(), grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetgrgidR(gid.toInt(), grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress).toCInt()
 
 public actual fun sigaltstack(ss: ConstPtr, oss: MutPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSigaltstack(ss.rawAddress, oss.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSigaltstack(ss.rawAddress, oss.rawAddress).toCInt()
 
 public actual fun semClose(sem: MutPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSemClose(sem.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSemClose(sem.rawAddress).toCInt()
 
 public actual fun getgrnamR(name: ConstPtr, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetgrnamR(name.rawAddress, grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetgrnamR(name.rawAddress, grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress).toCInt()
 
 public actual fun semOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MutPtr =
-    MutPtr(UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSemOpen(name.rawAddress, oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L))
+    MutPtr(UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSemOpen(name.rawAddress, oflag.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L))
 
 public actual fun getgrnam(name: ConstPtr): MutPtr =
     MutPtr(UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetgrnam(name.rawAddress))
 
 public actual fun semUnlink(name: ConstPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSemUnlink(name.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSemUnlink(name.rawAddress).toCInt()
 
 public actual fun daemon(nochdir: CInt, noclose: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidDaemon(nochdir, noclose)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidDaemon(nochdir.toInt(), noclose.toInt()).toCInt()
 
 public actual fun sigtimedwait(set: ConstPtr, info: MutPtr, timeout: ConstPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSigtimedwait(set.rawAddress, info.rawAddress, timeout.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSigtimedwait(set.rawAddress, info.rawAddress, timeout.rawAddress).toCInt()
 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSigwait(set.rawAddress, sig.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSigwait(set.rawAddress, sig.rawAddress).toCInt()
 
 public actual fun getgrgid(gid: GidT): MutPtr =
     MutPtr(UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetgrgid(gid.toInt()))
 
 public actual fun getgrouplist(user: ConstPtr, group: GidT, groups: MutPtr, ngroups: MutPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetgrouplist(user.rawAddress, group.toInt(), groups.rawAddress, ngroups.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetgrouplist(user.rawAddress, group.toInt(), groups.rawAddress, ngroups.rawAddress).toCInt()
 
 public actual fun initgroups(user: ConstPtr, group: GidT): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidInitgroups(user.rawAddress, group.toInt())
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidInitgroups(user.rawAddress, group.toInt()).toCInt()
 
 public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
     MutPtr(UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidPopen(command.rawAddress, mode.rawAddress))
 
 public actual fun faccessat(dirfd: CInt, pathname: ConstPtr, mode: CInt, flags: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidFaccessat(dirfd, pathname.rawAddress, mode, flags)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidFaccessat(dirfd.toInt(), pathname.rawAddress, mode.toInt(), flags.toInt()).toCInt()
 
 public actual fun errno(): MutPtr =
     MutPtr(UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidErrno())
 
 public actual fun inotifyRmWatch(fd: CInt, wd: UInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidInotifyRmWatch(fd, wd.toInt())
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidInotifyRmWatch(fd.toInt(), wd.toInt()).toCInt()
 
 public actual fun inotifyInit(): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidInotifyInit()
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidInotifyInit().toCInt()
 
 public actual fun inotifyInit1(flags: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidInotifyInit1(flags)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidInotifyInit1(flags.toInt()).toCInt()
 
 public actual fun inotifyAddWatch(fd: CInt, path: ConstPtr, mask: UInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidInotifyAddWatch(fd, path.rawAddress, mask.toInt())
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidInotifyAddWatch(fd.toInt(), path.rawAddress, mask.toInt()).toCInt()
 
 public actual fun regcomp(preg: MutPtr, pattern: ConstPtr, cflags: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidRegcomp(preg.rawAddress, pattern.rawAddress, cflags)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidRegcomp(preg.rawAddress, pattern.rawAddress, cflags.toInt()).toCInt()
 
 public actual fun regexec(preg: ConstPtr, input: ConstPtr, nmatch: SizeT, pmatch: MutPtr, eflags: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidRegexec(preg.rawAddress, input.rawAddress, nmatch.toLong(), pmatch.rawAddress, eflags)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidRegexec(preg.rawAddress, input.rawAddress, nmatch.toLong(), pmatch.rawAddress, eflags.toInt()).toCInt()
 
 public actual fun regerror(errcode: CInt, preg: ConstPtr, errbuf: MutPtr, errbufSize: SizeT): SizeT =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidRegerror(errcode, preg.rawAddress, errbuf.rawAddress, errbufSize.toLong()).toULong()
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidRegerror(errcode.toInt(), preg.rawAddress, errbuf.rawAddress, errbufSize.toLong()).toUsize()
 
 public actual fun regfree(preg: MutPtr) {
     UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidRegfree(preg.rawAddress)
@@ -936,22 +942,22 @@ public actual fun gettid(): PidT =
     UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGettid()
 
 public actual fun tgkill(tgid: PidT, tid: PidT, sig: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidTgkill(tgid, tid, sig)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidTgkill(tgid, tid, sig.toInt()).toCInt()
 
 public actual fun getauxval(type: CUlong): CUlong =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetauxval(type.toLong()).toULong()
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetauxval(type.toLong()).toCUlong()
 
 public actual fun getrandom(buf: MutPtr, buflen: SizeT, flags: CUint): SsizeT =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetrandom(buf.rawAddress, buflen.toLong(), flags.toInt())
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetrandom(buf.rawAddress, buflen.toLong(), flags.toInt()).toIsize()
 
 public actual fun getentropy(buf: MutPtr, buflen: SizeT): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetentropy(buf.rawAddress, buflen.toLong())
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetentropy(buf.rawAddress, buflen.toLong()).toCInt()
 
 public actual fun systemPropertySet(name: ConstPtr, value: ConstPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSystemPropertySet(name.rawAddress, value.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSystemPropertySet(name.rawAddress, value.rawAddress).toCInt()
 
 public actual fun systemPropertyGet(name: ConstPtr, value: MutPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSystemPropertyGet(name.rawAddress, value.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSystemPropertyGet(name.rawAddress, value.rawAddress).toCInt()
 
 public actual fun systemPropertyFind(name: ConstPtr): ConstPtr =
     ConstPtr(UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSystemPropertyFind(name.rawAddress))
@@ -960,10 +966,10 @@ public actual fun systemPropertyFindNth(n: CUint): ConstPtr =
     ConstPtr(UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSystemPropertyFindNth(n.toInt()))
 
 public actual fun systemPropertyForeach(callback: CFnPtr, cookie: MutPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSystemPropertyForeach(callback.rawAddress, cookie.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSystemPropertyForeach(callback.rawAddress, cookie.rawAddress).toCInt()
 
 public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidDlIteratePhdr((callback?.rawAddress ?: 0L), data.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidDlIteratePhdr((callback?.rawAddress ?: 0L), data.rawAddress).toCInt()
 
 public actual fun arc4random(): UInt =
     UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidArc4random().toUInt()
@@ -985,35 +991,35 @@ public actual fun basename(path: ConstPtr): MutPtr =
     MutPtr(UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidBasename(path.rawAddress))
 
 public actual fun getoptLong(argc: CInt, argv: ConstPtr, optstring: ConstPtr, longopts: ConstPtr, longindex: MutPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetoptLong(argc, argv.rawAddress, optstring.rawAddress, longopts.rawAddress, longindex.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidGetoptLong(argc.toInt(), argv.rawAddress, optstring.rawAddress, longopts.rawAddress, longindex.rawAddress).toCInt()
 
 public actual fun sync() {
     UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSync()
 }
 
 public actual fun syncfs(fd: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSyncfs(fd)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidSyncfs(fd.toInt()).toCInt()
 
 public actual fun memmem(haystack: ConstPtr, haystacklen: SizeT, needle: ConstPtr, needlelen: SizeT): MutPtr =
     MutPtr(UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidMemmem(haystack.rawAddress, haystacklen.toLong(), needle.rawAddress, needlelen.toLong()))
 
 public actual fun freadUnlocked(buf: MutPtr, size: SizeT, nobj: SizeT, stream: MutPtr): SizeT =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidFreadUnlocked(buf.rawAddress, size.toLong(), nobj.toLong(), stream.rawAddress).toULong()
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidFreadUnlocked(buf.rawAddress, size.toLong(), nobj.toLong(), stream.rawAddress).toUsize()
 
 public actual fun fwriteUnlocked(buf: ConstPtr, size: SizeT, nobj: SizeT, stream: MutPtr): SizeT =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidFwriteUnlocked(buf.rawAddress, size.toLong(), nobj.toLong(), stream.rawAddress).toULong()
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidFwriteUnlocked(buf.rawAddress, size.toLong(), nobj.toLong(), stream.rawAddress).toUsize()
 
 public actual fun fflushUnlocked(stream: MutPtr): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidFflushUnlocked(stream.rawAddress)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidFflushUnlocked(stream.rawAddress).toCInt()
 
 public actual fun fgetsUnlocked(buf: MutPtr, size: CInt, stream: MutPtr): MutPtr =
-    MutPtr(UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidFgetsUnlocked(buf.rawAddress, size, stream.rawAddress))
+    MutPtr(UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidFgetsUnlocked(buf.rawAddress, size.toInt(), stream.rawAddress))
 
 public actual fun klogctl(syslogType: CInt, bufp: MutPtr, len: CInt): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidKlogctl(syslogType, bufp.rawAddress, len)
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidKlogctl(syslogType.toInt(), bufp.rawAddress, len.toInt()).toCInt()
 
 public actual fun memfdCreate(name: ConstPtr, flags: CUint): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidMemfdCreate(name.rawAddress, flags.toInt())
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidMemfdCreate(name.rawAddress, flags.toInt()).toCInt()
 
 public actual fun renameat2(olddirfd: CInt, oldpath: ConstPtr, newdirfd: CInt, newpath: ConstPtr, flags: CUint): CInt =
-    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidRenameat2(olddirfd, oldpath.rawAddress, newdirfd, newpath.rawAddress, flags.toInt())
+    UnixLinuxlikeAndroidJniBridge.libcUnixLinuxlikeAndroidRenameat2(olddirfd.toInt(), oldpath.rawAddress, newdirfd.toInt(), newpath.rawAddress, flags.toInt()).toCInt()

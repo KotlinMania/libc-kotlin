@@ -107,7 +107,7 @@ int32_t libcNewQurtPthreadAttrGetstack(void* attr, void* stackaddr, void* stacks
 }
 
 int32_t libcNewQurtPthreadAttrSetstack(void* attr, void* stackaddr, uint64_t stacksize) {
-    typedef int32_t (*km_fn_t)(void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -253,7 +253,7 @@ int32_t libcNewQurtSemUnlink(const char* name) {
 }
 
 void* libcNewQurtAlignedAlloc(uint64_t alignment, uint64_t size) {
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

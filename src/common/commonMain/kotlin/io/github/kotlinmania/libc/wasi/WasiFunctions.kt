@@ -9,22 +9,25 @@ import io.github.kotlinmania.libc.CLonglong
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutRef
+import io.github.kotlinmania.rustlang.core.toUsize
 
 public fun fdIsset(fd: CInt, set: ConstPtr): Boolean {
     val set1 = (FdSet.typeLayout()).readNative((set).rawAddress)
     val n = set1.nfds
-    return ((set1.fds).sliceArray(0 until n)).any({ p -> p == fd })
+    return ((set1.fds).subList(0, n.toIndex())).any({ p -> p == fd })
 }
 
 public fun fdSet(fd: CInt, set: MutPtr) {
     val set1 = MutRef((set).rawAddress, FdSet.typeLayout())
     val n = (set1).read().nfds
-    if (!(((set1).read().fds).sliceArray(0 until n)).any({ p -> p == fd })) {
-        (n + 1).let { __rustFieldValue ->
+    if (!(((set1).read().fds).subList(0, n.toIndex())).any({ p -> p == fd })) {
+        (n + 1u).let { __rustFieldValue ->
             (set1).let { targetPlace ->
                 val currentValue = targetPlace.read()
                 currentValue.nfds = __rustFieldValue
@@ -34,7 +37,7 @@ public fun fdSet(fd: CInt, set: MutPtr) {
         (fd).let { __rustFieldValue ->
             (set1).let { targetPlace ->
                 val currentValue = targetPlace.read()
-                currentValue.fds[n] = __rustFieldValue
+                currentValue.fds[n.toIndex()] = __rustFieldValue
                 targetPlace.write(currentValue)
             }
         }
@@ -45,7 +48,7 @@ public fun fdZero(set: MutPtr) {
     (set).let { targetPtr ->
         val targetLayout = FdSet.typeLayout()
         val currentValue = targetLayout.readNative(targetPtr.rawAddress)
-        currentValue.nfds = 0
+        currentValue.nfds = 0u.toUsize()
         targetLayout.writeNative(targetPtr.rawAddress, currentValue)
     }
     return
@@ -493,7 +496,7 @@ public expect fun wasilibcUnlinkat(fd: CInt, path: ConstPtr): CInt
 
 public expect fun wasilibcRmdirat(fd: CInt, path: ConstPtr): CInt
 
-public expect fun wasilibcFindRelpath(path: ConstPtr, absPrefix: MutPtr, relativePath: MutPtr, relativePathLen: ULong): CInt
+public expect fun wasilibcFindRelpath(path: ConstPtr, absPrefix: MutPtr, relativePath: MutPtr, relativePathLen: Usize): CInt
 
 public expect fun wasilibcTell(fd: CInt): OffT
 
@@ -505,7 +508,7 @@ public expect fun wasilibcNocwdLinkat(olddirfd: CInt, oldpath: ConstPtr, newdirf
 
 public expect fun wasilibcNocwdSymlinkat(target: ConstPtr, dirfd: CInt, path: ConstPtr): CInt
 
-public expect fun wasilibcNocwdReadlinkat(dirfd: CInt, path: ConstPtr, buf: MutPtr, bufsize: ULong): Long
+public expect fun wasilibcNocwdReadlinkat(dirfd: CInt, path: ConstPtr, buf: MutPtr, bufsize: Usize): Isize
 
 public expect fun wasilibcNocwdFaccessat(dirfd: CInt, path: ConstPtr, mode: CInt, flags: CInt): CInt
 

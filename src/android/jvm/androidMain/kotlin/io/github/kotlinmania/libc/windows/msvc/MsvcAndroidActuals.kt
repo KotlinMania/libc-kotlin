@@ -5,6 +5,7 @@ package io.github.kotlinmania.libc.windows.msvc
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.windows.SizeT
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -24,10 +25,10 @@ private object WindowsMsvcJniBridge {
 }
 
 public actual fun stricmp(s1: ConstPtr, s2: ConstPtr): CInt =
-    WindowsMsvcJniBridge.libcWindowsMsvcStricmp(s1.rawAddress, s2.rawAddress)
+    WindowsMsvcJniBridge.libcWindowsMsvcStricmp(s1.rawAddress, s2.rawAddress).toCInt()
 
 public actual fun strnicmp(s1: ConstPtr, s2: ConstPtr, n: SizeT): CInt =
-    WindowsMsvcJniBridge.libcWindowsMsvcStrnicmp(s1.rawAddress, s2.rawAddress, n.toLong())
+    WindowsMsvcJniBridge.libcWindowsMsvcStrnicmp(s1.rawAddress, s2.rawAddress, n.toLong()).toCInt()
 
 public actual fun memccpy(dest: MutPtr, src: ConstPtr, c: CInt, count: SizeT): MutPtr =
-    MutPtr(WindowsMsvcJniBridge.libcWindowsMsvcMemccpy(dest.rawAddress, src.rawAddress, c, count.toLong()))
+    MutPtr(WindowsMsvcJniBridge.libcWindowsMsvcMemccpy(dest.rawAddress, src.rawAddress, c.toInt(), count.toLong()))

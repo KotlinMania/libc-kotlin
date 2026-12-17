@@ -12,8 +12,12 @@ import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.linuxlike.IdT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.Off64T
 import io.github.kotlinmania.libc.unix.linuxlike.linux.SocklenT
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
 
 private object UnixLinuxlikeLinuxUclibcJniBridge {
     init {
@@ -82,61 +86,61 @@ private object UnixLinuxlikeLinuxUclibcJniBridge {
 }
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcGettimeofday(tp.rawAddress, tz.rawAddress)
+    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcGettimeofday(tp.rawAddress, tz.rawAddress).toCInt()
 
 public actual fun pthreadRwlockattrGetkindNp(attr: ConstPtr, value: MutPtr): CInt =
-    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcPthreadRwlockattrGetkindNp(attr.rawAddress, value.rawAddress)
+    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcPthreadRwlockattrGetkindNp(attr.rawAddress, value.rawAddress).toCInt()
 
 public actual fun pthreadRwlockattrSetkindNp(attr: MutPtr, value: CInt): CInt =
-    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcPthreadRwlockattrSetkindNp(attr.rawAddress, value)
+    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcPthreadRwlockattrSetkindNp(attr.rawAddress, value.toInt()).toCInt()
 
 public actual fun ptrace(request: CUint, vararg variadicArgs: Long): CLong =
-    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcPtrace(request.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcPtrace(request.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCLong()
 
 public actual fun sendmmsg(sockfd: CInt, msgvec: MutPtr, vlen: CUint, flags: CInt): CInt =
-    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcSendmmsg(sockfd, msgvec.rawAddress, vlen.toInt(), flags)
+    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcSendmmsg(sockfd.toInt(), msgvec.rawAddress, vlen.toInt(), flags.toInt()).toCInt()
 
 public actual fun recvmmsg(sockfd: CInt, msgvec: MutPtr, vlen: CUint, flags: CInt, timeout: MutPtr): CInt =
-    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcRecvmmsg(sockfd, msgvec.rawAddress, vlen.toInt(), flags, timeout.rawAddress)
+    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcRecvmmsg(sockfd.toInt(), msgvec.rawAddress, vlen.toInt(), flags.toInt(), timeout.rawAddress).toCInt()
 
 public actual fun openpty(amaster: MutPtr, aslave: MutPtr, name: MutPtr, termp: MutPtr, winp: MutPtr): CInt =
-    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcOpenpty(amaster.rawAddress, aslave.rawAddress, name.rawAddress, termp.rawAddress, winp.rawAddress)
+    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcOpenpty(amaster.rawAddress, aslave.rawAddress, name.rawAddress, termp.rawAddress, winp.rawAddress).toCInt()
 
 public actual fun forkpty(amaster: MutPtr, name: MutPtr, termp: MutPtr, winp: MutPtr): PidT =
     UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcForkpty(amaster.rawAddress, name.rawAddress, termp.rawAddress, winp.rawAddress)
 
 public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostlen: SocklenT, serv: MutPtr, servlen: SocklenT, flags: CInt): CInt =
-    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcGetnameinfo(sa.rawAddress, salen.toInt(), host.rawAddress, hostlen.toInt(), serv.rawAddress, servlen.toInt(), flags)
+    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcGetnameinfo(sa.rawAddress, salen.toInt(), host.rawAddress, hostlen.toInt(), serv.rawAddress, servlen.toInt(), flags.toInt()).toCInt()
 
 public actual fun pwritev(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: Off64T): SsizeT =
-    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcPwritev(fd, iov.rawAddress, iovcnt, offset)
+    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcPwritev(fd.toInt(), iov.rawAddress, iovcnt.toInt(), offset).toIsize()
 
 public actual fun preadv(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: Off64T): SsizeT =
-    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcPreadv(fd, iov.rawAddress, iovcnt, offset)
+    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcPreadv(fd.toInt(), iov.rawAddress, iovcnt.toInt(), offset).toIsize()
 
 public actual fun sethostid(hostid: CLong): CInt =
-    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcSethostid(hostid)
+    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcSethostid(hostid.toLong()).toCInt()
 
 public actual fun fanotifyMark(fd: CInt, flags: CUint, mask: ULong, dirfd: CInt, path: ConstPtr): CInt =
-    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcFanotifyMark(fd, flags.toInt(), mask.toLong(), dirfd, path.rawAddress)
+    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcFanotifyMark(fd.toInt(), flags.toInt(), mask.toLong(), dirfd.toInt(), path.rawAddress).toCInt()
 
 public actual fun getrlimit64(resource: RlimitResourceT, rlim: MutPtr): CInt =
-    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcGetrlimit64(resource.toLong(), rlim.rawAddress)
+    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcGetrlimit64(resource.toLong(), rlim.rawAddress).toCInt()
 
 public actual fun setrlimit64(resource: RlimitResourceT, rlim: ConstPtr): CInt =
-    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcSetrlimit64(resource.toLong(), rlim.rawAddress)
+    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcSetrlimit64(resource.toLong(), rlim.rawAddress).toCInt()
 
 public actual fun getrlimit(resource: RlimitResourceT, rlim: MutPtr): CInt =
-    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcGetrlimit(resource.toLong(), rlim.rawAddress)
+    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcGetrlimit(resource.toLong(), rlim.rawAddress).toCInt()
 
 public actual fun setrlimit(resource: RlimitResourceT, rlim: ConstPtr): CInt =
-    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcSetrlimit(resource.toLong(), rlim.rawAddress)
+    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcSetrlimit(resource.toLong(), rlim.rawAddress).toCInt()
 
 public actual fun getpriority(which: PriorityWhichT, who: IdT): CInt =
-    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcGetpriority(which.toInt(), who.toInt())
+    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcGetpriority(which.toInt(), who.toInt()).toCInt()
 
 public actual fun setpriority(which: PriorityWhichT, who: IdT, prio: CInt): CInt =
-    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcSetpriority(which.toInt(), who.toInt(), prio)
+    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcSetpriority(which.toInt(), who.toInt(), prio.toInt()).toCInt()
 
 public actual fun getauxval(type: CUlong): CUlong =
-    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcGetauxval(type.toLong()).toULong()
+    UnixLinuxlikeLinuxUclibcJniBridge.libcUnixLinuxlikeLinuxUclibcGetauxval(type.toLong()).toCUlong()

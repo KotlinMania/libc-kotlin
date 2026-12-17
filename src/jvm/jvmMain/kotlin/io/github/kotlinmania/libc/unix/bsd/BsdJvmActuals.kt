@@ -18,8 +18,14 @@ import io.github.kotlinmania.libc.unix.bsd.apple.DevT
 import io.github.kotlinmania.libc.unix.bsd.apple.ModeT
 import io.github.kotlinmania.libc.unix.bsd.apple.NlItem
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCDouble
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.slice.set
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
 private object UnixBsdJniBridge {
     init {
@@ -369,51 +375,51 @@ private object UnixBsdJniBridge {
 }
 
 public actual fun getrlimit(resource: CInt, rlim: MutPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdGetrlimit(resource, rlim.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdGetrlimit(resource.toInt(), rlim.rawAddress).toCInt()
 
 public actual fun setrlimit(resource: CInt, rlim: ConstPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdSetrlimit(resource, rlim.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdSetrlimit(resource.toInt(), rlim.rawAddress).toCInt()
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    UnixBsdJniBridge.libcUnixBsdStrerrorR(errnum, buf.rawAddress, buflen.toLong())
+    UnixBsdJniBridge.libcUnixBsdStrerrorR(errnum.toInt(), buf.rawAddress, buflen.toLong()).toCInt()
 
 public actual fun abs(i: CInt): CInt =
-    UnixBsdJniBridge.libcUnixBsdAbs(i)
+    UnixBsdJniBridge.libcUnixBsdAbs(i.toInt()).toCInt()
 
 public actual fun labs(i: CLong): CLong =
-    UnixBsdJniBridge.libcUnixBsdLabs(i)
+    UnixBsdJniBridge.libcUnixBsdLabs(i.toLong()).toCLong()
 
 public actual fun rand(): CInt =
-    UnixBsdJniBridge.libcUnixBsdRand()
+    UnixBsdJniBridge.libcUnixBsdRand().toCInt()
 
 public actual fun srand(seed: CUint) {
     UnixBsdJniBridge.libcUnixBsdSrand(seed.toInt())
 }
 
 public actual fun getifaddrs(ifap: MutPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdGetifaddrs(ifap.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdGetifaddrs(ifap.rawAddress).toCInt()
 
 public actual fun freeifaddrs(ifa: MutPtr) {
     UnixBsdJniBridge.libcUnixBsdFreeifaddrs(ifa.rawAddress)
 }
 
 public actual fun setgroups(ngroups: CInt, ptr: ConstPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdSetgroups(ngroups, ptr.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdSetgroups(ngroups.toInt(), ptr.rawAddress).toCInt()
 
 public actual fun setlogin(name: ConstPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdSetlogin(name.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdSetlogin(name.rawAddress).toCInt()
 
 public actual fun ioctl(fd: CInt, request: CUlong, vararg variadicArgs: Long): CInt =
-    UnixBsdJniBridge.libcUnixBsdIoctl(fd, request.toLong(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    UnixBsdJniBridge.libcUnixBsdIoctl(fd.toInt(), request.toLong(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun kqueue(): CInt =
-    UnixBsdJniBridge.libcUnixBsdKqueue()
+    UnixBsdJniBridge.libcUnixBsdKqueue().toCInt()
 
 public actual fun unmount(target: ConstPtr, arg: CInt): CInt =
-    UnixBsdJniBridge.libcUnixBsdUnmount(target.rawAddress, arg)
+    UnixBsdJniBridge.libcUnixBsdUnmount(target.rawAddress, arg.toInt()).toCInt()
 
 public actual fun syscall(num: CInt, vararg variadicArgs: Long): CInt =
-    UnixBsdJniBridge.libcUnixBsdSyscall(num, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    UnixBsdJniBridge.libcUnixBsdSyscall(num.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun getpwent(): MutPtr =
     MutPtr(UnixBsdJniBridge.libcUnixBsdGetpwent())
@@ -441,7 +447,7 @@ public actual fun setprogname(name: ConstPtr) {
 }
 
 public actual fun getloadavg(loadavg: MutPtr, nelem: CInt): CInt =
-    UnixBsdJniBridge.libcUnixBsdGetloadavg(loadavg.rawAddress, nelem)
+    UnixBsdJniBridge.libcUnixBsdGetloadavg(loadavg.rawAddress, nelem.toInt()).toCInt()
 
 public actual fun ifNameindex(): MutPtr =
     MutPtr(UnixBsdJniBridge.libcUnixBsdIfNameindex())
@@ -451,118 +457,118 @@ public actual fun ifFreenameindex(ptr: MutPtr) {
 }
 
 public actual fun getpeereid(socket: CInt, euid: MutPtr, egid: MutPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdGetpeereid(socket, euid.rawAddress, egid.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdGetpeereid(socket.toInt(), euid.rawAddress, egid.rawAddress).toCInt()
 
 public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdGlob(pattern.rawAddress, flags, (errfunc?.rawAddress ?: 0L), pglob.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdGlob(pattern.rawAddress, flags.toInt(), (errfunc?.rawAddress ?: 0L), pglob.rawAddress).toCInt()
 
 public actual fun globfree(pglob: MutPtr) {
     UnixBsdJniBridge.libcUnixBsdGlobfree(pglob.rawAddress)
 }
 
 public actual fun posixMadvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    UnixBsdJniBridge.libcUnixBsdPosixMadvise(addr.rawAddress, len.toLong(), advice)
+    UnixBsdJniBridge.libcUnixBsdPosixMadvise(addr.rawAddress, len.toLong(), advice.toInt()).toCInt()
 
 public actual fun shmUnlink(name: ConstPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdShmUnlink(name.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdShmUnlink(name.rawAddress).toCInt()
 
 public actual fun seekdir(dirp: MutPtr, loc: CLong) {
-    UnixBsdJniBridge.libcUnixBsdSeekdir(dirp.rawAddress, loc)
+    UnixBsdJniBridge.libcUnixBsdSeekdir(dirp.rawAddress, loc.toLong())
 }
 
 public actual fun telldir(dirp: MutPtr): CLong =
-    UnixBsdJniBridge.libcUnixBsdTelldir(dirp.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdTelldir(dirp.rawAddress).toCLong()
 
 public actual fun madvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    UnixBsdJniBridge.libcUnixBsdMadvise(addr.rawAddress, len.toLong(), advice)
+    UnixBsdJniBridge.libcUnixBsdMadvise(addr.rawAddress, len.toLong(), advice.toInt()).toCInt()
 
 public actual fun msync(addr: MutPtr, len: SizeT, flags: CInt): CInt =
-    UnixBsdJniBridge.libcUnixBsdMsync(addr.rawAddress, len.toLong(), flags)
+    UnixBsdJniBridge.libcUnixBsdMsync(addr.rawAddress, len.toLong(), flags.toInt()).toCInt()
 
 public actual fun recvfrom(socket: CInt, buf: MutPtr, len: SizeT, flags: CInt, addr: MutPtr, addrlen: MutPtr): SsizeT =
-    UnixBsdJniBridge.libcUnixBsdRecvfrom(socket, buf.rawAddress, len.toLong(), flags, addr.rawAddress, addrlen.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdRecvfrom(socket.toInt(), buf.rawAddress, len.toLong(), flags.toInt(), addr.rawAddress, addrlen.rawAddress).toIsize()
 
 public actual fun mkstemps(template: MutPtr, suffixlen: CInt): CInt =
-    UnixBsdJniBridge.libcUnixBsdMkstemps(template.rawAddress, suffixlen)
+    UnixBsdJniBridge.libcUnixBsdMkstemps(template.rawAddress, suffixlen.toInt()).toCInt()
 
 public actual fun futimes(fd: CInt, times: ConstPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdFutimes(fd, times.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdFutimes(fd.toInt(), times.rawAddress).toCInt()
 
 public actual fun nlLanginfo(item: NlItem): MutPtr =
-    MutPtr(UnixBsdJniBridge.libcUnixBsdNlLanginfo(item))
+    MutPtr(UnixBsdJniBridge.libcUnixBsdNlLanginfo(item.toInt()))
 
 public actual fun bind(socket: CInt, address: ConstPtr, addressLen: SocklenT): CInt =
-    UnixBsdJniBridge.libcUnixBsdBind(socket, address.rawAddress, addressLen.toInt())
+    UnixBsdJniBridge.libcUnixBsdBind(socket.toInt(), address.rawAddress, addressLen.toInt()).toCInt()
 
 public actual fun writev(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    UnixBsdJniBridge.libcUnixBsdWritev(fd, iov.rawAddress, iovcnt)
+    UnixBsdJniBridge.libcUnixBsdWritev(fd.toInt(), iov.rawAddress, iovcnt.toInt()).toIsize()
 
 public actual fun readv(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    UnixBsdJniBridge.libcUnixBsdReadv(fd, iov.rawAddress, iovcnt)
+    UnixBsdJniBridge.libcUnixBsdReadv(fd.toInt(), iov.rawAddress, iovcnt.toInt()).toIsize()
 
 public actual fun sendmsg(fd: CInt, msg: ConstPtr, flags: CInt): SsizeT =
-    UnixBsdJniBridge.libcUnixBsdSendmsg(fd, msg.rawAddress, flags)
+    UnixBsdJniBridge.libcUnixBsdSendmsg(fd.toInt(), msg.rawAddress, flags.toInt()).toIsize()
 
 public actual fun recvmsg(fd: CInt, msg: MutPtr, flags: CInt): SsizeT =
-    UnixBsdJniBridge.libcUnixBsdRecvmsg(fd, msg.rawAddress, flags)
+    UnixBsdJniBridge.libcUnixBsdRecvmsg(fd.toInt(), msg.rawAddress, flags.toInt()).toIsize()
 
 public actual fun sync() {
     UnixBsdJniBridge.libcUnixBsdSync()
 }
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdGetgrgidR(gid.toInt(), grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdGetgrgidR(gid.toInt(), grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress).toCInt()
 
 public actual fun sigaltstack(ss: ConstPtr, oss: MutPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdSigaltstack(ss.rawAddress, oss.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdSigaltstack(ss.rawAddress, oss.rawAddress).toCInt()
 
 public actual fun sigsuspend(mask: ConstPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdSigsuspend(mask.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdSigsuspend(mask.rawAddress).toCInt()
 
 public actual fun semClose(sem: MutPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdSemClose(sem.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdSemClose(sem.rawAddress).toCInt()
 
 public actual fun getdtablesize(): CInt =
-    UnixBsdJniBridge.libcUnixBsdGetdtablesize()
+    UnixBsdJniBridge.libcUnixBsdGetdtablesize().toCInt()
 
 public actual fun getgrnamR(name: ConstPtr, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdGetgrnamR(name.rawAddress, grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdGetgrnamR(name.rawAddress, grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress).toCInt()
 
 public actual fun pthreadSigmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdPthreadSigmask(how, set.rawAddress, oldset.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdPthreadSigmask(how.toInt(), set.rawAddress, oldset.rawAddress).toCInt()
 
 public actual fun semOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MutPtr =
-    MutPtr(UnixBsdJniBridge.libcUnixBsdSemOpen(name.rawAddress, oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L))
+    MutPtr(UnixBsdJniBridge.libcUnixBsdSemOpen(name.rawAddress, oflag.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L))
 
 public actual fun getgrnam(name: ConstPtr): MutPtr =
     MutPtr(UnixBsdJniBridge.libcUnixBsdGetgrnam(name.rawAddress))
 
 public actual fun pthreadCancel(thread: PthreadT): CInt =
-    UnixBsdJniBridge.libcUnixBsdPthreadCancel(thread.toLong())
+    UnixBsdJniBridge.libcUnixBsdPthreadCancel(thread.toLong()).toCInt()
 
 public actual fun pthreadKill(thread: PthreadT, sig: CInt): CInt =
-    UnixBsdJniBridge.libcUnixBsdPthreadKill(thread.toLong(), sig)
+    UnixBsdJniBridge.libcUnixBsdPthreadKill(thread.toLong(), sig.toInt()).toCInt()
 
 public actual fun schedGetPriorityMin(policy: CInt): CInt =
-    UnixBsdJniBridge.libcUnixBsdSchedGetPriorityMin(policy)
+    UnixBsdJniBridge.libcUnixBsdSchedGetPriorityMin(policy.toInt()).toCInt()
 
 public actual fun schedGetPriorityMax(policy: CInt): CInt =
-    UnixBsdJniBridge.libcUnixBsdSchedGetPriorityMax(policy)
+    UnixBsdJniBridge.libcUnixBsdSchedGetPriorityMax(policy.toInt()).toCInt()
 
 public actual fun semUnlink(name: ConstPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdSemUnlink(name.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdSemUnlink(name.rawAddress).toCInt()
 
 public actual fun getpwnamR(name: ConstPtr, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdGetpwnamR(name.rawAddress, pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdGetpwnamR(name.rawAddress, pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress).toCInt()
 
 public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdGetpwuidR(uid.toInt(), pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdGetpwuidR(uid.toInt(), pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress).toCInt()
 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdSigwait(set.rawAddress, sig.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdSigwait(set.rawAddress, sig.rawAddress).toCInt()
 
 public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    UnixBsdJniBridge.libcUnixBsdPthreadAtfork((prepare?.rawAddress ?: 0L), (parent?.rawAddress ?: 0L), (child?.rawAddress ?: 0L))
+    UnixBsdJniBridge.libcUnixBsdPthreadAtfork((prepare?.rawAddress ?: 0L), (parent?.rawAddress ?: 0L), (child?.rawAddress ?: 0L)).toCInt()
 
 public actual fun getgrgid(gid: GidT): MutPtr =
     MutPtr(UnixBsdJniBridge.libcUnixBsdGetgrgid(gid.toInt()))
@@ -571,31 +577,31 @@ public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
     MutPtr(UnixBsdJniBridge.libcUnixBsdPopen(command.rawAddress, mode.rawAddress))
 
 public actual fun faccessat(dirfd: CInt, pathname: ConstPtr, mode: CInt, flags: CInt): CInt =
-    UnixBsdJniBridge.libcUnixBsdFaccessat(dirfd, pathname.rawAddress, mode, flags)
+    UnixBsdJniBridge.libcUnixBsdFaccessat(dirfd.toInt(), pathname.rawAddress, mode.toInt(), flags.toInt()).toCInt()
 
 public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdPthreadCreate(native.rawAddress, attr.rawAddress, f.rawAddress, value.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdPthreadCreate(native.rawAddress, attr.rawAddress, f.rawAddress, value.rawAddress).toCInt()
 
 public actual fun acct(filename: ConstPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdAcct(filename.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdAcct(filename.rawAddress).toCInt()
 
 public actual fun wait4(pid: PidT, status: MutPtr, options: CInt, rusage: MutPtr): PidT =
-    UnixBsdJniBridge.libcUnixBsdWait4(pid, status.rawAddress, options, rusage.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdWait4(pid, status.rawAddress, options.toInt(), rusage.rawAddress)
 
 public actual fun getitimer(which: CInt, currValue: MutPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdGetitimer(which, currValue.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdGetitimer(which.toInt(), currValue.rawAddress).toCInt()
 
 public actual fun setitimer(which: CInt, newValue: ConstPtr, oldValue: MutPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdSetitimer(which, newValue.rawAddress, oldValue.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdSetitimer(which.toInt(), newValue.rawAddress, oldValue.rawAddress).toCInt()
 
 public actual fun regcomp(preg: MutPtr, pattern: ConstPtr, cflags: CInt): CInt =
-    UnixBsdJniBridge.libcUnixBsdRegcomp(preg.rawAddress, pattern.rawAddress, cflags)
+    UnixBsdJniBridge.libcUnixBsdRegcomp(preg.rawAddress, pattern.rawAddress, cflags.toInt()).toCInt()
 
 public actual fun regexec(preg: ConstPtr, input: ConstPtr, nmatch: SizeT, pmatch: MutPtr, eflags: CInt): CInt =
-    UnixBsdJniBridge.libcUnixBsdRegexec(preg.rawAddress, input.rawAddress, nmatch.toLong(), pmatch.rawAddress, eflags)
+    UnixBsdJniBridge.libcUnixBsdRegexec(preg.rawAddress, input.rawAddress, nmatch.toLong(), pmatch.rawAddress, eflags.toInt()).toCInt()
 
 public actual fun regerror(errcode: CInt, preg: ConstPtr, errbuf: MutPtr, errbufSize: SizeT): SizeT =
-    UnixBsdJniBridge.libcUnixBsdRegerror(errcode, preg.rawAddress, errbuf.rawAddress, errbufSize.toLong()).toULong()
+    UnixBsdJniBridge.libcUnixBsdRegerror(errcode.toInt(), preg.rawAddress, errbuf.rawAddress, errbufSize.toLong()).toUsize()
 
 public actual fun regfree(preg: MutPtr) {
     UnixBsdJniBridge.libcUnixBsdRegfree(preg.rawAddress)
@@ -612,25 +618,25 @@ public actual fun arc4randomUniform(l: UInt): UInt =
     UnixBsdJniBridge.libcUnixBsdArc4randomUniform(l.toInt()).toUInt()
 
 public actual fun drand48(): CDouble =
-    UnixBsdJniBridge.libcUnixBsdDrand48()
+    UnixBsdJniBridge.libcUnixBsdDrand48().toCDouble()
 
 public actual fun erand48(xseed: MutPtr): CDouble =
-    UnixBsdJniBridge.libcUnixBsdErand48(xseed.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdErand48(xseed.rawAddress).toCDouble()
 
 public actual fun lrand48(): CLong =
-    UnixBsdJniBridge.libcUnixBsdLrand48()
+    UnixBsdJniBridge.libcUnixBsdLrand48().toCLong()
 
 public actual fun nrand48(xseed: MutPtr): CLong =
-    UnixBsdJniBridge.libcUnixBsdNrand48(xseed.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdNrand48(xseed.rawAddress).toCLong()
 
 public actual fun mrand48(): CLong =
-    UnixBsdJniBridge.libcUnixBsdMrand48()
+    UnixBsdJniBridge.libcUnixBsdMrand48().toCLong()
 
 public actual fun jrand48(xseed: MutPtr): CLong =
-    UnixBsdJniBridge.libcUnixBsdJrand48(xseed.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdJrand48(xseed.rawAddress).toCLong()
 
 public actual fun srand48(seed: CLong) {
-    UnixBsdJniBridge.libcUnixBsdSrand48(seed)
+    UnixBsdJniBridge.libcUnixBsdSrand48(seed.toLong())
 }
 
 public actual fun seed48(xseed: MutPtr): MutPtr =
@@ -641,16 +647,16 @@ public actual fun lcong48(p: MutPtr) {
 }
 
 public actual fun getoptLong(argc: CInt, argv: ConstPtr, optstring: ConstPtr, longopts: ConstPtr, longindex: MutPtr): CInt =
-    UnixBsdJniBridge.libcUnixBsdGetoptLong(argc, argv.rawAddress, optstring.rawAddress, longopts.rawAddress, longindex.rawAddress)
+    UnixBsdJniBridge.libcUnixBsdGetoptLong(argc.toInt(), argv.rawAddress, optstring.rawAddress, longopts.rawAddress, longindex.rawAddress).toCInt()
 
 public actual fun strftime(buf: MutPtr, maxsize: SizeT, format: ConstPtr, timeptr: ConstPtr): SizeT =
-    UnixBsdJniBridge.libcUnixBsdStrftime(buf.rawAddress, maxsize.toLong(), format.rawAddress, timeptr.rawAddress).toULong()
+    UnixBsdJniBridge.libcUnixBsdStrftime(buf.rawAddress, maxsize.toLong(), format.rawAddress, timeptr.rawAddress).toUsize()
 
 public actual fun strftimeL(buf: MutPtr, maxsize: SizeT, format: ConstPtr, timeptr: ConstPtr, locale: LocaleT): SizeT =
-    UnixBsdJniBridge.libcUnixBsdStrftimeL(buf.rawAddress, maxsize.toLong(), format.rawAddress, timeptr.rawAddress, locale.rawAddress).toULong()
+    UnixBsdJniBridge.libcUnixBsdStrftimeL(buf.rawAddress, maxsize.toLong(), format.rawAddress, timeptr.rawAddress, locale.rawAddress).toUsize()
 
 public actual fun devname(dev: DevT, modeT: ModeT): MutPtr =
     MutPtr(UnixBsdJniBridge.libcUnixBsdDevname(dev, modeT.toShort()))
 
 public actual fun issetugid(): CInt =
-    UnixBsdJniBridge.libcUnixBsdIssetugid()
+    UnixBsdJniBridge.libcUnixBsdIssetugid().toCInt()

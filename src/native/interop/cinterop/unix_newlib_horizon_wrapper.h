@@ -26,9 +26,9 @@ _Static_assert(offsetof(km_c_Hostent_t, hAddrList) == 24, "km_c_Hostent_t.hAddrL
 #endif
 
 typedef struct km_c_Pollfd {
-    int32_t fd;
-    int32_t events;
-    int32_t revents;
+    int fd;
+    int events;
+    int revents;
 } km_c_Pollfd_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_Pollfd_t) == 12, "km_c_Pollfd_t size mismatch");
@@ -38,7 +38,7 @@ _Static_assert(offsetof(km_c_Pollfd_t, revents) == 8, "km_c_Pollfd_t.revents off
 #endif
 
 typedef struct km_c_SchedParam {
-    int32_t schedPriority;
+    int schedPriority;
 } km_c_SchedParam_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_SchedParam_t) == 4, "km_c_SchedParam_t size mismatch");

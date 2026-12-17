@@ -39,16 +39,6 @@ _Static_assert(sizeof(km_c_InAddr_t) == 4, "km_c_InAddr_t size mismatch");
 _Static_assert(offsetof(km_c_InAddr_t, sAddr) == 0, "km_c_InAddr_t.sAddr offset mismatch");
 #endif
 
-typedef struct km_c_Iovec {
-    void* iovBase;
-    int32_t iovLen;
-} km_c_Iovec_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Iovec_t) == 16, "km_c_Iovec_t size mismatch");
-_Static_assert(offsetof(km_c_Iovec_t, iovBase) == 0, "km_c_Iovec_t.iovBase offset mismatch");
-_Static_assert(offsetof(km_c_Iovec_t, iovLen) == 8, "km_c_Iovec_t.iovLen offset mismatch");
-#endif
-
 typedef struct km_c_Pollfd {
     int32_t fd;
     int16_t events;

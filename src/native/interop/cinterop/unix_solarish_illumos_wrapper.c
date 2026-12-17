@@ -121,7 +121,7 @@ int32_t libcUnixSolarishIllumosEpollCtl(int32_t epfd, int32_t op, int32_t fd, vo
 }
 
 int32_t libcUnixSolarishIllumosMincore(char* addr, uint64_t len, char* vec) {
-    typedef int32_t (*km_fn_t)(char*, uint64_t, char*);
+    typedef int32_t (*km_fn_t)(char*, size_t, char*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -261,7 +261,7 @@ int32_t libcUnixSolarishIllumosPthreadAttrGetstackaddr(void* attr, void* stackad
 }
 
 int32_t libcUnixSolarishIllumosPthreadAttrSetstack(void* attr, void* stackaddr, uint64_t stacksize) {
-    typedef int32_t (*km_fn_t)(void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -345,7 +345,7 @@ int32_t libcUnixSolarishIllumosPosixFadvise(int32_t fd, int64_t offset, int64_t 
 }
 
 int64_t libcUnixSolarishIllumosPreadv(int32_t fd, void* iov, int32_t iovcnt, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -373,7 +373,7 @@ int64_t libcUnixSolarishIllumosPreadv(int32_t fd, void* iov, int32_t iovcnt, int
 }
 
 int64_t libcUnixSolarishIllumosPwritev(int32_t fd, void* iov, int32_t iovcnt, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -457,7 +457,7 @@ int32_t libcUnixSolarishIllumosPosixSpawnFileActionsAddfchdirNp(void* fileAction
 }
 
 int32_t libcUnixSolarishIllumosPtsnameR(int32_t fildes, char* name, uint64_t namelen) {
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -541,7 +541,7 @@ int32_t libcUnixSolarishIllumosStrcasecmpL(const char* s1, const char* s2, void*
 }
 
 int32_t libcUnixSolarishIllumosStrncasecmpL(const char* s1, const char* s2, uint64_t n, void* loc) {
-    typedef int32_t (*km_fn_t)(const char*, const char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, const char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

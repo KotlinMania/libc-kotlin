@@ -11,6 +11,7 @@ import io.github.kotlinmania.libc.unix.bsd.freebsdlike.IdT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.CpulevelT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.CpuwhichT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -25,9 +26,9 @@ public fun makedev(major: CUint, minor: CUint): DevT {
     return dev
 }
 
-public fun major(dev: DevT): CInt = (((dev shr 32) and 0xffffff00uL) or ((dev shr 8) and 0xffuL)).toInt()
+public fun major(dev: DevT): CInt = (((dev shr 32) and 0xffffff00uL) or ((dev shr 8) and 0xffuL)).toCInt()
 
-public fun minor(dev: DevT): CInt = (((dev shr 24) and 0xff00uL) or (dev and 0xffff00ffuL)).toInt()
+public fun minor(dev: DevT): CInt = (((dev shr 24) and 0xff00uL) or (dev and 0xffff00ffuL)).toCInt()
 
 public expect fun setgrent()
 

@@ -9,48 +9,14 @@
 extern "C" {
 #endif
 
-typedef struct km_c_RegexT {
-    void* buffer;
-    uint64_t allocated;
-    uint64_t used;
-    uint64_t syntax;
-    void* fastmap;
-    void* translate;
-    uint64_t reNsub;
-    uint8_t bitfield;
-} km_c_RegexT_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_RegexT_t) == 64, "km_c_RegexT_t size mismatch");
-_Static_assert(offsetof(km_c_RegexT_t, buffer) == 0, "km_c_RegexT_t.buffer offset mismatch");
-_Static_assert(offsetof(km_c_RegexT_t, allocated) == 8, "km_c_RegexT_t.allocated offset mismatch");
-_Static_assert(offsetof(km_c_RegexT_t, used) == 16, "km_c_RegexT_t.used offset mismatch");
-_Static_assert(offsetof(km_c_RegexT_t, syntax) == 24, "km_c_RegexT_t.syntax offset mismatch");
-_Static_assert(offsetof(km_c_RegexT_t, fastmap) == 32, "km_c_RegexT_t.fastmap offset mismatch");
-_Static_assert(offsetof(km_c_RegexT_t, translate) == 40, "km_c_RegexT_t.translate offset mismatch");
-_Static_assert(offsetof(km_c_RegexT_t, reNsub) == 48, "km_c_RegexT_t.reNsub offset mismatch");
-_Static_assert(offsetof(km_c_RegexT_t, bitfield) == 56, "km_c_RegexT_t.bitfield offset mismatch");
-#endif
-
 typedef struct km_c_ExitStatus {
-    int16_t eTermination;
-    int16_t eExit;
+    short eTermination;
+    short eExit;
 } km_c_ExitStatus_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_ExitStatus_t) == 4, "km_c_ExitStatus_t size mismatch");
 _Static_assert(offsetof(km_c_ExitStatus_t, eTermination) == 0, "km_c_ExitStatus_t.eTermination offset mismatch");
 _Static_assert(offsetof(km_c_ExitStatus_t, eExit) == 2, "km_c_ExitStatus_t.eExit offset mismatch");
-#endif
-
-typedef struct km_c_PtracePeeksiginfoArgs {
-    uint64_t off;
-    uint32_t flags;
-    int32_t nr;
-} km_c_PtracePeeksiginfoArgs_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_PtracePeeksiginfoArgs_t) == 16, "km_c_PtracePeeksiginfoArgs_t size mismatch");
-_Static_assert(offsetof(km_c_PtracePeeksiginfoArgs_t, off) == 0, "km_c_PtracePeeksiginfoArgs_t.off offset mismatch");
-_Static_assert(offsetof(km_c_PtracePeeksiginfoArgs_t, flags) == 8, "km_c_PtracePeeksiginfoArgs_t.flags offset mismatch");
-_Static_assert(offsetof(km_c_PtracePeeksiginfoArgs_t, nr) == 12, "km_c_PtracePeeksiginfoArgs_t.nr offset mismatch");
 #endif
 
 typedef struct km_c_TcpInfo {
@@ -119,22 +85,6 @@ _Static_assert(offsetof(km_c_TcpInfo_t, tcpiReordering) == 88, "km_c_TcpInfo_t.t
 _Static_assert(offsetof(km_c_TcpInfo_t, tcpiRcvRtt) == 92, "km_c_TcpInfo_t.tcpiRcvRtt offset mismatch");
 _Static_assert(offsetof(km_c_TcpInfo_t, tcpiRcvSpace) == 96, "km_c_TcpInfo_t.tcpiRcvSpace offset mismatch");
 _Static_assert(offsetof(km_c_TcpInfo_t, tcpiTotalRetrans) == 100, "km_c_TcpInfo_t.tcpiTotalRetrans offset mismatch");
-#endif
-
-typedef struct km_c_SifieldsSigchld {
-    int32_t siPid;
-    uint32_t siUid;
-    int32_t siStatus;
-    int64_t siUtime;
-    int64_t siStime;
-} km_c_SifieldsSigchld_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_SifieldsSigchld_t) == 32, "km_c_SifieldsSigchld_t size mismatch");
-_Static_assert(offsetof(km_c_SifieldsSigchld_t, siPid) == 0, "km_c_SifieldsSigchld_t.siPid offset mismatch");
-_Static_assert(offsetof(km_c_SifieldsSigchld_t, siUid) == 4, "km_c_SifieldsSigchld_t.siUid offset mismatch");
-_Static_assert(offsetof(km_c_SifieldsSigchld_t, siStatus) == 8, "km_c_SifieldsSigchld_t.siStatus offset mismatch");
-_Static_assert(offsetof(km_c_SifieldsSigchld_t, siUtime) == 16, "km_c_SifieldsSigchld_t.siUtime offset mismatch");
-_Static_assert(offsetof(km_c_SifieldsSigchld_t, siStime) == 24, "km_c_SifieldsSigchld_t.siStime offset mismatch");
 #endif
 
 int32_t libcUnixLinuxlikeLinuxUclibcGettimeofday(void* tp, void* tz);

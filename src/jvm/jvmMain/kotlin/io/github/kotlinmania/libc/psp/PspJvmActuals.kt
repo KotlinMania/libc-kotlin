@@ -3,11 +3,13 @@
 package io.github.kotlinmania.libc.psp
 
 import io.github.kotlinmania.libc.*
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAlloc
 import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toUsize
 
 private object PspJniBridge {
     init {
@@ -2620,7 +2622,7 @@ public actual fun sceAudioPollInputEnd(): Int =
 public actual fun sceAtracGetAtracID(uiCodecType: UInt): Int =
     PspJniBridge.libcPspSceAtracGetAtracID(uiCodecType.toInt())
 
-public actual fun sceAtracSetDataAndGetID(buf: MutPtr, bufsize: ULong): Int =
+public actual fun sceAtracSetDataAndGetID(buf: MutPtr, bufsize: Usize): Int =
     PspJniBridge.libcPspSceAtracSetDataAndGetID(buf.rawAddress, bufsize.toLong())
 
 public actual fun sceAtracDecodeData(atracId: Int, outSamples: MutPtr, outN: MutPtr, outEnd: MutPtr, outRemainFrame: MutPtr): Int =
@@ -2722,13 +2724,13 @@ public actual fun sceCtrlSetIdleCancelThreshold(idlereset: Int, idleback: Int): 
 public actual fun sceCtrlGetIdleCancelThreshold(idlereset: MutPtr, idleback: MutPtr): Int =
     PspJniBridge.libcPspSceCtrlGetIdleCancelThreshold(idlereset.rawAddress, idleback.rawAddress)
 
-public actual fun sceDisplaySetMode(mode: DisplayMode, width: ULong, height: ULong): UInt =
+public actual fun sceDisplaySetMode(mode: DisplayMode, width: Usize, height: Usize): UInt =
     PspJniBridge.libcPspSceDisplaySetMode(mode.toInt(), width.toLong(), height.toLong()).toUInt()
 
 public actual fun sceDisplayGetMode(pmode: MutPtr, pwidth: MutPtr, pheight: MutPtr): Int =
     PspJniBridge.libcPspSceDisplayGetMode(pmode.rawAddress, pwidth.rawAddress, pheight.rawAddress)
 
-public actual fun sceDisplaySetFrameBuf(topAddr: ConstPtr, bufferWidth: ULong, pixelFormat: DisplayPixelFormat, sync: DisplaySetBufSync): UInt =
+public actual fun sceDisplaySetFrameBuf(topAddr: ConstPtr, bufferWidth: Usize, pixelFormat: DisplayPixelFormat, sync: DisplaySetBufSync): UInt =
     PspJniBridge.libcPspSceDisplaySetFrameBuf(topAddr.rawAddress, bufferWidth.toLong(), pixelFormat.toInt(), sync.toInt()).toUInt()
 
 public actual fun sceDisplayGetFrameBuf(topAddr: MutPtr, bufferWidth: MutPtr, pixelFormat: MutPtr, sync: DisplaySetBufSync): Int =
@@ -2837,11 +2839,11 @@ public actual fun sceKernelGetBlockHeadAddr(blockid: SceUid): MutPtr =
 public actual fun sceKernelFreePartitionMemory(blockid: SceUid): Int =
     PspJniBridge.libcPspSceKernelFreePartitionMemory(blockid.value)
 
-public actual fun sceKernelTotalFreeMemSize(): ULong =
-    PspJniBridge.libcPspSceKernelTotalFreeMemSize().toULong()
+public actual fun sceKernelTotalFreeMemSize(): Usize =
+    PspJniBridge.libcPspSceKernelTotalFreeMemSize().toUsize()
 
-public actual fun sceKernelMaxFreeMemSize(): ULong =
-    PspJniBridge.libcPspSceKernelMaxFreeMemSize().toULong()
+public actual fun sceKernelMaxFreeMemSize(): Usize =
+    PspJniBridge.libcPspSceKernelMaxFreeMemSize().toUsize()
 
 public actual fun sceKernelDevkitVersion(): UInt =
     PspJniBridge.libcPspSceKernelDevkitVersion().toUInt()
@@ -2960,22 +2962,22 @@ public actual fun sceKernelLoadModuleMs(path: ConstPtr, flags: Int, option: MutP
 public actual fun sceKernelLoadModuleByID(fid: SceUid, flags: Int, option: MutPtr): SceUid =
     SceUid(PspJniBridge.libcPspSceKernelLoadModuleByID(fid.value, flags, option.rawAddress))
 
-public actual fun sceKernelLoadModuleBufferUsbWlan(bufSize: ULong, buf: MutPtr, flags: Int, option: MutPtr): SceUid =
+public actual fun sceKernelLoadModuleBufferUsbWlan(bufSize: Usize, buf: MutPtr, flags: Int, option: MutPtr): SceUid =
     SceUid(PspJniBridge.libcPspSceKernelLoadModuleBufferUsbWlan(bufSize.toLong(), buf.rawAddress, flags, option.rawAddress))
 
-public actual fun sceKernelStartModule(modId: SceUid, argSize: ULong, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
+public actual fun sceKernelStartModule(modId: SceUid, argSize: Usize, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
     PspJniBridge.libcPspSceKernelStartModule(modId.value, argSize.toLong(), argp.rawAddress, status.rawAddress, option.rawAddress)
 
-public actual fun sceKernelStopModule(modId: SceUid, argSize: ULong, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
+public actual fun sceKernelStopModule(modId: SceUid, argSize: Usize, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
     PspJniBridge.libcPspSceKernelStopModule(modId.value, argSize.toLong(), argp.rawAddress, status.rawAddress, option.rawAddress)
 
 public actual fun sceKernelUnloadModule(modId: SceUid): Int =
     PspJniBridge.libcPspSceKernelUnloadModule(modId.value)
 
-public actual fun sceKernelSelfStopUnloadModule(unknown: Int, argSize: ULong, argp: MutPtr): Int =
+public actual fun sceKernelSelfStopUnloadModule(unknown: Int, argSize: Usize, argp: MutPtr): Int =
     PspJniBridge.libcPspSceKernelSelfStopUnloadModule(unknown, argSize.toLong(), argp.rawAddress)
 
-public actual fun sceKernelStopUnloadSelfModule(argSize: ULong, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
+public actual fun sceKernelStopUnloadSelfModule(argSize: Usize, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
     PspJniBridge.libcPspSceKernelStopUnloadSelfModule(argSize.toLong(), argp.rawAddress, status.rawAddress, option.rawAddress)
 
 public actual fun sceKernelQueryModuleInfo(modId: SceUid, info: MutPtr): Int =
@@ -3011,7 +3013,7 @@ public actual fun sceKernelCreateThread(name: ConstPtr, entry: CFnPtr, initPrior
 public actual fun sceKernelDeleteThread(thid: SceUid): Int =
     PspJniBridge.libcPspSceKernelDeleteThread(thid.value)
 
-public actual fun sceKernelStartThread(id: SceUid, argLen: ULong, argP: MutPtr): Int =
+public actual fun sceKernelStartThread(id: SceUid, argLen: Usize, argP: MutPtr): Int =
     PspJniBridge.libcPspSceKernelStartThread(id.value, argLen.toLong(), argP.rawAddress)
 
 public actual fun sceKernelExitThread(status: Int): Int =
@@ -3389,10 +3391,10 @@ public actual fun sceUsbCamSetupStill(param: MutPtr): Int =
 public actual fun sceUsbCamSetupStillEx(param: MutPtr): Int =
     PspJniBridge.libcPspSceUsbCamSetupStillEx(param.rawAddress)
 
-public actual fun sceUsbCamStillInputBlocking(buf: MutPtr, size: ULong): Int =
+public actual fun sceUsbCamStillInputBlocking(buf: MutPtr, size: Usize): Int =
     PspJniBridge.libcPspSceUsbCamStillInputBlocking(buf.rawAddress, size.toLong())
 
-public actual fun sceUsbCamStillInput(buf: MutPtr, size: ULong): Int =
+public actual fun sceUsbCamStillInput(buf: MutPtr, size: Usize): Int =
     PspJniBridge.libcPspSceUsbCamStillInput(buf.rawAddress, size.toLong())
 
 public actual fun sceUsbCamStillWaitInputEnd(): Int =
@@ -3419,10 +3421,10 @@ public actual fun sceUsbCamStartVideo(): Int =
 public actual fun sceUsbCamStopVideo(): Int =
     PspJniBridge.libcPspSceUsbCamStopVideo()
 
-public actual fun sceUsbCamReadVideoFrameBlocking(buf: MutPtr, size: ULong): Int =
+public actual fun sceUsbCamReadVideoFrameBlocking(buf: MutPtr, size: Usize): Int =
     PspJniBridge.libcPspSceUsbCamReadVideoFrameBlocking(buf.rawAddress, size.toLong())
 
-public actual fun sceUsbCamReadVideoFrame(buf: MutPtr, size: ULong): Int =
+public actual fun sceUsbCamReadVideoFrame(buf: MutPtr, size: Usize): Int =
     PspJniBridge.libcPspSceUsbCamReadVideoFrame(buf.rawAddress, size.toLong())
 
 public actual fun sceUsbCamWaitReadVideoFrameEnd(): Int =
@@ -3728,7 +3730,7 @@ public actual fun sceIoRead(fd: SceUid, data: MutPtr, size: UInt): Int =
 public actual fun sceIoReadAsync(fd: SceUid, data: MutPtr, size: UInt): Int =
     PspJniBridge.libcPspSceIoReadAsync(fd.value, data.rawAddress, size.toInt())
 
-public actual fun sceIoWrite(fd: SceUid, data: ConstPtr, size: ULong): Int =
+public actual fun sceIoWrite(fd: SceUid, data: ConstPtr, size: Usize): Int =
     PspJniBridge.libcPspSceIoWrite(fd.value, data.rawAddress, size.toLong())
 
 public actual fun sceIoWriteAsync(fd: SceUid, data: ConstPtr, size: UInt): Int =
@@ -3830,7 +3832,7 @@ public actual fun sceJpegCreateMJpeg(width: Int, height: Int): Int =
 public actual fun sceJpegDeleteMJpeg(): Int =
     PspJniBridge.libcPspSceJpegDeleteMJpeg()
 
-public actual fun sceJpegDecodeMJpeg(jpegBuf: MutPtr, size: ULong, rgba: MutPtr, unk: UInt): Int =
+public actual fun sceJpegDecodeMJpeg(jpegBuf: MutPtr, size: Usize, rgba: MutPtr, unk: UInt): Int =
     PspJniBridge.libcPspSceJpegDecodeMJpeg(jpegBuf.rawAddress, size.toLong(), rgba.rawAddress, unk.toInt())
 
 public actual fun sceUmdCheckMedium(): Int =
@@ -4666,13 +4668,13 @@ public actual fun sceRegGetKeyInfo(dirHandle: RegHandle, name: ConstPtr, keyHand
 public actual fun sceRegGetKeyInfoByName(dirHandle: RegHandle, name: ConstPtr, type: MutPtr, size: MutPtr): Int =
     PspJniBridge.libcPspSceRegGetKeyInfoByName(dirHandle.value.toInt(), name.rawAddress, type.rawAddress, size.rawAddress)
 
-public actual fun sceRegGetKeyValue(dirHandle: RegHandle, keyHandle: RegHandle, buf: MutPtr, size: ULong): Int =
+public actual fun sceRegGetKeyValue(dirHandle: RegHandle, keyHandle: RegHandle, buf: MutPtr, size: Usize): Int =
     PspJniBridge.libcPspSceRegGetKeyValue(dirHandle.value.toInt(), keyHandle.value.toInt(), buf.rawAddress, size.toLong())
 
-public actual fun sceRegGetKeyValueByName(dirHandle: RegHandle, name: ConstPtr, buf: MutPtr, size: ULong): Int =
+public actual fun sceRegGetKeyValueByName(dirHandle: RegHandle, name: ConstPtr, buf: MutPtr, size: Usize): Int =
     PspJniBridge.libcPspSceRegGetKeyValueByName(dirHandle.value.toInt(), name.rawAddress, buf.rawAddress, size.toLong())
 
-public actual fun sceRegSetKeyValue(dirHandle: RegHandle, name: ConstPtr, buf: ConstPtr, size: ULong): Int =
+public actual fun sceRegSetKeyValue(dirHandle: RegHandle, name: ConstPtr, buf: ConstPtr, size: Usize): Int =
     PspJniBridge.libcPspSceRegSetKeyValue(dirHandle.value.toInt(), name.rawAddress, buf.rawAddress, size.toLong())
 
 public actual fun sceRegGetKeysNum(dirHandle: RegHandle, num: MutPtr): Int =
@@ -4681,7 +4683,7 @@ public actual fun sceRegGetKeysNum(dirHandle: RegHandle, num: MutPtr): Int =
 public actual fun sceRegGetKeys(dirHandle: RegHandle, buf: MutPtr, num: Int): Int =
     PspJniBridge.libcPspSceRegGetKeys(dirHandle.value.toInt(), buf.rawAddress, num)
 
-public actual fun sceRegCreateKey(dirHandle: RegHandle, name: ConstPtr, type: Int, size: ULong): Int =
+public actual fun sceRegCreateKey(dirHandle: RegHandle, name: ConstPtr, type: Int, size: Usize): Int =
     PspJniBridge.libcPspSceRegCreateKey(dirHandle.value.toInt(), name.rawAddress, type, size.toLong())
 
 public actual fun sceRegRemoveRegistry(key: MutPtr): Int =
@@ -5072,17 +5074,17 @@ public actual fun sceNetInetGetsockopt(s: Int, level: Int, optName: Int, optVal:
 public actual fun sceNetInetListen(s: Int, backlog: Int): Int =
     PspJniBridge.libcPspSceNetInetListen(s, backlog)
 
-public actual fun sceNetInetRecv(s: Int, buf: MutPtr, len: ULong, flags: Int): ULong =
-    PspJniBridge.libcPspSceNetInetRecv(s, buf.rawAddress, len.toLong(), flags).toULong()
+public actual fun sceNetInetRecv(s: Int, buf: MutPtr, len: Usize, flags: Int): Usize =
+    PspJniBridge.libcPspSceNetInetRecv(s, buf.rawAddress, len.toLong(), flags).toUsize()
 
-public actual fun sceNetInetRecvfrom(s: Int, buf: MutPtr, flags: ULong, arg1: Int, from: MutPtr, fromLen: MutPtr): ULong =
-    PspJniBridge.libcPspSceNetInetRecvfrom(s, buf.rawAddress, flags.toLong(), arg1, from.rawAddress, fromLen.rawAddress).toULong()
+public actual fun sceNetInetRecvfrom(s: Int, buf: MutPtr, flags: Usize, arg1: Int, from: MutPtr, fromLen: MutPtr): Usize =
+    PspJniBridge.libcPspSceNetInetRecvfrom(s, buf.rawAddress, flags.toLong(), arg1, from.rawAddress, fromLen.rawAddress).toUsize()
 
-public actual fun sceNetInetSend(s: Int, buf: ConstPtr, len: ULong, flags: Int): ULong =
-    PspJniBridge.libcPspSceNetInetSend(s, buf.rawAddress, len.toLong(), flags).toULong()
+public actual fun sceNetInetSend(s: Int, buf: ConstPtr, len: Usize, flags: Int): Usize =
+    PspJniBridge.libcPspSceNetInetSend(s, buf.rawAddress, len.toLong(), flags).toUsize()
 
-public actual fun sceNetInetSendto(s: Int, buf: ConstPtr, len: ULong, flags: Int, to: ConstPtr, toLen: SocklenT): ULong =
-    PspJniBridge.libcPspSceNetInetSendto(s, buf.rawAddress, len.toLong(), flags, to.rawAddress, toLen.toInt()).toULong()
+public actual fun sceNetInetSendto(s: Int, buf: ConstPtr, len: Usize, flags: Int, to: ConstPtr, toLen: SocklenT): Usize =
+    PspJniBridge.libcPspSceNetInetSendto(s, buf.rawAddress, len.toLong(), flags, to.rawAddress, toLen.toInt()).toUsize()
 
 public actual fun sceNetInetSetsockopt(s: Int, level: Int, optName: Int, optVal: ConstPtr, optLen: SocklenT): Int =
     PspJniBridge.libcPspSceNetInetSetsockopt(s, level, optName, optVal.rawAddress, optLen.toInt())
@@ -5231,10 +5233,10 @@ public actual fun sceHttpGetAllHeader(request: Int, header: MutPtr, headerSize: 
 public actual fun sceHttpGetNetworkErrno(request: Int, errNum: MutPtr): Int =
     PspJniBridge.libcPspSceHttpGetNetworkErrno(request, errNum.rawAddress)
 
-public actual fun sceHttpGetProxy(id: Int, activateFlag: MutPtr, mode: MutPtr, proxyHost: MutPtr, len: ULong, proxyPort: MutPtr): Int =
+public actual fun sceHttpGetProxy(id: Int, activateFlag: MutPtr, mode: MutPtr, proxyHost: MutPtr, len: Usize, proxyPort: MutPtr): Int =
     PspJniBridge.libcPspSceHttpGetProxy(id, activateFlag.rawAddress, mode.rawAddress, proxyHost.rawAddress, len.toLong(), proxyPort.rawAddress)
 
-public actual fun sceHttpInitCache(maxSize: ULong): Int =
+public actual fun sceHttpInitCache(maxSize: Usize): Int =
     PspJniBridge.libcPspSceHttpInitCache(maxSize.toLong())
 
 public actual fun sceHttpSetAuthInfoCB(id: Int, cbfunc: CFnPtr?): Int =

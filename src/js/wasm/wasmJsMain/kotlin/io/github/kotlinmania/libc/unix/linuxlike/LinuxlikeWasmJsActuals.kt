@@ -19,11 +19,14 @@ import io.github.kotlinmania.libc.unix.linuxlike.linux.DevT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.IdtypeT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.Ioctl
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.OffT
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
-@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
+@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} try { var nested = req('@kotlinmania/libc-native-bindings/node-libc/index.js'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = nested; return nested; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
 private external fun loadUnixLinuxlikeNapiAddon(): JsAny?
 
 private val unixLinuxlikeNapiAddon: JsAny? = loadUnixLinuxlikeNapiAddon()
@@ -293,73 +296,73 @@ private external fun wasmLibcUnixLinuxlikeOpenpty(addon: JsAny?, p0: String, p1:
 private external fun wasmLibcUnixLinuxlikeStatx(addon: JsAny?, p0: Int, p1: String, p2: Int, p3: Int, p4: String): Int
 
 public actual fun ioctl(fd: CInt, request: Ioctl, vararg variadicArgs: Long): CInt =
-    wasmLibcUnixLinuxlikeIoctl(unixLinuxlikeNapiAddon, fd, request.toLong().toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcUnixLinuxlikeIoctl(unixLinuxlikeNapiAddon, fd.toInt(), request.toLong().toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun libcCurrentSigrtmax(): CInt =
-    wasmLibcUnixLinuxlikeLibcCurrentSigrtmax(unixLinuxlikeNapiAddon)
+    wasmLibcUnixLinuxlikeLibcCurrentSigrtmax(unixLinuxlikeNapiAddon).toCInt()
 
 public actual fun libcCurrentSigrtmin(): CInt =
-    wasmLibcUnixLinuxlikeLibcCurrentSigrtmin(unixLinuxlikeNapiAddon)
+    wasmLibcUnixLinuxlikeLibcCurrentSigrtmin(unixLinuxlikeNapiAddon).toCInt()
 
 public actual fun semDestroy(sem: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeSemDestroy(unixLinuxlikeNapiAddon, sem.rawAddress.toString())
+    wasmLibcUnixLinuxlikeSemDestroy(unixLinuxlikeNapiAddon, sem.rawAddress.toString()).toCInt()
 
 public actual fun semInit(sem: MutPtr, pshared: CInt, value: CUint): CInt =
-    wasmLibcUnixLinuxlikeSemInit(unixLinuxlikeNapiAddon, sem.rawAddress.toString(), pshared, value.toInt())
+    wasmLibcUnixLinuxlikeSemInit(unixLinuxlikeNapiAddon, sem.rawAddress.toString(), pshared.toInt(), value.toInt()).toCInt()
 
 public actual fun fdatasync(fd: CInt): CInt =
-    wasmLibcUnixLinuxlikeFdatasync(unixLinuxlikeNapiAddon, fd)
+    wasmLibcUnixLinuxlikeFdatasync(unixLinuxlikeNapiAddon, fd.toInt()).toCInt()
 
 public actual fun mincore(addr: MutPtr, len: SizeT, vec: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeMincore(unixLinuxlikeNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), vec.rawAddress.toString())
+    wasmLibcUnixLinuxlikeMincore(unixLinuxlikeNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), vec.rawAddress.toString()).toCInt()
 
 public actual fun clockGetres(clkId: ClockidT, tp: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeClockGetres(unixLinuxlikeNapiAddon, clkId, tp.rawAddress.toString())
+    wasmLibcUnixLinuxlikeClockGetres(unixLinuxlikeNapiAddon, clkId.toInt(), tp.rawAddress.toString()).toCInt()
 
 public actual fun clockGettime(clkId: ClockidT, tp: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeClockGettime(unixLinuxlikeNapiAddon, clkId, tp.rawAddress.toString())
+    wasmLibcUnixLinuxlikeClockGettime(unixLinuxlikeNapiAddon, clkId.toInt(), tp.rawAddress.toString()).toCInt()
 
 public actual fun clockSettime(clkId: ClockidT, tp: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeClockSettime(unixLinuxlikeNapiAddon, clkId, tp.rawAddress.toString())
+    wasmLibcUnixLinuxlikeClockSettime(unixLinuxlikeNapiAddon, clkId.toInt(), tp.rawAddress.toString()).toCInt()
 
 public actual fun clockGetcpuclockid(pid: PidT, clkId: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeClockGetcpuclockid(unixLinuxlikeNapiAddon, pid, clkId.rawAddress.toString())
+    wasmLibcUnixLinuxlikeClockGetcpuclockid(unixLinuxlikeNapiAddon, pid, clkId.rawAddress.toString()).toCInt()
 
 public actual fun getitimer(which: CInt, currValue: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeGetitimer(unixLinuxlikeNapiAddon, which, currValue.rawAddress.toString())
+    wasmLibcUnixLinuxlikeGetitimer(unixLinuxlikeNapiAddon, which.toInt(), currValue.rawAddress.toString()).toCInt()
 
 public actual fun setitimer(which: CInt, newValue: ConstPtr, oldValue: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeSetitimer(unixLinuxlikeNapiAddon, which, newValue.rawAddress.toString(), oldValue.rawAddress.toString())
+    wasmLibcUnixLinuxlikeSetitimer(unixLinuxlikeNapiAddon, which.toInt(), newValue.rawAddress.toString(), oldValue.rawAddress.toString()).toCInt()
 
 public actual fun dirfd(dirp: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeDirfd(unixLinuxlikeNapiAddon, dirp.rawAddress.toString())
+    wasmLibcUnixLinuxlikeDirfd(unixLinuxlikeNapiAddon, dirp.rawAddress.toString()).toCInt()
 
 public actual fun memalign(align: SizeT, size: SizeT): MutPtr =
     MutPtr(wasmLibcUnixLinuxlikeMemalign(unixLinuxlikeNapiAddon, align.toLong().toString(), size.toLong().toString()).toLong())
 
 public actual fun setgroups(ngroups: SizeT, ptr: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeSetgroups(unixLinuxlikeNapiAddon, ngroups.toLong().toString(), ptr.rawAddress.toString())
+    wasmLibcUnixLinuxlikeSetgroups(unixLinuxlikeNapiAddon, ngroups.toLong().toString(), ptr.rawAddress.toString()).toCInt()
 
 public actual fun pipe2(fds: MutPtr, flags: CInt): CInt =
-    wasmLibcUnixLinuxlikePipe2(unixLinuxlikeNapiAddon, fds.rawAddress.toString(), flags)
+    wasmLibcUnixLinuxlikePipe2(unixLinuxlikeNapiAddon, fds.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun statfs(path: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeStatfs(unixLinuxlikeNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString())
+    wasmLibcUnixLinuxlikeStatfs(unixLinuxlikeNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString()).toCInt()
 
 public actual fun fstatfs(fd: CInt, buf: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeFstatfs(unixLinuxlikeNapiAddon, fd, buf.rawAddress.toString())
+    wasmLibcUnixLinuxlikeFstatfs(unixLinuxlikeNapiAddon, fd.toInt(), buf.rawAddress.toString()).toCInt()
 
 public actual fun memrchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(wasmLibcUnixLinuxlikeMemrchr(unixLinuxlikeNapiAddon, cx.rawAddress.toString(), c, n.toLong().toString()).toLong())
+    MutPtr(wasmLibcUnixLinuxlikeMemrchr(unixLinuxlikeNapiAddon, cx.rawAddress.toString(), c.toInt(), n.toLong().toString()).toLong())
 
 public actual fun posixFadvise(fd: CInt, offset: OffT, len: OffT, advise: CInt): CInt =
-    wasmLibcUnixLinuxlikePosixFadvise(unixLinuxlikeNapiAddon, fd, offset.toString(), len.toString(), advise)
+    wasmLibcUnixLinuxlikePosixFadvise(unixLinuxlikeNapiAddon, fd.toInt(), offset.toString(), len.toString(), advise.toInt()).toCInt()
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeFutimens(unixLinuxlikeNapiAddon, fd, times.rawAddress.toString())
+    wasmLibcUnixLinuxlikeFutimens(unixLinuxlikeNapiAddon, fd.toInt(), times.rawAddress.toString()).toCInt()
 
 public actual fun utimensat(dirfd: CInt, path: ConstPtr, times: ConstPtr, flag: CInt): CInt =
-    wasmLibcUnixLinuxlikeUtimensat(unixLinuxlikeNapiAddon, dirfd, path.rawAddress.toString(), times.rawAddress.toString(), flag)
+    wasmLibcUnixLinuxlikeUtimensat(unixLinuxlikeNapiAddon, dirfd.toInt(), path.rawAddress.toString(), times.rawAddress.toString(), flag.toInt()).toCInt()
 
 public actual fun duplocale(base: LocaleT): LocaleT =
     MutPtr(wasmLibcUnixLinuxlikeDuplocale(unixLinuxlikeNapiAddon, base.rawAddress.toString()).toLong())
@@ -369,107 +372,107 @@ public actual fun freelocale(loc: LocaleT) {
 }
 
 public actual fun newlocale(mask: CInt, locale: ConstPtr, base: LocaleT): LocaleT =
-    MutPtr(wasmLibcUnixLinuxlikeNewlocale(unixLinuxlikeNapiAddon, mask, locale.rawAddress.toString(), base.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcUnixLinuxlikeNewlocale(unixLinuxlikeNapiAddon, mask.toInt(), locale.rawAddress.toString(), base.rawAddress.toString()).toLong())
 
 public actual fun uselocale(loc: LocaleT): LocaleT =
     MutPtr(wasmLibcUnixLinuxlikeUselocale(unixLinuxlikeNapiAddon, loc.rawAddress.toString()).toLong())
 
 public actual fun mknodat(dirfd: CInt, pathname: ConstPtr, mode: ModeT, dev: DevT): CInt =
-    wasmLibcUnixLinuxlikeMknodat(unixLinuxlikeNapiAddon, dirfd, pathname.rawAddress.toString(), mode.toInt(), dev.toLong().toString())
+    wasmLibcUnixLinuxlikeMknodat(unixLinuxlikeNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), mode.toInt(), dev.toLong().toString()).toCInt()
 
 public actual fun ptsnameR(fd: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    wasmLibcUnixLinuxlikePtsnameR(unixLinuxlikeNapiAddon, fd, buf.rawAddress.toString(), buflen.toLong().toString())
+    wasmLibcUnixLinuxlikePtsnameR(unixLinuxlikeNapiAddon, fd.toInt(), buf.rawAddress.toString(), buflen.toLong().toString()).toCInt()
 
 public actual fun clearenv(): CInt =
-    wasmLibcUnixLinuxlikeClearenv(unixLinuxlikeNapiAddon)
+    wasmLibcUnixLinuxlikeClearenv(unixLinuxlikeNapiAddon).toCInt()
 
 public actual fun waitid(idtype: IdtypeT, id: IdT, infop: MutPtr, options: CInt): CInt =
-    wasmLibcUnixLinuxlikeWaitid(unixLinuxlikeNapiAddon, idtype.toInt(), id.toInt(), infop.rawAddress.toString(), options)
+    wasmLibcUnixLinuxlikeWaitid(unixLinuxlikeNapiAddon, idtype.toInt(), id.toInt(), infop.rawAddress.toString(), options.toInt()).toCInt()
 
 public actual fun getresuid(ruid: MutPtr, euid: MutPtr, suid: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeGetresuid(unixLinuxlikeNapiAddon, ruid.rawAddress.toString(), euid.rawAddress.toString(), suid.rawAddress.toString())
+    wasmLibcUnixLinuxlikeGetresuid(unixLinuxlikeNapiAddon, ruid.rawAddress.toString(), euid.rawAddress.toString(), suid.rawAddress.toString()).toCInt()
 
 public actual fun getresgid(rgid: MutPtr, egid: MutPtr, sgid: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeGetresgid(unixLinuxlikeNapiAddon, rgid.rawAddress.toString(), egid.rawAddress.toString(), sgid.rawAddress.toString())
+    wasmLibcUnixLinuxlikeGetresgid(unixLinuxlikeNapiAddon, rgid.rawAddress.toString(), egid.rawAddress.toString(), sgid.rawAddress.toString()).toCInt()
 
 public actual fun acct(filename: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeAcct(unixLinuxlikeNapiAddon, filename.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAcct(unixLinuxlikeNapiAddon, filename.rawAddress.toString()).toCInt()
 
 public actual fun brk(addr: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeBrk(unixLinuxlikeNapiAddon, addr.rawAddress.toString())
+    wasmLibcUnixLinuxlikeBrk(unixLinuxlikeNapiAddon, addr.rawAddress.toString()).toCInt()
 
 public actual fun sbrk(increment: IntptrT): MutPtr =
-    MutPtr(wasmLibcUnixLinuxlikeSbrk(unixLinuxlikeNapiAddon, increment.toString()).toLong())
+    MutPtr(wasmLibcUnixLinuxlikeSbrk(unixLinuxlikeNapiAddon, increment.toLong().toString()).toLong())
 
 public actual fun vfork(): PidT =
     wasmLibcUnixLinuxlikeVfork(unixLinuxlikeNapiAddon)
 
 public actual fun setresgid(rgid: GidT, egid: GidT, sgid: GidT): CInt =
-    wasmLibcUnixLinuxlikeSetresgid(unixLinuxlikeNapiAddon, rgid.toInt(), egid.toInt(), sgid.toInt())
+    wasmLibcUnixLinuxlikeSetresgid(unixLinuxlikeNapiAddon, rgid.toInt(), egid.toInt(), sgid.toInt()).toCInt()
 
 public actual fun setresuid(ruid: UidT, euid: UidT, suid: UidT): CInt =
-    wasmLibcUnixLinuxlikeSetresuid(unixLinuxlikeNapiAddon, ruid.toInt(), euid.toInt(), suid.toInt())
+    wasmLibcUnixLinuxlikeSetresuid(unixLinuxlikeNapiAddon, ruid.toInt(), euid.toInt(), suid.toInt()).toCInt()
 
 public actual fun wait4(pid: PidT, status: MutPtr, options: CInt, rusage: MutPtr): PidT =
-    wasmLibcUnixLinuxlikeWait4(unixLinuxlikeNapiAddon, pid, status.rawAddress.toString(), options, rusage.rawAddress.toString())
+    wasmLibcUnixLinuxlikeWait4(unixLinuxlikeNapiAddon, pid, status.rawAddress.toString(), options.toInt(), rusage.rawAddress.toString())
 
 public actual fun loginTty(fd: CInt): CInt =
-    wasmLibcUnixLinuxlikeLoginTty(unixLinuxlikeNapiAddon, fd)
+    wasmLibcUnixLinuxlikeLoginTty(unixLinuxlikeNapiAddon, fd.toInt()).toCInt()
 
 public actual fun execvpe(file: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeExecvpe(unixLinuxlikeNapiAddon, file.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString())
+    wasmLibcUnixLinuxlikeExecvpe(unixLinuxlikeNapiAddon, file.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()).toCInt()
 
 public actual fun fexecve(fd: CInt, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeFexecve(unixLinuxlikeNapiAddon, fd, argv.rawAddress.toString(), envp.rawAddress.toString())
+    wasmLibcUnixLinuxlikeFexecve(unixLinuxlikeNapiAddon, fd.toInt(), argv.rawAddress.toString(), envp.rawAddress.toString()).toCInt()
 
 public actual fun getifaddrs(ifap: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeGetifaddrs(unixLinuxlikeNapiAddon, ifap.rawAddress.toString())
+    wasmLibcUnixLinuxlikeGetifaddrs(unixLinuxlikeNapiAddon, ifap.rawAddress.toString()).toCInt()
 
 public actual fun freeifaddrs(ifa: MutPtr) {
     wasmLibcUnixLinuxlikeFreeifaddrs(unixLinuxlikeNapiAddon, ifa.rawAddress.toString())
 }
 
 public actual fun bind(socket: CInt, address: ConstPtr, addressLen: SocklenT): CInt =
-    wasmLibcUnixLinuxlikeBind(unixLinuxlikeNapiAddon, socket, address.rawAddress.toString(), addressLen.toInt())
+    wasmLibcUnixLinuxlikeBind(unixLinuxlikeNapiAddon, socket.toInt(), address.rawAddress.toString(), addressLen.toInt()).toCInt()
 
 public actual fun writev(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    wasmLibcUnixLinuxlikeWritev(unixLinuxlikeNapiAddon, fd, iov.rawAddress.toString(), iovcnt).toLong()
+    wasmLibcUnixLinuxlikeWritev(unixLinuxlikeNapiAddon, fd.toInt(), iov.rawAddress.toString(), iovcnt.toInt()).toLong().toIsize()
 
 public actual fun readv(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    wasmLibcUnixLinuxlikeReadv(unixLinuxlikeNapiAddon, fd, iov.rawAddress.toString(), iovcnt).toLong()
+    wasmLibcUnixLinuxlikeReadv(unixLinuxlikeNapiAddon, fd.toInt(), iov.rawAddress.toString(), iovcnt.toInt()).toLong().toIsize()
 
 public actual fun sendmsg(fd: CInt, msg: ConstPtr, flags: CInt): SsizeT =
-    wasmLibcUnixLinuxlikeSendmsg(unixLinuxlikeNapiAddon, fd, msg.rawAddress.toString(), flags).toLong()
+    wasmLibcUnixLinuxlikeSendmsg(unixLinuxlikeNapiAddon, fd.toInt(), msg.rawAddress.toString(), flags.toInt()).toLong().toIsize()
 
 public actual fun recvmsg(fd: CInt, msg: MutPtr, flags: CInt): SsizeT =
-    wasmLibcUnixLinuxlikeRecvmsg(unixLinuxlikeNapiAddon, fd, msg.rawAddress.toString(), flags).toLong()
+    wasmLibcUnixLinuxlikeRecvmsg(unixLinuxlikeNapiAddon, fd.toInt(), msg.rawAddress.toString(), flags.toInt()).toLong().toIsize()
 
 public actual fun uname(buf: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeUname(unixLinuxlikeNapiAddon, buf.rawAddress.toString())
+    wasmLibcUnixLinuxlikeUname(unixLinuxlikeNapiAddon, buf.rawAddress.toString()).toCInt()
 
 public actual fun strchrnul(s: ConstPtr, c: CInt): MutPtr =
-    MutPtr(wasmLibcUnixLinuxlikeStrchrnul(unixLinuxlikeNapiAddon, s.rawAddress.toString(), c).toLong())
+    MutPtr(wasmLibcUnixLinuxlikeStrchrnul(unixLinuxlikeNapiAddon, s.rawAddress.toString(), c.toInt()).toLong())
 
 public actual fun strftime(s: MutPtr, max: SizeT, format: ConstPtr, tm: ConstPtr): SizeT =
-    wasmLibcUnixLinuxlikeStrftime(unixLinuxlikeNapiAddon, s.rawAddress.toString(), max.toLong().toString(), format.rawAddress.toString(), tm.rawAddress.toString()).toULong()
+    wasmLibcUnixLinuxlikeStrftime(unixLinuxlikeNapiAddon, s.rawAddress.toString(), max.toLong().toString(), format.rawAddress.toString(), tm.rawAddress.toString()).toULong().toUsize()
 
 public actual fun strftimeL(s: MutPtr, max: SizeT, format: ConstPtr, tm: ConstPtr, locale: LocaleT): SizeT =
-    wasmLibcUnixLinuxlikeStrftimeL(unixLinuxlikeNapiAddon, s.rawAddress.toString(), max.toLong().toString(), format.rawAddress.toString(), tm.rawAddress.toString(), locale.rawAddress.toString()).toULong()
+    wasmLibcUnixLinuxlikeStrftimeL(unixLinuxlikeNapiAddon, s.rawAddress.toString(), max.toLong().toString(), format.rawAddress.toString(), tm.rawAddress.toString(), locale.rawAddress.toString()).toULong().toUsize()
 
 public actual fun strptime(s: ConstPtr, format: ConstPtr, tm: MutPtr): MutPtr =
     MutPtr(wasmLibcUnixLinuxlikeStrptime(unixLinuxlikeNapiAddon, s.rawAddress.toString(), format.rawAddress.toString(), tm.rawAddress.toString()).toLong())
 
 public actual fun mkostemp(template: MutPtr, flags: CInt): CInt =
-    wasmLibcUnixLinuxlikeMkostemp(unixLinuxlikeNapiAddon, template.rawAddress.toString(), flags)
+    wasmLibcUnixLinuxlikeMkostemp(unixLinuxlikeNapiAddon, template.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun mkostemps(template: MutPtr, suffixlen: CInt, flags: CInt): CInt =
-    wasmLibcUnixLinuxlikeMkostemps(unixLinuxlikeNapiAddon, template.rawAddress.toString(), suffixlen, flags)
+    wasmLibcUnixLinuxlikeMkostemps(unixLinuxlikeNapiAddon, template.rawAddress.toString(), suffixlen.toInt(), flags.toInt()).toCInt()
 
 public actual fun getdomainname(name: MutPtr, len: SizeT): CInt =
-    wasmLibcUnixLinuxlikeGetdomainname(unixLinuxlikeNapiAddon, name.rawAddress.toString(), len.toLong().toString())
+    wasmLibcUnixLinuxlikeGetdomainname(unixLinuxlikeNapiAddon, name.rawAddress.toString(), len.toLong().toString()).toCInt()
 
 public actual fun setdomainname(name: ConstPtr, len: SizeT): CInt =
-    wasmLibcUnixLinuxlikeSetdomainname(unixLinuxlikeNapiAddon, name.rawAddress.toString(), len.toLong().toString())
+    wasmLibcUnixLinuxlikeSetdomainname(unixLinuxlikeNapiAddon, name.rawAddress.toString(), len.toLong().toString()).toCInt()
 
 public actual fun ifNameindex(): MutPtr =
     MutPtr(wasmLibcUnixLinuxlikeIfNameindex(unixLinuxlikeNapiAddon).toLong())
@@ -479,82 +482,82 @@ public actual fun ifFreenameindex(ptr: MutPtr) {
 }
 
 public actual fun getpwnamR(name: ConstPtr, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeGetpwnamR(unixLinuxlikeNapiAddon, name.rawAddress.toString(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    wasmLibcUnixLinuxlikeGetpwnamR(unixLinuxlikeNapiAddon, name.rawAddress.toString(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeGetpwuidR(unixLinuxlikeNapiAddon, uid.toInt(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    wasmLibcUnixLinuxlikeGetpwuidR(unixLinuxlikeNapiAddon, uid.toInt(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun fstatfs64(fd: CInt, buf: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeFstatfs64(unixLinuxlikeNapiAddon, fd, buf.rawAddress.toString())
+    wasmLibcUnixLinuxlikeFstatfs64(unixLinuxlikeNapiAddon, fd.toInt(), buf.rawAddress.toString()).toCInt()
 
 public actual fun statvfs64(path: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeStatvfs64(unixLinuxlikeNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString())
+    wasmLibcUnixLinuxlikeStatvfs64(unixLinuxlikeNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString()).toCInt()
 
 public actual fun fstatvfs64(fd: CInt, buf: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeFstatvfs64(unixLinuxlikeNapiAddon, fd, buf.rawAddress.toString())
+    wasmLibcUnixLinuxlikeFstatvfs64(unixLinuxlikeNapiAddon, fd.toInt(), buf.rawAddress.toString()).toCInt()
 
 public actual fun statfs64(path: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeStatfs64(unixLinuxlikeNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString())
+    wasmLibcUnixLinuxlikeStatfs64(unixLinuxlikeNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString()).toCInt()
 
 public actual fun creat64(path: ConstPtr, mode: ModeT): CInt =
-    wasmLibcUnixLinuxlikeCreat64(unixLinuxlikeNapiAddon, path.rawAddress.toString(), mode.toInt())
+    wasmLibcUnixLinuxlikeCreat64(unixLinuxlikeNapiAddon, path.rawAddress.toString(), mode.toInt()).toCInt()
 
 public actual fun fstat64(fildes: CInt, buf: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeFstat64(unixLinuxlikeNapiAddon, fildes, buf.rawAddress.toString())
+    wasmLibcUnixLinuxlikeFstat64(unixLinuxlikeNapiAddon, fildes.toInt(), buf.rawAddress.toString()).toCInt()
 
 public actual fun fstatat64(dirfd: CInt, pathname: ConstPtr, buf: MutPtr, flags: CInt): CInt =
-    wasmLibcUnixLinuxlikeFstatat64(unixLinuxlikeNapiAddon, dirfd, pathname.rawAddress.toString(), buf.rawAddress.toString(), flags)
+    wasmLibcUnixLinuxlikeFstatat64(unixLinuxlikeNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), buf.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun ftruncate64(fd: CInt, length: Off64T): CInt =
-    wasmLibcUnixLinuxlikeFtruncate64(unixLinuxlikeNapiAddon, fd, length.toString())
+    wasmLibcUnixLinuxlikeFtruncate64(unixLinuxlikeNapiAddon, fd.toInt(), length.toString()).toCInt()
 
 public actual fun lseek64(fd: CInt, offset: Off64T, whence: CInt): Off64T =
-    wasmLibcUnixLinuxlikeLseek64(unixLinuxlikeNapiAddon, fd, offset.toString(), whence).toLong()
+    wasmLibcUnixLinuxlikeLseek64(unixLinuxlikeNapiAddon, fd.toInt(), offset.toString(), whence.toInt()).toLong()
 
 public actual fun lstat64(path: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeLstat64(unixLinuxlikeNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString())
+    wasmLibcUnixLinuxlikeLstat64(unixLinuxlikeNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString()).toCInt()
 
 public actual fun mmap64(addr: MutPtr, len: SizeT, prot: CInt, flags: CInt, fd: CInt, offset: Off64T): MutPtr =
-    MutPtr(wasmLibcUnixLinuxlikeMmap64(unixLinuxlikeNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot, flags, fd, offset.toString()).toLong())
+    MutPtr(wasmLibcUnixLinuxlikeMmap64(unixLinuxlikeNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot.toInt(), flags.toInt(), fd.toInt(), offset.toString()).toLong())
 
 public actual fun open64(path: ConstPtr, oflag: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcUnixLinuxlikeOpen64(unixLinuxlikeNapiAddon, path.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcUnixLinuxlikeOpen64(unixLinuxlikeNapiAddon, path.rawAddress.toString(), oflag.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun openat64(fd: CInt, path: ConstPtr, oflag: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcUnixLinuxlikeOpenat64(unixLinuxlikeNapiAddon, fd, path.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcUnixLinuxlikeOpenat64(unixLinuxlikeNapiAddon, fd.toInt(), path.rawAddress.toString(), oflag.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun posixFadvise64(fd: CInt, offset: Off64T, len: Off64T, advise: CInt): CInt =
-    wasmLibcUnixLinuxlikePosixFadvise64(unixLinuxlikeNapiAddon, fd, offset.toString(), len.toString(), advise)
+    wasmLibcUnixLinuxlikePosixFadvise64(unixLinuxlikeNapiAddon, fd.toInt(), offset.toString(), len.toString(), advise.toInt()).toCInt()
 
 public actual fun pread64(fd: CInt, buf: MutPtr, count: SizeT, offset: Off64T): SsizeT =
-    wasmLibcUnixLinuxlikePread64(unixLinuxlikeNapiAddon, fd, buf.rawAddress.toString(), count.toLong().toString(), offset.toString()).toLong()
+    wasmLibcUnixLinuxlikePread64(unixLinuxlikeNapiAddon, fd.toInt(), buf.rawAddress.toString(), count.toLong().toString(), offset.toString()).toLong().toIsize()
 
 public actual fun pwrite64(fd: CInt, buf: ConstPtr, count: SizeT, offset: Off64T): SsizeT =
-    wasmLibcUnixLinuxlikePwrite64(unixLinuxlikeNapiAddon, fd, buf.rawAddress.toString(), count.toLong().toString(), offset.toString()).toLong()
+    wasmLibcUnixLinuxlikePwrite64(unixLinuxlikeNapiAddon, fd.toInt(), buf.rawAddress.toString(), count.toLong().toString(), offset.toString()).toLong().toIsize()
 
 public actual fun readdir64(dirp: MutPtr): MutPtr =
     MutPtr(wasmLibcUnixLinuxlikeReaddir64(unixLinuxlikeNapiAddon, dirp.rawAddress.toString()).toLong())
 
 public actual fun readdir64R(dirp: MutPtr, entry: MutPtr, result: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeReaddir64R(unixLinuxlikeNapiAddon, dirp.rawAddress.toString(), entry.rawAddress.toString(), result.rawAddress.toString())
+    wasmLibcUnixLinuxlikeReaddir64R(unixLinuxlikeNapiAddon, dirp.rawAddress.toString(), entry.rawAddress.toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun stat64(path: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeStat64(unixLinuxlikeNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString())
+    wasmLibcUnixLinuxlikeStat64(unixLinuxlikeNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString()).toCInt()
 
 public actual fun truncate64(path: ConstPtr, length: Off64T): CInt =
-    wasmLibcUnixLinuxlikeTruncate64(unixLinuxlikeNapiAddon, path.rawAddress.toString(), length.toString())
+    wasmLibcUnixLinuxlikeTruncate64(unixLinuxlikeNapiAddon, path.rawAddress.toString(), length.toString()).toCInt()
 
 public actual fun preadv64(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: Off64T): SsizeT =
-    wasmLibcUnixLinuxlikePreadv64(unixLinuxlikeNapiAddon, fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong()
+    wasmLibcUnixLinuxlikePreadv64(unixLinuxlikeNapiAddon, fd.toInt(), iov.rawAddress.toString(), iovcnt.toInt(), offset.toString()).toLong().toIsize()
 
 public actual fun pwritev64(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: Off64T): SsizeT =
-    wasmLibcUnixLinuxlikePwritev64(unixLinuxlikeNapiAddon, fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong()
+    wasmLibcUnixLinuxlikePwritev64(unixLinuxlikeNapiAddon, fd.toInt(), iov.rawAddress.toString(), iovcnt.toInt(), offset.toString()).toLong().toIsize()
 
 public actual fun forkpty(amaster: MutPtr, name: MutPtr, termp: ConstPtr, winp: ConstPtr): PidT =
     wasmLibcUnixLinuxlikeForkpty(unixLinuxlikeNapiAddon, amaster.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString())
 
 public actual fun openpty(amaster: MutPtr, aslave: MutPtr, name: MutPtr, termp: ConstPtr, winp: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeOpenpty(unixLinuxlikeNapiAddon, amaster.rawAddress.toString(), aslave.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString())
+    wasmLibcUnixLinuxlikeOpenpty(unixLinuxlikeNapiAddon, amaster.rawAddress.toString(), aslave.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString()).toCInt()
 
 public actual fun statx(dirfd: CInt, pathname: ConstPtr, flags: CInt, mask: CUint, statxbuf: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeStatx(unixLinuxlikeNapiAddon, dirfd, pathname.rawAddress.toString(), flags, mask.toInt(), statxbuf.rawAddress.toString())
+    wasmLibcUnixLinuxlikeStatx(unixLinuxlikeNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), flags.toInt(), mask.toInt(), statxbuf.rawAddress.toString()).toCInt()

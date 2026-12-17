@@ -9,6 +9,9 @@ import io.github.kotlinmania.libc.CLonglong
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.rustlang.core.U128
+import io.github.kotlinmania.rustlang.core.Usize
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
 import io.github.kotlinmania.rustlang.core.mem.FieldSpec
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
@@ -16,6 +19,7 @@ import io.github.kotlinmania.rustlang.core.mem.ReprKind
 import io.github.kotlinmania.rustlang.core.mem.StructLayout
 import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
+import io.github.kotlinmania.rustlang.core.toUsize
 
 public typealias ClockT = Int
 
@@ -35,9 +39,9 @@ public open class Gpregs(
     public var gpSpsr: UInt,
     public var gpPad: CInt,
 ) {
-    public open fun clone(): Gpregs = Gpregs(gpX, gpLr, gpSp, gpElr, gpSpsr, gpPad)
+    public open fun clone(): Gpregs = Gpregs(gpX.copyOf(), gpLr, gpSp, gpElr, gpSpsr, gpPad)
 
-    override fun toString(): String = "Gpregs(gpX=$gpX, gpLr=$gpLr, gpSp=$gpSp, gpElr=$gpElr, gpSpsr=$gpSpsr, gpPad=$gpPad)"
+    override fun toString(): String = "gpregs { gp_x: ${gpX.asList()}, gp_lr: $gpLr, gp_sp: $gpSp, gp_elr: $gpElr, gp_spsr: $gpSpsr, gp_pad: $gpPad }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Gpregs> =
@@ -62,7 +66,7 @@ public open class Gpregs(
                         (PrimitiveLayouts.I64).readNative(addr + 248L),
                         (PrimitiveLayouts.I64).readNative(addr + 256L),
                         (PrimitiveLayouts.U32).readNative(addr + 264L),
-                        (PrimitiveLayouts.I32).readNative(addr + 268L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 268L),
                     )
                 },
                 { addr, value ->
@@ -71,7 +75,7 @@ public open class Gpregs(
                     (PrimitiveLayouts.I64).writeNative(addr + 248L, value.gpSp)
                     (PrimitiveLayouts.I64).writeNative(addr + 256L, value.gpElr)
                     (PrimitiveLayouts.U32).writeNative(addr + 264L, value.gpSpsr)
-                    (PrimitiveLayouts.I32).writeNative(addr + 268L, value.gpPad)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 268L, value.gpPad)
                 },
             )
 
@@ -88,7 +92,7 @@ public open class Fpregs(
 ) {
     public open fun clone(): Fpregs = Fpregs(fpQ, fpSr, fpCr, fpFlags, fpPad)
 
-    override fun toString(): String = "Fpregs(fpQ=$fpQ, fpSr=$fpSr, fpCr=$fpCr, fpFlags=$fpFlags, fpPad=$fpPad)"
+    override fun toString(): String = "fpregs { fp_q: $fpQ, fp_sr: $fpSr, fp_cr: $fpCr, fp_flags: $fpFlags, fp_pad: $fpPad }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Fpregs> =
@@ -110,16 +114,16 @@ public open class Fpregs(
                         (PrimitiveLayouts.U128).readNative(addr),
                         (PrimitiveLayouts.U32).readNative(addr + 16L),
                         (PrimitiveLayouts.U32).readNative(addr + 20L),
-                        (PrimitiveLayouts.I32).readNative(addr + 24L),
-                        (PrimitiveLayouts.I32).readNative(addr + 28L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 24L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 28L),
                     )
                 },
                 { addr, value ->
                     (PrimitiveLayouts.U128).writeNative(addr, value.fpQ)
                     (PrimitiveLayouts.U32).writeNative(addr + 16L, value.fpSr)
                     (PrimitiveLayouts.U32).writeNative(addr + 20L, value.fpCr)
-                    (PrimitiveLayouts.I32).writeNative(addr + 24L, value.fpFlags)
-                    (PrimitiveLayouts.I32).writeNative(addr + 28L, value.fpPad)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 24L, value.fpFlags)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 28L, value.fpPad)
                 },
             )
 
@@ -134,9 +138,9 @@ public open class McontextT(
     public var mcPad: CInt,
     public var mcSpare: ULongArray,
 ) {
-    public open fun clone(): McontextT = McontextT(mcGpregs, mcFpregs, mcFlags, mcPad, mcSpare)
+    public open fun clone(): McontextT = McontextT(mcGpregs, mcFpregs, mcFlags, mcPad, mcSpare.copyOf())
 
-    override fun toString(): String = "McontextT(mcGpregs=$mcGpregs, mcFpregs=$mcFpregs, mcFlags=$mcFlags, mcPad=$mcPad, mcSpare=$mcSpare)"
+    override fun toString(): String = "mcontext_t { mc_gpregs: $mcGpregs, mc_fpregs: $mcFpregs, mc_flags: $mcFlags, mc_pad: $mcPad, mc_spare: ${mcSpare.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<McontextT> =
@@ -157,16 +161,16 @@ public open class McontextT(
                     McontextT(
                         (Gpregs.typeLayout()).readNative(addr),
                         (Fpregs.typeLayout()).readNative(addr + 272L),
-                        (PrimitiveLayouts.I32).readNative(addr + 304L),
-                        (PrimitiveLayouts.I32).readNative(addr + 308L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 304L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 308L),
                         (PrimitiveArrayLayouts.uLongArray(8)).readNative(addr + 312L),
                     )
                 },
                 { addr, value ->
                     (Gpregs.typeLayout()).writeNative(addr, value.mcGpregs)
                     (Fpregs.typeLayout()).writeNative(addr + 272L, value.mcFpregs)
-                    (PrimitiveLayouts.I32).writeNative(addr + 304L, value.mcFlags)
-                    (PrimitiveLayouts.I32).writeNative(addr + 308L, value.mcPad)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 304L, value.mcFlags)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 308L, value.mcPad)
                     (PrimitiveArrayLayouts.uLongArray(8)).writeNative(addr + 312L, value.mcSpare)
                 },
             )
@@ -175,15 +179,15 @@ public open class McontextT(
     }
 }
 
-public val BIOCSRTIMEOUT: CUlong = 0x8010426duL
+public val BIOCSRTIMEOUT: CUlong = 0x8010426du.toCUlong()
 
-public val BIOCGRTIMEOUT: CUlong = 0x4010426euL
+public val BIOCGRTIMEOUT: CUlong = 0x4010426eu.toCUlong()
 
-public val MAP_32BIT: CInt = 0x00080000
+public val MAP_32BIT: CInt = 0x00080000.toCInt()
 
-public val MINSIGSTKSZ: SizeT = 4096uL
+public val MINSIGSTKSZ: SizeT = 4096u.toUsize()
 
 // 1024 * 4
-public val TIOCTIMESTAMP: CUlong = 0x40107459uL
+public val TIOCTIMESTAMP: CUlong = 0x40107459u.toCUlong()
 
-public val ALIGNBYTES: Int = sizeOf<CLonglong>(typeLayoutT = PrimitiveLayouts.I64) - 1
+public val ALIGNBYTES: Usize = sizeOf<CLonglong>(typeLayoutT = PrimitiveLayouts.C_LONGLONG) - 1u

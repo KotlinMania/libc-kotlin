@@ -7,6 +7,7 @@ import io.github.kotlinmania.libc.CLonglong
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 public typealias WcharT = Int
@@ -37,9 +38,9 @@ public typealias OffT = CLonglong
 
 public typealias PthreadT = MutPtr
 
-// Must be Int due to library/std/sysCommon/threadLocal.rs,
+// Must be Usize due to library/std/sysCommon/threadLocal.rs,
 // should technically be *mut cVoid
-public typealias PthreadKeyT = ULong
+public typealias PthreadKeyT = Usize
 
 public typealias RlimT = CUlonglong
 

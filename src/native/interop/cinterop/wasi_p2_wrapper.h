@@ -10,7 +10,7 @@ extern "C" {
 #endif
 
 typedef struct km_c_InAddr {
-    uint32_t sAddr;
+    unsigned int sAddr;
 } km_c_InAddr_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_InAddr_t) == 4, "km_c_InAddr_t size mismatch");
@@ -18,11 +18,11 @@ _Static_assert(offsetof(km_c_InAddr_t, sAddr) == 0, "km_c_InAddr_t.sAddr offset 
 #endif
 
 typedef struct km_c_Addrinfo {
-    int32_t aiFlags;
-    int32_t aiFamily;
-    int32_t aiSocktype;
-    int32_t aiProtocol;
-    uint32_t aiAddrlen;
+    int aiFlags;
+    int aiFamily;
+    int aiSocktype;
+    int aiProtocol;
+    unsigned int aiAddrlen;
     void* aiAddr;
     void* aiCanonname;
     void* aiNext;
@@ -40,8 +40,8 @@ _Static_assert(offsetof(km_c_Addrinfo_t, aiNext) == 40, "km_c_Addrinfo_t.aiNext 
 #endif
 
 typedef struct km_c_Linger {
-    int32_t lOnoff;
-    int32_t lLinger;
+    int lOnoff;
+    int lLinger;
 } km_c_Linger_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_Linger_t) == 8, "km_c_Linger_t size mismatch");

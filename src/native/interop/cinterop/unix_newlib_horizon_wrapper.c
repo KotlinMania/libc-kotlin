@@ -296,7 +296,7 @@ int32_t libcUnixNewlibHorizonPthreadGetprocessoridNp(void) {
 }
 
 int64_t libcUnixNewlibHorizonGetrandom(void* buf, uint64_t buflen, uint32_t flags) {
-    typedef int64_t (*km_fn_t)(void*, uint64_t, uint32_t);
+    typedef ptrdiff_t (*km_fn_t)(void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -324,7 +324,7 @@ int64_t libcUnixNewlibHorizonGetrandom(void* buf, uint64_t buflen, uint32_t flag
 }
 
 int64_t libcUnixNewlibHorizonGethostid(void) {
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

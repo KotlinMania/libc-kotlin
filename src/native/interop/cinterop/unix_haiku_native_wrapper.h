@@ -9,20 +9,6 @@
 extern "C" {
 #endif
 
-typedef struct km_c_PortMessageInfo {
-    uint64_t size;
-    uint32_t sender;
-    uint32_t senderGroup;
-    int32_t senderTeam;
-} km_c_PortMessageInfo_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_PortMessageInfo_t) == 24, "km_c_PortMessageInfo_t size mismatch");
-_Static_assert(offsetof(km_c_PortMessageInfo_t, size) == 0, "km_c_PortMessageInfo_t.size offset mismatch");
-_Static_assert(offsetof(km_c_PortMessageInfo_t, sender) == 8, "km_c_PortMessageInfo_t.sender offset mismatch");
-_Static_assert(offsetof(km_c_PortMessageInfo_t, senderGroup) == 12, "km_c_PortMessageInfo_t.senderGroup offset mismatch");
-_Static_assert(offsetof(km_c_PortMessageInfo_t, senderTeam) == 16, "km_c_PortMessageInfo_t.senderTeam offset mismatch");
-#endif
-
 typedef struct km_c_TeamUsageInfo {
     int64_t userTime;
     int64_t kernelTime;
@@ -58,7 +44,7 @@ _Static_assert(offsetof(km_c_ObjectWaitInfo_t, events) == 6, "km_c_ObjectWaitInf
 #endif
 
 typedef struct km_c_CpuTopologyRootInfo {
-    int32_t platform;
+    int platform;
 } km_c_CpuTopologyRootInfo_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_CpuTopologyRootInfo_t) == 4, "km_c_CpuTopologyRootInfo_t size mismatch");
@@ -66,7 +52,7 @@ _Static_assert(offsetof(km_c_CpuTopologyRootInfo_t, platform) == 0, "km_c_CpuTop
 #endif
 
 typedef struct km_c_CpuTopologyPackageInfo {
-    int32_t vendor;
+    int vendor;
     uint32_t cacheLineSize;
 } km_c_CpuTopologyPackageInfo_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L

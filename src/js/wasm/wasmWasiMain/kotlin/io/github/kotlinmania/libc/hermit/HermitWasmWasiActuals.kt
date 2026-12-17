@@ -3,33 +3,37 @@
 package io.github.kotlinmania.libc.hermit
 
 import io.github.kotlinmania.libc.*
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
+// The C wrapper is import module libc, over this module's linear memory.
 @kotlin.wasm.WasmImport("libc", "libcHermitAlloc")
 private external fun wasiLibcHermitAlloc(p0: Long, p1: Long): Int
 
-public actual fun alloc(size: ULong, align: ULong): MutPtr =
+public actual fun alloc(size: Usize, align: Usize): MutPtr =
     MutPtr(wasiLibcHermitAlloc(size.toLong(), align.toLong()).toUInt().toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcHermitAllocZeroed")
 private external fun wasiLibcHermitAllocZeroed(p0: Long, p1: Long): Int
 
-public actual fun allocZeroed(size: ULong, align: ULong): MutPtr =
+public actual fun allocZeroed(size: Usize, align: Usize): MutPtr =
     MutPtr(wasiLibcHermitAllocZeroed(size.toLong(), align.toLong()).toUInt().toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcHermitRealloc")
 private external fun wasiLibcHermitRealloc(p0: Int, p1: Long, p2: Long, p3: Long): Int
 
-public actual fun realloc(ptr: MutPtr, size: ULong, align: ULong, newSize: ULong): MutPtr =
+public actual fun realloc(ptr: MutPtr, size: Usize, align: Usize, newSize: Usize): MutPtr =
     MutPtr(wasiLibcHermitRealloc(ptr.rawAddress.toInt(), size.toLong(), align.toLong(), newSize.toLong()).toUInt().toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcHermitDealloc")
 private external fun wasiLibcHermitDealloc(p0: Int, p1: Long, p2: Long)
 
-public actual fun dealloc(ptr: MutPtr, size: ULong, align: ULong) {
+public actual fun dealloc(ptr: MutPtr, size: Usize, align: Usize) {
     wasiLibcHermitDealloc(ptr.rawAddress.toInt(), size.toLong(), align.toLong())
 }
 
@@ -70,8 +74,8 @@ public actual fun nanosleep(req: ConstPtr): Int =
 @kotlin.wasm.WasmImport("libc", "libcHermitAvailableParallelism")
 private external fun wasiLibcHermitAvailableParallelism(): Long
 
-public actual fun availableParallelism(): ULong =
-    wasiLibcHermitAvailableParallelism().toULong()
+public actual fun availableParallelism(): Usize =
+    wasiLibcHermitAvailableParallelism().toULong().toUsize()
 
 @kotlin.wasm.WasmImport("libc", "libcHermitFutexWait")
 private external fun wasiLibcHermitFutexWait(p0: Int, p1: Int, p2: Int, p3: Int): Int
@@ -130,26 +134,26 @@ public actual fun rmdir(path: ConstPtr): Int =
 @kotlin.wasm.WasmImport("libc", "libcHermitRead")
 private external fun wasiLibcHermitRead(p0: Int, p1: Int, p2: Long): Long
 
-public actual fun read(fd: Int, buf: MutPtr, len: ULong): Long =
-    wasiLibcHermitRead(fd, buf.rawAddress.toInt(), len.toLong())
+public actual fun read(fd: Int, buf: MutPtr, len: Usize): Isize =
+    wasiLibcHermitRead(fd, buf.rawAddress.toInt(), len.toLong()).toIsize()
 
 @kotlin.wasm.WasmImport("libc", "libcHermitWrite")
 private external fun wasiLibcHermitWrite(p0: Int, p1: Int, p2: Long): Long
 
-public actual fun write(fd: Int, buf: ConstPtr, len: ULong): Long =
-    wasiLibcHermitWrite(fd, buf.rawAddress.toInt(), len.toLong())
+public actual fun write(fd: Int, buf: ConstPtr, len: Usize): Isize =
+    wasiLibcHermitWrite(fd, buf.rawAddress.toInt(), len.toLong()).toIsize()
 
 @kotlin.wasm.WasmImport("libc", "libcHermitReadv")
 private external fun wasiLibcHermitReadv(p0: Int, p1: Int, p2: Long): Long
 
-public actual fun readv(fd: Int, iov: ConstPtr, iovcnt: ULong): Long =
-    wasiLibcHermitReadv(fd, iov.rawAddress.toInt(), iovcnt.toLong())
+public actual fun readv(fd: Int, iov: ConstPtr, iovcnt: Usize): Isize =
+    wasiLibcHermitReadv(fd, iov.rawAddress.toInt(), iovcnt.toLong()).toIsize()
 
 @kotlin.wasm.WasmImport("libc", "libcHermitWritev")
 private external fun wasiLibcHermitWritev(p0: Int, p1: Int, p2: Long): Long
 
-public actual fun writev(fd: Int, iov: ConstPtr, iovcnt: ULong): Long =
-    wasiLibcHermitWritev(fd, iov.rawAddress.toInt(), iovcnt.toLong())
+public actual fun writev(fd: Int, iov: ConstPtr, iovcnt: Usize): Isize =
+    wasiLibcHermitWritev(fd, iov.rawAddress.toInt(), iovcnt.toLong()).toIsize()
 
 @kotlin.wasm.WasmImport("libc", "libcHermitClose")
 private external fun wasiLibcHermitClose(p0: Int): Int
@@ -172,8 +176,8 @@ public actual fun fcntl(fd: Int, cmd: Int, arg: Int): Int =
 @kotlin.wasm.WasmImport("libc", "libcHermitGetdents64")
 private external fun wasiLibcHermitGetdents64(p0: Int, p1: Int, p2: Long): Long
 
-public actual fun getdents64(fd: Int, dirp: MutPtr, count: ULong): Long =
-    wasiLibcHermitGetdents64(fd, dirp.rawAddress.toInt(), count.toLong())
+public actual fun getdents64(fd: Int, dirp: MutPtr, count: Usize): Isize =
+    wasiLibcHermitGetdents64(fd, dirp.rawAddress.toInt(), count.toLong()).toIsize()
 
 @kotlin.wasm.WasmImport("libc", "libcHermitGetaddrinfo")
 private external fun wasiLibcHermitGetaddrinfo(p0: Int, p1: Int, p2: Int, p3: Int): Int
@@ -221,26 +225,26 @@ public actual fun connect(sockfd: Int, addr: ConstPtr, addrlen: SocklenT): Int =
 @kotlin.wasm.WasmImport("libc", "libcHermitRecv")
 private external fun wasiLibcHermitRecv(p0: Int, p1: Int, p2: Long, p3: Int): Long
 
-public actual fun recv(sockfd: Int, buf: MutPtr, len: ULong, flags: Int): Long =
-    wasiLibcHermitRecv(sockfd, buf.rawAddress.toInt(), len.toLong(), flags)
+public actual fun recv(sockfd: Int, buf: MutPtr, len: Usize, flags: Int): Isize =
+    wasiLibcHermitRecv(sockfd, buf.rawAddress.toInt(), len.toLong(), flags).toIsize()
 
 @kotlin.wasm.WasmImport("libc", "libcHermitRecvfrom")
 private external fun wasiLibcHermitRecvfrom(p0: Int, p1: Int, p2: Long, p3: Int, p4: Int, p5: Int): Long
 
-public actual fun recvfrom(sockfd: Int, buf: MutPtr, len: ULong, flags: Int, addr: MutPtr, addrlen: MutPtr): Long =
-    wasiLibcHermitRecvfrom(sockfd, buf.rawAddress.toInt(), len.toLong(), flags, addr.rawAddress.toInt(), addrlen.rawAddress.toInt())
+public actual fun recvfrom(sockfd: Int, buf: MutPtr, len: Usize, flags: Int, addr: MutPtr, addrlen: MutPtr): Isize =
+    wasiLibcHermitRecvfrom(sockfd, buf.rawAddress.toInt(), len.toLong(), flags, addr.rawAddress.toInt(), addrlen.rawAddress.toInt()).toIsize()
 
 @kotlin.wasm.WasmImport("libc", "libcHermitSend")
 private external fun wasiLibcHermitSend(p0: Int, p1: Int, p2: Long, p3: Int): Long
 
-public actual fun send(sockfd: Int, buf: ConstPtr, len: ULong, flags: Int): Long =
-    wasiLibcHermitSend(sockfd, buf.rawAddress.toInt(), len.toLong(), flags)
+public actual fun send(sockfd: Int, buf: ConstPtr, len: Usize, flags: Int): Isize =
+    wasiLibcHermitSend(sockfd, buf.rawAddress.toInt(), len.toLong(), flags).toIsize()
 
 @kotlin.wasm.WasmImport("libc", "libcHermitSendto")
 private external fun wasiLibcHermitSendto(p0: Int, p1: Int, p2: Long, p3: Int, p4: Int, p5: Int): Long
 
-public actual fun sendto(sockfd: Int, buf: ConstPtr, len: ULong, flags: Int, to: ConstPtr, tolen: SocklenT): Long =
-    wasiLibcHermitSendto(sockfd, buf.rawAddress.toInt(), len.toLong(), flags, to.rawAddress.toInt(), tolen.toInt())
+public actual fun sendto(sockfd: Int, buf: ConstPtr, len: Usize, flags: Int, to: ConstPtr, tolen: SocklenT): Isize =
+    wasiLibcHermitSendto(sockfd, buf.rawAddress.toInt(), len.toLong(), flags, to.rawAddress.toInt(), tolen.toInt()).toIsize()
 
 @kotlin.wasm.WasmImport("libc", "libcHermitGetpeername")
 private external fun wasiLibcHermitGetpeername(p0: Int, p1: Int, p2: Int): Int

@@ -19,12 +19,18 @@ import io.github.kotlinmania.libc.unix.bsd.PthreadT
 import io.github.kotlinmania.libc.unix.bsd.SocklenT
 import io.github.kotlinmania.libc.unix.bsd.apple.b64.aarch64.BooleanT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLonglong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
 import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
-@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
+@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} try { var nested = req('@kotlinmania/libc-native-bindings/node-libc/index.js'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = nested; return nested; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
 private external fun loadUnixBsdAppleNapiAddon(): JsAny?
 
 private val unixBsdAppleNapiAddon: JsAny? = loadUnixBsdAppleNapiAddon()
@@ -822,71 +828,71 @@ private external fun wasmLibcUnixBsdAppleIconv(addon: JsAny?, p0: String, p1: St
 private external fun wasmLibcUnixBsdAppleIconvClose(addon: JsAny?, p0: String): Int
 
 public actual var MACH_TASK_SELF: MachPortT
-    get() = wasmLibcUnixBsdAppleGetMACHTASKSELF(unixBsdAppleNapiAddon).toUInt()
+    get() = wasmLibcUnixBsdAppleGetMACHTASKSELF(unixBsdAppleNapiAddon).toCUint()
     set(value) {
         wasmLibcUnixBsdAppleSetMACHTASKSELF(unixBsdAppleNapiAddon, value.toInt())
     }
 
 public actual val VM_PAGE_SIZE: VmSizeT
-    get() = wasmLibcUnixBsdAppleGetVMPAGESIZE(unixBsdAppleNapiAddon).toULong()
+    get() = wasmLibcUnixBsdAppleGetVMPAGESIZE(unixBsdAppleNapiAddon).toULong().toUsize()
 
 public actual fun setgrent() {
     wasmLibcUnixBsdAppleSetgrent(unixBsdAppleNapiAddon)
 }
 
 public actual fun daemon(nochdir: CInt, noclose: CInt): CInt =
-    wasmLibcUnixBsdAppleDaemon(unixBsdAppleNapiAddon, nochdir, noclose)
+    wasmLibcUnixBsdAppleDaemon(unixBsdAppleNapiAddon, nochdir.toInt(), noclose.toInt()).toCInt()
 
 public actual fun semDestroy(sem: MutPtr): CInt =
-    wasmLibcUnixBsdAppleSemDestroy(unixBsdAppleNapiAddon, sem.rawAddress.toString())
+    wasmLibcUnixBsdAppleSemDestroy(unixBsdAppleNapiAddon, sem.rawAddress.toString()).toCInt()
 
 public actual fun semInit(sem: MutPtr, pshared: CInt, value: CUint): CInt =
-    wasmLibcUnixBsdAppleSemInit(unixBsdAppleNapiAddon, sem.rawAddress.toString(), pshared, value.toInt())
+    wasmLibcUnixBsdAppleSemInit(unixBsdAppleNapiAddon, sem.rawAddress.toString(), pshared.toInt(), value.toInt()).toCInt()
 
 public actual fun aioRead(aiocbp: MutPtr): CInt =
-    wasmLibcUnixBsdAppleAioRead(unixBsdAppleNapiAddon, aiocbp.rawAddress.toString())
+    wasmLibcUnixBsdAppleAioRead(unixBsdAppleNapiAddon, aiocbp.rawAddress.toString()).toCInt()
 
 public actual fun aioWrite(aiocbp: MutPtr): CInt =
-    wasmLibcUnixBsdAppleAioWrite(unixBsdAppleNapiAddon, aiocbp.rawAddress.toString())
+    wasmLibcUnixBsdAppleAioWrite(unixBsdAppleNapiAddon, aiocbp.rawAddress.toString()).toCInt()
 
 public actual fun aioFsync(op: CInt, aiocbp: MutPtr): CInt =
-    wasmLibcUnixBsdAppleAioFsync(unixBsdAppleNapiAddon, op, aiocbp.rawAddress.toString())
+    wasmLibcUnixBsdAppleAioFsync(unixBsdAppleNapiAddon, op.toInt(), aiocbp.rawAddress.toString()).toCInt()
 
 public actual fun aioError(aiocbp: ConstPtr): CInt =
-    wasmLibcUnixBsdAppleAioError(unixBsdAppleNapiAddon, aiocbp.rawAddress.toString())
+    wasmLibcUnixBsdAppleAioError(unixBsdAppleNapiAddon, aiocbp.rawAddress.toString()).toCInt()
 
 public actual fun aioReturn(aiocbp: MutPtr): SsizeT =
-    wasmLibcUnixBsdAppleAioReturn(unixBsdAppleNapiAddon, aiocbp.rawAddress.toString()).toLong()
+    wasmLibcUnixBsdAppleAioReturn(unixBsdAppleNapiAddon, aiocbp.rawAddress.toString()).toLong().toIsize()
 
 public actual fun aioSuspend(aiocbList: ConstPtr, nitems: CInt, timeout: ConstPtr): CInt =
-    wasmLibcUnixBsdAppleAioSuspend(unixBsdAppleNapiAddon, aiocbList.rawAddress.toString(), nitems, timeout.rawAddress.toString())
+    wasmLibcUnixBsdAppleAioSuspend(unixBsdAppleNapiAddon, aiocbList.rawAddress.toString(), nitems.toInt(), timeout.rawAddress.toString()).toCInt()
 
 public actual fun aioCancel(fd: CInt, aiocbp: MutPtr): CInt =
-    wasmLibcUnixBsdAppleAioCancel(unixBsdAppleNapiAddon, fd, aiocbp.rawAddress.toString())
+    wasmLibcUnixBsdAppleAioCancel(unixBsdAppleNapiAddon, fd.toInt(), aiocbp.rawAddress.toString()).toCInt()
 
 public actual fun chflags(path: ConstPtr, flags: CUint): CInt =
-    wasmLibcUnixBsdAppleChflags(unixBsdAppleNapiAddon, path.rawAddress.toString(), flags.toInt())
+    wasmLibcUnixBsdAppleChflags(unixBsdAppleNapiAddon, path.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun fchflags(fd: CInt, flags: CUint): CInt =
-    wasmLibcUnixBsdAppleFchflags(unixBsdAppleNapiAddon, fd, flags.toInt())
+    wasmLibcUnixBsdAppleFchflags(unixBsdAppleNapiAddon, fd.toInt(), flags.toInt()).toCInt()
 
 public actual fun clockGetres(clkId: ClockidT, tp: MutPtr): CInt =
-    wasmLibcUnixBsdAppleClockGetres(unixBsdAppleNapiAddon, clkId.toInt(), tp.rawAddress.toString())
+    wasmLibcUnixBsdAppleClockGetres(unixBsdAppleNapiAddon, clkId.toInt(), tp.rawAddress.toString()).toCInt()
 
 public actual fun clockGettime(clkId: ClockidT, tp: MutPtr): CInt =
-    wasmLibcUnixBsdAppleClockGettime(unixBsdAppleNapiAddon, clkId.toInt(), tp.rawAddress.toString())
+    wasmLibcUnixBsdAppleClockGettime(unixBsdAppleNapiAddon, clkId.toInt(), tp.rawAddress.toString()).toCInt()
 
 public actual fun lioListio(mode: CInt, aiocbList: ConstPtr, nitems: CInt, sevp: MutPtr): CInt =
-    wasmLibcUnixBsdAppleLioListio(unixBsdAppleNapiAddon, mode, aiocbList.rawAddress.toString(), nitems, sevp.rawAddress.toString())
+    wasmLibcUnixBsdAppleLioListio(unixBsdAppleNapiAddon, mode.toInt(), aiocbList.rawAddress.toString(), nitems.toInt(), sevp.rawAddress.toString()).toCInt()
 
 public actual fun dirfd(dirp: MutPtr): CInt =
-    wasmLibcUnixBsdAppleDirfd(unixBsdAppleNapiAddon, dirp.rawAddress.toString())
+    wasmLibcUnixBsdAppleDirfd(unixBsdAppleNapiAddon, dirp.rawAddress.toString()).toCInt()
 
 public actual fun lutimes(file: ConstPtr, times: ConstPtr): CInt =
-    wasmLibcUnixBsdAppleLutimes(unixBsdAppleNapiAddon, file.rawAddress.toString(), times.rawAddress.toString())
+    wasmLibcUnixBsdAppleLutimes(unixBsdAppleNapiAddon, file.rawAddress.toString(), times.rawAddress.toString()).toCInt()
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    wasmLibcUnixBsdAppleGettimeofday(unixBsdAppleNapiAddon, tp.rawAddress.toString(), tz.rawAddress.toString())
+    wasmLibcUnixBsdAppleGettimeofday(unixBsdAppleNapiAddon, tp.rawAddress.toString(), tz.rawAddress.toString()).toCInt()
 
 public actual fun getutxent(): MutPtr =
     MutPtr(wasmLibcUnixBsdAppleGetutxent(unixBsdAppleNapiAddon).toLong())
@@ -909,7 +915,7 @@ public actual fun endutxent() {
 }
 
 public actual fun utmpxname(file: ConstPtr): CInt =
-    wasmLibcUnixBsdAppleUtmpxname(unixBsdAppleNapiAddon, file.rawAddress.toString())
+    wasmLibcUnixBsdAppleUtmpxname(unixBsdAppleNapiAddon, file.rawAddress.toString()).toCInt()
 
 public actual fun asctime(tm: ConstPtr): MutPtr =
     MutPtr(wasmLibcUnixBsdAppleAsctime(unixBsdAppleNapiAddon, tm.rawAddress.toString()).toLong())
@@ -930,135 +936,135 @@ public actual fun ctimeR(clock: ConstPtr, result: MutPtr): MutPtr =
     MutPtr(wasmLibcUnixBsdAppleCtimeR(unixBsdAppleNapiAddon, clock.rawAddress.toString(), result.rawAddress.toString()).toLong())
 
 public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostlen: SocklenT, serv: MutPtr, servlen: SocklenT, flags: CInt): CInt =
-    wasmLibcUnixBsdAppleGetnameinfo(unixBsdAppleNapiAddon, sa.rawAddress.toString(), salen.toInt(), host.rawAddress.toString(), hostlen.toInt(), serv.rawAddress.toString(), servlen.toInt(), flags)
+    wasmLibcUnixBsdAppleGetnameinfo(unixBsdAppleNapiAddon, sa.rawAddress.toString(), salen.toInt(), host.rawAddress.toString(), hostlen.toInt(), serv.rawAddress.toString(), servlen.toInt(), flags.toInt()).toCInt()
 
 public actual fun mincore(addr: ConstPtr, len: SizeT, vec: MutPtr): CInt =
-    wasmLibcUnixBsdAppleMincore(unixBsdAppleNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), vec.rawAddress.toString())
+    wasmLibcUnixBsdAppleMincore(unixBsdAppleNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), vec.rawAddress.toString()).toCInt()
 
 public actual fun sysctlnametomib(name: ConstPtr, mibp: MutPtr, sizep: MutPtr): CInt =
-    wasmLibcUnixBsdAppleSysctlnametomib(unixBsdAppleNapiAddon, name.rawAddress.toString(), mibp.rawAddress.toString(), sizep.rawAddress.toString())
+    wasmLibcUnixBsdAppleSysctlnametomib(unixBsdAppleNapiAddon, name.rawAddress.toString(), mibp.rawAddress.toString(), sizep.rawAddress.toString()).toCInt()
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    wasmLibcUnixBsdAppleMprotect(unixBsdAppleNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot)
+    wasmLibcUnixBsdAppleMprotect(unixBsdAppleNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot.toInt()).toCInt()
 
 public actual fun semget(key: KeyT, nsems: CInt, semflg: CInt): CInt =
-    wasmLibcUnixBsdAppleSemget(unixBsdAppleNapiAddon, key, nsems, semflg)
+    wasmLibcUnixBsdAppleSemget(unixBsdAppleNapiAddon, key.toInt(), nsems.toInt(), semflg.toInt()).toCInt()
 
 public actual fun semctl(semid: CInt, semnum: CInt, cmd: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcUnixBsdAppleSemctl(unixBsdAppleNapiAddon, semid, semnum, cmd, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcUnixBsdAppleSemctl(unixBsdAppleNapiAddon, semid.toInt(), semnum.toInt(), cmd.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun semop(semid: CInt, sops: MutPtr, nsops: SizeT): CInt =
-    wasmLibcUnixBsdAppleSemop(unixBsdAppleNapiAddon, semid, sops.rawAddress.toString(), nsops.toLong().toString())
+    wasmLibcUnixBsdAppleSemop(unixBsdAppleNapiAddon, semid.toInt(), sops.rawAddress.toString(), nsops.toLong().toString()).toCInt()
 
 public actual fun shmOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcUnixBsdAppleShmOpen(unixBsdAppleNapiAddon, name.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcUnixBsdAppleShmOpen(unixBsdAppleNapiAddon, name.rawAddress.toString(), oflag.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun ftok(pathname: ConstPtr, projId: CInt): KeyT =
-    wasmLibcUnixBsdAppleFtok(unixBsdAppleNapiAddon, pathname.rawAddress.toString(), projId)
+    wasmLibcUnixBsdAppleFtok(unixBsdAppleNapiAddon, pathname.rawAddress.toString(), projId.toInt()).toCInt()
 
 public actual fun shmat(shmid: CInt, shmaddr: ConstPtr, shmflg: CInt): MutPtr =
-    MutPtr(wasmLibcUnixBsdAppleShmat(unixBsdAppleNapiAddon, shmid, shmaddr.rawAddress.toString(), shmflg).toLong())
+    MutPtr(wasmLibcUnixBsdAppleShmat(unixBsdAppleNapiAddon, shmid.toInt(), shmaddr.rawAddress.toString(), shmflg.toInt()).toLong())
 
 public actual fun shmdt(shmaddr: ConstPtr): CInt =
-    wasmLibcUnixBsdAppleShmdt(unixBsdAppleNapiAddon, shmaddr.rawAddress.toString())
+    wasmLibcUnixBsdAppleShmdt(unixBsdAppleNapiAddon, shmaddr.rawAddress.toString()).toCInt()
 
 public actual fun shmctl(shmid: CInt, cmd: CInt, buf: MutPtr): CInt =
-    wasmLibcUnixBsdAppleShmctl(unixBsdAppleNapiAddon, shmid, cmd, buf.rawAddress.toString())
+    wasmLibcUnixBsdAppleShmctl(unixBsdAppleNapiAddon, shmid.toInt(), cmd.toInt(), buf.rawAddress.toString()).toCInt()
 
 public actual fun shmget(key: KeyT, size: SizeT, shmflg: CInt): CInt =
-    wasmLibcUnixBsdAppleShmget(unixBsdAppleNapiAddon, key, size.toLong().toString(), shmflg)
+    wasmLibcUnixBsdAppleShmget(unixBsdAppleNapiAddon, key.toInt(), size.toLong().toString(), shmflg.toInt()).toCInt()
 
 public actual fun sysctl(name: MutPtr, namelen: CUint, oldp: MutPtr, oldlenp: MutPtr, newp: MutPtr, newlen: SizeT): CInt =
-    wasmLibcUnixBsdAppleSysctl(unixBsdAppleNapiAddon, name.rawAddress.toString(), namelen.toInt(), oldp.rawAddress.toString(), oldlenp.rawAddress.toString(), newp.rawAddress.toString(), newlen.toLong().toString())
+    wasmLibcUnixBsdAppleSysctl(unixBsdAppleNapiAddon, name.rawAddress.toString(), namelen.toInt(), oldp.rawAddress.toString(), oldlenp.rawAddress.toString(), newp.rawAddress.toString(), newlen.toLong().toString()).toCInt()
 
 public actual fun sysctlbyname(name: ConstPtr, oldp: MutPtr, oldlenp: MutPtr, newp: MutPtr, newlen: SizeT): CInt =
-    wasmLibcUnixBsdAppleSysctlbyname(unixBsdAppleNapiAddon, name.rawAddress.toString(), oldp.rawAddress.toString(), oldlenp.rawAddress.toString(), newp.rawAddress.toString(), newlen.toLong().toString())
+    wasmLibcUnixBsdAppleSysctlbyname(unixBsdAppleNapiAddon, name.rawAddress.toString(), oldp.rawAddress.toString(), oldlenp.rawAddress.toString(), newp.rawAddress.toString(), newlen.toLong().toString()).toCInt()
 
 public actual fun machAbsoluteTime(): ULong =
     wasmLibcUnixBsdAppleMachAbsoluteTime(unixBsdAppleNapiAddon).toULong()
 
 public actual fun machTimebaseInfo(info: MutPtr): CInt =
-    wasmLibcUnixBsdAppleMachTimebaseInfo(unixBsdAppleNapiAddon, info.rawAddress.toString())
+    wasmLibcUnixBsdAppleMachTimebaseInfo(unixBsdAppleNapiAddon, info.rawAddress.toString()).toCInt()
 
 public actual fun machHostSelf(): MachPortT =
-    wasmLibcUnixBsdAppleMachHostSelf(unixBsdAppleNapiAddon).toUInt()
+    wasmLibcUnixBsdAppleMachHostSelf(unixBsdAppleNapiAddon).toCUint()
 
 public actual fun machThreadSelf(): MachPortT =
-    wasmLibcUnixBsdAppleMachThreadSelf(unixBsdAppleNapiAddon).toUInt()
+    wasmLibcUnixBsdAppleMachThreadSelf(unixBsdAppleNapiAddon).toCUint()
 
 public actual fun pthreadCondTimedwaitRelativeNp(cond: MutPtr, lock: MutPtr, timeout: ConstPtr): CInt =
-    wasmLibcUnixBsdApplePthreadCondTimedwaitRelativeNp(unixBsdAppleNapiAddon, cond.rawAddress.toString(), lock.rawAddress.toString(), timeout.rawAddress.toString())
+    wasmLibcUnixBsdApplePthreadCondTimedwaitRelativeNp(unixBsdAppleNapiAddon, cond.rawAddress.toString(), lock.rawAddress.toString(), timeout.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrGetscope(attr: ConstPtr, contentionscope: MutPtr): CInt =
-    wasmLibcUnixBsdApplePthreadAttrGetscope(unixBsdAppleNapiAddon, attr.rawAddress.toString(), contentionscope.rawAddress.toString())
+    wasmLibcUnixBsdApplePthreadAttrGetscope(unixBsdAppleNapiAddon, attr.rawAddress.toString(), contentionscope.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrGetstackaddr(attr: ConstPtr, stackaddr: MutPtr): CInt =
-    wasmLibcUnixBsdApplePthreadAttrGetstackaddr(unixBsdAppleNapiAddon, attr.rawAddress.toString(), stackaddr.rawAddress.toString())
+    wasmLibcUnixBsdApplePthreadAttrGetstackaddr(unixBsdAppleNapiAddon, attr.rawAddress.toString(), stackaddr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrGetdetachstate(attr: ConstPtr, detachstate: MutPtr): CInt =
-    wasmLibcUnixBsdApplePthreadAttrGetdetachstate(unixBsdAppleNapiAddon, attr.rawAddress.toString(), detachstate.rawAddress.toString())
+    wasmLibcUnixBsdApplePthreadAttrGetdetachstate(unixBsdAppleNapiAddon, attr.rawAddress.toString(), detachstate.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrSetscope(attr: MutPtr, contentionscope: CInt): CInt =
-    wasmLibcUnixBsdApplePthreadAttrSetscope(unixBsdAppleNapiAddon, attr.rawAddress.toString(), contentionscope)
+    wasmLibcUnixBsdApplePthreadAttrSetscope(unixBsdAppleNapiAddon, attr.rawAddress.toString(), contentionscope.toInt()).toCInt()
 
 public actual fun pthreadAttrSetstackaddr(attr: MutPtr, stackaddr: MutPtr): CInt =
-    wasmLibcUnixBsdApplePthreadAttrSetstackaddr(unixBsdAppleNapiAddon, attr.rawAddress.toString(), stackaddr.rawAddress.toString())
+    wasmLibcUnixBsdApplePthreadAttrSetstackaddr(unixBsdAppleNapiAddon, attr.rawAddress.toString(), stackaddr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSetnameNp(name: ConstPtr): CInt =
-    wasmLibcUnixBsdApplePthreadSetnameNp(unixBsdAppleNapiAddon, name.rawAddress.toString())
+    wasmLibcUnixBsdApplePthreadSetnameNp(unixBsdAppleNapiAddon, name.rawAddress.toString()).toCInt()
 
 public actual fun pthreadGetnameNp(thread: PthreadT, name: MutPtr, len: SizeT): CInt =
-    wasmLibcUnixBsdApplePthreadGetnameNp(unixBsdAppleNapiAddon, thread.toLong().toString(), name.rawAddress.toString(), len.toLong().toString())
+    wasmLibcUnixBsdApplePthreadGetnameNp(unixBsdAppleNapiAddon, thread.toLong().toString(), name.rawAddress.toString(), len.toLong().toString()).toCInt()
 
 public actual fun pthreadMachThreadNp(thread: PthreadT): MachPortT =
-    wasmLibcUnixBsdApplePthreadMachThreadNp(unixBsdAppleNapiAddon, thread.toLong().toString()).toUInt()
+    wasmLibcUnixBsdApplePthreadMachThreadNp(unixBsdAppleNapiAddon, thread.toLong().toString()).toCUint()
 
 public actual fun pthreadFromMachThreadNp(port: MachPortT): PthreadT =
-    wasmLibcUnixBsdApplePthreadFromMachThreadNp(unixBsdAppleNapiAddon, port.toInt()).toULong()
+    wasmLibcUnixBsdApplePthreadFromMachThreadNp(unixBsdAppleNapiAddon, port.toInt()).toULong().toUsize()
 
 public actual fun pthreadGetStackaddrNp(thread: PthreadT): MutPtr =
     MutPtr(wasmLibcUnixBsdApplePthreadGetStackaddrNp(unixBsdAppleNapiAddon, thread.toLong().toString()).toLong())
 
 public actual fun pthreadGetStacksizeNp(thread: PthreadT): SizeT =
-    wasmLibcUnixBsdApplePthreadGetStacksizeNp(unixBsdAppleNapiAddon, thread.toLong().toString()).toULong()
+    wasmLibcUnixBsdApplePthreadGetStacksizeNp(unixBsdAppleNapiAddon, thread.toLong().toString()).toULong().toUsize()
 
 public actual fun pthreadMainNp(): CInt =
-    wasmLibcUnixBsdApplePthreadMainNp(unixBsdAppleNapiAddon)
+    wasmLibcUnixBsdApplePthreadMainNp(unixBsdAppleNapiAddon).toCInt()
 
 public actual fun pthreadThreadidNp(thread: PthreadT, threadId: MutPtr): CInt =
-    wasmLibcUnixBsdApplePthreadThreadidNp(unixBsdAppleNapiAddon, thread.toLong().toString(), threadId.rawAddress.toString())
+    wasmLibcUnixBsdApplePthreadThreadidNp(unixBsdAppleNapiAddon, thread.toLong().toString(), threadId.rawAddress.toString()).toCInt()
 
 public actual fun pthreadJitWriteProtectNp(enabled: CInt) {
-    wasmLibcUnixBsdApplePthreadJitWriteProtectNp(unixBsdAppleNapiAddon, enabled)
+    wasmLibcUnixBsdApplePthreadJitWriteProtectNp(unixBsdAppleNapiAddon, enabled.toInt())
 }
 
 public actual fun pthreadJitWriteProtectSupportedNp(): CInt =
-    wasmLibcUnixBsdApplePthreadJitWriteProtectSupportedNp(unixBsdAppleNapiAddon)
+    wasmLibcUnixBsdApplePthreadJitWriteProtectSupportedNp(unixBsdAppleNapiAddon).toCInt()
 
 public actual fun pthreadJitWriteWithCallbackNp(callback: CFnPtr?, ctx: MutPtr): CInt =
-    wasmLibcUnixBsdApplePthreadJitWriteWithCallbackNp(unixBsdAppleNapiAddon, (callback?.rawAddress ?: 0L).toString(), ctx.rawAddress.toString())
+    wasmLibcUnixBsdApplePthreadJitWriteWithCallbackNp(unixBsdAppleNapiAddon, (callback?.rawAddress ?: 0L).toString(), ctx.rawAddress.toString()).toCInt()
 
 public actual fun pthreadJitWriteFreezeCallbacksNp() {
     wasmLibcUnixBsdApplePthreadJitWriteFreezeCallbacksNp(unixBsdAppleNapiAddon)
 }
 
 public actual fun pthreadCpuNumberNp(cpuNumberOut: MutPtr): CInt =
-    wasmLibcUnixBsdApplePthreadCpuNumberNp(unixBsdAppleNapiAddon, cpuNumberOut.rawAddress.toString())
+    wasmLibcUnixBsdApplePthreadCpuNumberNp(unixBsdAppleNapiAddon, cpuNumberOut.rawAddress.toString()).toCInt()
 
 public actual fun osSyncWaitOnAddress(addr: MutPtr, value: ULong, size: SizeT, flags: OsSyncWaitOnAddressFlagsT): CInt =
-    wasmLibcUnixBsdAppleOsSyncWaitOnAddress(unixBsdAppleNapiAddon, addr.rawAddress.toString(), value.toLong().toString(), size.toLong().toString(), flags.toInt())
+    wasmLibcUnixBsdAppleOsSyncWaitOnAddress(unixBsdAppleNapiAddon, addr.rawAddress.toString(), value.toLong().toString(), size.toLong().toString(), flags.toInt()).toCInt()
 
 public actual fun osSyncWaitOnAddressWithDeadline(addr: MutPtr, value: ULong, size: SizeT, flags: OsSyncWaitOnAddressFlagsT, clockid: OsClockidT, deadline: ULong): CInt =
-    wasmLibcUnixBsdAppleOsSyncWaitOnAddressWithDeadline(unixBsdAppleNapiAddon, addr.rawAddress.toString(), value.toLong().toString(), size.toLong().toString(), flags.toInt(), clockid.toInt(), deadline.toLong().toString())
+    wasmLibcUnixBsdAppleOsSyncWaitOnAddressWithDeadline(unixBsdAppleNapiAddon, addr.rawAddress.toString(), value.toLong().toString(), size.toLong().toString(), flags.toInt(), clockid.toInt(), deadline.toLong().toString()).toCInt()
 
 public actual fun osSyncWaitOnAddressWithTimeout(addr: MutPtr, value: ULong, size: SizeT, flags: OsSyncWaitOnAddressFlagsT, clockid: OsClockidT, timeoutNs: ULong): CInt =
-    wasmLibcUnixBsdAppleOsSyncWaitOnAddressWithTimeout(unixBsdAppleNapiAddon, addr.rawAddress.toString(), value.toLong().toString(), size.toLong().toString(), flags.toInt(), clockid.toInt(), timeoutNs.toLong().toString())
+    wasmLibcUnixBsdAppleOsSyncWaitOnAddressWithTimeout(unixBsdAppleNapiAddon, addr.rawAddress.toString(), value.toLong().toString(), size.toLong().toString(), flags.toInt(), clockid.toInt(), timeoutNs.toLong().toString()).toCInt()
 
 public actual fun osSyncWakeByAddressAny(addr: MutPtr, size: SizeT, flags: OsSyncWakeByAddressFlagsT): CInt =
-    wasmLibcUnixBsdAppleOsSyncWakeByAddressAny(unixBsdAppleNapiAddon, addr.rawAddress.toString(), size.toLong().toString(), flags.toInt())
+    wasmLibcUnixBsdAppleOsSyncWakeByAddressAny(unixBsdAppleNapiAddon, addr.rawAddress.toString(), size.toLong().toString(), flags.toInt()).toCInt()
 
 public actual fun osSyncWakeByAddressAll(addr: MutPtr, size: SizeT, flags: OsSyncWakeByAddressFlagsT): CInt =
-    wasmLibcUnixBsdAppleOsSyncWakeByAddressAll(unixBsdAppleNapiAddon, addr.rawAddress.toString(), size.toLong().toString(), flags.toInt())
+    wasmLibcUnixBsdAppleOsSyncWakeByAddressAll(unixBsdAppleNapiAddon, addr.rawAddress.toString(), size.toLong().toString(), flags.toInt()).toCInt()
 
 public actual fun osUnfairLockLock(lock: OsUnfairLockT) {
     wasmLibcUnixBsdAppleOsUnfairLockLock(unixBsdAppleNapiAddon, lock.rawAddress.toString())
@@ -1095,165 +1101,165 @@ public actual fun osSignpostEnabled(log: OsLogT): Boolean =
     wasmLibcUnixBsdAppleOsSignpostEnabled(unixBsdAppleNapiAddon, log.rawAddress.toString())
 
 public actual fun threadPolicySet(thread: ThreadT, flavor: ThreadPolicyFlavorT, policyInfo: ThreadPolicyT, count: MachMsgTypeNumberT): KernReturnT =
-    wasmLibcUnixBsdAppleThreadPolicySet(unixBsdAppleNapiAddon, thread.toInt(), flavor.toInt(), policyInfo.rawAddress.toString(), count.toInt())
+    wasmLibcUnixBsdAppleThreadPolicySet(unixBsdAppleNapiAddon, thread.toInt(), flavor.toInt(), policyInfo.rawAddress.toString(), count.toInt()).toCInt()
 
 public actual fun threadPolicyGet(thread: ThreadT, flavor: ThreadPolicyFlavorT, policyInfo: ThreadPolicyT, count: MutPtr, getDefault: MutPtr): KernReturnT =
-    wasmLibcUnixBsdAppleThreadPolicyGet(unixBsdAppleNapiAddon, thread.toInt(), flavor.toInt(), policyInfo.rawAddress.toString(), count.rawAddress.toString(), getDefault.rawAddress.toString())
+    wasmLibcUnixBsdAppleThreadPolicyGet(unixBsdAppleNapiAddon, thread.toInt(), flavor.toInt(), policyInfo.rawAddress.toString(), count.rawAddress.toString(), getDefault.rawAddress.toString()).toCInt()
 
 public actual fun threadInfo(targetAct: ThreadInspectT, flavor: ThreadFlavorT, threadInfoOut: ThreadInfoT, threadInfoOutCnt: MutPtr): KernReturnT =
-    wasmLibcUnixBsdAppleThreadInfo(unixBsdAppleNapiAddon, targetAct.toInt(), flavor.toInt(), threadInfoOut.rawAddress.toString(), threadInfoOutCnt.rawAddress.toString())
+    wasmLibcUnixBsdAppleThreadInfo(unixBsdAppleNapiAddon, targetAct.toInt(), flavor.toInt(), threadInfoOut.rawAddress.toString(), threadInfoOutCnt.rawAddress.toString()).toCInt()
 
 public actual fun error(): MutPtr =
     MutPtr(wasmLibcUnixBsdAppleError(unixBsdAppleNapiAddon).toLong())
 
 public actual fun backtrace(buf: MutPtr, sz: CInt): CInt =
-    wasmLibcUnixBsdAppleBacktrace(unixBsdAppleNapiAddon, buf.rawAddress.toString(), sz)
+    wasmLibcUnixBsdAppleBacktrace(unixBsdAppleNapiAddon, buf.rawAddress.toString(), sz.toInt()).toCInt()
 
 public actual fun backtraceSymbols(addrs: ConstPtr, sz: CInt): MutPtr =
-    MutPtr(wasmLibcUnixBsdAppleBacktraceSymbols(unixBsdAppleNapiAddon, addrs.rawAddress.toString(), sz).toLong())
+    MutPtr(wasmLibcUnixBsdAppleBacktraceSymbols(unixBsdAppleNapiAddon, addrs.rawAddress.toString(), sz.toInt()).toLong())
 
 public actual fun backtraceSymbolsFd(addrs: ConstPtr, sz: CInt, fd: CInt) {
-    wasmLibcUnixBsdAppleBacktraceSymbolsFd(unixBsdAppleNapiAddon, addrs.rawAddress.toString(), sz, fd)
+    wasmLibcUnixBsdAppleBacktraceSymbolsFd(unixBsdAppleNapiAddon, addrs.rawAddress.toString(), sz.toInt(), fd.toInt())
 }
 
 public actual fun backtraceFromFp(startfp: MutPtr, array: MutPtr, size: CInt): CInt =
-    wasmLibcUnixBsdAppleBacktraceFromFp(unixBsdAppleNapiAddon, startfp.rawAddress.toString(), array.rawAddress.toString(), size)
+    wasmLibcUnixBsdAppleBacktraceFromFp(unixBsdAppleNapiAddon, startfp.rawAddress.toString(), array.rawAddress.toString(), size.toInt()).toCInt()
 
 public actual fun backtraceImageOffsets(array: ConstPtr, imageOffsets: MutPtr, size: CInt) {
-    wasmLibcUnixBsdAppleBacktraceImageOffsets(unixBsdAppleNapiAddon, array.rawAddress.toString(), imageOffsets.rawAddress.toString(), size)
+    wasmLibcUnixBsdAppleBacktraceImageOffsets(unixBsdAppleNapiAddon, array.rawAddress.toString(), imageOffsets.rawAddress.toString(), size.toInt())
 }
 
 public actual fun backtraceAsync(array: MutPtr, length: SizeT, taskId: MutPtr): SizeT =
-    wasmLibcUnixBsdAppleBacktraceAsync(unixBsdAppleNapiAddon, array.rawAddress.toString(), length.toLong().toString(), taskId.rawAddress.toString()).toULong()
+    wasmLibcUnixBsdAppleBacktraceAsync(unixBsdAppleNapiAddon, array.rawAddress.toString(), length.toLong().toString(), taskId.rawAddress.toString()).toULong().toUsize()
 
 public actual fun statfs(path: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcUnixBsdAppleStatfs(unixBsdAppleNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString())
+    wasmLibcUnixBsdAppleStatfs(unixBsdAppleNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString()).toCInt()
 
 public actual fun fstatfs(fd: CInt, buf: MutPtr): CInt =
-    wasmLibcUnixBsdAppleFstatfs(unixBsdAppleNapiAddon, fd, buf.rawAddress.toString())
+    wasmLibcUnixBsdAppleFstatfs(unixBsdAppleNapiAddon, fd.toInt(), buf.rawAddress.toString()).toCInt()
 
 public actual fun kevent(kq: CInt, changelist: ConstPtr, nchanges: CInt, eventlist: MutPtr, nevents: CInt, timeout: ConstPtr): CInt =
-    wasmLibcUnixBsdAppleKevent(unixBsdAppleNapiAddon, kq, changelist.rawAddress.toString(), nchanges, eventlist.rawAddress.toString(), nevents, timeout.rawAddress.toString())
+    wasmLibcUnixBsdAppleKevent(unixBsdAppleNapiAddon, kq.toInt(), changelist.rawAddress.toString(), nchanges.toInt(), eventlist.rawAddress.toString(), nevents.toInt(), timeout.rawAddress.toString()).toCInt()
 
 public actual fun kevent64(kq: CInt, changelist: ConstPtr, nchanges: CInt, eventlist: MutPtr, nevents: CInt, flags: CUint, timeout: ConstPtr): CInt =
-    wasmLibcUnixBsdAppleKevent64(unixBsdAppleNapiAddon, kq, changelist.rawAddress.toString(), nchanges, eventlist.rawAddress.toString(), nevents, flags.toInt(), timeout.rawAddress.toString())
+    wasmLibcUnixBsdAppleKevent64(unixBsdAppleNapiAddon, kq.toInt(), changelist.rawAddress.toString(), nchanges.toInt(), eventlist.rawAddress.toString(), nevents.toInt(), flags.toInt(), timeout.rawAddress.toString()).toCInt()
 
 public actual fun mount(src: ConstPtr, target: ConstPtr, flags: CInt, data: MutPtr): CInt =
-    wasmLibcUnixBsdAppleMount(unixBsdAppleNapiAddon, src.rawAddress.toString(), target.rawAddress.toString(), flags, data.rawAddress.toString())
+    wasmLibcUnixBsdAppleMount(unixBsdAppleNapiAddon, src.rawAddress.toString(), target.rawAddress.toString(), flags.toInt(), data.rawAddress.toString()).toCInt()
 
 public actual fun fmount(src: ConstPtr, fd: CInt, flags: CInt, data: MutPtr): CInt =
-    wasmLibcUnixBsdAppleFmount(unixBsdAppleNapiAddon, src.rawAddress.toString(), fd, flags, data.rawAddress.toString())
+    wasmLibcUnixBsdAppleFmount(unixBsdAppleNapiAddon, src.rawAddress.toString(), fd.toInt(), flags.toInt(), data.rawAddress.toString()).toCInt()
 
 public actual fun ptrace(request: CInt, pid: PidT, addr: MutPtr, data: CInt): CInt =
-    wasmLibcUnixBsdApplePtrace(unixBsdAppleNapiAddon, request, pid, addr.rawAddress.toString(), data)
+    wasmLibcUnixBsdApplePtrace(unixBsdAppleNapiAddon, request.toInt(), pid, addr.rawAddress.toString(), data.toInt()).toCInt()
 
 public actual fun quotactl(special: ConstPtr, cmd: CInt, id: CInt, data: MutPtr): CInt =
-    wasmLibcUnixBsdAppleQuotactl(unixBsdAppleNapiAddon, special.rawAddress.toString(), cmd, id, data.rawAddress.toString())
+    wasmLibcUnixBsdAppleQuotactl(unixBsdAppleNapiAddon, special.rawAddress.toString(), cmd.toInt(), id.toInt(), data.rawAddress.toString()).toCInt()
 
 public actual fun sethostname(name: ConstPtr, len: CInt): CInt =
-    wasmLibcUnixBsdAppleSethostname(unixBsdAppleNapiAddon, name.rawAddress.toString(), len)
+    wasmLibcUnixBsdAppleSethostname(unixBsdAppleNapiAddon, name.rawAddress.toString(), len.toInt()).toCInt()
 
 public actual fun sendfile(fd: CInt, s: CInt, offset: OffT, len: MutPtr, hdtr: MutPtr, flags: CInt): CInt =
-    wasmLibcUnixBsdAppleSendfile(unixBsdAppleNapiAddon, fd, s, offset.toString(), len.rawAddress.toString(), hdtr.rawAddress.toString(), flags)
+    wasmLibcUnixBsdAppleSendfile(unixBsdAppleNapiAddon, fd.toInt(), s.toInt(), offset.toString(), len.rawAddress.toString(), hdtr.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
-    wasmLibcUnixBsdAppleFutimens(unixBsdAppleNapiAddon, fd, times.rawAddress.toString())
+    wasmLibcUnixBsdAppleFutimens(unixBsdAppleNapiAddon, fd.toInt(), times.rawAddress.toString()).toCInt()
 
 public actual fun utimensat(dirfd: CInt, path: ConstPtr, times: ConstPtr, flag: CInt): CInt =
-    wasmLibcUnixBsdAppleUtimensat(unixBsdAppleNapiAddon, dirfd, path.rawAddress.toString(), times.rawAddress.toString(), flag)
+    wasmLibcUnixBsdAppleUtimensat(unixBsdAppleNapiAddon, dirfd.toInt(), path.rawAddress.toString(), times.rawAddress.toString(), flag.toInt()).toCInt()
 
 public actual fun openpty(amaster: MutPtr, aslave: MutPtr, name: MutPtr, termp: MutPtr, winp: MutPtr): CInt =
-    wasmLibcUnixBsdAppleOpenpty(unixBsdAppleNapiAddon, amaster.rawAddress.toString(), aslave.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString())
+    wasmLibcUnixBsdAppleOpenpty(unixBsdAppleNapiAddon, amaster.rawAddress.toString(), aslave.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString()).toCInt()
 
 public actual fun forkpty(amaster: MutPtr, name: MutPtr, termp: MutPtr, winp: MutPtr): PidT =
     wasmLibcUnixBsdAppleForkpty(unixBsdAppleNapiAddon, amaster.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString())
 
 public actual fun loginTty(fd: CInt): CInt =
-    wasmLibcUnixBsdAppleLoginTty(unixBsdAppleNapiAddon, fd)
+    wasmLibcUnixBsdAppleLoginTty(unixBsdAppleNapiAddon, fd.toInt()).toCInt()
 
 public actual fun duplocale(base: LocaleT): LocaleT =
     MutPtr(wasmLibcUnixBsdAppleDuplocale(unixBsdAppleNapiAddon, base.rawAddress.toString()).toLong())
 
 public actual fun freelocale(loc: LocaleT): CInt =
-    wasmLibcUnixBsdAppleFreelocale(unixBsdAppleNapiAddon, loc.rawAddress.toString())
+    wasmLibcUnixBsdAppleFreelocale(unixBsdAppleNapiAddon, loc.rawAddress.toString()).toCInt()
 
 public actual fun localeconvL(loc: LocaleT): MutPtr =
     MutPtr(wasmLibcUnixBsdAppleLocaleconvL(unixBsdAppleNapiAddon, loc.rawAddress.toString()).toLong())
 
 public actual fun newlocale(mask: CInt, locale: ConstPtr, base: LocaleT): LocaleT =
-    MutPtr(wasmLibcUnixBsdAppleNewlocale(unixBsdAppleNapiAddon, mask, locale.rawAddress.toString(), base.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcUnixBsdAppleNewlocale(unixBsdAppleNapiAddon, mask.toInt(), locale.rawAddress.toString(), base.rawAddress.toString()).toLong())
 
 public actual fun uselocale(loc: LocaleT): LocaleT =
     MutPtr(wasmLibcUnixBsdAppleUselocale(unixBsdAppleNapiAddon, loc.rawAddress.toString()).toLong())
 
 public actual fun querylocale(mask: CInt, loc: LocaleT): ConstPtr =
-    ConstPtr(wasmLibcUnixBsdAppleQuerylocale(unixBsdAppleNapiAddon, mask, loc.rawAddress.toString()).toLong())
+    ConstPtr(wasmLibcUnixBsdAppleQuerylocale(unixBsdAppleNapiAddon, mask.toInt(), loc.rawAddress.toString()).toLong())
 
 public actual fun getpriority(which: CInt, who: IdT): CInt =
-    wasmLibcUnixBsdAppleGetpriority(unixBsdAppleNapiAddon, which, who.toInt())
+    wasmLibcUnixBsdAppleGetpriority(unixBsdAppleNapiAddon, which.toInt(), who.toInt()).toCInt()
 
 public actual fun setpriority(which: CInt, who: IdT, prio: CInt): CInt =
-    wasmLibcUnixBsdAppleSetpriority(unixBsdAppleNapiAddon, which, who.toInt(), prio)
+    wasmLibcUnixBsdAppleSetpriority(unixBsdAppleNapiAddon, which.toInt(), who.toInt(), prio.toInt()).toCInt()
 
 public actual fun getdomainname(name: MutPtr, len: CInt): CInt =
-    wasmLibcUnixBsdAppleGetdomainname(unixBsdAppleNapiAddon, name.rawAddress.toString(), len)
+    wasmLibcUnixBsdAppleGetdomainname(unixBsdAppleNapiAddon, name.rawAddress.toString(), len.toInt()).toCInt()
 
 public actual fun setdomainname(name: ConstPtr, len: CInt): CInt =
-    wasmLibcUnixBsdAppleSetdomainname(unixBsdAppleNapiAddon, name.rawAddress.toString(), len)
+    wasmLibcUnixBsdAppleSetdomainname(unixBsdAppleNapiAddon, name.rawAddress.toString(), len.toInt()).toCInt()
 
 public actual fun preadv(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    wasmLibcUnixBsdApplePreadv(unixBsdAppleNapiAddon, fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong()
+    wasmLibcUnixBsdApplePreadv(unixBsdAppleNapiAddon, fd.toInt(), iov.rawAddress.toString(), iovcnt.toInt(), offset.toString()).toLong().toIsize()
 
 public actual fun pwritev(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    wasmLibcUnixBsdApplePwritev(unixBsdAppleNapiAddon, fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong()
+    wasmLibcUnixBsdApplePwritev(unixBsdAppleNapiAddon, fd.toInt(), iov.rawAddress.toString(), iovcnt.toInt(), offset.toString()).toLong().toIsize()
 
 public actual fun getxattr(path: ConstPtr, name: ConstPtr, value: MutPtr, size: SizeT, position: UInt, flags: CInt): SsizeT =
-    wasmLibcUnixBsdAppleGetxattr(unixBsdAppleNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString(), position.toInt(), flags).toLong()
+    wasmLibcUnixBsdAppleGetxattr(unixBsdAppleNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString(), position.toInt(), flags.toInt()).toLong().toIsize()
 
 public actual fun fgetxattr(filedes: CInt, name: ConstPtr, value: MutPtr, size: SizeT, position: UInt, flags: CInt): SsizeT =
-    wasmLibcUnixBsdAppleFgetxattr(unixBsdAppleNapiAddon, filedes, name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString(), position.toInt(), flags).toLong()
+    wasmLibcUnixBsdAppleFgetxattr(unixBsdAppleNapiAddon, filedes.toInt(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString(), position.toInt(), flags.toInt()).toLong().toIsize()
 
 public actual fun setxattr(path: ConstPtr, name: ConstPtr, value: ConstPtr, size: SizeT, position: UInt, flags: CInt): CInt =
-    wasmLibcUnixBsdAppleSetxattr(unixBsdAppleNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString(), position.toInt(), flags)
+    wasmLibcUnixBsdAppleSetxattr(unixBsdAppleNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString(), position.toInt(), flags.toInt()).toCInt()
 
 public actual fun fsetxattr(filedes: CInt, name: ConstPtr, value: ConstPtr, size: SizeT, position: UInt, flags: CInt): CInt =
-    wasmLibcUnixBsdAppleFsetxattr(unixBsdAppleNapiAddon, filedes, name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString(), position.toInt(), flags)
+    wasmLibcUnixBsdAppleFsetxattr(unixBsdAppleNapiAddon, filedes.toInt(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString(), position.toInt(), flags.toInt()).toCInt()
 
 public actual fun listxattr(path: ConstPtr, list: MutPtr, size: SizeT, flags: CInt): SsizeT =
-    wasmLibcUnixBsdAppleListxattr(unixBsdAppleNapiAddon, path.rawAddress.toString(), list.rawAddress.toString(), size.toLong().toString(), flags).toLong()
+    wasmLibcUnixBsdAppleListxattr(unixBsdAppleNapiAddon, path.rawAddress.toString(), list.rawAddress.toString(), size.toLong().toString(), flags.toInt()).toLong().toIsize()
 
 public actual fun flistxattr(filedes: CInt, list: MutPtr, size: SizeT, flags: CInt): SsizeT =
-    wasmLibcUnixBsdAppleFlistxattr(unixBsdAppleNapiAddon, filedes, list.rawAddress.toString(), size.toLong().toString(), flags).toLong()
+    wasmLibcUnixBsdAppleFlistxattr(unixBsdAppleNapiAddon, filedes.toInt(), list.rawAddress.toString(), size.toLong().toString(), flags.toInt()).toLong().toIsize()
 
 public actual fun removexattr(path: ConstPtr, name: ConstPtr, flags: CInt): CInt =
-    wasmLibcUnixBsdAppleRemovexattr(unixBsdAppleNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), flags)
+    wasmLibcUnixBsdAppleRemovexattr(unixBsdAppleNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun renamexNp(from: ConstPtr, to: ConstPtr, flags: CUint): CInt =
-    wasmLibcUnixBsdAppleRenamexNp(unixBsdAppleNapiAddon, from.rawAddress.toString(), to.rawAddress.toString(), flags.toInt())
+    wasmLibcUnixBsdAppleRenamexNp(unixBsdAppleNapiAddon, from.rawAddress.toString(), to.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun renameatxNp(fromfd: CInt, from: ConstPtr, tofd: CInt, to: ConstPtr, flags: CUint): CInt =
-    wasmLibcUnixBsdAppleRenameatxNp(unixBsdAppleNapiAddon, fromfd, from.rawAddress.toString(), tofd, to.rawAddress.toString(), flags.toInt())
+    wasmLibcUnixBsdAppleRenameatxNp(unixBsdAppleNapiAddon, fromfd.toInt(), from.rawAddress.toString(), tofd.toInt(), to.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun fremovexattr(filedes: CInt, name: ConstPtr, flags: CInt): CInt =
-    wasmLibcUnixBsdAppleFremovexattr(unixBsdAppleNapiAddon, filedes, name.rawAddress.toString(), flags)
+    wasmLibcUnixBsdAppleFremovexattr(unixBsdAppleNapiAddon, filedes.toInt(), name.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun getgrouplist(name: ConstPtr, basegid: CInt, groups: MutPtr, ngroups: MutPtr): CInt =
-    wasmLibcUnixBsdAppleGetgrouplist(unixBsdAppleNapiAddon, name.rawAddress.toString(), basegid, groups.rawAddress.toString(), ngroups.rawAddress.toString())
+    wasmLibcUnixBsdAppleGetgrouplist(unixBsdAppleNapiAddon, name.rawAddress.toString(), basegid.toInt(), groups.rawAddress.toString(), ngroups.rawAddress.toString()).toCInt()
 
 public actual fun initgroups(user: ConstPtr, basegroup: CInt): CInt =
-    wasmLibcUnixBsdAppleInitgroups(unixBsdAppleNapiAddon, user.rawAddress.toString(), basegroup)
+    wasmLibcUnixBsdAppleInitgroups(unixBsdAppleNapiAddon, user.rawAddress.toString(), basegroup.toInt()).toCInt()
 
 public actual fun waitid(idtype: IdtypeT, id: IdT, infop: MutPtr, options: CInt): CInt =
-    wasmLibcUnixBsdAppleWaitid(unixBsdAppleNapiAddon, idtype.toInt(), id.toInt(), infop.rawAddress.toString(), options)
+    wasmLibcUnixBsdAppleWaitid(unixBsdAppleNapiAddon, idtype.toInt(), id.toInt(), infop.rawAddress.toString(), options.toInt()).toCInt()
 
 public actual fun brk(addr: ConstPtr): MutPtr =
     MutPtr(wasmLibcUnixBsdAppleBrk(unixBsdAppleNapiAddon, addr.rawAddress.toString()).toLong())
 
 public actual fun sbrk(increment: CInt): MutPtr =
-    MutPtr(wasmLibcUnixBsdAppleSbrk(unixBsdAppleNapiAddon, increment).toLong())
+    MutPtr(wasmLibcUnixBsdAppleSbrk(unixBsdAppleNapiAddon, increment.toInt()).toLong())
 
 public actual fun settimeofday(tv: ConstPtr, tz: ConstPtr): CInt =
-    wasmLibcUnixBsdAppleSettimeofday(unixBsdAppleNapiAddon, tv.rawAddress.toString(), tz.rawAddress.toString())
+    wasmLibcUnixBsdAppleSettimeofday(unixBsdAppleNapiAddon, tv.rawAddress.toString(), tz.rawAddress.toString()).toCInt()
 
 public actual fun dyldImageCount(): UInt =
     wasmLibcUnixBsdAppleDyldImageCount(unixBsdAppleNapiAddon).toUInt()
@@ -1262,127 +1268,127 @@ public actual fun dyldGetImageHeader(imageIndex: UInt): ConstPtr =
     ConstPtr(wasmLibcUnixBsdAppleDyldGetImageHeader(unixBsdAppleNapiAddon, imageIndex.toInt()).toLong())
 
 public actual fun dyldGetImageVmaddrSlide(imageIndex: UInt): IntptrT =
-    wasmLibcUnixBsdAppleDyldGetImageVmaddrSlide(unixBsdAppleNapiAddon, imageIndex.toInt()).toLong()
+    wasmLibcUnixBsdAppleDyldGetImageVmaddrSlide(unixBsdAppleNapiAddon, imageIndex.toInt()).toLong().toIsize()
 
 public actual fun dyldGetImageName(imageIndex: UInt): ConstPtr =
     ConstPtr(wasmLibcUnixBsdAppleDyldGetImageName(unixBsdAppleNapiAddon, imageIndex.toInt()).toLong())
 
 public actual fun posixSpawn(pid: MutPtr, path: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcUnixBsdApplePosixSpawn(unixBsdAppleNapiAddon, pid.rawAddress.toString(), path.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString())
+    wasmLibcUnixBsdApplePosixSpawn(unixBsdAppleNapiAddon, pid.rawAddress.toString(), path.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnp(pid: MutPtr, file: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcUnixBsdApplePosixSpawnp(unixBsdAppleNapiAddon, pid.rawAddress.toString(), file.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString())
+    wasmLibcUnixBsdApplePosixSpawnp(unixBsdAppleNapiAddon, pid.rawAddress.toString(), file.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrInit(attr: MutPtr): CInt =
-    wasmLibcUnixBsdApplePosixSpawnattrInit(unixBsdAppleNapiAddon, attr.rawAddress.toString())
+    wasmLibcUnixBsdApplePosixSpawnattrInit(unixBsdAppleNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrDestroy(attr: MutPtr): CInt =
-    wasmLibcUnixBsdApplePosixSpawnattrDestroy(unixBsdAppleNapiAddon, attr.rawAddress.toString())
+    wasmLibcUnixBsdApplePosixSpawnattrDestroy(unixBsdAppleNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrGetsigdefault(attr: ConstPtr, default: MutPtr): CInt =
-    wasmLibcUnixBsdApplePosixSpawnattrGetsigdefault(unixBsdAppleNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString())
+    wasmLibcUnixBsdApplePosixSpawnattrGetsigdefault(unixBsdAppleNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrSetsigdefault(attr: MutPtr, default: ConstPtr): CInt =
-    wasmLibcUnixBsdApplePosixSpawnattrSetsigdefault(unixBsdAppleNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString())
+    wasmLibcUnixBsdApplePosixSpawnattrSetsigdefault(unixBsdAppleNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrGetsigmask(attr: ConstPtr, default: MutPtr): CInt =
-    wasmLibcUnixBsdApplePosixSpawnattrGetsigmask(unixBsdAppleNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString())
+    wasmLibcUnixBsdApplePosixSpawnattrGetsigmask(unixBsdAppleNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrSetsigmask(attr: MutPtr, default: ConstPtr): CInt =
-    wasmLibcUnixBsdApplePosixSpawnattrSetsigmask(unixBsdAppleNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString())
+    wasmLibcUnixBsdApplePosixSpawnattrSetsigmask(unixBsdAppleNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrGetflags(attr: ConstPtr, flags: MutPtr): CInt =
-    wasmLibcUnixBsdApplePosixSpawnattrGetflags(unixBsdAppleNapiAddon, attr.rawAddress.toString(), flags.rawAddress.toString())
+    wasmLibcUnixBsdApplePosixSpawnattrGetflags(unixBsdAppleNapiAddon, attr.rawAddress.toString(), flags.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrSetflags(attr: MutPtr, flags: CShort): CInt =
-    wasmLibcUnixBsdApplePosixSpawnattrSetflags(unixBsdAppleNapiAddon, attr.rawAddress.toString(), flags.toInt())
+    wasmLibcUnixBsdApplePosixSpawnattrSetflags(unixBsdAppleNapiAddon, attr.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun posixSpawnattrGetpgroup(attr: ConstPtr, flags: MutPtr): CInt =
-    wasmLibcUnixBsdApplePosixSpawnattrGetpgroup(unixBsdAppleNapiAddon, attr.rawAddress.toString(), flags.rawAddress.toString())
+    wasmLibcUnixBsdApplePosixSpawnattrGetpgroup(unixBsdAppleNapiAddon, attr.rawAddress.toString(), flags.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrSetpgroup(attr: MutPtr, flags: PidT): CInt =
-    wasmLibcUnixBsdApplePosixSpawnattrSetpgroup(unixBsdAppleNapiAddon, attr.rawAddress.toString(), flags)
+    wasmLibcUnixBsdApplePosixSpawnattrSetpgroup(unixBsdAppleNapiAddon, attr.rawAddress.toString(), flags).toCInt()
 
 public actual fun posixSpawnattrSetarchprefNp(attr: MutPtr, count: SizeT, pref: MutPtr, subpref: MutPtr, ocount: MutPtr): CInt =
-    wasmLibcUnixBsdApplePosixSpawnattrSetarchprefNp(unixBsdAppleNapiAddon, attr.rawAddress.toString(), count.toLong().toString(), pref.rawAddress.toString(), subpref.rawAddress.toString(), ocount.rawAddress.toString())
+    wasmLibcUnixBsdApplePosixSpawnattrSetarchprefNp(unixBsdAppleNapiAddon, attr.rawAddress.toString(), count.toLong().toString(), pref.rawAddress.toString(), subpref.rawAddress.toString(), ocount.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrGetarchprefNp(attr: ConstPtr, count: SizeT, pref: MutPtr, subpref: MutPtr, ocount: MutPtr): CInt =
-    wasmLibcUnixBsdApplePosixSpawnattrGetarchprefNp(unixBsdAppleNapiAddon, attr.rawAddress.toString(), count.toLong().toString(), pref.rawAddress.toString(), subpref.rawAddress.toString(), ocount.rawAddress.toString())
+    wasmLibcUnixBsdApplePosixSpawnattrGetarchprefNp(unixBsdAppleNapiAddon, attr.rawAddress.toString(), count.toLong().toString(), pref.rawAddress.toString(), subpref.rawAddress.toString(), ocount.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrGetbinprefNp(attr: ConstPtr, count: SizeT, pref: MutPtr, ocount: MutPtr): CInt =
-    wasmLibcUnixBsdApplePosixSpawnattrGetbinprefNp(unixBsdAppleNapiAddon, attr.rawAddress.toString(), count.toLong().toString(), pref.rawAddress.toString(), ocount.rawAddress.toString())
+    wasmLibcUnixBsdApplePosixSpawnattrGetbinprefNp(unixBsdAppleNapiAddon, attr.rawAddress.toString(), count.toLong().toString(), pref.rawAddress.toString(), ocount.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrSetbinprefNp(attr: MutPtr, count: SizeT, pref: MutPtr, ocount: MutPtr): CInt =
-    wasmLibcUnixBsdApplePosixSpawnattrSetbinprefNp(unixBsdAppleNapiAddon, attr.rawAddress.toString(), count.toLong().toString(), pref.rawAddress.toString(), ocount.rawAddress.toString())
+    wasmLibcUnixBsdApplePosixSpawnattrSetbinprefNp(unixBsdAppleNapiAddon, attr.rawAddress.toString(), count.toLong().toString(), pref.rawAddress.toString(), ocount.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnFileActionsInit(actions: MutPtr): CInt =
-    wasmLibcUnixBsdApplePosixSpawnFileActionsInit(unixBsdAppleNapiAddon, actions.rawAddress.toString())
+    wasmLibcUnixBsdApplePosixSpawnFileActionsInit(unixBsdAppleNapiAddon, actions.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnFileActionsDestroy(actions: MutPtr): CInt =
-    wasmLibcUnixBsdApplePosixSpawnFileActionsDestroy(unixBsdAppleNapiAddon, actions.rawAddress.toString())
+    wasmLibcUnixBsdApplePosixSpawnFileActionsDestroy(unixBsdAppleNapiAddon, actions.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnFileActionsAddopen(actions: MutPtr, fd: CInt, path: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    wasmLibcUnixBsdApplePosixSpawnFileActionsAddopen(unixBsdAppleNapiAddon, actions.rawAddress.toString(), fd, path.rawAddress.toString(), oflag, mode.toInt())
+    wasmLibcUnixBsdApplePosixSpawnFileActionsAddopen(unixBsdAppleNapiAddon, actions.rawAddress.toString(), fd.toInt(), path.rawAddress.toString(), oflag.toInt(), mode.toInt()).toCInt()
 
 public actual fun posixSpawnFileActionsAddclose(actions: MutPtr, fd: CInt): CInt =
-    wasmLibcUnixBsdApplePosixSpawnFileActionsAddclose(unixBsdAppleNapiAddon, actions.rawAddress.toString(), fd)
+    wasmLibcUnixBsdApplePosixSpawnFileActionsAddclose(unixBsdAppleNapiAddon, actions.rawAddress.toString(), fd.toInt()).toCInt()
 
 public actual fun posixSpawnFileActionsAdddup2(actions: MutPtr, fd: CInt, newfd: CInt): CInt =
-    wasmLibcUnixBsdApplePosixSpawnFileActionsAdddup2(unixBsdAppleNapiAddon, actions.rawAddress.toString(), fd, newfd)
+    wasmLibcUnixBsdApplePosixSpawnFileActionsAdddup2(unixBsdAppleNapiAddon, actions.rawAddress.toString(), fd.toInt(), newfd.toInt()).toCInt()
 
 public actual fun uname(buf: MutPtr): CInt =
-    wasmLibcUnixBsdAppleUname(unixBsdAppleNapiAddon, buf.rawAddress.toString())
+    wasmLibcUnixBsdAppleUname(unixBsdAppleNapiAddon, buf.rawAddress.toString()).toCInt()
 
 public actual fun connectx(socket: CInt, endpoints: ConstPtr, associd: SaeAssocidT, flags: CUint, iov: ConstPtr, iovcnt: CUint, len: MutPtr, connid: MutPtr): CInt =
-    wasmLibcUnixBsdAppleConnectx(unixBsdAppleNapiAddon, socket, endpoints.rawAddress.toString(), associd.toInt(), flags.toInt(), iov.rawAddress.toString(), iovcnt.toInt(), len.rawAddress.toString(), connid.rawAddress.toString())
+    wasmLibcUnixBsdAppleConnectx(unixBsdAppleNapiAddon, socket.toInt(), endpoints.rawAddress.toString(), associd.toInt(), flags.toInt(), iov.rawAddress.toString(), iovcnt.toInt(), len.rawAddress.toString(), connid.rawAddress.toString()).toCInt()
 
 public actual fun disconnectx(socket: CInt, associd: SaeAssocidT, connid: SaeConnidT): CInt =
-    wasmLibcUnixBsdAppleDisconnectx(unixBsdAppleNapiAddon, socket, associd.toInt(), connid.toInt())
+    wasmLibcUnixBsdAppleDisconnectx(unixBsdAppleNapiAddon, socket.toInt(), associd.toInt(), connid.toInt()).toCInt()
 
 public actual fun ntpAdjtime(buf: MutPtr): CInt =
-    wasmLibcUnixBsdAppleNtpAdjtime(unixBsdAppleNapiAddon, buf.rawAddress.toString())
+    wasmLibcUnixBsdAppleNtpAdjtime(unixBsdAppleNapiAddon, buf.rawAddress.toString()).toCInt()
 
 public actual fun ntpGettime(buf: MutPtr): CInt =
-    wasmLibcUnixBsdAppleNtpGettime(unixBsdAppleNapiAddon, buf.rawAddress.toString())
+    wasmLibcUnixBsdAppleNtpGettime(unixBsdAppleNapiAddon, buf.rawAddress.toString()).toCInt()
 
 public actual fun getmntinfo(mntbufp: MutPtr, flags: CInt): CInt =
-    wasmLibcUnixBsdAppleGetmntinfo(unixBsdAppleNapiAddon, mntbufp.rawAddress.toString(), flags)
+    wasmLibcUnixBsdAppleGetmntinfo(unixBsdAppleNapiAddon, mntbufp.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun getfsstat(mntbufp: MutPtr, bufsize: CInt, flags: CInt): CInt =
-    wasmLibcUnixBsdAppleGetfsstat(unixBsdAppleNapiAddon, mntbufp.rawAddress.toString(), bufsize, flags)
+    wasmLibcUnixBsdAppleGetfsstat(unixBsdAppleNapiAddon, mntbufp.rawAddress.toString(), bufsize.toInt(), flags.toInt()).toCInt()
 
 public actual fun clonefile(src: ConstPtr, dst: ConstPtr, flags: UInt): CInt =
-    wasmLibcUnixBsdAppleClonefile(unixBsdAppleNapiAddon, src.rawAddress.toString(), dst.rawAddress.toString(), flags.toInt())
+    wasmLibcUnixBsdAppleClonefile(unixBsdAppleNapiAddon, src.rawAddress.toString(), dst.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun clonefileat(srcDirfd: CInt, src: ConstPtr, dstDirfd: CInt, dst: ConstPtr, flags: UInt): CInt =
-    wasmLibcUnixBsdAppleClonefileat(unixBsdAppleNapiAddon, srcDirfd, src.rawAddress.toString(), dstDirfd, dst.rawAddress.toString(), flags.toInt())
+    wasmLibcUnixBsdAppleClonefileat(unixBsdAppleNapiAddon, srcDirfd.toInt(), src.rawAddress.toString(), dstDirfd.toInt(), dst.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun fclonefileat(srcfd: CInt, dstDirfd: CInt, dst: ConstPtr, flags: UInt): CInt =
-    wasmLibcUnixBsdAppleFclonefileat(unixBsdAppleNapiAddon, srcfd, dstDirfd, dst.rawAddress.toString(), flags.toInt())
+    wasmLibcUnixBsdAppleFclonefileat(unixBsdAppleNapiAddon, srcfd.toInt(), dstDirfd.toInt(), dst.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun copyfile(from: ConstPtr, to: ConstPtr, state: CopyfileStateT, flags: CopyfileFlagsT): CInt =
-    wasmLibcUnixBsdAppleCopyfile(unixBsdAppleNapiAddon, from.rawAddress.toString(), to.rawAddress.toString(), state.rawAddress.toString(), flags.toInt())
+    wasmLibcUnixBsdAppleCopyfile(unixBsdAppleNapiAddon, from.rawAddress.toString(), to.rawAddress.toString(), state.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun fcopyfile(from: CInt, to: CInt, state: CopyfileStateT, flags: CopyfileFlagsT): CInt =
-    wasmLibcUnixBsdAppleFcopyfile(unixBsdAppleNapiAddon, from, to, state.rawAddress.toString(), flags.toInt())
+    wasmLibcUnixBsdAppleFcopyfile(unixBsdAppleNapiAddon, from.toInt(), to.toInt(), state.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun copyfileStateFree(s: CopyfileStateT): CInt =
-    wasmLibcUnixBsdAppleCopyfileStateFree(unixBsdAppleNapiAddon, s.rawAddress.toString())
+    wasmLibcUnixBsdAppleCopyfileStateFree(unixBsdAppleNapiAddon, s.rawAddress.toString()).toCInt()
 
 public actual fun copyfileStateAlloc(): CopyfileStateT =
     MutPtr(wasmLibcUnixBsdAppleCopyfileStateAlloc(unixBsdAppleNapiAddon).toLong())
 
 public actual fun copyfileStateGet(s: CopyfileStateT, flags: UInt, dst: MutPtr): CInt =
-    wasmLibcUnixBsdAppleCopyfileStateGet(unixBsdAppleNapiAddon, s.rawAddress.toString(), flags.toInt(), dst.rawAddress.toString())
+    wasmLibcUnixBsdAppleCopyfileStateGet(unixBsdAppleNapiAddon, s.rawAddress.toString(), flags.toInt(), dst.rawAddress.toString()).toCInt()
 
 public actual fun copyfileStateSet(s: CopyfileStateT, flags: UInt, src: ConstPtr): CInt =
-    wasmLibcUnixBsdAppleCopyfileStateSet(unixBsdAppleNapiAddon, s.rawAddress.toString(), flags.toInt(), src.rawAddress.toString())
+    wasmLibcUnixBsdAppleCopyfileStateSet(unixBsdAppleNapiAddon, s.rawAddress.toString(), flags.toInt(), src.rawAddress.toString()).toCInt()
 
 public actual fun machErrorString(errorValue: MachErrorT): MutPtr =
-    MutPtr(wasmLibcUnixBsdAppleMachErrorString(unixBsdAppleNapiAddon, errorValue).toLong())
+    MutPtr(wasmLibcUnixBsdAppleMachErrorString(unixBsdAppleNapiAddon, errorValue.toInt()).toLong())
 
 public actual fun memsetS(s: MutPtr, smax: SizeT, c: CInt, n: SizeT): CInt =
-    wasmLibcUnixBsdAppleMemsetS(unixBsdAppleNapiAddon, s.rawAddress.toString(), smax.toLong().toString(), c, n.toLong().toString())
+    wasmLibcUnixBsdAppleMemsetS(unixBsdAppleNapiAddon, s.rawAddress.toString(), smax.toLong().toString(), c.toInt(), n.toLong().toString()).toCInt()
 
 public actual fun memsetPattern4(b: MutPtr, pattern4: ConstPtr, len: SizeT) {
     wasmLibcUnixBsdAppleMemsetPattern4(unixBsdAppleNapiAddon, b.rawAddress.toString(), pattern4.rawAddress.toString(), len.toLong().toString())
@@ -1397,7 +1403,7 @@ public actual fun memsetPattern16(b: MutPtr, pattern16: ConstPtr, len: SizeT) {
 }
 
 public actual fun strtonum(numstr: ConstPtr, minval: CLonglong, maxval: CLonglong, errstrp: MutPtr): CLonglong =
-    wasmLibcUnixBsdAppleStrtonum(unixBsdAppleNapiAddon, numstr.rawAddress.toString(), minval.toString(), maxval.toString(), errstrp.rawAddress.toString()).toLong()
+    wasmLibcUnixBsdAppleStrtonum(unixBsdAppleNapiAddon, numstr.rawAddress.toString(), minval.toLong().toString(), maxval.toLong().toString(), errstrp.rawAddress.toString()).toLong().toCLonglong()
 
 public actual fun mstats(): Mstats {
     val kmRetLayout = Mstats.TYPE_LAYOUT
@@ -1418,10 +1424,10 @@ public actual fun mallocPrintf(format: ConstPtr, vararg variadicArgs: Long) {
 }
 
 public actual fun mallocZoneCheck(zone: MutPtr): BooleanT =
-    wasmLibcUnixBsdAppleMallocZoneCheck(unixBsdAppleNapiAddon, zone.rawAddress.toString())
+    wasmLibcUnixBsdAppleMallocZoneCheck(unixBsdAppleNapiAddon, zone.rawAddress.toString()).toCInt()
 
 public actual fun mallocZonePrint(zone: MutPtr, verbose: BooleanT) {
-    wasmLibcUnixBsdAppleMallocZonePrint(unixBsdAppleNapiAddon, zone.rawAddress.toString(), verbose)
+    wasmLibcUnixBsdAppleMallocZonePrint(unixBsdAppleNapiAddon, zone.rawAddress.toString(), verbose.toInt())
 }
 
 public actual fun mallocZoneStatistics(zone: MutPtr, stats: MutPtr) {
@@ -1459,74 +1465,74 @@ public actual fun mallocZoneFree(zone: MutPtr, ptr: MutPtr) {
 }
 
 public actual fun procListpids(t: UInt, typeinfo: UInt, buffer: MutPtr, buffersize: CInt): CInt =
-    wasmLibcUnixBsdAppleProcListpids(unixBsdAppleNapiAddon, t.toInt(), typeinfo.toInt(), buffer.rawAddress.toString(), buffersize)
+    wasmLibcUnixBsdAppleProcListpids(unixBsdAppleNapiAddon, t.toInt(), typeinfo.toInt(), buffer.rawAddress.toString(), buffersize.toInt()).toCInt()
 
 public actual fun procListallpids(buffer: MutPtr, buffersize: CInt): CInt =
-    wasmLibcUnixBsdAppleProcListallpids(unixBsdAppleNapiAddon, buffer.rawAddress.toString(), buffersize)
+    wasmLibcUnixBsdAppleProcListallpids(unixBsdAppleNapiAddon, buffer.rawAddress.toString(), buffersize.toInt()).toCInt()
 
 public actual fun procListpgrppids(pgrpid: PidT, buffer: MutPtr, buffersize: CInt): CInt =
-    wasmLibcUnixBsdAppleProcListpgrppids(unixBsdAppleNapiAddon, pgrpid, buffer.rawAddress.toString(), buffersize)
+    wasmLibcUnixBsdAppleProcListpgrppids(unixBsdAppleNapiAddon, pgrpid, buffer.rawAddress.toString(), buffersize.toInt()).toCInt()
 
 public actual fun procListchildpids(ppid: PidT, buffer: MutPtr, buffersize: CInt): CInt =
-    wasmLibcUnixBsdAppleProcListchildpids(unixBsdAppleNapiAddon, ppid, buffer.rawAddress.toString(), buffersize)
+    wasmLibcUnixBsdAppleProcListchildpids(unixBsdAppleNapiAddon, ppid, buffer.rawAddress.toString(), buffersize.toInt()).toCInt()
 
 public actual fun procPidinfo(pid: CInt, flavor: CInt, arg: ULong, buffer: MutPtr, buffersize: CInt): CInt =
-    wasmLibcUnixBsdAppleProcPidinfo(unixBsdAppleNapiAddon, pid, flavor, arg.toLong().toString(), buffer.rawAddress.toString(), buffersize)
+    wasmLibcUnixBsdAppleProcPidinfo(unixBsdAppleNapiAddon, pid.toInt(), flavor.toInt(), arg.toLong().toString(), buffer.rawAddress.toString(), buffersize.toInt()).toCInt()
 
 public actual fun procPidfdinfo(pid: CInt, fd: CInt, flavor: CInt, buffer: MutPtr, buffersize: CInt): CInt =
-    wasmLibcUnixBsdAppleProcPidfdinfo(unixBsdAppleNapiAddon, pid, fd, flavor, buffer.rawAddress.toString(), buffersize)
+    wasmLibcUnixBsdAppleProcPidfdinfo(unixBsdAppleNapiAddon, pid.toInt(), fd.toInt(), flavor.toInt(), buffer.rawAddress.toString(), buffersize.toInt()).toCInt()
 
 public actual fun procPidfileportinfo(pid: CInt, fileport: UInt, flavor: CInt, buffer: MutPtr, buffersize: CInt): CInt =
-    wasmLibcUnixBsdAppleProcPidfileportinfo(unixBsdAppleNapiAddon, pid, fileport.toInt(), flavor, buffer.rawAddress.toString(), buffersize)
+    wasmLibcUnixBsdAppleProcPidfileportinfo(unixBsdAppleNapiAddon, pid.toInt(), fileport.toInt(), flavor.toInt(), buffer.rawAddress.toString(), buffersize.toInt()).toCInt()
 
 public actual fun procPidpath(pid: CInt, buffer: MutPtr, buffersize: UInt): CInt =
-    wasmLibcUnixBsdAppleProcPidpath(unixBsdAppleNapiAddon, pid, buffer.rawAddress.toString(), buffersize.toInt())
+    wasmLibcUnixBsdAppleProcPidpath(unixBsdAppleNapiAddon, pid.toInt(), buffer.rawAddress.toString(), buffersize.toInt()).toCInt()
 
 public actual fun procName(pid: CInt, buffer: MutPtr, buffersize: UInt): CInt =
-    wasmLibcUnixBsdAppleProcName(unixBsdAppleNapiAddon, pid, buffer.rawAddress.toString(), buffersize.toInt())
+    wasmLibcUnixBsdAppleProcName(unixBsdAppleNapiAddon, pid.toInt(), buffer.rawAddress.toString(), buffersize.toInt()).toCInt()
 
 public actual fun procRegionfilename(pid: CInt, address: ULong, buffer: MutPtr, buffersize: UInt): CInt =
-    wasmLibcUnixBsdAppleProcRegionfilename(unixBsdAppleNapiAddon, pid, address.toLong().toString(), buffer.rawAddress.toString(), buffersize.toInt())
+    wasmLibcUnixBsdAppleProcRegionfilename(unixBsdAppleNapiAddon, pid.toInt(), address.toLong().toString(), buffer.rawAddress.toString(), buffersize.toInt()).toCInt()
 
 public actual fun procKmsgbuf(buffer: MutPtr, buffersize: UInt): CInt =
-    wasmLibcUnixBsdAppleProcKmsgbuf(unixBsdAppleNapiAddon, buffer.rawAddress.toString(), buffersize.toInt())
+    wasmLibcUnixBsdAppleProcKmsgbuf(unixBsdAppleNapiAddon, buffer.rawAddress.toString(), buffersize.toInt()).toCInt()
 
 public actual fun procLibversion(major: MutPtr, minor: MutPtr): CInt =
-    wasmLibcUnixBsdAppleProcLibversion(unixBsdAppleNapiAddon, major.rawAddress.toString(), minor.rawAddress.toString())
+    wasmLibcUnixBsdAppleProcLibversion(unixBsdAppleNapiAddon, major.rawAddress.toString(), minor.rawAddress.toString()).toCInt()
 
 public actual fun procPidRusage(pid: CInt, flavor: CInt, buffer: MutPtr): CInt =
-    wasmLibcUnixBsdAppleProcPidRusage(unixBsdAppleNapiAddon, pid, flavor, buffer.rawAddress.toString())
+    wasmLibcUnixBsdAppleProcPidRusage(unixBsdAppleNapiAddon, pid.toInt(), flavor.toInt(), buffer.rawAddress.toString()).toCInt()
 
 public actual fun procSetNoSmt(): CInt =
-    wasmLibcUnixBsdAppleProcSetNoSmt(unixBsdAppleNapiAddon)
+    wasmLibcUnixBsdAppleProcSetNoSmt(unixBsdAppleNapiAddon).toCInt()
 
 public actual fun procSetthreadNoSmt(): CInt =
-    wasmLibcUnixBsdAppleProcSetthreadNoSmt(unixBsdAppleNapiAddon)
+    wasmLibcUnixBsdAppleProcSetthreadNoSmt(unixBsdAppleNapiAddon).toCInt()
 
 public actual fun procSetCsm(flags: UInt): CInt =
-    wasmLibcUnixBsdAppleProcSetCsm(unixBsdAppleNapiAddon, flags.toInt())
+    wasmLibcUnixBsdAppleProcSetCsm(unixBsdAppleNapiAddon, flags.toInt()).toCInt()
 
 public actual fun procSetthreadCsm(flags: UInt): CInt =
-    wasmLibcUnixBsdAppleProcSetthreadCsm(unixBsdAppleNapiAddon, flags.toInt())
+    wasmLibcUnixBsdAppleProcSetthreadCsm(unixBsdAppleNapiAddon, flags.toInt()).toCInt()
 
 public actual fun gethostuuid(id: MutPtr, timeout: ConstPtr): CInt =
-    wasmLibcUnixBsdAppleGethostuuid(unixBsdAppleNapiAddon, id.rawAddress.toString(), timeout.rawAddress.toString())
+    wasmLibcUnixBsdAppleGethostuuid(unixBsdAppleNapiAddon, id.rawAddress.toString(), timeout.rawAddress.toString()).toCInt()
 
 public actual fun gethostid(): CLong =
-    wasmLibcUnixBsdAppleGethostid(unixBsdAppleNapiAddon).toLong()
+    wasmLibcUnixBsdAppleGethostid(unixBsdAppleNapiAddon).toLong().toCLong()
 
 public actual fun sethostid(hostid: CLong) {
-    wasmLibcUnixBsdAppleSethostid(unixBsdAppleNapiAddon, hostid.toString())
+    wasmLibcUnixBsdAppleSethostid(unixBsdAppleNapiAddon, hostid.toLong().toString())
 }
 
 public actual fun cCRandomGenerateBytes(bytes: MutPtr, size: SizeT): CCRNGStatus =
     wasmLibcUnixBsdAppleCCRandomGenerateBytes(unixBsdAppleNapiAddon, bytes.rawAddress.toString(), size.toLong().toString())
 
 public actual fun getentropy(buf: MutPtr, buflen: SizeT): CInt =
-    wasmLibcUnixBsdAppleGetentropy(unixBsdAppleNapiAddon, buf.rawAddress.toString(), buflen.toLong().toString())
+    wasmLibcUnixBsdAppleGetentropy(unixBsdAppleNapiAddon, buf.rawAddress.toString(), buflen.toLong().toString()).toCInt()
 
 public actual fun nsgetExecutablePath(buf: MutPtr, bufsize: MutPtr): CInt =
-    wasmLibcUnixBsdAppleNsgetExecutablePath(unixBsdAppleNapiAddon, buf.rawAddress.toString(), bufsize.rawAddress.toString())
+    wasmLibcUnixBsdAppleNsgetExecutablePath(unixBsdAppleNapiAddon, buf.rawAddress.toString(), bufsize.rawAddress.toString()).toCInt()
 
 public actual fun nsgetArgv(): MutPtr =
     MutPtr(wasmLibcUnixBsdAppleNsgetArgv(unixBsdAppleNapiAddon).toLong())
@@ -1541,70 +1547,70 @@ public actual fun nsgetProgname(): MutPtr =
     MutPtr(wasmLibcUnixBsdAppleNsgetProgname(unixBsdAppleNapiAddon).toLong())
 
 public actual fun machVmMap(targetTask: VmMapT, address: MutPtr, size: MachVmSizeT, mask: MachVmOffsetT, flags: CInt, obj: MemEntryNamePortT, offset: MemoryObjectOffsetT, copy: BooleanT, curProtection: VmProtT, maxProtection: VmProtT, inheritance: VmInheritT): KernReturnT =
-    wasmLibcUnixBsdAppleMachVmMap(unixBsdAppleNapiAddon, targetTask.toInt(), address.rawAddress.toString(), size.toLong().toString(), mask.toLong().toString(), flags, obj.toInt(), offset.toLong().toString(), copy, curProtection, maxProtection, inheritance.toInt())
+    wasmLibcUnixBsdAppleMachVmMap(unixBsdAppleNapiAddon, targetTask.toInt(), address.rawAddress.toString(), size.toLong().toString(), mask.toLong().toString(), flags.toInt(), obj.toInt(), offset.toLong().toString(), copy.toInt(), curProtection.toInt(), maxProtection.toInt(), inheritance.toInt()).toCInt()
 
 public actual fun vmAllocate(targetTask: VmMapT, address: MutPtr, size: VmSizeT, flags: CInt): KernReturnT =
-    wasmLibcUnixBsdAppleVmAllocate(unixBsdAppleNapiAddon, targetTask.toInt(), address.rawAddress.toString(), size.toLong().toString(), flags)
+    wasmLibcUnixBsdAppleVmAllocate(unixBsdAppleNapiAddon, targetTask.toInt(), address.rawAddress.toString(), size.toLong().toString(), flags.toInt()).toCInt()
 
 public actual fun vmDeallocate(targetTask: VmMapT, address: VmAddressT, size: VmSizeT): KernReturnT =
-    wasmLibcUnixBsdAppleVmDeallocate(unixBsdAppleNapiAddon, targetTask.toInt(), address.toLong().toString(), size.toLong().toString())
+    wasmLibcUnixBsdAppleVmDeallocate(unixBsdAppleNapiAddon, targetTask.toInt(), address.toLong().toString(), size.toLong().toString()).toCInt()
 
 public actual fun hostStatistics64(hostPriv: HostT, flavor: HostFlavorT, hostInfo64Out: HostInfo64T, hostInfo64OutCnt: MutPtr): KernReturnT =
-    wasmLibcUnixBsdAppleHostStatistics64(unixBsdAppleNapiAddon, hostPriv.toInt(), flavor, hostInfo64Out.rawAddress.toString(), hostInfo64OutCnt.rawAddress.toString())
+    wasmLibcUnixBsdAppleHostStatistics64(unixBsdAppleNapiAddon, hostPriv.toInt(), flavor.toInt(), hostInfo64Out.rawAddress.toString(), hostInfo64OutCnt.rawAddress.toString()).toCInt()
 
 public actual fun hostProcessorInfo(host: HostT, flavor: ProcessorFlavorT, outProcessorCount: MutPtr, outProcessorInfo: MutPtr, outProcessorInfoCnt: MutPtr): KernReturnT =
-    wasmLibcUnixBsdAppleHostProcessorInfo(unixBsdAppleNapiAddon, host.toInt(), flavor, outProcessorCount.rawAddress.toString(), outProcessorInfo.rawAddress.toString(), outProcessorInfoCnt.rawAddress.toString())
+    wasmLibcUnixBsdAppleHostProcessorInfo(unixBsdAppleNapiAddon, host.toInt(), flavor.toInt(), outProcessorCount.rawAddress.toString(), outProcessorInfo.rawAddress.toString(), outProcessorInfoCnt.rawAddress.toString()).toCInt()
 
 public actual fun taskForPid(host: MachPortT, pid: PidT, task: MutPtr): KernReturnT =
-    wasmLibcUnixBsdAppleTaskForPid(unixBsdAppleNapiAddon, host.toInt(), pid, task.rawAddress.toString())
+    wasmLibcUnixBsdAppleTaskForPid(unixBsdAppleNapiAddon, host.toInt(), pid, task.rawAddress.toString()).toCInt()
 
 public actual fun taskInfo(host: MachPortT, flavor: TaskFlavorT, taskInfoOut: TaskInfoT, taskInfoCount: MutPtr): KernReturnT =
-    wasmLibcUnixBsdAppleTaskInfo(unixBsdAppleNapiAddon, host.toInt(), flavor.toInt(), taskInfoOut.rawAddress.toString(), taskInfoCount.rawAddress.toString())
+    wasmLibcUnixBsdAppleTaskInfo(unixBsdAppleNapiAddon, host.toInt(), flavor.toInt(), taskInfoOut.rawAddress.toString(), taskInfoCount.rawAddress.toString()).toCInt()
 
 public actual fun taskCreate(targetTask: TaskT, ledgers: LedgerArrayT, ledgersCnt: MachMsgTypeNumberT, inheritMemory: BooleanT, childTask: MutPtr): KernReturnT =
-    wasmLibcUnixBsdAppleTaskCreate(unixBsdAppleNapiAddon, targetTask.toInt(), ledgers.rawAddress.toString(), ledgersCnt.toInt(), inheritMemory, childTask.rawAddress.toString())
+    wasmLibcUnixBsdAppleTaskCreate(unixBsdAppleNapiAddon, targetTask.toInt(), ledgers.rawAddress.toString(), ledgersCnt.toInt(), inheritMemory.toInt(), childTask.rawAddress.toString()).toCInt()
 
 public actual fun taskTerminate(targetTask: TaskT): KernReturnT =
-    wasmLibcUnixBsdAppleTaskTerminate(unixBsdAppleNapiAddon, targetTask.toInt())
+    wasmLibcUnixBsdAppleTaskTerminate(unixBsdAppleNapiAddon, targetTask.toInt()).toCInt()
 
 public actual fun taskThreads(targetTask: TaskInspectT, actList: MutPtr, actListCnt: MutPtr): KernReturnT =
-    wasmLibcUnixBsdAppleTaskThreads(unixBsdAppleNapiAddon, targetTask.toInt(), actList.rawAddress.toString(), actListCnt.rawAddress.toString())
+    wasmLibcUnixBsdAppleTaskThreads(unixBsdAppleNapiAddon, targetTask.toInt(), actList.rawAddress.toString(), actListCnt.rawAddress.toString()).toCInt()
 
 public actual fun hostStatistics(hostPriv: HostT, flavor: HostFlavorT, hostInfoOut: HostInfoT, hostInfoOutCnt: MutPtr): KernReturnT =
-    wasmLibcUnixBsdAppleHostStatistics(unixBsdAppleNapiAddon, hostPriv.toInt(), flavor, hostInfoOut.rawAddress.toString(), hostInfoOutCnt.rawAddress.toString())
+    wasmLibcUnixBsdAppleHostStatistics(unixBsdAppleNapiAddon, hostPriv.toInt(), flavor.toInt(), hostInfoOut.rawAddress.toString(), hostInfoOutCnt.rawAddress.toString()).toCInt()
 
 public actual fun sysdirStartSearchPathEnumeration(dir: SysdirSearchPathDirectoryT, domainMask: SysdirSearchPathDomainMaskT): SysdirSearchPathEnumerationState =
-    wasmLibcUnixBsdAppleSysdirStartSearchPathEnumeration(unixBsdAppleNapiAddon, dir.toInt(), domainMask.toInt()).toUInt()
+    wasmLibcUnixBsdAppleSysdirStartSearchPathEnumeration(unixBsdAppleNapiAddon, dir.toInt(), domainMask.toInt()).toCUint()
 
 public actual fun sysdirGetNextSearchPathEnumeration(state: SysdirSearchPathEnumerationState, path: MutPtr): SysdirSearchPathEnumerationState =
-    wasmLibcUnixBsdAppleSysdirGetNextSearchPathEnumeration(unixBsdAppleNapiAddon, state.toInt(), path.rawAddress.toString()).toUInt()
+    wasmLibcUnixBsdAppleSysdirGetNextSearchPathEnumeration(unixBsdAppleNapiAddon, state.toInt(), path.rawAddress.toString()).toCUint()
 
 public actual fun getattrlist(path: ConstPtr, attrList: MutPtr, attrBuf: MutPtr, attrBufSize: SizeT, options: UInt): CInt =
-    wasmLibcUnixBsdAppleGetattrlist(unixBsdAppleNapiAddon, path.rawAddress.toString(), attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toLong().toString(), options.toInt())
+    wasmLibcUnixBsdAppleGetattrlist(unixBsdAppleNapiAddon, path.rawAddress.toString(), attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toLong().toString(), options.toInt()).toCInt()
 
 public actual fun fgetattrlist(fd: CInt, attrList: MutPtr, attrBuf: MutPtr, attrBufSize: SizeT, options: UInt): CInt =
-    wasmLibcUnixBsdAppleFgetattrlist(unixBsdAppleNapiAddon, fd, attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toLong().toString(), options.toInt())
+    wasmLibcUnixBsdAppleFgetattrlist(unixBsdAppleNapiAddon, fd.toInt(), attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toLong().toString(), options.toInt()).toCInt()
 
 public actual fun getattrlistat(fd: CInt, path: ConstPtr, attrList: MutPtr, attrBuf: MutPtr, attrBufSize: SizeT, options: CUlong): CInt =
-    wasmLibcUnixBsdAppleGetattrlistat(unixBsdAppleNapiAddon, fd, path.rawAddress.toString(), attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toLong().toString(), options.toLong().toString())
+    wasmLibcUnixBsdAppleGetattrlistat(unixBsdAppleNapiAddon, fd.toInt(), path.rawAddress.toString(), attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toLong().toString(), options.toLong().toString()).toCInt()
 
 public actual fun setattrlist(path: ConstPtr, attrList: MutPtr, attrBuf: MutPtr, attrBufSize: SizeT, options: UInt): CInt =
-    wasmLibcUnixBsdAppleSetattrlist(unixBsdAppleNapiAddon, path.rawAddress.toString(), attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toLong().toString(), options.toInt())
+    wasmLibcUnixBsdAppleSetattrlist(unixBsdAppleNapiAddon, path.rawAddress.toString(), attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toLong().toString(), options.toInt()).toCInt()
 
 public actual fun fsetattrlist(fd: CInt, attrList: MutPtr, attrBuf: MutPtr, attrBufSize: SizeT, options: UInt): CInt =
-    wasmLibcUnixBsdAppleFsetattrlist(unixBsdAppleNapiAddon, fd, attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toLong().toString(), options.toInt())
+    wasmLibcUnixBsdAppleFsetattrlist(unixBsdAppleNapiAddon, fd.toInt(), attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toLong().toString(), options.toInt()).toCInt()
 
 public actual fun setattrlistat(dirFd: CInt, path: ConstPtr, attrList: MutPtr, attrBuf: MutPtr, attrBufSize: SizeT, options: UInt): CInt =
-    wasmLibcUnixBsdAppleSetattrlistat(unixBsdAppleNapiAddon, dirFd, path.rawAddress.toString(), attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toLong().toString(), options.toInt())
+    wasmLibcUnixBsdAppleSetattrlistat(unixBsdAppleNapiAddon, dirFd.toInt(), path.rawAddress.toString(), attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toLong().toString(), options.toInt()).toCInt()
 
 public actual fun getattrlistbulk(dirfd: CInt, attrList: MutPtr, attrBuf: MutPtr, attrBufSize: SizeT, options: ULong): CInt =
-    wasmLibcUnixBsdAppleGetattrlistbulk(unixBsdAppleNapiAddon, dirfd, attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toLong().toString(), options.toLong().toString())
+    wasmLibcUnixBsdAppleGetattrlistbulk(unixBsdAppleNapiAddon, dirfd.toInt(), attrList.rawAddress.toString(), attrBuf.rawAddress.toString(), attrBufSize.toLong().toString(), options.toLong().toString()).toCInt()
 
 public actual fun mallocSize(ptr: ConstPtr): SizeT =
-    wasmLibcUnixBsdAppleMallocSize(unixBsdAppleNapiAddon, ptr.rawAddress.toString()).toULong()
+    wasmLibcUnixBsdAppleMallocSize(unixBsdAppleNapiAddon, ptr.rawAddress.toString()).toULong().toUsize()
 
 public actual fun mallocGoodSize(size: SizeT): SizeT =
-    wasmLibcUnixBsdAppleMallocGoodSize(unixBsdAppleNapiAddon, size.toLong().toString()).toULong()
+    wasmLibcUnixBsdAppleMallocGoodSize(unixBsdAppleNapiAddon, size.toLong().toString()).toULong().toUsize()
 
 public actual fun dirname(path: MutPtr): MutPtr =
     MutPtr(wasmLibcUnixBsdAppleDirname(unixBsdAppleNapiAddon, path.rawAddress.toString()).toLong())
@@ -1613,35 +1619,35 @@ public actual fun basename(path: MutPtr): MutPtr =
     MutPtr(wasmLibcUnixBsdAppleBasename(unixBsdAppleNapiAddon, path.rawAddress.toString()).toLong())
 
 public actual fun mkfifoat(dirfd: CInt, pathname: ConstPtr, mode: ModeT): CInt =
-    wasmLibcUnixBsdAppleMkfifoat(unixBsdAppleNapiAddon, dirfd, pathname.rawAddress.toString(), mode.toInt())
+    wasmLibcUnixBsdAppleMkfifoat(unixBsdAppleNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), mode.toInt()).toCInt()
 
 public actual fun mknodat(dirfd: CInt, pathname: ConstPtr, mode: ModeT, dev: DevT): CInt =
-    wasmLibcUnixBsdAppleMknodat(unixBsdAppleNapiAddon, dirfd, pathname.rawAddress.toString(), mode.toInt(), dev)
+    wasmLibcUnixBsdAppleMknodat(unixBsdAppleNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), mode.toInt(), dev).toCInt()
 
 public actual fun freadlink(fd: CInt, buf: MutPtr, size: SizeT): CInt =
-    wasmLibcUnixBsdAppleFreadlink(unixBsdAppleNapiAddon, fd, buf.rawAddress.toString(), size.toLong().toString())
+    wasmLibcUnixBsdAppleFreadlink(unixBsdAppleNapiAddon, fd.toInt(), buf.rawAddress.toString(), size.toLong().toString()).toCInt()
 
 public actual fun execvP(file: ConstPtr, searchPath: ConstPtr, argv: ConstPtr): CInt =
-    wasmLibcUnixBsdAppleExecvP(unixBsdAppleNapiAddon, file.rawAddress.toString(), searchPath.rawAddress.toString(), argv.rawAddress.toString())
+    wasmLibcUnixBsdAppleExecvP(unixBsdAppleNapiAddon, file.rawAddress.toString(), searchPath.rawAddress.toString(), argv.rawAddress.toString()).toCInt()
 
 public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, arg: MutPtr, compar: CFnPtr?) {
     wasmLibcUnixBsdAppleQsortR(unixBsdAppleNapiAddon, base.rawAddress.toString(), num.toLong().toString(), size.toLong().toString(), arg.rawAddress.toString(), (compar?.rawAddress ?: 0L).toString())
 }
 
 public actual fun clockSettime(clockId: ClockidT, tp: ConstPtr): CInt =
-    wasmLibcUnixBsdAppleClockSettime(unixBsdAppleNapiAddon, clockId.toInt(), tp.rawAddress.toString())
+    wasmLibcUnixBsdAppleClockSettime(unixBsdAppleNapiAddon, clockId.toInt(), tp.rawAddress.toString()).toCInt()
 
 public actual fun memmem(haystack: ConstPtr, haystacklen: SizeT, needle: ConstPtr, needlelen: SizeT): MutPtr =
     MutPtr(wasmLibcUnixBsdAppleMemmem(unixBsdAppleNapiAddon, haystack.rawAddress.toString(), haystacklen.toLong().toString(), needle.rawAddress.toString(), needlelen.toLong().toString()).toLong())
 
 public actual fun taskSetInfo(targetTask: TaskT, flavor: TaskFlavorT, taskInfoIn: TaskInfoT, taskInfoInCnt: MachMsgTypeNumberT): KernReturnT =
-    wasmLibcUnixBsdAppleTaskSetInfo(unixBsdAppleNapiAddon, targetTask.toInt(), flavor.toInt(), taskInfoIn.rawAddress.toString(), taskInfoInCnt.toInt())
+    wasmLibcUnixBsdAppleTaskSetInfo(unixBsdAppleNapiAddon, targetTask.toInt(), flavor.toInt(), taskInfoIn.rawAddress.toString(), taskInfoInCnt.toInt()).toCInt()
 
 public actual fun iconvOpen(tocode: ConstPtr, fromcode: ConstPtr): IconvT =
     MutPtr(wasmLibcUnixBsdAppleIconvOpen(unixBsdAppleNapiAddon, tocode.rawAddress.toString(), fromcode.rawAddress.toString()).toLong())
 
 public actual fun iconv(cd: IconvT, inbuf: MutPtr, inbytesleft: MutPtr, outbuf: MutPtr, outbytesleft: MutPtr): SizeT =
-    wasmLibcUnixBsdAppleIconv(unixBsdAppleNapiAddon, cd.rawAddress.toString(), inbuf.rawAddress.toString(), inbytesleft.rawAddress.toString(), outbuf.rawAddress.toString(), outbytesleft.rawAddress.toString()).toULong()
+    wasmLibcUnixBsdAppleIconv(unixBsdAppleNapiAddon, cd.rawAddress.toString(), inbuf.rawAddress.toString(), inbytesleft.rawAddress.toString(), outbuf.rawAddress.toString(), outbytesleft.rawAddress.toString()).toULong().toUsize()
 
 public actual fun iconvClose(cd: IconvT): CInt =
-    wasmLibcUnixBsdAppleIconvClose(unixBsdAppleNapiAddon, cd.rawAddress.toString())
+    wasmLibcUnixBsdAppleIconvClose(unixBsdAppleNapiAddon, cd.rawAddress.toString()).toCInt()

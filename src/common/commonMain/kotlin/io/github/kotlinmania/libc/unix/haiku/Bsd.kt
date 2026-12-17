@@ -17,6 +17,7 @@ import io.github.kotlinmania.libc.unix.UintptrT
 import io.github.kotlinmania.libc.unix.haiku.b64.ElfAddr
 import io.github.kotlinmania.libc.unix.haiku.b64.ElfHalf
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
 import io.github.kotlinmania.rustlang.core.mem.FieldSpec
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
@@ -51,7 +52,7 @@ public open class Stringlist internal constructor(
 
     public open fun clone(): Stringlist = Stringlist(slStr, slMax, slCur)
 
-    override fun toString(): String = "Stringlist(slStr=$slStr, slMax=$slMax, slCur=$slCur)"
+    override fun toString(): String = "_stringlist { sl_str: $slStr, sl_max: $slMax, sl_cur: $slCur }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Stringlist> =
@@ -61,22 +62,22 @@ public open class Stringlist internal constructor(
                     fields =
                         listOf(
                             FieldSpec("slStr", 8L, 8L),
-                            FieldSpec("slMax", 8L, 8L),
-                            FieldSpec("slCur", 8L, 8L),
+                            FieldSpec("slMax", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
+                            FieldSpec("slCur", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     Stringlist(
                         (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr),
-                        (PrimitiveLayouts.U64).readNative(addr + 8L),
-                        (PrimitiveLayouts.U64).readNative(addr + 16L),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("slMax")),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("slCur")),
                     )
                 },
                 { addr, value ->
                     (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr, value.slStr)
-                    (PrimitiveLayouts.U64).writeNative(addr + 8L, value.slMax)
-                    (PrimitiveLayouts.U64).writeNative(addr + 16L, value.slCur)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("slMax"), value.slMax)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("slCur"), value.slCur)
                 },
             )
 
@@ -108,9 +109,9 @@ public open class Kevent internal constructor(
     public var udata: MutPtr = udataCtorArg
         internal set
 
-    public open fun clone(): Kevent = Kevent(ident, filter, flags, fflags, data, udata, ext)
+    public open fun clone(): Kevent = Kevent(ident, filter, flags, fflags, data, udata, ext.copyOf())
 
-    override fun toString(): String = "Kevent(ident=$ident, filter=$filter, flags=$flags, fflags=$fflags, data=$data, udata=$udata, ext=$ext)"
+    override fun toString(): String = "kevent { ident: $ident, filter: $filter, flags: $flags, fflags: $fflags, data: $data, udata: $udata, ext: ${ext.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Kevent> =
@@ -119,7 +120,7 @@ public open class Kevent internal constructor(
                     name = "Kevent",
                     fields =
                         listOf(
-                            FieldSpec("ident", 8L, 8L),
+                            FieldSpec("ident", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                             FieldSpec("filter", 2L, 2L),
                             FieldSpec("flags", 2L, 2L),
                             FieldSpec("fflags", 4L, 4L),
@@ -131,23 +132,23 @@ public open class Kevent internal constructor(
                 ),
                 { addr ->
                     Kevent(
-                        (PrimitiveLayouts.U64).readNative(addr),
-                        (PrimitiveLayouts.I16).readNative(addr + 8L),
-                        (PrimitiveLayouts.U16).readNative(addr + 10L),
-                        (PrimitiveLayouts.U32).readNative(addr + 12L),
-                        (PrimitiveLayouts.I64).readNative(addr + 16L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 24L),
-                        (PrimitiveArrayLayouts.uLongArray(4)).readNative(addr + 32L),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ident")),
+                        (PrimitiveLayouts.C_SHORT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("filter")),
+                        (PrimitiveLayouts.C_USHORT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("flags")),
+                        (PrimitiveLayouts.C_UINT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fflags")),
+                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("data")),
+                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("udata")),
+                        (PrimitiveArrayLayouts.uLongArray(4)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ext")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.U64).writeNative(addr, value.ident)
-                    (PrimitiveLayouts.I16).writeNative(addr + 8L, value.filter)
-                    (PrimitiveLayouts.U16).writeNative(addr + 10L, value.flags)
-                    (PrimitiveLayouts.U32).writeNative(addr + 12L, value.fflags)
-                    (PrimitiveLayouts.I64).writeNative(addr + 16L, value.data)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 24L, value.udata)
-                    (PrimitiveArrayLayouts.uLongArray(4)).writeNative(addr + 32L, value.ext)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ident"), value.ident)
+                    (PrimitiveLayouts.C_SHORT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("filter"), value.filter)
+                    (PrimitiveLayouts.C_USHORT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("flags"), value.flags)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fflags"), value.fflags)
+                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("data"), value.data)
+                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("udata"), value.udata)
+                    (PrimitiveArrayLayouts.uLongArray(4)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ext"), value.ext)
                 },
             )
 
@@ -189,7 +190,7 @@ public open class DlPhdrInfo internal constructor(
 
     public open fun clone(): DlPhdrInfo = DlPhdrInfo(dlpiAddr, dlpiName, dlpiPhdr, dlpiPhnum)
 
-    override fun toString(): String = "DlPhdrInfo(dlpiAddr=$dlpiAddr, dlpiName=$dlpiName, dlpiPhdr=$dlpiPhdr, dlpiPhnum=$dlpiPhnum)"
+    override fun toString(): String = "dl_phdr_info { dlpi_addr: $dlpiAddr, dlpi_name: $dlpiName, dlpi_phdr: $dlpiPhdr, dlpi_phnum: $dlpiPhnum }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<DlPhdrInfo> =
@@ -260,15 +261,15 @@ public val EV_ERROR: UShort = 0x4000u.toUShort()
 public val NOTE_EXIT: UInt = 0x80000000u
 
 // sys/ioccom.h
-public val IOC_VOID: CUlong = 0x20000000uL
+public val IOC_VOID: CUlong = 0x20000000u.toCUlong()
 
-public val IOC_OUT: CUlong = 0x40000000uL
+public val IOC_OUT: CUlong = 0x40000000u.toCUlong()
 
-public val IOC_IN: CUlong = 0x80000000uL
+public val IOC_IN: CUlong = 0x80000000u.toCUlong()
 
 public val IOC_INOUT: CUlong = IOC_IN or IOC_OUT
 
-public val IOC_DIRMASK: CUlong = 0xe0000000uL
+public val IOC_DIRMASK: CUlong = 0xe0000000u.toCUlong()
 
 // stdlib.h
 public expect fun daemon(nochdir: CInt, noclose: CInt): CInt

@@ -13,9 +13,9 @@ typedef struct km_c_Stat {
     uint32_t stDev;
     uint16_t stIno;
     uint16_t stMode;
-    int16_t stNlink;
-    int16_t stUid;
-    int16_t stGid;
+    short stNlink;
+    short stUid;
+    short stGid;
     uint32_t stRdev;
     int64_t stSize;
     int64_t stAtime;
@@ -48,15 +48,15 @@ _Static_assert(offsetof(km_c_Utimbuf_t, modtime) == 8, "km_c_Utimbuf_t.modtime o
 #endif
 
 typedef struct km_c_Tm {
-    int32_t tmSec;
-    int32_t tmMin;
-    int32_t tmHour;
-    int32_t tmMday;
-    int32_t tmMon;
-    int32_t tmYear;
-    int32_t tmWday;
-    int32_t tmYday;
-    int32_t tmIsdst;
+    int tmSec;
+    int tmMin;
+    int tmHour;
+    int tmMday;
+    int tmMon;
+    int tmYear;
+    int tmWday;
+    int tmYday;
+    int tmIsdst;
 } km_c_Tm_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_Tm_t) == 36, "km_c_Tm_t size mismatch");
@@ -69,26 +69,6 @@ _Static_assert(offsetof(km_c_Tm_t, tmYear) == 20, "km_c_Tm_t.tmYear offset misma
 _Static_assert(offsetof(km_c_Tm_t, tmWday) == 24, "km_c_Tm_t.tmWday offset mismatch");
 _Static_assert(offsetof(km_c_Tm_t, tmYday) == 28, "km_c_Tm_t.tmYday offset mismatch");
 _Static_assert(offsetof(km_c_Tm_t, tmIsdst) == 32, "km_c_Tm_t.tmIsdst offset mismatch");
-#endif
-
-typedef struct km_c_Timeval {
-    int64_t tvSec;
-    int64_t tvUsec;
-} km_c_Timeval_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Timeval_t) == 16, "km_c_Timeval_t size mismatch");
-_Static_assert(offsetof(km_c_Timeval_t, tvSec) == 0, "km_c_Timeval_t.tvSec offset mismatch");
-_Static_assert(offsetof(km_c_Timeval_t, tvUsec) == 8, "km_c_Timeval_t.tvUsec offset mismatch");
-#endif
-
-typedef struct km_c_Timespec {
-    int64_t tvSec;
-    int64_t tvNsec;
-} km_c_Timespec_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Timespec_t) == 16, "km_c_Timespec_t size mismatch");
-_Static_assert(offsetof(km_c_Timespec_t, tvSec) == 0, "km_c_Timespec_t.tvSec offset mismatch");
-_Static_assert(offsetof(km_c_Timespec_t, tvNsec) == 8, "km_c_Timespec_t.tvNsec offset mismatch");
 #endif
 
 int32_t libcWindowsPrintf(const char* format, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3);

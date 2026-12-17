@@ -63,7 +63,7 @@ typedef struct km_v_DivT {
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosCalloc(JNIEnv* km_env, jclass km_clazz, jlong nobj, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -96,7 +96,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosMalloc(JNIEnv* km_env, jclass km_clazz, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef void* (*km_fn_t)(uint64_t);
+    typedef void* (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -129,7 +129,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosRealloc(JNIEnv* km_env, jclass km_clazz, jlong p, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef void* (*km_fn_t)(void*, uint64_t);
+    typedef void* (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -162,7 +162,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosAlignedAlloc(JNIEnv* km_env, jclass km_clazz, jlong align, jlong len) {
     (void)km_env;
     (void)km_clazz;
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -225,7 +225,7 @@ JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libc
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosPosixMemalign(JNIEnv* km_env, jclass km_clazz, jlong memptr, jlong align, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -258,7 +258,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libc
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosMemchr(JNIEnv* km_env, jclass km_clazz, jlong cx, jint c, jlong n) {
     (void)km_env;
     (void)km_clazz;
-    typedef void* (*km_fn_t)(void*, int32_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -291,7 +291,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosWmemchr(JNIEnv* km_env, jclass km_clazz, jlong cx, jint c, jlong n) {
     (void)km_env;
     (void)km_clazz;
-    typedef void* (*km_fn_t)(void*, uint32_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, uint32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -324,7 +324,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosMemcmp(JNIEnv* km_env, jclass km_clazz, jlong cx, jlong ct, jlong n) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -357,7 +357,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libc
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosMemcpy(JNIEnv* km_env, jclass km_clazz, jlong dest, jlong src, jlong n) {
     (void)km_env;
     (void)km_clazz;
-    typedef void* (*km_fn_t)(void*, void*, uint64_t);
+    typedef void* (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -390,7 +390,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosMemmove(JNIEnv* km_env, jclass km_clazz, jlong dest, jlong src, jlong n) {
     (void)km_env;
     (void)km_clazz;
-    typedef void* (*km_fn_t)(void*, void*, uint64_t);
+    typedef void* (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -423,7 +423,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosMemset(JNIEnv* km_env, jclass km_clazz, jlong dest, jint c, jlong n) {
     (void)km_env;
     (void)km_clazz;
-    typedef void* (*km_fn_t)(void*, int32_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -456,7 +456,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosPthreadSelf(JNIEnv* km_env, jclass km_clazz) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(void);
+    typedef unsigned long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -476,7 +476,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "pthread_self");
     }
 #endif
-    uint64_t km_res;
+    unsigned long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr();
     } else {
@@ -489,7 +489,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosPthreadJoin(JNIEnv* km_env, jclass km_clazz, jlong native, jlong value) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -651,7 +651,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libc
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosPthreadAttrSetstacksize(JNIEnv* km_env, jclass km_clazz, jlong attr, jlong stackSize) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1641,7 +1641,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libc
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosPthreadSetschedprio(JNIEnv* km_env, jclass km_clazz, jlong native, jint priority) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(unsigned long, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1707,7 +1707,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libc
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosPthreadEqual(JNIEnv* km_env, jclass km_clazz, jlong p1, jlong p2) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint64_t, uint64_t);
+    typedef int32_t (*km_fn_t)(unsigned long, unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1773,7 +1773,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libc
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosPthreadAttrSetstack(JNIEnv* km_env, jclass km_clazz, jlong attr, jlong stack, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1806,7 +1806,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libc
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosPthreadSetaffinityNp(JNIEnv* km_env, jclass km_clazz, jlong td, jlong size, jlong set) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint64_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1839,7 +1839,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libc
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosPthreadGetaffinityNp(JNIEnv* km_env, jclass km_clazz, jlong td, jlong size, jlong set) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint64_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1948,7 +1948,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libc
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosSnprintf(JNIEnv* km_env, jclass km_clazz, jlong s, jlong n, jlong fmt, jint km_vac, jlong km_va0, jlong km_va1, jlong km_va2, jlong km_va3) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(char*, uint64_t, const char*, ...);
+    typedef int32_t (*km_fn_t)(char*, size_t, const char*, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2024,7 +2024,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libc
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosVsnprintf(JNIEnv* km_env, jclass km_clazz, jlong s, jlong n, jlong fmt, jlong ap) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(char*, uint64_t, const char*, char*);
+    typedef int32_t (*km_fn_t)(char*, size_t, const char*, char*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2120,7 +2120,7 @@ JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libc
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosSchedGetaffinity(JNIEnv* km_env, jclass km_clazz, jint pid, jlong cpusetsize, jlong cpuset) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2153,7 +2153,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libc
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosSchedSetaffinity(JNIEnv* km_env, jclass km_clazz, jint pid, jlong cpusetsize, jlong cpuset) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2186,7 +2186,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libc
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosSysconf(JNIEnv* km_env, jclass km_clazz, jint name) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2206,7 +2206,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "sysconf");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)name);
     } else {
@@ -2219,7 +2219,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosMmap(JNIEnv* km_env, jclass km_clazz, jlong addr, jlong len, jint prot, jint flags, jint fd, jlong offset) {
     (void)km_env;
     (void)km_clazz;
-    typedef void* (*km_fn_t)(void*, uint64_t, int32_t, int32_t, int32_t, int64_t);
+    typedef void* (*km_fn_t)(void*, size_t, int32_t, int32_t, int32_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2252,7 +2252,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosMunmap(JNIEnv* km_env, jclass km_clazz, jlong addr, jlong len) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2448,7 +2448,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libc
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosStrftime(JNIEnv* km_env, jclass km_clazz, jlong arg0Restrict, jlong sz, jlong arg2Restrict, jlong arg3Restrict) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(char*, uint64_t, const char*, void*);
+    typedef size_t (*km_fn_t)(char*, size_t, const char*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2468,7 +2468,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "strftime");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((char*)(uintptr_t)arg0Restrict, (uint64_t)sz, (const char*)(uintptr_t)arg2Restrict, (void*)(uintptr_t)arg3Restrict);
     } else {
@@ -2481,7 +2481,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosTime(JNIEnv* km_env, jclass km_clazz, jlong t) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2501,7 +2501,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "time");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((void*)(uintptr_t)t);
     } else {
@@ -2849,7 +2849,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libc
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosStrxfrm(JNIEnv* km_env, jclass km_clazz, jlong dest, jlong src, jlong n) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(char*, const char*, uint64_t);
+    typedef size_t (*km_fn_t)(char*, const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2869,7 +2869,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "strxfrm");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((char*)(uintptr_t)dest, (const char*)(uintptr_t)src, (uint64_t)n);
     } else {
@@ -2915,7 +2915,7 @@ JNIEXPORT jdouble JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_l
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosMbrtowc(JNIEnv* km_env, jclass km_clazz, jlong wc, jlong src, jlong n, jlong st) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(void*, const char*, uint64_t, void*);
+    typedef size_t (*km_fn_t)(void*, const char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2935,7 +2935,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "mbrtowc");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((void*)(uintptr_t)wc, (const char*)(uintptr_t)src, (uint64_t)n, (void*)(uintptr_t)st);
     } else {
@@ -2948,7 +2948,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosWcrtomb(JNIEnv* km_env, jclass km_clazz, jlong s, jint wc, jlong st) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(char*, uint32_t, void*);
+    typedef size_t (*km_fn_t)(char*, uint32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2968,7 +2968,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "wcrtomb");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((char*)(uintptr_t)s, (uint32_t)wc, (void*)(uintptr_t)st);
     } else {
@@ -3044,7 +3044,7 @@ JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libc
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosInitstate(JNIEnv* km_env, jclass km_clazz, jint seed, jlong state, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef char* (*km_fn_t)(uint32_t, char*, uint64_t);
+    typedef char* (*km_fn_t)(uint32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3110,7 +3110,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosRandom(JNIEnv* km_env, jclass km_clazz) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3130,7 +3130,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "random");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr();
     } else {
@@ -3176,7 +3176,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosStrlen(JNIEnv* km_env, jclass km_clazz, jlong cs) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(const char*);
+    typedef size_t (*km_fn_t)(const char*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3196,7 +3196,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "strlen");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((const char*)(uintptr_t)cs);
     } else {
@@ -3275,7 +3275,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosStrncmp(JNIEnv* km_env, jclass km_clazz, jlong l, jlong r, jlong n) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(const char*, const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3308,7 +3308,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libc
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosStrncpy(JNIEnv* km_env, jclass km_clazz, jlong dest, jlong src, jlong n) {
     (void)km_env;
     (void)km_clazz;
-    typedef char* (*km_fn_t)(char*, const char*, uint64_t);
+    typedef char* (*km_fn_t)(char*, const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3341,7 +3341,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosStrnlen(JNIEnv* km_env, jclass km_clazz, jlong cs, jlong n) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(const char*, uint64_t);
+    typedef size_t (*km_fn_t)(const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3361,7 +3361,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "strnlen");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((const char*)(uintptr_t)cs, (uint64_t)n);
     } else {
@@ -3473,7 +3473,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosWcslen(JNIEnv* km_env, jclass km_clazz, jlong s) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(void*);
+    typedef size_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3493,7 +3493,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "wcslen");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((void*)(uintptr_t)s);
     } else {
@@ -3704,7 +3704,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libc
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosIswctype(JNIEnv* km_env, jclass km_clazz, jint wc, jlong ttype) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint32_t, uint64_t);
+    typedef int32_t (*km_fn_t)(uint32_t, unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4463,7 +4463,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libc
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosAtol(JNIEnv* km_env, jclass km_clazz, jlong s) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(const char*);
+    typedef long (*km_fn_t)(const char*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4483,7 +4483,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "atol");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((const char*)(uintptr_t)s);
     } else {
@@ -4529,7 +4529,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosBsearch(JNIEnv* km_env, jclass km_clazz, jlong key, jlong base, jlong nel, jlong width, jlong cmp) {
     (void)km_env;
     (void)km_clazz;
-    typedef void* (*km_fn_t)(void*, void*, uint64_t, uint64_t, void*);
+    typedef void* (*km_fn_t)(void*, void*, size_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4691,7 +4691,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
 JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosQsort(JNIEnv* km_env, jclass km_clazz, jlong base, jlong nel, jlong width, jlong cmp) {
     (void)km_env;
     (void)km_clazz;
-    typedef void (*km_fn_t)(void*, uint64_t, uint64_t, void*);
+    typedef void (*km_fn_t)(void*, size_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4721,7 +4721,7 @@ JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libc
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosStrtoul(JNIEnv* km_env, jclass km_clazz, jlong s, jlong p, jint base) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(const char*, void*, int32_t);
+    typedef unsigned long (*km_fn_t)(const char*, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4741,7 +4741,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "strtoul");
     }
 #endif
-    uint64_t km_res;
+    unsigned long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((const char*)(uintptr_t)s, (void*)(uintptr_t)p, (int32_t)base);
     } else {
@@ -4754,7 +4754,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_libcTeeosStrtol(JNIEnv* km_env, jclass km_clazz, jlong s, jlong p, jint base) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(const char*, void*, int32_t);
+    typedef long (*km_fn_t)(const char*, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4774,7 +4774,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_teeos_TeeosJniBridge_lib
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "strtol");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((const char*)(uintptr_t)s, (void*)(uintptr_t)p, (int32_t)base);
     } else {

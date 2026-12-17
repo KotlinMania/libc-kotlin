@@ -44,7 +44,7 @@ int32_t libcWindowsGnuStrcasecmp(const char* s1, const char* s2) {
 }
 
 int32_t libcWindowsGnuStrncasecmp(const char* s1, const char* s2, uint64_t n) {
-    typedef int32_t (*km_fn_t)(const char*, const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -72,7 +72,7 @@ int32_t libcWindowsGnuStrncasecmp(const char* s1, const char* s2, uint64_t n) {
 }
 
 void* libcWindowsGnuWmemchr(void* cx, uint16_t c, uint64_t n) {
-    typedef void* (*km_fn_t)(void*, uint16_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, uint16_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

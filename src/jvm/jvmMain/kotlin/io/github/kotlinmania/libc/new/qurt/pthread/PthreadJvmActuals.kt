@@ -9,6 +9,8 @@ import io.github.kotlinmania.libc.new.qurt.PthreadKeyT
 import io.github.kotlinmania.libc.new.qurt.PthreadT
 import io.github.kotlinmania.libc.new.qurt.SizeT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
@@ -205,13 +207,13 @@ private object NewQurtPthreadJniBridge {
 }
 
 public actual fun pthreadCreate(thread: MutPtr, attr: ConstPtr, startRoutine: CFnPtr, arg: MutPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadCreate(thread.rawAddress, attr.rawAddress, startRoutine.rawAddress, arg.rawAddress)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadCreate(thread.rawAddress, attr.rawAddress, startRoutine.rawAddress, arg.rawAddress).toCInt()
 
 public actual fun pthreadJoin(thread: PthreadT, retval: MutPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadJoin(thread.toInt(), retval.rawAddress)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadJoin(thread.toInt(), retval.rawAddress).toCInt()
 
 public actual fun pthreadDetach(thread: PthreadT): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadDetach(thread.toInt())
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadDetach(thread.toInt()).toCInt()
 
 public actual fun pthreadExit(retval: MutPtr): Nothing {
     NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadExit(retval.rawAddress)
@@ -219,106 +221,106 @@ public actual fun pthreadExit(retval: MutPtr): Nothing {
 }
 
 public actual fun pthreadSelf(): PthreadT =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadSelf().toUInt()
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadSelf().toCUint()
 
 public actual fun pthreadEqual(t1: PthreadT, t2: PthreadT): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadEqual(t1.toInt(), t2.toInt())
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadEqual(t1.toInt(), t2.toInt()).toCInt()
 
 public actual fun pthreadAttrInit(attr: MutPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadAttrInit(attr.rawAddress)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadAttrInit(attr.rawAddress).toCInt()
 
 public actual fun pthreadAttrDestroy(attr: MutPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadAttrDestroy(attr.rawAddress)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadAttrDestroy(attr.rawAddress).toCInt()
 
 public actual fun pthreadAttrSetstacksize(attr: MutPtr, stacksize: SizeT): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadAttrSetstacksize(attr.rawAddress, stacksize.toLong())
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadAttrSetstacksize(attr.rawAddress, stacksize.toLong()).toCInt()
 
 public actual fun pthreadAttrGetstacksize(attr: ConstPtr, stacksize: MutPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadAttrGetstacksize(attr.rawAddress, stacksize.rawAddress)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadAttrGetstacksize(attr.rawAddress, stacksize.rawAddress).toCInt()
 
 public actual fun pthreadAttrSetdetachstate(attr: MutPtr, detachstate: CInt): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadAttrSetdetachstate(attr.rawAddress, detachstate)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadAttrSetdetachstate(attr.rawAddress, detachstate.toInt()).toCInt()
 
 public actual fun pthreadAttrGetdetachstate(attr: ConstPtr, detachstate: MutPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadAttrGetdetachstate(attr.rawAddress, detachstate.rawAddress)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadAttrGetdetachstate(attr.rawAddress, detachstate.rawAddress).toCInt()
 
 public actual fun pthreadMutexInit(mutex: MutPtr, attr: ConstPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadMutexInit(mutex.rawAddress, attr.rawAddress)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadMutexInit(mutex.rawAddress, attr.rawAddress).toCInt()
 
 public actual fun pthreadMutexDestroy(mutex: MutPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadMutexDestroy(mutex.rawAddress)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadMutexDestroy(mutex.rawAddress).toCInt()
 
 public actual fun pthreadMutexLock(mutex: MutPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadMutexLock(mutex.rawAddress)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadMutexLock(mutex.rawAddress).toCInt()
 
 public actual fun pthreadMutexTrylock(mutex: MutPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadMutexTrylock(mutex.rawAddress)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadMutexTrylock(mutex.rawAddress).toCInt()
 
 public actual fun pthreadMutexUnlock(mutex: MutPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadMutexUnlock(mutex.rawAddress)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadMutexUnlock(mutex.rawAddress).toCInt()
 
 public actual fun pthreadMutexattrInit(attr: MutPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadMutexattrInit(attr.rawAddress)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadMutexattrInit(attr.rawAddress).toCInt()
 
 public actual fun pthreadMutexattrDestroy(attr: MutPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadMutexattrDestroy(attr.rawAddress)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadMutexattrDestroy(attr.rawAddress).toCInt()
 
 public actual fun pthreadMutexattrSettype(attr: MutPtr, kind: CInt): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadMutexattrSettype(attr.rawAddress, kind)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadMutexattrSettype(attr.rawAddress, kind.toInt()).toCInt()
 
 public actual fun pthreadMutexattrGettype(attr: ConstPtr, kind: MutPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadMutexattrGettype(attr.rawAddress, kind.rawAddress)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadMutexattrGettype(attr.rawAddress, kind.rawAddress).toCInt()
 
 public actual fun pthreadCondInit(cond: MutPtr, attr: ConstPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadCondInit(cond.rawAddress, attr.rawAddress)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadCondInit(cond.rawAddress, attr.rawAddress).toCInt()
 
 public actual fun pthreadCondDestroy(cond: MutPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadCondDestroy(cond.rawAddress)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadCondDestroy(cond.rawAddress).toCInt()
 
 public actual fun pthreadCondWait(cond: MutPtr, mutex: MutPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadCondWait(cond.rawAddress, mutex.rawAddress)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadCondWait(cond.rawAddress, mutex.rawAddress).toCInt()
 
 public actual fun pthreadCondTimedwait(cond: MutPtr, mutex: MutPtr, abstime: ConstPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadCondTimedwait(cond.rawAddress, mutex.rawAddress, abstime.rawAddress)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadCondTimedwait(cond.rawAddress, mutex.rawAddress, abstime.rawAddress).toCInt()
 
 public actual fun pthreadCondSignal(cond: MutPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadCondSignal(cond.rawAddress)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadCondSignal(cond.rawAddress).toCInt()
 
 public actual fun pthreadCondBroadcast(cond: MutPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadCondBroadcast(cond.rawAddress)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadCondBroadcast(cond.rawAddress).toCInt()
 
 public actual fun pthreadCondattrInit(attr: MutPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadCondattrInit(attr.rawAddress)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadCondattrInit(attr.rawAddress).toCInt()
 
 public actual fun pthreadCondattrDestroy(attr: MutPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadCondattrDestroy(attr.rawAddress)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadCondattrDestroy(attr.rawAddress).toCInt()
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadCondattrSetclock(attr.rawAddress, clockId)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadCondattrSetclock(attr.rawAddress, clockId.toInt()).toCInt()
 
 public actual fun pthreadKeyCreate(key: MutPtr, destructor: CFnPtr?): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadKeyCreate(key.rawAddress, (destructor?.rawAddress ?: 0L))
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadKeyCreate(key.rawAddress, (destructor?.rawAddress ?: 0L)).toCInt()
 
 public actual fun pthreadKeyDelete(key: PthreadKeyT): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadKeyDelete(key)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadKeyDelete(key.toInt()).toCInt()
 
 public actual fun pthreadGetspecific(key: PthreadKeyT): MutPtr =
-    MutPtr(NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadGetspecific(key))
+    MutPtr(NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadGetspecific(key.toInt()))
 
 public actual fun pthreadSetspecific(key: PthreadKeyT, value: ConstPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadSetspecific(key, value.rawAddress)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadSetspecific(key.toInt(), value.rawAddress).toCInt()
 
 public actual fun pthreadOnce(onceControl: MutPtr, initRoutine: CFnPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadOnce(onceControl.rawAddress, initRoutine.rawAddress)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadOnce(onceControl.rawAddress, initRoutine.rawAddress).toCInt()
 
 public actual fun pthreadGetnameNp(thread: PthreadT, name: MutPtr, len: SizeT): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadGetnameNp(thread.toInt(), name.rawAddress, len.toLong())
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadGetnameNp(thread.toInt(), name.rawAddress, len.toLong()).toCInt()
 
 public actual fun pthreadAttrSetaffinityNp(attr: MutPtr, cpusetsize: SizeT, cpuset: ConstPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadAttrSetaffinityNp(attr.rawAddress, cpusetsize.toLong(), cpuset.rawAddress)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadAttrSetaffinityNp(attr.rawAddress, cpusetsize.toLong(), cpuset.rawAddress).toCInt()
 
 public actual fun pthreadAttrGetaffinityNp(attr: MutPtr, cpusetsize: SizeT, cpuset: MutPtr): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadAttrGetaffinityNp(attr.rawAddress, cpusetsize.toLong(), cpuset.rawAddress)
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPthreadAttrGetaffinityNp(attr.rawAddress, cpusetsize.toLong(), cpuset.rawAddress).toCInt()
 
 public actual fun posixMemalign(memptr: MutPtr, alignment: SizeT, size: SizeT): CInt =
-    NewQurtPthreadJniBridge.libcNewQurtPthreadPosixMemalign(memptr.rawAddress, alignment.toLong(), size.toLong())
+    NewQurtPthreadJniBridge.libcNewQurtPthreadPosixMemalign(memptr.rawAddress, alignment.toLong(), size.toLong()).toCInt()

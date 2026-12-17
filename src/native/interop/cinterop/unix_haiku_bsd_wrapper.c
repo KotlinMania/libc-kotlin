@@ -294,7 +294,7 @@ uint32_t libcUnixHaikuBsdArc4randomUniform(uint32_t upperBound) {
 }
 
 void libcUnixHaikuBsdArc4randomBuf(void* buf, uint64_t n) {
-    typedef void (*km_fn_t)(void*, uint64_t);
+    typedef void (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -679,7 +679,7 @@ char* libcUnixHaikuBsdStrsep(void* string, const char* delimiters) {
 }
 
 void libcUnixHaikuBsdExplicitBzero(void* buf, uint64_t len) {
-    typedef void (*km_fn_t)(void*, uint64_t);
+    typedef void (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1088,7 +1088,7 @@ int32_t libcUnixHaikuBsdLutimes(const char* file, void* times) {
 }
 
 int64_t libcUnixHaikuBsdPreadv(int32_t fd, void* iov, int32_t iovcnt, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1143,7 +1143,7 @@ int64_t libcUnixHaikuBsdPreadv(int32_t fd, void* iov, int32_t iovcnt, int64_t of
 }
 
 int64_t libcUnixHaikuBsdPwritev(int32_t fd, void* iov, int32_t iovcnt, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

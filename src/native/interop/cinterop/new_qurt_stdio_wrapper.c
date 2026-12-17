@@ -203,7 +203,7 @@ int32_t libcNewQurtStdioSprintf(char* s, const char* format, int32_t km_vac, int
 }
 
 int32_t libcNewQurtStdioSnprintf(char* s, uint64_t n, const char* format, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef int32_t (*km_fn_t)(char*, uint64_t, const char*, ...);
+    typedef int32_t (*km_fn_t)(char*, size_t, const char*, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -321,7 +321,7 @@ int32_t libcNewQurtStdioVsprintf(char* s, const char* format, char* ap) {
 }
 
 int32_t libcNewQurtStdioVsnprintf(char* s, uint64_t n, const char* format, char* ap) {
-    typedef int32_t (*km_fn_t)(char*, uint64_t, const char*, char*);
+    typedef int32_t (*km_fn_t)(char*, size_t, const char*, char*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

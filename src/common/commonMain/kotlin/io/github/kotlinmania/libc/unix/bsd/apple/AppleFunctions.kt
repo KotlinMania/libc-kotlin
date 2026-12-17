@@ -19,7 +19,10 @@ import io.github.kotlinmania.libc.unix.bsd.PthreadT
 import io.github.kotlinmania.libc.unix.bsd.SocklenT
 import io.github.kotlinmania.libc.unix.bsd.apple.b64.aarch64.BooleanT
 import io.github.kotlinmania.libc.unix.bsd.cmsgFirsthdr
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
 import io.github.kotlinmania.rustlang.core.mem.NativeHandleTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.rustDerefPtr
@@ -28,9 +31,10 @@ import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.ptr.constptr.isNull
 import io.github.kotlinmania.rustlang.core.ptr.mutptr.add
+import io.github.kotlinmania.rustlang.core.toUsize
 
-internal fun darwinAlign32(p: Int): Int {
-    val DARWIN_ALIGNBYTES32: Int = sizeOf<UInt>(typeLayoutT = PrimitiveLayouts.U32) - 1
+internal fun darwinAlign32(p: Usize): Usize {
+    val DARWIN_ALIGNBYTES32: Usize = sizeOf<UInt>(typeLayoutT = PrimitiveLayouts.U32) - 1u
     return (p + DARWIN_ALIGNBYTES32) and DARWIN_ALIGNBYTES32.inv()
 }
 
@@ -38,9 +42,9 @@ public fun cmsgNxthdr(mhdr: ConstPtr, cmsg: ConstPtr): MutPtr {
     if (cmsg.isNull()) {
         return cmsgFirsthdr(mhdr)
     }
-    val cmsgLen = (rustDerefPtr<Cmsghdr>(cmsg).cmsgLen).toInt()
-    val next = cmsg.rawAddress.toInt() + darwinAlign32(cmsgLen)
-    val max = (rustDerefPtr<Msghdr>(mhdr).msgControl).rawAddress.toInt() + (rustDerefPtr<Msghdr>(mhdr).msgControllen).toInt()
+    val cmsgLen = (rustDerefPtr<Cmsghdr>(cmsg).cmsgLen).toUsize()
+    val next = cmsg.rawAddress.toUsize() + darwinAlign32(cmsgLen)
+    val max = (rustDerefPtr<Msghdr>(mhdr).msgControl).rawAddress.toUsize() + (rustDerefPtr<Msghdr>(mhdr).msgControllen).toUsize()
     return if (next + darwinAlign32(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())) > max) {
         MutPtr(0L)
     } else {
@@ -48,23 +52,23 @@ public fun cmsgNxthdr(mhdr: ConstPtr, cmsg: ConstPtr): MutPtr {
     }
 }
 
-public fun cmsgData(cmsg: ConstPtr): MutPtr = (MutPtr(cmsg.rawAddress, cmsg.rawMeta)).add(darwinAlign32(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())), PrimitiveLayouts.U8)
+public fun cmsgData(cmsg: ConstPtr): MutPtr = (MutPtr(cmsg.rawAddress, cmsg.rawMeta)).add(darwinAlign32(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())), PrimitiveLayouts.C_UCHAR)
 
-public fun cmsgSpace(length: CUint): CUint = (darwinAlign32(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())) + darwinAlign32(length.toInt())).toUInt()
+public fun cmsgSpace(length: CUint): CUint = (darwinAlign32(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())) + darwinAlign32(length.toUsize())).toCUint()
 
-public fun cmsgLen(length: CUint): CUint = (darwinAlign32(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())) + length.toInt()).toUInt()
+public fun cmsgLen(length: CUint): CUint = (darwinAlign32(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())) + length.toUsize()).toCUint()
 
 public fun vmMakeTag(id: UByte): UInt = (id.toUInt()) shl 24u.toInt()
 
 public fun wstopsig(status: CInt): CInt = status shr 8
 
-public fun wstatus(status: CInt): CInt = status and 0x7f
+public fun wstatus(status: CInt): CInt = status and 0x7f.toCInt()
 
-public fun wifcontinued(status: CInt): Boolean = wstatus(status) == WSTOPPED1 && wstopsig(status) == 0x13
+public fun wifcontinued(status: CInt): Boolean = wstatus(status) == WSTOPPED1 && wstopsig(status) == 0x13.toCInt()
 
-public fun wifsignaled(status: CInt): Boolean = wstatus(status) != WSTOPPED1 && wstatus(status) != 0
+public fun wifsignaled(status: CInt): Boolean = wstatus(status) != WSTOPPED1 && wstatus(status) != 0.toCInt()
 
-public fun wifstopped(status: CInt): Boolean = wstatus(status) == WSTOPPED1 && wstopsig(status) != 0x13
+public fun wifstopped(status: CInt): Boolean = wstatus(status) == WSTOPPED1 && wstopsig(status) != 0x13.toCInt()
 
 public fun makedev(major: Int, minor: Int): DevT = (major shl 24) or minor
 

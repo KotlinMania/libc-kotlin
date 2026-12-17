@@ -1,6 +1,4 @@
 // port-lint: source unix/hurd/b64.rs
-@file:OptIn(ExperimentalUnsignedTypes::class)
-
 package io.github.kotlinmania.libc.unix.hurd.b64
 
 import io.github.kotlinmania.libc.*
@@ -10,11 +8,11 @@ import io.github.kotlinmania.libc.CUchar
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.rustlang.core.mem.FieldSpec
-import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.ReprKind
 import io.github.kotlinmania.rustlang.core.mem.StructLayout
 import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
+import io.github.kotlinmania.rustlang.core.mem.fixedListTypeLayout
 
 public typealias Int64T = CLong
 
@@ -85,7 +83,7 @@ public typealias ElfShdr = Elf64Shdr
 public typealias ElfSym = Elf64Sym
 
 public open class Elf64Ehdr(
-    public var eIdent: UByteArray,
+    public var eIdent: MutableList<CUchar>,
     public var eType: Elf64Half,
     public var eMachine: Elf64Half,
     public var eVersion: Elf64Word,
@@ -100,9 +98,9 @@ public open class Elf64Ehdr(
     public var eShnum: Elf64Half,
     public var eShstrndx: Elf64Half,
 ) {
-    public open fun clone(): Elf64Ehdr = Elf64Ehdr(eIdent, eType, eMachine, eVersion, eEntry, ePhoff, eShoff, eFlags, eEhsize, ePhentsize, ePhnum, eShentsize, eShnum, eShstrndx)
+    public open fun clone(): Elf64Ehdr = Elf64Ehdr(eIdent.toMutableList(), eType, eMachine, eVersion, eEntry, ePhoff, eShoff, eFlags, eEhsize, ePhentsize, ePhnum, eShentsize, eShnum, eShstrndx)
 
-    override fun toString(): String = "Elf64Ehdr(eIdent=$eIdent, eType=$eType, eMachine=$eMachine, eVersion=$eVersion, eEntry=$eEntry, ePhoff=$ePhoff, eShoff=$eShoff, eFlags=$eFlags, eEhsize=$eEhsize, ePhentsize=$ePhentsize, ePhnum=$ePhnum, eShentsize=$eShentsize, eShnum=$eShnum, eShstrndx=$eShstrndx)"
+    override fun toString(): String = "Elf64_Ehdr { e_ident: $eIdent, e_type: $eType, e_machine: $eMachine, e_version: $eVersion, e_entry: $eEntry, e_phoff: $ePhoff, e_shoff: $eShoff, e_flags: $eFlags, e_ehsize: $eEhsize, e_phentsize: $ePhentsize, e_phnum: $ePhnum, e_shentsize: $eShentsize, e_shnum: $eShnum, e_shstrndx: $eShstrndx }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Elf64Ehdr> =
@@ -130,7 +128,7 @@ public open class Elf64Ehdr(
                 ),
                 { addr ->
                     Elf64Ehdr(
-                        (PrimitiveArrayLayouts.uByteArray(16)).readNative(addr),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_UCHAR, 16)).readNative(addr).toMutableList(),
                         (PrimitiveLayouts.U16).readNative(addr + 16L),
                         (PrimitiveLayouts.U16).readNative(addr + 18L),
                         (PrimitiveLayouts.U32).readNative(addr + 20L),
@@ -147,7 +145,7 @@ public open class Elf64Ehdr(
                     )
                 },
                 { addr, value ->
-                    (PrimitiveArrayLayouts.uByteArray(16)).writeNative(addr, value.eIdent)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_UCHAR, 16)).writeNative(addr, value.eIdent)
                     (PrimitiveLayouts.U16).writeNative(addr + 16L, value.eType)
                     (PrimitiveLayouts.U16).writeNative(addr + 18L, value.eMachine)
                     (PrimitiveLayouts.U32).writeNative(addr + 20L, value.eVersion)
@@ -182,7 +180,7 @@ public open class Elf64Shdr(
 ) {
     public open fun clone(): Elf64Shdr = Elf64Shdr(shName, shType, shFlags, shAddr, shOffset, shSize, shLink, shInfo, shAddralign, shEntsize)
 
-    override fun toString(): String = "Elf64Shdr(shName=$shName, shType=$shType, shFlags=$shFlags, shAddr=$shAddr, shOffset=$shOffset, shSize=$shSize, shLink=$shLink, shInfo=$shInfo, shAddralign=$shAddralign, shEntsize=$shEntsize)"
+    override fun toString(): String = "Elf64_Shdr { sh_name: $shName, sh_type: $shType, sh_flags: $shFlags, sh_addr: $shAddr, sh_offset: $shOffset, sh_size: $shSize, sh_link: $shLink, sh_info: $shInfo, sh_addralign: $shAddralign, sh_entsize: $shEntsize }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Elf64Shdr> =
@@ -246,7 +244,7 @@ public open class Elf64Sym(
 ) {
     public open fun clone(): Elf64Sym = Elf64Sym(stName, stInfo, stOther, stShndx, stValue, stSize)
 
-    override fun toString(): String = "Elf64Sym(stName=$stName, stInfo=$stInfo, stOther=$stOther, stShndx=$stShndx, stValue=$stValue, stSize=$stSize)"
+    override fun toString(): String = "Elf64_Sym { st_name: $stName, st_info: $stInfo, st_other: $stOther, st_shndx: $stShndx, st_value: $stValue, st_size: $stSize }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Elf64Sym> =
@@ -267,8 +265,8 @@ public open class Elf64Sym(
                 { addr ->
                     Elf64Sym(
                         (PrimitiveLayouts.U32).readNative(addr),
-                        (PrimitiveLayouts.U8).readNative(addr + 4L),
-                        (PrimitiveLayouts.U8).readNative(addr + 5L),
+                        (PrimitiveLayouts.C_UCHAR).readNative(addr + 4L),
+                        (PrimitiveLayouts.C_UCHAR).readNative(addr + 5L),
                         (PrimitiveLayouts.U16).readNative(addr + 6L),
                         (PrimitiveLayouts.U64).readNative(addr + 8L),
                         (PrimitiveLayouts.U64).readNative(addr + 16L),
@@ -276,8 +274,8 @@ public open class Elf64Sym(
                 },
                 { addr, value ->
                     (PrimitiveLayouts.U32).writeNative(addr, value.stName)
-                    (PrimitiveLayouts.U8).writeNative(addr + 4L, value.stInfo)
-                    (PrimitiveLayouts.U8).writeNative(addr + 5L, value.stOther)
+                    (PrimitiveLayouts.C_UCHAR).writeNative(addr + 4L, value.stInfo)
+                    (PrimitiveLayouts.C_UCHAR).writeNative(addr + 5L, value.stOther)
                     (PrimitiveLayouts.U16).writeNative(addr + 6L, value.stShndx)
                     (PrimitiveLayouts.U64).writeNative(addr + 8L, value.stValue)
                     (PrimitiveLayouts.U64).writeNative(addr + 16L, value.stSize)
@@ -300,7 +298,7 @@ public open class Elf64Phdr(
 ) {
     public open fun clone(): Elf64Phdr = Elf64Phdr(pType, pFlags, pOffset, pVaddr, pPaddr, pFilesz, pMemsz, pAlign)
 
-    override fun toString(): String = "Elf64Phdr(pType=$pType, pFlags=$pFlags, pOffset=$pOffset, pVaddr=$pVaddr, pPaddr=$pPaddr, pFilesz=$pFilesz, pMemsz=$pMemsz, pAlign=$pAlign)"
+    override fun toString(): String = "Elf64_Phdr { p_type: $pType, p_flags: $pFlags, p_offset: $pOffset, p_vaddr: $pVaddr, p_paddr: $pPaddr, p_filesz: $pFilesz, p_memsz: $pMemsz, p_align: $pAlign }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Elf64Phdr> =

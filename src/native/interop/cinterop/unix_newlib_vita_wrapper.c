@@ -44,7 +44,7 @@ int32_t libcUnixNewlibVitaFutimens(int32_t fd, void* times) {
 }
 
 int64_t libcUnixNewlibVitaWritev(int32_t fd, void* iov, int32_t iovcnt) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -72,7 +72,7 @@ int64_t libcUnixNewlibVitaWritev(int32_t fd, void* iov, int32_t iovcnt) {
 }
 
 int64_t libcUnixNewlibVitaReadv(int32_t fd, void* iov, int32_t iovcnt) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -100,7 +100,7 @@ int64_t libcUnixNewlibVitaReadv(int32_t fd, void* iov, int32_t iovcnt) {
 }
 
 int64_t libcUnixNewlibVitaSendmsg(int32_t s, void* msg, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -128,7 +128,7 @@ int64_t libcUnixNewlibVitaSendmsg(int32_t s, void* msg, int32_t flags) {
 }
 
 int64_t libcUnixNewlibVitaRecvmsg(int32_t s, void* msg, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -436,7 +436,7 @@ int32_t libcUnixNewlibVitaPthreadGetprocessoridNp(void) {
 }
 
 int32_t libcUnixNewlibVitaGetentropy(void* buf, uint64_t buflen) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

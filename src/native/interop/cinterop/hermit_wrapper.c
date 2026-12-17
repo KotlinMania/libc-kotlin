@@ -16,7 +16,7 @@
 #endif
 
 void* libcHermitAlloc(uint64_t size, uint64_t align) {
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -44,7 +44,7 @@ void* libcHermitAlloc(uint64_t size, uint64_t align) {
 }
 
 void* libcHermitAllocZeroed(uint64_t size, uint64_t align) {
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -72,7 +72,7 @@ void* libcHermitAllocZeroed(uint64_t size, uint64_t align) {
 }
 
 void* libcHermitRealloc(void* ptr, uint64_t size, uint64_t align, uint64_t newSize) {
-    typedef void* (*km_fn_t)(void*, uint64_t, uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, size_t, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -100,7 +100,7 @@ void* libcHermitRealloc(void* ptr, uint64_t size, uint64_t align, uint64_t newSi
 }
 
 void libcHermitDealloc(void* ptr, uint64_t size, uint64_t align) {
-    typedef void (*km_fn_t)(void*, uint64_t, uint64_t);
+    typedef void (*km_fn_t)(void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -268,7 +268,7 @@ int32_t libcHermitNanosleep(void* req) {
 }
 
 uint64_t libcHermitAvailableParallelism(void) {
-    typedef uint64_t (*km_fn_t)(void);
+    typedef size_t (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -548,7 +548,7 @@ int32_t libcHermitRmdir(const char* path) {
 }
 
 int64_t libcHermitRead(int32_t fd, void* buf, uint64_t len) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -576,7 +576,7 @@ int64_t libcHermitRead(int32_t fd, void* buf, uint64_t len) {
 }
 
 int64_t libcHermitWrite(int32_t fd, void* buf, uint64_t len) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -604,7 +604,7 @@ int64_t libcHermitWrite(int32_t fd, void* buf, uint64_t len) {
 }
 
 int64_t libcHermitReadv(int32_t fd, void* iov, uint64_t iovcnt) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -632,7 +632,7 @@ int64_t libcHermitReadv(int32_t fd, void* iov, uint64_t iovcnt) {
 }
 
 int64_t libcHermitWritev(int32_t fd, void* iov, uint64_t iovcnt) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -744,7 +744,7 @@ int32_t libcHermitFcntl(int32_t fd, int32_t cmd, int32_t arg) {
 }
 
 int64_t libcHermitGetdents64(int32_t fd, void* dirp, uint64_t count) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -973,7 +973,7 @@ int32_t libcHermitConnect(int32_t sockfd, void* addr, uint32_t addrlen) {
 }
 
 int64_t libcHermitRecv(int32_t sockfd, void* buf, uint64_t len, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1001,7 +1001,7 @@ int64_t libcHermitRecv(int32_t sockfd, void* buf, uint64_t len, int32_t flags) {
 }
 
 int64_t libcHermitRecvfrom(int32_t sockfd, void* buf, uint64_t len, int32_t flags, void* addr, void* addrlen) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int32_t, void*, void*);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, int32_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1029,7 +1029,7 @@ int64_t libcHermitRecvfrom(int32_t sockfd, void* buf, uint64_t len, int32_t flag
 }
 
 int64_t libcHermitSend(int32_t sockfd, void* buf, uint64_t len, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1057,7 +1057,7 @@ int64_t libcHermitSend(int32_t sockfd, void* buf, uint64_t len, int32_t flags) {
 }
 
 int64_t libcHermitSendto(int32_t sockfd, void* buf, uint64_t len, int32_t flags, void* to, uint32_t tolen) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int32_t, void*, uint32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, int32_t, void*, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1281,7 +1281,7 @@ int32_t libcHermitEventfd(uint64_t initval, int16_t flags) {
 }
 
 int32_t libcHermitPoll(void* fds, uint64_t nfds, int32_t timeout) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

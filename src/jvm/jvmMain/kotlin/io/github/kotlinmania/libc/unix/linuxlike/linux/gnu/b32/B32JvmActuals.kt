@@ -5,6 +5,7 @@ package io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b32
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.unix.SizeT
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 private object UnixLinuxlikeLinuxGnuB32JniBridge {
@@ -85,4 +86,4 @@ private object UnixLinuxlikeLinuxGnuB32JniBridge {
 }
 
 public actual fun sysctl(name: MutPtr, namelen: CInt, oldp: MutPtr, oldlenp: MutPtr, newp: MutPtr, newlen: SizeT): CInt =
-    UnixLinuxlikeLinuxGnuB32JniBridge.libcUnixLinuxlikeLinuxGnuB32Sysctl(name.rawAddress, namelen, oldp.rawAddress, oldlenp.rawAddress, newp.rawAddress, newlen.toLong())
+    UnixLinuxlikeLinuxGnuB32JniBridge.libcUnixLinuxlikeLinuxGnuB32Sysctl(name.rawAddress, namelen.toInt(), oldp.rawAddress, oldlenp.rawAddress, newp.rawAddress, newlen.toLong()).toCInt()

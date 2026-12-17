@@ -58,7 +58,7 @@ struct JNINativeInterface_ {
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_common_linuxlike_pthread_NewCommonLinuxlikePthreadJniBridge_libcNewCommonLinuxlikePthreadPthreadGetaffinityNp(JNIEnv* km_env, jclass km_clazz, jlong thread, jlong cpusetsize, jlong cpuset) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint64_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint64_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -124,7 +124,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_common_linuxlike_pthr
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_common_linuxlike_pthread_NewCommonLinuxlikePthreadJniBridge_libcNewCommonLinuxlikePthreadPthreadGetnameNp(JNIEnv* km_env, jclass km_clazz, jlong thread, jlong name, jlong len) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint64_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(uint64_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -157,7 +157,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_common_linuxlike_pthr
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_common_linuxlike_pthread_NewCommonLinuxlikePthreadJniBridge_libcNewCommonLinuxlikePthreadPthreadSetaffinityNp(JNIEnv* km_env, jclass km_clazz, jlong thread, jlong cpusetsize, jlong cpuset) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint64_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint64_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

@@ -193,7 +193,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nuttx_UnixNuttxJniBr
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nuttx_UnixNuttxJniBridge_libcUnixNuttxRecvfrom(JNIEnv* km_env, jclass km_clazz, jint sockfd, jlong buf, jlong len, jint flags, jlong srcAddr, jlong addrlen) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, int32_t, void*, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, int32_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -391,7 +391,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nuttx_UnixNuttxJniBr
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nuttx_UnixNuttxJniBridge_libcUnixNuttxPthreadGetnameNp(JNIEnv* km_env, jclass km_clazz, jint thread, jlong name, jlong len) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -424,7 +424,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nuttx_UnixNuttxJniBr
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nuttx_UnixNuttxJniBridge_libcUnixNuttxGetrandom(JNIEnv* km_env, jclass km_clazz, jlong buf, jlong buflen, jint flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(void*, uint64_t, uint32_t);
+    typedef ptrdiff_t (*km_fn_t)(void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -444,7 +444,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_nuttx_UnixNuttxJniB
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "getrandom");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((void*)(uintptr_t)buf, (uint64_t)buflen, (uint32_t)flags);
     } else {
@@ -490,7 +490,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_nuttx_UnixNuttxJniBr
 JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_unix_nuttx_UnixNuttxJniBridge_libcUnixNuttxArc4randomBuf(JNIEnv* km_env, jclass km_clazz, jlong bytes, jlong nbytes) {
     (void)km_env;
     (void)km_clazz;
-    typedef void (*km_fn_t)(void*, uint64_t);
+    typedef void (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

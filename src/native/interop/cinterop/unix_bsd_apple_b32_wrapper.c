@@ -16,7 +16,7 @@
 #endif
 
 int32_t libcUnixBsdAppleB32Exchangedata(const char* path1, const char* path2, uint64_t options) {
-    typedef int32_t (*km_fn_t)(const char*, const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, const char*, unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

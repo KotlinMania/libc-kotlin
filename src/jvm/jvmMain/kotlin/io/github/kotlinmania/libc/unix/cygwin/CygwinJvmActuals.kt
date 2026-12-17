@@ -18,11 +18,17 @@ import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.UidT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCDouble
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAlloc
 import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
+import io.github.kotlinmania.rustlang.core.slice.set
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
 private object UnixCygwinJniBridge {
     init {
@@ -816,28 +822,28 @@ private object UnixCygwinJniBridge {
 }
 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinSigwait(set.rawAddress, sig.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinSigwait(set.rawAddress, sig.rawAddress).toCInt()
 
 public actual fun sigwaitinfo(set: ConstPtr, info: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinSigwaitinfo(set.rawAddress, info.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinSigwaitinfo(set.rawAddress, info.rawAddress).toCInt()
 
 public actual fun pthreadSigmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadSigmask(how, set.rawAddress, oldset.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadSigmask(how.toInt(), set.rawAddress, oldset.rawAddress).toCInt()
 
 public actual fun sigsuspend(mask: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinSigsuspend(mask.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinSigsuspend(mask.rawAddress).toCInt()
 
 public actual fun sigaltstack(ss: ConstPtr, oss: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinSigaltstack(ss.rawAddress, oss.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinSigaltstack(ss.rawAddress, oss.rawAddress).toCInt()
 
 public actual fun pthreadKill(thread: PthreadT, sig: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadKill(thread.rawAddress, sig)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadKill(thread.rawAddress, sig.toInt()).toCInt()
 
 public actual fun sigtimedwait(set: ConstPtr, info: MutPtr, timeout: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinSigtimedwait(set.rawAddress, info.rawAddress, timeout.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinSigtimedwait(set.rawAddress, info.rawAddress, timeout.rawAddress).toCInt()
 
 public actual fun strftime(s: MutPtr, max: SizeT, format: ConstPtr, tm: ConstPtr): SizeT =
-    UnixCygwinJniBridge.libcUnixCygwinStrftime(s.rawAddress, max.toLong(), format.rawAddress, tm.rawAddress).toULong()
+    UnixCygwinJniBridge.libcUnixCygwinStrftime(s.rawAddress, max.toLong(), format.rawAddress, tm.rawAddress).toUsize()
 
 public actual fun asctimeR(tm: ConstPtr, buf: MutPtr): MutPtr =
     MutPtr(UnixCygwinJniBridge.libcUnixCygwinAsctimeR(tm.rawAddress, buf.rawAddress))
@@ -849,73 +855,73 @@ public actual fun strptime(s: ConstPtr, format: ConstPtr, tm: MutPtr): MutPtr =
     MutPtr(UnixCygwinJniBridge.libcUnixCygwinStrptime(s.rawAddress, format.rawAddress, tm.rawAddress))
 
 public actual fun clockSettime(clkId: ClockidT, tp: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinClockSettime(clkId.toLong(), tp.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinClockSettime(clkId.toLong(), tp.rawAddress).toCInt()
 
 public actual fun clockGettime(clkId: ClockidT, tp: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinClockGettime(clkId.toLong(), tp.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinClockGettime(clkId.toLong(), tp.rawAddress).toCInt()
 
 public actual fun clockGetres(clkId: ClockidT, tp: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinClockGetres(clkId.toLong(), tp.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinClockGetres(clkId.toLong(), tp.rawAddress).toCInt()
 
 public actual fun timerCreate(clockid: ClockidT, sevp: MutPtr, timerid: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinTimerCreate(clockid.toLong(), sevp.rawAddress, timerid.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinTimerCreate(clockid.toLong(), sevp.rawAddress, timerid.rawAddress).toCInt()
 
 public actual fun timerDelete(timerid: TimerT): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinTimerDelete(timerid.toLong())
+    UnixCygwinJniBridge.libcUnixCygwinTimerDelete(timerid.toLong()).toCInt()
 
 public actual fun timerSettime(timerid: TimerT, flags: CInt, newValue: ConstPtr, oldValue: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinTimerSettime(timerid.toLong(), flags, newValue.rawAddress, oldValue.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinTimerSettime(timerid.toLong(), flags.toInt(), newValue.rawAddress, oldValue.rawAddress).toCInt()
 
 public actual fun timerGettime(timerid: TimerT, currValue: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinTimerGettime(timerid.toLong(), currValue.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinTimerGettime(timerid.toLong(), currValue.rawAddress).toCInt()
 
 public actual fun timerGetoverrun(timerid: TimerT): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinTimerGetoverrun(timerid.toLong())
+    UnixCygwinJniBridge.libcUnixCygwinTimerGetoverrun(timerid.toLong()).toCInt()
 
 public actual fun clockNanosleep(clkId: ClockidT, flags: CInt, rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinClockNanosleep(clkId.toLong(), flags, rqtp.rawAddress, rmtp.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinClockNanosleep(clkId.toLong(), flags.toInt(), rqtp.rawAddress, rmtp.rawAddress).toCInt()
 
 public actual fun clockGetcpuclockid(pid: PidT, clkId: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinClockGetcpuclockid(pid, clkId.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinClockGetcpuclockid(pid, clkId.rawAddress).toCInt()
 
 public actual fun futimes(fd: CInt, times: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinFutimes(fd, times.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinFutimes(fd.toInt(), times.rawAddress).toCInt()
 
 public actual fun lutimes(file: ConstPtr, times: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinLutimes(file.rawAddress, times.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinLutimes(file.rawAddress, times.rawAddress).toCInt()
 
 public actual fun settimeofday(tv: ConstPtr, tz: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinSettimeofday(tv.rawAddress, tz.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinSettimeofday(tv.rawAddress, tz.rawAddress).toCInt()
 
 public actual fun getitimer(which: CInt, currValue: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinGetitimer(which, currValue.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinGetitimer(which.toInt(), currValue.rawAddress).toCInt()
 
 public actual fun setitimer(which: CInt, newValue: ConstPtr, oldValue: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinSetitimer(which, newValue.rawAddress, oldValue.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinSetitimer(which.toInt(), newValue.rawAddress, oldValue.rawAddress).toCInt()
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinGettimeofday(tp.rawAddress, tz.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinGettimeofday(tp.rawAddress, tz.rawAddress).toCInt()
 
 public actual fun futimesat(fd: CInt, path: ConstPtr, times: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinFutimesat(fd, path.rawAddress, times.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinFutimesat(fd.toInt(), path.rawAddress, times.rawAddress).toCInt()
 
 public actual fun getrlimit(resource: CInt, rlim: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinGetrlimit(resource, rlim.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinGetrlimit(resource.toInt(), rlim.rawAddress).toCInt()
 
 public actual fun setrlimit(resource: CInt, rlim: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinSetrlimit(resource, rlim.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinSetrlimit(resource.toInt(), rlim.rawAddress).toCInt()
 
 public actual fun getpriority(which: CInt, who: IdT): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinGetpriority(which, who.toInt())
+    UnixCygwinJniBridge.libcUnixCygwinGetpriority(which.toInt(), who.toInt()).toCInt()
 
 public actual fun setpriority(which: CInt, who: IdT, prio: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinSetpriority(which, who.toInt(), prio)
+    UnixCygwinJniBridge.libcUnixCygwinSetpriority(which.toInt(), who.toInt(), prio.toInt()).toCInt()
 
 public actual fun getpwnamR(name: ConstPtr, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinGetpwnamR(name.rawAddress, pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinGetpwnamR(name.rawAddress, pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress).toCInt()
 
 public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinGetpwuidR(uid.toInt(), pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinGetpwuidR(uid.toInt(), pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress).toCInt()
 
 public actual fun getpwent(): MutPtr =
     MutPtr(UnixCygwinJniBridge.libcUnixCygwinGetpwent())
@@ -936,50 +942,50 @@ public actual fun ifFreenameindex(ptr: MutPtr) {
 }
 
 public actual fun readv(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    UnixCygwinJniBridge.libcUnixCygwinReadv(fd, iov.rawAddress, iovcnt)
+    UnixCygwinJniBridge.libcUnixCygwinReadv(fd.toInt(), iov.rawAddress, iovcnt.toInt()).toIsize()
 
 public actual fun writev(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    UnixCygwinJniBridge.libcUnixCygwinWritev(fd, iov.rawAddress, iovcnt)
+    UnixCygwinJniBridge.libcUnixCygwinWritev(fd.toInt(), iov.rawAddress, iovcnt.toInt()).toIsize()
 
 public actual fun mkfifoat(dirfd: CInt, pathname: ConstPtr, mode: ModeT): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinMkfifoat(dirfd, pathname.rawAddress, mode.toInt())
+    UnixCygwinJniBridge.libcUnixCygwinMkfifoat(dirfd.toInt(), pathname.rawAddress, mode.toInt()).toCInt()
 
 public actual fun mknodat(dirfd: CInt, pathname: ConstPtr, mode: ModeT, dev: DevT): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinMknodat(dirfd, pathname.rawAddress, mode.toInt(), dev.toInt())
+    UnixCygwinJniBridge.libcUnixCygwinMknodat(dirfd.toInt(), pathname.rawAddress, mode.toInt(), dev.toInt()).toCInt()
 
 public actual fun utimensat(dirfd: CInt, path: ConstPtr, times: ConstPtr, flag: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinUtimensat(dirfd, path.rawAddress, times.rawAddress, flag)
+    UnixCygwinJniBridge.libcUnixCygwinUtimensat(dirfd.toInt(), path.rawAddress, times.rawAddress, flag.toInt()).toCInt()
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinFutimens(fd, times.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinFutimens(fd.toInt(), times.rawAddress).toCInt()
 
 public actual fun dlfork(value: CInt) {
-    UnixCygwinJniBridge.libcUnixCygwinDlfork(value)
+    UnixCygwinJniBridge.libcUnixCygwinDlfork(value.toInt())
 }
 
 public actual fun accept4(s: CInt, addr: MutPtr, addrlen: MutPtr, flags: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinAccept4(s, addr.rawAddress, addrlen.rawAddress, flags)
+    UnixCygwinJniBridge.libcUnixCygwinAccept4(s.toInt(), addr.rawAddress, addrlen.rawAddress, flags.toInt()).toCInt()
 
 public actual fun bind(socket: CInt, address: ConstPtr, addressLen: SocklenT): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinBind(socket, address.rawAddress, addressLen)
+    UnixCygwinJniBridge.libcUnixCygwinBind(socket.toInt(), address.rawAddress, addressLen.toInt()).toCInt()
 
 public actual fun recvfrom(socket: CInt, buf: MutPtr, len: SizeT, flags: CInt, addr: MutPtr, addrlen: MutPtr): SsizeT =
-    UnixCygwinJniBridge.libcUnixCygwinRecvfrom(socket, buf.rawAddress, len.toLong(), flags, addr.rawAddress, addrlen.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinRecvfrom(socket.toInt(), buf.rawAddress, len.toLong(), flags.toInt(), addr.rawAddress, addrlen.rawAddress).toIsize()
 
 public actual fun recvmsg(fd: CInt, msg: MutPtr, flags: CInt): SsizeT =
-    UnixCygwinJniBridge.libcUnixCygwinRecvmsg(fd, msg.rawAddress, flags)
+    UnixCygwinJniBridge.libcUnixCygwinRecvmsg(fd.toInt(), msg.rawAddress, flags.toInt()).toIsize()
 
 public actual fun sendmsg(fd: CInt, msg: ConstPtr, flags: CInt): SsizeT =
-    UnixCygwinJniBridge.libcUnixCygwinSendmsg(fd, msg.rawAddress, flags)
+    UnixCygwinJniBridge.libcUnixCygwinSendmsg(fd.toInt(), msg.rawAddress, flags.toInt()).toIsize()
 
 public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostlen: SocklenT, serv: MutPtr, sevlen: SocklenT, flags: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinGetnameinfo(sa.rawAddress, salen, host.rawAddress, hostlen, serv.rawAddress, sevlen, flags)
+    UnixCygwinJniBridge.libcUnixCygwinGetnameinfo(sa.rawAddress, salen.toInt(), host.rawAddress, hostlen.toInt(), serv.rawAddress, sevlen.toInt(), flags.toInt()).toCInt()
 
 public actual fun ppoll(fds: MutPtr, nfds: NfdsT, timeout: ConstPtr, sigmask: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPpoll(fds.rawAddress, nfds.toInt(), timeout.rawAddress, sigmask.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPpoll(fds.rawAddress, nfds.toInt(), timeout.rawAddress, sigmask.rawAddress).toCInt()
 
 public actual fun newlocale(mask: CInt, locale: ConstPtr, base: LocaleT): LocaleT =
-    MutPtr(UnixCygwinJniBridge.libcUnixCygwinNewlocale(mask, locale.rawAddress, base.rawAddress))
+    MutPtr(UnixCygwinJniBridge.libcUnixCygwinNewlocale(mask.toInt(), locale.rawAddress, base.rawAddress))
 
 public actual fun freelocale(loc: LocaleT) {
     UnixCygwinJniBridge.libcUnixCygwinFreelocale(loc.rawAddress)
@@ -992,43 +998,43 @@ public actual fun uselocale(loc: LocaleT): LocaleT =
     MutPtr(UnixCygwinJniBridge.libcUnixCygwinUselocale(loc.rawAddress))
 
 public actual fun semInit(sem: MutPtr, pshared: CInt, value: CUint): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinSemInit(sem.rawAddress, pshared, value.toInt())
+    UnixCygwinJniBridge.libcUnixCygwinSemInit(sem.rawAddress, pshared.toInt(), value.toInt()).toCInt()
 
 public actual fun semDestroy(sem: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinSemDestroy(sem.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinSemDestroy(sem.rawAddress).toCInt()
 
 public actual fun semOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MutPtr =
-    MutPtr(UnixCygwinJniBridge.libcUnixCygwinSemOpen(name.rawAddress, oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L))
+    MutPtr(UnixCygwinJniBridge.libcUnixCygwinSemOpen(name.rawAddress, oflag.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L))
 
 public actual fun semClose(sem: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinSemClose(sem.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinSemClose(sem.rawAddress).toCInt()
 
 public actual fun semUnlink(name: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinSemUnlink(name.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinSemUnlink(name.rawAddress).toCInt()
 
 public actual fun semTimedwait(sem: MutPtr, abstime: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinSemTimedwait(sem.rawAddress, abstime.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinSemTimedwait(sem.rawAddress, abstime.rawAddress).toCInt()
 
 public actual fun semGetvalue(sem: MutPtr, sval: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinSemGetvalue(sem.rawAddress, sval.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinSemGetvalue(sem.rawAddress, sval.rawAddress).toCInt()
 
 public actual fun clearenv(): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinClearenv()
+    UnixCygwinJniBridge.libcUnixCygwinClearenv().toCInt()
 
 public actual fun ptsnameR(fd: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPtsnameR(fd, buf.rawAddress, buflen.toLong())
+    UnixCygwinJniBridge.libcUnixCygwinPtsnameR(fd.toInt(), buf.rawAddress, buflen.toLong()).toCInt()
 
 public actual fun getpt(): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinGetpt()
+    UnixCygwinJniBridge.libcUnixCygwinGetpt().toCInt()
 
 public actual fun memalign(align: SizeT, size: SizeT): MutPtr =
     MutPtr(UnixCygwinJniBridge.libcUnixCygwinMemalign(align.toLong(), size.toLong()))
 
 public actual fun getloadavg(loadavg: MutPtr, nelem: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinGetloadavg(loadavg.rawAddress, nelem)
+    UnixCygwinJniBridge.libcUnixCygwinGetloadavg(loadavg.rawAddress, nelem.toInt()).toCInt()
 
 public actual fun abs(i: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinAbs(i)
+    UnixCygwinJniBridge.libcUnixCygwinAbs(i.toInt()).toCInt()
 
 public actual fun arc4random(): kotlin.UInt =
     UnixCygwinJniBridge.libcUnixCygwinArc4random().toUInt()
@@ -1041,19 +1047,19 @@ public actual fun arc4randomBuf(buf: MutPtr, size: SizeT) {
 }
 
 public actual fun labs(i: CLong): CLong =
-    UnixCygwinJniBridge.libcUnixCygwinLabs(i)
+    UnixCygwinJniBridge.libcUnixCygwinLabs(i.toLong()).toCLong()
 
 public actual fun mkostemp(template: MutPtr, flags: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinMkostemp(template.rawAddress, flags)
+    UnixCygwinJniBridge.libcUnixCygwinMkostemp(template.rawAddress, flags.toInt()).toCInt()
 
 public actual fun mkostemps(template: MutPtr, suffixlen: CInt, flags: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinMkostemps(template.rawAddress, suffixlen, flags)
+    UnixCygwinJniBridge.libcUnixCygwinMkostemps(template.rawAddress, suffixlen.toInt(), flags.toInt()).toCInt()
 
 public actual fun mkstemps(template: MutPtr, suffixlen: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinMkstemps(template.rawAddress, suffixlen)
+    UnixCygwinJniBridge.libcUnixCygwinMkstemps(template.rawAddress, suffixlen.toInt()).toCInt()
 
 public actual fun rand(): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinRand()
+    UnixCygwinJniBridge.libcUnixCygwinRand().toCInt()
 
 public actual fun reallocarray(ptr: MutPtr, nmemb: SizeT, size: SizeT): MutPtr =
     MutPtr(UnixCygwinJniBridge.libcUnixCygwinReallocarray(ptr.rawAddress, nmemb.toLong(), size.toLong()))
@@ -1066,32 +1072,32 @@ public actual fun srand(seed: CUint) {
 }
 
 public actual fun drand48(): CDouble =
-    UnixCygwinJniBridge.libcUnixCygwinDrand48()
+    UnixCygwinJniBridge.libcUnixCygwinDrand48().toCDouble()
 
 public actual fun erand48(xseed: MutPtr): CDouble =
-    UnixCygwinJniBridge.libcUnixCygwinErand48(xseed.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinErand48(xseed.rawAddress).toCDouble()
 
 public actual fun jrand48(xseed: MutPtr): CLong =
-    UnixCygwinJniBridge.libcUnixCygwinJrand48(xseed.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinJrand48(xseed.rawAddress).toCLong()
 
 public actual fun lcong48(p: MutPtr) {
     UnixCygwinJniBridge.libcUnixCygwinLcong48(p.rawAddress)
 }
 
 public actual fun lrand48(): CLong =
-    UnixCygwinJniBridge.libcUnixCygwinLrand48()
+    UnixCygwinJniBridge.libcUnixCygwinLrand48().toCLong()
 
 public actual fun mrand48(): CLong =
-    UnixCygwinJniBridge.libcUnixCygwinMrand48()
+    UnixCygwinJniBridge.libcUnixCygwinMrand48().toCLong()
 
 public actual fun nrand48(xseed: MutPtr): CLong =
-    UnixCygwinJniBridge.libcUnixCygwinNrand48(xseed.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinNrand48(xseed.rawAddress).toCLong()
 
 public actual fun seed48(xseed: MutPtr): MutPtr =
     MutPtr(UnixCygwinJniBridge.libcUnixCygwinSeed48(xseed.rawAddress))
 
 public actual fun srand48(seed: CLong) {
-    UnixCygwinJniBridge.libcUnixCygwinSrand48(seed)
+    UnixCygwinJniBridge.libcUnixCygwinSrand48(seed.toLong())
 }
 
 public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?, arg: MutPtr) {
@@ -1099,65 +1105,65 @@ public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?,
 }
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinMprotect(addr.rawAddress, len.toLong(), prot)
+    UnixCygwinJniBridge.libcUnixCygwinMprotect(addr.rawAddress, len.toLong(), prot.toInt()).toCInt()
 
 public actual fun msync(addr: MutPtr, len: SizeT, flags: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinMsync(addr.rawAddress, len.toLong(), flags)
+    UnixCygwinJniBridge.libcUnixCygwinMsync(addr.rawAddress, len.toLong(), flags.toInt()).toCInt()
 
 public actual fun posixMadvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixMadvise(addr.rawAddress, len.toLong(), advice)
+    UnixCygwinJniBridge.libcUnixCygwinPosixMadvise(addr.rawAddress, len.toLong(), advice.toInt()).toCInt()
 
 public actual fun madvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinMadvise(addr.rawAddress, len.toLong(), advice)
+    UnixCygwinJniBridge.libcUnixCygwinMadvise(addr.rawAddress, len.toLong(), advice.toInt()).toCInt()
 
 public actual fun shmOpen(name: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinShmOpen(name.rawAddress, oflag, mode.toInt())
+    UnixCygwinJniBridge.libcUnixCygwinShmOpen(name.rawAddress, oflag.toInt(), mode.toInt()).toCInt()
 
 public actual fun shmUnlink(name: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinShmUnlink(name.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinShmUnlink(name.rawAddress).toCInt()
 
 public actual fun explicitBzero(s: MutPtr, len: SizeT) {
     UnixCygwinJniBridge.libcUnixCygwinExplicitBzero(s.rawAddress, len.toLong())
 }
 
 public actual fun ffs(value: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinFfs(value)
+    UnixCygwinJniBridge.libcUnixCygwinFfs(value.toInt()).toCInt()
 
 public actual fun ffsl(value: CLong): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinFfsl(value)
+    UnixCygwinJniBridge.libcUnixCygwinFfsl(value.toLong()).toCInt()
 
 public actual fun ffsll(value: CLonglong): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinFfsll(value)
+    UnixCygwinJniBridge.libcUnixCygwinFfsll(value.toLong()).toCInt()
 
 public actual fun fls(value: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinFls(value)
+    UnixCygwinJniBridge.libcUnixCygwinFls(value.toInt()).toCInt()
 
 public actual fun flsl(value: CLong): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinFlsl(value)
+    UnixCygwinJniBridge.libcUnixCygwinFlsl(value.toLong()).toCInt()
 
 public actual fun flsll(value: CLonglong): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinFlsll(value)
+    UnixCygwinJniBridge.libcUnixCygwinFlsll(value.toLong()).toCInt()
 
 public actual fun strcasecmpL(s1: ConstPtr, s2: ConstPtr, loc: LocaleT): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinStrcasecmpL(s1.rawAddress, s2.rawAddress, loc.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinStrcasecmpL(s1.rawAddress, s2.rawAddress, loc.rawAddress).toCInt()
 
 public actual fun strncasecmpL(s1: ConstPtr, s2: ConstPtr, n: SizeT, loc: LocaleT): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinStrncasecmpL(s1.rawAddress, s2.rawAddress, n.toLong(), loc.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinStrncasecmpL(s1.rawAddress, s2.rawAddress, n.toLong(), loc.rawAddress).toCInt()
 
 public actual fun timingsafeBcmp(a: ConstPtr, b: ConstPtr, len: SizeT): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinTimingsafeBcmp(a.rawAddress, b.rawAddress, len.toLong())
+    UnixCygwinJniBridge.libcUnixCygwinTimingsafeBcmp(a.rawAddress, b.rawAddress, len.toLong()).toCInt()
 
 public actual fun timingsafeMemcmp(a: ConstPtr, b: ConstPtr, len: SizeT): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinTimingsafeMemcmp(a.rawAddress, b.rawAddress, len.toLong())
+    UnixCygwinJniBridge.libcUnixCygwinTimingsafeMemcmp(a.rawAddress, b.rawAddress, len.toLong()).toCInt()
 
 public actual fun memmem(haystack: ConstPtr, haystacklen: SizeT, needle: ConstPtr, needlelen: SizeT): MutPtr =
     MutPtr(UnixCygwinJniBridge.libcUnixCygwinMemmem(haystack.rawAddress, haystacklen.toLong(), needle.rawAddress, needlelen.toLong()))
 
 public actual fun memrchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(UnixCygwinJniBridge.libcUnixCygwinMemrchr(cx.rawAddress, c, n.toLong()))
+    MutPtr(UnixCygwinJniBridge.libcUnixCygwinMemrchr(cx.rawAddress, c.toInt(), n.toLong()))
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinStrerrorR(errnum, buf.rawAddress, buflen.toLong())
+    UnixCygwinJniBridge.libcUnixCygwinStrerrorR(errnum.toInt(), buf.rawAddress, buflen.toLong()).toCInt()
 
 public actual fun strsep(string: MutPtr, delim: ConstPtr): MutPtr =
     MutPtr(UnixCygwinJniBridge.libcUnixCygwinStrsep(string.rawAddress, delim.rawAddress))
@@ -1166,64 +1172,64 @@ public actual fun basename(path: ConstPtr): MutPtr =
     MutPtr(UnixCygwinJniBridge.libcUnixCygwinBasename(path.rawAddress))
 
 public actual fun daemon(nochdir: CInt, noclose: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinDaemon(nochdir, noclose)
+    UnixCygwinJniBridge.libcUnixCygwinDaemon(nochdir.toInt(), noclose.toInt()).toCInt()
 
 public actual fun dup3(src: CInt, dst: CInt, flags: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinDup3(src, dst, flags)
+    UnixCygwinJniBridge.libcUnixCygwinDup3(src.toInt(), dst.toInt(), flags.toInt()).toCInt()
 
 public actual fun eaccess(pathname: ConstPtr, mode: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinEaccess(pathname.rawAddress, mode)
+    UnixCygwinJniBridge.libcUnixCygwinEaccess(pathname.rawAddress, mode.toInt()).toCInt()
 
 public actual fun euidaccess(pathname: ConstPtr, mode: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinEuidaccess(pathname.rawAddress, mode)
+    UnixCygwinJniBridge.libcUnixCygwinEuidaccess(pathname.rawAddress, mode.toInt()).toCInt()
 
 public actual fun execvpe(file: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinExecvpe(file.rawAddress, argv.rawAddress, envp.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinExecvpe(file.rawAddress, argv.rawAddress, envp.rawAddress).toCInt()
 
 public actual fun faccessat(dirfd: CInt, pathname: ConstPtr, mode: CInt, flags: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinFaccessat(dirfd, pathname.rawAddress, mode, flags)
+    UnixCygwinJniBridge.libcUnixCygwinFaccessat(dirfd.toInt(), pathname.rawAddress, mode.toInt(), flags.toInt()).toCInt()
 
 public actual fun fexecve(fd: CInt, argv: ConstPtr, envp: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinFexecve(fd, argv.rawAddress, envp.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinFexecve(fd.toInt(), argv.rawAddress, envp.rawAddress).toCInt()
 
 public actual fun fdatasync(fd: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinFdatasync(fd)
+    UnixCygwinJniBridge.libcUnixCygwinFdatasync(fd.toInt()).toCInt()
 
 public actual fun getdomainname(name: MutPtr, len: SizeT): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinGetdomainname(name.rawAddress, len.toLong())
+    UnixCygwinJniBridge.libcUnixCygwinGetdomainname(name.rawAddress, len.toLong()).toCInt()
 
 public actual fun getentropy(buf: MutPtr, buflen: SizeT): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinGetentropy(buf.rawAddress, buflen.toLong())
+    UnixCygwinJniBridge.libcUnixCygwinGetentropy(buf.rawAddress, buflen.toLong()).toCInt()
 
 public actual fun gethostid(): CLong =
-    UnixCygwinJniBridge.libcUnixCygwinGethostid()
+    UnixCygwinJniBridge.libcUnixCygwinGethostid().toCLong()
 
 public actual fun getpagesize(): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinGetpagesize()
+    UnixCygwinJniBridge.libcUnixCygwinGetpagesize().toCInt()
 
 public actual fun getpeereid(socket: CInt, euid: MutPtr, egid: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinGetpeereid(socket, euid.rawAddress, egid.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinGetpeereid(socket.toInt(), euid.rawAddress, egid.rawAddress).toCInt()
 
 public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadAtfork((prepare?.rawAddress ?: 0L), (parent?.rawAddress ?: 0L), (child?.rawAddress ?: 0L))
+    UnixCygwinJniBridge.libcUnixCygwinPthreadAtfork((prepare?.rawAddress ?: 0L), (parent?.rawAddress ?: 0L), (child?.rawAddress ?: 0L)).toCInt()
 
 public actual fun pipe2(fds: MutPtr, flags: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPipe2(fds.rawAddress, flags)
+    UnixCygwinJniBridge.libcUnixCygwinPipe2(fds.rawAddress, flags.toInt()).toCInt()
 
 public actual fun sbrk(increment: IntptrT): MutPtr =
-    MutPtr(UnixCygwinJniBridge.libcUnixCygwinSbrk(increment))
+    MutPtr(UnixCygwinJniBridge.libcUnixCygwinSbrk(increment.toLong()))
 
 public actual fun setgroups(ngroups: CInt, ptr: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinSetgroups(ngroups, ptr.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinSetgroups(ngroups.toInt(), ptr.rawAddress).toCInt()
 
 public actual fun sethostname(name: ConstPtr, len: SizeT): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinSethostname(name.rawAddress, len.toLong())
+    UnixCygwinJniBridge.libcUnixCygwinSethostname(name.rawAddress, len.toLong()).toCInt()
 
 public actual fun vhangup(): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinVhangup()
+    UnixCygwinJniBridge.libcUnixCygwinVhangup().toCInt()
 
 public actual fun getdtablesize(): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinGetdtablesize()
+    UnixCygwinJniBridge.libcUnixCygwinGetdtablesize().toCInt()
 
 public actual fun sync() {
     UnixCygwinJniBridge.libcUnixCygwinSync()
@@ -1233,148 +1239,148 @@ public actual fun errno(): MutPtr =
     MutPtr(UnixCygwinJniBridge.libcUnixCygwinErrno())
 
 public actual fun schedSetparam(pid: PidT, param: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinSchedSetparam(pid, param.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinSchedSetparam(pid, param.rawAddress).toCInt()
 
 public actual fun schedGetparam(pid: PidT, param: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinSchedGetparam(pid, param.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinSchedGetparam(pid, param.rawAddress).toCInt()
 
 public actual fun schedSetscheduler(pid: PidT, policy: CInt, param: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinSchedSetscheduler(pid, policy, param.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinSchedSetscheduler(pid, policy.toInt(), param.rawAddress).toCInt()
 
 public actual fun schedGetscheduler(pid: PidT): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinSchedGetscheduler(pid)
+    UnixCygwinJniBridge.libcUnixCygwinSchedGetscheduler(pid).toCInt()
 
 public actual fun schedGetPriorityMax(policy: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinSchedGetPriorityMax(policy)
+    UnixCygwinJniBridge.libcUnixCygwinSchedGetPriorityMax(policy.toInt()).toCInt()
 
 public actual fun schedGetPriorityMin(policy: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinSchedGetPriorityMin(policy)
+    UnixCygwinJniBridge.libcUnixCygwinSchedGetPriorityMin(policy.toInt()).toCInt()
 
 public actual fun schedRrGetInterval(pid: PidT, t: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinSchedRrGetInterval(pid, t.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinSchedRrGetInterval(pid, t.rawAddress).toCInt()
 
 public actual fun schedGetcpu(): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinSchedGetcpu()
+    UnixCygwinJniBridge.libcUnixCygwinSchedGetcpu().toCInt()
 
 public actual fun schedGetaffinity(pid: PidT, cpusetsize: SizeT, mask: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinSchedGetaffinity(pid, cpusetsize.toLong(), mask.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinSchedGetaffinity(pid, cpusetsize.toLong(), mask.rawAddress).toCInt()
 
 public actual fun schedSetaffinity(pid: PidT, cpusetsize: SizeT, cpuset: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinSchedSetaffinity(pid, cpusetsize.toLong(), cpuset.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinSchedSetaffinity(pid, cpusetsize.toLong(), cpuset.rawAddress).toCInt()
 
 public actual fun pthreadAttrGetguardsize(attr: ConstPtr, guardsize: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadAttrGetguardsize(attr.rawAddress, guardsize.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadAttrGetguardsize(attr.rawAddress, guardsize.rawAddress).toCInt()
 
 public actual fun pthreadAttrGetschedparam(attr: ConstPtr, param: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadAttrGetschedparam(attr.rawAddress, param.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadAttrGetschedparam(attr.rawAddress, param.rawAddress).toCInt()
 
 public actual fun pthreadAttrSetschedparam(attr: MutPtr, param: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadAttrSetschedparam(attr.rawAddress, param.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadAttrSetschedparam(attr.rawAddress, param.rawAddress).toCInt()
 
 public actual fun pthreadAttrGetstack(attr: ConstPtr, stackaddr: MutPtr, stacksize: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadAttrGetstack(attr.rawAddress, stackaddr.rawAddress, stacksize.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadAttrGetstack(attr.rawAddress, stackaddr.rawAddress, stacksize.rawAddress).toCInt()
 
 public actual fun pthreadCancel(thread: PthreadT): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadCancel(thread.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadCancel(thread.rawAddress).toCInt()
 
 public actual fun pthreadCondattrGetclock(attr: ConstPtr, clockId: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadCondattrGetclock(attr.rawAddress, clockId.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadCondattrGetclock(attr.rawAddress, clockId.rawAddress).toCInt()
 
 public actual fun pthreadCondattrGetpshared(attr: ConstPtr, pshared: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadCondattrGetpshared(attr.rawAddress, pshared.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadCondattrGetpshared(attr.rawAddress, pshared.rawAddress).toCInt()
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadCondattrSetclock(attr.rawAddress, clockId.toLong())
+    UnixCygwinJniBridge.libcUnixCygwinPthreadCondattrSetclock(attr.rawAddress, clockId.toLong()).toCInt()
 
 public actual fun pthreadCondattrSetpshared(attr: MutPtr, pshared: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadCondattrSetpshared(attr.rawAddress, pshared)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadCondattrSetpshared(attr.rawAddress, pshared.toInt()).toCInt()
 
 public actual fun pthreadBarrierattrInit(attr: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadBarrierattrInit(attr.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadBarrierattrInit(attr.rawAddress).toCInt()
 
 public actual fun pthreadBarrierattrSetpshared(attr: MutPtr, shared: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadBarrierattrSetpshared(attr.rawAddress, shared)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadBarrierattrSetpshared(attr.rawAddress, shared.toInt()).toCInt()
 
 public actual fun pthreadBarrierattrGetpshared(attr: ConstPtr, shared: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadBarrierattrGetpshared(attr.rawAddress, shared.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadBarrierattrGetpshared(attr.rawAddress, shared.rawAddress).toCInt()
 
 public actual fun pthreadBarrierattrDestroy(attr: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadBarrierattrDestroy(attr.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadBarrierattrDestroy(attr.rawAddress).toCInt()
 
 public actual fun pthreadBarrierInit(barrier: MutPtr, attr: ConstPtr, count: CUint): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadBarrierInit(barrier.rawAddress, attr.rawAddress, count.toInt())
+    UnixCygwinJniBridge.libcUnixCygwinPthreadBarrierInit(barrier.rawAddress, attr.rawAddress, count.toInt()).toCInt()
 
 public actual fun pthreadBarrierDestroy(barrier: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadBarrierDestroy(barrier.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadBarrierDestroy(barrier.rawAddress).toCInt()
 
 public actual fun pthreadBarrierWait(barrier: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadBarrierWait(barrier.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadBarrierWait(barrier.rawAddress).toCInt()
 
 public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadCreate(native.rawAddress, attr.rawAddress, f.rawAddress, value.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadCreate(native.rawAddress, attr.rawAddress, f.rawAddress, value.rawAddress).toCInt()
 
 public actual fun pthreadGetcpuclockid(thread: PthreadT, clkId: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadGetcpuclockid(thread.rawAddress, clkId.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadGetcpuclockid(thread.rawAddress, clkId.rawAddress).toCInt()
 
 public actual fun pthreadGetschedparam(native: PthreadT, policy: MutPtr, param: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadGetschedparam(native.rawAddress, policy.rawAddress, param.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadGetschedparam(native.rawAddress, policy.rawAddress, param.rawAddress).toCInt()
 
 public actual fun pthreadMutexTimedlock(lock: MutPtr, abstime: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadMutexTimedlock(lock.rawAddress, abstime.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadMutexTimedlock(lock.rawAddress, abstime.rawAddress).toCInt()
 
 public actual fun pthreadMutexattrGetprotocol(attr: ConstPtr, protocol: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadMutexattrGetprotocol(attr.rawAddress, protocol.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadMutexattrGetprotocol(attr.rawAddress, protocol.rawAddress).toCInt()
 
 public actual fun pthreadMutexattrGetpshared(attr: ConstPtr, pshared: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadMutexattrGetpshared(attr.rawAddress, pshared.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadMutexattrGetpshared(attr.rawAddress, pshared.rawAddress).toCInt()
 
 public actual fun pthreadMutexattrSetprotocol(attr: MutPtr, protocol: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadMutexattrSetprotocol(attr.rawAddress, protocol)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadMutexattrSetprotocol(attr.rawAddress, protocol.toInt()).toCInt()
 
 public actual fun pthreadMutexattrSetpshared(attr: MutPtr, pshared: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadMutexattrSetpshared(attr.rawAddress, pshared)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadMutexattrSetpshared(attr.rawAddress, pshared.toInt()).toCInt()
 
 public actual fun pthreadSpinDestroy(lock: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadSpinDestroy(lock.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadSpinDestroy(lock.rawAddress).toCInt()
 
 public actual fun pthreadSpinInit(lock: MutPtr, pshared: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadSpinInit(lock.rawAddress, pshared)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadSpinInit(lock.rawAddress, pshared.toInt()).toCInt()
 
 public actual fun pthreadSpinLock(lock: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadSpinLock(lock.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadSpinLock(lock.rawAddress).toCInt()
 
 public actual fun pthreadSpinTrylock(lock: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadSpinTrylock(lock.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadSpinTrylock(lock.rawAddress).toCInt()
 
 public actual fun pthreadSpinUnlock(lock: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadSpinUnlock(lock.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadSpinUnlock(lock.rawAddress).toCInt()
 
 public actual fun pthreadRwlockattrGetpshared(attr: ConstPtr, value: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadRwlockattrGetpshared(attr.rawAddress, value.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadRwlockattrGetpshared(attr.rawAddress, value.rawAddress).toCInt()
 
 public actual fun pthreadRwlockattrSetpshared(attr: MutPtr, value: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadRwlockattrSetpshared(attr.rawAddress, value)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadRwlockattrSetpshared(attr.rawAddress, value.toInt()).toCInt()
 
 public actual fun pthreadSetschedparam(native: PthreadT, policy: CInt, param: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadSetschedparam(native.rawAddress, policy, param.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadSetschedparam(native.rawAddress, policy.toInt(), param.rawAddress).toCInt()
 
 public actual fun pthreadSetschedprio(native: PthreadT, priority: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadSetschedprio(native.rawAddress, priority)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadSetschedprio(native.rawAddress, priority.toInt()).toCInt()
 
 public actual fun pthreadGetaffinityNp(thread: PthreadT, cpusetsize: SizeT, cpuset: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadGetaffinityNp(thread.rawAddress, cpusetsize.toLong(), cpuset.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadGetaffinityNp(thread.rawAddress, cpusetsize.toLong(), cpuset.rawAddress).toCInt()
 
 public actual fun pthreadGetattrNp(native: PthreadT, attr: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadGetattrNp(native.rawAddress, attr.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadGetattrNp(native.rawAddress, attr.rawAddress).toCInt()
 
 public actual fun pthreadGetnameNp(thread: PthreadT, name: MutPtr, len: SizeT): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadGetnameNp(thread.rawAddress, name.rawAddress, len.toLong())
+    UnixCygwinJniBridge.libcUnixCygwinPthreadGetnameNp(thread.rawAddress, name.rawAddress, len.toLong()).toCInt()
 
 public actual fun pthreadSetaffinityNp(thread: PthreadT, cpusetsize: SizeT, cpuset: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadSetaffinityNp(thread.rawAddress, cpusetsize.toLong(), cpuset.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadSetaffinityNp(thread.rawAddress, cpusetsize.toLong(), cpuset.rawAddress).toCInt()
 
 public actual fun pthreadSetnameNp(thread: PthreadT, name: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPthreadSetnameNp(thread.rawAddress, name.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPthreadSetnameNp(thread.rawAddress, name.rawAddress).toCInt()
 
 public actual fun pthreadSigqueue(thread: PthreadT, sig: CInt, value: Sigval): CInt {
     val valueLayout = Sigval.typeLayout()
@@ -1384,7 +1390,7 @@ public actual fun pthreadSigqueue(thread: PthreadT, sig: CInt, value: Sigval): C
     try {
         valueAddr = kmAlloc(valueSize, valueAlign)
         valueLayout.writeNative(valueAddr, value)
-        val kmResult = UnixCygwinJniBridge.libcUnixCygwinPthreadSigqueue(thread.rawAddress, sig, valueAddr)
+        val kmResult = UnixCygwinJniBridge.libcUnixCygwinPthreadSigqueue(thread.rawAddress, sig.toInt(), valueAddr).toCInt()
         return kmResult
     } finally {
         if (valueAddr != 0L) kmDealloc(valueAddr, valueSize, valueAlign)
@@ -1392,146 +1398,146 @@ public actual fun pthreadSigqueue(thread: PthreadT, sig: CInt, value: Sigval): C
 }
 
 public actual fun ioctl(fd: CInt, request: CInt, vararg variadicArgs: Long): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinIoctl(fd, request, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    UnixCygwinJniBridge.libcUnixCygwinIoctl(fd.toInt(), request.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun getrandom(buf: MutPtr, buflen: SizeT, flags: CUint): SsizeT =
-    UnixCygwinJniBridge.libcUnixCygwinGetrandom(buf.rawAddress, buflen.toLong(), flags.toInt())
+    UnixCygwinJniBridge.libcUnixCygwinGetrandom(buf.rawAddress, buflen.toLong(), flags.toInt()).toIsize()
 
 public actual fun mount(src: ConstPtr, target: ConstPtr, flags: CUint): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinMount(src.rawAddress, target.rawAddress, flags.toInt())
+    UnixCygwinJniBridge.libcUnixCygwinMount(src.rawAddress, target.rawAddress, flags.toInt()).toCInt()
 
 public actual fun umount(target: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinUmount(target.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinUmount(target.rawAddress).toCInt()
 
 public actual fun cygwinUmount(target: ConstPtr, flags: CUint): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinCygwinUmount(target.rawAddress, flags.toInt())
+    UnixCygwinJniBridge.libcUnixCygwinCygwinUmount(target.rawAddress, flags.toInt()).toCInt()
 
 public actual fun dirfd(dirp: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinDirfd(dirp.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinDirfd(dirp.rawAddress).toCInt()
 
 public actual fun seekdir(dirp: MutPtr, loc: CLong) {
-    UnixCygwinJniBridge.libcUnixCygwinSeekdir(dirp.rawAddress, loc)
+    UnixCygwinJniBridge.libcUnixCygwinSeekdir(dirp.rawAddress, loc.toLong())
 }
 
 public actual fun telldir(dirp: MutPtr): CLong =
-    UnixCygwinJniBridge.libcUnixCygwinTelldir(dirp.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinTelldir(dirp.rawAddress).toCLong()
 
 public actual fun uname(buf: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinUname(buf.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinUname(buf.rawAddress).toCInt()
 
 public actual fun posixSpawn(pid: MutPtr, path: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixSpawn(pid.rawAddress, path.rawAddress, fileActions.rawAddress, attrp.rawAddress, argv.rawAddress, envp.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPosixSpawn(pid.rawAddress, path.rawAddress, fileActions.rawAddress, attrp.rawAddress, argv.rawAddress, envp.rawAddress).toCInt()
 
 public actual fun posixSpawnp(pid: MutPtr, file: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnp(pid.rawAddress, file.rawAddress, fileActions.rawAddress, attrp.rawAddress, argv.rawAddress, envp.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnp(pid.rawAddress, file.rawAddress, fileActions.rawAddress, attrp.rawAddress, argv.rawAddress, envp.rawAddress).toCInt()
 
 public actual fun posixSpawnattrInit(attr: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrInit(attr.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrInit(attr.rawAddress).toCInt()
 
 public actual fun posixSpawnattrDestroy(attr: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrDestroy(attr.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrDestroy(attr.rawAddress).toCInt()
 
 public actual fun posixSpawnattrGetsigdefault(attr: ConstPtr, default: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrGetsigdefault(attr.rawAddress, default.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrGetsigdefault(attr.rawAddress, default.rawAddress).toCInt()
 
 public actual fun posixSpawnattrSetsigdefault(attr: MutPtr, default: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrSetsigdefault(attr.rawAddress, default.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrSetsigdefault(attr.rawAddress, default.rawAddress).toCInt()
 
 public actual fun posixSpawnattrGetsigmask(attr: ConstPtr, default: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrGetsigmask(attr.rawAddress, default.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrGetsigmask(attr.rawAddress, default.rawAddress).toCInt()
 
 public actual fun posixSpawnattrSetsigmask(attr: MutPtr, default: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrSetsigmask(attr.rawAddress, default.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrSetsigmask(attr.rawAddress, default.rawAddress).toCInt()
 
 public actual fun posixSpawnattrGetflags(attr: ConstPtr, flags: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrGetflags(attr.rawAddress, flags.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrGetflags(attr.rawAddress, flags.rawAddress).toCInt()
 
 public actual fun posixSpawnattrSetflags(attr: MutPtr, flags: CShort): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrSetflags(attr.rawAddress, flags)
+    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrSetflags(attr.rawAddress, flags.toShort()).toCInt()
 
 public actual fun posixSpawnattrGetpgroup(attr: ConstPtr, flags: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrGetpgroup(attr.rawAddress, flags.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrGetpgroup(attr.rawAddress, flags.rawAddress).toCInt()
 
 public actual fun posixSpawnattrSetpgroup(attr: MutPtr, flags: PidT): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrSetpgroup(attr.rawAddress, flags)
+    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrSetpgroup(attr.rawAddress, flags).toCInt()
 
 public actual fun posixSpawnattrGetschedpolicy(attr: ConstPtr, flags: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrGetschedpolicy(attr.rawAddress, flags.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrGetschedpolicy(attr.rawAddress, flags.rawAddress).toCInt()
 
 public actual fun posixSpawnattrSetschedpolicy(attr: MutPtr, flags: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrSetschedpolicy(attr.rawAddress, flags)
+    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrSetschedpolicy(attr.rawAddress, flags.toInt()).toCInt()
 
 public actual fun posixSpawnattrGetschedparam(attr: ConstPtr, param: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrGetschedparam(attr.rawAddress, param.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrGetschedparam(attr.rawAddress, param.rawAddress).toCInt()
 
 public actual fun posixSpawnattrSetschedparam(attr: MutPtr, param: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrSetschedparam(attr.rawAddress, param.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnattrSetschedparam(attr.rawAddress, param.rawAddress).toCInt()
 
 public actual fun posixSpawnFileActionsInit(actions: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnFileActionsInit(actions.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnFileActionsInit(actions.rawAddress).toCInt()
 
 public actual fun posixSpawnFileActionsDestroy(actions: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnFileActionsDestroy(actions.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnFileActionsDestroy(actions.rawAddress).toCInt()
 
 public actual fun posixSpawnFileActionsAddopen(actions: MutPtr, fd: CInt, path: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnFileActionsAddopen(actions.rawAddress, fd, path.rawAddress, oflag, mode.toInt())
+    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnFileActionsAddopen(actions.rawAddress, fd.toInt(), path.rawAddress, oflag.toInt(), mode.toInt()).toCInt()
 
 public actual fun posixSpawnFileActionsAddclose(actions: MutPtr, fd: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnFileActionsAddclose(actions.rawAddress, fd)
+    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnFileActionsAddclose(actions.rawAddress, fd.toInt()).toCInt()
 
 public actual fun posixSpawnFileActionsAdddup2(actions: MutPtr, fd: CInt, newfd: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnFileActionsAdddup2(actions.rawAddress, fd, newfd)
+    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnFileActionsAdddup2(actions.rawAddress, fd.toInt(), newfd.toInt()).toCInt()
 
 public actual fun posixSpawnFileActionsAddchdir(actions: MutPtr, path: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnFileActionsAddchdir(actions.rawAddress, path.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnFileActionsAddchdir(actions.rawAddress, path.rawAddress).toCInt()
 
 public actual fun posixSpawnFileActionsAddfchdir(actions: MutPtr, fd: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnFileActionsAddfchdir(actions.rawAddress, fd)
+    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnFileActionsAddfchdir(actions.rawAddress, fd.toInt()).toCInt()
 
 public actual fun posixSpawnFileActionsAddchdirNp(actions: MutPtr, path: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnFileActionsAddchdirNp(actions.rawAddress, path.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnFileActionsAddchdirNp(actions.rawAddress, path.rawAddress).toCInt()
 
 public actual fun posixSpawnFileActionsAddfchdirNp(actions: MutPtr, fd: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnFileActionsAddfchdirNp(actions.rawAddress, fd)
+    UnixCygwinJniBridge.libcUnixCygwinPosixSpawnFileActionsAddfchdirNp(actions.rawAddress, fd.toInt()).toCInt()
 
 public actual fun forkpty(amaster: MutPtr, name: MutPtr, termp: ConstPtr, winp: ConstPtr): PidT =
     UnixCygwinJniBridge.libcUnixCygwinForkpty(amaster.rawAddress, name.rawAddress, termp.rawAddress, winp.rawAddress)
 
 public actual fun openpty(amaster: MutPtr, aslave: MutPtr, name: MutPtr, termp: ConstPtr, winp: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinOpenpty(amaster.rawAddress, aslave.rawAddress, name.rawAddress, termp.rawAddress, winp.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinOpenpty(amaster.rawAddress, aslave.rawAddress, name.rawAddress, termp.rawAddress, winp.rawAddress).toCInt()
 
 public actual fun getgrgid(gid: GidT): MutPtr =
     MutPtr(UnixCygwinJniBridge.libcUnixCygwinGetgrgid(gid.toInt()))
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinGetgrgidR(gid.toInt(), grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinGetgrgidR(gid.toInt(), grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress).toCInt()
 
 public actual fun getgrouplist(user: ConstPtr, group: GidT, groups: MutPtr, ngroups: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinGetgrouplist(user.rawAddress, group.toInt(), groups.rawAddress, ngroups.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinGetgrouplist(user.rawAddress, group.toInt(), groups.rawAddress, ngroups.rawAddress).toCInt()
 
 public actual fun getgrnam(name: ConstPtr): MutPtr =
     MutPtr(UnixCygwinJniBridge.libcUnixCygwinGetgrnam(name.rawAddress))
 
 public actual fun getgrnamR(name: ConstPtr, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinGetgrnamR(name.rawAddress, grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinGetgrnamR(name.rawAddress, grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress).toCInt()
 
 public actual fun initgroups(user: ConstPtr, group: GidT): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinInitgroups(user.rawAddress, group.toInt())
+    UnixCygwinJniBridge.libcUnixCygwinInitgroups(user.rawAddress, group.toInt()).toCInt()
 
 public actual fun statfs(path: ConstPtr, buf: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinStatfs(path.rawAddress, buf.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinStatfs(path.rawAddress, buf.rawAddress).toCInt()
 
 public actual fun fstatfs(fd: CInt, buf: MutPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinFstatfs(fd, buf.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinFstatfs(fd.toInt(), buf.rawAddress).toCInt()
 
 public actual fun posixFadvise(fd: CInt, offset: OffT, len: OffT, advise: CInt): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixFadvise(fd, offset, len, advise)
+    UnixCygwinJniBridge.libcUnixCygwinPosixFadvise(fd.toInt(), offset.toLong(), len.toLong(), advise.toInt()).toCInt()
 
 public actual fun posixFallocate(fd: CInt, offset: OffT, len: OffT): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinPosixFallocate(fd, offset, len)
+    UnixCygwinJniBridge.libcUnixCygwinPosixFallocate(fd.toInt(), offset.toLong(), len.toLong()).toCInt()
 
 public actual fun fallocate(fd: CInt, mode: CInt, offset: OffT, len: OffT): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinFallocate(fd, mode, offset, len)
+    UnixCygwinJniBridge.libcUnixCygwinFallocate(fd.toInt(), mode.toInt(), offset.toLong(), len.toLong()).toCInt()
 
 public actual fun endutxent() {
     UnixCygwinJniBridge.libcUnixCygwinEndutxent()
@@ -1554,7 +1560,7 @@ public actual fun setutxent() {
 }
 
 public actual fun utmpxname(file: ConstPtr): CInt =
-    UnixCygwinJniBridge.libcUnixCygwinUtmpxname(file.rawAddress)
+    UnixCygwinJniBridge.libcUnixCygwinUtmpxname(file.rawAddress).toCInt()
 
 public actual fun updwtmpx(file: ConstPtr, utmpx: ConstPtr) {
     UnixCygwinJniBridge.libcUnixCygwinUpdwtmpx(file.rawAddress, utmpx.rawAddress)

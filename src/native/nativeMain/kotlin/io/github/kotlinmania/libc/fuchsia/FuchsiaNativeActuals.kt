@@ -513,57 +513,68 @@ import io.github.kotlinmania.libc.fuchsia.cinterop.libcFuchsiaWmemchr
 import io.github.kotlinmania.libc.fuchsia.cinterop.libcFuchsiaWrite
 import io.github.kotlinmania.libc.fuchsia.cinterop.libcFuchsiaWritev
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCDouble
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCFloat
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLonglong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlonglong
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
 import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
+import io.github.kotlinmania.rustlang.core.slice.set
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
 public actual fun isalnum(c: CInt): CInt =
-    libcFuchsiaIsalnum(c)
+    libcFuchsiaIsalnum(c.toInt()).toCInt()
 
 public actual fun isalpha(c: CInt): CInt =
-    libcFuchsiaIsalpha(c)
+    libcFuchsiaIsalpha(c.toInt()).toCInt()
 
 public actual fun iscntrl(c: CInt): CInt =
-    libcFuchsiaIscntrl(c)
+    libcFuchsiaIscntrl(c.toInt()).toCInt()
 
 public actual fun isdigit(c: CInt): CInt =
-    libcFuchsiaIsdigit(c)
+    libcFuchsiaIsdigit(c.toInt()).toCInt()
 
 public actual fun isgraph(c: CInt): CInt =
-    libcFuchsiaIsgraph(c)
+    libcFuchsiaIsgraph(c.toInt()).toCInt()
 
 public actual fun islower(c: CInt): CInt =
-    libcFuchsiaIslower(c)
+    libcFuchsiaIslower(c.toInt()).toCInt()
 
 public actual fun isprint(c: CInt): CInt =
-    libcFuchsiaIsprint(c)
+    libcFuchsiaIsprint(c.toInt()).toCInt()
 
 public actual fun ispunct(c: CInt): CInt =
-    libcFuchsiaIspunct(c)
+    libcFuchsiaIspunct(c.toInt()).toCInt()
 
 public actual fun isspace(c: CInt): CInt =
-    libcFuchsiaIsspace(c)
+    libcFuchsiaIsspace(c.toInt()).toCInt()
 
 public actual fun isupper(c: CInt): CInt =
-    libcFuchsiaIsupper(c)
+    libcFuchsiaIsupper(c.toInt()).toCInt()
 
 public actual fun isxdigit(c: CInt): CInt =
-    libcFuchsiaIsxdigit(c)
+    libcFuchsiaIsxdigit(c.toInt()).toCInt()
 
 public actual fun isblank(c: CInt): CInt =
-    libcFuchsiaIsblank(c)
+    libcFuchsiaIsblank(c.toInt()).toCInt()
 
 public actual fun tolower(c: CInt): CInt =
-    libcFuchsiaTolower(c)
+    libcFuchsiaTolower(c.toInt()).toCInt()
 
 public actual fun toupper(c: CInt): CInt =
-    libcFuchsiaToupper(c)
+    libcFuchsiaToupper(c.toInt()).toCInt()
 
 public actual fun fopen(filename: ConstPtr, mode: ConstPtr): MutPtr =
     MutPtr(libcFuchsiaFopen(filename.rawAddress.toCPointer<ByteVar>(), mode.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
@@ -572,121 +583,121 @@ public actual fun freopen(filename: ConstPtr, mode: ConstPtr, file: MutPtr): Mut
     MutPtr(libcFuchsiaFreopen(filename.rawAddress.toCPointer<ByteVar>(), mode.rawAddress.toCPointer<ByteVar>(), file.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun fflush(file: MutPtr): CInt =
-    libcFuchsiaFflush(file.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaFflush(file.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fclose(file: MutPtr): CInt =
-    libcFuchsiaFclose(file.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaFclose(file.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun remove(filename: ConstPtr): CInt =
-    libcFuchsiaRemove(filename.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaRemove(filename.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun rename(oldname: ConstPtr, newname: ConstPtr): CInt =
-    libcFuchsiaRename(oldname.rawAddress.toCPointer<ByteVar>(), newname.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaRename(oldname.rawAddress.toCPointer<ByteVar>(), newname.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun tmpfile(): MutPtr =
     MutPtr(libcFuchsiaTmpfile()?.toLong() ?: 0L)
 
 public actual fun setvbuf(stream: MutPtr, buffer: MutPtr, mode: CInt, size: SizeT): CInt =
-    libcFuchsiaSetvbuf(stream.rawAddress.toCPointer<ByteVar>(), buffer.rawAddress.toCPointer<ByteVar>(), mode, size)
+    libcFuchsiaSetvbuf(stream.rawAddress.toCPointer<ByteVar>(), buffer.rawAddress.toCPointer<ByteVar>(), mode.toInt(), size.toULong()).toCInt()
 
 public actual fun setbuf(stream: MutPtr, buf: MutPtr) {
     libcFuchsiaSetbuf(stream.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun getchar(): CInt =
-    libcFuchsiaGetchar()
+    libcFuchsiaGetchar().toCInt()
 
 public actual fun putchar(c: CInt): CInt =
-    libcFuchsiaPutchar(c)
+    libcFuchsiaPutchar(c.toInt()).toCInt()
 
 public actual fun fgetc(stream: MutPtr): CInt =
-    libcFuchsiaFgetc(stream.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaFgetc(stream.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fgets(buf: MutPtr, n: CInt, stream: MutPtr): MutPtr =
-    MutPtr(libcFuchsiaFgets(buf.rawAddress.toCPointer<ByteVar>(), n, stream.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaFgets(buf.rawAddress.toCPointer<ByteVar>(), n.toInt(), stream.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun fputc(c: CInt, stream: MutPtr): CInt =
-    libcFuchsiaFputc(c, stream.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaFputc(c.toInt(), stream.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fputs(s: ConstPtr, stream: MutPtr): CInt =
-    libcFuchsiaFputs(s.rawAddress.toCPointer<ByteVar>(), stream.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaFputs(s.rawAddress.toCPointer<ByteVar>(), stream.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun puts(s: ConstPtr): CInt =
-    libcFuchsiaPuts(s.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPuts(s.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun ungetc(c: CInt, stream: MutPtr): CInt =
-    libcFuchsiaUngetc(c, stream.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaUngetc(c.toInt(), stream.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fread(ptr: MutPtr, size: SizeT, nobj: SizeT, stream: MutPtr): SizeT =
-    libcFuchsiaFread(ptr.rawAddress.toCPointer<ByteVar>(), size, nobj, stream.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaFread(ptr.rawAddress.toCPointer<ByteVar>(), size.toULong(), nobj.toULong(), stream.rawAddress.toCPointer<ByteVar>()).toUsize()
 
 public actual fun fwrite(ptr: ConstPtr, size: SizeT, nobj: SizeT, stream: MutPtr): SizeT =
-    libcFuchsiaFwrite(ptr.rawAddress.toCPointer<ByteVar>(), size, nobj, stream.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaFwrite(ptr.rawAddress.toCPointer<ByteVar>(), size.toULong(), nobj.toULong(), stream.rawAddress.toCPointer<ByteVar>()).toUsize()
 
 public actual fun fseek(stream: MutPtr, offset: CLong, whence: CInt): CInt =
-    libcFuchsiaFseek(stream.rawAddress.toCPointer<ByteVar>(), offset, whence)
+    libcFuchsiaFseek(stream.rawAddress.toCPointer<ByteVar>(), offset.toLong(), whence.toInt()).toCInt()
 
 public actual fun ftell(stream: MutPtr): CLong =
-    libcFuchsiaFtell(stream.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaFtell(stream.rawAddress.toCPointer<ByteVar>()).toCLong()
 
 public actual fun rewind(stream: MutPtr) {
     libcFuchsiaRewind(stream.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun fgetpos(stream: MutPtr, ptr: MutPtr): CInt =
-    libcFuchsiaFgetpos(stream.rawAddress.toCPointer<ByteVar>(), ptr.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaFgetpos(stream.rawAddress.toCPointer<ByteVar>(), ptr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fsetpos(stream: MutPtr, ptr: ConstPtr): CInt =
-    libcFuchsiaFsetpos(stream.rawAddress.toCPointer<ByteVar>(), ptr.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaFsetpos(stream.rawAddress.toCPointer<ByteVar>(), ptr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun feof(stream: MutPtr): CInt =
-    libcFuchsiaFeof(stream.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaFeof(stream.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun ferror(stream: MutPtr): CInt =
-    libcFuchsiaFerror(stream.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaFerror(stream.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun perror(s: ConstPtr) {
     libcFuchsiaPerror(s.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun atof(s: ConstPtr): CDouble =
-    libcFuchsiaAtof(s.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaAtof(s.rawAddress.toCPointer<ByteVar>()).toCDouble()
 
 public actual fun atoi(s: ConstPtr): CInt =
-    libcFuchsiaAtoi(s.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaAtoi(s.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun atol(s: ConstPtr): CLong =
-    libcFuchsiaAtol(s.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaAtol(s.rawAddress.toCPointer<ByteVar>()).toCLong()
 
 public actual fun atoll(s: ConstPtr): CLonglong =
-    libcFuchsiaAtoll(s.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaAtoll(s.rawAddress.toCPointer<ByteVar>()).toCLonglong()
 
 public actual fun strtod(s: ConstPtr, endp: MutPtr): CDouble =
-    libcFuchsiaStrtod(s.rawAddress.toCPointer<ByteVar>(), endp.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaStrtod(s.rawAddress.toCPointer<ByteVar>(), endp.rawAddress.toCPointer<ByteVar>()).toCDouble()
 
 public actual fun strtof(s: ConstPtr, endp: MutPtr): CFloat =
-    libcFuchsiaStrtof(s.rawAddress.toCPointer<ByteVar>(), endp.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaStrtof(s.rawAddress.toCPointer<ByteVar>(), endp.rawAddress.toCPointer<ByteVar>()).toCFloat()
 
 public actual fun strtol(s: ConstPtr, endp: MutPtr, base: CInt): CLong =
-    libcFuchsiaStrtol(s.rawAddress.toCPointer<ByteVar>(), endp.rawAddress.toCPointer<ByteVar>(), base)
+    libcFuchsiaStrtol(s.rawAddress.toCPointer<ByteVar>(), endp.rawAddress.toCPointer<ByteVar>(), base.toInt()).toCLong()
 
 public actual fun strtoll(s: ConstPtr, endp: MutPtr, base: CInt): CLonglong =
-    libcFuchsiaStrtoll(s.rawAddress.toCPointer<ByteVar>(), endp.rawAddress.toCPointer<ByteVar>(), base)
+    libcFuchsiaStrtoll(s.rawAddress.toCPointer<ByteVar>(), endp.rawAddress.toCPointer<ByteVar>(), base.toInt()).toCLonglong()
 
 public actual fun strtoul(s: ConstPtr, endp: MutPtr, base: CInt): CUlong =
-    libcFuchsiaStrtoul(s.rawAddress.toCPointer<ByteVar>(), endp.rawAddress.toCPointer<ByteVar>(), base)
+    libcFuchsiaStrtoul(s.rawAddress.toCPointer<ByteVar>(), endp.rawAddress.toCPointer<ByteVar>(), base.toInt()).toCUlong()
 
 public actual fun strtoull(s: ConstPtr, endp: MutPtr, base: CInt): CUlonglong =
-    libcFuchsiaStrtoull(s.rawAddress.toCPointer<ByteVar>(), endp.rawAddress.toCPointer<ByteVar>(), base)
+    libcFuchsiaStrtoull(s.rawAddress.toCPointer<ByteVar>(), endp.rawAddress.toCPointer<ByteVar>(), base.toInt()).toCUlonglong()
 
 public actual fun calloc(nobj: SizeT, size: SizeT): MutPtr =
-    MutPtr(libcFuchsiaCalloc(nobj, size)?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaCalloc(nobj.toULong(), size.toULong())?.toLong() ?: 0L)
 
 public actual fun malloc(size: SizeT): MutPtr =
-    MutPtr(libcFuchsiaMalloc(size)?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaMalloc(size.toULong())?.toLong() ?: 0L)
 
 public actual fun realloc(p: MutPtr, size: SizeT): MutPtr =
-    MutPtr(libcFuchsiaRealloc(p.rawAddress.toCPointer<ByteVar>(), size)?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaRealloc(p.rawAddress.toCPointer<ByteVar>(), size.toULong())?.toLong() ?: 0L)
 
 public actual fun free(p: MutPtr) {
     libcFuchsiaFree(p.rawAddress.toCPointer<ByteVar>())
@@ -698,15 +709,15 @@ public actual fun abort(): Nothing {
 }
 
 public actual fun exit(status: CInt): Nothing {
-    libcFuchsiaExit(status)
+    libcFuchsiaExit(status.toInt())
     kmAbort()
 }
 
 public actual fun atexit(cb: CFnPtr): CInt =
-    libcFuchsiaAtexit(cb.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaAtexit(cb.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun system(s: ConstPtr): CInt =
-    libcFuchsiaSystem(s.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSystem(s.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getenv(s: ConstPtr): MutPtr =
     MutPtr(libcFuchsiaGetenv(s.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
@@ -715,34 +726,34 @@ public actual fun strcpy(dst: MutPtr, src: ConstPtr): MutPtr =
     MutPtr(libcFuchsiaStrcpy(dst.rawAddress.toCPointer<ByteVar>(), src.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun strncpy(dst: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
-    MutPtr(libcFuchsiaStrncpy(dst.rawAddress.toCPointer<ByteVar>(), src.rawAddress.toCPointer<ByteVar>(), n)?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaStrncpy(dst.rawAddress.toCPointer<ByteVar>(), src.rawAddress.toCPointer<ByteVar>(), n.toULong())?.toLong() ?: 0L)
 
 public actual fun strcat(s: MutPtr, ct: ConstPtr): MutPtr =
     MutPtr(libcFuchsiaStrcat(s.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun strncat(s: MutPtr, ct: ConstPtr, n: SizeT): MutPtr =
-    MutPtr(libcFuchsiaStrncat(s.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>(), n)?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaStrncat(s.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>(), n.toULong())?.toLong() ?: 0L)
 
 public actual fun strcmp(cs: ConstPtr, ct: ConstPtr): CInt =
-    libcFuchsiaStrcmp(cs.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaStrcmp(cs.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun strncmp(cs: ConstPtr, ct: ConstPtr, n: SizeT): CInt =
-    libcFuchsiaStrncmp(cs.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>(), n)
+    libcFuchsiaStrncmp(cs.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>(), n.toULong()).toCInt()
 
 public actual fun strcoll(cs: ConstPtr, ct: ConstPtr): CInt =
-    libcFuchsiaStrcoll(cs.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaStrcoll(cs.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun strchr(cs: ConstPtr, c: CInt): MutPtr =
-    MutPtr(libcFuchsiaStrchr(cs.rawAddress.toCPointer<ByteVar>(), c)?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaStrchr(cs.rawAddress.toCPointer<ByteVar>(), c.toInt())?.toLong() ?: 0L)
 
 public actual fun strrchr(cs: ConstPtr, c: CInt): MutPtr =
-    MutPtr(libcFuchsiaStrrchr(cs.rawAddress.toCPointer<ByteVar>(), c)?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaStrrchr(cs.rawAddress.toCPointer<ByteVar>(), c.toInt())?.toLong() ?: 0L)
 
 public actual fun strspn(cs: ConstPtr, ct: ConstPtr): SizeT =
-    libcFuchsiaStrspn(cs.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaStrspn(cs.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>()).toUsize()
 
 public actual fun strcspn(cs: ConstPtr, ct: ConstPtr): SizeT =
-    libcFuchsiaStrcspn(cs.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaStrcspn(cs.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>()).toUsize()
 
 public actual fun strdup(cs: ConstPtr): MutPtr =
     MutPtr(libcFuchsiaStrdup(cs.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
@@ -754,55 +765,55 @@ public actual fun strstr(cs: ConstPtr, ct: ConstPtr): MutPtr =
     MutPtr(libcFuchsiaStrstr(cs.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun strlen(cs: ConstPtr): SizeT =
-    libcFuchsiaStrlen(cs.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaStrlen(cs.rawAddress.toCPointer<ByteVar>()).toUsize()
 
 public actual fun strnlen(cs: ConstPtr, maxlen: SizeT): SizeT =
-    libcFuchsiaStrnlen(cs.rawAddress.toCPointer<ByteVar>(), maxlen)
+    libcFuchsiaStrnlen(cs.rawAddress.toCPointer<ByteVar>(), maxlen.toULong()).toUsize()
 
 public actual fun strerror(n: CInt): MutPtr =
-    MutPtr(libcFuchsiaStrerror(n)?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaStrerror(n.toInt())?.toLong() ?: 0L)
 
 public actual fun strtok(s: MutPtr, t: ConstPtr): MutPtr =
     MutPtr(libcFuchsiaStrtok(s.rawAddress.toCPointer<ByteVar>(), t.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun strxfrm(s: MutPtr, ct: ConstPtr, n: SizeT): SizeT =
-    libcFuchsiaStrxfrm(s.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>(), n)
+    libcFuchsiaStrxfrm(s.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>(), n.toULong()).toUsize()
 
 public actual fun wcslen(buf: ConstPtr): SizeT =
-    libcFuchsiaWcslen(buf.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaWcslen(buf.rawAddress.toCPointer<ByteVar>()).toUsize()
 
 public actual fun wcstombs(dest: MutPtr, src: ConstPtr, n: SizeT): SizeT =
-    libcFuchsiaWcstombs(dest.rawAddress.toCPointer<ByteVar>(), src.rawAddress.toCPointer<ByteVar>(), n)
+    libcFuchsiaWcstombs(dest.rawAddress.toCPointer<ByteVar>(), src.rawAddress.toCPointer<ByteVar>(), n.toULong()).toUsize()
 
 public actual fun memchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(libcFuchsiaMemchr(cx.rawAddress.toCPointer<ByteVar>(), c, n)?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaMemchr(cx.rawAddress.toCPointer<ByteVar>(), c.toInt(), n.toULong())?.toLong() ?: 0L)
 
 public actual fun wmemchr(cx: ConstPtr, c: WcharT, n: SizeT): MutPtr =
-    MutPtr(libcFuchsiaWmemchr(cx.rawAddress.toCPointer<ByteVar>(), c, n)?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaWmemchr(cx.rawAddress.toCPointer<ByteVar>(), c, n.toULong())?.toLong() ?: 0L)
 
 public actual fun memcmp(cx: ConstPtr, ct: ConstPtr, n: SizeT): CInt =
-    libcFuchsiaMemcmp(cx.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>(), n)
+    libcFuchsiaMemcmp(cx.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>(), n.toULong()).toCInt()
 
 public actual fun memcpy(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
-    MutPtr(libcFuchsiaMemcpy(dest.rawAddress.toCPointer<ByteVar>(), src.rawAddress.toCPointer<ByteVar>(), n)?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaMemcpy(dest.rawAddress.toCPointer<ByteVar>(), src.rawAddress.toCPointer<ByteVar>(), n.toULong())?.toLong() ?: 0L)
 
 public actual fun memmove(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
-    MutPtr(libcFuchsiaMemmove(dest.rawAddress.toCPointer<ByteVar>(), src.rawAddress.toCPointer<ByteVar>(), n)?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaMemmove(dest.rawAddress.toCPointer<ByteVar>(), src.rawAddress.toCPointer<ByteVar>(), n.toULong())?.toLong() ?: 0L)
 
 public actual fun memset(dest: MutPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(libcFuchsiaMemset(dest.rawAddress.toCPointer<ByteVar>(), c, n)?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaMemset(dest.rawAddress.toCPointer<ByteVar>(), c.toInt(), n.toULong())?.toLong() ?: 0L)
 
 public actual fun abs(i: CInt): CInt =
-    libcFuchsiaAbs(i)
+    libcFuchsiaAbs(i.toInt()).toCInt()
 
 public actual fun labs(i: CLong): CLong =
-    libcFuchsiaLabs(i)
+    libcFuchsiaLabs(i.toLong()).toCLong()
 
 public actual fun rand(): CInt =
-    libcFuchsiaRand()
+    libcFuchsiaRand().toCInt()
 
 public actual fun srand(seed: CUint) {
-    libcFuchsiaSrand(seed)
+    libcFuchsiaSrand(seed.toUInt())
 }
 
 public actual fun getpwnam(name: ConstPtr): MutPtr =
@@ -812,94 +823,94 @@ public actual fun getpwuid(uid: UidT): MutPtr =
     MutPtr(libcFuchsiaGetpwuid(uid)?.toLong() ?: 0L)
 
 public actual fun fprintf(stream: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcFuchsiaFprintf(stream.rawAddress.toCPointer<ByteVar>(), format.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcFuchsiaFprintf(stream.rawAddress.toCPointer<ByteVar>(), format.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun printf(format: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcFuchsiaPrintf(format.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcFuchsiaPrintf(format.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun snprintf(s: MutPtr, n: SizeT, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcFuchsiaSnprintf(s.rawAddress.toCPointer<ByteVar>(), n, format.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcFuchsiaSnprintf(s.rawAddress.toCPointer<ByteVar>(), n.toULong(), format.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun sprintf(s: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcFuchsiaSprintf(s.rawAddress.toCPointer<ByteVar>(), format.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcFuchsiaSprintf(s.rawAddress.toCPointer<ByteVar>(), format.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun fscanf(stream: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcFuchsiaFscanf(stream.rawAddress.toCPointer<ByteVar>(), format.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcFuchsiaFscanf(stream.rawAddress.toCPointer<ByteVar>(), format.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun scanf(format: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcFuchsiaScanf(format.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcFuchsiaScanf(format.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun sscanf(s: ConstPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcFuchsiaSscanf(s.rawAddress.toCPointer<ByteVar>(), format.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcFuchsiaSscanf(s.rawAddress.toCPointer<ByteVar>(), format.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun getcharUnlocked(): CInt =
-    libcFuchsiaGetcharUnlocked()
+    libcFuchsiaGetcharUnlocked().toCInt()
 
 public actual fun putcharUnlocked(c: CInt): CInt =
-    libcFuchsiaPutcharUnlocked(c)
+    libcFuchsiaPutcharUnlocked(c.toInt()).toCInt()
 
 public actual fun socket(domain: CInt, ty: CInt, protocol: CInt): CInt =
-    libcFuchsiaSocket(domain, ty, protocol)
+    libcFuchsiaSocket(domain.toInt(), ty.toInt(), protocol.toInt()).toCInt()
 
 public actual fun connect(socket: CInt, address: ConstPtr, len: SocklenT): CInt =
-    libcFuchsiaConnect(socket, address.rawAddress.toCPointer<ByteVar>(), len)
+    libcFuchsiaConnect(socket.toInt(), address.rawAddress.toCPointer<ByteVar>(), len).toCInt()
 
 public actual fun listen(socket: CInt, backlog: CInt): CInt =
-    libcFuchsiaListen(socket, backlog)
+    libcFuchsiaListen(socket.toInt(), backlog.toInt()).toCInt()
 
 public actual fun accept(socket: CInt, address: MutPtr, addressLen: MutPtr): CInt =
-    libcFuchsiaAccept(socket, address.rawAddress.toCPointer<ByteVar>(), addressLen.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaAccept(socket.toInt(), address.rawAddress.toCPointer<ByteVar>(), addressLen.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getpeername(socket: CInt, address: MutPtr, addressLen: MutPtr): CInt =
-    libcFuchsiaGetpeername(socket, address.rawAddress.toCPointer<ByteVar>(), addressLen.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaGetpeername(socket.toInt(), address.rawAddress.toCPointer<ByteVar>(), addressLen.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getsockname(socket: CInt, address: MutPtr, addressLen: MutPtr): CInt =
-    libcFuchsiaGetsockname(socket, address.rawAddress.toCPointer<ByteVar>(), addressLen.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaGetsockname(socket.toInt(), address.rawAddress.toCPointer<ByteVar>(), addressLen.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun setsockopt(socket: CInt, level: CInt, name: CInt, value: ConstPtr, optionLen: SocklenT): CInt =
-    libcFuchsiaSetsockopt(socket, level, name, value.rawAddress.toCPointer<ByteVar>(), optionLen)
+    libcFuchsiaSetsockopt(socket.toInt(), level.toInt(), name.toInt(), value.rawAddress.toCPointer<ByteVar>(), optionLen).toCInt()
 
 public actual fun socketpair(domain: CInt, type: CInt, protocol: CInt, socketVector: MutPtr): CInt =
-    libcFuchsiaSocketpair(domain, type, protocol, socketVector.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSocketpair(domain.toInt(), type.toInt(), protocol.toInt(), socketVector.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun sendto(socket: CInt, buf: ConstPtr, len: SizeT, flags: CInt, addr: ConstPtr, addrlen: SocklenT): SsizeT =
-    libcFuchsiaSendto(socket, buf.rawAddress.toCPointer<ByteVar>(), len, flags, addr.rawAddress.toCPointer<ByteVar>(), addrlen)
+    libcFuchsiaSendto(socket.toInt(), buf.rawAddress.toCPointer<ByteVar>(), len.toULong(), flags.toInt(), addr.rawAddress.toCPointer<ByteVar>(), addrlen).toIsize()
 
 public actual fun shutdown(socket: CInt, how: CInt): CInt =
-    libcFuchsiaShutdown(socket, how)
+    libcFuchsiaShutdown(socket.toInt(), how.toInt()).toCInt()
 
 public actual fun chmod(path: ConstPtr, mode: ModeT): CInt =
-    libcFuchsiaChmod(path.rawAddress.toCPointer<ByteVar>(), mode)
+    libcFuchsiaChmod(path.rawAddress.toCPointer<ByteVar>(), mode).toCInt()
 
 public actual fun fchmod(fd: CInt, mode: ModeT): CInt =
-    libcFuchsiaFchmod(fd, mode)
+    libcFuchsiaFchmod(fd.toInt(), mode).toCInt()
 
 public actual fun fstat(fildes: CInt, buf: MutPtr): CInt =
-    libcFuchsiaFstat(fildes, buf.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaFstat(fildes.toInt(), buf.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun mkdir(path: ConstPtr, mode: ModeT): CInt =
-    libcFuchsiaMkdir(path.rawAddress.toCPointer<ByteVar>(), mode)
+    libcFuchsiaMkdir(path.rawAddress.toCPointer<ByteVar>(), mode).toCInt()
 
 public actual fun stat(path: ConstPtr, buf: MutPtr): CInt =
-    libcFuchsiaStat(path.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaStat(path.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pclose(stream: MutPtr): CInt =
-    libcFuchsiaPclose(stream.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPclose(stream.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fdopen(fd: CInt, mode: ConstPtr): MutPtr =
-    MutPtr(libcFuchsiaFdopen(fd, mode.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaFdopen(fd.toInt(), mode.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun fileno(stream: MutPtr): CInt =
-    libcFuchsiaFileno(stream.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaFileno(stream.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun open(path: ConstPtr, oflag: CInt, vararg variadicArgs: Long): CInt =
-    libcFuchsiaOpen(path.rawAddress.toCPointer<ByteVar>(), oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcFuchsiaOpen(path.rawAddress.toCPointer<ByteVar>(), oflag.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun creat(path: ConstPtr, mode: ModeT): CInt =
-    libcFuchsiaCreat(path.rawAddress.toCPointer<ByteVar>(), mode)
+    libcFuchsiaCreat(path.rawAddress.toCPointer<ByteVar>(), mode).toCInt()
 
 public actual fun fcntl(fd: CInt, cmd: CInt, vararg variadicArgs: Long): CInt =
-    libcFuchsiaFcntl(fd, cmd, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcFuchsiaFcntl(fd.toInt(), cmd.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun opendir(dirname: ConstPtr): MutPtr =
     MutPtr(libcFuchsiaOpendir(dirname.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
@@ -908,98 +919,98 @@ public actual fun readdir(dirp: MutPtr): MutPtr =
     MutPtr(libcFuchsiaReaddir(dirp.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun readdirR(dirp: MutPtr, entry: MutPtr, result: MutPtr): CInt =
-    libcFuchsiaReaddirR(dirp.rawAddress.toCPointer<ByteVar>(), entry.rawAddress.toCPointer<ByteVar>(), result.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaReaddirR(dirp.rawAddress.toCPointer<ByteVar>(), entry.rawAddress.toCPointer<ByteVar>(), result.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun closedir(dirp: MutPtr): CInt =
-    libcFuchsiaClosedir(dirp.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaClosedir(dirp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun rewinddir(dirp: MutPtr) {
     libcFuchsiaRewinddir(dirp.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun openat(dirfd: CInt, pathname: ConstPtr, flags: CInt, vararg variadicArgs: Long): CInt =
-    libcFuchsiaOpenat(dirfd, pathname.rawAddress.toCPointer<ByteVar>(), flags, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcFuchsiaOpenat(dirfd.toInt(), pathname.rawAddress.toCPointer<ByteVar>(), flags.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun fchmodat(dirfd: CInt, pathname: ConstPtr, mode: ModeT, flags: CInt): CInt =
-    libcFuchsiaFchmodat(dirfd, pathname.rawAddress.toCPointer<ByteVar>(), mode, flags)
+    libcFuchsiaFchmodat(dirfd.toInt(), pathname.rawAddress.toCPointer<ByteVar>(), mode, flags.toInt()).toCInt()
 
 public actual fun fchown(fd: CInt, owner: UidT, group: GidT): CInt =
-    libcFuchsiaFchown(fd, owner, group)
+    libcFuchsiaFchown(fd.toInt(), owner, group).toCInt()
 
 public actual fun fchownat(dirfd: CInt, pathname: ConstPtr, owner: UidT, group: GidT, flags: CInt): CInt =
-    libcFuchsiaFchownat(dirfd, pathname.rawAddress.toCPointer<ByteVar>(), owner, group, flags)
+    libcFuchsiaFchownat(dirfd.toInt(), pathname.rawAddress.toCPointer<ByteVar>(), owner, group, flags.toInt()).toCInt()
 
 public actual fun fstatat(dirfd: CInt, pathname: ConstPtr, buf: MutPtr, flags: CInt): CInt =
-    libcFuchsiaFstatat(dirfd, pathname.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), flags)
+    libcFuchsiaFstatat(dirfd.toInt(), pathname.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), flags.toInt()).toCInt()
 
 public actual fun linkat(olddirfd: CInt, oldpath: ConstPtr, newdirfd: CInt, newpath: ConstPtr, flags: CInt): CInt =
-    libcFuchsiaLinkat(olddirfd, oldpath.rawAddress.toCPointer<ByteVar>(), newdirfd, newpath.rawAddress.toCPointer<ByteVar>(), flags)
+    libcFuchsiaLinkat(olddirfd.toInt(), oldpath.rawAddress.toCPointer<ByteVar>(), newdirfd.toInt(), newpath.rawAddress.toCPointer<ByteVar>(), flags.toInt()).toCInt()
 
 public actual fun mkdirat(dirfd: CInt, pathname: ConstPtr, mode: ModeT): CInt =
-    libcFuchsiaMkdirat(dirfd, pathname.rawAddress.toCPointer<ByteVar>(), mode)
+    libcFuchsiaMkdirat(dirfd.toInt(), pathname.rawAddress.toCPointer<ByteVar>(), mode).toCInt()
 
 public actual fun readlinkat(dirfd: CInt, pathname: ConstPtr, buf: MutPtr, bufsiz: SizeT): SsizeT =
-    libcFuchsiaReadlinkat(dirfd, pathname.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), bufsiz)
+    libcFuchsiaReadlinkat(dirfd.toInt(), pathname.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), bufsiz.toULong()).toIsize()
 
 public actual fun renameat(olddirfd: CInt, oldpath: ConstPtr, newdirfd: CInt, newpath: ConstPtr): CInt =
-    libcFuchsiaRenameat(olddirfd, oldpath.rawAddress.toCPointer<ByteVar>(), newdirfd, newpath.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaRenameat(olddirfd.toInt(), oldpath.rawAddress.toCPointer<ByteVar>(), newdirfd.toInt(), newpath.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun symlinkat(target: ConstPtr, newdirfd: CInt, linkpath: ConstPtr): CInt =
-    libcFuchsiaSymlinkat(target.rawAddress.toCPointer<ByteVar>(), newdirfd, linkpath.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSymlinkat(target.rawAddress.toCPointer<ByteVar>(), newdirfd.toInt(), linkpath.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun unlinkat(dirfd: CInt, pathname: ConstPtr, flags: CInt): CInt =
-    libcFuchsiaUnlinkat(dirfd, pathname.rawAddress.toCPointer<ByteVar>(), flags)
+    libcFuchsiaUnlinkat(dirfd.toInt(), pathname.rawAddress.toCPointer<ByteVar>(), flags.toInt()).toCInt()
 
 public actual fun access(path: ConstPtr, amode: CInt): CInt =
-    libcFuchsiaAccess(path.rawAddress.toCPointer<ByteVar>(), amode)
+    libcFuchsiaAccess(path.rawAddress.toCPointer<ByteVar>(), amode.toInt()).toCInt()
 
 public actual fun alarm(seconds: CUint): CUint =
-    libcFuchsiaAlarm(seconds)
+    libcFuchsiaAlarm(seconds.toUInt()).toCUint()
 
 public actual fun chdir(dir: ConstPtr): CInt =
-    libcFuchsiaChdir(dir.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaChdir(dir.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun chown(path: ConstPtr, uid: UidT, gid: GidT): CInt =
-    libcFuchsiaChown(path.rawAddress.toCPointer<ByteVar>(), uid, gid)
+    libcFuchsiaChown(path.rawAddress.toCPointer<ByteVar>(), uid, gid).toCInt()
 
 public actual fun lchown(path: ConstPtr, uid: UidT, gid: GidT): CInt =
-    libcFuchsiaLchown(path.rawAddress.toCPointer<ByteVar>(), uid, gid)
+    libcFuchsiaLchown(path.rawAddress.toCPointer<ByteVar>(), uid, gid).toCInt()
 
 public actual fun close(fd: CInt): CInt =
-    libcFuchsiaClose(fd)
+    libcFuchsiaClose(fd.toInt()).toCInt()
 
 public actual fun dup(fd: CInt): CInt =
-    libcFuchsiaDup(fd)
+    libcFuchsiaDup(fd.toInt()).toCInt()
 
 public actual fun dup2(src: CInt, dst: CInt): CInt =
-    libcFuchsiaDup2(src, dst)
+    libcFuchsiaDup2(src.toInt(), dst.toInt()).toCInt()
 
 public actual fun execl(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcFuchsiaExecl(path.rawAddress.toCPointer<ByteVar>(), arg0.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcFuchsiaExecl(path.rawAddress.toCPointer<ByteVar>(), arg0.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun execle(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcFuchsiaExecle(path.rawAddress.toCPointer<ByteVar>(), arg0.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcFuchsiaExecle(path.rawAddress.toCPointer<ByteVar>(), arg0.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun execlp(file: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcFuchsiaExeclp(file.rawAddress.toCPointer<ByteVar>(), arg0.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcFuchsiaExeclp(file.rawAddress.toCPointer<ByteVar>(), arg0.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun execv(prog: ConstPtr, argv: ConstPtr): CInt =
-    libcFuchsiaExecv(prog.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaExecv(prog.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun execve(prog: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    libcFuchsiaExecve(prog.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaExecve(prog.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun execvp(c: ConstPtr, argv: ConstPtr): CInt =
-    libcFuchsiaExecvp(c.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaExecvp(c.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fork(): PidT =
     libcFuchsiaFork()
 
 public actual fun fpathconf(filedes: CInt, name: CInt): CLong =
-    libcFuchsiaFpathconf(filedes, name)
+    libcFuchsiaFpathconf(filedes.toInt(), name.toInt()).toCLong()
 
 public actual fun getcwd(buf: MutPtr, size: SizeT): MutPtr =
-    MutPtr(libcFuchsiaGetcwd(buf.rawAddress.toCPointer<ByteVar>(), size)?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaGetcwd(buf.rawAddress.toCPointer<ByteVar>(), size.toULong())?.toLong() ?: 0L)
 
 public actual fun getegid(): GidT =
     libcFuchsiaGetegid()
@@ -1011,13 +1022,13 @@ public actual fun getgid(): GidT =
     libcFuchsiaGetgid()
 
 public actual fun getgroups(ngroupsMax: CInt, groups: MutPtr): CInt =
-    libcFuchsiaGetgroups(ngroupsMax, groups.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaGetgroups(ngroupsMax.toInt(), groups.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getlogin(): MutPtr =
     MutPtr(libcFuchsiaGetlogin()?.toLong() ?: 0L)
 
 public actual fun getopt(argc: CInt, argv: ConstPtr, optstr: ConstPtr): CInt =
-    libcFuchsiaGetopt(argc, argv.rawAddress.toCPointer<ByteVar>(), optstr.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaGetopt(argc.toInt(), argv.rawAddress.toCPointer<ByteVar>(), optstr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getpgid(pid: PidT): PidT =
     libcFuchsiaGetpgid(pid)
@@ -1035,154 +1046,154 @@ public actual fun getuid(): UidT =
     libcFuchsiaGetuid()
 
 public actual fun isatty(fd: CInt): CInt =
-    libcFuchsiaIsatty(fd)
+    libcFuchsiaIsatty(fd.toInt()).toCInt()
 
 public actual fun link(src: ConstPtr, dst: ConstPtr): CInt =
-    libcFuchsiaLink(src.rawAddress.toCPointer<ByteVar>(), dst.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaLink(src.rawAddress.toCPointer<ByteVar>(), dst.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun lseek(fd: CInt, offset: OffT, whence: CInt): OffT =
-    libcFuchsiaLseek(fd, offset, whence)
+    libcFuchsiaLseek(fd.toInt(), offset, whence.toInt())
 
 public actual fun pathconf(path: ConstPtr, name: CInt): CLong =
-    libcFuchsiaPathconf(path.rawAddress.toCPointer<ByteVar>(), name)
+    libcFuchsiaPathconf(path.rawAddress.toCPointer<ByteVar>(), name.toInt()).toCLong()
 
 public actual fun pause(): CInt =
-    libcFuchsiaPause()
+    libcFuchsiaPause().toCInt()
 
 public actual fun pipe(fds: MutPtr): CInt =
-    libcFuchsiaPipe(fds.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPipe(fds.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixMemalign(memptr: MutPtr, align: SizeT, size: SizeT): CInt =
-    libcFuchsiaPosixMemalign(memptr.rawAddress.toCPointer<ByteVar>(), align, size)
+    libcFuchsiaPosixMemalign(memptr.rawAddress.toCPointer<ByteVar>(), align.toULong(), size.toULong()).toCInt()
 
 public actual fun read(fd: CInt, buf: MutPtr, count: SizeT): SsizeT =
-    libcFuchsiaRead(fd, buf.rawAddress.toCPointer<ByteVar>(), count)
+    libcFuchsiaRead(fd.toInt(), buf.rawAddress.toCPointer<ByteVar>(), count.toULong()).toIsize()
 
 public actual fun rmdir(path: ConstPtr): CInt =
-    libcFuchsiaRmdir(path.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaRmdir(path.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun seteuid(uid: UidT): CInt =
-    libcFuchsiaSeteuid(uid)
+    libcFuchsiaSeteuid(uid).toCInt()
 
 public actual fun setegid(gid: GidT): CInt =
-    libcFuchsiaSetegid(gid)
+    libcFuchsiaSetegid(gid).toCInt()
 
 public actual fun setgid(gid: GidT): CInt =
-    libcFuchsiaSetgid(gid)
+    libcFuchsiaSetgid(gid).toCInt()
 
 public actual fun setpgid(pid: PidT, pgid: PidT): CInt =
-    libcFuchsiaSetpgid(pid, pgid)
+    libcFuchsiaSetpgid(pid, pgid).toCInt()
 
 public actual fun setsid(): PidT =
     libcFuchsiaSetsid()
 
 public actual fun setuid(uid: UidT): CInt =
-    libcFuchsiaSetuid(uid)
+    libcFuchsiaSetuid(uid).toCInt()
 
 public actual fun sleep(secs: CUint): CUint =
-    libcFuchsiaSleep(secs)
+    libcFuchsiaSleep(secs.toUInt()).toCUint()
 
 public actual fun nanosleep(rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    libcFuchsiaNanosleep(rqtp.rawAddress.toCPointer<ByteVar>(), rmtp.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaNanosleep(rqtp.rawAddress.toCPointer<ByteVar>(), rmtp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun tcgetpgrp(fd: CInt): PidT =
-    libcFuchsiaTcgetpgrp(fd)
+    libcFuchsiaTcgetpgrp(fd.toInt())
 
 public actual fun tcsetpgrp(fd: CInt, pgrp: PidT): CInt =
-    libcFuchsiaTcsetpgrp(fd, pgrp)
+    libcFuchsiaTcsetpgrp(fd.toInt(), pgrp).toCInt()
 
 public actual fun ttyname(fd: CInt): MutPtr =
-    MutPtr(libcFuchsiaTtyname(fd)?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaTtyname(fd.toInt())?.toLong() ?: 0L)
 
 public actual fun unlink(c: ConstPtr): CInt =
-    libcFuchsiaUnlink(c.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaUnlink(c.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun wait(status: MutPtr): PidT =
     libcFuchsiaWait(status.rawAddress.toCPointer<ByteVar>())
 
 public actual fun waitpid(pid: PidT, status: MutPtr, options: CInt): PidT =
-    libcFuchsiaWaitpid(pid, status.rawAddress.toCPointer<ByteVar>(), options)
+    libcFuchsiaWaitpid(pid, status.rawAddress.toCPointer<ByteVar>(), options.toInt())
 
 public actual fun write(fd: CInt, buf: ConstPtr, count: SizeT): SsizeT =
-    libcFuchsiaWrite(fd, buf.rawAddress.toCPointer<ByteVar>(), count)
+    libcFuchsiaWrite(fd.toInt(), buf.rawAddress.toCPointer<ByteVar>(), count.toULong()).toIsize()
 
 public actual fun pread(fd: CInt, buf: MutPtr, count: SizeT, offset: OffT): SsizeT =
-    libcFuchsiaPread(fd, buf.rawAddress.toCPointer<ByteVar>(), count, offset)
+    libcFuchsiaPread(fd.toInt(), buf.rawAddress.toCPointer<ByteVar>(), count.toULong(), offset).toIsize()
 
 public actual fun pwrite(fd: CInt, buf: ConstPtr, count: SizeT, offset: OffT): SsizeT =
-    libcFuchsiaPwrite(fd, buf.rawAddress.toCPointer<ByteVar>(), count, offset)
+    libcFuchsiaPwrite(fd.toInt(), buf.rawAddress.toCPointer<ByteVar>(), count.toULong(), offset).toIsize()
 
 public actual fun umask(mask: ModeT): ModeT =
     libcFuchsiaUmask(mask)
 
 public actual fun utime(file: ConstPtr, buf: ConstPtr): CInt =
-    libcFuchsiaUtime(file.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaUtime(file.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun kill(pid: PidT, sig: CInt): CInt =
-    libcFuchsiaKill(pid, sig)
+    libcFuchsiaKill(pid, sig.toInt()).toCInt()
 
 public actual fun mlock(addr: ConstPtr, len: SizeT): CInt =
-    libcFuchsiaMlock(addr.rawAddress.toCPointer<ByteVar>(), len)
+    libcFuchsiaMlock(addr.rawAddress.toCPointer<ByteVar>(), len.toULong()).toCInt()
 
 public actual fun munlock(addr: ConstPtr, len: SizeT): CInt =
-    libcFuchsiaMunlock(addr.rawAddress.toCPointer<ByteVar>(), len)
+    libcFuchsiaMunlock(addr.rawAddress.toCPointer<ByteVar>(), len.toULong()).toCInt()
 
 public actual fun mlockall(flags: CInt): CInt =
-    libcFuchsiaMlockall(flags)
+    libcFuchsiaMlockall(flags.toInt()).toCInt()
 
 public actual fun munlockall(): CInt =
-    libcFuchsiaMunlockall()
+    libcFuchsiaMunlockall().toCInt()
 
 public actual fun mmap(addr: MutPtr, len: SizeT, prot: CInt, flags: CInt, fd: CInt, offset: OffT): MutPtr =
-    MutPtr(libcFuchsiaMmap(addr.rawAddress.toCPointer<ByteVar>(), len, prot, flags, fd, offset)?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaMmap(addr.rawAddress.toCPointer<ByteVar>(), len.toULong(), prot.toInt(), flags.toInt(), fd.toInt(), offset)?.toLong() ?: 0L)
 
 public actual fun munmap(addr: MutPtr, len: SizeT): CInt =
-    libcFuchsiaMunmap(addr.rawAddress.toCPointer<ByteVar>(), len)
+    libcFuchsiaMunmap(addr.rawAddress.toCPointer<ByteVar>(), len.toULong()).toCInt()
 
 public actual fun ifNametoindex(ifname: ConstPtr): CUint =
-    libcFuchsiaIfNametoindex(ifname.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaIfNametoindex(ifname.rawAddress.toCPointer<ByteVar>()).toCUint()
 
 public actual fun ifIndextoname(ifindex: CUint, ifname: MutPtr): MutPtr =
-    MutPtr(libcFuchsiaIfIndextoname(ifindex, ifname.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaIfIndextoname(ifindex.toUInt(), ifname.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun lstat(path: ConstPtr, buf: MutPtr): CInt =
-    libcFuchsiaLstat(path.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaLstat(path.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fsync(fd: CInt): CInt =
-    libcFuchsiaFsync(fd)
+    libcFuchsiaFsync(fd.toInt()).toCInt()
 
 public actual fun setenv(name: ConstPtr, value: ConstPtr, overwrite: CInt): CInt =
-    libcFuchsiaSetenv(name.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>(), overwrite)
+    libcFuchsiaSetenv(name.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>(), overwrite.toInt()).toCInt()
 
 public actual fun unsetenv(name: ConstPtr): CInt =
-    libcFuchsiaUnsetenv(name.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaUnsetenv(name.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun symlink(path1: ConstPtr, path2: ConstPtr): CInt =
-    libcFuchsiaSymlink(path1.rawAddress.toCPointer<ByteVar>(), path2.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSymlink(path1.rawAddress.toCPointer<ByteVar>(), path2.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun ftruncate(fd: CInt, length: OffT): CInt =
-    libcFuchsiaFtruncate(fd, length)
+    libcFuchsiaFtruncate(fd.toInt(), length).toCInt()
 
 public actual fun signal(signum: CInt, handler: SighandlerT): SighandlerT =
-    libcFuchsiaSignal(signum, handler)
+    libcFuchsiaSignal(signum.toInt(), handler.toULong()).toUsize()
 
 public actual fun realpath(pathname: ConstPtr, resolved: MutPtr): MutPtr =
     MutPtr(libcFuchsiaRealpath(pathname.rawAddress.toCPointer<ByteVar>(), resolved.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun flock(fd: CInt, operation: CInt): CInt =
-    libcFuchsiaFlock(fd, operation)
+    libcFuchsiaFlock(fd.toInt(), operation.toInt()).toCInt()
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    libcFuchsiaGettimeofday(tp.rawAddress.toCPointer<ByteVar>(), tz.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaGettimeofday(tp.rawAddress.toCPointer<ByteVar>(), tz.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun times(buf: MutPtr): ClockT =
-    libcFuchsiaTimes(buf.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaTimes(buf.rawAddress.toCPointer<ByteVar>()).toCLong()
 
 public actual fun pthreadSelf(): PthreadT =
-    libcFuchsiaPthreadSelf()
+    libcFuchsiaPthreadSelf().toCUlong()
 
 public actual fun pthreadJoin(native: PthreadT, value: MutPtr): CInt =
-    libcFuchsiaPthreadJoin(native, value.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadJoin(native.toULong(), value.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadExit(value: MutPtr): Nothing {
     libcFuchsiaPthreadExit(value.rawAddress.toCPointer<ByteVar>())
@@ -1190,136 +1201,136 @@ public actual fun pthreadExit(value: MutPtr): Nothing {
 }
 
 public actual fun pthreadAttrInit(attr: MutPtr): CInt =
-    libcFuchsiaPthreadAttrInit(attr.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadAttrInit(attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadAttrDestroy(attr: MutPtr): CInt =
-    libcFuchsiaPthreadAttrDestroy(attr.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadAttrDestroy(attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadAttrGetstacksize(attr: ConstPtr, stacksize: MutPtr): CInt =
-    libcFuchsiaPthreadAttrGetstacksize(attr.rawAddress.toCPointer<ByteVar>(), stacksize.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadAttrGetstacksize(attr.rawAddress.toCPointer<ByteVar>(), stacksize.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadAttrSetstacksize(attr: MutPtr, stackSize: SizeT): CInt =
-    libcFuchsiaPthreadAttrSetstacksize(attr.rawAddress.toCPointer<ByteVar>(), stackSize)
+    libcFuchsiaPthreadAttrSetstacksize(attr.rawAddress.toCPointer<ByteVar>(), stackSize.toULong()).toCInt()
 
 public actual fun pthreadAttrSetdetachstate(attr: MutPtr, state: CInt): CInt =
-    libcFuchsiaPthreadAttrSetdetachstate(attr.rawAddress.toCPointer<ByteVar>(), state)
+    libcFuchsiaPthreadAttrSetdetachstate(attr.rawAddress.toCPointer<ByteVar>(), state.toInt()).toCInt()
 
 public actual fun pthreadDetach(thread: PthreadT): CInt =
-    libcFuchsiaPthreadDetach(thread)
+    libcFuchsiaPthreadDetach(thread.toULong()).toCInt()
 
 public actual fun schedYield(): CInt =
-    libcFuchsiaSchedYield()
+    libcFuchsiaSchedYield().toCInt()
 
 public actual fun pthreadKeyCreate(key: MutPtr, dtor: CFnPtr?): CInt =
-    libcFuchsiaPthreadKeyCreate(key.rawAddress.toCPointer<ByteVar>(), (dtor?.rawAddress ?: 0L).toCPointer<ByteVar>())
+    libcFuchsiaPthreadKeyCreate(key.rawAddress.toCPointer<ByteVar>(), (dtor?.rawAddress ?: 0L).toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadKeyDelete(key: PthreadKeyT): CInt =
-    libcFuchsiaPthreadKeyDelete(key)
+    libcFuchsiaPthreadKeyDelete(key.toUInt()).toCInt()
 
 public actual fun pthreadGetspecific(key: PthreadKeyT): MutPtr =
-    MutPtr(libcFuchsiaPthreadGetspecific(key)?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaPthreadGetspecific(key.toUInt())?.toLong() ?: 0L)
 
 public actual fun pthreadSetspecific(key: PthreadKeyT, value: ConstPtr): CInt =
-    libcFuchsiaPthreadSetspecific(key, value.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadSetspecific(key.toUInt(), value.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadMutexInit(lock: MutPtr, attr: ConstPtr): CInt =
-    libcFuchsiaPthreadMutexInit(lock.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadMutexInit(lock.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadMutexDestroy(lock: MutPtr): CInt =
-    libcFuchsiaPthreadMutexDestroy(lock.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadMutexDestroy(lock.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadMutexLock(lock: MutPtr): CInt =
-    libcFuchsiaPthreadMutexLock(lock.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadMutexLock(lock.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadMutexTrylock(lock: MutPtr): CInt =
-    libcFuchsiaPthreadMutexTrylock(lock.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadMutexTrylock(lock.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadMutexUnlock(lock: MutPtr): CInt =
-    libcFuchsiaPthreadMutexUnlock(lock.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadMutexUnlock(lock.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadMutexattrInit(attr: MutPtr): CInt =
-    libcFuchsiaPthreadMutexattrInit(attr.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadMutexattrInit(attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadMutexattrDestroy(attr: MutPtr): CInt =
-    libcFuchsiaPthreadMutexattrDestroy(attr.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadMutexattrDestroy(attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadMutexattrSettype(attr: MutPtr, type: CInt): CInt =
-    libcFuchsiaPthreadMutexattrSettype(attr.rawAddress.toCPointer<ByteVar>(), type)
+    libcFuchsiaPthreadMutexattrSettype(attr.rawAddress.toCPointer<ByteVar>(), type.toInt()).toCInt()
 
 public actual fun pthreadCondInit(cond: MutPtr, attr: ConstPtr): CInt =
-    libcFuchsiaPthreadCondInit(cond.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadCondInit(cond.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadCondWait(cond: MutPtr, lock: MutPtr): CInt =
-    libcFuchsiaPthreadCondWait(cond.rawAddress.toCPointer<ByteVar>(), lock.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadCondWait(cond.rawAddress.toCPointer<ByteVar>(), lock.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadCondTimedwait(cond: MutPtr, lock: MutPtr, abstime: ConstPtr): CInt =
-    libcFuchsiaPthreadCondTimedwait(cond.rawAddress.toCPointer<ByteVar>(), lock.rawAddress.toCPointer<ByteVar>(), abstime.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadCondTimedwait(cond.rawAddress.toCPointer<ByteVar>(), lock.rawAddress.toCPointer<ByteVar>(), abstime.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadCondSignal(cond: MutPtr): CInt =
-    libcFuchsiaPthreadCondSignal(cond.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadCondSignal(cond.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadCondBroadcast(cond: MutPtr): CInt =
-    libcFuchsiaPthreadCondBroadcast(cond.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadCondBroadcast(cond.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadCondDestroy(cond: MutPtr): CInt =
-    libcFuchsiaPthreadCondDestroy(cond.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadCondDestroy(cond.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadCondattrInit(attr: MutPtr): CInt =
-    libcFuchsiaPthreadCondattrInit(attr.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadCondattrInit(attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadCondattrDestroy(attr: MutPtr): CInt =
-    libcFuchsiaPthreadCondattrDestroy(attr.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadCondattrDestroy(attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadRwlockInit(lock: MutPtr, attr: ConstPtr): CInt =
-    libcFuchsiaPthreadRwlockInit(lock.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadRwlockInit(lock.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadRwlockDestroy(lock: MutPtr): CInt =
-    libcFuchsiaPthreadRwlockDestroy(lock.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadRwlockDestroy(lock.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadRwlockRdlock(lock: MutPtr): CInt =
-    libcFuchsiaPthreadRwlockRdlock(lock.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadRwlockRdlock(lock.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadRwlockTryrdlock(lock: MutPtr): CInt =
-    libcFuchsiaPthreadRwlockTryrdlock(lock.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadRwlockTryrdlock(lock.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadRwlockWrlock(lock: MutPtr): CInt =
-    libcFuchsiaPthreadRwlockWrlock(lock.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadRwlockWrlock(lock.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadRwlockTrywrlock(lock: MutPtr): CInt =
-    libcFuchsiaPthreadRwlockTrywrlock(lock.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadRwlockTrywrlock(lock.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadRwlockUnlock(lock: MutPtr): CInt =
-    libcFuchsiaPthreadRwlockUnlock(lock.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadRwlockUnlock(lock.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadRwlockattrInit(attr: MutPtr): CInt =
-    libcFuchsiaPthreadRwlockattrInit(attr.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadRwlockattrInit(attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadRwlockattrDestroy(attr: MutPtr): CInt =
-    libcFuchsiaPthreadRwlockattrDestroy(attr.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadRwlockattrDestroy(attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadGetnameNp(thread: PthreadT, name: MutPtr, len: SizeT): CInt =
-    libcFuchsiaPthreadGetnameNp(thread, name.rawAddress.toCPointer<ByteVar>(), len)
+    libcFuchsiaPthreadGetnameNp(thread.toULong(), name.rawAddress.toCPointer<ByteVar>(), len.toULong()).toCInt()
 
 public actual fun pthreadSetnameNp(thread: PthreadT, name: ConstPtr): CInt =
-    libcFuchsiaPthreadSetnameNp(thread, name.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadSetnameNp(thread.toULong(), name.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    libcFuchsiaStrerrorR(errnum, buf.rawAddress.toCPointer<ByteVar>(), buflen)
+    libcFuchsiaStrerrorR(errnum.toInt(), buf.rawAddress.toCPointer<ByteVar>(), buflen.toULong()).toCInt()
 
 public actual fun getsockopt(sockfd: CInt, level: CInt, optname: CInt, optval: MutPtr, optlen: MutPtr): CInt =
-    libcFuchsiaGetsockopt(sockfd, level, optname, optval.rawAddress.toCPointer<ByteVar>(), optlen.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaGetsockopt(sockfd.toInt(), level.toInt(), optname.toInt(), optval.rawAddress.toCPointer<ByteVar>(), optlen.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun raise(signum: CInt): CInt =
-    libcFuchsiaRaise(signum)
+    libcFuchsiaRaise(signum.toInt()).toCInt()
 
 public actual fun sigaction(signum: CInt, act: ConstPtr, oldact: MutPtr): CInt =
-    libcFuchsiaSigaction(signum, act.rawAddress.toCPointer<ByteVar>(), oldact.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSigaction(signum.toInt(), act.rawAddress.toCPointer<ByteVar>(), oldact.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun utimes(filename: ConstPtr, times: ConstPtr): CInt =
-    libcFuchsiaUtimes(filename.rawAddress.toCPointer<ByteVar>(), times.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaUtimes(filename.rawAddress.toCPointer<ByteVar>(), times.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun dlopen(filename: ConstPtr, flag: CInt): MutPtr =
-    MutPtr(libcFuchsiaDlopen(filename.rawAddress.toCPointer<ByteVar>(), flag)?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaDlopen(filename.rawAddress.toCPointer<ByteVar>(), flag.toInt())?.toLong() ?: 0L)
 
 public actual fun dlerror(): MutPtr =
     MutPtr(libcFuchsiaDlerror()?.toLong() ?: 0L)
@@ -1328,23 +1339,23 @@ public actual fun dlsym(handle: MutPtr, symbol: ConstPtr): MutPtr =
     MutPtr(libcFuchsiaDlsym(handle.rawAddress.toCPointer<ByteVar>(), symbol.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun dlclose(handle: MutPtr): CInt =
-    libcFuchsiaDlclose(handle.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaDlclose(handle.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun dladdr(addr: ConstPtr, info: MutPtr): CInt =
-    libcFuchsiaDladdr(addr.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaDladdr(addr.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getaddrinfo(node: ConstPtr, service: ConstPtr, hints: ConstPtr, res: MutPtr): CInt =
-    libcFuchsiaGetaddrinfo(node.rawAddress.toCPointer<ByteVar>(), service.rawAddress.toCPointer<ByteVar>(), hints.rawAddress.toCPointer<ByteVar>(), res.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaGetaddrinfo(node.rawAddress.toCPointer<ByteVar>(), service.rawAddress.toCPointer<ByteVar>(), hints.rawAddress.toCPointer<ByteVar>(), res.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun freeaddrinfo(res: MutPtr) {
     libcFuchsiaFreeaddrinfo(res.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun gaiStrerror(errcode: CInt): ConstPtr =
-    ConstPtr(libcFuchsiaGaiStrerror(errcode)?.toLong() ?: 0L)
+    ConstPtr(libcFuchsiaGaiStrerror(errcode.toInt())?.toLong() ?: 0L)
 
 public actual fun resInit(): CInt =
-    libcFuchsiaResInit()
+    libcFuchsiaResInit().toCInt()
 
 public actual fun gmtimeR(timeP: ConstPtr, result: MutPtr): MutPtr =
     MutPtr(libcFuchsiaGmtimeR(timeP.rawAddress.toCPointer<ByteVar>(), result.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
@@ -1353,10 +1364,10 @@ public actual fun localtimeR(timeP: ConstPtr, result: MutPtr): MutPtr =
     MutPtr(libcFuchsiaLocaltimeR(timeP.rawAddress.toCPointer<ByteVar>(), result.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun mktime(tm: MutPtr): TimeT =
-    libcFuchsiaMktime(tm.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaMktime(tm.rawAddress.toCPointer<ByteVar>()).toCLong()
 
 public actual fun time(time: MutPtr): TimeT =
-    libcFuchsiaTime(time.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaTime(time.rawAddress.toCPointer<ByteVar>()).toCLong()
 
 public actual fun gmtime(timeP: ConstPtr): MutPtr =
     MutPtr(libcFuchsiaGmtime(timeP.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
@@ -1365,13 +1376,13 @@ public actual fun localtime(timeP: ConstPtr): MutPtr =
     MutPtr(libcFuchsiaLocaltime(timeP.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun mknod(pathname: ConstPtr, mode: ModeT, dev: DevT): CInt =
-    libcFuchsiaMknod(pathname.rawAddress.toCPointer<ByteVar>(), mode, dev)
+    libcFuchsiaMknod(pathname.rawAddress.toCPointer<ByteVar>(), mode, dev).toCInt()
 
 public actual fun uname(buf: MutPtr): CInt =
-    libcFuchsiaUname(buf.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaUname(buf.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun gethostname(name: MutPtr, len: SizeT): CInt =
-    libcFuchsiaGethostname(name.rawAddress.toCPointer<ByteVar>(), len)
+    libcFuchsiaGethostname(name.rawAddress.toCPointer<ByteVar>(), len.toULong()).toCInt()
 
 public actual fun getservbyname(name: ConstPtr, proto: ConstPtr): MutPtr =
     MutPtr(libcFuchsiaGetservbyname(name.rawAddress.toCPointer<ByteVar>(), proto.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
@@ -1380,140 +1391,140 @@ public actual fun getprotobyname(name: ConstPtr): MutPtr =
     MutPtr(libcFuchsiaGetprotobyname(name.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun getprotobynumber(proto: CInt): MutPtr =
-    MutPtr(libcFuchsiaGetprotobynumber(proto)?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaGetprotobynumber(proto.toInt())?.toLong() ?: 0L)
 
 public actual fun usleep(secs: CUint): CInt =
-    libcFuchsiaUsleep(secs)
+    libcFuchsiaUsleep(secs.toUInt()).toCInt()
 
 public actual fun send(socket: CInt, buf: ConstPtr, len: SizeT, flags: CInt): SsizeT =
-    libcFuchsiaSend(socket, buf.rawAddress.toCPointer<ByteVar>(), len, flags)
+    libcFuchsiaSend(socket.toInt(), buf.rawAddress.toCPointer<ByteVar>(), len.toULong(), flags.toInt()).toIsize()
 
 public actual fun recv(socket: CInt, buf: MutPtr, len: SizeT, flags: CInt): SsizeT =
-    libcFuchsiaRecv(socket, buf.rawAddress.toCPointer<ByteVar>(), len, flags)
+    libcFuchsiaRecv(socket.toInt(), buf.rawAddress.toCPointer<ByteVar>(), len.toULong(), flags.toInt()).toIsize()
 
 public actual fun putenv(string: MutPtr): CInt =
-    libcFuchsiaPutenv(string.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPutenv(string.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun poll(fds: MutPtr, nfds: NfdsT, timeout: CInt): CInt =
-    libcFuchsiaPoll(fds.rawAddress.toCPointer<ByteVar>(), nfds, timeout)
+    libcFuchsiaPoll(fds.rawAddress.toCPointer<ByteVar>(), nfds.toULong(), timeout.toInt()).toCInt()
 
 public actual fun select(nfds: CInt, readfds: MutPtr, writefds: MutPtr, errorfds: MutPtr, timeout: MutPtr): CInt =
-    libcFuchsiaSelect(nfds, readfds.rawAddress.toCPointer<ByteVar>(), writefds.rawAddress.toCPointer<ByteVar>(), errorfds.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSelect(nfds.toInt(), readfds.rawAddress.toCPointer<ByteVar>(), writefds.rawAddress.toCPointer<ByteVar>(), errorfds.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun setlocale(category: CInt, locale: ConstPtr): MutPtr =
-    MutPtr(libcFuchsiaSetlocale(category, locale.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaSetlocale(category.toInt(), locale.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun localeconv(): MutPtr =
     MutPtr(libcFuchsiaLocaleconv()?.toLong() ?: 0L)
 
 public actual fun semDestroy(sem: MutPtr): CInt =
-    libcFuchsiaSemDestroy(sem.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSemDestroy(sem.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun semWait(sem: MutPtr): CInt =
-    libcFuchsiaSemWait(sem.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSemWait(sem.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun semTrywait(sem: MutPtr): CInt =
-    libcFuchsiaSemTrywait(sem.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSemTrywait(sem.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun semPost(sem: MutPtr): CInt =
-    libcFuchsiaSemPost(sem.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSemPost(sem.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun semInit(sem: MutPtr, pshared: CInt, value: CUint): CInt =
-    libcFuchsiaSemInit(sem.rawAddress.toCPointer<ByteVar>(), pshared, value)
+    libcFuchsiaSemInit(sem.rawAddress.toCPointer<ByteVar>(), pshared.toInt(), value.toUInt()).toCInt()
 
 public actual fun statvfs(path: ConstPtr, buf: MutPtr): CInt =
-    libcFuchsiaStatvfs(path.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaStatvfs(path.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fstatvfs(fd: CInt, buf: MutPtr): CInt =
-    libcFuchsiaFstatvfs(fd, buf.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaFstatvfs(fd.toInt(), buf.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun readlink(path: ConstPtr, buf: MutPtr, bufsz: SizeT): SsizeT =
-    libcFuchsiaReadlink(path.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), bufsz)
+    libcFuchsiaReadlink(path.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), bufsz.toULong()).toIsize()
 
 public actual fun sigemptyset(set: MutPtr): CInt =
-    libcFuchsiaSigemptyset(set.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSigemptyset(set.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun sigaddset(set: MutPtr, signum: CInt): CInt =
-    libcFuchsiaSigaddset(set.rawAddress.toCPointer<ByteVar>(), signum)
+    libcFuchsiaSigaddset(set.rawAddress.toCPointer<ByteVar>(), signum.toInt()).toCInt()
 
 public actual fun sigfillset(set: MutPtr): CInt =
-    libcFuchsiaSigfillset(set.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSigfillset(set.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun sigdelset(set: MutPtr, signum: CInt): CInt =
-    libcFuchsiaSigdelset(set.rawAddress.toCPointer<ByteVar>(), signum)
+    libcFuchsiaSigdelset(set.rawAddress.toCPointer<ByteVar>(), signum.toInt()).toCInt()
 
 public actual fun sigismember(set: ConstPtr, signum: CInt): CInt =
-    libcFuchsiaSigismember(set.rawAddress.toCPointer<ByteVar>(), signum)
+    libcFuchsiaSigismember(set.rawAddress.toCPointer<ByteVar>(), signum.toInt()).toCInt()
 
 public actual fun sigprocmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    libcFuchsiaSigprocmask(how, set.rawAddress.toCPointer<ByteVar>(), oldset.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSigprocmask(how.toInt(), set.rawAddress.toCPointer<ByteVar>(), oldset.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun sigpending(set: MutPtr): CInt =
-    libcFuchsiaSigpending(set.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSigpending(set.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun timegm(tm: MutPtr): TimeT =
-    libcFuchsiaTimegm(tm.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaTimegm(tm.rawAddress.toCPointer<ByteVar>()).toCLong()
 
 public actual fun getsid(pid: PidT): PidT =
     libcFuchsiaGetsid(pid)
 
 public actual fun sysconf(name: CInt): CLong =
-    libcFuchsiaSysconf(name)
+    libcFuchsiaSysconf(name.toInt()).toCLong()
 
 public actual fun mkfifo(path: ConstPtr, mode: ModeT): CInt =
-    libcFuchsiaMkfifo(path.rawAddress.toCPointer<ByteVar>(), mode)
+    libcFuchsiaMkfifo(path.rawAddress.toCPointer<ByteVar>(), mode).toCInt()
 
 public actual fun pselect(nfds: CInt, readfds: MutPtr, writefds: MutPtr, errorfds: MutPtr, timeout: ConstPtr, sigmask: ConstPtr): CInt =
-    libcFuchsiaPselect(nfds, readfds.rawAddress.toCPointer<ByteVar>(), writefds.rawAddress.toCPointer<ByteVar>(), errorfds.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>(), sigmask.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPselect(nfds.toInt(), readfds.rawAddress.toCPointer<ByteVar>(), writefds.rawAddress.toCPointer<ByteVar>(), errorfds.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>(), sigmask.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fseeko(stream: MutPtr, offset: OffT, whence: CInt): CInt =
-    libcFuchsiaFseeko(stream.rawAddress.toCPointer<ByteVar>(), offset, whence)
+    libcFuchsiaFseeko(stream.rawAddress.toCPointer<ByteVar>(), offset, whence.toInt()).toCInt()
 
 public actual fun ftello(stream: MutPtr): OffT =
     libcFuchsiaFtello(stream.rawAddress.toCPointer<ByteVar>())
 
 public actual fun tcdrain(fd: CInt): CInt =
-    libcFuchsiaTcdrain(fd)
+    libcFuchsiaTcdrain(fd.toInt()).toCInt()
 
 public actual fun cfgetispeed(termios: ConstPtr): SpeedT =
-    libcFuchsiaCfgetispeed(termios.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaCfgetispeed(termios.rawAddress.toCPointer<ByteVar>()).toCUint()
 
 public actual fun cfgetospeed(termios: ConstPtr): SpeedT =
-    libcFuchsiaCfgetospeed(termios.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaCfgetospeed(termios.rawAddress.toCPointer<ByteVar>()).toCUint()
 
 public actual fun cfmakeraw(termios: MutPtr) {
     libcFuchsiaCfmakeraw(termios.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun cfsetispeed(termios: MutPtr, speed: SpeedT): CInt =
-    libcFuchsiaCfsetispeed(termios.rawAddress.toCPointer<ByteVar>(), speed)
+    libcFuchsiaCfsetispeed(termios.rawAddress.toCPointer<ByteVar>(), speed.toUInt()).toCInt()
 
 public actual fun cfsetospeed(termios: MutPtr, speed: SpeedT): CInt =
-    libcFuchsiaCfsetospeed(termios.rawAddress.toCPointer<ByteVar>(), speed)
+    libcFuchsiaCfsetospeed(termios.rawAddress.toCPointer<ByteVar>(), speed.toUInt()).toCInt()
 
 public actual fun cfsetspeed(termios: MutPtr, speed: SpeedT): CInt =
-    libcFuchsiaCfsetspeed(termios.rawAddress.toCPointer<ByteVar>(), speed)
+    libcFuchsiaCfsetspeed(termios.rawAddress.toCPointer<ByteVar>(), speed.toUInt()).toCInt()
 
 public actual fun tcgetattr(fd: CInt, termios: MutPtr): CInt =
-    libcFuchsiaTcgetattr(fd, termios.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaTcgetattr(fd.toInt(), termios.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun tcsetattr(fd: CInt, optionalActions: CInt, termios: ConstPtr): CInt =
-    libcFuchsiaTcsetattr(fd, optionalActions, termios.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaTcsetattr(fd.toInt(), optionalActions.toInt(), termios.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun tcflow(fd: CInt, action: CInt): CInt =
-    libcFuchsiaTcflow(fd, action)
+    libcFuchsiaTcflow(fd.toInt(), action.toInt()).toCInt()
 
 public actual fun tcflush(fd: CInt, action: CInt): CInt =
-    libcFuchsiaTcflush(fd, action)
+    libcFuchsiaTcflush(fd.toInt(), action.toInt()).toCInt()
 
 public actual fun tcgetsid(fd: CInt): PidT =
-    libcFuchsiaTcgetsid(fd)
+    libcFuchsiaTcgetsid(fd.toInt())
 
 public actual fun tcsendbreak(fd: CInt, duration: CInt): CInt =
-    libcFuchsiaTcsendbreak(fd, duration)
+    libcFuchsiaTcsendbreak(fd.toInt(), duration.toInt()).toCInt()
 
 public actual fun mkstemp(template: MutPtr): CInt =
-    libcFuchsiaMkstemp(template.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaMkstemp(template.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun mkdtemp(template: MutPtr): MutPtr =
     MutPtr(libcFuchsiaMkdtemp(template.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
@@ -1522,7 +1533,7 @@ public actual fun tmpnam(ptr: MutPtr): MutPtr =
     MutPtr(libcFuchsiaTmpnam(ptr.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun openlog(ident: ConstPtr, logopt: CInt, facility: CInt) {
-    libcFuchsiaOpenlog(ident.rawAddress.toCPointer<ByteVar>(), logopt, facility)
+    libcFuchsiaOpenlog(ident.rawAddress.toCPointer<ByteVar>(), logopt.toInt(), facility.toInt())
 }
 
 public actual fun closelog() {
@@ -1530,71 +1541,71 @@ public actual fun closelog() {
 }
 
 public actual fun setlogmask(maskpri: CInt): CInt =
-    libcFuchsiaSetlogmask(maskpri)
+    libcFuchsiaSetlogmask(maskpri.toInt()).toCInt()
 
 public actual fun syslog(priority: CInt, message: ConstPtr, vararg variadicArgs: Long) {
-    libcFuchsiaSyslog(priority, message.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcFuchsiaSyslog(priority.toInt(), message.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
 }
 
 public actual fun grantpt(fd: CInt): CInt =
-    libcFuchsiaGrantpt(fd)
+    libcFuchsiaGrantpt(fd.toInt()).toCInt()
 
 public actual fun posixOpenpt(flags: CInt): CInt =
-    libcFuchsiaPosixOpenpt(flags)
+    libcFuchsiaPosixOpenpt(flags.toInt()).toCInt()
 
 public actual fun ptsname(fd: CInt): MutPtr =
-    MutPtr(libcFuchsiaPtsname(fd)?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaPtsname(fd.toInt())?.toLong() ?: 0L)
 
 public actual fun unlockpt(fd: CInt): CInt =
-    libcFuchsiaUnlockpt(fd)
+    libcFuchsiaUnlockpt(fd.toInt()).toCInt()
 
 public actual fun fdatasync(fd: CInt): CInt =
-    libcFuchsiaFdatasync(fd)
+    libcFuchsiaFdatasync(fd.toInt()).toCInt()
 
 public actual fun clockGetres(clkId: ClockidT, tp: MutPtr): CInt =
-    libcFuchsiaClockGetres(clkId, tp.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaClockGetres(clkId.toInt(), tp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun clockGettime(clkId: ClockidT, tp: MutPtr): CInt =
-    libcFuchsiaClockGettime(clkId, tp.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaClockGettime(clkId.toInt(), tp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun clockSettime(clkId: ClockidT, tp: ConstPtr): CInt =
-    libcFuchsiaClockSettime(clkId, tp.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaClockSettime(clkId.toInt(), tp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun dirfd(dirp: MutPtr): CInt =
-    libcFuchsiaDirfd(dirp.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaDirfd(dirp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadGetattrNp(native: PthreadT, attr: MutPtr): CInt =
-    libcFuchsiaPthreadGetattrNp(native, attr.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadGetattrNp(native.toULong(), attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadAttrGetstack(attr: ConstPtr, stackaddr: MutPtr, stacksize: MutPtr): CInt =
-    libcFuchsiaPthreadAttrGetstack(attr.rawAddress.toCPointer<ByteVar>(), stackaddr.rawAddress.toCPointer<ByteVar>(), stacksize.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadAttrGetstack(attr.rawAddress.toCPointer<ByteVar>(), stackaddr.rawAddress.toCPointer<ByteVar>(), stacksize.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun memalign(align: SizeT, size: SizeT): MutPtr =
-    MutPtr(libcFuchsiaMemalign(align, size)?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaMemalign(align.toULong(), size.toULong())?.toLong() ?: 0L)
 
 public actual fun setgroups(ngroups: SizeT, ptr: ConstPtr): CInt =
-    libcFuchsiaSetgroups(ngroups, ptr.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSetgroups(ngroups.toULong(), ptr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pipe2(fds: MutPtr, flags: CInt): CInt =
-    libcFuchsiaPipe2(fds.rawAddress.toCPointer<ByteVar>(), flags)
+    libcFuchsiaPipe2(fds.rawAddress.toCPointer<ByteVar>(), flags.toInt()).toCInt()
 
 public actual fun statfs(path: ConstPtr, buf: MutPtr): CInt =
-    libcFuchsiaStatfs(path.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaStatfs(path.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fstatfs(fd: CInt, buf: MutPtr): CInt =
-    libcFuchsiaFstatfs(fd, buf.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaFstatfs(fd.toInt(), buf.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun memrchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(libcFuchsiaMemrchr(cx.rawAddress.toCPointer<ByteVar>(), c, n)?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaMemrchr(cx.rawAddress.toCPointer<ByteVar>(), c.toInt(), n.toULong())?.toLong() ?: 0L)
 
 public actual fun posixFadvise(fd: CInt, offset: OffT, len: OffT, advise: CInt): CInt =
-    libcFuchsiaPosixFadvise(fd, offset, len, advise)
+    libcFuchsiaPosixFadvise(fd.toInt(), offset, len, advise.toInt()).toCInt()
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
-    libcFuchsiaFutimens(fd, times.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaFutimens(fd.toInt(), times.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun utimensat(dirfd: CInt, path: ConstPtr, times: ConstPtr, flag: CInt): CInt =
-    libcFuchsiaUtimensat(dirfd, path.rawAddress.toCPointer<ByteVar>(), times.rawAddress.toCPointer<ByteVar>(), flag)
+    libcFuchsiaUtimensat(dirfd.toInt(), path.rawAddress.toCPointer<ByteVar>(), times.rawAddress.toCPointer<ByteVar>(), flag.toInt()).toCInt()
 
 public actual fun duplocale(base: LocaleT): LocaleT =
     MutPtr(libcFuchsiaDuplocale(base.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
@@ -1604,73 +1615,73 @@ public actual fun freelocale(loc: LocaleT) {
 }
 
 public actual fun newlocale(mask: CInt, locale: ConstPtr, base: LocaleT): LocaleT =
-    MutPtr(libcFuchsiaNewlocale(mask, locale.rawAddress.toCPointer<ByteVar>(), base.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaNewlocale(mask.toInt(), locale.rawAddress.toCPointer<ByteVar>(), base.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun uselocale(loc: LocaleT): LocaleT =
     MutPtr(libcFuchsiaUselocale(loc.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun fdopendir(fd: CInt): MutPtr =
-    MutPtr(libcFuchsiaFdopendir(fd)?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaFdopendir(fd.toInt())?.toLong() ?: 0L)
 
 public actual fun mknodat(dirfd: CInt, pathname: ConstPtr, mode: ModeT, dev: DevT): CInt =
-    libcFuchsiaMknodat(dirfd, pathname.rawAddress.toCPointer<ByteVar>(), mode, dev)
+    libcFuchsiaMknodat(dirfd.toInt(), pathname.rawAddress.toCPointer<ByteVar>(), mode, dev).toCInt()
 
 public actual fun pthreadCondattrGetclock(attr: ConstPtr, clockId: MutPtr): CInt =
-    libcFuchsiaPthreadCondattrGetclock(attr.rawAddress.toCPointer<ByteVar>(), clockId.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadCondattrGetclock(attr.rawAddress.toCPointer<ByteVar>(), clockId.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    libcFuchsiaPthreadCondattrSetclock(attr.rawAddress.toCPointer<ByteVar>(), clockId)
+    libcFuchsiaPthreadCondattrSetclock(attr.rawAddress.toCPointer<ByteVar>(), clockId.toInt()).toCInt()
 
 public actual fun accept4(fd: CInt, addr: MutPtr, len: MutPtr, flg: CInt): CInt =
-    libcFuchsiaAccept4(fd, addr.rawAddress.toCPointer<ByteVar>(), len.rawAddress.toCPointer<ByteVar>(), flg)
+    libcFuchsiaAccept4(fd.toInt(), addr.rawAddress.toCPointer<ByteVar>(), len.rawAddress.toCPointer<ByteVar>(), flg.toInt()).toCInt()
 
 public actual fun ptsnameR(fd: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    libcFuchsiaPtsnameR(fd, buf.rawAddress.toCPointer<ByteVar>(), buflen)
+    libcFuchsiaPtsnameR(fd.toInt(), buf.rawAddress.toCPointer<ByteVar>(), buflen.toULong()).toCInt()
 
 public actual fun clearenv(): CInt =
-    libcFuchsiaClearenv()
+    libcFuchsiaClearenv().toCInt()
 
 public actual fun waitid(idtype: IdtypeT, id: IdT, infop: MutPtr, options: CInt): CInt =
-    libcFuchsiaWaitid(idtype, id, infop.rawAddress.toCPointer<ByteVar>(), options)
+    libcFuchsiaWaitid(idtype.toUInt(), id.toUInt(), infop.rawAddress.toCPointer<ByteVar>(), options.toInt()).toCInt()
 
 public actual fun setreuid(ruid: UidT, euid: UidT): CInt =
-    libcFuchsiaSetreuid(ruid, euid)
+    libcFuchsiaSetreuid(ruid, euid).toCInt()
 
 public actual fun setregid(rgid: GidT, egid: GidT): CInt =
-    libcFuchsiaSetregid(rgid, egid)
+    libcFuchsiaSetregid(rgid, egid).toCInt()
 
 public actual fun getresuid(ruid: MutPtr, euid: MutPtr, suid: MutPtr): CInt =
-    libcFuchsiaGetresuid(ruid.rawAddress.toCPointer<ByteVar>(), euid.rawAddress.toCPointer<ByteVar>(), suid.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaGetresuid(ruid.rawAddress.toCPointer<ByteVar>(), euid.rawAddress.toCPointer<ByteVar>(), suid.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getresgid(rgid: MutPtr, egid: MutPtr, sgid: MutPtr): CInt =
-    libcFuchsiaGetresgid(rgid.rawAddress.toCPointer<ByteVar>(), egid.rawAddress.toCPointer<ByteVar>(), sgid.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaGetresgid(rgid.rawAddress.toCPointer<ByteVar>(), egid.rawAddress.toCPointer<ByteVar>(), sgid.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun acct(filename: ConstPtr): CInt =
-    libcFuchsiaAcct(filename.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaAcct(filename.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun brk(addr: MutPtr): CInt =
-    libcFuchsiaBrk(addr.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaBrk(addr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun setresgid(rgid: GidT, egid: GidT, sgid: GidT): CInt =
-    libcFuchsiaSetresgid(rgid, egid, sgid)
+    libcFuchsiaSetresgid(rgid, egid, sgid).toCInt()
 
 public actual fun setresuid(ruid: UidT, euid: UidT, suid: UidT): CInt =
-    libcFuchsiaSetresuid(ruid, euid, suid)
+    libcFuchsiaSetresuid(ruid, euid, suid).toCInt()
 
 public actual fun openpty(amaster: MutPtr, aslave: MutPtr, name: MutPtr, termp: ConstPtr, winp: ConstPtr): CInt =
-    libcFuchsiaOpenpty(amaster.rawAddress.toCPointer<ByteVar>(), aslave.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), termp.rawAddress.toCPointer<ByteVar>(), winp.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaOpenpty(amaster.rawAddress.toCPointer<ByteVar>(), aslave.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), termp.rawAddress.toCPointer<ByteVar>(), winp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun execvpe(file: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    libcFuchsiaExecvpe(file.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaExecvpe(file.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fexecve(fd: CInt, argv: ConstPtr, envp: ConstPtr): CInt =
-    libcFuchsiaFexecve(fd, argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaFexecve(fd.toInt(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun ioctl(fd: CInt, request: CInt, vararg variadicArgs: Long): CInt =
-    libcFuchsiaIoctl(fd, request, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcFuchsiaIoctl(fd.toInt(), request.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun lutimes(file: ConstPtr, times: ConstPtr): CInt =
-    libcFuchsiaLutimes(file.rawAddress.toCPointer<ByteVar>(), times.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaLutimes(file.rawAddress.toCPointer<ByteVar>(), times.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun setpwent() {
     libcFuchsiaSetpwent()
@@ -1684,112 +1695,112 @@ public actual fun getpwent(): MutPtr =
     MutPtr(libcFuchsiaGetpwent()?.toLong() ?: 0L)
 
 public actual fun shmOpen(name: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    libcFuchsiaShmOpen(name.rawAddress.toCPointer<ByteVar>(), oflag, mode)
+    libcFuchsiaShmOpen(name.rawAddress.toCPointer<ByteVar>(), oflag.toInt(), mode).toCInt()
 
 public actual fun shmget(key: KeyT, size: SizeT, shmflg: CInt): CInt =
-    libcFuchsiaShmget(key, size, shmflg)
+    libcFuchsiaShmget(key.toInt(), size.toULong(), shmflg.toInt()).toCInt()
 
 public actual fun shmat(shmid: CInt, shmaddr: ConstPtr, shmflg: CInt): MutPtr =
-    MutPtr(libcFuchsiaShmat(shmid, shmaddr.rawAddress.toCPointer<ByteVar>(), shmflg)?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaShmat(shmid.toInt(), shmaddr.rawAddress.toCPointer<ByteVar>(), shmflg.toInt())?.toLong() ?: 0L)
 
 public actual fun shmdt(shmaddr: ConstPtr): CInt =
-    libcFuchsiaShmdt(shmaddr.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaShmdt(shmaddr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun shmctl(shmid: CInt, cmd: CInt, buf: MutPtr): CInt =
-    libcFuchsiaShmctl(shmid, cmd, buf.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaShmctl(shmid.toInt(), cmd.toInt(), buf.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun ftok(pathname: ConstPtr, projId: CInt): KeyT =
-    libcFuchsiaFtok(pathname.rawAddress.toCPointer<ByteVar>(), projId)
+    libcFuchsiaFtok(pathname.rawAddress.toCPointer<ByteVar>(), projId.toInt()).toCInt()
 
 public actual fun semget(key: KeyT, nsems: CInt, semflag: CInt): CInt =
-    libcFuchsiaSemget(key, nsems, semflag)
+    libcFuchsiaSemget(key.toInt(), nsems.toInt(), semflag.toInt()).toCInt()
 
 public actual fun semop(semid: CInt, sops: MutPtr, nsops: SizeT): CInt =
-    libcFuchsiaSemop(semid, sops.rawAddress.toCPointer<ByteVar>(), nsops)
+    libcFuchsiaSemop(semid.toInt(), sops.rawAddress.toCPointer<ByteVar>(), nsops.toULong()).toCInt()
 
 public actual fun semctl(semid: CInt, semnum: CInt, cmd: CInt, vararg variadicArgs: Long): CInt =
-    libcFuchsiaSemctl(semid, semnum, cmd, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcFuchsiaSemctl(semid.toInt(), semnum.toInt(), cmd.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun msgctl(msqid: CInt, cmd: CInt, buf: MutPtr): CInt =
-    libcFuchsiaMsgctl(msqid, cmd, buf.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaMsgctl(msqid.toInt(), cmd.toInt(), buf.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun msgget(key: KeyT, msgflg: CInt): CInt =
-    libcFuchsiaMsgget(key, msgflg)
+    libcFuchsiaMsgget(key.toInt(), msgflg.toInt()).toCInt()
 
 public actual fun msgrcv(msqid: CInt, msgp: MutPtr, msgsz: SizeT, msgtyp: CLong, msgflg: CInt): SsizeT =
-    libcFuchsiaMsgrcv(msqid, msgp.rawAddress.toCPointer<ByteVar>(), msgsz, msgtyp, msgflg)
+    libcFuchsiaMsgrcv(msqid.toInt(), msgp.rawAddress.toCPointer<ByteVar>(), msgsz.toULong(), msgtyp.toLong(), msgflg.toInt()).toIsize()
 
 public actual fun msgsnd(msqid: CInt, msgp: ConstPtr, msgsz: SizeT, msgflg: CInt): CInt =
-    libcFuchsiaMsgsnd(msqid, msgp.rawAddress.toCPointer<ByteVar>(), msgsz, msgflg)
+    libcFuchsiaMsgsnd(msqid.toInt(), msgp.rawAddress.toCPointer<ByteVar>(), msgsz.toULong(), msgflg.toInt()).toCInt()
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    libcFuchsiaMprotect(addr.rawAddress.toCPointer<ByteVar>(), len, prot)
+    libcFuchsiaMprotect(addr.rawAddress.toCPointer<ByteVar>(), len.toULong(), prot.toInt()).toCInt()
 
 public actual fun errnoLocation(): MutPtr =
     MutPtr(libcFuchsiaErrnoLocation()?.toLong() ?: 0L)
 
 public actual fun fallocate(fd: CInt, mode: CInt, offset: OffT, len: OffT): CInt =
-    libcFuchsiaFallocate(fd, mode, offset, len)
+    libcFuchsiaFallocate(fd.toInt(), mode.toInt(), offset, len).toCInt()
 
 public actual fun posixFallocate(fd: CInt, offset: OffT, len: OffT): CInt =
-    libcFuchsiaPosixFallocate(fd, offset, len)
+    libcFuchsiaPosixFallocate(fd.toInt(), offset, len).toCInt()
 
 public actual fun readahead(fd: CInt, offset: Off64T, count: SizeT): SsizeT =
-    libcFuchsiaReadahead(fd, offset, count)
+    libcFuchsiaReadahead(fd.toInt(), offset, count.toULong()).toIsize()
 
 public actual fun signalfd(fd: CInt, mask: ConstPtr, flags: CInt): CInt =
-    libcFuchsiaSignalfd(fd, mask.rawAddress.toCPointer<ByteVar>(), flags)
+    libcFuchsiaSignalfd(fd.toInt(), mask.rawAddress.toCPointer<ByteVar>(), flags.toInt()).toCInt()
 
 public actual fun timerfdCreate(clockid: CInt, flags: CInt): CInt =
-    libcFuchsiaTimerfdCreate(clockid, flags)
+    libcFuchsiaTimerfdCreate(clockid.toInt(), flags.toInt()).toCInt()
 
 public actual fun timerfdGettime(fd: CInt, currValue: MutPtr): CInt =
-    libcFuchsiaTimerfdGettime(fd, currValue.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaTimerfdGettime(fd.toInt(), currValue.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun timerfdSettime(fd: CInt, flags: CInt, newValue: ConstPtr, oldValue: MutPtr): CInt =
-    libcFuchsiaTimerfdSettime(fd, flags, newValue.rawAddress.toCPointer<ByteVar>(), oldValue.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaTimerfdSettime(fd.toInt(), flags.toInt(), newValue.rawAddress.toCPointer<ByteVar>(), oldValue.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pwritev(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    libcFuchsiaPwritev(fd, iov.rawAddress.toCPointer<ByteVar>(), iovcnt, offset)
+    libcFuchsiaPwritev(fd.toInt(), iov.rawAddress.toCPointer<ByteVar>(), iovcnt.toInt(), offset).toIsize()
 
 public actual fun preadv(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    libcFuchsiaPreadv(fd, iov.rawAddress.toCPointer<ByteVar>(), iovcnt, offset)
+    libcFuchsiaPreadv(fd.toInt(), iov.rawAddress.toCPointer<ByteVar>(), iovcnt.toInt(), offset).toIsize()
 
 public actual fun quotactl(cmd: CInt, special: ConstPtr, id: CInt, data: MutPtr): CInt =
-    libcFuchsiaQuotactl(cmd, special.rawAddress.toCPointer<ByteVar>(), id, data.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaQuotactl(cmd.toInt(), special.rawAddress.toCPointer<ByteVar>(), id.toInt(), data.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun dup3(oldfd: CInt, newfd: CInt, flags: CInt): CInt =
-    libcFuchsiaDup3(oldfd, newfd, flags)
+    libcFuchsiaDup3(oldfd.toInt(), newfd.toInt(), flags.toInt()).toCInt()
 
 public actual fun mkostemp(template: MutPtr, flags: CInt): CInt =
-    libcFuchsiaMkostemp(template.rawAddress.toCPointer<ByteVar>(), flags)
+    libcFuchsiaMkostemp(template.rawAddress.toCPointer<ByteVar>(), flags.toInt()).toCInt()
 
 public actual fun mkostemps(template: MutPtr, suffixlen: CInt, flags: CInt): CInt =
-    libcFuchsiaMkostemps(template.rawAddress.toCPointer<ByteVar>(), suffixlen, flags)
+    libcFuchsiaMkostemps(template.rawAddress.toCPointer<ByteVar>(), suffixlen.toInt(), flags.toInt()).toCInt()
 
 public actual fun sigtimedwait(set: ConstPtr, info: MutPtr, timeout: ConstPtr): CInt =
-    libcFuchsiaSigtimedwait(set.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSigtimedwait(set.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun sigwaitinfo(set: ConstPtr, info: MutPtr): CInt =
-    libcFuchsiaSigwaitinfo(set.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSigwaitinfo(set.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun nlLanginfoL(item: NlItem, locale: LocaleT): MutPtr =
-    MutPtr(libcFuchsiaNlLanginfoL(item, locale.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaNlLanginfoL(item.toInt(), locale.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostlen: SocklenT, serv: MutPtr, servlen: SocklenT, flags: CInt): CInt =
-    libcFuchsiaGetnameinfo(sa.rawAddress.toCPointer<ByteVar>(), salen, host.rawAddress.toCPointer<ByteVar>(), hostlen, serv.rawAddress.toCPointer<ByteVar>(), servlen, flags)
+    libcFuchsiaGetnameinfo(sa.rawAddress.toCPointer<ByteVar>(), salen, host.rawAddress.toCPointer<ByteVar>(), hostlen, serv.rawAddress.toCPointer<ByteVar>(), servlen, flags.toInt()).toCInt()
 
 public actual fun reboot(howTo: CInt): CInt =
-    libcFuchsiaReboot(howTo)
+    libcFuchsiaReboot(howTo.toInt()).toCInt()
 
 public actual fun setfsgid(gid: GidT): CInt =
-    libcFuchsiaSetfsgid(gid)
+    libcFuchsiaSetfsgid(gid).toCInt()
 
 public actual fun setfsuid(uid: UidT): CInt =
-    libcFuchsiaSetfsuid(uid)
+    libcFuchsiaSetfsuid(uid).toCInt()
 
 public actual fun mkfifoat(dirfd: CInt, pathname: ConstPtr, mode: ModeT): CInt =
-    libcFuchsiaMkfifoat(dirfd, pathname.rawAddress.toCPointer<ByteVar>(), mode)
+    libcFuchsiaMkfifoat(dirfd.toInt(), pathname.rawAddress.toCPointer<ByteVar>(), mode).toCInt()
 
 public actual fun ifNameindex(): MutPtr =
     MutPtr(libcFuchsiaIfNameindex()?.toLong() ?: 0L)
@@ -1799,230 +1810,230 @@ public actual fun ifFreenameindex(ptr: MutPtr) {
 }
 
 public actual fun syncFileRange(fd: CInt, offset: Off64T, nbytes: Off64T, flags: CUint): CInt =
-    libcFuchsiaSyncFileRange(fd, offset, nbytes, flags)
+    libcFuchsiaSyncFileRange(fd.toInt(), offset, nbytes, flags.toUInt()).toCInt()
 
 public actual fun getifaddrs(ifap: MutPtr): CInt =
-    libcFuchsiaGetifaddrs(ifap.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaGetifaddrs(ifap.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun freeifaddrs(ifa: MutPtr) {
     libcFuchsiaFreeifaddrs(ifa.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
-    libcFuchsiaGlob(pattern.rawAddress.toCPointer<ByteVar>(), flags, (errfunc?.rawAddress ?: 0L).toCPointer<ByteVar>(), pglob.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaGlob(pattern.rawAddress.toCPointer<ByteVar>(), flags.toInt(), (errfunc?.rawAddress ?: 0L).toCPointer<ByteVar>(), pglob.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun globfree(pglob: MutPtr) {
     libcFuchsiaGlobfree(pglob.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun posixMadvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    libcFuchsiaPosixMadvise(addr.rawAddress.toCPointer<ByteVar>(), len, advice)
+    libcFuchsiaPosixMadvise(addr.rawAddress.toCPointer<ByteVar>(), len.toULong(), advice.toInt()).toCInt()
 
 public actual fun shmUnlink(name: ConstPtr): CInt =
-    libcFuchsiaShmUnlink(name.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaShmUnlink(name.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun seekdir(dirp: MutPtr, loc: CLong) {
-    libcFuchsiaSeekdir(dirp.rawAddress.toCPointer<ByteVar>(), loc)
+    libcFuchsiaSeekdir(dirp.rawAddress.toCPointer<ByteVar>(), loc.toLong())
 }
 
 public actual fun telldir(dirp: MutPtr): CLong =
-    libcFuchsiaTelldir(dirp.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaTelldir(dirp.rawAddress.toCPointer<ByteVar>()).toCLong()
 
 public actual fun madvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    libcFuchsiaMadvise(addr.rawAddress.toCPointer<ByteVar>(), len, advice)
+    libcFuchsiaMadvise(addr.rawAddress.toCPointer<ByteVar>(), len.toULong(), advice.toInt()).toCInt()
 
 public actual fun msync(addr: MutPtr, len: SizeT, flags: CInt): CInt =
-    libcFuchsiaMsync(addr.rawAddress.toCPointer<ByteVar>(), len, flags)
+    libcFuchsiaMsync(addr.rawAddress.toCPointer<ByteVar>(), len.toULong(), flags.toInt()).toCInt()
 
 public actual fun recvfrom(socket: CInt, buf: MutPtr, len: SizeT, flags: CInt, addr: MutPtr, addrlen: MutPtr): SsizeT =
-    libcFuchsiaRecvfrom(socket, buf.rawAddress.toCPointer<ByteVar>(), len, flags, addr.rawAddress.toCPointer<ByteVar>(), addrlen.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaRecvfrom(socket.toInt(), buf.rawAddress.toCPointer<ByteVar>(), len.toULong(), flags.toInt(), addr.rawAddress.toCPointer<ByteVar>(), addrlen.rawAddress.toCPointer<ByteVar>()).toIsize()
 
 public actual fun mkstemps(template: MutPtr, suffixlen: CInt): CInt =
-    libcFuchsiaMkstemps(template.rawAddress.toCPointer<ByteVar>(), suffixlen)
+    libcFuchsiaMkstemps(template.rawAddress.toCPointer<ByteVar>(), suffixlen.toInt()).toCInt()
 
 public actual fun futimes(fd: CInt, times: ConstPtr): CInt =
-    libcFuchsiaFutimes(fd, times.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaFutimes(fd.toInt(), times.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun nlLanginfo(item: NlItem): MutPtr =
-    MutPtr(libcFuchsiaNlLanginfo(item)?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaNlLanginfo(item.toInt())?.toLong() ?: 0L)
 
 public actual fun bind(socket: CInt, address: ConstPtr, addressLen: SocklenT): CInt =
-    libcFuchsiaBind(socket, address.rawAddress.toCPointer<ByteVar>(), addressLen)
+    libcFuchsiaBind(socket.toInt(), address.rawAddress.toCPointer<ByteVar>(), addressLen).toCInt()
 
 public actual fun writev(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    libcFuchsiaWritev(fd, iov.rawAddress.toCPointer<ByteVar>(), iovcnt)
+    libcFuchsiaWritev(fd.toInt(), iov.rawAddress.toCPointer<ByteVar>(), iovcnt.toInt()).toIsize()
 
 public actual fun readv(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    libcFuchsiaReadv(fd, iov.rawAddress.toCPointer<ByteVar>(), iovcnt)
+    libcFuchsiaReadv(fd.toInt(), iov.rawAddress.toCPointer<ByteVar>(), iovcnt.toInt()).toIsize()
 
 public actual fun sendmsg(fd: CInt, msg: ConstPtr, flags: CInt): SsizeT =
-    libcFuchsiaSendmsg(fd, msg.rawAddress.toCPointer<ByteVar>(), flags)
+    libcFuchsiaSendmsg(fd.toInt(), msg.rawAddress.toCPointer<ByteVar>(), flags.toInt()).toIsize()
 
 public actual fun recvmsg(fd: CInt, msg: MutPtr, flags: CInt): SsizeT =
-    libcFuchsiaRecvmsg(fd, msg.rawAddress.toCPointer<ByteVar>(), flags)
+    libcFuchsiaRecvmsg(fd.toInt(), msg.rawAddress.toCPointer<ByteVar>(), flags.toInt()).toIsize()
 
 public actual fun getdomainname(name: MutPtr, len: SizeT): CInt =
-    libcFuchsiaGetdomainname(name.rawAddress.toCPointer<ByteVar>(), len)
+    libcFuchsiaGetdomainname(name.rawAddress.toCPointer<ByteVar>(), len.toULong()).toCInt()
 
 public actual fun setdomainname(name: ConstPtr, len: SizeT): CInt =
-    libcFuchsiaSetdomainname(name.rawAddress.toCPointer<ByteVar>(), len)
+    libcFuchsiaSetdomainname(name.rawAddress.toCPointer<ByteVar>(), len.toULong()).toCInt()
 
 public actual fun vhangup(): CInt =
-    libcFuchsiaVhangup()
+    libcFuchsiaVhangup().toCInt()
 
 public actual fun sendmmsg(sockfd: CInt, msgvec: MutPtr, vlen: CUint, flags: CInt): CInt =
-    libcFuchsiaSendmmsg(sockfd, msgvec.rawAddress.toCPointer<ByteVar>(), vlen, flags)
+    libcFuchsiaSendmmsg(sockfd.toInt(), msgvec.rawAddress.toCPointer<ByteVar>(), vlen.toUInt(), flags.toInt()).toCInt()
 
 public actual fun recvmmsg(sockfd: CInt, msgvec: MutPtr, vlen: CUint, flags: CInt, timeout: MutPtr): CInt =
-    libcFuchsiaRecvmmsg(sockfd, msgvec.rawAddress.toCPointer<ByteVar>(), vlen, flags, timeout.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaRecvmmsg(sockfd.toInt(), msgvec.rawAddress.toCPointer<ByteVar>(), vlen.toUInt(), flags.toInt(), timeout.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun sync() {
     libcFuchsiaSync()
 }
 
 public actual fun syscall(num: CLong, vararg variadicArgs: Long): CLong =
-    libcFuchsiaSyscall(num, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcFuchsiaSyscall(num.toLong(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCLong()
 
 public actual fun schedGetaffinity(pid: PidT, cpusetsize: SizeT, cpuset: MutPtr): CInt =
-    libcFuchsiaSchedGetaffinity(pid, cpusetsize, cpuset.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSchedGetaffinity(pid, cpusetsize.toULong(), cpuset.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun schedSetaffinity(pid: PidT, cpusetsize: SizeT, cpuset: ConstPtr): CInt =
-    libcFuchsiaSchedSetaffinity(pid, cpusetsize, cpuset.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSchedSetaffinity(pid, cpusetsize.toULong(), cpuset.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun umount(target: ConstPtr): CInt =
-    libcFuchsiaUmount(target.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaUmount(target.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun schedGetPriorityMax(policy: CInt): CInt =
-    libcFuchsiaSchedGetPriorityMax(policy)
+    libcFuchsiaSchedGetPriorityMax(policy.toInt()).toCInt()
 
 public actual fun tee(fdIn: CInt, fdOut: CInt, len: SizeT, flags: CUint): SsizeT =
-    libcFuchsiaTee(fdIn, fdOut, len, flags)
+    libcFuchsiaTee(fdIn.toInt(), fdOut.toInt(), len.toULong(), flags.toUInt()).toIsize()
 
 public actual fun settimeofday(tv: ConstPtr, tz: ConstPtr): CInt =
-    libcFuchsiaSettimeofday(tv.rawAddress.toCPointer<ByteVar>(), tz.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSettimeofday(tv.rawAddress.toCPointer<ByteVar>(), tz.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun splice(fdIn: CInt, offIn: MutPtr, fdOut: CInt, offOut: MutPtr, len: SizeT, flags: CUint): SsizeT =
-    libcFuchsiaSplice(fdIn, offIn.rawAddress.toCPointer<ByteVar>(), fdOut, offOut.rawAddress.toCPointer<ByteVar>(), len, flags)
+    libcFuchsiaSplice(fdIn.toInt(), offIn.rawAddress.toCPointer<ByteVar>(), fdOut.toInt(), offOut.rawAddress.toCPointer<ByteVar>(), len.toULong(), flags.toUInt()).toIsize()
 
 public actual fun eventfd(initval: CUint, flags: CInt): CInt =
-    libcFuchsiaEventfd(initval, flags)
+    libcFuchsiaEventfd(initval.toUInt(), flags.toInt()).toCInt()
 
 public actual fun schedRrGetInterval(pid: PidT, tp: MutPtr): CInt =
-    libcFuchsiaSchedRrGetInterval(pid, tp.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSchedRrGetInterval(pid, tp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun semTimedwait(sem: MutPtr, abstime: ConstPtr): CInt =
-    libcFuchsiaSemTimedwait(sem.rawAddress.toCPointer<ByteVar>(), abstime.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSemTimedwait(sem.rawAddress.toCPointer<ByteVar>(), abstime.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun semGetvalue(sem: MutPtr, sval: MutPtr): CInt =
-    libcFuchsiaSemGetvalue(sem.rawAddress.toCPointer<ByteVar>(), sval.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSemGetvalue(sem.rawAddress.toCPointer<ByteVar>(), sval.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun schedSetparam(pid: PidT, param: ConstPtr): CInt =
-    libcFuchsiaSchedSetparam(pid, param.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSchedSetparam(pid, param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun swapoff(puath: ConstPtr): CInt =
-    libcFuchsiaSwapoff(puath.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSwapoff(puath.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun vmsplice(fd: CInt, iov: ConstPtr, nrSegs: SizeT, flags: CUint): SsizeT =
-    libcFuchsiaVmsplice(fd, iov.rawAddress.toCPointer<ByteVar>(), nrSegs, flags)
+    libcFuchsiaVmsplice(fd.toInt(), iov.rawAddress.toCPointer<ByteVar>(), nrSegs.toULong(), flags.toUInt()).toIsize()
 
 public actual fun mount(src: ConstPtr, target: ConstPtr, fstype: ConstPtr, flags: CUlong, data: ConstPtr): CInt =
-    libcFuchsiaMount(src.rawAddress.toCPointer<ByteVar>(), target.rawAddress.toCPointer<ByteVar>(), fstype.rawAddress.toCPointer<ByteVar>(), flags, data.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaMount(src.rawAddress.toCPointer<ByteVar>(), target.rawAddress.toCPointer<ByteVar>(), fstype.rawAddress.toCPointer<ByteVar>(), flags.toULong(), data.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun personality(persona: CUlong): CInt =
-    libcFuchsiaPersonality(persona)
+    libcFuchsiaPersonality(persona.toULong()).toCInt()
 
 public actual fun schedGetparam(pid: PidT, param: MutPtr): CInt =
-    libcFuchsiaSchedGetparam(pid, param.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSchedGetparam(pid, param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun ppoll(fds: MutPtr, nfds: NfdsT, timeout: ConstPtr, sigmask: ConstPtr): CInt =
-    libcFuchsiaPpoll(fds.rawAddress.toCPointer<ByteVar>(), nfds, timeout.rawAddress.toCPointer<ByteVar>(), sigmask.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPpoll(fds.rawAddress.toCPointer<ByteVar>(), nfds.toULong(), timeout.rawAddress.toCPointer<ByteVar>(), sigmask.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadMutexTimedlock(lock: MutPtr, abstime: ConstPtr): CInt =
-    libcFuchsiaPthreadMutexTimedlock(lock.rawAddress.toCPointer<ByteVar>(), abstime.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadMutexTimedlock(lock.rawAddress.toCPointer<ByteVar>(), abstime.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun clone(cb: CFnPtr, childStack: MutPtr, flags: CInt, arg: MutPtr, vararg variadicArgs: Long): CInt =
-    libcFuchsiaClone(cb.rawAddress.toCPointer<ByteVar>(), childStack.rawAddress.toCPointer<ByteVar>(), flags, arg.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcFuchsiaClone(cb.rawAddress.toCPointer<ByteVar>(), childStack.rawAddress.toCPointer<ByteVar>(), flags.toInt(), arg.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun schedGetscheduler(pid: PidT): CInt =
-    libcFuchsiaSchedGetscheduler(pid)
+    libcFuchsiaSchedGetscheduler(pid).toCInt()
 
 public actual fun clockNanosleep(clkId: ClockidT, flags: CInt, rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    libcFuchsiaClockNanosleep(clkId, flags, rqtp.rawAddress.toCPointer<ByteVar>(), rmtp.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaClockNanosleep(clkId.toInt(), flags.toInt(), rqtp.rawAddress.toCPointer<ByteVar>(), rmtp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadAttrGetguardsize(attr: ConstPtr, guardsize: MutPtr): CInt =
-    libcFuchsiaPthreadAttrGetguardsize(attr.rawAddress.toCPointer<ByteVar>(), guardsize.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadAttrGetguardsize(attr.rawAddress.toCPointer<ByteVar>(), guardsize.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadAttrSetguardsize(attr: MutPtr, guardsize: SizeT): CInt =
-    libcFuchsiaPthreadAttrSetguardsize(attr.rawAddress.toCPointer<ByteVar>(), guardsize)
+    libcFuchsiaPthreadAttrSetguardsize(attr.rawAddress.toCPointer<ByteVar>(), guardsize.toULong()).toCInt()
 
 public actual fun sethostname(name: ConstPtr, len: SizeT): CInt =
-    libcFuchsiaSethostname(name.rawAddress.toCPointer<ByteVar>(), len)
+    libcFuchsiaSethostname(name.rawAddress.toCPointer<ByteVar>(), len.toULong()).toCInt()
 
 public actual fun schedGetPriorityMin(policy: CInt): CInt =
-    libcFuchsiaSchedGetPriorityMin(policy)
+    libcFuchsiaSchedGetPriorityMin(policy.toInt()).toCInt()
 
 public actual fun umount2(target: ConstPtr, flags: CInt): CInt =
-    libcFuchsiaUmount2(target.rawAddress.toCPointer<ByteVar>(), flags)
+    libcFuchsiaUmount2(target.rawAddress.toCPointer<ByteVar>(), flags.toInt()).toCInt()
 
 public actual fun swapon(path: ConstPtr, swapflags: CInt): CInt =
-    libcFuchsiaSwapon(path.rawAddress.toCPointer<ByteVar>(), swapflags)
+    libcFuchsiaSwapon(path.rawAddress.toCPointer<ByteVar>(), swapflags.toInt()).toCInt()
 
 public actual fun schedSetscheduler(pid: PidT, policy: CInt, param: ConstPtr): CInt =
-    libcFuchsiaSchedSetscheduler(pid, policy, param.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSchedSetscheduler(pid, policy.toInt(), param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun sigsuspend(mask: ConstPtr): CInt =
-    libcFuchsiaSigsuspend(mask.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSigsuspend(mask.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    libcFuchsiaGetgrgidR(gid, grp.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), buflen, result.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaGetgrgidR(gid, grp.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), buflen.toULong(), result.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun sigaltstack(ss: ConstPtr, oss: MutPtr): CInt =
-    libcFuchsiaSigaltstack(ss.rawAddress.toCPointer<ByteVar>(), oss.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSigaltstack(ss.rawAddress.toCPointer<ByteVar>(), oss.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun semClose(sem: MutPtr): CInt =
-    libcFuchsiaSemClose(sem.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSemClose(sem.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getdtablesize(): CInt =
-    libcFuchsiaGetdtablesize()
+    libcFuchsiaGetdtablesize().toCInt()
 
 public actual fun getgrnamR(name: ConstPtr, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    libcFuchsiaGetgrnamR(name.rawAddress.toCPointer<ByteVar>(), grp.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), buflen, result.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaGetgrnamR(name.rawAddress.toCPointer<ByteVar>(), grp.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), buflen.toULong(), result.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun initgroups(user: ConstPtr, group: GidT): CInt =
-    libcFuchsiaInitgroups(user.rawAddress.toCPointer<ByteVar>(), group)
+    libcFuchsiaInitgroups(user.rawAddress.toCPointer<ByteVar>(), group).toCInt()
 
 public actual fun pthreadSigmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    libcFuchsiaPthreadSigmask(how, set.rawAddress.toCPointer<ByteVar>(), oldset.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadSigmask(how.toInt(), set.rawAddress.toCPointer<ByteVar>(), oldset.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun semOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MutPtr =
-    MutPtr(libcFuchsiaSemOpen(name.rawAddress.toCPointer<ByteVar>(), oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)?.toLong() ?: 0L)
+    MutPtr(libcFuchsiaSemOpen(name.rawAddress.toCPointer<ByteVar>(), oflag.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)?.toLong() ?: 0L)
 
 public actual fun getgrnam(name: ConstPtr): MutPtr =
     MutPtr(libcFuchsiaGetgrnam(name.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun pthreadCancel(thread: PthreadT): CInt =
-    libcFuchsiaPthreadCancel(thread)
+    libcFuchsiaPthreadCancel(thread.toULong()).toCInt()
 
 public actual fun pthreadKill(thread: PthreadT, sig: CInt): CInt =
-    libcFuchsiaPthreadKill(thread, sig)
+    libcFuchsiaPthreadKill(thread.toULong(), sig.toInt()).toCInt()
 
 public actual fun semUnlink(name: ConstPtr): CInt =
-    libcFuchsiaSemUnlink(name.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSemUnlink(name.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun daemon(nochdir: CInt, noclose: CInt): CInt =
-    libcFuchsiaDaemon(nochdir, noclose)
+    libcFuchsiaDaemon(nochdir.toInt(), noclose.toInt()).toCInt()
 
 public actual fun getpwnamR(name: ConstPtr, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    libcFuchsiaGetpwnamR(name.rawAddress.toCPointer<ByteVar>(), pwd.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), buflen, result.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaGetpwnamR(name.rawAddress.toCPointer<ByteVar>(), pwd.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), buflen.toULong(), result.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    libcFuchsiaGetpwuidR(uid, pwd.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), buflen, result.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaGetpwuidR(uid, pwd.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), buflen.toULong(), result.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
-    libcFuchsiaSigwait(set.rawAddress.toCPointer<ByteVar>(), sig.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaSigwait(set.rawAddress.toCPointer<ByteVar>(), sig.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    libcFuchsiaPthreadAtfork((prepare?.rawAddress ?: 0L).toCPointer<ByteVar>(), (parent?.rawAddress ?: 0L).toCPointer<ByteVar>(), (child?.rawAddress ?: 0L).toCPointer<ByteVar>())
+    libcFuchsiaPthreadAtfork((prepare?.rawAddress ?: 0L).toCPointer<ByteVar>(), (parent?.rawAddress ?: 0L).toCPointer<ByteVar>(), (child?.rawAddress ?: 0L).toCPointer<ByteVar>()).toCInt()
 
 public actual fun getgrgid(gid: GidT): MutPtr =
     MutPtr(libcFuchsiaGetgrgid(gid)?.toLong() ?: 0L)
@@ -2039,16 +2050,16 @@ public actual fun getgrent(): MutPtr =
     MutPtr(libcFuchsiaGetgrent()?.toLong() ?: 0L)
 
 public actual fun getgrouplist(user: ConstPtr, group: GidT, groups: MutPtr, ngroups: MutPtr): CInt =
-    libcFuchsiaGetgrouplist(user.rawAddress.toCPointer<ByteVar>(), group, groups.rawAddress.toCPointer<ByteVar>(), ngroups.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaGetgrouplist(user.rawAddress.toCPointer<ByteVar>(), group, groups.rawAddress.toCPointer<ByteVar>(), ngroups.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
     MutPtr(libcFuchsiaPopen(command.rawAddress.toCPointer<ByteVar>(), mode.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun faccessat(dirfd: CInt, pathname: ConstPtr, mode: CInt, flags: CInt): CInt =
-    libcFuchsiaFaccessat(dirfd, pathname.rawAddress.toCPointer<ByteVar>(), mode, flags)
+    libcFuchsiaFaccessat(dirfd.toInt(), pathname.rawAddress.toCPointer<ByteVar>(), mode.toInt(), flags.toInt()).toCInt()
 
 public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    libcFuchsiaPthreadCreate(native.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), f.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaPthreadCreate(native.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>(), f.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
-    libcFuchsiaDlIteratePhdr((callback?.rawAddress ?: 0L).toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>())
+    libcFuchsiaDlIteratePhdr((callback?.rawAddress ?: 0L).toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>()).toCInt()

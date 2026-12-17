@@ -4,10 +4,12 @@ package io.github.kotlinmania.libc.new.qurt
 
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toUsize
 
-@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
+@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} try { var nested = req('@kotlinmania/libc-native-bindings/node-libc/index.js'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = nested; return nested; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
 private external fun loadNewQurtNapiAddon(): JsAny?
 
 private val newQurtNapiAddon: JsAny? = loadNewQurtNapiAddon()
@@ -163,34 +165,34 @@ public actual fun readdir(dirp: MutPtr): MutPtr =
     MutPtr(wasmLibcNewQurtReaddir(newQurtNapiAddon, dirp.rawAddress.toString()).toLong())
 
 public actual fun closedir(dirp: ConstPtr): CInt =
-    wasmLibcNewQurtClosedir(newQurtNapiAddon, dirp.rawAddress.toString())
+    wasmLibcNewQurtClosedir(newQurtNapiAddon, dirp.rawAddress.toString()).toCInt()
 
 public actual fun mkdir(path: ConstPtr, mode: ModeT): CInt =
-    wasmLibcNewQurtMkdir(newQurtNapiAddon, path.rawAddress.toString(), mode.toInt())
+    wasmLibcNewQurtMkdir(newQurtNapiAddon, path.rawAddress.toString(), mode.toInt()).toCInt()
 
 public actual fun pthreadAttrGetstack(attr: ConstPtr, stackaddr: MutPtr, stacksize: MutPtr): CInt =
-    wasmLibcNewQurtPthreadAttrGetstack(newQurtNapiAddon, attr.rawAddress.toString(), stackaddr.rawAddress.toString(), stacksize.rawAddress.toString())
+    wasmLibcNewQurtPthreadAttrGetstack(newQurtNapiAddon, attr.rawAddress.toString(), stackaddr.rawAddress.toString(), stacksize.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrSetstack(attr: MutPtr, stackaddr: MutPtr, stacksize: SizeT): CInt =
-    wasmLibcNewQurtPthreadAttrSetstack(newQurtNapiAddon, attr.rawAddress.toString(), stackaddr.rawAddress.toString(), stacksize.toLong().toString())
+    wasmLibcNewQurtPthreadAttrSetstack(newQurtNapiAddon, attr.rawAddress.toString(), stackaddr.rawAddress.toString(), stacksize.toLong().toString()).toCInt()
 
 public actual fun clockGetcpuclockid(pid: PidT, clockId: MutPtr): CInt =
-    wasmLibcNewQurtClockGetcpuclockid(newQurtNapiAddon, pid, clockId.rawAddress.toString())
+    wasmLibcNewQurtClockGetcpuclockid(newQurtNapiAddon, pid.toInt(), clockId.rawAddress.toString()).toCInt()
 
 public actual fun semOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MutPtr =
-    MutPtr(wasmLibcNewQurtSemOpen(newQurtNapiAddon, name.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong())
+    MutPtr(wasmLibcNewQurtSemOpen(newQurtNapiAddon, name.rawAddress.toString(), oflag.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong())
 
 public actual fun semClose(sem: MutPtr): CInt =
-    wasmLibcNewQurtSemClose(newQurtNapiAddon, sem.rawAddress.toString())
+    wasmLibcNewQurtSemClose(newQurtNapiAddon, sem.rawAddress.toString()).toCInt()
 
 public actual fun semUnlink(name: ConstPtr): CInt =
-    wasmLibcNewQurtSemUnlink(newQurtNapiAddon, name.rawAddress.toString())
+    wasmLibcNewQurtSemUnlink(newQurtNapiAddon, name.rawAddress.toString()).toCInt()
 
 public actual fun alignedAlloc(alignment: SizeT, size: SizeT): MutPtr =
     MutPtr(wasmLibcNewQurtAlignedAlloc(newQurtNapiAddon, alignment.toLong().toString(), size.toLong().toString()).toLong())
 
 public actual fun strlen(s: ConstPtr): SizeT =
-    wasmLibcNewQurtStrlen(newQurtNapiAddon, s.rawAddress.toString()).toULong()
+    wasmLibcNewQurtStrlen(newQurtNapiAddon, s.rawAddress.toString()).toULong().toUsize()
 
 public actual fun strcpy(dest: MutPtr, src: ConstPtr): MutPtr =
     MutPtr(wasmLibcNewQurtStrcpy(newQurtNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString()).toLong())
@@ -205,28 +207,28 @@ public actual fun strncat(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
     MutPtr(wasmLibcNewQurtStrncat(newQurtNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toLong())
 
 public actual fun strcmp(s1: ConstPtr, s2: ConstPtr): CInt =
-    wasmLibcNewQurtStrcmp(newQurtNapiAddon, s1.rawAddress.toString(), s2.rawAddress.toString())
+    wasmLibcNewQurtStrcmp(newQurtNapiAddon, s1.rawAddress.toString(), s2.rawAddress.toString()).toCInt()
 
 public actual fun strncmp(s1: ConstPtr, s2: ConstPtr, n: SizeT): CInt =
-    wasmLibcNewQurtStrncmp(newQurtNapiAddon, s1.rawAddress.toString(), s2.rawAddress.toString(), n.toLong().toString())
+    wasmLibcNewQurtStrncmp(newQurtNapiAddon, s1.rawAddress.toString(), s2.rawAddress.toString(), n.toLong().toString()).toCInt()
 
 public actual fun strcoll(s1: ConstPtr, s2: ConstPtr): CInt =
-    wasmLibcNewQurtStrcoll(newQurtNapiAddon, s1.rawAddress.toString(), s2.rawAddress.toString())
+    wasmLibcNewQurtStrcoll(newQurtNapiAddon, s1.rawAddress.toString(), s2.rawAddress.toString()).toCInt()
 
 public actual fun strxfrm(dest: MutPtr, src: ConstPtr, n: SizeT): SizeT =
-    wasmLibcNewQurtStrxfrm(newQurtNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toULong()
+    wasmLibcNewQurtStrxfrm(newQurtNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toULong().toUsize()
 
 public actual fun strchr(s: ConstPtr, c: CInt): MutPtr =
-    MutPtr(wasmLibcNewQurtStrchr(newQurtNapiAddon, s.rawAddress.toString(), c).toLong())
+    MutPtr(wasmLibcNewQurtStrchr(newQurtNapiAddon, s.rawAddress.toString(), c.toInt()).toLong())
 
 public actual fun strrchr(s: ConstPtr, c: CInt): MutPtr =
-    MutPtr(wasmLibcNewQurtStrrchr(newQurtNapiAddon, s.rawAddress.toString(), c).toLong())
+    MutPtr(wasmLibcNewQurtStrrchr(newQurtNapiAddon, s.rawAddress.toString(), c.toInt()).toLong())
 
 public actual fun strspn(s: ConstPtr, accept: ConstPtr): SizeT =
-    wasmLibcNewQurtStrspn(newQurtNapiAddon, s.rawAddress.toString(), accept.rawAddress.toString()).toULong()
+    wasmLibcNewQurtStrspn(newQurtNapiAddon, s.rawAddress.toString(), accept.rawAddress.toString()).toULong().toUsize()
 
 public actual fun strcspn(s: ConstPtr, reject: ConstPtr): SizeT =
-    wasmLibcNewQurtStrcspn(newQurtNapiAddon, s.rawAddress.toString(), reject.rawAddress.toString()).toULong()
+    wasmLibcNewQurtStrcspn(newQurtNapiAddon, s.rawAddress.toString(), reject.rawAddress.toString()).toULong().toUsize()
 
 public actual fun strpbrk(s: ConstPtr, accept: ConstPtr): MutPtr =
     MutPtr(wasmLibcNewQurtStrpbrk(newQurtNapiAddon, s.rawAddress.toString(), accept.rawAddress.toString()).toLong())
@@ -238,13 +240,13 @@ public actual fun strtok(s: MutPtr, delim: ConstPtr): MutPtr =
     MutPtr(wasmLibcNewQurtStrtok(newQurtNapiAddon, s.rawAddress.toString(), delim.rawAddress.toString()).toLong())
 
 public actual fun strerror(errnum: CInt): MutPtr =
-    MutPtr(wasmLibcNewQurtStrerror(newQurtNapiAddon, errnum).toLong())
+    MutPtr(wasmLibcNewQurtStrerror(newQurtNapiAddon, errnum.toInt()).toLong())
 
 public actual fun memchr(s: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(wasmLibcNewQurtMemchr(newQurtNapiAddon, s.rawAddress.toString(), c, n.toLong().toString()).toLong())
+    MutPtr(wasmLibcNewQurtMemchr(newQurtNapiAddon, s.rawAddress.toString(), c.toInt(), n.toLong().toString()).toLong())
 
 public actual fun memcmp(s1: ConstPtr, s2: ConstPtr, n: SizeT): CInt =
-    wasmLibcNewQurtMemcmp(newQurtNapiAddon, s1.rawAddress.toString(), s2.rawAddress.toString(), n.toLong().toString())
+    wasmLibcNewQurtMemcmp(newQurtNapiAddon, s1.rawAddress.toString(), s2.rawAddress.toString(), n.toLong().toString()).toCInt()
 
 public actual fun memcpy(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
     MutPtr(wasmLibcNewQurtMemcpy(newQurtNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toLong())
@@ -253,49 +255,49 @@ public actual fun memmove(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
     MutPtr(wasmLibcNewQurtMemmove(newQurtNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toLong())
 
 public actual fun memset(s: MutPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(wasmLibcNewQurtMemset(newQurtNapiAddon, s.rawAddress.toString(), c, n.toLong().toString()).toLong())
+    MutPtr(wasmLibcNewQurtMemset(newQurtNapiAddon, s.rawAddress.toString(), c.toInt(), n.toLong().toString()).toLong())
 
 public actual fun fork(): PidT =
-    wasmLibcNewQurtFork(newQurtNapiAddon)
+    wasmLibcNewQurtFork(newQurtNapiAddon).toCInt()
 
 public actual fun execve(filename: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcNewQurtExecve(newQurtNapiAddon, filename.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString())
+    wasmLibcNewQurtExecve(newQurtNapiAddon, filename.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()).toCInt()
 
 public actual fun isalnum(c: CInt): CInt =
-    wasmLibcNewQurtIsalnum(newQurtNapiAddon, c)
+    wasmLibcNewQurtIsalnum(newQurtNapiAddon, c.toInt()).toCInt()
 
 public actual fun isalpha(c: CInt): CInt =
-    wasmLibcNewQurtIsalpha(newQurtNapiAddon, c)
+    wasmLibcNewQurtIsalpha(newQurtNapiAddon, c.toInt()).toCInt()
 
 public actual fun iscntrl(c: CInt): CInt =
-    wasmLibcNewQurtIscntrl(newQurtNapiAddon, c)
+    wasmLibcNewQurtIscntrl(newQurtNapiAddon, c.toInt()).toCInt()
 
 public actual fun isdigit(c: CInt): CInt =
-    wasmLibcNewQurtIsdigit(newQurtNapiAddon, c)
+    wasmLibcNewQurtIsdigit(newQurtNapiAddon, c.toInt()).toCInt()
 
 public actual fun isgraph(c: CInt): CInt =
-    wasmLibcNewQurtIsgraph(newQurtNapiAddon, c)
+    wasmLibcNewQurtIsgraph(newQurtNapiAddon, c.toInt()).toCInt()
 
 public actual fun islower(c: CInt): CInt =
-    wasmLibcNewQurtIslower(newQurtNapiAddon, c)
+    wasmLibcNewQurtIslower(newQurtNapiAddon, c.toInt()).toCInt()
 
 public actual fun isprint(c: CInt): CInt =
-    wasmLibcNewQurtIsprint(newQurtNapiAddon, c)
+    wasmLibcNewQurtIsprint(newQurtNapiAddon, c.toInt()).toCInt()
 
 public actual fun ispunct(c: CInt): CInt =
-    wasmLibcNewQurtIspunct(newQurtNapiAddon, c)
+    wasmLibcNewQurtIspunct(newQurtNapiAddon, c.toInt()).toCInt()
 
 public actual fun isspace(c: CInt): CInt =
-    wasmLibcNewQurtIsspace(newQurtNapiAddon, c)
+    wasmLibcNewQurtIsspace(newQurtNapiAddon, c.toInt()).toCInt()
 
 public actual fun isupper(c: CInt): CInt =
-    wasmLibcNewQurtIsupper(newQurtNapiAddon, c)
+    wasmLibcNewQurtIsupper(newQurtNapiAddon, c.toInt()).toCInt()
 
 public actual fun isxdigit(c: CInt): CInt =
-    wasmLibcNewQurtIsxdigit(newQurtNapiAddon, c)
+    wasmLibcNewQurtIsxdigit(newQurtNapiAddon, c.toInt()).toCInt()
 
 public actual fun tolower(c: CInt): CInt =
-    wasmLibcNewQurtTolower(newQurtNapiAddon, c)
+    wasmLibcNewQurtTolower(newQurtNapiAddon, c.toInt()).toCInt()
 
 public actual fun toupper(c: CInt): CInt =
-    wasmLibcNewQurtToupper(newQurtNapiAddon, c)
+    wasmLibcNewQurtToupper(newQurtNapiAddon, c.toInt()).toCInt()

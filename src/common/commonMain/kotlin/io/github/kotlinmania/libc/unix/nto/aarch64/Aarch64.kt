@@ -25,7 +25,7 @@ public open class Aarch64QregT(
 ) {
     public open fun clone(): Aarch64QregT = Aarch64QregT(qlo, qhi)
 
-    override fun toString(): String = "Aarch64QregT(qlo=$qlo, qhi=$qhi)"
+    override fun toString(): String = "aarch64_qreg_t { qlo: $qlo, qhi: $qhi }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Aarch64QregT> =
@@ -62,7 +62,7 @@ public open class Aarch64FpuRegisters(
 ) {
     public open fun clone(): Aarch64FpuRegisters = Aarch64FpuRegisters(reg, fpsr, fpcr)
 
-    override fun toString(): String = "Aarch64FpuRegisters(reg=$reg, fpsr=$fpsr, fpcr=$fpcr)"
+    override fun toString(): String = "aarch64_fpu_registers { reg: $reg, fpsr: $fpsr, fpcr: $fpcr }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Aarch64FpuRegisters> =
@@ -100,9 +100,9 @@ public open class Aarch64CpuRegisters(
     public var elr: ULong,
     public var pstate: ULong,
 ) {
-    public open fun clone(): Aarch64CpuRegisters = Aarch64CpuRegisters(gpr, elr, pstate)
+    public open fun clone(): Aarch64CpuRegisters = Aarch64CpuRegisters(gpr.copyOf(), elr, pstate)
 
-    override fun toString(): String = "Aarch64CpuRegisters(gpr=$gpr, elr=$elr, pstate=$pstate)"
+    override fun toString(): String = "aarch64_cpu_registers { gpr: ${gpr.asList()}, elr: $elr, pstate: $pstate }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Aarch64CpuRegisters> =
@@ -141,7 +141,7 @@ public open class McontextT(
 ) {
     public open fun clone(): McontextT = McontextT(cpu, fpu)
 
-    override fun toString(): String = "McontextT(cpu=$cpu, fpu=$fpu)"
+    override fun toString(): String = "mcontext_t { cpu: $cpu, fpu: $fpu }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<McontextT> =
@@ -182,7 +182,7 @@ public open class StackT internal constructor(
 
     public open fun clone(): StackT = StackT(ssSp, ssSize, ssFlags)
 
-    override fun toString(): String = "StackT(ssSp=$ssSp, ssSize=$ssSize, ssFlags=$ssFlags)"
+    override fun toString(): String = "stack_t { ss_sp: $ssSp, ss_size: $ssSize, ss_flags: $ssFlags }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<StackT> =
@@ -192,7 +192,7 @@ public open class StackT internal constructor(
                     fields =
                         listOf(
                             FieldSpec("ssSp", 8L, 8L),
-                            FieldSpec("ssSize", 8L, 8L),
+                            FieldSpec("ssSize", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                             FieldSpec("ssFlags", 4L, 4L),
                         ),
                     repr = ReprKind.C,
@@ -200,14 +200,14 @@ public open class StackT internal constructor(
                 { addr ->
                     StackT(
                         (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr),
-                        (PrimitiveLayouts.U64).readNative(addr + 8L),
-                        (PrimitiveLayouts.I32).readNative(addr + 16L),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ssSize")),
+                        (PrimitiveLayouts.C_INT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ssFlags")),
                     )
                 },
                 { addr, value ->
                     (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr, value.ssSp)
-                    (PrimitiveLayouts.U64).writeNative(addr + 8L, value.ssSize)
-                    (PrimitiveLayouts.I32).writeNative(addr + 16L, value.ssFlags)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ssSize"), value.ssSize)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ssFlags"), value.ssFlags)
                 },
             )
 

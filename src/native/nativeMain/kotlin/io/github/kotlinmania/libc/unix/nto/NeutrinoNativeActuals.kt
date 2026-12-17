@@ -200,588 +200,594 @@ import io.github.kotlinmania.libc.unix.nto.cinterop.libcUnixNtoNeutrinoTimerSett
 import io.github.kotlinmania.libc.unix.nto.cinterop.libcUnixNtoNeutrinoTimerSettimeR
 import io.github.kotlinmania.libc.unix.nto.cinterop.libcUnixNtoNeutrinoTimerTimeout
 import io.github.kotlinmania.libc.unix.nto.cinterop.libcUnixNtoNeutrinoTimerTimeoutR
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 
 public actual fun channelCreate(flags: CUint): CInt =
-    libcUnixNtoNeutrinoChannelCreate(flags)
+    libcUnixNtoNeutrinoChannelCreate(flags.toUInt()).toCInt()
 
 public actual fun channelCreateR(flags: CUint): CInt =
-    libcUnixNtoNeutrinoChannelCreateR(flags)
+    libcUnixNtoNeutrinoChannelCreateR(flags.toUInt()).toCInt()
 
 public actual fun channelCreatePulsePool(flags: CUint, config: ConstPtr): CInt =
-    libcUnixNtoNeutrinoChannelCreatePulsePool(flags, config.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoChannelCreatePulsePool(flags.toUInt(), config.rawAddress.toCPointer<ByteVar>()).toCInt()
 
-public actual fun channelCreateExt(flags: CUint, mode: ModeT, bufsize: ULong, maxnumbuf: CUint, ev: ConstPtr, cred: MutPtr): CInt =
-    libcUnixNtoNeutrinoChannelCreateExt(flags, mode, bufsize, maxnumbuf, ev.rawAddress.toCPointer<ByteVar>(), cred.rawAddress.toCPointer<ByteVar>())
+public actual fun channelCreateExt(flags: CUint, mode: ModeT, bufsize: Usize, maxnumbuf: CUint, ev: ConstPtr, cred: MutPtr): CInt =
+    libcUnixNtoNeutrinoChannelCreateExt(flags.toUInt(), mode, bufsize.toULong(), maxnumbuf.toUInt(), ev.rawAddress.toCPointer<ByteVar>(), cred.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun channelDestroy(chid: CInt): CInt =
-    libcUnixNtoNeutrinoChannelDestroy(chid)
+    libcUnixNtoNeutrinoChannelDestroy(chid.toInt()).toCInt()
 
 public actual fun channelDestroyR(chid: CInt): CInt =
-    libcUnixNtoNeutrinoChannelDestroyR(chid)
+    libcUnixNtoNeutrinoChannelDestroyR(chid.toInt()).toCInt()
 
 public actual fun connectAttach(nd: UInt, pid: PidT, chid: CInt, index: CUint, flags: CInt): CInt =
-    libcUnixNtoNeutrinoConnectAttach(nd, pid, chid, index, flags)
+    libcUnixNtoNeutrinoConnectAttach(nd, pid, chid.toInt(), index.toUInt(), flags.toInt()).toCInt()
 
 public actual fun connectAttachR(nd: UInt, pid: PidT, chid: CInt, index: CUint, flags: CInt): CInt =
-    libcUnixNtoNeutrinoConnectAttachR(nd, pid, chid, index, flags)
+    libcUnixNtoNeutrinoConnectAttachR(nd, pid, chid.toInt(), index.toUInt(), flags.toInt()).toCInt()
 
 public actual fun connectDetach(coid: CInt): CInt =
-    libcUnixNtoNeutrinoConnectDetach(coid)
+    libcUnixNtoNeutrinoConnectDetach(coid.toInt()).toCInt()
 
 public actual fun connectDetachR(coid: CInt): CInt =
-    libcUnixNtoNeutrinoConnectDetachR(coid)
+    libcUnixNtoNeutrinoConnectDetachR(coid.toInt()).toCInt()
 
 public actual fun connectServerInfo(pid: PidT, coid: CInt, info: MutPtr): CInt =
-    libcUnixNtoNeutrinoConnectServerInfo(pid, coid, info.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoConnectServerInfo(pid, coid.toInt(), info.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun connectServerInfoR(pid: PidT, coid: CInt, info: MutPtr): CInt =
-    libcUnixNtoNeutrinoConnectServerInfoR(pid, coid, info.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoConnectServerInfoR(pid, coid.toInt(), info.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun connectClientInfoExtraArgs(scoid: CInt, infoPp: MutPtr, ngroups: CInt, abilities: MutPtr, nable: CInt, typeId: MutPtr): CInt =
-    libcUnixNtoNeutrinoConnectClientInfoExtraArgs(scoid, infoPp.rawAddress.toCPointer<ByteVar>(), ngroups, abilities.rawAddress.toCPointer<ByteVar>(), nable, typeId.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoConnectClientInfoExtraArgs(scoid.toInt(), infoPp.rawAddress.toCPointer<ByteVar>(), ngroups.toInt(), abilities.rawAddress.toCPointer<ByteVar>(), nable.toInt(), typeId.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun connectClientInfoExtraArgsR(scoid: CInt, infoPp: MutPtr, ngroups: CInt, abilities: MutPtr, nable: CInt, typeId: MutPtr): CInt =
-    libcUnixNtoNeutrinoConnectClientInfoExtraArgsR(scoid, infoPp.rawAddress.toCPointer<ByteVar>(), ngroups, abilities.rawAddress.toCPointer<ByteVar>(), nable, typeId.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoConnectClientInfoExtraArgsR(scoid.toInt(), infoPp.rawAddress.toCPointer<ByteVar>(), ngroups.toInt(), abilities.rawAddress.toCPointer<ByteVar>(), nable.toInt(), typeId.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun connectClientInfo(scoid: CInt, info: MutPtr, ngroups: CInt): CInt =
-    libcUnixNtoNeutrinoConnectClientInfo(scoid, info.rawAddress.toCPointer<ByteVar>(), ngroups)
+    libcUnixNtoNeutrinoConnectClientInfo(scoid.toInt(), info.rawAddress.toCPointer<ByteVar>(), ngroups.toInt()).toCInt()
 
 public actual fun connectClientInfoR(scoid: CInt, info: MutPtr, ngroups: CInt): CInt =
-    libcUnixNtoNeutrinoConnectClientInfoR(scoid, info.rawAddress.toCPointer<ByteVar>(), ngroups)
+    libcUnixNtoNeutrinoConnectClientInfoR(scoid.toInt(), info.rawAddress.toCPointer<ByteVar>(), ngroups.toInt()).toCInt()
 
 public actual fun connectClientInfoExt(scoid: CInt, infoPp: MutPtr, flags: CInt): CInt =
-    libcUnixNtoNeutrinoConnectClientInfoExt(scoid, infoPp.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixNtoNeutrinoConnectClientInfoExt(scoid.toInt(), infoPp.rawAddress.toCPointer<ByteVar>(), flags.toInt()).toCInt()
 
 public actual fun clientInfoExtFree(infoPp: MutPtr): CInt =
-    libcUnixNtoNeutrinoClientInfoExtFree(infoPp.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoClientInfoExtFree(infoPp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun connectClientInfoAble(scoid: CInt, infoPp: MutPtr, flags: CInt, abilities: MutPtr, nable: CInt): CInt =
-    libcUnixNtoNeutrinoConnectClientInfoAble(scoid, infoPp.rawAddress.toCPointer<ByteVar>(), flags, abilities.rawAddress.toCPointer<ByteVar>(), nable)
+    libcUnixNtoNeutrinoConnectClientInfoAble(scoid.toInt(), infoPp.rawAddress.toCPointer<ByteVar>(), flags.toInt(), abilities.rawAddress.toCPointer<ByteVar>(), nable.toInt()).toCInt()
 
 public actual fun connectFlags(pid: PidT, coid: CInt, mask: CUint, bits: CUint): CInt =
-    libcUnixNtoNeutrinoConnectFlags(pid, coid, mask, bits)
+    libcUnixNtoNeutrinoConnectFlags(pid, coid.toInt(), mask.toUInt(), bits.toUInt()).toCInt()
 
 public actual fun connectFlagsR(pid: PidT, coid: CInt, mask: CUint, bits: CUint): CInt =
-    libcUnixNtoNeutrinoConnectFlagsR(pid, coid, mask, bits)
+    libcUnixNtoNeutrinoConnectFlagsR(pid, coid.toInt(), mask.toUInt(), bits.toUInt()).toCInt()
 
 public actual fun channelConnectAttr(id: CUint, oldAttr: MutPtr, newAttr: MutPtr, flags: CUint): CInt =
-    libcUnixNtoNeutrinoChannelConnectAttr(id, oldAttr.rawAddress.toCPointer<ByteVar>(), newAttr.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixNtoNeutrinoChannelConnectAttr(id.toUInt(), oldAttr.rawAddress.toCPointer<ByteVar>(), newAttr.rawAddress.toCPointer<ByteVar>(), flags.toUInt()).toCInt()
 
-public actual fun msgSend(coid: CInt, smsg: ConstPtr, sbytes: ULong, rmsg: MutPtr, rbytes: ULong): CLong =
-    libcUnixNtoNeutrinoMsgSend(coid, smsg.rawAddress.toCPointer<ByteVar>(), sbytes, rmsg.rawAddress.toCPointer<ByteVar>(), rbytes)
+public actual fun msgSend(coid: CInt, smsg: ConstPtr, sbytes: Usize, rmsg: MutPtr, rbytes: Usize): CLong =
+    libcUnixNtoNeutrinoMsgSend(coid.toInt(), smsg.rawAddress.toCPointer<ByteVar>(), sbytes.toULong(), rmsg.rawAddress.toCPointer<ByteVar>(), rbytes.toULong()).toCLong()
 
-public actual fun msgSendR(coid: CInt, smsg: ConstPtr, sbytes: ULong, rmsg: MutPtr, rbytes: ULong): CLong =
-    libcUnixNtoNeutrinoMsgSendR(coid, smsg.rawAddress.toCPointer<ByteVar>(), sbytes, rmsg.rawAddress.toCPointer<ByteVar>(), rbytes)
+public actual fun msgSendR(coid: CInt, smsg: ConstPtr, sbytes: Usize, rmsg: MutPtr, rbytes: Usize): CLong =
+    libcUnixNtoNeutrinoMsgSendR(coid.toInt(), smsg.rawAddress.toCPointer<ByteVar>(), sbytes.toULong(), rmsg.rawAddress.toCPointer<ByteVar>(), rbytes.toULong()).toCLong()
 
-public actual fun msgSendnc(coid: CInt, smsg: ConstPtr, sbytes: ULong, rmsg: MutPtr, rbytes: ULong): CLong =
-    libcUnixNtoNeutrinoMsgSendnc(coid, smsg.rawAddress.toCPointer<ByteVar>(), sbytes, rmsg.rawAddress.toCPointer<ByteVar>(), rbytes)
+public actual fun msgSendnc(coid: CInt, smsg: ConstPtr, sbytes: Usize, rmsg: MutPtr, rbytes: Usize): CLong =
+    libcUnixNtoNeutrinoMsgSendnc(coid.toInt(), smsg.rawAddress.toCPointer<ByteVar>(), sbytes.toULong(), rmsg.rawAddress.toCPointer<ByteVar>(), rbytes.toULong()).toCLong()
 
-public actual fun msgSendncR(coid: CInt, smsg: ConstPtr, sbytes: ULong, rmsg: MutPtr, rbytes: ULong): CLong =
-    libcUnixNtoNeutrinoMsgSendncR(coid, smsg.rawAddress.toCPointer<ByteVar>(), sbytes, rmsg.rawAddress.toCPointer<ByteVar>(), rbytes)
+public actual fun msgSendncR(coid: CInt, smsg: ConstPtr, sbytes: Usize, rmsg: MutPtr, rbytes: Usize): CLong =
+    libcUnixNtoNeutrinoMsgSendncR(coid.toInt(), smsg.rawAddress.toCPointer<ByteVar>(), sbytes.toULong(), rmsg.rawAddress.toCPointer<ByteVar>(), rbytes.toULong()).toCLong()
 
-public actual fun msgSendsv(coid: CInt, smsg: ConstPtr, sbytes: ULong, riov: ConstPtr, rparts: ULong): CLong =
-    libcUnixNtoNeutrinoMsgSendsv(coid, smsg.rawAddress.toCPointer<ByteVar>(), sbytes, riov.rawAddress.toCPointer<ByteVar>(), rparts)
+public actual fun msgSendsv(coid: CInt, smsg: ConstPtr, sbytes: Usize, riov: ConstPtr, rparts: Usize): CLong =
+    libcUnixNtoNeutrinoMsgSendsv(coid.toInt(), smsg.rawAddress.toCPointer<ByteVar>(), sbytes.toULong(), riov.rawAddress.toCPointer<ByteVar>(), rparts.toULong()).toCLong()
 
-public actual fun msgSendsvR(coid: CInt, smsg: ConstPtr, sbytes: ULong, riov: ConstPtr, rparts: ULong): CLong =
-    libcUnixNtoNeutrinoMsgSendsvR(coid, smsg.rawAddress.toCPointer<ByteVar>(), sbytes, riov.rawAddress.toCPointer<ByteVar>(), rparts)
+public actual fun msgSendsvR(coid: CInt, smsg: ConstPtr, sbytes: Usize, riov: ConstPtr, rparts: Usize): CLong =
+    libcUnixNtoNeutrinoMsgSendsvR(coid.toInt(), smsg.rawAddress.toCPointer<ByteVar>(), sbytes.toULong(), riov.rawAddress.toCPointer<ByteVar>(), rparts.toULong()).toCLong()
 
-public actual fun msgSendsvnc(coid: CInt, smsg: ConstPtr, sbytes: ULong, riov: ConstPtr, rparts: ULong): CLong =
-    libcUnixNtoNeutrinoMsgSendsvnc(coid, smsg.rawAddress.toCPointer<ByteVar>(), sbytes, riov.rawAddress.toCPointer<ByteVar>(), rparts)
+public actual fun msgSendsvnc(coid: CInt, smsg: ConstPtr, sbytes: Usize, riov: ConstPtr, rparts: Usize): CLong =
+    libcUnixNtoNeutrinoMsgSendsvnc(coid.toInt(), smsg.rawAddress.toCPointer<ByteVar>(), sbytes.toULong(), riov.rawAddress.toCPointer<ByteVar>(), rparts.toULong()).toCLong()
 
-public actual fun msgSendsvncR(coid: CInt, smsg: ConstPtr, sbytes: ULong, riov: ConstPtr, rparts: ULong): CLong =
-    libcUnixNtoNeutrinoMsgSendsvncR(coid, smsg.rawAddress.toCPointer<ByteVar>(), sbytes, riov.rawAddress.toCPointer<ByteVar>(), rparts)
+public actual fun msgSendsvncR(coid: CInt, smsg: ConstPtr, sbytes: Usize, riov: ConstPtr, rparts: Usize): CLong =
+    libcUnixNtoNeutrinoMsgSendsvncR(coid.toInt(), smsg.rawAddress.toCPointer<ByteVar>(), sbytes.toULong(), riov.rawAddress.toCPointer<ByteVar>(), rparts.toULong()).toCLong()
 
-public actual fun msgSendvs(coid: CInt, siov: ConstPtr, sparts: ULong, rmsg: MutPtr, rbytes: ULong): CLong =
-    libcUnixNtoNeutrinoMsgSendvs(coid, siov.rawAddress.toCPointer<ByteVar>(), sparts, rmsg.rawAddress.toCPointer<ByteVar>(), rbytes)
+public actual fun msgSendvs(coid: CInt, siov: ConstPtr, sparts: Usize, rmsg: MutPtr, rbytes: Usize): CLong =
+    libcUnixNtoNeutrinoMsgSendvs(coid.toInt(), siov.rawAddress.toCPointer<ByteVar>(), sparts.toULong(), rmsg.rawAddress.toCPointer<ByteVar>(), rbytes.toULong()).toCLong()
 
-public actual fun msgSendvsR(coid: CInt, siov: ConstPtr, sparts: ULong, rmsg: MutPtr, rbytes: ULong): CLong =
-    libcUnixNtoNeutrinoMsgSendvsR(coid, siov.rawAddress.toCPointer<ByteVar>(), sparts, rmsg.rawAddress.toCPointer<ByteVar>(), rbytes)
+public actual fun msgSendvsR(coid: CInt, siov: ConstPtr, sparts: Usize, rmsg: MutPtr, rbytes: Usize): CLong =
+    libcUnixNtoNeutrinoMsgSendvsR(coid.toInt(), siov.rawAddress.toCPointer<ByteVar>(), sparts.toULong(), rmsg.rawAddress.toCPointer<ByteVar>(), rbytes.toULong()).toCLong()
 
-public actual fun msgSendvsnc(coid: CInt, siov: ConstPtr, sparts: ULong, rmsg: MutPtr, rbytes: ULong): CLong =
-    libcUnixNtoNeutrinoMsgSendvsnc(coid, siov.rawAddress.toCPointer<ByteVar>(), sparts, rmsg.rawAddress.toCPointer<ByteVar>(), rbytes)
+public actual fun msgSendvsnc(coid: CInt, siov: ConstPtr, sparts: Usize, rmsg: MutPtr, rbytes: Usize): CLong =
+    libcUnixNtoNeutrinoMsgSendvsnc(coid.toInt(), siov.rawAddress.toCPointer<ByteVar>(), sparts.toULong(), rmsg.rawAddress.toCPointer<ByteVar>(), rbytes.toULong()).toCLong()
 
-public actual fun msgSendvsncR(coid: CInt, siov: ConstPtr, sparts: ULong, rmsg: MutPtr, rbytes: ULong): CLong =
-    libcUnixNtoNeutrinoMsgSendvsncR(coid, siov.rawAddress.toCPointer<ByteVar>(), sparts, rmsg.rawAddress.toCPointer<ByteVar>(), rbytes)
+public actual fun msgSendvsncR(coid: CInt, siov: ConstPtr, sparts: Usize, rmsg: MutPtr, rbytes: Usize): CLong =
+    libcUnixNtoNeutrinoMsgSendvsncR(coid.toInt(), siov.rawAddress.toCPointer<ByteVar>(), sparts.toULong(), rmsg.rawAddress.toCPointer<ByteVar>(), rbytes.toULong()).toCLong()
 
-public actual fun msgSendv(coid: CInt, siov: ConstPtr, sparts: ULong, riov: ConstPtr, rparts: ULong): CLong =
-    libcUnixNtoNeutrinoMsgSendv(coid, siov.rawAddress.toCPointer<ByteVar>(), sparts, riov.rawAddress.toCPointer<ByteVar>(), rparts)
+public actual fun msgSendv(coid: CInt, siov: ConstPtr, sparts: Usize, riov: ConstPtr, rparts: Usize): CLong =
+    libcUnixNtoNeutrinoMsgSendv(coid.toInt(), siov.rawAddress.toCPointer<ByteVar>(), sparts.toULong(), riov.rawAddress.toCPointer<ByteVar>(), rparts.toULong()).toCLong()
 
-public actual fun msgSendvR(coid: CInt, siov: ConstPtr, sparts: ULong, riov: ConstPtr, rparts: ULong): CLong =
-    libcUnixNtoNeutrinoMsgSendvR(coid, siov.rawAddress.toCPointer<ByteVar>(), sparts, riov.rawAddress.toCPointer<ByteVar>(), rparts)
+public actual fun msgSendvR(coid: CInt, siov: ConstPtr, sparts: Usize, riov: ConstPtr, rparts: Usize): CLong =
+    libcUnixNtoNeutrinoMsgSendvR(coid.toInt(), siov.rawAddress.toCPointer<ByteVar>(), sparts.toULong(), riov.rawAddress.toCPointer<ByteVar>(), rparts.toULong()).toCLong()
 
-public actual fun msgSendvnc(coid: CInt, siov: ConstPtr, sparts: ULong, riov: ConstPtr, rparts: ULong): CLong =
-    libcUnixNtoNeutrinoMsgSendvnc(coid, siov.rawAddress.toCPointer<ByteVar>(), sparts, riov.rawAddress.toCPointer<ByteVar>(), rparts)
+public actual fun msgSendvnc(coid: CInt, siov: ConstPtr, sparts: Usize, riov: ConstPtr, rparts: Usize): CLong =
+    libcUnixNtoNeutrinoMsgSendvnc(coid.toInt(), siov.rawAddress.toCPointer<ByteVar>(), sparts.toULong(), riov.rawAddress.toCPointer<ByteVar>(), rparts.toULong()).toCLong()
 
-public actual fun msgSendvncR(coid: CInt, siov: ConstPtr, sparts: ULong, riov: ConstPtr, rparts: ULong): CLong =
-    libcUnixNtoNeutrinoMsgSendvncR(coid, siov.rawAddress.toCPointer<ByteVar>(), sparts, riov.rawAddress.toCPointer<ByteVar>(), rparts)
+public actual fun msgSendvncR(coid: CInt, siov: ConstPtr, sparts: Usize, riov: ConstPtr, rparts: Usize): CLong =
+    libcUnixNtoNeutrinoMsgSendvncR(coid.toInt(), siov.rawAddress.toCPointer<ByteVar>(), sparts.toULong(), riov.rawAddress.toCPointer<ByteVar>(), rparts.toULong()).toCLong()
 
-public actual fun msgReceive(chid: CInt, msg: MutPtr, bytes: ULong, info: MutPtr): CInt =
-    libcUnixNtoNeutrinoMsgReceive(chid, msg.rawAddress.toCPointer<ByteVar>(), bytes, info.rawAddress.toCPointer<ByteVar>())
+public actual fun msgReceive(chid: CInt, msg: MutPtr, bytes: Usize, info: MutPtr): CInt =
+    libcUnixNtoNeutrinoMsgReceive(chid.toInt(), msg.rawAddress.toCPointer<ByteVar>(), bytes.toULong(), info.rawAddress.toCPointer<ByteVar>()).toCInt()
 
-public actual fun msgReceiveR(chid: CInt, msg: MutPtr, bytes: ULong, info: MutPtr): CInt =
-    libcUnixNtoNeutrinoMsgReceiveR(chid, msg.rawAddress.toCPointer<ByteVar>(), bytes, info.rawAddress.toCPointer<ByteVar>())
+public actual fun msgReceiveR(chid: CInt, msg: MutPtr, bytes: Usize, info: MutPtr): CInt =
+    libcUnixNtoNeutrinoMsgReceiveR(chid.toInt(), msg.rawAddress.toCPointer<ByteVar>(), bytes.toULong(), info.rawAddress.toCPointer<ByteVar>()).toCInt()
 
-public actual fun msgReceivev(chid: CInt, iov: ConstPtr, parts: ULong, info: MutPtr): CInt =
-    libcUnixNtoNeutrinoMsgReceivev(chid, iov.rawAddress.toCPointer<ByteVar>(), parts, info.rawAddress.toCPointer<ByteVar>())
+public actual fun msgReceivev(chid: CInt, iov: ConstPtr, parts: Usize, info: MutPtr): CInt =
+    libcUnixNtoNeutrinoMsgReceivev(chid.toInt(), iov.rawAddress.toCPointer<ByteVar>(), parts.toULong(), info.rawAddress.toCPointer<ByteVar>()).toCInt()
 
-public actual fun msgReceivevR(chid: CInt, iov: ConstPtr, parts: ULong, info: MutPtr): CInt =
-    libcUnixNtoNeutrinoMsgReceivevR(chid, iov.rawAddress.toCPointer<ByteVar>(), parts, info.rawAddress.toCPointer<ByteVar>())
+public actual fun msgReceivevR(chid: CInt, iov: ConstPtr, parts: Usize, info: MutPtr): CInt =
+    libcUnixNtoNeutrinoMsgReceivevR(chid.toInt(), iov.rawAddress.toCPointer<ByteVar>(), parts.toULong(), info.rawAddress.toCPointer<ByteVar>()).toCInt()
 
-public actual fun msgReceivePulse(chid: CInt, pulse: MutPtr, bytes: ULong, info: MutPtr): CInt =
-    libcUnixNtoNeutrinoMsgReceivePulse(chid, pulse.rawAddress.toCPointer<ByteVar>(), bytes, info.rawAddress.toCPointer<ByteVar>())
+public actual fun msgReceivePulse(chid: CInt, pulse: MutPtr, bytes: Usize, info: MutPtr): CInt =
+    libcUnixNtoNeutrinoMsgReceivePulse(chid.toInt(), pulse.rawAddress.toCPointer<ByteVar>(), bytes.toULong(), info.rawAddress.toCPointer<ByteVar>()).toCInt()
 
-public actual fun msgReceivePulseR(chid: CInt, pulse: MutPtr, bytes: ULong, info: MutPtr): CInt =
-    libcUnixNtoNeutrinoMsgReceivePulseR(chid, pulse.rawAddress.toCPointer<ByteVar>(), bytes, info.rawAddress.toCPointer<ByteVar>())
+public actual fun msgReceivePulseR(chid: CInt, pulse: MutPtr, bytes: Usize, info: MutPtr): CInt =
+    libcUnixNtoNeutrinoMsgReceivePulseR(chid.toInt(), pulse.rawAddress.toCPointer<ByteVar>(), bytes.toULong(), info.rawAddress.toCPointer<ByteVar>()).toCInt()
 
-public actual fun msgReceivePulsev(chid: CInt, iov: ConstPtr, parts: ULong, info: MutPtr): CInt =
-    libcUnixNtoNeutrinoMsgReceivePulsev(chid, iov.rawAddress.toCPointer<ByteVar>(), parts, info.rawAddress.toCPointer<ByteVar>())
+public actual fun msgReceivePulsev(chid: CInt, iov: ConstPtr, parts: Usize, info: MutPtr): CInt =
+    libcUnixNtoNeutrinoMsgReceivePulsev(chid.toInt(), iov.rawAddress.toCPointer<ByteVar>(), parts.toULong(), info.rawAddress.toCPointer<ByteVar>()).toCInt()
 
-public actual fun msgReceivePulsevR(chid: CInt, iov: ConstPtr, parts: ULong, info: MutPtr): CInt =
-    libcUnixNtoNeutrinoMsgReceivePulsevR(chid, iov.rawAddress.toCPointer<ByteVar>(), parts, info.rawAddress.toCPointer<ByteVar>())
+public actual fun msgReceivePulsevR(chid: CInt, iov: ConstPtr, parts: Usize, info: MutPtr): CInt =
+    libcUnixNtoNeutrinoMsgReceivePulsevR(chid.toInt(), iov.rawAddress.toCPointer<ByteVar>(), parts.toULong(), info.rawAddress.toCPointer<ByteVar>()).toCInt()
 
-public actual fun msgReply(rcvid: CInt, status: CLong, msg: ConstPtr, bytes: ULong): CInt =
-    libcUnixNtoNeutrinoMsgReply(rcvid, status, msg.rawAddress.toCPointer<ByteVar>(), bytes)
+public actual fun msgReply(rcvid: CInt, status: CLong, msg: ConstPtr, bytes: Usize): CInt =
+    libcUnixNtoNeutrinoMsgReply(rcvid.toInt(), status.toLong(), msg.rawAddress.toCPointer<ByteVar>(), bytes.toULong()).toCInt()
 
-public actual fun msgReplyR(rcvid: CInt, status: CLong, msg: ConstPtr, bytes: ULong): CInt =
-    libcUnixNtoNeutrinoMsgReplyR(rcvid, status, msg.rawAddress.toCPointer<ByteVar>(), bytes)
+public actual fun msgReplyR(rcvid: CInt, status: CLong, msg: ConstPtr, bytes: Usize): CInt =
+    libcUnixNtoNeutrinoMsgReplyR(rcvid.toInt(), status.toLong(), msg.rawAddress.toCPointer<ByteVar>(), bytes.toULong()).toCInt()
 
-public actual fun msgReplyv(rcvid: CInt, status: CLong, iov: ConstPtr, parts: ULong): CInt =
-    libcUnixNtoNeutrinoMsgReplyv(rcvid, status, iov.rawAddress.toCPointer<ByteVar>(), parts)
+public actual fun msgReplyv(rcvid: CInt, status: CLong, iov: ConstPtr, parts: Usize): CInt =
+    libcUnixNtoNeutrinoMsgReplyv(rcvid.toInt(), status.toLong(), iov.rawAddress.toCPointer<ByteVar>(), parts.toULong()).toCInt()
 
-public actual fun msgReplyvR(rcvid: CInt, status: CLong, iov: ConstPtr, parts: ULong): CInt =
-    libcUnixNtoNeutrinoMsgReplyvR(rcvid, status, iov.rawAddress.toCPointer<ByteVar>(), parts)
+public actual fun msgReplyvR(rcvid: CInt, status: CLong, iov: ConstPtr, parts: Usize): CInt =
+    libcUnixNtoNeutrinoMsgReplyvR(rcvid.toInt(), status.toLong(), iov.rawAddress.toCPointer<ByteVar>(), parts.toULong()).toCInt()
 
-public actual fun msgReadiov(rcvid: CInt, iov: ConstPtr, parts: ULong, offset: ULong, flags: CInt): Long =
-    libcUnixNtoNeutrinoMsgReadiov(rcvid, iov.rawAddress.toCPointer<ByteVar>(), parts, offset, flags)
+public actual fun msgReadiov(rcvid: CInt, iov: ConstPtr, parts: Usize, offset: Usize, flags: CInt): Isize =
+    libcUnixNtoNeutrinoMsgReadiov(rcvid.toInt(), iov.rawAddress.toCPointer<ByteVar>(), parts.toULong(), offset.toULong(), flags.toInt()).toIsize()
 
-public actual fun msgReadiovR(rcvid: CInt, iov: ConstPtr, parts: ULong, offset: ULong, flags: CInt): Long =
-    libcUnixNtoNeutrinoMsgReadiovR(rcvid, iov.rawAddress.toCPointer<ByteVar>(), parts, offset, flags)
+public actual fun msgReadiovR(rcvid: CInt, iov: ConstPtr, parts: Usize, offset: Usize, flags: CInt): Isize =
+    libcUnixNtoNeutrinoMsgReadiovR(rcvid.toInt(), iov.rawAddress.toCPointer<ByteVar>(), parts.toULong(), offset.toULong(), flags.toInt()).toIsize()
 
-public actual fun msgRead(rcvid: CInt, msg: MutPtr, bytes: ULong, offset: ULong): Long =
-    libcUnixNtoNeutrinoMsgRead(rcvid, msg.rawAddress.toCPointer<ByteVar>(), bytes, offset)
+public actual fun msgRead(rcvid: CInt, msg: MutPtr, bytes: Usize, offset: Usize): Isize =
+    libcUnixNtoNeutrinoMsgRead(rcvid.toInt(), msg.rawAddress.toCPointer<ByteVar>(), bytes.toULong(), offset.toULong()).toIsize()
 
-public actual fun msgReadR(rcvid: CInt, msg: MutPtr, bytes: ULong, offset: ULong): Long =
-    libcUnixNtoNeutrinoMsgReadR(rcvid, msg.rawAddress.toCPointer<ByteVar>(), bytes, offset)
+public actual fun msgReadR(rcvid: CInt, msg: MutPtr, bytes: Usize, offset: Usize): Isize =
+    libcUnixNtoNeutrinoMsgReadR(rcvid.toInt(), msg.rawAddress.toCPointer<ByteVar>(), bytes.toULong(), offset.toULong()).toIsize()
 
-public actual fun msgReadv(rcvid: CInt, iov: ConstPtr, parts: ULong, offset: ULong): Long =
-    libcUnixNtoNeutrinoMsgReadv(rcvid, iov.rawAddress.toCPointer<ByteVar>(), parts, offset)
+public actual fun msgReadv(rcvid: CInt, iov: ConstPtr, parts: Usize, offset: Usize): Isize =
+    libcUnixNtoNeutrinoMsgReadv(rcvid.toInt(), iov.rawAddress.toCPointer<ByteVar>(), parts.toULong(), offset.toULong()).toIsize()
 
-public actual fun msgReadvR(rcvid: CInt, iov: ConstPtr, parts: ULong, offset: ULong): Long =
-    libcUnixNtoNeutrinoMsgReadvR(rcvid, iov.rawAddress.toCPointer<ByteVar>(), parts, offset)
+public actual fun msgReadvR(rcvid: CInt, iov: ConstPtr, parts: Usize, offset: Usize): Isize =
+    libcUnixNtoNeutrinoMsgReadvR(rcvid.toInt(), iov.rawAddress.toCPointer<ByteVar>(), parts.toULong(), offset.toULong()).toIsize()
 
-public actual fun msgWrite(rcvid: CInt, msg: ConstPtr, bytes: ULong, offset: ULong): Long =
-    libcUnixNtoNeutrinoMsgWrite(rcvid, msg.rawAddress.toCPointer<ByteVar>(), bytes, offset)
+public actual fun msgWrite(rcvid: CInt, msg: ConstPtr, bytes: Usize, offset: Usize): Isize =
+    libcUnixNtoNeutrinoMsgWrite(rcvid.toInt(), msg.rawAddress.toCPointer<ByteVar>(), bytes.toULong(), offset.toULong()).toIsize()
 
-public actual fun msgWriteR(rcvid: CInt, msg: ConstPtr, bytes: ULong, offset: ULong): Long =
-    libcUnixNtoNeutrinoMsgWriteR(rcvid, msg.rawAddress.toCPointer<ByteVar>(), bytes, offset)
+public actual fun msgWriteR(rcvid: CInt, msg: ConstPtr, bytes: Usize, offset: Usize): Isize =
+    libcUnixNtoNeutrinoMsgWriteR(rcvid.toInt(), msg.rawAddress.toCPointer<ByteVar>(), bytes.toULong(), offset.toULong()).toIsize()
 
-public actual fun msgWritev(rcvid: CInt, iov: ConstPtr, parts: ULong, offset: ULong): Long =
-    libcUnixNtoNeutrinoMsgWritev(rcvid, iov.rawAddress.toCPointer<ByteVar>(), parts, offset)
+public actual fun msgWritev(rcvid: CInt, iov: ConstPtr, parts: Usize, offset: Usize): Isize =
+    libcUnixNtoNeutrinoMsgWritev(rcvid.toInt(), iov.rawAddress.toCPointer<ByteVar>(), parts.toULong(), offset.toULong()).toIsize()
 
-public actual fun msgWritevR(rcvid: CInt, iov: ConstPtr, parts: ULong, offset: ULong): Long =
-    libcUnixNtoNeutrinoMsgWritevR(rcvid, iov.rawAddress.toCPointer<ByteVar>(), parts, offset)
+public actual fun msgWritevR(rcvid: CInt, iov: ConstPtr, parts: Usize, offset: Usize): Isize =
+    libcUnixNtoNeutrinoMsgWritevR(rcvid.toInt(), iov.rawAddress.toCPointer<ByteVar>(), parts.toULong(), offset.toULong()).toIsize()
 
 public actual fun msgSendPulse(coid: CInt, priority: CInt, code: CInt, value: CInt): CInt =
-    libcUnixNtoNeutrinoMsgSendPulse(coid, priority, code, value)
+    libcUnixNtoNeutrinoMsgSendPulse(coid.toInt(), priority.toInt(), code.toInt(), value.toInt()).toCInt()
 
 public actual fun msgSendPulseR(coid: CInt, priority: CInt, code: CInt, value: CInt): CInt =
-    libcUnixNtoNeutrinoMsgSendPulseR(coid, priority, code, value)
+    libcUnixNtoNeutrinoMsgSendPulseR(coid.toInt(), priority.toInt(), code.toInt(), value.toInt()).toCInt()
 
 public actual fun msgSendPulsePtr(coid: CInt, priority: CInt, code: CInt, value: MutPtr): CInt =
-    libcUnixNtoNeutrinoMsgSendPulsePtr(coid, priority, code, value.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoMsgSendPulsePtr(coid.toInt(), priority.toInt(), code.toInt(), value.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun msgSendPulsePtrR(coid: CInt, priority: CInt, code: CInt, value: MutPtr): CInt =
-    libcUnixNtoNeutrinoMsgSendPulsePtrR(coid, priority, code, value.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoMsgSendPulsePtrR(coid.toInt(), priority.toInt(), code.toInt(), value.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun msgDeliverEvent(rcvid: CInt, event: ConstPtr): CInt =
-    libcUnixNtoNeutrinoMsgDeliverEvent(rcvid, event.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoMsgDeliverEvent(rcvid.toInt(), event.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun msgDeliverEventR(rcvid: CInt, event: ConstPtr): CInt =
-    libcUnixNtoNeutrinoMsgDeliverEventR(rcvid, event.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoMsgDeliverEventR(rcvid.toInt(), event.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun msgVerifyEvent(rcvid: CInt, event: ConstPtr): CInt =
-    libcUnixNtoNeutrinoMsgVerifyEvent(rcvid, event.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoMsgVerifyEvent(rcvid.toInt(), event.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun msgVerifyEventR(rcvid: CInt, event: ConstPtr): CInt =
-    libcUnixNtoNeutrinoMsgVerifyEventR(rcvid, event.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoMsgVerifyEventR(rcvid.toInt(), event.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun msgRegisterEvent(event: MutPtr, coid: CInt): CInt =
-    libcUnixNtoNeutrinoMsgRegisterEvent(event.rawAddress.toCPointer<ByteVar>(), coid)
+    libcUnixNtoNeutrinoMsgRegisterEvent(event.rawAddress.toCPointer<ByteVar>(), coid.toInt()).toCInt()
 
 public actual fun msgRegisterEventR(event: MutPtr, coid: CInt): CInt =
-    libcUnixNtoNeutrinoMsgRegisterEventR(event.rawAddress.toCPointer<ByteVar>(), coid)
+    libcUnixNtoNeutrinoMsgRegisterEventR(event.rawAddress.toCPointer<ByteVar>(), coid.toInt()).toCInt()
 
 public actual fun msgUnregisterEvent(event: ConstPtr): CInt =
-    libcUnixNtoNeutrinoMsgUnregisterEvent(event.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoMsgUnregisterEvent(event.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun msgUnregisterEventR(event: ConstPtr): CInt =
-    libcUnixNtoNeutrinoMsgUnregisterEventR(event.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoMsgUnregisterEventR(event.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun msgInfo(rcvid: CInt, info: MutPtr): CInt =
-    libcUnixNtoNeutrinoMsgInfo(rcvid, info.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoMsgInfo(rcvid.toInt(), info.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun msgInfoR(rcvid: CInt, info: MutPtr): CInt =
-    libcUnixNtoNeutrinoMsgInfoR(rcvid, info.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoMsgInfoR(rcvid.toInt(), info.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun msgKeyData(rcvid: CInt, oper: CInt, key: UInt, newkey: MutPtr, iov: ConstPtr, parts: CInt): CInt =
-    libcUnixNtoNeutrinoMsgKeyData(rcvid, oper, key, newkey.rawAddress.toCPointer<ByteVar>(), iov.rawAddress.toCPointer<ByteVar>(), parts)
+    libcUnixNtoNeutrinoMsgKeyData(rcvid.toInt(), oper.toInt(), key, newkey.rawAddress.toCPointer<ByteVar>(), iov.rawAddress.toCPointer<ByteVar>(), parts.toInt()).toCInt()
 
 public actual fun msgKeyDataR(rcvid: CInt, oper: CInt, key: UInt, newkey: MutPtr, iov: ConstPtr, parts: CInt): CInt =
-    libcUnixNtoNeutrinoMsgKeyDataR(rcvid, oper, key, newkey.rawAddress.toCPointer<ByteVar>(), iov.rawAddress.toCPointer<ByteVar>(), parts)
+    libcUnixNtoNeutrinoMsgKeyDataR(rcvid.toInt(), oper.toInt(), key, newkey.rawAddress.toCPointer<ByteVar>(), iov.rawAddress.toCPointer<ByteVar>(), parts.toInt()).toCInt()
 
 public actual fun msgError(rcvid: CInt, err: CInt): CInt =
-    libcUnixNtoNeutrinoMsgError(rcvid, err)
+    libcUnixNtoNeutrinoMsgError(rcvid.toInt(), err.toInt()).toCInt()
 
 public actual fun msgErrorR(rcvid: CInt, err: CInt): CInt =
-    libcUnixNtoNeutrinoMsgErrorR(rcvid, err)
+    libcUnixNtoNeutrinoMsgErrorR(rcvid.toInt(), err.toInt()).toCInt()
 
 public actual fun msgCurrent(rcvid: CInt): CInt =
-    libcUnixNtoNeutrinoMsgCurrent(rcvid)
+    libcUnixNtoNeutrinoMsgCurrent(rcvid.toInt()).toCInt()
 
 public actual fun msgCurrentR(rcvid: CInt): CInt =
-    libcUnixNtoNeutrinoMsgCurrentR(rcvid)
+    libcUnixNtoNeutrinoMsgCurrentR(rcvid.toInt()).toCInt()
 
-public actual fun msgSendAsyncGbl(coid: CInt, smsg: ConstPtr, sbytes: ULong, msgPrio: CUint): CInt =
-    libcUnixNtoNeutrinoMsgSendAsyncGbl(coid, smsg.rawAddress.toCPointer<ByteVar>(), sbytes, msgPrio)
+public actual fun msgSendAsyncGbl(coid: CInt, smsg: ConstPtr, sbytes: Usize, msgPrio: CUint): CInt =
+    libcUnixNtoNeutrinoMsgSendAsyncGbl(coid.toInt(), smsg.rawAddress.toCPointer<ByteVar>(), sbytes.toULong(), msgPrio.toUInt()).toCInt()
 
 public actual fun msgSendAsync(coid: CInt): CInt =
-    libcUnixNtoNeutrinoMsgSendAsync(coid)
+    libcUnixNtoNeutrinoMsgSendAsync(coid.toInt()).toCInt()
 
-public actual fun msgReceiveAsyncGbl(chid: CInt, rmsg: MutPtr, rbytes: ULong, info: MutPtr, coid: CInt): CInt =
-    libcUnixNtoNeutrinoMsgReceiveAsyncGbl(chid, rmsg.rawAddress.toCPointer<ByteVar>(), rbytes, info.rawAddress.toCPointer<ByteVar>(), coid)
+public actual fun msgReceiveAsyncGbl(chid: CInt, rmsg: MutPtr, rbytes: Usize, info: MutPtr, coid: CInt): CInt =
+    libcUnixNtoNeutrinoMsgReceiveAsyncGbl(chid.toInt(), rmsg.rawAddress.toCPointer<ByteVar>(), rbytes.toULong(), info.rawAddress.toCPointer<ByteVar>(), coid.toInt()).toCInt()
 
 public actual fun msgReceiveAsync(chid: CInt, iov: ConstPtr, parts: CUint): CInt =
-    libcUnixNtoNeutrinoMsgReceiveAsync(chid, iov.rawAddress.toCPointer<ByteVar>(), parts)
+    libcUnixNtoNeutrinoMsgReceiveAsync(chid.toInt(), iov.rawAddress.toCPointer<ByteVar>(), parts.toUInt()).toCInt()
 
 public actual fun msgPause(rcvid: CInt, cookie: CUint): CInt =
-    libcUnixNtoNeutrinoMsgPause(rcvid, cookie)
+    libcUnixNtoNeutrinoMsgPause(rcvid.toInt(), cookie.toUInt()).toCInt()
 
 public actual fun msgPauseR(rcvid: CInt, cookie: CUint): CInt =
-    libcUnixNtoNeutrinoMsgPauseR(rcvid, cookie)
+    libcUnixNtoNeutrinoMsgPauseR(rcvid.toInt(), cookie.toUInt()).toCInt()
 
 public actual fun signalKill(nd: UInt, pid: PidT, tid: CInt, signo: CInt, code: CInt, value: CInt): CInt =
-    libcUnixNtoNeutrinoSignalKill(nd, pid, tid, signo, code, value)
+    libcUnixNtoNeutrinoSignalKill(nd, pid, tid.toInt(), signo.toInt(), code.toInt(), value.toInt()).toCInt()
 
 public actual fun signalKillR(nd: UInt, pid: PidT, tid: CInt, signo: CInt, code: CInt, value: CInt): CInt =
-    libcUnixNtoNeutrinoSignalKillR(nd, pid, tid, signo, code, value)
+    libcUnixNtoNeutrinoSignalKillR(nd, pid, tid.toInt(), signo.toInt(), code.toInt(), value.toInt()).toCInt()
 
 public actual fun signalKillSigval(nd: UInt, pid: PidT, tid: CInt, signo: CInt, code: CInt, value: ConstPtr): CInt =
-    libcUnixNtoNeutrinoSignalKillSigval(nd, pid, tid, signo, code, value.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSignalKillSigval(nd, pid, tid.toInt(), signo.toInt(), code.toInt(), value.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun signalKillSigvalR(nd: UInt, pid: PidT, tid: CInt, signo: CInt, code: CInt, value: ConstPtr): CInt =
-    libcUnixNtoNeutrinoSignalKillSigvalR(nd, pid, tid, signo, code, value.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSignalKillSigvalR(nd, pid, tid.toInt(), signo.toInt(), code.toInt(), value.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun signalReturn(info: MutPtr): CInt =
-    libcUnixNtoNeutrinoSignalReturn(info.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSignalReturn(info.rawAddress.toCPointer<ByteVar>()).toCInt()
 
-public actual fun signalFault(sigcode: CUint, regs: MutPtr, refaddr: ULong): CInt =
-    libcUnixNtoNeutrinoSignalFault(sigcode, regs.rawAddress.toCPointer<ByteVar>(), refaddr)
+public actual fun signalFault(sigcode: CUint, regs: MutPtr, refaddr: Usize): CInt =
+    libcUnixNtoNeutrinoSignalFault(sigcode.toUInt(), regs.rawAddress.toCPointer<ByteVar>(), refaddr.toULong()).toCInt()
 
 public actual fun signalAction(pid: PidT, sigstub: CFnPtr, signo: CInt, act: ConstPtr, oact: MutPtr): CInt =
-    libcUnixNtoNeutrinoSignalAction(pid, sigstub.rawAddress.toCPointer<ByteVar>(), signo, act.rawAddress.toCPointer<ByteVar>(), oact.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSignalAction(pid, sigstub.rawAddress.toCPointer<ByteVar>(), signo.toInt(), act.rawAddress.toCPointer<ByteVar>(), oact.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun signalActionR(pid: PidT, sigstub: CFnPtr, signo: CInt, act: ConstPtr, oact: MutPtr): CInt =
-    libcUnixNtoNeutrinoSignalActionR(pid, sigstub.rawAddress.toCPointer<ByteVar>(), signo, act.rawAddress.toCPointer<ByteVar>(), oact.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSignalActionR(pid, sigstub.rawAddress.toCPointer<ByteVar>(), signo.toInt(), act.rawAddress.toCPointer<ByteVar>(), oact.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun signalProcmask(pid: PidT, tid: CInt, how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    libcUnixNtoNeutrinoSignalProcmask(pid, tid, how, set.rawAddress.toCPointer<ByteVar>(), oldset.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSignalProcmask(pid, tid.toInt(), how.toInt(), set.rawAddress.toCPointer<ByteVar>(), oldset.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun signalProcmaskR(pid: PidT, tid: CInt, how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    libcUnixNtoNeutrinoSignalProcmaskR(pid, tid, how, set.rawAddress.toCPointer<ByteVar>(), oldset.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSignalProcmaskR(pid, tid.toInt(), how.toInt(), set.rawAddress.toCPointer<ByteVar>(), oldset.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun signalSuspend(set: ConstPtr): CInt =
-    libcUnixNtoNeutrinoSignalSuspend(set.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSignalSuspend(set.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun signalSuspendR(set: ConstPtr): CInt =
-    libcUnixNtoNeutrinoSignalSuspendR(set.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSignalSuspendR(set.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun signalWaitinfo(set: ConstPtr, info: MutPtr): CInt =
-    libcUnixNtoNeutrinoSignalWaitinfo(set.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSignalWaitinfo(set.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun signalWaitinfoR(set: ConstPtr, info: MutPtr): CInt =
-    libcUnixNtoNeutrinoSignalWaitinfoR(set.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSignalWaitinfoR(set.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun signalWaitinfoMask(set: ConstPtr, info: MutPtr, mask: ConstPtr): CInt =
-    libcUnixNtoNeutrinoSignalWaitinfoMask(set.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), mask.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSignalWaitinfoMask(set.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), mask.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun signalWaitinfoMaskR(set: ConstPtr, info: MutPtr, mask: ConstPtr): CInt =
-    libcUnixNtoNeutrinoSignalWaitinfoMaskR(set.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), mask.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSignalWaitinfoMaskR(set.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), mask.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun threadCreate(pid: PidT, func: CFnPtr, arg: MutPtr, attr: ConstPtr): CInt =
-    libcUnixNtoNeutrinoThreadCreate(pid, func.rawAddress.toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoThreadCreate(pid, func.rawAddress.toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun threadCreateR(pid: PidT, func: CFnPtr, arg: MutPtr, attr: ConstPtr): CInt =
-    libcUnixNtoNeutrinoThreadCreateR(pid, func.rawAddress.toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoThreadCreateR(pid, func.rawAddress.toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun threadDestroy(tid: CInt, priority: CInt, status: MutPtr): CInt =
-    libcUnixNtoNeutrinoThreadDestroy(tid, priority, status.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoThreadDestroy(tid.toInt(), priority.toInt(), status.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun threadDestroyR(tid: CInt, priority: CInt, status: MutPtr): CInt =
-    libcUnixNtoNeutrinoThreadDestroyR(tid, priority, status.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoThreadDestroyR(tid.toInt(), priority.toInt(), status.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun threadDetach(tid: CInt): CInt =
-    libcUnixNtoNeutrinoThreadDetach(tid)
+    libcUnixNtoNeutrinoThreadDetach(tid.toInt()).toCInt()
 
 public actual fun threadDetachR(tid: CInt): CInt =
-    libcUnixNtoNeutrinoThreadDetachR(tid)
+    libcUnixNtoNeutrinoThreadDetachR(tid.toInt()).toCInt()
 
 public actual fun threadJoin(tid: CInt, status: MutPtr): CInt =
-    libcUnixNtoNeutrinoThreadJoin(tid, status.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoThreadJoin(tid.toInt(), status.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun threadJoinR(tid: CInt, status: MutPtr): CInt =
-    libcUnixNtoNeutrinoThreadJoinR(tid, status.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoThreadJoinR(tid.toInt(), status.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun threadCancel(tid: CInt, canstub: CFnPtr): CInt =
-    libcUnixNtoNeutrinoThreadCancel(tid, canstub.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoThreadCancel(tid.toInt(), canstub.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun threadCancelR(tid: CInt, canstub: CFnPtr): CInt =
-    libcUnixNtoNeutrinoThreadCancelR(tid, canstub.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoThreadCancelR(tid.toInt(), canstub.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun threadCtl(cmd: CInt, data: MutPtr): CInt =
-    libcUnixNtoNeutrinoThreadCtl(cmd, data.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoThreadCtl(cmd.toInt(), data.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun threadCtlR(cmd: CInt, data: MutPtr): CInt =
-    libcUnixNtoNeutrinoThreadCtlR(cmd, data.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoThreadCtlR(cmd.toInt(), data.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun threadCtlExt(pid: PidT, tid: CInt, cmd: CInt, data: MutPtr): CInt =
-    libcUnixNtoNeutrinoThreadCtlExt(pid, tid, cmd, data.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoThreadCtlExt(pid, tid.toInt(), cmd.toInt(), data.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun threadCtlExtR(pid: PidT, tid: CInt, cmd: CInt, data: MutPtr): CInt =
-    libcUnixNtoNeutrinoThreadCtlExtR(pid, tid, cmd, data.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoThreadCtlExtR(pid, tid.toInt(), cmd.toInt(), data.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun interruptHookTrace(handler: CFnPtr?, flags: CUint): CInt =
-    libcUnixNtoNeutrinoInterruptHookTrace((handler?.rawAddress ?: 0L).toCPointer<ByteVar>(), flags)
+    libcUnixNtoNeutrinoInterruptHookTrace((handler?.rawAddress ?: 0L).toCPointer<ByteVar>(), flags.toUInt()).toCInt()
 
 public actual fun interruptHookIdle(handler: CFnPtr?, flags: CUint): CInt =
-    libcUnixNtoNeutrinoInterruptHookIdle((handler?.rawAddress ?: 0L).toCPointer<ByteVar>(), flags)
+    libcUnixNtoNeutrinoInterruptHookIdle((handler?.rawAddress ?: 0L).toCPointer<ByteVar>(), flags.toUInt()).toCInt()
 
 public actual fun interruptHookIdle2(handler: CFnPtr?, flags: CUint): CInt =
-    libcUnixNtoNeutrinoInterruptHookIdle2((handler?.rawAddress ?: 0L).toCPointer<ByteVar>(), flags)
+    libcUnixNtoNeutrinoInterruptHookIdle2((handler?.rawAddress ?: 0L).toCPointer<ByteVar>(), flags.toUInt()).toCInt()
 
 public actual fun interruptHookOverdriveEvent(event: ConstPtr, flags: CUint): CInt =
-    libcUnixNtoNeutrinoInterruptHookOverdriveEvent(event.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixNtoNeutrinoInterruptHookOverdriveEvent(event.rawAddress.toCPointer<ByteVar>(), flags.toUInt()).toCInt()
 
 public actual fun interruptAttachEvent(intr: CInt, event: ConstPtr, flags: CUint): CInt =
-    libcUnixNtoNeutrinoInterruptAttachEvent(intr, event.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixNtoNeutrinoInterruptAttachEvent(intr.toInt(), event.rawAddress.toCPointer<ByteVar>(), flags.toUInt()).toCInt()
 
 public actual fun interruptAttachEventR(intr: CInt, event: ConstPtr, flags: CUint): CInt =
-    libcUnixNtoNeutrinoInterruptAttachEventR(intr, event.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixNtoNeutrinoInterruptAttachEventR(intr.toInt(), event.rawAddress.toCPointer<ByteVar>(), flags.toUInt()).toCInt()
 
 public actual fun interruptAttach(intr: CInt, handler: CFnPtr?, area: ConstPtr, size: CInt, flags: CUint): CInt =
-    libcUnixNtoNeutrinoInterruptAttach(intr, (handler?.rawAddress ?: 0L).toCPointer<ByteVar>(), area.rawAddress.toCPointer<ByteVar>(), size, flags)
+    libcUnixNtoNeutrinoInterruptAttach(intr.toInt(), (handler?.rawAddress ?: 0L).toCPointer<ByteVar>(), area.rawAddress.toCPointer<ByteVar>(), size.toInt(), flags.toUInt()).toCInt()
 
 public actual fun interruptAttachR(intr: CInt, handler: CFnPtr?, area: ConstPtr, size: CInt, flags: CUint): CInt =
-    libcUnixNtoNeutrinoInterruptAttachR(intr, (handler?.rawAddress ?: 0L).toCPointer<ByteVar>(), area.rawAddress.toCPointer<ByteVar>(), size, flags)
+    libcUnixNtoNeutrinoInterruptAttachR(intr.toInt(), (handler?.rawAddress ?: 0L).toCPointer<ByteVar>(), area.rawAddress.toCPointer<ByteVar>(), size.toInt(), flags.toUInt()).toCInt()
 
 public actual fun interruptAttachArray(intr: CInt, handler: CFnPtr?, area: ConstPtr, size: CInt, flags: CUint): CInt =
-    libcUnixNtoNeutrinoInterruptAttachArray(intr, (handler?.rawAddress ?: 0L).toCPointer<ByteVar>(), area.rawAddress.toCPointer<ByteVar>(), size, flags)
+    libcUnixNtoNeutrinoInterruptAttachArray(intr.toInt(), (handler?.rawAddress ?: 0L).toCPointer<ByteVar>(), area.rawAddress.toCPointer<ByteVar>(), size.toInt(), flags.toUInt()).toCInt()
 
 public actual fun interruptAttachArrayR(intr: CInt, handler: CFnPtr?, area: ConstPtr, size: CInt, flags: CUint): CInt =
-    libcUnixNtoNeutrinoInterruptAttachArrayR(intr, (handler?.rawAddress ?: 0L).toCPointer<ByteVar>(), area.rawAddress.toCPointer<ByteVar>(), size, flags)
+    libcUnixNtoNeutrinoInterruptAttachArrayR(intr.toInt(), (handler?.rawAddress ?: 0L).toCPointer<ByteVar>(), area.rawAddress.toCPointer<ByteVar>(), size.toInt(), flags.toUInt()).toCInt()
 
 public actual fun interruptDetach(id: CInt): CInt =
-    libcUnixNtoNeutrinoInterruptDetach(id)
+    libcUnixNtoNeutrinoInterruptDetach(id.toInt()).toCInt()
 
 public actual fun interruptDetachR(id: CInt): CInt =
-    libcUnixNtoNeutrinoInterruptDetachR(id)
+    libcUnixNtoNeutrinoInterruptDetachR(id.toInt()).toCInt()
 
 public actual fun interruptWait(flags: CInt, timeout: ConstPtr): CInt =
-    libcUnixNtoNeutrinoInterruptWait(flags, timeout.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoInterruptWait(flags.toInt(), timeout.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun interruptWaitR(flags: CInt, timeout: ConstPtr): CInt =
-    libcUnixNtoNeutrinoInterruptWaitR(flags, timeout.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoInterruptWaitR(flags.toInt(), timeout.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun interruptCharacteristic(type: CInt, id: CInt, new: MutPtr, old: MutPtr): CInt =
-    libcUnixNtoNeutrinoInterruptCharacteristic(type, id, new.rawAddress.toCPointer<ByteVar>(), old.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoInterruptCharacteristic(type.toInt(), id.toInt(), new.rawAddress.toCPointer<ByteVar>(), old.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun interruptCharacteristicR(type: CInt, id: CInt, new: MutPtr, old: MutPtr): CInt =
-    libcUnixNtoNeutrinoInterruptCharacteristicR(type, id, new.rawAddress.toCPointer<ByteVar>(), old.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoInterruptCharacteristicR(type.toInt(), id.toInt(), new.rawAddress.toCPointer<ByteVar>(), old.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun schedGet(pid: PidT, tid: CInt, param: MutPtr): CInt =
-    libcUnixNtoNeutrinoSchedGet(pid, tid, param.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSchedGet(pid, tid.toInt(), param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun schedGetR(pid: PidT, tid: CInt, param: MutPtr): CInt =
-    libcUnixNtoNeutrinoSchedGetR(pid, tid, param.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSchedGetR(pid, tid.toInt(), param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun schedGetCpuNum(): CUint =
-    libcUnixNtoNeutrinoSchedGetCpuNum()
+    libcUnixNtoNeutrinoSchedGetCpuNum().toCUint()
 
 public actual fun schedSet(pid: PidT, tid: CInt, algorithm: CInt, param: ConstPtr): CInt =
-    libcUnixNtoNeutrinoSchedSet(pid, tid, algorithm, param.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSchedSet(pid, tid.toInt(), algorithm.toInt(), param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun schedSetR(pid: PidT, tid: CInt, algorithm: CInt, param: ConstPtr): CInt =
-    libcUnixNtoNeutrinoSchedSetR(pid, tid, algorithm, param.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSchedSetR(pid, tid.toInt(), algorithm.toInt(), param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun schedInfo(pid: PidT, algorithm: CInt, info: MutPtr): CInt =
-    libcUnixNtoNeutrinoSchedInfo(pid, algorithm, info.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSchedInfo(pid, algorithm.toInt(), info.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun schedInfoR(pid: PidT, algorithm: CInt, info: MutPtr): CInt =
-    libcUnixNtoNeutrinoSchedInfoR(pid, algorithm, info.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSchedInfoR(pid, algorithm.toInt(), info.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun schedYield(): CInt =
-    libcUnixNtoNeutrinoSchedYield()
+    libcUnixNtoNeutrinoSchedYield().toCInt()
 
 public actual fun schedYieldR(): CInt =
-    libcUnixNtoNeutrinoSchedYieldR()
+    libcUnixNtoNeutrinoSchedYieldR().toCInt()
 
-public actual fun schedCtl(cmd: CInt, data: MutPtr, length: ULong): CInt =
-    libcUnixNtoNeutrinoSchedCtl(cmd, data.rawAddress.toCPointer<ByteVar>(), length)
+public actual fun schedCtl(cmd: CInt, data: MutPtr, length: Usize): CInt =
+    libcUnixNtoNeutrinoSchedCtl(cmd.toInt(), data.rawAddress.toCPointer<ByteVar>(), length.toULong()).toCInt()
 
-public actual fun schedCtlR(cmd: CInt, data: MutPtr, length: ULong): CInt =
-    libcUnixNtoNeutrinoSchedCtlR(cmd, data.rawAddress.toCPointer<ByteVar>(), length)
+public actual fun schedCtlR(cmd: CInt, data: MutPtr, length: Usize): CInt =
+    libcUnixNtoNeutrinoSchedCtlR(cmd.toInt(), data.rawAddress.toCPointer<ByteVar>(), length.toULong()).toCInt()
 
 public actual fun schedJobCreate(job: MutPtr): CInt =
-    libcUnixNtoNeutrinoSchedJobCreate(job.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSchedJobCreate(job.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun schedJobCreateR(job: MutPtr): CInt =
-    libcUnixNtoNeutrinoSchedJobCreateR(job.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSchedJobCreateR(job.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun schedJobDestroy(job: MutPtr): CInt =
-    libcUnixNtoNeutrinoSchedJobDestroy(job.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSchedJobDestroy(job.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun schedJobDestroyR(job: MutPtr): CInt =
-    libcUnixNtoNeutrinoSchedJobDestroyR(job.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSchedJobDestroyR(job.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun schedWaypoint(job: MutPtr, new: ConstPtr, max: ConstPtr, old: MutPtr): CInt =
-    libcUnixNtoNeutrinoSchedWaypoint(job.rawAddress.toCPointer<ByteVar>(), new.rawAddress.toCPointer<ByteVar>(), max.rawAddress.toCPointer<ByteVar>(), old.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSchedWaypoint(job.rawAddress.toCPointer<ByteVar>(), new.rawAddress.toCPointer<ByteVar>(), max.rawAddress.toCPointer<ByteVar>(), old.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun schedWaypointR(job: MutPtr, new: ConstPtr, max: ConstPtr, old: MutPtr): CInt =
-    libcUnixNtoNeutrinoSchedWaypointR(job.rawAddress.toCPointer<ByteVar>(), new.rawAddress.toCPointer<ByteVar>(), max.rawAddress.toCPointer<ByteVar>(), old.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSchedWaypointR(job.rawAddress.toCPointer<ByteVar>(), new.rawAddress.toCPointer<ByteVar>(), max.rawAddress.toCPointer<ByteVar>(), old.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun timerCreate(id: ClockidT, notify: ConstPtr): CInt =
-    libcUnixNtoNeutrinoTimerCreate(id, notify.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoTimerCreate(id.toInt(), notify.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun timerCreateR(id: ClockidT, notify: ConstPtr): CInt =
-    libcUnixNtoNeutrinoTimerCreateR(id, notify.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoTimerCreateR(id.toInt(), notify.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun timerDestroy(id: TimerT): CInt =
-    libcUnixNtoNeutrinoTimerDestroy(id)
+    libcUnixNtoNeutrinoTimerDestroy(id.toInt()).toCInt()
 
 public actual fun timerDestroyR(id: TimerT): CInt =
-    libcUnixNtoNeutrinoTimerDestroyR(id)
+    libcUnixNtoNeutrinoTimerDestroyR(id.toInt()).toCInt()
 
 public actual fun timerSettime(id: TimerT, flags: CInt, itime: ConstPtr, oitime: MutPtr): CInt =
-    libcUnixNtoNeutrinoTimerSettime(id, flags, itime.rawAddress.toCPointer<ByteVar>(), oitime.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoTimerSettime(id.toInt(), flags.toInt(), itime.rawAddress.toCPointer<ByteVar>(), oitime.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun timerSettimeR(id: TimerT, flags: CInt, itime: ConstPtr, oitime: MutPtr): CInt =
-    libcUnixNtoNeutrinoTimerSettimeR(id, flags, itime.rawAddress.toCPointer<ByteVar>(), oitime.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoTimerSettimeR(id.toInt(), flags.toInt(), itime.rawAddress.toCPointer<ByteVar>(), oitime.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun timerInfo(pid: PidT, id: TimerT, flags: CInt, info: MutPtr): CInt =
-    libcUnixNtoNeutrinoTimerInfo(pid, id, flags, info.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoTimerInfo(pid, id.toInt(), flags.toInt(), info.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun timerInfoR(pid: PidT, id: TimerT, flags: CInt, info: MutPtr): CInt =
-    libcUnixNtoNeutrinoTimerInfoR(pid, id, flags, info.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoTimerInfoR(pid, id.toInt(), flags.toInt(), info.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun timerAlarm(id: ClockidT, itime: ConstPtr, otime: MutPtr): CInt =
-    libcUnixNtoNeutrinoTimerAlarm(id, itime.rawAddress.toCPointer<ByteVar>(), otime.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoTimerAlarm(id.toInt(), itime.rawAddress.toCPointer<ByteVar>(), otime.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun timerAlarmR(id: ClockidT, itime: ConstPtr, otime: MutPtr): CInt =
-    libcUnixNtoNeutrinoTimerAlarmR(id, itime.rawAddress.toCPointer<ByteVar>(), otime.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoTimerAlarmR(id.toInt(), itime.rawAddress.toCPointer<ByteVar>(), otime.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun timerTimeout(id: ClockidT, flags: CInt, notify: ConstPtr, ntime: ConstPtr, otime: MutPtr): CInt =
-    libcUnixNtoNeutrinoTimerTimeout(id, flags, notify.rawAddress.toCPointer<ByteVar>(), ntime.rawAddress.toCPointer<ByteVar>(), otime.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoTimerTimeout(id.toInt(), flags.toInt(), notify.rawAddress.toCPointer<ByteVar>(), ntime.rawAddress.toCPointer<ByteVar>(), otime.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun timerTimeoutR(id: ClockidT, flags: CInt, notify: ConstPtr, ntime: ConstPtr, otime: MutPtr): CInt =
-    libcUnixNtoNeutrinoTimerTimeoutR(id, flags, notify.rawAddress.toCPointer<ByteVar>(), ntime.rawAddress.toCPointer<ByteVar>(), otime.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoTimerTimeoutR(id.toInt(), flags.toInt(), notify.rawAddress.toCPointer<ByteVar>(), ntime.rawAddress.toCPointer<ByteVar>(), otime.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun syncTypeCreate(type: CUint, sync: MutPtr, attr: ConstPtr): CInt =
-    libcUnixNtoNeutrinoSyncTypeCreate(type, sync.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSyncTypeCreate(type.toUInt(), sync.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun syncTypeCreateR(type: CUint, sync: MutPtr, attr: ConstPtr): CInt =
-    libcUnixNtoNeutrinoSyncTypeCreateR(type, sync.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSyncTypeCreateR(type.toUInt(), sync.rawAddress.toCPointer<ByteVar>(), attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun syncDestroy(sync: MutPtr): CInt =
-    libcUnixNtoNeutrinoSyncDestroy(sync.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSyncDestroy(sync.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun syncDestroyR(sync: MutPtr): CInt =
-    libcUnixNtoNeutrinoSyncDestroyR(sync.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSyncDestroyR(sync.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun syncCtl(cmd: CInt, sync: MutPtr, data: MutPtr): CInt =
-    libcUnixNtoNeutrinoSyncCtl(cmd, sync.rawAddress.toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSyncCtl(cmd.toInt(), sync.rawAddress.toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun syncCtlR(cmd: CInt, sync: MutPtr, data: MutPtr): CInt =
-    libcUnixNtoNeutrinoSyncCtlR(cmd, sync.rawAddress.toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSyncCtlR(cmd.toInt(), sync.rawAddress.toCPointer<ByteVar>(), data.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun syncMutexEvent(sync: MutPtr, event: ConstPtr): CInt =
-    libcUnixNtoNeutrinoSyncMutexEvent(sync.rawAddress.toCPointer<ByteVar>(), event.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSyncMutexEvent(sync.rawAddress.toCPointer<ByteVar>(), event.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun syncMutexEventR(sync: MutPtr, event: ConstPtr): CInt =
-    libcUnixNtoNeutrinoSyncMutexEventR(sync.rawAddress.toCPointer<ByteVar>(), event.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSyncMutexEventR(sync.rawAddress.toCPointer<ByteVar>(), event.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun syncMutexLock(sync: MutPtr): CInt =
-    libcUnixNtoNeutrinoSyncMutexLock(sync.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSyncMutexLock(sync.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun syncMutexLockR(sync: MutPtr): CInt =
-    libcUnixNtoNeutrinoSyncMutexLockR(sync.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSyncMutexLockR(sync.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun syncMutexUnlock(sync: MutPtr): CInt =
-    libcUnixNtoNeutrinoSyncMutexUnlock(sync.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSyncMutexUnlock(sync.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun syncMutexUnlockR(sync: MutPtr): CInt =
-    libcUnixNtoNeutrinoSyncMutexUnlockR(sync.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSyncMutexUnlockR(sync.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun syncMutexRevive(sync: MutPtr): CInt =
-    libcUnixNtoNeutrinoSyncMutexRevive(sync.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSyncMutexRevive(sync.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun syncMutexReviveR(sync: MutPtr): CInt =
-    libcUnixNtoNeutrinoSyncMutexReviveR(sync.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSyncMutexReviveR(sync.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun syncCondvarWait(sync: MutPtr, mutex: MutPtr): CInt =
-    libcUnixNtoNeutrinoSyncCondvarWait(sync.rawAddress.toCPointer<ByteVar>(), mutex.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSyncCondvarWait(sync.rawAddress.toCPointer<ByteVar>(), mutex.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun syncCondvarWaitR(sync: MutPtr, mutex: MutPtr): CInt =
-    libcUnixNtoNeutrinoSyncCondvarWaitR(sync.rawAddress.toCPointer<ByteVar>(), mutex.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSyncCondvarWaitR(sync.rawAddress.toCPointer<ByteVar>(), mutex.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun syncCondvarSignal(sync: MutPtr, all: CInt): CInt =
-    libcUnixNtoNeutrinoSyncCondvarSignal(sync.rawAddress.toCPointer<ByteVar>(), all)
+    libcUnixNtoNeutrinoSyncCondvarSignal(sync.rawAddress.toCPointer<ByteVar>(), all.toInt()).toCInt()
 
 public actual fun syncCondvarSignalR(sync: MutPtr, all: CInt): CInt =
-    libcUnixNtoNeutrinoSyncCondvarSignalR(sync.rawAddress.toCPointer<ByteVar>(), all)
+    libcUnixNtoNeutrinoSyncCondvarSignalR(sync.rawAddress.toCPointer<ByteVar>(), all.toInt()).toCInt()
 
 public actual fun syncSemPost(sync: MutPtr): CInt =
-    libcUnixNtoNeutrinoSyncSemPost(sync.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSyncSemPost(sync.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun syncSemPostR(sync: MutPtr): CInt =
-    libcUnixNtoNeutrinoSyncSemPostR(sync.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoSyncSemPostR(sync.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun syncSemWait(sync: MutPtr, tryto: CInt): CInt =
-    libcUnixNtoNeutrinoSyncSemWait(sync.rawAddress.toCPointer<ByteVar>(), tryto)
+    libcUnixNtoNeutrinoSyncSemWait(sync.rawAddress.toCPointer<ByteVar>(), tryto.toInt()).toCInt()
 
 public actual fun syncSemWaitR(sync: MutPtr, tryto: CInt): CInt =
-    libcUnixNtoNeutrinoSyncSemWaitR(sync.rawAddress.toCPointer<ByteVar>(), tryto)
+    libcUnixNtoNeutrinoSyncSemWaitR(sync.rawAddress.toCPointer<ByteVar>(), tryto.toInt()).toCInt()
 
 public actual fun clockTime(id: ClockidT, new: ConstPtr, old: MutPtr): CInt =
-    libcUnixNtoNeutrinoClockTime(id, new.rawAddress.toCPointer<ByteVar>(), old.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoClockTime(id.toInt(), new.rawAddress.toCPointer<ByteVar>(), old.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun clockTimeR(id: ClockidT, new: ConstPtr, old: MutPtr): CInt =
-    libcUnixNtoNeutrinoClockTimeR(id, new.rawAddress.toCPointer<ByteVar>(), old.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoClockTimeR(id.toInt(), new.rawAddress.toCPointer<ByteVar>(), old.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun clockAdjust(id: ClockidT, new: ConstPtr, old: MutPtr): CInt =
-    libcUnixNtoNeutrinoClockAdjust(id, new.rawAddress.toCPointer<ByteVar>(), old.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoClockAdjust(id.toInt(), new.rawAddress.toCPointer<ByteVar>(), old.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun clockAdjustR(id: ClockidT, new: ConstPtr, old: MutPtr): CInt =
-    libcUnixNtoNeutrinoClockAdjustR(id, new.rawAddress.toCPointer<ByteVar>(), old.rawAddress.toCPointer<ByteVar>())
+    libcUnixNtoNeutrinoClockAdjustR(id.toInt(), new.rawAddress.toCPointer<ByteVar>(), old.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun clockPeriod(id: ClockidT, new: ConstPtr, old: MutPtr, reserved: CInt): CInt =
-    libcUnixNtoNeutrinoClockPeriod(id, new.rawAddress.toCPointer<ByteVar>(), old.rawAddress.toCPointer<ByteVar>(), reserved)
+    libcUnixNtoNeutrinoClockPeriod(id.toInt(), new.rawAddress.toCPointer<ByteVar>(), old.rawAddress.toCPointer<ByteVar>(), reserved.toInt()).toCInt()
 
 public actual fun clockPeriodR(id: ClockidT, new: ConstPtr, old: MutPtr, reserved: CInt): CInt =
-    libcUnixNtoNeutrinoClockPeriodR(id, new.rawAddress.toCPointer<ByteVar>(), old.rawAddress.toCPointer<ByteVar>(), reserved)
+    libcUnixNtoNeutrinoClockPeriodR(id.toInt(), new.rawAddress.toCPointer<ByteVar>(), old.rawAddress.toCPointer<ByteVar>(), reserved.toInt()).toCInt()
 
 public actual fun clockId(pid: PidT, tid: CInt): CInt =
-    libcUnixNtoNeutrinoClockId(pid, tid)
+    libcUnixNtoNeutrinoClockId(pid, tid.toInt()).toCInt()
 
 public actual fun clockIdR(pid: PidT, tid: CInt): CInt =
-    libcUnixNtoNeutrinoClockIdR(pid, tid)
+    libcUnixNtoNeutrinoClockIdR(pid, tid.toInt()).toCInt()
 
 public actual fun interruptMask(intr: CInt, id: CInt): CInt =
-    libcUnixNtoNeutrinoInterruptMask(intr, id)
+    libcUnixNtoNeutrinoInterruptMask(intr.toInt(), id.toInt()).toCInt()
 
 public actual fun interruptUnmask(intr: CInt, id: CInt): CInt =
-    libcUnixNtoNeutrinoInterruptUnmask(intr, id)
+    libcUnixNtoNeutrinoInterruptUnmask(intr.toInt(), id.toInt()).toCInt()

@@ -60,7 +60,7 @@ public open class Kevent internal constructor(
 
     public open fun clone(): Kevent = Kevent(ident, filter, flags, fflags, data, udata)
 
-    override fun toString(): String = "Kevent(ident=$ident, filter=$filter, flags=$flags, fflags=$fflags, data=$data, udata=$udata)"
+    override fun toString(): String = "kevent { ident: $ident, filter: $filter, flags: $flags, fflags: $fflags, data: $data, udata: $udata }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Kevent> =
@@ -69,32 +69,32 @@ public open class Kevent internal constructor(
                     name = "Kevent",
                     fields =
                         listOf(
-                            FieldSpec("ident", 8L, 8L),
+                            FieldSpec("ident", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                             FieldSpec("filter", 2L, 2L),
                             FieldSpec("flags", 2L, 2L),
                             FieldSpec("fflags", 4L, 4L),
-                            FieldSpec("data", 8L, 8L),
+                            FieldSpec("data", PrimitiveLayouts.ISIZE.sizeBytes, PrimitiveLayouts.ISIZE.alignBytes),
                             FieldSpec("udata", 8L, 8L),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     Kevent(
-                        (PrimitiveLayouts.U64).readNative(addr),
-                        (PrimitiveLayouts.I16).readNative(addr + 8L),
-                        (PrimitiveLayouts.U16).readNative(addr + 10L),
-                        (PrimitiveLayouts.U32).readNative(addr + 12L),
-                        (PrimitiveLayouts.I64).readNative(addr + 16L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 24L),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ident")),
+                        (PrimitiveLayouts.C_SHORT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("filter")),
+                        (PrimitiveLayouts.C_USHORT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("flags")),
+                        (PrimitiveLayouts.C_UINT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fflags")),
+                        (PrimitiveLayouts.ISIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("data")),
+                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("udata")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.U64).writeNative(addr, value.ident)
-                    (PrimitiveLayouts.I16).writeNative(addr + 8L, value.filter)
-                    (PrimitiveLayouts.U16).writeNative(addr + 10L, value.flags)
-                    (PrimitiveLayouts.U32).writeNative(addr + 12L, value.fflags)
-                    (PrimitiveLayouts.I64).writeNative(addr + 16L, value.data)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 24L, value.udata)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ident"), value.ident)
+                    (PrimitiveLayouts.C_SHORT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("filter"), value.filter)
+                    (PrimitiveLayouts.C_USHORT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("flags"), value.flags)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fflags"), value.fflags)
+                    (PrimitiveLayouts.ISIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("data"), value.data)
+                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("udata"), value.udata)
                 },
             )
 
@@ -133,7 +133,7 @@ public open class ShmidDs(
 ) {
     public open fun clone(): ShmidDs = ShmidDs(shmPerm, shmSegsz, shmLpid, shmCpid, shmNattch, shmAtime, shmDtime, shmCtime)
 
-    override fun toString(): String = "ShmidDs(shmPerm=$shmPerm, shmSegsz=$shmSegsz, shmLpid=$shmLpid, shmCpid=$shmCpid, shmNattch=$shmNattch, shmAtime=$shmAtime, shmDtime=$shmDtime, shmCtime=$shmCtime)"
+    override fun toString(): String = "shmid_ds { shm_perm: $shmPerm, shm_segsz: $shmSegsz, shm_lpid: $shmLpid, shm_cpid: $shmCpid, shm_nattch: $shmNattch, shm_atime: $shmAtime, shm_dtime: $shmDtime, shm_ctime: $shmCtime }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ShmidDs> =
@@ -143,7 +143,7 @@ public open class ShmidDs(
                     fields =
                         listOf(
                             FieldSpec("shmPerm", IpcPerm.typeLayout().sizeBytes, IpcPerm.typeLayout().alignBytes),
-                            FieldSpec("shmSegsz", 8L, 8L),
+                            FieldSpec("shmSegsz", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                             FieldSpec("shmLpid", 4L, 4L),
                             FieldSpec("shmCpid", 4L, 4L),
                             FieldSpec("shmNattch", 4L, 4L),
@@ -156,10 +156,10 @@ public open class ShmidDs(
                 { addr ->
                     ShmidDs(
                         (IpcPerm.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmPerm")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmSegsz")),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmSegsz")),
                         (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmLpid")),
                         (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmCpid")),
-                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmNattch")),
+                        (PrimitiveLayouts.C_INT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmNattch")),
                         (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmAtime")),
                         (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmDtime")),
                         (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmCtime")),
@@ -167,10 +167,10 @@ public open class ShmidDs(
                 },
                 { addr, value ->
                     (IpcPerm.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmPerm"), value.shmPerm)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmSegsz"), value.shmSegsz)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmSegsz"), value.shmSegsz)
                     (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmLpid"), value.shmLpid)
                     (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmCpid"), value.shmCpid)
-                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmNattch"), value.shmNattch)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmNattch"), value.shmNattch)
                     (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmAtime"), value.shmAtime)
                     (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmDtime"), value.shmDtime)
                     (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmCtime"), value.shmCtime)
@@ -386,44 +386,44 @@ public open class KinfoProc internal constructor(
     /**
      * Thread name.
      */
-    public var kiTdname: UByteArray,
+    public var kiTdname: MutableList<CChar>,
     /**
      * Wchan message.
      */
-    public var kiWmesg: UByteArray,
+    public var kiWmesg: MutableList<CChar>,
     /**
      * Setlogin name.
      */
-    public var kiLogin: UByteArray,
+    public var kiLogin: MutableList<CChar>,
     /**
      * Lock name.
      */
-    public var kiLockname: UByteArray,
+    public var kiLockname: MutableList<CChar>,
     /**
      * Command name.
      */
-    public var kiComm: UByteArray,
+    public var kiComm: MutableList<CChar>,
     /**
      * Emulation name.
      */
-    public var kiEmul: UByteArray,
+    public var kiEmul: MutableList<CChar>,
     /**
      * Login class.
      */
-    public var kiLoginclass: UByteArray,
+    public var kiLoginclass: MutableList<CChar>,
     /**
      * More thread name.
      */
-    public var kiMoretdname: UByteArray,
+    public var kiMoretdname: MutableList<CChar>,
     /**
      * Spare string space.
      */
-    public var kiSparestrings: List<UByteArray>,
+    public var kiSparestrings: List<MutableList<CChar>>,
     // little Note to allow PartialEq
     /**
      * Spare room for growth.
      */
-    public var kiSpareints: IntArray,
+    public var kiSpareints: MutableList<CInt>,
     /**
      * Which cpu we are on.
      */
@@ -477,7 +477,7 @@ public open class KinfoProc internal constructor(
     kiUdataCtorArg: MutPtr,
     kiTdaddrCtorArg: MutPtr,
     kiSpareptrsCtorArg: List<MutPtr>,
-    public var kiSparelongs: LongArray,
+    public var kiSparelongs: MutableList<CLong>,
     /**
      * PS_* flags.
      */
@@ -572,9 +572,9 @@ public open class KinfoProc internal constructor(
     public var kiSpareptrs: List<MutPtr> = kiSpareptrsCtorArg
         internal set
 
-    public open fun clone(): KinfoProc = KinfoProc(kiStructsize, kiLayout, kiArgs, kiPaddr, kiAddr, kiTracep, kiTextvp, kiFd, kiVmspace, kiWchan, kiPid, kiPpid, kiPgid, kiTpgid, kiSid, kiTsid, kiJobc, kiSpareShort1, kiTdev, kiSiglist, kiSigmask, kiSigignore, kiSigcatch, kiUid, kiRuid, kiSvuid, kiRgid, kiSvgid, kiNgroups, kiSpareShort2, kiGroups, kiSize, kiRssize, kiSwrss, kiTsize, kiDsize, kiSsize, kiXstat, kiAcflag, kiPctcpu, kiEstcpu, kiSlptime, kiSwtime, kiCow, kiRuntime, kiStart, kiChildtime, kiFlag, kiKiflag, kiTraceflag, kiStat, kiNice, kiLock, kiRqindex, kiOncpuOld, kiLastcpuOld, kiTdname, kiWmesg, kiLogin, kiLockname, kiComm, kiEmul, kiLoginclass, kiMoretdname, kiSparestrings, kiSpareints, kiOncpu, kiLastcpu, kiTracer, kiFlag2, kiFibnum, kiCrFlags, kiJid, kiNumthreads, kiTid, kiPri, kiRusage, kiRusageCh, kiPcb, kiKstack, kiUdata, kiTdaddr, kiSpareptrs, kiSparelongs, kiSflag, kiTdflags)
+    public open fun clone(): KinfoProc = KinfoProc(kiStructsize, kiLayout, kiArgs, kiPaddr, kiAddr, kiTracep, kiTextvp, kiFd, kiVmspace, kiWchan, kiPid, kiPpid, kiPgid, kiTpgid, kiSid, kiTsid, kiJobc, kiSpareShort1, kiTdev, kiSiglist, kiSigmask, kiSigignore, kiSigcatch, kiUid, kiRuid, kiSvuid, kiRgid, kiSvgid, kiNgroups, kiSpareShort2, kiGroups.copyOf(), kiSize, kiRssize, kiSwrss, kiTsize, kiDsize, kiSsize, kiXstat, kiAcflag, kiPctcpu, kiEstcpu, kiSlptime, kiSwtime, kiCow, kiRuntime, kiStart, kiChildtime, kiFlag, kiKiflag, kiTraceflag, kiStat, kiNice, kiLock, kiRqindex, kiOncpuOld, kiLastcpuOld, kiTdname.toMutableList(), kiWmesg.toMutableList(), kiLogin.toMutableList(), kiLockname.toMutableList(), kiComm.toMutableList(), kiEmul.toMutableList(), kiLoginclass.toMutableList(), kiMoretdname.toMutableList(), kiSparestrings, kiSpareints.toMutableList(), kiOncpu, kiLastcpu, kiTracer, kiFlag2, kiFibnum, kiCrFlags, kiJid, kiNumthreads, kiTid, kiPri, kiRusage, kiRusageCh, kiPcb, kiKstack, kiUdata, kiTdaddr, kiSpareptrs, kiSparelongs.toMutableList(), kiSflag, kiTdflags)
 
-    override fun toString(): String = "KinfoProc(kiStructsize=$kiStructsize, kiLayout=$kiLayout, kiArgs=$kiArgs, kiPaddr=$kiPaddr, kiAddr=$kiAddr, kiTracep=$kiTracep, kiTextvp=$kiTextvp, kiFd=$kiFd, kiVmspace=$kiVmspace, kiWchan=$kiWchan, kiPid=$kiPid, kiPpid=$kiPpid, kiPgid=$kiPgid, kiTpgid=$kiTpgid, kiSid=$kiSid, kiTsid=$kiTsid, kiJobc=$kiJobc, kiSpareShort1=$kiSpareShort1, kiTdev=$kiTdev, kiSiglist=$kiSiglist, kiSigmask=$kiSigmask, kiSigignore=$kiSigignore, kiSigcatch=$kiSigcatch, kiUid=$kiUid, kiRuid=$kiRuid, kiSvuid=$kiSvuid, kiRgid=$kiRgid, kiSvgid=$kiSvgid, kiNgroups=$kiNgroups, kiSpareShort2=$kiSpareShort2, kiGroups=$kiGroups, kiSize=$kiSize, kiRssize=$kiRssize, kiSwrss=$kiSwrss, kiTsize=$kiTsize, kiDsize=$kiDsize, kiSsize=$kiSsize, kiXstat=$kiXstat, kiAcflag=$kiAcflag, kiPctcpu=$kiPctcpu, kiEstcpu=$kiEstcpu, kiSlptime=$kiSlptime, kiSwtime=$kiSwtime, kiCow=$kiCow, kiRuntime=$kiRuntime, kiStart=$kiStart, kiChildtime=$kiChildtime, kiFlag=$kiFlag, kiKiflag=$kiKiflag, kiTraceflag=$kiTraceflag, kiStat=$kiStat, kiNice=$kiNice, kiLock=$kiLock, kiRqindex=$kiRqindex, kiOncpuOld=$kiOncpuOld, kiLastcpuOld=$kiLastcpuOld, kiTdname=$kiTdname, kiWmesg=$kiWmesg, kiLogin=$kiLogin, kiLockname=$kiLockname, kiComm=$kiComm, kiEmul=$kiEmul, kiLoginclass=$kiLoginclass, kiMoretdname=$kiMoretdname, kiSparestrings=$kiSparestrings, kiSpareints=$kiSpareints, kiOncpu=$kiOncpu, kiLastcpu=$kiLastcpu, kiTracer=$kiTracer, kiFlag2=$kiFlag2, kiFibnum=$kiFibnum, kiCrFlags=$kiCrFlags, kiJid=$kiJid, kiNumthreads=$kiNumthreads, kiTid=$kiTid, kiPri=$kiPri, kiRusage=$kiRusage, kiRusageCh=$kiRusageCh, kiPcb=$kiPcb, kiKstack=$kiKstack, kiUdata=$kiUdata, kiTdaddr=$kiTdaddr, kiSpareptrs=$kiSpareptrs, kiSparelongs=$kiSparelongs, kiSflag=$kiSflag, kiTdflags=$kiTdflags)"
+    override fun toString(): String = "kinfo_proc { ki_structsize: $kiStructsize, ki_layout: $kiLayout, ki_args: $kiArgs, ki_paddr: $kiPaddr, ki_addr: $kiAddr, ki_tracep: $kiTracep, ki_textvp: $kiTextvp, ki_fd: $kiFd, ki_vmspace: $kiVmspace, ki_wchan: $kiWchan, ki_pid: $kiPid, ki_ppid: $kiPpid, ki_pgid: $kiPgid, ki_tpgid: $kiTpgid, ki_sid: $kiSid, ki_tsid: $kiTsid, ki_jobc: $kiJobc, ki_spare_short1: $kiSpareShort1, ki_tdev: $kiTdev, ki_siglist: $kiSiglist, ki_sigmask: $kiSigmask, ki_sigignore: $kiSigignore, ki_sigcatch: $kiSigcatch, ki_uid: $kiUid, ki_ruid: $kiRuid, ki_svuid: $kiSvuid, ki_rgid: $kiRgid, ki_svgid: $kiSvgid, ki_ngroups: $kiNgroups, ki_spare_short2: $kiSpareShort2, ki_groups: ${kiGroups.asList()}, ki_size: $kiSize, ki_rssize: $kiRssize, ki_swrss: $kiSwrss, ki_tsize: $kiTsize, ki_dsize: $kiDsize, ki_ssize: $kiSsize, ki_xstat: $kiXstat, ki_acflag: $kiAcflag, ki_pctcpu: $kiPctcpu, ki_estcpu: $kiEstcpu, ki_slptime: $kiSlptime, ki_swtime: $kiSwtime, ki_cow: $kiCow, ki_runtime: $kiRuntime, ki_start: $kiStart, ki_childtime: $kiChildtime, ki_flag: $kiFlag, ki_kiflag: $kiKiflag, ki_traceflag: $kiTraceflag, ki_stat: $kiStat, ki_nice: $kiNice, ki_lock: $kiLock, ki_rqindex: $kiRqindex, ki_oncpu_old: $kiOncpuOld, ki_lastcpu_old: $kiLastcpuOld, ki_tdname: $kiTdname, ki_wmesg: $kiWmesg, ki_login: $kiLogin, ki_lockname: $kiLockname, ki_comm: $kiComm, ki_emul: $kiEmul, ki_loginclass: $kiLoginclass, ki_moretdname: $kiMoretdname, ki_sparestrings: $kiSparestrings, ki_spareints: $kiSpareints, ki_oncpu: $kiOncpu, ki_lastcpu: $kiLastcpu, ki_tracer: $kiTracer, ki_flag2: $kiFlag2, ki_fibnum: $kiFibnum, ki_cr_flags: $kiCrFlags, ki_jid: $kiJid, ki_numthreads: $kiNumthreads, ki_tid: $kiTid, ki_pri: $kiPri, ki_rusage: $kiRusage, ki_rusage_ch: $kiRusageCh, ki_pcb: $kiPcb, ki_kstack: $kiKstack, ki_udata: $kiUdata, ki_tdaddr: $kiTdaddr, ki_spareptrs: $kiSpareptrs, ki_sparelongs: $kiSparelongs, ki_sflag: $kiSflag, ki_tdflags: $kiTdflags }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<KinfoProc> =
@@ -614,12 +614,12 @@ public open class KinfoProc internal constructor(
                             FieldSpec("kiNgroups", 2L, 2L),
                             FieldSpec("kiSpareShort2", 2L, 2L),
                             FieldSpec("kiGroups", ((KI_NGROUPS).toLong() * (PrimitiveLayouts.U32).strideBytes), 4L),
-                            FieldSpec("kiSize", 8L, 8L),
-                            FieldSpec("kiRssize", 8L, 8L),
-                            FieldSpec("kiSwrss", 8L, 8L),
-                            FieldSpec("kiTsize", 8L, 8L),
-                            FieldSpec("kiDsize", 8L, 8L),
-                            FieldSpec("kiSsize", 8L, 8L),
+                            FieldSpec("kiSize", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
+                            FieldSpec("kiRssize", PrimitiveLayouts.ISIZE.sizeBytes, PrimitiveLayouts.ISIZE.alignBytes),
+                            FieldSpec("kiSwrss", PrimitiveLayouts.ISIZE.sizeBytes, PrimitiveLayouts.ISIZE.alignBytes),
+                            FieldSpec("kiTsize", PrimitiveLayouts.ISIZE.sizeBytes, PrimitiveLayouts.ISIZE.alignBytes),
+                            FieldSpec("kiDsize", PrimitiveLayouts.ISIZE.sizeBytes, PrimitiveLayouts.ISIZE.alignBytes),
+                            FieldSpec("kiSsize", PrimitiveLayouts.ISIZE.sizeBytes, PrimitiveLayouts.ISIZE.alignBytes),
                             FieldSpec("kiXstat", 2L, 2L),
                             FieldSpec("kiAcflag", 2L, 2L),
                             FieldSpec("kiPctcpu", 4L, 4L),
@@ -630,8 +630,8 @@ public open class KinfoProc internal constructor(
                             FieldSpec("kiRuntime", 8L, 8L),
                             FieldSpec("kiStart", Timeval.typeLayout().sizeBytes, Timeval.typeLayout().alignBytes),
                             FieldSpec("kiChildtime", Timeval.typeLayout().sizeBytes, Timeval.typeLayout().alignBytes),
-                            FieldSpec("kiFlag", 8L, 8L),
-                            FieldSpec("kiKiflag", 8L, 8L),
+                            FieldSpec("kiFlag", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("kiKiflag", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
                             FieldSpec("kiTraceflag", 4L, 4L),
                             FieldSpec("kiStat", 1L, 1L),
                             FieldSpec("kiNice", 1L, 1L),
@@ -639,16 +639,16 @@ public open class KinfoProc internal constructor(
                             FieldSpec("kiRqindex", 1L, 1L),
                             FieldSpec("kiOncpuOld", 1L, 1L),
                             FieldSpec("kiLastcpuOld", 1L, 1L),
-                            FieldSpec("kiTdname", ((TDNAMLEN + 1).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                            FieldSpec("kiWmesg", ((WMESGLEN + 1).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                            FieldSpec("kiLogin", ((LOGNAMELEN + 1).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                            FieldSpec("kiLockname", ((LOCKNAMELEN + 1).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                            FieldSpec("kiComm", ((COMMLEN + 1).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                            FieldSpec("kiEmul", ((KI_EMULNAMELEN + 1).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                            FieldSpec("kiLoginclass", ((LOGINCLASSLEN + 1).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
-                            FieldSpec("kiMoretdname", ((MAXCOMLEN - TDNAMLEN + 1).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
+                            FieldSpec("kiTdname", ((TDNAMLEN + 1u).toLong() * (PrimitiveLayouts.C_CHAR).strideBytes), 1L),
+                            FieldSpec("kiWmesg", ((WMESGLEN + 1u).toLong() * (PrimitiveLayouts.C_CHAR).strideBytes), 1L),
+                            FieldSpec("kiLogin", ((LOGNAMELEN + 1u).toLong() * (PrimitiveLayouts.C_CHAR).strideBytes), 1L),
+                            FieldSpec("kiLockname", ((LOCKNAMELEN + 1u).toLong() * (PrimitiveLayouts.C_CHAR).strideBytes), 1L),
+                            FieldSpec("kiComm", ((COMMLEN + 1u).toLong() * (PrimitiveLayouts.C_CHAR).strideBytes), 1L),
+                            FieldSpec("kiEmul", ((KI_EMULNAMELEN + 1u).toLong() * (PrimitiveLayouts.C_CHAR).strideBytes), 1L),
+                            FieldSpec("kiLoginclass", ((LOGINCLASSLEN + 1u).toLong() * (PrimitiveLayouts.C_CHAR).strideBytes), 1L),
+                            FieldSpec("kiMoretdname", ((MAXCOMLEN - TDNAMLEN + 1u).toLong() * (PrimitiveLayouts.C_CHAR).strideBytes), 1L),
                             FieldSpec("kiSparestrings", 46L, 1L),
-                            FieldSpec("kiSpareints", ((KI_NSPARE_INT).toLong() * (PrimitiveLayouts.I32).strideBytes), 4L),
+                            FieldSpec("kiSpareints", ((KI_NSPARE_INT).toLong() * (PrimitiveLayouts.C_INT).strideBytes), 4L),
                             FieldSpec("kiOncpu", 4L, 4L),
                             FieldSpec("kiLastcpu", 4L, 4L),
                             FieldSpec("kiTracer", 4L, 4L),
@@ -666,16 +666,16 @@ public open class KinfoProc internal constructor(
                             FieldSpec("kiUdata", 8L, 8L),
                             FieldSpec("kiTdaddr", 8L, 8L),
                             FieldSpec("kiSpareptrs", ((KI_NSPARE_PTR).toLong() * (PrimitiveLayouts.mutPtrLayout(64)).strideBytes), 8L),
-                            FieldSpec("kiSparelongs", ((KI_NSPARE_LONG).toLong() * (PrimitiveLayouts.I64).strideBytes), 8L),
-                            FieldSpec("kiSflag", 8L, 8L),
-                            FieldSpec("kiTdflags", 8L, 8L),
+                            FieldSpec("kiSparelongs", ((KI_NSPARE_LONG).toLong() * (PrimitiveLayouts.C_LONG).strideBytes), PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("kiSflag", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("kiTdflags", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     KinfoProc(
-                        (PrimitiveLayouts.I32).readNative(addr),
-                        (PrimitiveLayouts.I32).readNative(addr + 4L),
+                        (PrimitiveLayouts.C_INT).readNative(addr),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 4L),
                         (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 8L),
                         (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 16L),
                         (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 24L),
@@ -690,8 +690,8 @@ public open class KinfoProc internal constructor(
                         (PrimitiveLayouts.I32).readNative(addr + 84L),
                         (PrimitiveLayouts.I32).readNative(addr + 88L),
                         (PrimitiveLayouts.I32).readNative(addr + 92L),
-                        (PrimitiveLayouts.I16).readNative(addr + 96L),
-                        (PrimitiveLayouts.I16).readNative(addr + 98L),
+                        (PrimitiveLayouts.C_SHORT).readNative(addr + 96L),
+                        (PrimitiveLayouts.C_SHORT).readNative(addr + 98L),
                         (PrimitiveLayouts.U32).readNative(addr + 100L),
                         (SigsetT.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSiglist")),
                         (SigsetT.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSigmask")),
@@ -702,52 +702,52 @@ public open class KinfoProc internal constructor(
                         (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSvuid")),
                         (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiRgid")),
                         (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSvgid")),
-                        (PrimitiveLayouts.I16).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiNgroups")),
-                        (PrimitiveLayouts.I16).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSpareShort2")),
-                        (PrimitiveArrayLayouts.uIntArray(KI_NGROUPS)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiGroups")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSize")),
-                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiRssize")),
-                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSwrss")),
-                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiTsize")),
-                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiDsize")),
-                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSsize")),
-                        (PrimitiveLayouts.U16).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiXstat")),
-                        (PrimitiveLayouts.U16).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiAcflag")),
+                        (PrimitiveLayouts.C_SHORT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiNgroups")),
+                        (PrimitiveLayouts.C_SHORT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSpareShort2")),
+                        (PrimitiveArrayLayouts.uIntArray(KI_NGROUPS.toIndex())).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiGroups")),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSize")),
+                        (PrimitiveLayouts.ISIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiRssize")),
+                        (PrimitiveLayouts.ISIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSwrss")),
+                        (PrimitiveLayouts.ISIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiTsize")),
+                        (PrimitiveLayouts.ISIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiDsize")),
+                        (PrimitiveLayouts.ISIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSsize")),
+                        (PrimitiveLayouts.C_USHORT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiXstat")),
+                        (PrimitiveLayouts.C_USHORT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiAcflag")),
                         (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiPctcpu")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiEstcpu")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSlptime")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSwtime")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiCow")),
+                        (PrimitiveLayouts.C_UINT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiEstcpu")),
+                        (PrimitiveLayouts.C_UINT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSlptime")),
+                        (PrimitiveLayouts.C_UINT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSwtime")),
+                        (PrimitiveLayouts.C_UINT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiCow")),
                         (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiRuntime")),
                         (Timeval.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiStart")),
                         (Timeval.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiChildtime")),
-                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiFlag")),
-                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiKiflag")),
-                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiTraceflag")),
-                        (PrimitiveLayouts.U8).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiStat")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiFlag")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiKiflag")),
+                        (PrimitiveLayouts.C_INT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiTraceflag")),
+                        (PrimitiveLayouts.C_CHAR).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiStat")),
                         (PrimitiveLayouts.I8).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiNice")),
-                        (PrimitiveLayouts.U8).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiLock")),
-                        (PrimitiveLayouts.U8).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiRqindex")),
-                        (PrimitiveLayouts.U8).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiOncpuOld")),
-                        (PrimitiveLayouts.U8).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiLastcpuOld")),
-                        (PrimitiveArrayLayouts.uByteArray(TDNAMLEN + 1)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiTdname")),
-                        (PrimitiveArrayLayouts.uByteArray(WMESGLEN + 1)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiWmesg")),
-                        (PrimitiveArrayLayouts.uByteArray(LOGNAMELEN + 1)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiLogin")),
-                        (PrimitiveArrayLayouts.uByteArray(LOCKNAMELEN + 1)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiLockname")),
-                        (PrimitiveArrayLayouts.uByteArray(COMMLEN + 1)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiComm")),
-                        (PrimitiveArrayLayouts.uByteArray(KI_EMULNAMELEN + 1)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiEmul")),
-                        (PrimitiveArrayLayouts.uByteArray(LOGINCLASSLEN + 1)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiLoginclass")),
-                        (PrimitiveArrayLayouts.uByteArray(MAXCOMLEN - TDNAMLEN + 1)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiMoretdname")),
-                        (fixedListTypeLayout(PrimitiveArrayLayouts.uByteArray(23), 2)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSparestrings")),
-                        (PrimitiveArrayLayouts.intArray(KI_NSPARE_INT)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSpareints")),
-                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiOncpu")),
-                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiLastcpu")),
-                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiTracer")),
-                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiFlag2")),
-                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiFibnum")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiCrFlags")),
-                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiJid")),
-                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiNumthreads")),
+                        (PrimitiveLayouts.C_CHAR).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiLock")),
+                        (PrimitiveLayouts.C_CHAR).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiRqindex")),
+                        (PrimitiveLayouts.C_UCHAR).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiOncpuOld")),
+                        (PrimitiveLayouts.C_UCHAR).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiLastcpuOld")),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, (TDNAMLEN + 1u).toIndex())).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiTdname")).toMutableList(),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, (WMESGLEN + 1u).toIndex())).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiWmesg")).toMutableList(),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, (LOGNAMELEN + 1u).toIndex())).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiLogin")).toMutableList(),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, (LOCKNAMELEN + 1u).toIndex())).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiLockname")).toMutableList(),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, (COMMLEN + 1u).toIndex())).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiComm")).toMutableList(),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, (KI_EMULNAMELEN + 1u).toIndex())).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiEmul")).toMutableList(),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, (LOGINCLASSLEN + 1u).toIndex())).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiLoginclass")).toMutableList(),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, (MAXCOMLEN - TDNAMLEN + 1u).toIndex())).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiMoretdname")).toMutableList(),
+                        (fixedListTypeLayout(fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 23), 2)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSparestrings")).map { it.toMutableList() },
+                        (fixedListTypeLayout(PrimitiveLayouts.C_INT, KI_NSPARE_INT.toIndex())).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSpareints")).toMutableList(),
+                        (PrimitiveLayouts.C_INT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiOncpu")),
+                        (PrimitiveLayouts.C_INT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiLastcpu")),
+                        (PrimitiveLayouts.C_INT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiTracer")),
+                        (PrimitiveLayouts.C_INT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiFlag2")),
+                        (PrimitiveLayouts.C_INT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiFibnum")),
+                        (PrimitiveLayouts.C_UINT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiCrFlags")),
+                        (PrimitiveLayouts.C_INT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiJid")),
+                        (PrimitiveLayouts.C_INT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiNumthreads")),
                         (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiTid")),
                         (Priority.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiPri")),
                         (Rusage.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiRusage")),
@@ -756,15 +756,15 @@ public open class KinfoProc internal constructor(
                         (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiKstack")),
                         (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiUdata")),
                         (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiTdaddr")),
-                        (fixedListTypeLayout(PrimitiveLayouts.mutPtrLayout(64), KI_NSPARE_PTR)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSpareptrs")),
-                        (PrimitiveArrayLayouts.longArray(KI_NSPARE_LONG)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSparelongs")),
-                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSflag")),
-                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiTdflags")),
+                        (fixedListTypeLayout(PrimitiveLayouts.mutPtrLayout(64), KI_NSPARE_PTR.toIndex())).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSpareptrs")),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_LONG, KI_NSPARE_LONG.toIndex())).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSparelongs")).toMutableList(),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSflag")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiTdflags")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.I32).writeNative(addr, value.kiStructsize)
-                    (PrimitiveLayouts.I32).writeNative(addr + 4L, value.kiLayout)
+                    (PrimitiveLayouts.C_INT).writeNative(addr, value.kiStructsize)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 4L, value.kiLayout)
                     (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 8L, value.kiArgs)
                     (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 16L, value.kiPaddr)
                     (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 24L, value.kiAddr)
@@ -779,8 +779,8 @@ public open class KinfoProc internal constructor(
                     (PrimitiveLayouts.I32).writeNative(addr + 84L, value.kiTpgid)
                     (PrimitiveLayouts.I32).writeNative(addr + 88L, value.kiSid)
                     (PrimitiveLayouts.I32).writeNative(addr + 92L, value.kiTsid)
-                    (PrimitiveLayouts.I16).writeNative(addr + 96L, value.kiJobc)
-                    (PrimitiveLayouts.I16).writeNative(addr + 98L, value.kiSpareShort1)
+                    (PrimitiveLayouts.C_SHORT).writeNative(addr + 96L, value.kiJobc)
+                    (PrimitiveLayouts.C_SHORT).writeNative(addr + 98L, value.kiSpareShort1)
                     (PrimitiveLayouts.U32).writeNative(addr + 100L, value.kiTdev)
                     (SigsetT.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSiglist"), value.kiSiglist)
                     (SigsetT.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSigmask"), value.kiSigmask)
@@ -791,52 +791,52 @@ public open class KinfoProc internal constructor(
                     (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSvuid"), value.kiSvuid)
                     (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiRgid"), value.kiRgid)
                     (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSvgid"), value.kiSvgid)
-                    (PrimitiveLayouts.I16).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiNgroups"), value.kiNgroups)
-                    (PrimitiveLayouts.I16).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSpareShort2"), value.kiSpareShort2)
-                    (PrimitiveArrayLayouts.uIntArray(KI_NGROUPS)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiGroups"), value.kiGroups)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSize"), value.kiSize)
-                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiRssize"), value.kiRssize)
-                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSwrss"), value.kiSwrss)
-                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiTsize"), value.kiTsize)
-                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiDsize"), value.kiDsize)
-                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSsize"), value.kiSsize)
-                    (PrimitiveLayouts.U16).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiXstat"), value.kiXstat)
-                    (PrimitiveLayouts.U16).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiAcflag"), value.kiAcflag)
+                    (PrimitiveLayouts.C_SHORT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiNgroups"), value.kiNgroups)
+                    (PrimitiveLayouts.C_SHORT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSpareShort2"), value.kiSpareShort2)
+                    (PrimitiveArrayLayouts.uIntArray(KI_NGROUPS.toIndex())).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiGroups"), value.kiGroups)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSize"), value.kiSize)
+                    (PrimitiveLayouts.ISIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiRssize"), value.kiRssize)
+                    (PrimitiveLayouts.ISIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSwrss"), value.kiSwrss)
+                    (PrimitiveLayouts.ISIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiTsize"), value.kiTsize)
+                    (PrimitiveLayouts.ISIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiDsize"), value.kiDsize)
+                    (PrimitiveLayouts.ISIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSsize"), value.kiSsize)
+                    (PrimitiveLayouts.C_USHORT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiXstat"), value.kiXstat)
+                    (PrimitiveLayouts.C_USHORT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiAcflag"), value.kiAcflag)
                     (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiPctcpu"), value.kiPctcpu)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiEstcpu"), value.kiEstcpu)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSlptime"), value.kiSlptime)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSwtime"), value.kiSwtime)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiCow"), value.kiCow)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiEstcpu"), value.kiEstcpu)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSlptime"), value.kiSlptime)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSwtime"), value.kiSwtime)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiCow"), value.kiCow)
                     (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiRuntime"), value.kiRuntime)
                     (Timeval.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiStart"), value.kiStart)
                     (Timeval.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiChildtime"), value.kiChildtime)
-                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiFlag"), value.kiFlag)
-                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiKiflag"), value.kiKiflag)
-                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiTraceflag"), value.kiTraceflag)
-                    (PrimitiveLayouts.U8).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiStat"), value.kiStat)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiFlag"), value.kiFlag)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiKiflag"), value.kiKiflag)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiTraceflag"), value.kiTraceflag)
+                    (PrimitiveLayouts.C_CHAR).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiStat"), value.kiStat)
                     (PrimitiveLayouts.I8).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiNice"), value.kiNice)
-                    (PrimitiveLayouts.U8).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiLock"), value.kiLock)
-                    (PrimitiveLayouts.U8).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiRqindex"), value.kiRqindex)
-                    (PrimitiveLayouts.U8).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiOncpuOld"), value.kiOncpuOld)
-                    (PrimitiveLayouts.U8).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiLastcpuOld"), value.kiLastcpuOld)
-                    (PrimitiveArrayLayouts.uByteArray(TDNAMLEN + 1)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiTdname"), value.kiTdname)
-                    (PrimitiveArrayLayouts.uByteArray(WMESGLEN + 1)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiWmesg"), value.kiWmesg)
-                    (PrimitiveArrayLayouts.uByteArray(LOGNAMELEN + 1)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiLogin"), value.kiLogin)
-                    (PrimitiveArrayLayouts.uByteArray(LOCKNAMELEN + 1)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiLockname"), value.kiLockname)
-                    (PrimitiveArrayLayouts.uByteArray(COMMLEN + 1)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiComm"), value.kiComm)
-                    (PrimitiveArrayLayouts.uByteArray(KI_EMULNAMELEN + 1)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiEmul"), value.kiEmul)
-                    (PrimitiveArrayLayouts.uByteArray(LOGINCLASSLEN + 1)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiLoginclass"), value.kiLoginclass)
-                    (PrimitiveArrayLayouts.uByteArray(MAXCOMLEN - TDNAMLEN + 1)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiMoretdname"), value.kiMoretdname)
-                    (fixedListTypeLayout(PrimitiveArrayLayouts.uByteArray(23), 2)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSparestrings"), value.kiSparestrings)
-                    (PrimitiveArrayLayouts.intArray(KI_NSPARE_INT)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSpareints"), value.kiSpareints)
-                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiOncpu"), value.kiOncpu)
-                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiLastcpu"), value.kiLastcpu)
-                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiTracer"), value.kiTracer)
-                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiFlag2"), value.kiFlag2)
-                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiFibnum"), value.kiFibnum)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiCrFlags"), value.kiCrFlags)
-                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiJid"), value.kiJid)
-                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiNumthreads"), value.kiNumthreads)
+                    (PrimitiveLayouts.C_CHAR).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiLock"), value.kiLock)
+                    (PrimitiveLayouts.C_CHAR).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiRqindex"), value.kiRqindex)
+                    (PrimitiveLayouts.C_UCHAR).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiOncpuOld"), value.kiOncpuOld)
+                    (PrimitiveLayouts.C_UCHAR).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiLastcpuOld"), value.kiLastcpuOld)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, (TDNAMLEN + 1u).toIndex())).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiTdname"), value.kiTdname)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, (WMESGLEN + 1u).toIndex())).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiWmesg"), value.kiWmesg)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, (LOGNAMELEN + 1u).toIndex())).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiLogin"), value.kiLogin)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, (LOCKNAMELEN + 1u).toIndex())).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiLockname"), value.kiLockname)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, (COMMLEN + 1u).toIndex())).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiComm"), value.kiComm)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, (KI_EMULNAMELEN + 1u).toIndex())).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiEmul"), value.kiEmul)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, (LOGINCLASSLEN + 1u).toIndex())).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiLoginclass"), value.kiLoginclass)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, (MAXCOMLEN - TDNAMLEN + 1u).toIndex())).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiMoretdname"), value.kiMoretdname)
+                    (fixedListTypeLayout(fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 23), 2)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSparestrings"), value.kiSparestrings)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_INT, KI_NSPARE_INT.toIndex())).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSpareints"), value.kiSpareints)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiOncpu"), value.kiOncpu)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiLastcpu"), value.kiLastcpu)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiTracer"), value.kiTracer)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiFlag2"), value.kiFlag2)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiFibnum"), value.kiFibnum)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiCrFlags"), value.kiCrFlags)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiJid"), value.kiJid)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiNumthreads"), value.kiNumthreads)
                     (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiTid"), value.kiTid)
                     (Priority.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiPri"), value.kiPri)
                     (Rusage.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiRusage"), value.kiRusage)
@@ -845,10 +845,10 @@ public open class KinfoProc internal constructor(
                     (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiKstack"), value.kiKstack)
                     (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiUdata"), value.kiUdata)
                     (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiTdaddr"), value.kiTdaddr)
-                    (fixedListTypeLayout(PrimitiveLayouts.mutPtrLayout(64), KI_NSPARE_PTR)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSpareptrs"), value.kiSpareptrs)
-                    (PrimitiveArrayLayouts.longArray(KI_NSPARE_LONG)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSparelongs"), value.kiSparelongs)
-                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSflag"), value.kiSflag)
-                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiTdflags"), value.kiTdflags)
+                    (fixedListTypeLayout(PrimitiveLayouts.mutPtrLayout(64), KI_NSPARE_PTR.toIndex())).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSpareptrs"), value.kiSpareptrs)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_LONG, KI_NSPARE_LONG.toIndex())).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSparelongs"), value.kiSparelongs)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiSflag"), value.kiSflag)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("kiTdflags"), value.kiTdflags)
                 },
             )
 
@@ -911,16 +911,16 @@ public open class KinfoProc internal constructor(
             kiRqindex: CChar,
             kiOncpuOld: CUchar,
             kiLastcpuOld: CUchar,
-            kiTdname: UByteArray,
-            kiWmesg: UByteArray,
-            kiLogin: UByteArray,
-            kiLockname: UByteArray,
-            kiComm: UByteArray,
-            kiEmul: UByteArray,
-            kiLoginclass: UByteArray,
-            kiMoretdname: UByteArray,
-            kiSparestrings: List<UByteArray>,
-            kiSpareints: IntArray,
+            kiTdname: MutableList<CChar>,
+            kiWmesg: MutableList<CChar>,
+            kiLogin: MutableList<CChar>,
+            kiLockname: MutableList<CChar>,
+            kiComm: MutableList<CChar>,
+            kiEmul: MutableList<CChar>,
+            kiLoginclass: MutableList<CChar>,
+            kiMoretdname: MutableList<CChar>,
+            kiSparestrings: List<MutableList<CChar>>,
+            kiSpareints: MutableList<CInt>,
             kiOncpu: CInt,
             kiLastcpu: CInt,
             kiTracer: CInt,
@@ -938,7 +938,7 @@ public open class KinfoProc internal constructor(
             kiUdata: MutPtr,
             kiTdaddr: MutPtr,
             kiSpareptrs: List<MutPtr>,
-            kiSparelongs: LongArray,
+            kiSparelongs: MutableList<CLong>,
             kiSflag: CLong,
             kiTdflags: CLong,
         ): KinfoProc =
@@ -1039,11 +1039,11 @@ public open class Dirent(
     public var dType: UByte,
     // Type of `dNamlen` changed from `char` to `UShort` in FreeBSD 12:
     public var dNamlen: UByte,
-    public var dName: UByteArray,
+    public var dName: MutableList<CChar>,
 ) {
-    public open fun clone(): Dirent = Dirent(dFileno, dReclen, dType, dNamlen, dName)
+    public open fun clone(): Dirent = Dirent(dFileno, dReclen, dType, dNamlen, dName.toMutableList())
 
-    override fun toString(): String = "Dirent(dFileno=$dFileno, dReclen=$dReclen, dType=$dType, dNamlen=$dNamlen, dName=$dName)"
+    override fun toString(): String = "dirent { d_fileno: $dFileno, d_reclen: $dReclen, d_type: $dType, d_namlen: $dNamlen, d_name: $dName }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Dirent> =
@@ -1066,7 +1066,7 @@ public open class Dirent(
                         (PrimitiveLayouts.U16).readNative(addr + 4L),
                         (PrimitiveLayouts.U8).readNative(addr + 6L),
                         (PrimitiveLayouts.U8).readNative(addr + 7L),
-                        (PrimitiveArrayLayouts.uByteArray(256)).readNative(addr + 8L),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 256)).readNative(addr + 8L).toMutableList(),
                     )
                 },
                 { addr, value ->
@@ -1074,7 +1074,7 @@ public open class Dirent(
                     (PrimitiveLayouts.U16).writeNative(addr + 4L, value.dReclen)
                     (PrimitiveLayouts.U8).writeNative(addr + 6L, value.dType)
                     (PrimitiveLayouts.U8).writeNative(addr + 7L, value.dNamlen)
-                    (PrimitiveArrayLayouts.uByteArray(256)).writeNative(addr + 8L, value.dName)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 256)).writeNative(addr + 8L, value.dName)
                 },
             )
 
@@ -1101,16 +1101,16 @@ public open class Statfs(
     public var fNamemax: UInt,
     public var fOwner: UidT,
     public var fFsid: FsidT,
-    public var fCharspare: UByteArray,
-    public var fFstypename: UByteArray,
+    public var fCharspare: MutableList<CChar>,
+    public var fFstypename: MutableList<CChar>,
     // Array length changed from 88 to 1024 in FreeBSD 12:
-    public var fMntfromname: UByteArray,
+    public var fMntfromname: MutableList<CChar>,
     // Array length changed from 88 to 1024 in FreeBSD 12:
-    public var fMntonname: UByteArray,
+    public var fMntonname: MutableList<CChar>,
 ) {
-    public open fun clone(): Statfs = Statfs(fVersion, fType, fFlags, fBsize, fIosize, fBlocks, fBfree, fBavail, fFiles, fFfree, fSyncwrites, fAsyncwrites, fSyncreads, fAsyncreads, fSpare, fNamemax, fOwner, fFsid, fCharspare, fFstypename, fMntfromname, fMntonname)
+    public open fun clone(): Statfs = Statfs(fVersion, fType, fFlags, fBsize, fIosize, fBlocks, fBfree, fBavail, fFiles, fFfree, fSyncwrites, fAsyncwrites, fSyncreads, fAsyncreads, fSpare.copyOf(), fNamemax, fOwner, fFsid, fCharspare.toMutableList(), fFstypename.toMutableList(), fMntfromname.toMutableList(), fMntonname.toMutableList())
 
-    override fun toString(): String = "Statfs(fVersion=$fVersion, fType=$fType, fFlags=$fFlags, fBsize=$fBsize, fIosize=$fIosize, fBlocks=$fBlocks, fBfree=$fBfree, fBavail=$fBavail, fFiles=$fFiles, fFfree=$fFfree, fSyncwrites=$fSyncwrites, fAsyncwrites=$fAsyncwrites, fSyncreads=$fSyncreads, fAsyncreads=$fAsyncreads, fSpare=$fSpare, fNamemax=$fNamemax, fOwner=$fOwner, fFsid=$fFsid, fCharspare=$fCharspare, fFstypename=$fFstypename, fMntfromname=$fMntfromname, fMntonname=$fMntonname)"
+    override fun toString(): String = "statfs { f_version: $fVersion, f_type: $fType, f_flags: $fFlags, f_bsize: $fBsize, f_iosize: $fIosize, f_blocks: $fBlocks, f_bfree: $fBfree, f_bavail: $fBavail, f_files: $fFiles, f_ffree: $fFfree, f_syncwrites: $fSyncwrites, f_asyncwrites: $fAsyncwrites, f_syncreads: $fSyncreads, f_asyncreads: $fAsyncreads, f_spare: ${fSpare.asList()}, f_namemax: $fNamemax, f_owner: $fOwner, f_fsid: $fFsid, f_charspare: $fCharspare, f_fstypename: $fFstypename, f_mntfromname: $fMntfromname, f_mntonname: $fMntonname }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Statfs> =
@@ -1164,10 +1164,10 @@ public open class Statfs(
                         (PrimitiveLayouts.U32).readNative(addr + 184L),
                         (PrimitiveLayouts.U32).readNative(addr + 188L),
                         (FsidT.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFsid")),
-                        (PrimitiveArrayLayouts.uByteArray(80)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fCharspare")),
-                        (PrimitiveArrayLayouts.uByteArray(16)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFstypename")),
-                        (PrimitiveArrayLayouts.uByteArray(88)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fMntfromname")),
-                        (PrimitiveArrayLayouts.uByteArray(88)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fMntonname")),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 80)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fCharspare")).toMutableList(),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 16)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFstypename")).toMutableList(),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 88)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fMntfromname")).toMutableList(),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 88)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fMntonname")).toMutableList(),
                     )
                 },
                 { addr, value ->
@@ -1189,10 +1189,10 @@ public open class Statfs(
                     (PrimitiveLayouts.U32).writeNative(addr + 184L, value.fNamemax)
                     (PrimitiveLayouts.U32).writeNative(addr + 188L, value.fOwner)
                     (FsidT.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFsid"), value.fFsid)
-                    (PrimitiveArrayLayouts.uByteArray(80)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fCharspare"), value.fCharspare)
-                    (PrimitiveArrayLayouts.uByteArray(16)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFstypename"), value.fFstypename)
-                    (PrimitiveArrayLayouts.uByteArray(88)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fMntfromname"), value.fMntfromname)
-                    (PrimitiveArrayLayouts.uByteArray(88)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fMntonname"), value.fMntonname)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 80)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fCharspare"), value.fCharspare)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 16)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFstypename"), value.fFstypename)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 88)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fMntfromname"), value.fMntfromname)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 88)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fMntonname"), value.fMntonname)
                 },
             )
 
@@ -1208,14 +1208,14 @@ public open class Vnstat internal constructor(
     public var vnFsid: UInt,
     public var vnType: CInt,
     public var vnMode: UShort,
-    public var vnDevname: UByteArray,
+    public var vnDevname: MutableList<CChar>,
 ) {
     public var vnMntdir: MutPtr = vnMntdirCtorArg
         internal set
 
-    public open fun clone(): Vnstat = Vnstat(vnFileid, vnSize, vnMntdir, vnDev, vnFsid, vnType, vnMode, vnDevname)
+    public open fun clone(): Vnstat = Vnstat(vnFileid, vnSize, vnMntdir, vnDev, vnFsid, vnType, vnMode, vnDevname.toMutableList())
 
-    override fun toString(): String = "Vnstat(vnFileid=$vnFileid, vnSize=$vnSize, vnMntdir=$vnMntdir, vnDev=$vnDev, vnFsid=$vnFsid, vnType=$vnType, vnMode=$vnMode, vnDevname=$vnDevname)"
+    override fun toString(): String = "vnstat { vn_fileid: $vnFileid, vn_size: $vnSize, vn_mntdir: $vnMntdir, vn_dev: $vnDev, vn_fsid: $vnFsid, vn_type: $vnType, vn_mode: $vnMode, vn_devname: $vnDevname }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Vnstat> =
@@ -1231,7 +1231,7 @@ public open class Vnstat internal constructor(
                             FieldSpec("vnFsid", 4L, 4L),
                             FieldSpec("vnType", 4L, 4L),
                             FieldSpec("vnMode", 2L, 2L),
-                            FieldSpec("vnDevname", ((SPECNAMELEN + 1).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
+                            FieldSpec("vnDevname", ((SPECNAMELEN.toUsize() + 1u).toLong() * (PrimitiveLayouts.C_CHAR).strideBytes), 1L),
                         ),
                     repr = ReprKind.C,
                 ),
@@ -1242,9 +1242,9 @@ public open class Vnstat internal constructor(
                         (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 16L),
                         (PrimitiveLayouts.U32).readNative(addr + 24L),
                         (PrimitiveLayouts.U32).readNative(addr + 28L),
-                        (PrimitiveLayouts.I32).readNative(addr + 32L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 32L),
                         (PrimitiveLayouts.U16).readNative(addr + 36L),
-                        (PrimitiveArrayLayouts.uByteArray(SPECNAMELEN + 1)).readNative(addr + 38L),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, (SPECNAMELEN.toUsize() + 1u).toIndex())).readNative(addr + 38L).toMutableList(),
                     )
                 },
                 { addr, value ->
@@ -1253,9 +1253,9 @@ public open class Vnstat internal constructor(
                     (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 16L, value.vnMntdir)
                     (PrimitiveLayouts.U32).writeNative(addr + 24L, value.vnDev)
                     (PrimitiveLayouts.U32).writeNative(addr + 28L, value.vnFsid)
-                    (PrimitiveLayouts.I32).writeNative(addr + 32L, value.vnType)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 32L, value.vnType)
                     (PrimitiveLayouts.U16).writeNative(addr + 36L, value.vnMode)
-                    (PrimitiveArrayLayouts.uByteArray(SPECNAMELEN + 1)).writeNative(addr + 38L, value.vnDevname)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, (SPECNAMELEN.toUsize() + 1u).toIndex())).writeNative(addr + 38L, value.vnDevname)
                 },
             )
 
@@ -1269,7 +1269,7 @@ public open class Vnstat internal constructor(
             vnFsid: UInt,
             vnType: CInt,
             vnMode: UShort,
-            vnDevname: UByteArray,
+            vnDevname: MutableList<CChar>,
         ): Vnstat =
             Vnstat(
                 vnFileid = vnFileid,

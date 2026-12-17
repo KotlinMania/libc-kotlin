@@ -10,8 +10,8 @@ extern "C" {
 #endif
 
 typedef struct km_c_Rlimit64 {
-    uint64_t rlimCur;
-    uint64_t rlimMax;
+    unsigned long long rlimCur;
+    unsigned long long rlimMax;
 } km_c_Rlimit64_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_Rlimit64_t) == 16, "km_c_Rlimit64_t size mismatch");

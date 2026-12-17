@@ -3,6 +3,7 @@ package io.github.kotlinmania.libc.new.netbsd.sys.time
 
 import io.github.kotlinmania.libc.new.qurt.ClockidT
 import io.github.kotlinmania.libc.new.qurt.Timespec
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.mem.FieldSpec
 import io.github.kotlinmania.rustlang.core.mem.ReprKind
 import io.github.kotlinmania.rustlang.core.mem.StructLayout
@@ -18,7 +19,7 @@ public open class Itimerspec(
 ) {
     public open fun clone(): Itimerspec = Itimerspec(itInterval, itValue)
 
-    override fun toString(): String = "Itimerspec(itInterval=$itInterval, itValue=$itValue)"
+    override fun toString(): String = "itimerspec { it_interval: $itInterval, it_value: $itValue }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Itimerspec> =
@@ -48,6 +49,6 @@ public open class Itimerspec(
     }
 }
 
-public val CLOCK_THREAD_CPUTIME_ID: ClockidT = 0x20000000
+public val CLOCK_THREAD_CPUTIME_ID: ClockidT = 0x20000000.toCInt()
 
-public val CLOCK_PROCESS_CPUTIME_ID: ClockidT = 0x40000000
+public val CLOCK_PROCESS_CPUTIME_ID: ClockidT = 0x40000000.toCInt()

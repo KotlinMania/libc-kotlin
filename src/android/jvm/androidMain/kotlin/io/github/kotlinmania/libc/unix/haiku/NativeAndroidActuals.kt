@@ -9,9 +9,14 @@ import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCDouble
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
 
 private object UnixHaikuNativeJniBridge {
     init {
@@ -397,7 +402,7 @@ private object UnixHaikuNativeJniBridge {
     external fun libcUnixHaikuNativeGetCpuid(info: Long, eaxRegister: Int, cpuNum: Int): Int
 }
 
-public actual fun createArea(name: ConstPtr, startAddress: MutPtr, addressSpec: UInt, size: ULong, lock: UInt, protection: UInt): AreaId =
+public actual fun createArea(name: ConstPtr, startAddress: MutPtr, addressSpec: UInt, size: Usize, lock: UInt, protection: UInt): AreaId =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeCreateArea(name.rawAddress, startAddress.rawAddress, addressSpec.toInt(), size.toLong(), lock.toInt(), protection.toInt())
 
 public actual fun cloneArea(name: ConstPtr, destAddress: MutPtr, addressSpec: UInt, protection: UInt, source: AreaId): AreaId =
@@ -412,16 +417,16 @@ public actual fun areaFor(address: MutPtr): AreaId =
 public actual fun deleteArea(id: AreaId): StatusT =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeDeleteArea(id)
 
-public actual fun resizeArea(id: AreaId, newSize: ULong): StatusT =
+public actual fun resizeArea(id: AreaId, newSize: Usize): StatusT =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeResizeArea(id, newSize.toLong())
 
 public actual fun setAreaProtection(id: AreaId, newProtection: UInt): StatusT =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeSetAreaProtection(id, newProtection.toInt())
 
-public actual fun externGetAreaInfo(id: AreaId, areaInfo: MutPtr, size: ULong): StatusT =
+public actual fun externGetAreaInfo(id: AreaId, areaInfo: MutPtr, size: Usize): StatusT =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeExternGetAreaInfo(id, areaInfo.rawAddress, size.toLong())
 
-public actual fun externGetNextAreaInfo(team: TeamId, cookie: MutPtr, areaInfo: MutPtr, size: ULong): StatusT =
+public actual fun externGetNextAreaInfo(team: TeamId, cookie: MutPtr, areaInfo: MutPtr, size: Usize): StatusT =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeExternGetNextAreaInfo(team, cookie.rawAddress, areaInfo.rawAddress, size.toLong())
 
 public actual fun createPort(capacity: Int, name: ConstPtr): PortId =
@@ -431,10 +436,10 @@ public actual fun findPort(name: ConstPtr): PortId =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeFindPort(name.rawAddress)
 
 public actual fun readPort(port: PortId, code: MutPtr, buffer: MutPtr, bufferSize: SizeT): SsizeT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeReadPort(port, code.rawAddress, buffer.rawAddress, bufferSize.toLong())
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeReadPort(port, code.rawAddress, buffer.rawAddress, bufferSize.toLong()).toIsize()
 
 public actual fun readPortEtc(port: PortId, code: MutPtr, buffer: MutPtr, bufferSize: SizeT, flags: UInt, timeout: BigtimeT): SsizeT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeReadPortEtc(port, code.rawAddress, buffer.rawAddress, bufferSize.toLong(), flags.toInt(), timeout)
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeReadPortEtc(port, code.rawAddress, buffer.rawAddress, bufferSize.toLong(), flags.toInt(), timeout).toIsize()
 
 public actual fun writePort(port: PortId, code: Int, buffer: ConstPtr, bufferSize: SizeT): StatusT =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeWritePort(port, code, buffer.rawAddress, bufferSize.toLong())
@@ -449,13 +454,13 @@ public actual fun deletePort(port: PortId): StatusT =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeDeletePort(port)
 
 public actual fun portBufferSize(port: PortId): SsizeT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativePortBufferSize(port)
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativePortBufferSize(port).toIsize()
 
 public actual fun portBufferSizeEtc(port: PortId, flags: UInt, timeout: BigtimeT): SsizeT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativePortBufferSizeEtc(port, flags.toInt(), timeout)
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativePortBufferSizeEtc(port, flags.toInt(), timeout).toIsize()
 
 public actual fun portCount(port: PortId): SsizeT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativePortCount(port)
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativePortCount(port).toIsize()
 
 public actual fun setPortOwner(port: PortId, team: TeamId): StatusT =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeSetPortOwner(port, team)
@@ -570,10 +575,10 @@ public actual fun snooze(amount: BigtimeT): StatusT =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeSnooze(amount)
 
 public actual fun snoozeEtc(amount: BigtimeT, timeBase: CInt, flags: UInt): StatusT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeSnoozeEtc(amount, timeBase, flags.toInt())
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeSnoozeEtc(amount, timeBase.toInt(), flags.toInt())
 
 public actual fun snoozeUntil(time: BigtimeT, timeBase: CInt): StatusT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeSnoozeUntil(time, timeBase)
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeSnoozeUntil(time, timeBase.toInt())
 
 public actual fun externGetThreadInfo(id: ThreadId, info: MutPtr, size: SizeT): StatusT =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeExternGetThreadInfo(id, info.rawAddress, size.toLong())
@@ -588,7 +593,7 @@ public actual fun externGetTeamUsageInfo(team: TeamId, who: Int, info: MutPtr, s
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeExternGetTeamUsageInfo(team, who, info.rawAddress, size.toLong())
 
 public actual fun realTimeClock(): CUlong =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeRealTimeClock().toULong()
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeRealTimeClock().toCUlong()
 
 public actual fun setRealTimeClock(secsSinceJan1st1970: CUlong) {
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeSetRealTimeClock(secsSinceJan1st1970.toLong())
@@ -611,7 +616,7 @@ public actual fun debugger(message: ConstPtr) {
 }
 
 public actual fun disableDebugger(state: CInt): CInt =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeDisableDebugger(state)
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeDisableDebugger(state.toInt()).toCInt()
 
 public actual fun getSystemInfo(info: MutPtr): StatusT =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeGetSystemInfo(info.rawAddress)
@@ -626,41 +631,41 @@ public actual fun isComputerOn(): Int =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeIsComputerOn()
 
 public actual fun isComputerOnFire(): CDouble =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeIsComputerOnFire()
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeIsComputerOnFire().toCDouble()
 
 public actual fun sendSignal(threadID: ThreadId, signal: CUint): CInt =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeSendSignal(threadID, signal.toInt())
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeSendSignal(threadID, signal.toInt()).toCInt()
 
 public actual fun setSignalStack(base: MutPtr, size: SizeT) {
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeSetSignalStack(base.rawAddress, size.toLong())
 }
 
 public actual fun waitForObjects(infos: MutPtr, numInfos: CInt): SsizeT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeWaitForObjects(infos.rawAddress, numInfos)
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeWaitForObjects(infos.rawAddress, numInfos.toInt()).toIsize()
 
 public actual fun waitForObjectsEtc(infos: MutPtr, numInfos: CInt, flags: UInt, timeout: BigtimeT): SsizeT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeWaitForObjectsEtc(infos.rawAddress, numInfos, flags.toInt(), timeout)
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeWaitForObjectsEtc(infos.rawAddress, numInfos.toInt(), flags.toInt(), timeout).toIsize()
 
 public actual fun fsReadAttr(fd: CInt, attribute: ConstPtr, type: UInt, pos: OffT, buffer: MutPtr, readBytes: SizeT): SsizeT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsReadAttr(fd, attribute.rawAddress, type.toInt(), pos, buffer.rawAddress, readBytes.toLong())
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsReadAttr(fd.toInt(), attribute.rawAddress, type.toInt(), pos, buffer.rawAddress, readBytes.toLong()).toIsize()
 
 public actual fun fsWriteAttr(fd: CInt, attribute: ConstPtr, type: UInt, pos: OffT, buffer: ConstPtr, writeBytes: SizeT): SsizeT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsWriteAttr(fd, attribute.rawAddress, type.toInt(), pos, buffer.rawAddress, writeBytes.toLong())
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsWriteAttr(fd.toInt(), attribute.rawAddress, type.toInt(), pos, buffer.rawAddress, writeBytes.toLong()).toIsize()
 
 public actual fun fsRemoveAttr(fd: CInt, attribute: ConstPtr): CInt =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsRemoveAttr(fd, attribute.rawAddress)
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsRemoveAttr(fd.toInt(), attribute.rawAddress).toCInt()
 
 public actual fun fsStatAttr(fd: CInt, attribute: ConstPtr, attrInfo: MutPtr): CInt =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsStatAttr(fd, attribute.rawAddress, attrInfo.rawAddress)
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsStatAttr(fd.toInt(), attribute.rawAddress, attrInfo.rawAddress).toCInt()
 
 public actual fun fsOpenAttr(path: ConstPtr, attribute: ConstPtr, type: UInt, openMode: CInt): CInt =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsOpenAttr(path.rawAddress, attribute.rawAddress, type.toInt(), openMode)
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsOpenAttr(path.rawAddress, attribute.rawAddress, type.toInt(), openMode.toInt()).toCInt()
 
 public actual fun fsFopenAttr(fd: CInt, attribute: ConstPtr, type: UInt, openMode: CInt): CInt =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsFopenAttr(fd, attribute.rawAddress, type.toInt(), openMode)
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsFopenAttr(fd.toInt(), attribute.rawAddress, type.toInt(), openMode.toInt()).toCInt()
 
 public actual fun fsCloseAttr(fd: CInt): CInt =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsCloseAttr(fd)
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsCloseAttr(fd.toInt()).toCInt()
 
 public actual fun fsOpenAttrDir(path: ConstPtr): MutPtr =
     MutPtr(UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsOpenAttrDir(path.rawAddress))
@@ -669,10 +674,10 @@ public actual fun fsLopenAttrDir(path: ConstPtr): MutPtr =
     MutPtr(UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsLopenAttrDir(path.rawAddress))
 
 public actual fun fsFopenAttrDir(fd: CInt): MutPtr =
-    MutPtr(UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsFopenAttrDir(fd))
+    MutPtr(UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsFopenAttrDir(fd.toInt()))
 
 public actual fun fsCloseAttrDir(dir: MutPtr): CInt =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsCloseAttrDir(dir.rawAddress)
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsCloseAttrDir(dir.rawAddress).toCInt()
 
 public actual fun fsReadAttrDir(dir: MutPtr): MutPtr =
     MutPtr(UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsReadAttrDir(dir.rawAddress))
@@ -682,19 +687,19 @@ public actual fun fsRewindAttrDir(dir: MutPtr) {
 }
 
 public actual fun fsCreateIndex(device: DevT, name: ConstPtr, type: UInt, flags: UInt): CInt =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsCreateIndex(device, name.rawAddress, type.toInt(), flags.toInt())
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsCreateIndex(device, name.rawAddress, type.toInt(), flags.toInt()).toCInt()
 
 public actual fun fsRemoveIndex(device: DevT, name: ConstPtr): CInt =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsRemoveIndex(device, name.rawAddress)
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsRemoveIndex(device, name.rawAddress).toCInt()
 
 public actual fun fsStatIndex(device: DevT, name: ConstPtr, indexInfo: MutPtr): CInt =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsStatIndex(device, name.rawAddress, indexInfo.rawAddress)
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsStatIndex(device, name.rawAddress, indexInfo.rawAddress).toCInt()
 
 public actual fun fsOpenIndexDir(device: DevT): MutPtr =
     MutPtr(UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsOpenIndexDir(device))
 
 public actual fun fsCloseIndexDir(indexDirectory: MutPtr): CInt =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsCloseIndexDir(indexDirectory.rawAddress)
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsCloseIndexDir(indexDirectory.rawAddress).toCInt()
 
 public actual fun fsReadIndexDir(indexDirectory: MutPtr): MutPtr =
     MutPtr(UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsReadIndexDir(indexDirectory.rawAddress))
@@ -710,7 +715,7 @@ public actual fun nextDev(pos: MutPtr): DevT =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeNextDev(pos.rawAddress)
 
 public actual fun fsStatDev(dev: DevT, info: MutPtr): CInt =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsStatDev(dev, info.rawAddress)
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsStatDev(dev, info.rawAddress).toCInt()
 
 public actual fun fsOpenQuery(device: DevT, query: ConstPtr, flags: UInt): MutPtr =
     MutPtr(UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsOpenQuery(device, query.rawAddress, flags.toInt()))
@@ -719,7 +724,7 @@ public actual fun fsOpenLiveQuery(device: DevT, query: ConstPtr, flags: UInt, po
     MutPtr(UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsOpenLiveQuery(device, query.rawAddress, flags.toInt(), port, token))
 
 public actual fun fsCloseQuery(d: MutPtr): CInt =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsCloseQuery(d.rawAddress)
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsCloseQuery(d.rawAddress).toCInt()
 
 public actual fun fsReadQuery(d: MutPtr): MutPtr =
     MutPtr(UnixHaikuNativeJniBridge.libcUnixHaikuNativeFsReadQuery(d.rawAddress))
@@ -758,26 +763,26 @@ public actual fun externGetImageInfo(image: ImageId, info: MutPtr, size: SizeT):
 public actual fun externGetNextImageInfo(team: TeamId, cookie: MutPtr, info: MutPtr, size: SizeT): StatusT =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeExternGetNextImageInfo(team, cookie.rawAddress, info.rawAddress, size.toLong())
 
-public actual fun findPath(codePointer: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, pathBuffer: MutPtr, bufferSize: ULong): StatusT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFindPath(codePointer.rawAddress, baseDirectory, subPath.rawAddress, pathBuffer.rawAddress, bufferSize.toLong())
+public actual fun findPath(codePointer: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, pathBuffer: MutPtr, bufferSize: Usize): StatusT =
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFindPath(codePointer.rawAddress, baseDirectory.toInt(), subPath.rawAddress, pathBuffer.rawAddress, bufferSize.toLong())
 
 public actual fun findPathEtc(codePointer: ConstPtr, dependency: ConstPtr, architecture: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, flags: UInt, pathBuffer: MutPtr, bufferSize: SizeT): StatusT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFindPathEtc(codePointer.rawAddress, dependency.rawAddress, architecture.rawAddress, baseDirectory, subPath.rawAddress, flags.toInt(), pathBuffer.rawAddress, bufferSize.toLong())
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFindPathEtc(codePointer.rawAddress, dependency.rawAddress, architecture.rawAddress, baseDirectory.toInt(), subPath.rawAddress, flags.toInt(), pathBuffer.rawAddress, bufferSize.toLong())
 
 public actual fun findPathForPath(path: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, pathBuffer: MutPtr, bufferSize: SizeT): StatusT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFindPathForPath(path.rawAddress, baseDirectory, subPath.rawAddress, pathBuffer.rawAddress, bufferSize.toLong())
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFindPathForPath(path.rawAddress, baseDirectory.toInt(), subPath.rawAddress, pathBuffer.rawAddress, bufferSize.toLong())
 
 public actual fun findPathForPathEtc(path: ConstPtr, dependency: ConstPtr, architecture: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, flags: UInt, pathBuffer: MutPtr, bufferSize: SizeT): StatusT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFindPathForPathEtc(path.rawAddress, dependency.rawAddress, architecture.rawAddress, baseDirectory, subPath.rawAddress, flags.toInt(), pathBuffer.rawAddress, bufferSize.toLong())
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFindPathForPathEtc(path.rawAddress, dependency.rawAddress, architecture.rawAddress, baseDirectory.toInt(), subPath.rawAddress, flags.toInt(), pathBuffer.rawAddress, bufferSize.toLong())
 
 public actual fun findPaths(baseDirectory: PathBaseDirectory, subPath: ConstPtr, paths: MutPtr, pathCount: MutPtr): StatusT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFindPaths(baseDirectory, subPath.rawAddress, paths.rawAddress, pathCount.rawAddress)
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFindPaths(baseDirectory.toInt(), subPath.rawAddress, paths.rawAddress, pathCount.rawAddress)
 
 public actual fun findPathsEtc(architecture: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, flags: UInt, paths: MutPtr, pathCount: MutPtr): StatusT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFindPathsEtc(architecture.rawAddress, baseDirectory, subPath.rawAddress, flags.toInt(), paths.rawAddress, pathCount.rawAddress)
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFindPathsEtc(architecture.rawAddress, baseDirectory.toInt(), subPath.rawAddress, flags.toInt(), paths.rawAddress, pathCount.rawAddress)
 
 public actual fun findDirectory(which: DirectoryWhich, volume: DevT, createIt: Boolean, pathString: MutPtr, length: Int): StatusT =
-    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFindDirectory(which, volume, createIt, pathString.rawAddress, length)
+    UnixHaikuNativeJniBridge.libcUnixHaikuNativeFindDirectory(which.toInt(), volume, createIt, pathString.rawAddress, length)
 
 public actual fun getCpuid(info: MutPtr, eaxRegister: UInt, cpuNum: UInt): StatusT =
     UnixHaikuNativeJniBridge.libcUnixHaikuNativeGetCpuid(info.rawAddress, eaxRegister.toInt(), cpuNum.toInt())

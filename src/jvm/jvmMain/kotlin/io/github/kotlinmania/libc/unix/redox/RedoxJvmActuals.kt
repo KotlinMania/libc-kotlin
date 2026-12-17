@@ -9,8 +9,12 @@ import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.slice.set
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
 private object UnixRedoxJniBridge {
     init {
@@ -306,28 +310,28 @@ public actual fun errnoLocation(): MutPtr =
     MutPtr(UnixRedoxJniBridge.libcUnixRedoxErrnoLocation())
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxStrerrorR(errnum, buf.rawAddress, buflen.toLong())
+    UnixRedoxJniBridge.libcUnixRedoxStrerrorR(errnum.toInt(), buf.rawAddress, buflen.toLong()).toCInt()
 
 public actual fun dirfd(dirp: MutPtr): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxDirfd(dirp.rawAddress)
+    UnixRedoxJniBridge.libcUnixRedoxDirfd(dirp.rawAddress).toCInt()
 
 public actual fun pipe2(fds: MutPtr, flags: CInt): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxPipe2(fds.rawAddress, flags)
+    UnixRedoxJniBridge.libcUnixRedoxPipe2(fds.rawAddress, flags.toInt()).toCInt()
 
 public actual fun getdtablesize(): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxGetdtablesize()
+    UnixRedoxJniBridge.libcUnixRedoxGetdtablesize().toCInt()
 
 public actual fun getresgid(rgid: MutPtr, egid: MutPtr, sgid: MutPtr): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxGetresgid(rgid.rawAddress, egid.rawAddress, sgid.rawAddress)
+    UnixRedoxJniBridge.libcUnixRedoxGetresgid(rgid.rawAddress, egid.rawAddress, sgid.rawAddress).toCInt()
 
 public actual fun getresuid(ruid: MutPtr, euid: MutPtr, suid: MutPtr): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxGetresuid(ruid.rawAddress, euid.rawAddress, suid.rawAddress)
+    UnixRedoxJniBridge.libcUnixRedoxGetresuid(ruid.rawAddress, euid.rawAddress, suid.rawAddress).toCInt()
 
 public actual fun setresgid(rgid: GidT, egid: GidT, sgid: GidT): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxSetresgid(rgid, egid, sgid)
+    UnixRedoxJniBridge.libcUnixRedoxSetresgid(rgid.toInt(), egid.toInt(), sgid.toInt()).toCInt()
 
 public actual fun setresuid(ruid: UidT, euid: UidT, suid: UidT): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxSetresuid(ruid, euid, suid)
+    UnixRedoxJniBridge.libcUnixRedoxSetresuid(ruid.toInt(), euid.toInt(), suid.toInt()).toCInt()
 
 public actual fun getgrent(): MutPtr =
     MutPtr(UnixRedoxJniBridge.libcUnixRedoxGetgrent())
@@ -341,37 +345,37 @@ public actual fun endgrent() {
 }
 
 public actual fun getgrgid(gid: GidT): MutPtr =
-    MutPtr(UnixRedoxJniBridge.libcUnixRedoxGetgrgid(gid))
+    MutPtr(UnixRedoxJniBridge.libcUnixRedoxGetgrgid(gid.toInt()))
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxGetgrgidR(gid, grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixRedoxJniBridge.libcUnixRedoxGetgrgidR(gid.toInt(), grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress).toCInt()
 
 public actual fun getgrnam(name: ConstPtr): MutPtr =
     MutPtr(UnixRedoxJniBridge.libcUnixRedoxGetgrnam(name.rawAddress))
 
 public actual fun getgrnamR(name: ConstPtr, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxGetgrnamR(name.rawAddress, grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixRedoxJniBridge.libcUnixRedoxGetgrnamR(name.rawAddress, grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress).toCInt()
 
 public actual fun getgrouplist(user: ConstPtr, group: GidT, groups: MutPtr, ngroups: MutPtr): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxGetgrouplist(user.rawAddress, group, groups.rawAddress, ngroups.rawAddress)
+    UnixRedoxJniBridge.libcUnixRedoxGetgrouplist(user.rawAddress, group.toInt(), groups.rawAddress, ngroups.rawAddress).toCInt()
 
 public actual fun memalign(align: SizeT, size: SizeT): MutPtr =
     MutPtr(UnixRedoxJniBridge.libcUnixRedoxMemalign(align.toLong(), size.toLong()))
 
 public actual fun getnameinfo(addr: ConstPtr, addrlen: SocklenT, host: MutPtr, hostlen: SocklenT, serv: MutPtr, servlen: SocklenT, flags: CInt): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxGetnameinfo(addr.rawAddress, addrlen.toInt(), host.rawAddress, hostlen.toInt(), serv.rawAddress, servlen.toInt(), flags)
+    UnixRedoxJniBridge.libcUnixRedoxGetnameinfo(addr.rawAddress, addrlen.toInt(), host.rawAddress, hostlen.toInt(), serv.rawAddress, servlen.toInt(), flags.toInt()).toCInt()
 
 public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxPthreadAtfork((prepare?.rawAddress ?: 0L), (parent?.rawAddress ?: 0L), (child?.rawAddress ?: 0L))
+    UnixRedoxJniBridge.libcUnixRedoxPthreadAtfork((prepare?.rawAddress ?: 0L), (parent?.rawAddress ?: 0L), (child?.rawAddress ?: 0L)).toCInt()
 
 public actual fun pthreadCreate(tid: MutPtr, attr: ConstPtr, start: CFnPtr, arg: MutPtr): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxPthreadCreate(tid.rawAddress, attr.rawAddress, start.rawAddress, arg.rawAddress)
+    UnixRedoxJniBridge.libcUnixRedoxPthreadCreate(tid.rawAddress, attr.rawAddress, start.rawAddress, arg.rawAddress).toCInt()
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxPthreadCondattrSetclock(attr.rawAddress, clockId)
+    UnixRedoxJniBridge.libcUnixRedoxPthreadCondattrSetclock(attr.rawAddress, clockId.toInt()).toCInt()
 
 public actual fun openpty(amaster: MutPtr, aslave: MutPtr, name: MutPtr, termp: ConstPtr, winp: ConstPtr): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxOpenpty(amaster.rawAddress, aslave.rawAddress, name.rawAddress, termp.rawAddress, winp.rawAddress)
+    UnixRedoxJniBridge.libcUnixRedoxOpenpty(amaster.rawAddress, aslave.rawAddress, name.rawAddress, termp.rawAddress, winp.rawAddress).toCInt()
 
 public actual fun getpwent(): MutPtr =
     MutPtr(UnixRedoxJniBridge.libcUnixRedoxGetpwent())
@@ -385,92 +389,92 @@ public actual fun endpwent() {
 }
 
 public actual fun getpwnamR(name: ConstPtr, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxGetpwnamR(name.rawAddress, pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixRedoxJniBridge.libcUnixRedoxGetpwnamR(name.rawAddress, pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress).toCInt()
 
 public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxGetpwuidR(uid, pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixRedoxJniBridge.libcUnixRedoxGetpwuidR(uid.toInt(), pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress).toCInt()
 
 public actual fun pthreadSigmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxPthreadSigmask(how, set.rawAddress, oldset.rawAddress)
+    UnixRedoxJniBridge.libcUnixRedoxPthreadSigmask(how.toInt(), set.rawAddress, oldset.rawAddress).toCInt()
 
 public actual fun pthreadCancel(thread: PthreadT): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxPthreadCancel(thread.rawAddress)
+    UnixRedoxJniBridge.libcUnixRedoxPthreadCancel(thread.rawAddress).toCInt()
 
 public actual fun pthreadKill(thread: PthreadT, sig: CInt): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxPthreadKill(thread.rawAddress, sig)
+    UnixRedoxJniBridge.libcUnixRedoxPthreadKill(thread.rawAddress, sig.toInt()).toCInt()
 
 public actual fun sigtimedwait(set: ConstPtr, sig: MutPtr, timeout: ConstPtr): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxSigtimedwait(set.rawAddress, sig.rawAddress, timeout.rawAddress)
+    UnixRedoxJniBridge.libcUnixRedoxSigtimedwait(set.rawAddress, sig.rawAddress, timeout.rawAddress).toCInt()
 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxSigwait(set.rawAddress, sig.rawAddress)
+    UnixRedoxJniBridge.libcUnixRedoxSigwait(set.rawAddress, sig.rawAddress).toCInt()
 
 public actual fun getsubopt(optionp: MutPtr, tokens: ConstPtr, valuep: MutPtr): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxGetsubopt(optionp.rawAddress, tokens.rawAddress, valuep.rawAddress)
+    UnixRedoxJniBridge.libcUnixRedoxGetsubopt(optionp.rawAddress, tokens.rawAddress, valuep.rawAddress).toCInt()
 
 public actual fun mkostemp(template: MutPtr, flags: CInt): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxMkostemp(template.rawAddress, flags)
+    UnixRedoxJniBridge.libcUnixRedoxMkostemp(template.rawAddress, flags.toInt()).toCInt()
 
 public actual fun mkostemps(template: MutPtr, suffixlen: CInt, flags: CInt): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxMkostemps(template.rawAddress, suffixlen, flags)
+    UnixRedoxJniBridge.libcUnixRedoxMkostemps(template.rawAddress, suffixlen.toInt(), flags.toInt()).toCInt()
 
 public actual fun reallocarray(ptr: MutPtr, nmemb: SizeT, size: SizeT): MutPtr =
     MutPtr(UnixRedoxJniBridge.libcUnixRedoxReallocarray(ptr.rawAddress, nmemb.toLong(), size.toLong()))
 
 public actual fun renameat2(olddirfd: CInt, oldpath: ConstPtr, newdirfd: CInt, newpath: ConstPtr, flags: CUint): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxRenameat2(olddirfd, oldpath.rawAddress, newdirfd, newpath.rawAddress, flags.toInt())
+    UnixRedoxJniBridge.libcUnixRedoxRenameat2(olddirfd.toInt(), oldpath.rawAddress, newdirfd.toInt(), newpath.rawAddress, flags.toInt()).toCInt()
 
 public actual fun explicitBzero(p: MutPtr, len: SizeT) {
     UnixRedoxJniBridge.libcUnixRedoxExplicitBzero(p.rawAddress, len.toLong())
 }
 
 public actual fun strlcat(dst: MutPtr, src: ConstPtr, siz: SizeT): SizeT =
-    UnixRedoxJniBridge.libcUnixRedoxStrlcat(dst.rawAddress, src.rawAddress, siz.toLong()).toULong()
+    UnixRedoxJniBridge.libcUnixRedoxStrlcat(dst.rawAddress, src.rawAddress, siz.toLong()).toUsize()
 
 public actual fun strlcpy(dst: MutPtr, src: ConstPtr, siz: SizeT): SizeT =
-    UnixRedoxJniBridge.libcUnixRedoxStrlcpy(dst.rawAddress, src.rawAddress, siz.toLong()).toULong()
+    UnixRedoxJniBridge.libcUnixRedoxStrlcpy(dst.rawAddress, src.rawAddress, siz.toLong()).toUsize()
 
 public actual fun epollCreate(size: CInt): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxEpollCreate(size)
+    UnixRedoxJniBridge.libcUnixRedoxEpollCreate(size.toInt()).toCInt()
 
 public actual fun epollCreate1(flags: CInt): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxEpollCreate1(flags)
+    UnixRedoxJniBridge.libcUnixRedoxEpollCreate1(flags.toInt()).toCInt()
 
 public actual fun epollWait(epfd: CInt, events: MutPtr, maxevents: CInt, timeout: CInt): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxEpollWait(epfd, events.rawAddress, maxevents, timeout)
+    UnixRedoxJniBridge.libcUnixRedoxEpollWait(epfd.toInt(), events.rawAddress, maxevents.toInt(), timeout.toInt()).toCInt()
 
 public actual fun epollCtl(epfd: CInt, op: CInt, fd: CInt, event: MutPtr): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxEpollCtl(epfd, op, fd, event.rawAddress)
+    UnixRedoxJniBridge.libcUnixRedoxEpollCtl(epfd.toInt(), op.toInt(), fd.toInt(), event.rawAddress).toCInt()
 
 public actual fun ioctl(fd: CInt, request: CUlong, vararg variadicArgs: Long): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxIoctl(fd, request.toLong(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    UnixRedoxJniBridge.libcUnixRedoxIoctl(fd.toInt(), request.toLong(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun madvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxMadvise(addr.rawAddress, len.toLong(), advice)
+    UnixRedoxJniBridge.libcUnixRedoxMadvise(addr.rawAddress, len.toLong(), advice.toInt()).toCInt()
 
 public actual fun msync(addr: MutPtr, len: SizeT, flags: CInt): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxMsync(addr.rawAddress, len.toLong(), flags)
+    UnixRedoxJniBridge.libcUnixRedoxMsync(addr.rawAddress, len.toLong(), flags.toInt()).toCInt()
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxMprotect(addr.rawAddress, len.toLong(), prot)
+    UnixRedoxJniBridge.libcUnixRedoxMprotect(addr.rawAddress, len.toLong(), prot.toInt()).toCInt()
 
 public actual fun shmOpen(name: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxShmOpen(name.rawAddress, oflag, mode)
+    UnixRedoxJniBridge.libcUnixRedoxShmOpen(name.rawAddress, oflag.toInt(), mode.toInt()).toCInt()
 
 public actual fun shmUnlink(name: ConstPtr): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxShmUnlink(name.rawAddress)
+    UnixRedoxJniBridge.libcUnixRedoxShmUnlink(name.rawAddress).toCInt()
 
 public actual fun getpriority(which: CInt, who: IdT): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxGetpriority(which, who.toInt())
+    UnixRedoxJniBridge.libcUnixRedoxGetpriority(which.toInt(), who.toInt()).toCInt()
 
 public actual fun setpriority(which: CInt, who: IdT, prio: CInt): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxSetpriority(which, who.toInt(), prio)
+    UnixRedoxJniBridge.libcUnixRedoxSetpriority(which.toInt(), who.toInt(), prio.toInt()).toCInt()
 
 public actual fun getrlimit(resource: CInt, rlim: MutPtr): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxGetrlimit(resource, rlim.rawAddress)
+    UnixRedoxJniBridge.libcUnixRedoxGetrlimit(resource.toInt(), rlim.rawAddress).toCInt()
 
 public actual fun setrlimit(resource: CInt, rlim: ConstPtr): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxSetrlimit(resource, rlim.rawAddress)
+    UnixRedoxJniBridge.libcUnixRedoxSetrlimit(resource.toInt(), rlim.rawAddress).toCInt()
 
 public actual fun cmsgData(cmsg: ConstPtr): MutPtr =
     MutPtr(UnixRedoxJniBridge.libcUnixRedoxCmsgData(cmsg.rawAddress))
@@ -482,43 +486,43 @@ public actual fun cmsgNxthdr(mhdr: ConstPtr, cmsg: ConstPtr): MutPtr =
     MutPtr(UnixRedoxJniBridge.libcUnixRedoxCmsgNxthdr(mhdr.rawAddress, cmsg.rawAddress))
 
 public actual fun bind(socket: CInt, address: ConstPtr, addressLen: SocklenT): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxBind(socket, address.rawAddress, addressLen.toInt())
+    UnixRedoxJniBridge.libcUnixRedoxBind(socket.toInt(), address.rawAddress, addressLen.toInt()).toCInt()
 
 public actual fun recvfrom(socket: CInt, buf: MutPtr, len: SizeT, flags: CInt, addr: MutPtr, addrlen: MutPtr): SsizeT =
-    UnixRedoxJniBridge.libcUnixRedoxRecvfrom(socket, buf.rawAddress, len.toLong(), flags, addr.rawAddress, addrlen.rawAddress)
+    UnixRedoxJniBridge.libcUnixRedoxRecvfrom(socket.toInt(), buf.rawAddress, len.toLong(), flags.toInt(), addr.rawAddress, addrlen.rawAddress).toIsize()
 
 public actual fun recvmsg(socket: CInt, msg: MutPtr, flags: CInt): SsizeT =
-    UnixRedoxJniBridge.libcUnixRedoxRecvmsg(socket, msg.rawAddress, flags)
+    UnixRedoxJniBridge.libcUnixRedoxRecvmsg(socket.toInt(), msg.rawAddress, flags.toInt()).toIsize()
 
 public actual fun sendmsg(socket: CInt, msg: ConstPtr, flags: CInt): SsizeT =
-    UnixRedoxJniBridge.libcUnixRedoxSendmsg(socket, msg.rawAddress, flags)
+    UnixRedoxJniBridge.libcUnixRedoxSendmsg(socket.toInt(), msg.rawAddress, flags.toInt()).toIsize()
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxFutimens(fd, times.rawAddress)
+    UnixRedoxJniBridge.libcUnixRedoxFutimens(fd.toInt(), times.rawAddress).toCInt()
 
 public actual fun preadv(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    UnixRedoxJniBridge.libcUnixRedoxPreadv(fd, iov.rawAddress, iovcnt, offset)
+    UnixRedoxJniBridge.libcUnixRedoxPreadv(fd.toInt(), iov.rawAddress, iovcnt.toInt(), offset.toLong()).toIsize()
 
 public actual fun pwritev(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    UnixRedoxJniBridge.libcUnixRedoxPwritev(fd, iov.rawAddress, iovcnt, offset)
+    UnixRedoxJniBridge.libcUnixRedoxPwritev(fd.toInt(), iov.rawAddress, iovcnt.toInt(), offset.toLong()).toIsize()
 
 public actual fun readv(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    UnixRedoxJniBridge.libcUnixRedoxReadv(fd, iov.rawAddress, iovcnt)
+    UnixRedoxJniBridge.libcUnixRedoxReadv(fd.toInt(), iov.rawAddress, iovcnt.toInt()).toIsize()
 
 public actual fun writev(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    UnixRedoxJniBridge.libcUnixRedoxWritev(fd, iov.rawAddress, iovcnt)
+    UnixRedoxJniBridge.libcUnixRedoxWritev(fd.toInt(), iov.rawAddress, iovcnt.toInt()).toIsize()
 
 public actual fun uname(utsname: MutPtr): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxUname(utsname.rawAddress)
+    UnixRedoxJniBridge.libcUnixRedoxUname(utsname.rawAddress).toCInt()
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxGettimeofday(tp.rawAddress, tz.rawAddress)
+    UnixRedoxJniBridge.libcUnixRedoxGettimeofday(tp.rawAddress, tz.rawAddress).toCInt()
 
 public actual fun clockGettime(clkId: ClockidT, tp: MutPtr): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxClockGettime(clkId, tp.rawAddress)
+    UnixRedoxJniBridge.libcUnixRedoxClockGettime(clkId.toInt(), tp.rawAddress).toCInt()
 
 public actual fun strftime(s: MutPtr, max: SizeT, format: ConstPtr, tm: ConstPtr): SizeT =
-    UnixRedoxJniBridge.libcUnixRedoxStrftime(s.rawAddress, max.toLong(), format.rawAddress, tm.rawAddress).toULong()
+    UnixRedoxJniBridge.libcUnixRedoxStrftime(s.rawAddress, max.toLong(), format.rawAddress, tm.rawAddress).toUsize()
 
 public actual fun loginTty(fd: CInt): CInt =
-    UnixRedoxJniBridge.libcUnixRedoxLoginTty(fd)
+    UnixRedoxJniBridge.libcUnixRedoxLoginTty(fd.toInt()).toCInt()

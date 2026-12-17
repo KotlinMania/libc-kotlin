@@ -19,55 +19,59 @@ import io.github.kotlinmania.libc.trusty.cinterop.libcTrustyRealloc
 import io.github.kotlinmania.libc.trusty.cinterop.libcTrustyStrlen
 import io.github.kotlinmania.libc.trusty.cinterop.libcTrustyWrite
 import io.github.kotlinmania.libc.trusty.cinterop.libcTrustyWritev
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
 public actual fun calloc(nobj: SizeT, size: SizeT): MutPtr =
-    MutPtr(libcTrustyCalloc(nobj, size)?.toLong() ?: 0L)
+    MutPtr(libcTrustyCalloc(nobj.toULong(), size.toULong())?.toLong() ?: 0L)
 
 public actual fun malloc(size: SizeT): MutPtr =
-    MutPtr(libcTrustyMalloc(size)?.toLong() ?: 0L)
+    MutPtr(libcTrustyMalloc(size.toULong())?.toLong() ?: 0L)
 
 public actual fun realloc(p: MutPtr, size: SizeT): MutPtr =
-    MutPtr(libcTrustyRealloc(p.rawAddress.toCPointer<ByteVar>(), size)?.toLong() ?: 0L)
+    MutPtr(libcTrustyRealloc(p.rawAddress.toCPointer<ByteVar>(), size.toULong())?.toLong() ?: 0L)
 
 public actual fun free(p: MutPtr) {
     libcTrustyFree(p.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun memalign(align: SizeT, size: SizeT): MutPtr =
-    MutPtr(libcTrustyMemalign(align, size)?.toLong() ?: 0L)
+    MutPtr(libcTrustyMemalign(align.toULong(), size.toULong())?.toLong() ?: 0L)
 
 public actual fun posixMemalign(memptr: MutPtr, align: SizeT, size: SizeT): CInt =
-    libcTrustyPosixMemalign(memptr.rawAddress.toCPointer<ByteVar>(), align, size)
+    libcTrustyPosixMemalign(memptr.rawAddress.toCPointer<ByteVar>(), align.toULong(), size.toULong()).toCInt()
 
 public actual fun write(fd: CInt, buf: ConstPtr, count: SizeT): SsizeT =
-    libcTrustyWrite(fd, buf.rawAddress.toCPointer<ByteVar>(), count)
+    libcTrustyWrite(fd.toInt(), buf.rawAddress.toCPointer<ByteVar>(), count.toULong()).toIsize()
 
 public actual fun writev(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    libcTrustyWritev(fd, iov.rawAddress.toCPointer<ByteVar>(), iovcnt)
+    libcTrustyWritev(fd.toInt(), iov.rawAddress.toCPointer<ByteVar>(), iovcnt.toInt()).toIsize()
 
 public actual fun close(fd: CInt): CInt =
-    libcTrustyClose(fd)
+    libcTrustyClose(fd.toInt()).toCInt()
 
 public actual fun strlen(cs: ConstPtr): SizeT =
-    libcTrustyStrlen(cs.rawAddress.toCPointer<ByteVar>())
+    libcTrustyStrlen(cs.rawAddress.toCPointer<ByteVar>()).toUsize()
 
 public actual fun getauxval(type: CUlong): CUlong =
-    libcTrustyGetauxval(type)
+    libcTrustyGetauxval(type.toULong()).toCUlong()
 
 public actual fun mmap(addr: MutPtr, len: SizeT, prot: CInt, flags: CInt, fd: CInt, offset: OffT): MutPtr =
-    MutPtr(libcTrustyMmap(addr.rawAddress.toCPointer<ByteVar>(), len, prot, flags, fd, offset)?.toLong() ?: 0L)
+    MutPtr(libcTrustyMmap(addr.rawAddress.toCPointer<ByteVar>(), len.toULong(), prot.toInt(), flags.toInt(), fd.toInt(), offset)?.toLong() ?: 0L)
 
 public actual fun munmap(addr: MutPtr, len: SizeT): CInt =
-    libcTrustyMunmap(addr.rawAddress.toCPointer<ByteVar>(), len)
+    libcTrustyMunmap(addr.rawAddress.toCPointer<ByteVar>(), len.toULong()).toCInt()
 
 public actual fun clockGettime(clkId: ClockidT, tp: MutPtr): CInt =
-    libcTrustyClockGettime(clkId, tp.rawAddress.toCPointer<ByteVar>())
+    libcTrustyClockGettime(clkId.toInt(), tp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun nanosleep(rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    libcTrustyNanosleep(rqtp.rawAddress.toCPointer<ByteVar>(), rmtp.rawAddress.toCPointer<ByteVar>())
+    libcTrustyNanosleep(rqtp.rawAddress.toCPointer<ByteVar>(), rmtp.rawAddress.toCPointer<ByteVar>()).toCInt()

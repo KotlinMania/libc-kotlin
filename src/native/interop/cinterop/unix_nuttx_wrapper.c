@@ -259,7 +259,7 @@ int32_t libcUnixNuttxPthreadSetnameNp(int32_t thread, const char* name) {
 }
 
 int32_t libcUnixNuttxPthreadGetnameNp(int32_t thread, char* name, uint64_t len) {
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -287,7 +287,7 @@ int32_t libcUnixNuttxPthreadGetnameNp(int32_t thread, char* name, uint64_t len) 
 }
 
 int64_t libcUnixNuttxGetrandom(void* buf, uint64_t buflen, uint32_t flags) {
-    typedef int64_t (*km_fn_t)(void*, uint64_t, uint32_t);
+    typedef ptrdiff_t (*km_fn_t)(void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -343,7 +343,7 @@ uint32_t libcUnixNuttxArc4random(void) {
 }
 
 void libcUnixNuttxArc4randomBuf(void* bytes, uint64_t nbytes) {
-    typedef void (*km_fn_t)(void*, uint64_t);
+    typedef void (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

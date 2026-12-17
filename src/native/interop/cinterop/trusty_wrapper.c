@@ -43,7 +43,7 @@ void libcTrustyFree(void* p) {
 }
 
 void* libcTrustyMemalign(uint64_t align, uint64_t size) {
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -71,7 +71,7 @@ void* libcTrustyMemalign(uint64_t align, uint64_t size) {
 }
 
 int32_t libcTrustyPosixMemalign(void* memptr, uint64_t align, uint64_t size) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -103,7 +103,7 @@ int64_t libcTrustyWrite(int32_t fd, void* buf, uint64_t count) {
 }
 
 int64_t libcTrustyWritev(int32_t fd, void* iov, int32_t iovcnt) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -139,7 +139,7 @@ uint64_t libcTrustyStrlen(const char* cs) {
 }
 
 uint64_t libcTrustyGetauxval(uint64_t type) {
-    typedef uint64_t (*km_fn_t)(uint64_t);
+    typedef unsigned long (*km_fn_t)(unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

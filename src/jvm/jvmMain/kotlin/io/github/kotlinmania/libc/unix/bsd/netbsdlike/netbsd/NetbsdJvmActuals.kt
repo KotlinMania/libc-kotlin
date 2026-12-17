@@ -22,8 +22,11 @@ import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.MqdT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.TimerT
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.ClockidT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
 private object UnixBsdNetbsdlikeNetbsdJniBridge {
     init {
@@ -595,160 +598,160 @@ private object UnixBsdNetbsdlikeNetbsdJniBridge {
 }
 
 public actual fun clockNanosleep(clkId: ClockidT, flags: CInt, rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdClockNanosleep(clkId, flags, rqtp.rawAddress, rmtp.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdClockNanosleep(clkId.toInt(), flags.toInt(), rqtp.rawAddress, rmtp.rawAddress).toCInt()
 
 public actual fun reallocarr(ptr: MutPtr, number: SizeT, size: SizeT): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdReallocarr(ptr.rawAddress, number.toLong(), size.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdReallocarr(ptr.rawAddress, number.toLong(), size.toLong()).toCInt()
 
 public actual fun chflags(path: ConstPtr, flags: CUlong): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdChflags(path.rawAddress, flags.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdChflags(path.rawAddress, flags.toLong()).toCInt()
 
 public actual fun fchflags(fd: CInt, flags: CUlong): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdFchflags(fd, flags.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdFchflags(fd.toInt(), flags.toLong()).toCInt()
 
 public actual fun lchflags(path: ConstPtr, flags: CUlong): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdLchflags(path.rawAddress, flags.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdLchflags(path.rawAddress, flags.toLong()).toCInt()
 
 public actual fun extattrListFd(fd: CInt, attrnamespace: CInt, data: MutPtr, nbytes: SizeT): SsizeT =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrListFd(fd, attrnamespace, data.rawAddress, nbytes.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrListFd(fd.toInt(), attrnamespace.toInt(), data.rawAddress, nbytes.toLong()).toIsize()
 
 public actual fun extattrListFile(path: ConstPtr, attrnamespace: CInt, data: MutPtr, nbytes: SizeT): SsizeT =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrListFile(path.rawAddress, attrnamespace, data.rawAddress, nbytes.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrListFile(path.rawAddress, attrnamespace.toInt(), data.rawAddress, nbytes.toLong()).toIsize()
 
 public actual fun extattrListLink(path: ConstPtr, attrnamespace: CInt, data: MutPtr, nbytes: SizeT): SsizeT =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrListLink(path.rawAddress, attrnamespace, data.rawAddress, nbytes.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrListLink(path.rawAddress, attrnamespace.toInt(), data.rawAddress, nbytes.toLong()).toIsize()
 
 public actual fun extattrDeleteFd(fd: CInt, attrnamespace: CInt, attrname: ConstPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrDeleteFd(fd, attrnamespace, attrname.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrDeleteFd(fd.toInt(), attrnamespace.toInt(), attrname.rawAddress).toCInt()
 
 public actual fun extattrDeleteFile(path: ConstPtr, attrnamespace: CInt, attrname: ConstPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrDeleteFile(path.rawAddress, attrnamespace, attrname.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrDeleteFile(path.rawAddress, attrnamespace.toInt(), attrname.rawAddress).toCInt()
 
 public actual fun extattrDeleteLink(path: ConstPtr, attrnamespace: CInt, attrname: ConstPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrDeleteLink(path.rawAddress, attrnamespace, attrname.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrDeleteLink(path.rawAddress, attrnamespace.toInt(), attrname.rawAddress).toCInt()
 
 public actual fun extattrGetFd(fd: CInt, attrnamespace: CInt, attrname: ConstPtr, data: MutPtr, nbytes: SizeT): SsizeT =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrGetFd(fd, attrnamespace, attrname.rawAddress, data.rawAddress, nbytes.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrGetFd(fd.toInt(), attrnamespace.toInt(), attrname.rawAddress, data.rawAddress, nbytes.toLong()).toIsize()
 
 public actual fun extattrGetFile(path: ConstPtr, attrnamespace: CInt, attrname: ConstPtr, data: MutPtr, nbytes: SizeT): SsizeT =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrGetFile(path.rawAddress, attrnamespace, attrname.rawAddress, data.rawAddress, nbytes.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrGetFile(path.rawAddress, attrnamespace.toInt(), attrname.rawAddress, data.rawAddress, nbytes.toLong()).toIsize()
 
 public actual fun extattrGetLink(path: ConstPtr, attrnamespace: CInt, attrname: ConstPtr, data: MutPtr, nbytes: SizeT): SsizeT =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrGetLink(path.rawAddress, attrnamespace, attrname.rawAddress, data.rawAddress, nbytes.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrGetLink(path.rawAddress, attrnamespace.toInt(), attrname.rawAddress, data.rawAddress, nbytes.toLong()).toIsize()
 
 public actual fun extattrNamespaceToString(attrnamespace: CInt, string: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrNamespaceToString(attrnamespace, string.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrNamespaceToString(attrnamespace.toInt(), string.rawAddress).toCInt()
 
 public actual fun extattrSetFd(fd: CInt, attrnamespace: CInt, attrname: ConstPtr, data: ConstPtr, nbytes: SizeT): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrSetFd(fd, attrnamespace, attrname.rawAddress, data.rawAddress, nbytes.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrSetFd(fd.toInt(), attrnamespace.toInt(), attrname.rawAddress, data.rawAddress, nbytes.toLong()).toCInt()
 
 public actual fun extattrSetFile(path: ConstPtr, attrnamespace: CInt, attrname: ConstPtr, data: ConstPtr, nbytes: SizeT): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrSetFile(path.rawAddress, attrnamespace, attrname.rawAddress, data.rawAddress, nbytes.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrSetFile(path.rawAddress, attrnamespace.toInt(), attrname.rawAddress, data.rawAddress, nbytes.toLong()).toCInt()
 
 public actual fun extattrSetLink(path: ConstPtr, attrnamespace: CInt, attrname: ConstPtr, data: ConstPtr, nbytes: SizeT): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrSetLink(path.rawAddress, attrnamespace, attrname.rawAddress, data.rawAddress, nbytes.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrSetLink(path.rawAddress, attrnamespace.toInt(), attrname.rawAddress, data.rawAddress, nbytes.toLong()).toCInt()
 
 public actual fun extattrStringToNamespace(string: ConstPtr, attrnamespace: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrStringToNamespace(string.rawAddress, attrnamespace.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExtattrStringToNamespace(string.rawAddress, attrnamespace.rawAddress).toCInt()
 
 public actual fun openpty(amaster: MutPtr, aslave: MutPtr, name: MutPtr, termp: MutPtr, winp: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdOpenpty(amaster.rawAddress, aslave.rawAddress, name.rawAddress, termp.rawAddress, winp.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdOpenpty(amaster.rawAddress, aslave.rawAddress, name.rawAddress, termp.rawAddress, winp.rawAddress).toCInt()
 
 public actual fun forkpty(amaster: MutPtr, name: MutPtr, termp: MutPtr, winp: MutPtr): PidT =
     UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdForkpty(amaster.rawAddress, name.rawAddress, termp.rawAddress, winp.rawAddress)
 
 public actual fun ptsnameR(fd: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdPtsnameR(fd, buf.rawAddress, buflen.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdPtsnameR(fd.toInt(), buf.rawAddress, buflen.toLong()).toCInt()
 
 public actual fun lutimes(file: ConstPtr, times: ConstPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdLutimes(file.rawAddress, times.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdLutimes(file.rawAddress, times.rawAddress).toCInt()
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdGettimeofday(tp.rawAddress, tz.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdGettimeofday(tp.rawAddress, tz.rawAddress).toCInt()
 
 public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostlen: SocklenT, serv: MutPtr, servlen: SocklenT, flags: CInt): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdGetnameinfo(sa.rawAddress, salen.toInt(), host.rawAddress, hostlen.toInt(), serv.rawAddress, servlen.toInt(), flags)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdGetnameinfo(sa.rawAddress, salen.toInt(), host.rawAddress, hostlen.toInt(), serv.rawAddress, servlen.toInt(), flags.toInt()).toCInt()
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMprotect(addr.rawAddress, len.toLong(), prot)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMprotect(addr.rawAddress, len.toLong(), prot.toInt()).toCInt()
 
 public actual fun sysctl(name: ConstPtr, namelen: CUint, oldp: MutPtr, oldlenp: MutPtr, newp: ConstPtr, newlen: SizeT): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSysctl(name.rawAddress, namelen.toInt(), oldp.rawAddress, oldlenp.rawAddress, newp.rawAddress, newlen.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSysctl(name.rawAddress, namelen.toInt(), oldp.rawAddress, oldlenp.rawAddress, newp.rawAddress, newlen.toLong()).toCInt()
 
 public actual fun sysctlbyname(name: ConstPtr, oldp: MutPtr, oldlenp: MutPtr, newp: ConstPtr, newlen: SizeT): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSysctlbyname(name.rawAddress, oldp.rawAddress, oldlenp.rawAddress, newp.rawAddress, newlen.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSysctlbyname(name.rawAddress, oldp.rawAddress, oldlenp.rawAddress, newp.rawAddress, newlen.toLong()).toCInt()
 
 public actual fun sysctlnametomib(sname: ConstPtr, name: MutPtr, namelenp: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSysctlnametomib(sname.rawAddress, name.rawAddress, namelenp.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSysctlnametomib(sname.rawAddress, name.rawAddress, namelenp.rawAddress).toCInt()
 
 public actual fun kevent(kq: CInt, changelist: ConstPtr, nchanges: SizeT, eventlist: MutPtr, nevents: SizeT, timeout: ConstPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdKevent(kq, changelist.rawAddress, nchanges.toLong(), eventlist.rawAddress, nevents.toLong(), timeout.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdKevent(kq.toInt(), changelist.rawAddress, nchanges.toLong(), eventlist.rawAddress, nevents.toLong(), timeout.rawAddress).toCInt()
 
 public actual fun mount(src: ConstPtr, target: ConstPtr, flags: CInt, data: MutPtr, size: SizeT): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMount(src.rawAddress, target.rawAddress, flags, data.rawAddress, size.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMount(src.rawAddress, target.rawAddress, flags.toInt(), data.rawAddress, size.toLong()).toCInt()
 
 public actual fun mqOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MqdT =
-    MutPtr(UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqOpen(name.rawAddress, oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L))
+    MutPtr(UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqOpen(name.rawAddress, oflag.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L))
 
 public actual fun mqClose(mqd: MqdT): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqClose(mqd.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqClose(mqd.rawAddress).toCInt()
 
 public actual fun mqGetattr(mqd: MqdT, attr: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqGetattr(mqd.rawAddress, attr.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqGetattr(mqd.rawAddress, attr.rawAddress).toCInt()
 
 public actual fun mqNotify(mqd: MqdT, notification: ConstPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqNotify(mqd.rawAddress, notification.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqNotify(mqd.rawAddress, notification.rawAddress).toCInt()
 
 public actual fun mqReceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr): SsizeT =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqReceive(mqd.rawAddress, msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqReceive(mqd.rawAddress, msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress).toIsize()
 
 public actual fun mqSend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqSend(mqd.rawAddress, msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqSend(mqd.rawAddress, msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt()).toCInt()
 
 public actual fun mqSetattr(mqd: MqdT, newattr: ConstPtr, oldattr: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqSetattr(mqd.rawAddress, newattr.rawAddress, oldattr.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqSetattr(mqd.rawAddress, newattr.rawAddress, oldattr.rawAddress).toCInt()
 
 public actual fun mqTimedreceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr, absTimeout: ConstPtr): SsizeT =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqTimedreceive(mqd.rawAddress, msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress, absTimeout.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqTimedreceive(mqd.rawAddress, msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress, absTimeout.rawAddress).toIsize()
 
 public actual fun mqTimedsend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint, absTimeout: ConstPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqTimedsend(mqd.rawAddress, msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt(), absTimeout.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqTimedsend(mqd.rawAddress, msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt(), absTimeout.rawAddress).toCInt()
 
 public actual fun mqUnlink(name: ConstPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqUnlink(name.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMqUnlink(name.rawAddress).toCInt()
 
 public actual fun ptrace(request: CInt, pid: PidT, addr: MutPtr, data: CInt): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdPtrace(request, pid, addr.rawAddress, data)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdPtrace(request.toInt(), pid, addr.rawAddress, data.toInt()).toCInt()
 
 public actual fun utrace(label: ConstPtr, addr: MutPtr, len: SizeT): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdUtrace(label.rawAddress, addr.rawAddress, len.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdUtrace(label.rawAddress, addr.rawAddress, len.toLong()).toCInt()
 
 public actual fun pthreadGetnameNp(t: PthreadT, name: MutPtr, len: SizeT): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdPthreadGetnameNp(t.toLong(), name.rawAddress, len.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdPthreadGetnameNp(t.toLong(), name.rawAddress, len.toLong()).toCInt()
 
 public actual fun pthreadSetnameNp(t: PthreadT, name: ConstPtr, arg: ConstPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdPthreadSetnameNp(t.toLong(), name.rawAddress, arg.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdPthreadSetnameNp(t.toLong(), name.rawAddress, arg.rawAddress).toCInt()
 
 public actual fun pthreadAttrGetNp(thread: PthreadT, attr: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdPthreadAttrGetNp(thread.toLong(), attr.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdPthreadAttrGetNp(thread.toLong(), attr.rawAddress).toCInt()
 
 public actual fun pthreadGetattrNp(native: PthreadT, attr: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdPthreadGetattrNp(native.toLong(), attr.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdPthreadGetattrNp(native.toLong(), attr.rawAddress).toCInt()
 
 public actual fun pthreadAttrGetguardsize(attr: ConstPtr, guardsize: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdPthreadAttrGetguardsize(attr.rawAddress, guardsize.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdPthreadAttrGetguardsize(attr.rawAddress, guardsize.rawAddress).toCInt()
 
 public actual fun pthreadAttrSetguardsize(attr: MutPtr, guardsize: SizeT): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdPthreadAttrSetguardsize(attr.rawAddress, guardsize.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdPthreadAttrSetguardsize(attr.rawAddress, guardsize.toLong()).toCInt()
 
 public actual fun pthreadAttrGetstack(attr: ConstPtr, stackaddr: MutPtr, stacksize: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdPthreadAttrGetstack(attr.rawAddress, stackaddr.rawAddress, stacksize.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdPthreadAttrGetstack(attr.rawAddress, stackaddr.rawAddress, stacksize.rawAddress).toCInt()
 
 public actual fun pthreadGetaffinityNp(thread: PthreadT, size: SizeT, set: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdPthreadGetaffinityNp(thread.toLong(), size.toLong(), set.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdPthreadGetaffinityNp(thread.toLong(), size.toLong(), set.rawAddress).toCInt()
 
 public actual fun pthreadSetaffinityNp(thread: PthreadT, size: SizeT, set: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdPthreadSetaffinityNp(thread.toLong(), size.toLong(), set.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdPthreadSetaffinityNp(thread.toLong(), size.toLong(), set.rawAddress).toCInt()
 
 public actual fun cpusetCreate(): MutPtr =
     MutPtr(UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdCpusetCreate())
@@ -758,26 +761,26 @@ public actual fun cpusetDestroy(set: MutPtr) {
 }
 
 public actual fun cpusetClr(cpu: CpuidT, set: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdCpusetClr(cpu.toLong(), set.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdCpusetClr(cpu.toLong(), set.rawAddress).toCInt()
 
 public actual fun cpusetSet(cpu: CpuidT, set: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdCpusetSet(cpu.toLong(), set.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdCpusetSet(cpu.toLong(), set.rawAddress).toCInt()
 
 public actual fun cpusetIsset(cpu: CpuidT, set: ConstPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdCpusetIsset(cpu.toLong(), set.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdCpusetIsset(cpu.toLong(), set.rawAddress).toCInt()
 
 public actual fun cpusetSize(set: ConstPtr): SizeT =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdCpusetSize(set.rawAddress).toULong()
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdCpusetSize(set.rawAddress).toUsize()
 
 public actual fun cpusetZero(set: MutPtr) {
     UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdCpusetZero(set.rawAddress)
 }
 
 public actual fun sigtimedwait(set: ConstPtr, info: MutPtr, timeout: ConstPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSigtimedwait(set.rawAddress, info.rawAddress, timeout.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSigtimedwait(set.rawAddress, info.rawAddress, timeout.rawAddress).toCInt()
 
 public actual fun sigwaitinfo(set: ConstPtr, info: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSigwaitinfo(set.rawAddress, info.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSigwaitinfo(set.rawAddress, info.rawAddress).toCInt()
 
 public actual fun duplocale(base: LocaleT): LocaleT =
     MutPtr(UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdDuplocale(base.rawAddress))
@@ -790,16 +793,16 @@ public actual fun localeconvL(loc: LocaleT): MutPtr =
     MutPtr(UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdLocaleconvL(loc.rawAddress))
 
 public actual fun newlocale(mask: CInt, locale: ConstPtr, base: LocaleT): LocaleT =
-    MutPtr(UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdNewlocale(mask, locale.rawAddress, base.rawAddress))
+    MutPtr(UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdNewlocale(mask.toInt(), locale.rawAddress, base.rawAddress))
 
 public actual fun settimeofday(tv: ConstPtr, tz: ConstPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSettimeofday(tv.rawAddress, tz.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSettimeofday(tv.rawAddress, tz.rawAddress).toCInt()
 
 public actual fun dup3(src: CInt, dst: CInt, flags: CInt): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdDup3(src, dst, flags)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdDup3(src.toInt(), dst.toInt(), flags.toInt()).toCInt()
 
 public actual fun kqueue1(flags: CInt): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdKqueue1(flags)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdKqueue1(flags.toInt()).toCInt()
 
 public actual fun lwpSelf(): LwpidT =
     UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdLwpSelf()
@@ -808,7 +811,7 @@ public actual fun memmem(haystack: ConstPtr, haystacklen: SizeT, needle: ConstPt
     MutPtr(UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMemmem(haystack.rawAddress, haystacklen.toLong(), needle.rawAddress, needlelen.toLong()))
 
 public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdDlIteratePhdr((callback?.rawAddress ?: 0L), data.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdDlIteratePhdr((callback?.rawAddress ?: 0L), data.rawAddress).toCInt()
 
 public actual fun dlauxinfo(): MutPtr =
     MutPtr(UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdDlauxinfo())
@@ -817,133 +820,133 @@ public actual fun iconvOpen(tocode: ConstPtr, fromcode: ConstPtr): IconvT =
     MutPtr(UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdIconvOpen(tocode.rawAddress, fromcode.rawAddress))
 
 public actual fun iconv(cd: IconvT, inbuf: MutPtr, inbytesleft: MutPtr, outbuf: MutPtr, outbytesleft: MutPtr): SizeT =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdIconv(cd.rawAddress, inbuf.rawAddress, inbytesleft.rawAddress, outbuf.rawAddress, outbytesleft.rawAddress).toULong()
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdIconv(cd.rawAddress, inbuf.rawAddress, inbytesleft.rawAddress, outbuf.rawAddress, outbytesleft.rawAddress).toUsize()
 
 public actual fun iconvClose(cd: IconvT): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdIconvClose(cd.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdIconvClose(cd.rawAddress).toCInt()
 
 public actual fun timerCreate(clockid: ClockidT, sevp: MutPtr, timerid: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdTimerCreate(clockid, sevp.rawAddress, timerid.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdTimerCreate(clockid.toInt(), sevp.rawAddress, timerid.rawAddress).toCInt()
 
 public actual fun timerDelete(timerid: TimerT): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdTimerDelete(timerid.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdTimerDelete(timerid.rawAddress).toCInt()
 
 public actual fun timerGetoverrun(timerid: TimerT): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdTimerGetoverrun(timerid.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdTimerGetoverrun(timerid.rawAddress).toCInt()
 
 public actual fun timerGettime(timerid: TimerT, currValue: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdTimerGettime(timerid.rawAddress, currValue.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdTimerGettime(timerid.rawAddress, currValue.rawAddress).toCInt()
 
 public actual fun timerSettime(timerid: TimerT, flags: CInt, newValue: ConstPtr, oldValue: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdTimerSettime(timerid.rawAddress, flags, newValue.rawAddress, oldValue.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdTimerSettime(timerid.rawAddress, flags.toInt(), newValue.rawAddress, oldValue.rawAddress).toCInt()
 
 public actual fun dlvsym(handle: MutPtr, symbol: ConstPtr, version: ConstPtr): MutPtr =
     MutPtr(UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdDlvsym(handle.rawAddress, symbol.rawAddress, version.rawAddress))
 
 public actual fun explicitMemset(b: MutPtr, c: CInt, len: SizeT) {
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExplicitMemset(b.rawAddress, c, len.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdExplicitMemset(b.rawAddress, c.toInt(), len.toLong())
 }
 
 public actual fun consttimeMemequal(a: ConstPtr, b: ConstPtr, len: SizeT): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdConsttimeMemequal(a.rawAddress, b.rawAddress, len.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdConsttimeMemequal(a.rawAddress, b.rawAddress, len.toLong()).toCInt()
 
 public actual fun setproctitle(fmt: ConstPtr, vararg variadicArgs: Long) {
     UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSetproctitle(fmt.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
 }
 
 public actual fun mremap(oldp: MutPtr, oldsize: SizeT, newp: MutPtr, newsize: SizeT, flags: CInt): MutPtr =
-    MutPtr(UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMremap(oldp.rawAddress, oldsize.toLong(), newp.rawAddress, newsize.toLong(), flags))
+    MutPtr(UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdMremap(oldp.rawAddress, oldsize.toLong(), newp.rawAddress, newsize.toLong(), flags.toInt()))
 
 public actual fun schedRrGetInterval(pid: PidT, t: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSchedRrGetInterval(pid, t.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSchedRrGetInterval(pid, t.rawAddress).toCInt()
 
 public actual fun schedSetparam(pid: PidT, param: ConstPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSchedSetparam(pid, param.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSchedSetparam(pid, param.rawAddress).toCInt()
 
 public actual fun schedGetparam(pid: PidT, param: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSchedGetparam(pid, param.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSchedGetparam(pid, param.rawAddress).toCInt()
 
 public actual fun schedGetscheduler(pid: PidT): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSchedGetscheduler(pid)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSchedGetscheduler(pid).toCInt()
 
 public actual fun schedSetscheduler(pid: PidT, policy: CInt, param: ConstPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSchedSetscheduler(pid, policy, param.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSchedSetscheduler(pid, policy.toInt(), param.rawAddress).toCInt()
 
 public actual fun pollts(fds: MutPtr, nfds: NfdsT, ts: ConstPtr, sigmask: ConstPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdPollts(fds.rawAddress, nfds.toInt(), ts.rawAddress, sigmask.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdPollts(fds.rawAddress, nfds.toInt(), ts.rawAddress, sigmask.rawAddress).toCInt()
 
 public actual fun getrandom(buf: MutPtr, buflen: SizeT, flags: CUint): SsizeT =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdGetrandom(buf.rawAddress, buflen.toLong(), flags.toInt())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdGetrandom(buf.rawAddress, buflen.toLong(), flags.toInt()).toIsize()
 
 public actual fun reboot(mode: CInt, bootstr: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdReboot(mode, bootstr.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdReboot(mode.toInt(), bootstr.rawAddress).toCInt()
 
 public actual fun lwpPark(clock: ClockidT, flags: CInt, ts: ConstPtr, unpark: LwpidT, hint: ConstPtr, unparkhint: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdLwpPark(clock, flags, ts.rawAddress, unpark, hint.rawAddress, unparkhint.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdLwpPark(clock.toInt(), flags.toInt(), ts.rawAddress, unpark, hint.rawAddress, unparkhint.rawAddress).toCInt()
 
 public actual fun lwpUnpark(lwp: LwpidT, hint: ConstPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdLwpUnpark(lwp, hint.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdLwpUnpark(lwp, hint.rawAddress).toCInt()
 
 public actual fun lwpUnparkAll(targets: ConstPtr, ntargets: SizeT, hint: ConstPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdLwpUnparkAll(targets.rawAddress, ntargets.toLong(), hint.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdLwpUnparkAll(targets.rawAddress, ntargets.toLong(), hint.rawAddress).toCInt()
 
 public actual fun getmntinfo(mntbufp: MutPtr, flags: CInt): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdGetmntinfo(mntbufp.rawAddress, flags)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdGetmntinfo(mntbufp.rawAddress, flags.toInt()).toCInt()
 
 public actual fun getvfsstat(buf: MutPtr, bufsize: SizeT, flags: CInt): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdGetvfsstat(buf.rawAddress, bufsize.toLong(), flags)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdGetvfsstat(buf.rawAddress, bufsize.toLong(), flags.toInt()).toCInt()
 
 public actual fun eventfd(value: CUint, flags: CInt): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdEventfd(value.toInt(), flags)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdEventfd(value.toInt(), flags.toInt()).toCInt()
 
 public actual fun eventfdRead(efd: CInt, valp: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdEventfdRead(efd, valp.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdEventfdRead(efd.toInt(), valp.rawAddress).toCInt()
 
 public actual fun eventfdWrite(efd: CInt, value: EventfdT): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdEventfdWrite(efd, value.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdEventfdWrite(efd.toInt(), value.toLong()).toCInt()
 
 public actual fun timerfdCreate(clockid: ClockidT, flags: CInt): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdTimerfdCreate(clockid, flags)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdTimerfdCreate(clockid.toInt(), flags.toInt()).toCInt()
 
 public actual fun timerfdGettime(fd: CInt, currValue: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdTimerfdGettime(fd, currValue.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdTimerfdGettime(fd.toInt(), currValue.rawAddress).toCInt()
 
 public actual fun timerfdSettime(fd: CInt, flags: CInt, newValue: ConstPtr, oldValue: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdTimerfdSettime(fd, flags, newValue.rawAddress, oldValue.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdTimerfdSettime(fd.toInt(), flags.toInt(), newValue.rawAddress, oldValue.rawAddress).toCInt()
 
 public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?, arg: MutPtr) {
     UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdQsortR(base.rawAddress, num.toLong(), size.toLong(), (compar?.rawAddress ?: 0L), arg.rawAddress)
 }
 
 public actual fun aioRead(aiocbp: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdAioRead(aiocbp.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdAioRead(aiocbp.rawAddress).toCInt()
 
 public actual fun aioWrite(aiocbp: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdAioWrite(aiocbp.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdAioWrite(aiocbp.rawAddress).toCInt()
 
 public actual fun aioFsync(op: CInt, aiocbp: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdAioFsync(op, aiocbp.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdAioFsync(op.toInt(), aiocbp.rawAddress).toCInt()
 
 public actual fun aioError(aiocbp: ConstPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdAioError(aiocbp.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdAioError(aiocbp.rawAddress).toCInt()
 
 public actual fun aioReturn(aiocbp: MutPtr): SsizeT =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdAioReturn(aiocbp.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdAioReturn(aiocbp.rawAddress).toIsize()
 
 public actual fun aioSuspend(aiocbList: ConstPtr, nitems: CInt, timeout: ConstPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdAioSuspend(aiocbList.rawAddress, nitems, timeout.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdAioSuspend(aiocbList.rawAddress, nitems.toInt(), timeout.rawAddress).toCInt()
 
 public actual fun aioCancel(fd: CInt, aiocbp: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdAioCancel(fd, aiocbp.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdAioCancel(fd.toInt(), aiocbp.rawAddress).toCInt()
 
 public actual fun lioListio(mode: CInt, aiocbList: ConstPtr, nitems: CInt, sevp: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdLioListio(mode, aiocbList.rawAddress, nitems, sevp.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdLioListio(mode.toInt(), aiocbList.rawAddress, nitems.toInt(), sevp.rawAddress).toCInt()
 
 public actual fun getpwentR(pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdGetpwentR(pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdGetpwentR(pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress).toCInt()
 
 public actual fun getgrentR(grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdGetgrentR(grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdGetgrentR(grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress).toCInt()
 
 public actual fun efopen(p: ConstPtr, m: ConstPtr): FILE =
     FILE(UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdEfopen(p.rawAddress, m.rawAddress))
@@ -968,40 +971,40 @@ public actual fun estrndup(s: ConstPtr, len: SizeT): MutPtr =
     MutPtr(UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdEstrndup(s.rawAddress, len.toLong()))
 
 public actual fun estrlcpy(dst: MutPtr, src: ConstPtr, len: SizeT): SizeT =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdEstrlcpy(dst.rawAddress, src.rawAddress, len.toLong()).toULong()
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdEstrlcpy(dst.rawAddress, src.rawAddress, len.toLong()).toUsize()
 
 public actual fun estrlcat(dst: MutPtr, src: ConstPtr, len: SizeT): SizeT =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdEstrlcat(dst.rawAddress, src.rawAddress, len.toLong()).toULong()
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdEstrlcat(dst.rawAddress, src.rawAddress, len.toLong()).toUsize()
 
 public actual fun estrtoi(nptr: ConstPtr, base: CInt, lo: IntmaxT, hi: IntmaxT): IntmaxT =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdEstrtoi(nptr.rawAddress, base, lo, hi)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdEstrtoi(nptr.rawAddress, base.toInt(), lo, hi)
 
 public actual fun estrtou(nptr: ConstPtr, base: CInt, lo: UintmaxT, hi: UintmaxT): UintmaxT =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdEstrtou(nptr.rawAddress, base, lo.toLong(), hi.toLong()).toULong()
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdEstrtou(nptr.rawAddress, base.toInt(), lo.toLong(), hi.toLong()).toULong()
 
 public actual fun easprintf(string: MutPtr, fmt: ConstPtr, vararg variadicArgs: Long): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdEasprintf(string.rawAddress, fmt.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdEasprintf(string.rawAddress, fmt.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun evasprintf(string: MutPtr, fmt: ConstPtr, vararg variadicArgs: Long): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdEvasprintf(string.rawAddress, fmt.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdEvasprintf(string.rawAddress, fmt.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun esetfunc(cb: CFnPtr?): CFnPtr? =
     (UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdEsetfunc((cb?.rawAddress ?: 0L))).let { if (it == 0L) null else CFnPtr.fromRawAddress(it) }
 
 public actual fun securePath(path: ConstPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSecurePath(path.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSecurePath(path.rawAddress).toCInt()
 
 public actual fun snprintb(buf: MutPtr, buflen: SizeT, fmt: ConstPtr, value: ULong): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSnprintb(buf.rawAddress, buflen.toLong(), fmt.rawAddress, value.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSnprintb(buf.rawAddress, buflen.toLong(), fmt.rawAddress, value.toLong()).toCInt()
 
 public actual fun snprintbM(buf: MutPtr, buflen: SizeT, fmt: ConstPtr, value: ULong, max: SizeT): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSnprintbM(buf.rawAddress, buflen.toLong(), fmt.rawAddress, value.toLong(), max.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSnprintbM(buf.rawAddress, buflen.toLong(), fmt.rawAddress, value.toLong(), max.toLong()).toCInt()
 
 public actual fun getbootfile(): ConstPtr =
     ConstPtr(UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdGetbootfile())
 
 public actual fun getbyteorder(): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdGetbyteorder()
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdGetbyteorder().toCInt()
 
 public actual fun getdiskrawname(buf: MutPtr, buflen: SizeT, name: ConstPtr): ConstPtr =
     ConstPtr(UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdGetdiskrawname(buf.rawAddress, buflen.toLong(), name.rawAddress))
@@ -1031,7 +1034,7 @@ public actual fun logout(line: ConstPtr) {
 }
 
 public actual fun logoutx(line: ConstPtr, status: CInt, tpe: CInt) {
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdLogoutx(line.rawAddress, status, tpe)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdLogoutx(line.rawAddress, status.toInt(), tpe.toInt())
 }
 
 public actual fun logwtmp(line: ConstPtr, name: ConstPtr, host: ConstPtr) {
@@ -1039,65 +1042,65 @@ public actual fun logwtmp(line: ConstPtr, name: ConstPtr, host: ConstPtr) {
 }
 
 public actual fun logwtmpx(line: ConstPtr, name: ConstPtr, host: ConstPtr, status: CInt, tpe: CInt) {
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdLogwtmpx(line.rawAddress, name.rawAddress, host.rawAddress, status, tpe)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdLogwtmpx(line.rawAddress, name.rawAddress, host.rawAddress, status.toInt(), tpe.toInt())
 }
 
 public actual fun getxattr(path: ConstPtr, name: ConstPtr, value: MutPtr, size: SizeT): SsizeT =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdGetxattr(path.rawAddress, name.rawAddress, value.rawAddress, size.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdGetxattr(path.rawAddress, name.rawAddress, value.rawAddress, size.toLong()).toIsize()
 
 public actual fun lgetxattr(path: ConstPtr, name: ConstPtr, value: MutPtr, size: SizeT): SsizeT =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdLgetxattr(path.rawAddress, name.rawAddress, value.rawAddress, size.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdLgetxattr(path.rawAddress, name.rawAddress, value.rawAddress, size.toLong()).toIsize()
 
 public actual fun fgetxattr(filedes: CInt, name: ConstPtr, value: MutPtr, size: SizeT): SsizeT =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdFgetxattr(filedes, name.rawAddress, value.rawAddress, size.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdFgetxattr(filedes.toInt(), name.rawAddress, value.rawAddress, size.toLong()).toIsize()
 
 public actual fun setxattr(path: ConstPtr, name: ConstPtr, value: ConstPtr, size: SizeT): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSetxattr(path.rawAddress, name.rawAddress, value.rawAddress, size.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdSetxattr(path.rawAddress, name.rawAddress, value.rawAddress, size.toLong()).toCInt()
 
 public actual fun lsetxattr(path: ConstPtr, name: ConstPtr, value: ConstPtr, size: SizeT): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdLsetxattr(path.rawAddress, name.rawAddress, value.rawAddress, size.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdLsetxattr(path.rawAddress, name.rawAddress, value.rawAddress, size.toLong()).toCInt()
 
 public actual fun fsetxattr(filedes: CInt, name: ConstPtr, value: ConstPtr, size: SizeT, flags: CInt): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdFsetxattr(filedes, name.rawAddress, value.rawAddress, size.toLong(), flags)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdFsetxattr(filedes.toInt(), name.rawAddress, value.rawAddress, size.toLong(), flags.toInt()).toCInt()
 
 public actual fun listxattr(path: ConstPtr, list: MutPtr, size: SizeT): SsizeT =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdListxattr(path.rawAddress, list.rawAddress, size.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdListxattr(path.rawAddress, list.rawAddress, size.toLong()).toIsize()
 
 public actual fun llistxattr(path: ConstPtr, list: MutPtr, size: SizeT): SsizeT =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdLlistxattr(path.rawAddress, list.rawAddress, size.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdLlistxattr(path.rawAddress, list.rawAddress, size.toLong()).toIsize()
 
 public actual fun flistxattr(filedes: CInt, list: MutPtr, size: SizeT): SsizeT =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdFlistxattr(filedes, list.rawAddress, size.toLong())
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdFlistxattr(filedes.toInt(), list.rawAddress, size.toLong()).toIsize()
 
 public actual fun removexattr(path: ConstPtr, name: ConstPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdRemovexattr(path.rawAddress, name.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdRemovexattr(path.rawAddress, name.rawAddress).toCInt()
 
 public actual fun lremovexattr(path: ConstPtr, name: ConstPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdLremovexattr(path.rawAddress, name.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdLremovexattr(path.rawAddress, name.rawAddress).toCInt()
 
 public actual fun fremovexattr(fd: CInt, path: ConstPtr, name: ConstPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdFremovexattr(fd, path.rawAddress, name.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdFremovexattr(fd.toInt(), path.rawAddress, name.rawAddress).toCInt()
 
 public actual fun stringToFlags(stringP: MutPtr, setp: MutPtr, clrp: MutPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdStringToFlags(stringP.rawAddress, setp.rawAddress, clrp.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdStringToFlags(stringP.rawAddress, setp.rawAddress, clrp.rawAddress).toCInt()
 
 public actual fun flagsToString(flags: CUlong, def: ConstPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdFlagsToString(flags.toLong(), def.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdFlagsToString(flags.toLong(), def.rawAddress).toCInt()
 
 public actual fun kinfoGetvmmap(pid: PidT, cntp: MutPtr): MutPtr =
     MutPtr(UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdKinfoGetvmmap(pid, cntp.rawAddress))
 
 public actual fun backtrace(addrlist: MutPtr, len: SizeT): SizeT =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdBacktrace(addrlist.rawAddress, len.toLong()).toULong()
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdBacktrace(addrlist.rawAddress, len.toLong()).toUsize()
 
 public actual fun backtraceSymbols(addrlist: ConstPtr, len: SizeT): MutPtr =
     MutPtr(UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdBacktraceSymbols(addrlist.rawAddress, len.toLong()))
 
 public actual fun backtraceSymbolsFd(addrlist: ConstPtr, len: SizeT, fd: CInt): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdBacktraceSymbolsFd(addrlist.rawAddress, len.toLong(), fd)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdBacktraceSymbolsFd(addrlist.rawAddress, len.toLong(), fd.toInt()).toCInt()
 
 public actual fun backtraceSymbolsFmt(addrlist: ConstPtr, len: SizeT, fmt: ConstPtr): MutPtr =
     MutPtr(UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdBacktraceSymbolsFmt(addrlist.rawAddress, len.toLong(), fmt.rawAddress))
 
 public actual fun backtraceSymbolsFdFmt(addrlist: ConstPtr, len: SizeT, fd: CInt, fmt: ConstPtr): CInt =
-    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdBacktraceSymbolsFdFmt(addrlist.rawAddress, len.toLong(), fd, fmt.rawAddress)
+    UnixBsdNetbsdlikeNetbsdJniBridge.libcUnixBsdNetbsdlikeNetbsdBacktraceSymbolsFdFmt(addrlist.rawAddress, len.toLong(), fd.toInt(), fmt.rawAddress).toCInt()

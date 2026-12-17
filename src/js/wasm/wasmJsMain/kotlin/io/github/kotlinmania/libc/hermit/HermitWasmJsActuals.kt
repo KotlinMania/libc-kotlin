@@ -3,11 +3,15 @@
 package io.github.kotlinmania.libc.hermit
 
 import io.github.kotlinmania.libc.*
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
-@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
+@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} try { var nested = req('@kotlinmania/libc-native-bindings/node-libc/index.js'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = nested; return nested; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
 private external fun loadHermitNapiAddon(): JsAny?
 
 private val hermitNapiAddon: JsAny? = loadHermitNapiAddon()
@@ -150,16 +154,16 @@ private external fun wasmLibcHermitEventfd(addon: JsAny?, p0: String, p1: Int): 
 @JsFun("(addon, p0, p1, p2) => addon.libcHermitPoll(p0, p1, p2)")
 private external fun wasmLibcHermitPoll(addon: JsAny?, p0: String, p1: String, p2: Int): Int
 
-public actual fun alloc(size: ULong, align: ULong): MutPtr =
+public actual fun alloc(size: Usize, align: Usize): MutPtr =
     MutPtr(wasmLibcHermitAlloc(hermitNapiAddon, size.toLong().toString(), align.toLong().toString()).toLong())
 
-public actual fun allocZeroed(size: ULong, align: ULong): MutPtr =
+public actual fun allocZeroed(size: Usize, align: Usize): MutPtr =
     MutPtr(wasmLibcHermitAllocZeroed(hermitNapiAddon, size.toLong().toString(), align.toLong().toString()).toLong())
 
-public actual fun realloc(ptr: MutPtr, size: ULong, align: ULong, newSize: ULong): MutPtr =
+public actual fun realloc(ptr: MutPtr, size: Usize, align: Usize, newSize: Usize): MutPtr =
     MutPtr(wasmLibcHermitRealloc(hermitNapiAddon, ptr.rawAddress.toString(), size.toLong().toString(), align.toLong().toString(), newSize.toLong().toString()).toLong())
 
-public actual fun dealloc(ptr: MutPtr, size: ULong, align: ULong) {
+public actual fun dealloc(ptr: MutPtr, size: Usize, align: Usize) {
     wasmLibcHermitDealloc(hermitNapiAddon, ptr.rawAddress.toString(), size.toLong().toString(), align.toLong().toString())
 }
 
@@ -182,8 +186,8 @@ public actual fun clockGettime(clockid: ClockidT, tp: MutPtr): Int =
 public actual fun nanosleep(req: ConstPtr): Int =
     wasmLibcHermitNanosleep(hermitNapiAddon, req.rawAddress.toString())
 
-public actual fun availableParallelism(): ULong =
-    wasmLibcHermitAvailableParallelism(hermitNapiAddon).toULong()
+public actual fun availableParallelism(): Usize =
+    wasmLibcHermitAvailableParallelism(hermitNapiAddon).toULong().toUsize()
 
 public actual fun futexWait(address: MutPtr, expected: UInt, timeout: ConstPtr, flags: UInt): Int =
     wasmLibcHermitFutexWait(hermitNapiAddon, address.rawAddress.toString(), expected.toInt(), timeout.rawAddress.toString(), flags.toInt())
@@ -212,17 +216,17 @@ public actual fun mkdir(path: ConstPtr, mode: ModeT): Int =
 public actual fun rmdir(path: ConstPtr): Int =
     wasmLibcHermitRmdir(hermitNapiAddon, path.rawAddress.toString())
 
-public actual fun read(fd: Int, buf: MutPtr, len: ULong): Long =
-    wasmLibcHermitRead(hermitNapiAddon, fd, buf.rawAddress.toString(), len.toLong().toString()).toLong()
+public actual fun read(fd: Int, buf: MutPtr, len: Usize): Isize =
+    wasmLibcHermitRead(hermitNapiAddon, fd, buf.rawAddress.toString(), len.toLong().toString()).toLong().toIsize()
 
-public actual fun write(fd: Int, buf: ConstPtr, len: ULong): Long =
-    wasmLibcHermitWrite(hermitNapiAddon, fd, buf.rawAddress.toString(), len.toLong().toString()).toLong()
+public actual fun write(fd: Int, buf: ConstPtr, len: Usize): Isize =
+    wasmLibcHermitWrite(hermitNapiAddon, fd, buf.rawAddress.toString(), len.toLong().toString()).toLong().toIsize()
 
-public actual fun readv(fd: Int, iov: ConstPtr, iovcnt: ULong): Long =
-    wasmLibcHermitReadv(hermitNapiAddon, fd, iov.rawAddress.toString(), iovcnt.toLong().toString()).toLong()
+public actual fun readv(fd: Int, iov: ConstPtr, iovcnt: Usize): Isize =
+    wasmLibcHermitReadv(hermitNapiAddon, fd, iov.rawAddress.toString(), iovcnt.toLong().toString()).toLong().toIsize()
 
-public actual fun writev(fd: Int, iov: ConstPtr, iovcnt: ULong): Long =
-    wasmLibcHermitWritev(hermitNapiAddon, fd, iov.rawAddress.toString(), iovcnt.toLong().toString()).toLong()
+public actual fun writev(fd: Int, iov: ConstPtr, iovcnt: Usize): Isize =
+    wasmLibcHermitWritev(hermitNapiAddon, fd, iov.rawAddress.toString(), iovcnt.toLong().toString()).toLong().toIsize()
 
 public actual fun close(fd: Int): Int =
     wasmLibcHermitClose(hermitNapiAddon, fd)
@@ -233,8 +237,8 @@ public actual fun dup(fd: Int): Int =
 public actual fun fcntl(fd: Int, cmd: Int, arg: Int): Int =
     wasmLibcHermitFcntl(hermitNapiAddon, fd, cmd, arg)
 
-public actual fun getdents64(fd: Int, dirp: MutPtr, count: ULong): Long =
-    wasmLibcHermitGetdents64(hermitNapiAddon, fd, dirp.rawAddress.toString(), count.toLong().toString()).toLong()
+public actual fun getdents64(fd: Int, dirp: MutPtr, count: Usize): Isize =
+    wasmLibcHermitGetdents64(hermitNapiAddon, fd, dirp.rawAddress.toString(), count.toLong().toString()).toLong().toIsize()
 
 public actual fun getaddrinfo(nodename: ConstPtr, servname: ConstPtr, hints: ConstPtr, res: MutPtr): Int =
     wasmLibcHermitGetaddrinfo(hermitNapiAddon, nodename.rawAddress.toString(), servname.rawAddress.toString(), hints.rawAddress.toString(), res.rawAddress.toString())
@@ -258,17 +262,17 @@ public actual fun accept(sockfd: Int, addr: MutPtr, addrlen: MutPtr): Int =
 public actual fun connect(sockfd: Int, addr: ConstPtr, addrlen: SocklenT): Int =
     wasmLibcHermitConnect(hermitNapiAddon, sockfd, addr.rawAddress.toString(), addrlen.toInt())
 
-public actual fun recv(sockfd: Int, buf: MutPtr, len: ULong, flags: Int): Long =
-    wasmLibcHermitRecv(hermitNapiAddon, sockfd, buf.rawAddress.toString(), len.toLong().toString(), flags).toLong()
+public actual fun recv(sockfd: Int, buf: MutPtr, len: Usize, flags: Int): Isize =
+    wasmLibcHermitRecv(hermitNapiAddon, sockfd, buf.rawAddress.toString(), len.toLong().toString(), flags).toLong().toIsize()
 
-public actual fun recvfrom(sockfd: Int, buf: MutPtr, len: ULong, flags: Int, addr: MutPtr, addrlen: MutPtr): Long =
-    wasmLibcHermitRecvfrom(hermitNapiAddon, sockfd, buf.rawAddress.toString(), len.toLong().toString(), flags, addr.rawAddress.toString(), addrlen.rawAddress.toString()).toLong()
+public actual fun recvfrom(sockfd: Int, buf: MutPtr, len: Usize, flags: Int, addr: MutPtr, addrlen: MutPtr): Isize =
+    wasmLibcHermitRecvfrom(hermitNapiAddon, sockfd, buf.rawAddress.toString(), len.toLong().toString(), flags, addr.rawAddress.toString(), addrlen.rawAddress.toString()).toLong().toIsize()
 
-public actual fun send(sockfd: Int, buf: ConstPtr, len: ULong, flags: Int): Long =
-    wasmLibcHermitSend(hermitNapiAddon, sockfd, buf.rawAddress.toString(), len.toLong().toString(), flags).toLong()
+public actual fun send(sockfd: Int, buf: ConstPtr, len: Usize, flags: Int): Isize =
+    wasmLibcHermitSend(hermitNapiAddon, sockfd, buf.rawAddress.toString(), len.toLong().toString(), flags).toLong().toIsize()
 
-public actual fun sendto(sockfd: Int, buf: ConstPtr, len: ULong, flags: Int, to: ConstPtr, tolen: SocklenT): Long =
-    wasmLibcHermitSendto(hermitNapiAddon, sockfd, buf.rawAddress.toString(), len.toLong().toString(), flags, to.rawAddress.toString(), tolen.toInt()).toLong()
+public actual fun sendto(sockfd: Int, buf: ConstPtr, len: Usize, flags: Int, to: ConstPtr, tolen: SocklenT): Isize =
+    wasmLibcHermitSendto(hermitNapiAddon, sockfd, buf.rawAddress.toString(), len.toLong().toString(), flags, to.rawAddress.toString(), tolen.toInt()).toLong().toIsize()
 
 public actual fun getpeername(sockfd: Int, addr: MutPtr, addrlen: MutPtr): Int =
     wasmLibcHermitGetpeername(hermitNapiAddon, sockfd, addr.rawAddress.toString(), addrlen.rawAddress.toString())
