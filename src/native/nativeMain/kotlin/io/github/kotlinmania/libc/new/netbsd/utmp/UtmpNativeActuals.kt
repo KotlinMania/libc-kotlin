@@ -7,6 +7,7 @@ import io.github.kotlinmania.libc.new.netbsd.utmp.cinterop.libcNewNetbsdUtmpEndu
 import io.github.kotlinmania.libc.new.netbsd.utmp.cinterop.libcNewNetbsdUtmpGetutent
 import io.github.kotlinmania.libc.new.netbsd.utmp.cinterop.libcNewNetbsdUtmpSetutent
 import io.github.kotlinmania.libc.new.netbsd.utmp.cinterop.libcNewNetbsdUtmpUtmpname
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
@@ -15,7 +16,7 @@ import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
 public actual fun utmpname(file: ConstPtr): CInt =
-    libcNewNetbsdUtmpUtmpname(file.rawAddress.toCPointer<ByteVar>())
+    libcNewNetbsdUtmpUtmpname(file.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun setutent() {
     libcNewNetbsdUtmpSetutent()

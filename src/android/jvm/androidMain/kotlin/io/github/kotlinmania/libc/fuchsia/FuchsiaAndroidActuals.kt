@@ -13,11 +13,22 @@ import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
 import io.github.kotlinmania.libc.fuchsia.aarch64.WcharT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCDouble
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCFloat
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLonglong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlonglong
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
 import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
+import io.github.kotlinmania.rustlang.core.slice.set
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
 private object FuchsiaJniBridge {
     init {
@@ -1529,46 +1540,46 @@ private object FuchsiaJniBridge {
 }
 
 public actual fun isalnum(c: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaIsalnum(c)
+    FuchsiaJniBridge.libcFuchsiaIsalnum(c.toInt()).toCInt()
 
 public actual fun isalpha(c: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaIsalpha(c)
+    FuchsiaJniBridge.libcFuchsiaIsalpha(c.toInt()).toCInt()
 
 public actual fun iscntrl(c: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaIscntrl(c)
+    FuchsiaJniBridge.libcFuchsiaIscntrl(c.toInt()).toCInt()
 
 public actual fun isdigit(c: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaIsdigit(c)
+    FuchsiaJniBridge.libcFuchsiaIsdigit(c.toInt()).toCInt()
 
 public actual fun isgraph(c: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaIsgraph(c)
+    FuchsiaJniBridge.libcFuchsiaIsgraph(c.toInt()).toCInt()
 
 public actual fun islower(c: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaIslower(c)
+    FuchsiaJniBridge.libcFuchsiaIslower(c.toInt()).toCInt()
 
 public actual fun isprint(c: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaIsprint(c)
+    FuchsiaJniBridge.libcFuchsiaIsprint(c.toInt()).toCInt()
 
 public actual fun ispunct(c: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaIspunct(c)
+    FuchsiaJniBridge.libcFuchsiaIspunct(c.toInt()).toCInt()
 
 public actual fun isspace(c: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaIsspace(c)
+    FuchsiaJniBridge.libcFuchsiaIsspace(c.toInt()).toCInt()
 
 public actual fun isupper(c: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaIsupper(c)
+    FuchsiaJniBridge.libcFuchsiaIsupper(c.toInt()).toCInt()
 
 public actual fun isxdigit(c: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaIsxdigit(c)
+    FuchsiaJniBridge.libcFuchsiaIsxdigit(c.toInt()).toCInt()
 
 public actual fun isblank(c: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaIsblank(c)
+    FuchsiaJniBridge.libcFuchsiaIsblank(c.toInt()).toCInt()
 
 public actual fun tolower(c: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaTolower(c)
+    FuchsiaJniBridge.libcFuchsiaTolower(c.toInt()).toCInt()
 
 public actual fun toupper(c: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaToupper(c)
+    FuchsiaJniBridge.libcFuchsiaToupper(c.toInt()).toCInt()
 
 public actual fun fopen(filename: ConstPtr, mode: ConstPtr): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaFopen(filename.rawAddress, mode.rawAddress))
@@ -1577,112 +1588,112 @@ public actual fun freopen(filename: ConstPtr, mode: ConstPtr, file: MutPtr): Mut
     MutPtr(FuchsiaJniBridge.libcFuchsiaFreopen(filename.rawAddress, mode.rawAddress, file.rawAddress))
 
 public actual fun fflush(file: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaFflush(file.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaFflush(file.rawAddress).toCInt()
 
 public actual fun fclose(file: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaFclose(file.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaFclose(file.rawAddress).toCInt()
 
 public actual fun remove(filename: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaRemove(filename.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaRemove(filename.rawAddress).toCInt()
 
 public actual fun rename(oldname: ConstPtr, newname: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaRename(oldname.rawAddress, newname.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaRename(oldname.rawAddress, newname.rawAddress).toCInt()
 
 public actual fun tmpfile(): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaTmpfile())
 
 public actual fun setvbuf(stream: MutPtr, buffer: MutPtr, mode: CInt, size: SizeT): CInt =
-    FuchsiaJniBridge.libcFuchsiaSetvbuf(stream.rawAddress, buffer.rawAddress, mode, size.toLong())
+    FuchsiaJniBridge.libcFuchsiaSetvbuf(stream.rawAddress, buffer.rawAddress, mode.toInt(), size.toLong()).toCInt()
 
 public actual fun setbuf(stream: MutPtr, buf: MutPtr) {
     FuchsiaJniBridge.libcFuchsiaSetbuf(stream.rawAddress, buf.rawAddress)
 }
 
 public actual fun getchar(): CInt =
-    FuchsiaJniBridge.libcFuchsiaGetchar()
+    FuchsiaJniBridge.libcFuchsiaGetchar().toCInt()
 
 public actual fun putchar(c: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaPutchar(c)
+    FuchsiaJniBridge.libcFuchsiaPutchar(c.toInt()).toCInt()
 
 public actual fun fgetc(stream: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaFgetc(stream.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaFgetc(stream.rawAddress).toCInt()
 
 public actual fun fgets(buf: MutPtr, n: CInt, stream: MutPtr): MutPtr =
-    MutPtr(FuchsiaJniBridge.libcFuchsiaFgets(buf.rawAddress, n, stream.rawAddress))
+    MutPtr(FuchsiaJniBridge.libcFuchsiaFgets(buf.rawAddress, n.toInt(), stream.rawAddress))
 
 public actual fun fputc(c: CInt, stream: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaFputc(c, stream.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaFputc(c.toInt(), stream.rawAddress).toCInt()
 
 public actual fun fputs(s: ConstPtr, stream: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaFputs(s.rawAddress, stream.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaFputs(s.rawAddress, stream.rawAddress).toCInt()
 
 public actual fun puts(s: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPuts(s.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPuts(s.rawAddress).toCInt()
 
 public actual fun ungetc(c: CInt, stream: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaUngetc(c, stream.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaUngetc(c.toInt(), stream.rawAddress).toCInt()
 
 public actual fun fread(ptr: MutPtr, size: SizeT, nobj: SizeT, stream: MutPtr): SizeT =
-    FuchsiaJniBridge.libcFuchsiaFread(ptr.rawAddress, size.toLong(), nobj.toLong(), stream.rawAddress).toULong()
+    FuchsiaJniBridge.libcFuchsiaFread(ptr.rawAddress, size.toLong(), nobj.toLong(), stream.rawAddress).toUsize()
 
 public actual fun fwrite(ptr: ConstPtr, size: SizeT, nobj: SizeT, stream: MutPtr): SizeT =
-    FuchsiaJniBridge.libcFuchsiaFwrite(ptr.rawAddress, size.toLong(), nobj.toLong(), stream.rawAddress).toULong()
+    FuchsiaJniBridge.libcFuchsiaFwrite(ptr.rawAddress, size.toLong(), nobj.toLong(), stream.rawAddress).toUsize()
 
 public actual fun fseek(stream: MutPtr, offset: CLong, whence: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaFseek(stream.rawAddress, offset, whence)
+    FuchsiaJniBridge.libcFuchsiaFseek(stream.rawAddress, offset.toLong(), whence.toInt()).toCInt()
 
 public actual fun ftell(stream: MutPtr): CLong =
-    FuchsiaJniBridge.libcFuchsiaFtell(stream.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaFtell(stream.rawAddress).toCLong()
 
 public actual fun rewind(stream: MutPtr) {
     FuchsiaJniBridge.libcFuchsiaRewind(stream.rawAddress)
 }
 
 public actual fun fgetpos(stream: MutPtr, ptr: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaFgetpos(stream.rawAddress, ptr.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaFgetpos(stream.rawAddress, ptr.rawAddress).toCInt()
 
 public actual fun fsetpos(stream: MutPtr, ptr: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaFsetpos(stream.rawAddress, ptr.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaFsetpos(stream.rawAddress, ptr.rawAddress).toCInt()
 
 public actual fun feof(stream: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaFeof(stream.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaFeof(stream.rawAddress).toCInt()
 
 public actual fun ferror(stream: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaFerror(stream.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaFerror(stream.rawAddress).toCInt()
 
 public actual fun perror(s: ConstPtr) {
     FuchsiaJniBridge.libcFuchsiaPerror(s.rawAddress)
 }
 
 public actual fun atof(s: ConstPtr): CDouble =
-    FuchsiaJniBridge.libcFuchsiaAtof(s.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaAtof(s.rawAddress).toCDouble()
 
 public actual fun atoi(s: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaAtoi(s.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaAtoi(s.rawAddress).toCInt()
 
 public actual fun atol(s: ConstPtr): CLong =
-    FuchsiaJniBridge.libcFuchsiaAtol(s.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaAtol(s.rawAddress).toCLong()
 
 public actual fun atoll(s: ConstPtr): CLonglong =
-    FuchsiaJniBridge.libcFuchsiaAtoll(s.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaAtoll(s.rawAddress).toCLonglong()
 
 public actual fun strtod(s: ConstPtr, endp: MutPtr): CDouble =
-    FuchsiaJniBridge.libcFuchsiaStrtod(s.rawAddress, endp.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaStrtod(s.rawAddress, endp.rawAddress).toCDouble()
 
 public actual fun strtof(s: ConstPtr, endp: MutPtr): CFloat =
-    FuchsiaJniBridge.libcFuchsiaStrtof(s.rawAddress, endp.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaStrtof(s.rawAddress, endp.rawAddress).toCFloat()
 
 public actual fun strtol(s: ConstPtr, endp: MutPtr, base: CInt): CLong =
-    FuchsiaJniBridge.libcFuchsiaStrtol(s.rawAddress, endp.rawAddress, base)
+    FuchsiaJniBridge.libcFuchsiaStrtol(s.rawAddress, endp.rawAddress, base.toInt()).toCLong()
 
 public actual fun strtoll(s: ConstPtr, endp: MutPtr, base: CInt): CLonglong =
-    FuchsiaJniBridge.libcFuchsiaStrtoll(s.rawAddress, endp.rawAddress, base)
+    FuchsiaJniBridge.libcFuchsiaStrtoll(s.rawAddress, endp.rawAddress, base.toInt()).toCLonglong()
 
 public actual fun strtoul(s: ConstPtr, endp: MutPtr, base: CInt): CUlong =
-    FuchsiaJniBridge.libcFuchsiaStrtoul(s.rawAddress, endp.rawAddress, base).toULong()
+    FuchsiaJniBridge.libcFuchsiaStrtoul(s.rawAddress, endp.rawAddress, base.toInt()).toCUlong()
 
 public actual fun strtoull(s: ConstPtr, endp: MutPtr, base: CInt): CUlonglong =
-    FuchsiaJniBridge.libcFuchsiaStrtoull(s.rawAddress, endp.rawAddress, base).toULong()
+    FuchsiaJniBridge.libcFuchsiaStrtoull(s.rawAddress, endp.rawAddress, base.toInt()).toCUlonglong()
 
 public actual fun calloc(nobj: SizeT, size: SizeT): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaCalloc(nobj.toLong(), size.toLong()))
@@ -1703,15 +1714,15 @@ public actual fun abort(): Nothing {
 }
 
 public actual fun exit(status: CInt): Nothing {
-    FuchsiaJniBridge.libcFuchsiaExit(status)
+    FuchsiaJniBridge.libcFuchsiaExit(status.toInt())
     kmAbort()
 }
 
 public actual fun atexit(cb: CFnPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaAtexit(cb.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaAtexit(cb.rawAddress).toCInt()
 
 public actual fun system(s: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSystem(s.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSystem(s.rawAddress).toCInt()
 
 public actual fun getenv(s: ConstPtr): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaGetenv(s.rawAddress))
@@ -1729,25 +1740,25 @@ public actual fun strncat(s: MutPtr, ct: ConstPtr, n: SizeT): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaStrncat(s.rawAddress, ct.rawAddress, n.toLong()))
 
 public actual fun strcmp(cs: ConstPtr, ct: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaStrcmp(cs.rawAddress, ct.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaStrcmp(cs.rawAddress, ct.rawAddress).toCInt()
 
 public actual fun strncmp(cs: ConstPtr, ct: ConstPtr, n: SizeT): CInt =
-    FuchsiaJniBridge.libcFuchsiaStrncmp(cs.rawAddress, ct.rawAddress, n.toLong())
+    FuchsiaJniBridge.libcFuchsiaStrncmp(cs.rawAddress, ct.rawAddress, n.toLong()).toCInt()
 
 public actual fun strcoll(cs: ConstPtr, ct: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaStrcoll(cs.rawAddress, ct.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaStrcoll(cs.rawAddress, ct.rawAddress).toCInt()
 
 public actual fun strchr(cs: ConstPtr, c: CInt): MutPtr =
-    MutPtr(FuchsiaJniBridge.libcFuchsiaStrchr(cs.rawAddress, c))
+    MutPtr(FuchsiaJniBridge.libcFuchsiaStrchr(cs.rawAddress, c.toInt()))
 
 public actual fun strrchr(cs: ConstPtr, c: CInt): MutPtr =
-    MutPtr(FuchsiaJniBridge.libcFuchsiaStrrchr(cs.rawAddress, c))
+    MutPtr(FuchsiaJniBridge.libcFuchsiaStrrchr(cs.rawAddress, c.toInt()))
 
 public actual fun strspn(cs: ConstPtr, ct: ConstPtr): SizeT =
-    FuchsiaJniBridge.libcFuchsiaStrspn(cs.rawAddress, ct.rawAddress).toULong()
+    FuchsiaJniBridge.libcFuchsiaStrspn(cs.rawAddress, ct.rawAddress).toUsize()
 
 public actual fun strcspn(cs: ConstPtr, ct: ConstPtr): SizeT =
-    FuchsiaJniBridge.libcFuchsiaStrcspn(cs.rawAddress, ct.rawAddress).toULong()
+    FuchsiaJniBridge.libcFuchsiaStrcspn(cs.rawAddress, ct.rawAddress).toUsize()
 
 public actual fun strdup(cs: ConstPtr): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaStrdup(cs.rawAddress))
@@ -1759,34 +1770,34 @@ public actual fun strstr(cs: ConstPtr, ct: ConstPtr): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaStrstr(cs.rawAddress, ct.rawAddress))
 
 public actual fun strlen(cs: ConstPtr): SizeT =
-    FuchsiaJniBridge.libcFuchsiaStrlen(cs.rawAddress).toULong()
+    FuchsiaJniBridge.libcFuchsiaStrlen(cs.rawAddress).toUsize()
 
 public actual fun strnlen(cs: ConstPtr, maxlen: SizeT): SizeT =
-    FuchsiaJniBridge.libcFuchsiaStrnlen(cs.rawAddress, maxlen.toLong()).toULong()
+    FuchsiaJniBridge.libcFuchsiaStrnlen(cs.rawAddress, maxlen.toLong()).toUsize()
 
 public actual fun strerror(n: CInt): MutPtr =
-    MutPtr(FuchsiaJniBridge.libcFuchsiaStrerror(n))
+    MutPtr(FuchsiaJniBridge.libcFuchsiaStrerror(n.toInt()))
 
 public actual fun strtok(s: MutPtr, t: ConstPtr): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaStrtok(s.rawAddress, t.rawAddress))
 
 public actual fun strxfrm(s: MutPtr, ct: ConstPtr, n: SizeT): SizeT =
-    FuchsiaJniBridge.libcFuchsiaStrxfrm(s.rawAddress, ct.rawAddress, n.toLong()).toULong()
+    FuchsiaJniBridge.libcFuchsiaStrxfrm(s.rawAddress, ct.rawAddress, n.toLong()).toUsize()
 
 public actual fun wcslen(buf: ConstPtr): SizeT =
-    FuchsiaJniBridge.libcFuchsiaWcslen(buf.rawAddress).toULong()
+    FuchsiaJniBridge.libcFuchsiaWcslen(buf.rawAddress).toUsize()
 
 public actual fun wcstombs(dest: MutPtr, src: ConstPtr, n: SizeT): SizeT =
-    FuchsiaJniBridge.libcFuchsiaWcstombs(dest.rawAddress, src.rawAddress, n.toLong()).toULong()
+    FuchsiaJniBridge.libcFuchsiaWcstombs(dest.rawAddress, src.rawAddress, n.toLong()).toUsize()
 
 public actual fun memchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(FuchsiaJniBridge.libcFuchsiaMemchr(cx.rawAddress, c, n.toLong()))
+    MutPtr(FuchsiaJniBridge.libcFuchsiaMemchr(cx.rawAddress, c.toInt(), n.toLong()))
 
 public actual fun wmemchr(cx: ConstPtr, c: WcharT, n: SizeT): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaWmemchr(cx.rawAddress, c.toInt(), n.toLong()))
 
 public actual fun memcmp(cx: ConstPtr, ct: ConstPtr, n: SizeT): CInt =
-    FuchsiaJniBridge.libcFuchsiaMemcmp(cx.rawAddress, ct.rawAddress, n.toLong())
+    FuchsiaJniBridge.libcFuchsiaMemcmp(cx.rawAddress, ct.rawAddress, n.toLong()).toCInt()
 
 public actual fun memcpy(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaMemcpy(dest.rawAddress, src.rawAddress, n.toLong()))
@@ -1795,16 +1806,16 @@ public actual fun memmove(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaMemmove(dest.rawAddress, src.rawAddress, n.toLong()))
 
 public actual fun memset(dest: MutPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(FuchsiaJniBridge.libcFuchsiaMemset(dest.rawAddress, c, n.toLong()))
+    MutPtr(FuchsiaJniBridge.libcFuchsiaMemset(dest.rawAddress, c.toInt(), n.toLong()))
 
 public actual fun abs(i: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaAbs(i)
+    FuchsiaJniBridge.libcFuchsiaAbs(i.toInt()).toCInt()
 
 public actual fun labs(i: CLong): CLong =
-    FuchsiaJniBridge.libcFuchsiaLabs(i)
+    FuchsiaJniBridge.libcFuchsiaLabs(i.toLong()).toCLong()
 
 public actual fun rand(): CInt =
-    FuchsiaJniBridge.libcFuchsiaRand()
+    FuchsiaJniBridge.libcFuchsiaRand().toCInt()
 
 public actual fun srand(seed: CUint) {
     FuchsiaJniBridge.libcFuchsiaSrand(seed.toInt())
@@ -1817,94 +1828,94 @@ public actual fun getpwuid(uid: UidT): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaGetpwuid(uid.toInt()))
 
 public actual fun fprintf(stream: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    FuchsiaJniBridge.libcFuchsiaFprintf(stream.rawAddress, format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    FuchsiaJniBridge.libcFuchsiaFprintf(stream.rawAddress, format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun printf(format: ConstPtr, vararg variadicArgs: Long): CInt =
-    FuchsiaJniBridge.libcFuchsiaPrintf(format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    FuchsiaJniBridge.libcFuchsiaPrintf(format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun snprintf(s: MutPtr, n: SizeT, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    FuchsiaJniBridge.libcFuchsiaSnprintf(s.rawAddress, n.toLong(), format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    FuchsiaJniBridge.libcFuchsiaSnprintf(s.rawAddress, n.toLong(), format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun sprintf(s: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    FuchsiaJniBridge.libcFuchsiaSprintf(s.rawAddress, format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    FuchsiaJniBridge.libcFuchsiaSprintf(s.rawAddress, format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun fscanf(stream: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    FuchsiaJniBridge.libcFuchsiaFscanf(stream.rawAddress, format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    FuchsiaJniBridge.libcFuchsiaFscanf(stream.rawAddress, format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun scanf(format: ConstPtr, vararg variadicArgs: Long): CInt =
-    FuchsiaJniBridge.libcFuchsiaScanf(format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    FuchsiaJniBridge.libcFuchsiaScanf(format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun sscanf(s: ConstPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    FuchsiaJniBridge.libcFuchsiaSscanf(s.rawAddress, format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    FuchsiaJniBridge.libcFuchsiaSscanf(s.rawAddress, format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun getcharUnlocked(): CInt =
-    FuchsiaJniBridge.libcFuchsiaGetcharUnlocked()
+    FuchsiaJniBridge.libcFuchsiaGetcharUnlocked().toCInt()
 
 public actual fun putcharUnlocked(c: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaPutcharUnlocked(c)
+    FuchsiaJniBridge.libcFuchsiaPutcharUnlocked(c.toInt()).toCInt()
 
 public actual fun socket(domain: CInt, ty: CInt, protocol: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaSocket(domain, ty, protocol)
+    FuchsiaJniBridge.libcFuchsiaSocket(domain.toInt(), ty.toInt(), protocol.toInt()).toCInt()
 
 public actual fun connect(socket: CInt, address: ConstPtr, len: SocklenT): CInt =
-    FuchsiaJniBridge.libcFuchsiaConnect(socket, address.rawAddress, len.toInt())
+    FuchsiaJniBridge.libcFuchsiaConnect(socket.toInt(), address.rawAddress, len.toInt()).toCInt()
 
 public actual fun listen(socket: CInt, backlog: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaListen(socket, backlog)
+    FuchsiaJniBridge.libcFuchsiaListen(socket.toInt(), backlog.toInt()).toCInt()
 
 public actual fun accept(socket: CInt, address: MutPtr, addressLen: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaAccept(socket, address.rawAddress, addressLen.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaAccept(socket.toInt(), address.rawAddress, addressLen.rawAddress).toCInt()
 
 public actual fun getpeername(socket: CInt, address: MutPtr, addressLen: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaGetpeername(socket, address.rawAddress, addressLen.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaGetpeername(socket.toInt(), address.rawAddress, addressLen.rawAddress).toCInt()
 
 public actual fun getsockname(socket: CInt, address: MutPtr, addressLen: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaGetsockname(socket, address.rawAddress, addressLen.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaGetsockname(socket.toInt(), address.rawAddress, addressLen.rawAddress).toCInt()
 
 public actual fun setsockopt(socket: CInt, level: CInt, name: CInt, value: ConstPtr, optionLen: SocklenT): CInt =
-    FuchsiaJniBridge.libcFuchsiaSetsockopt(socket, level, name, value.rawAddress, optionLen.toInt())
+    FuchsiaJniBridge.libcFuchsiaSetsockopt(socket.toInt(), level.toInt(), name.toInt(), value.rawAddress, optionLen.toInt()).toCInt()
 
 public actual fun socketpair(domain: CInt, type: CInt, protocol: CInt, socketVector: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSocketpair(domain, type, protocol, socketVector.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSocketpair(domain.toInt(), type.toInt(), protocol.toInt(), socketVector.rawAddress).toCInt()
 
 public actual fun sendto(socket: CInt, buf: ConstPtr, len: SizeT, flags: CInt, addr: ConstPtr, addrlen: SocklenT): SsizeT =
-    FuchsiaJniBridge.libcFuchsiaSendto(socket, buf.rawAddress, len.toLong(), flags, addr.rawAddress, addrlen.toInt())
+    FuchsiaJniBridge.libcFuchsiaSendto(socket.toInt(), buf.rawAddress, len.toLong(), flags.toInt(), addr.rawAddress, addrlen.toInt()).toIsize()
 
 public actual fun shutdown(socket: CInt, how: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaShutdown(socket, how)
+    FuchsiaJniBridge.libcFuchsiaShutdown(socket.toInt(), how.toInt()).toCInt()
 
 public actual fun chmod(path: ConstPtr, mode: ModeT): CInt =
-    FuchsiaJniBridge.libcFuchsiaChmod(path.rawAddress, mode.toInt())
+    FuchsiaJniBridge.libcFuchsiaChmod(path.rawAddress, mode.toInt()).toCInt()
 
 public actual fun fchmod(fd: CInt, mode: ModeT): CInt =
-    FuchsiaJniBridge.libcFuchsiaFchmod(fd, mode.toInt())
+    FuchsiaJniBridge.libcFuchsiaFchmod(fd.toInt(), mode.toInt()).toCInt()
 
 public actual fun fstat(fildes: CInt, buf: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaFstat(fildes, buf.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaFstat(fildes.toInt(), buf.rawAddress).toCInt()
 
 public actual fun mkdir(path: ConstPtr, mode: ModeT): CInt =
-    FuchsiaJniBridge.libcFuchsiaMkdir(path.rawAddress, mode.toInt())
+    FuchsiaJniBridge.libcFuchsiaMkdir(path.rawAddress, mode.toInt()).toCInt()
 
 public actual fun stat(path: ConstPtr, buf: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaStat(path.rawAddress, buf.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaStat(path.rawAddress, buf.rawAddress).toCInt()
 
 public actual fun pclose(stream: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPclose(stream.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPclose(stream.rawAddress).toCInt()
 
 public actual fun fdopen(fd: CInt, mode: ConstPtr): MutPtr =
-    MutPtr(FuchsiaJniBridge.libcFuchsiaFdopen(fd, mode.rawAddress))
+    MutPtr(FuchsiaJniBridge.libcFuchsiaFdopen(fd.toInt(), mode.rawAddress))
 
 public actual fun fileno(stream: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaFileno(stream.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaFileno(stream.rawAddress).toCInt()
 
 public actual fun open(path: ConstPtr, oflag: CInt, vararg variadicArgs: Long): CInt =
-    FuchsiaJniBridge.libcFuchsiaOpen(path.rawAddress, oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    FuchsiaJniBridge.libcFuchsiaOpen(path.rawAddress, oflag.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun creat(path: ConstPtr, mode: ModeT): CInt =
-    FuchsiaJniBridge.libcFuchsiaCreat(path.rawAddress, mode.toInt())
+    FuchsiaJniBridge.libcFuchsiaCreat(path.rawAddress, mode.toInt()).toCInt()
 
 public actual fun fcntl(fd: CInt, cmd: CInt, vararg variadicArgs: Long): CInt =
-    FuchsiaJniBridge.libcFuchsiaFcntl(fd, cmd, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    FuchsiaJniBridge.libcFuchsiaFcntl(fd.toInt(), cmd.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun opendir(dirname: ConstPtr): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaOpendir(dirname.rawAddress))
@@ -1913,95 +1924,95 @@ public actual fun readdir(dirp: MutPtr): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaReaddir(dirp.rawAddress))
 
 public actual fun readdirR(dirp: MutPtr, entry: MutPtr, result: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaReaddirR(dirp.rawAddress, entry.rawAddress, result.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaReaddirR(dirp.rawAddress, entry.rawAddress, result.rawAddress).toCInt()
 
 public actual fun closedir(dirp: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaClosedir(dirp.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaClosedir(dirp.rawAddress).toCInt()
 
 public actual fun rewinddir(dirp: MutPtr) {
     FuchsiaJniBridge.libcFuchsiaRewinddir(dirp.rawAddress)
 }
 
 public actual fun openat(dirfd: CInt, pathname: ConstPtr, flags: CInt, vararg variadicArgs: Long): CInt =
-    FuchsiaJniBridge.libcFuchsiaOpenat(dirfd, pathname.rawAddress, flags, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    FuchsiaJniBridge.libcFuchsiaOpenat(dirfd.toInt(), pathname.rawAddress, flags.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun fchmodat(dirfd: CInt, pathname: ConstPtr, mode: ModeT, flags: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaFchmodat(dirfd, pathname.rawAddress, mode.toInt(), flags)
+    FuchsiaJniBridge.libcFuchsiaFchmodat(dirfd.toInt(), pathname.rawAddress, mode.toInt(), flags.toInt()).toCInt()
 
 public actual fun fchown(fd: CInt, owner: UidT, group: GidT): CInt =
-    FuchsiaJniBridge.libcFuchsiaFchown(fd, owner.toInt(), group.toInt())
+    FuchsiaJniBridge.libcFuchsiaFchown(fd.toInt(), owner.toInt(), group.toInt()).toCInt()
 
 public actual fun fchownat(dirfd: CInt, pathname: ConstPtr, owner: UidT, group: GidT, flags: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaFchownat(dirfd, pathname.rawAddress, owner.toInt(), group.toInt(), flags)
+    FuchsiaJniBridge.libcFuchsiaFchownat(dirfd.toInt(), pathname.rawAddress, owner.toInt(), group.toInt(), flags.toInt()).toCInt()
 
 public actual fun fstatat(dirfd: CInt, pathname: ConstPtr, buf: MutPtr, flags: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaFstatat(dirfd, pathname.rawAddress, buf.rawAddress, flags)
+    FuchsiaJniBridge.libcFuchsiaFstatat(dirfd.toInt(), pathname.rawAddress, buf.rawAddress, flags.toInt()).toCInt()
 
 public actual fun linkat(olddirfd: CInt, oldpath: ConstPtr, newdirfd: CInt, newpath: ConstPtr, flags: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaLinkat(olddirfd, oldpath.rawAddress, newdirfd, newpath.rawAddress, flags)
+    FuchsiaJniBridge.libcFuchsiaLinkat(olddirfd.toInt(), oldpath.rawAddress, newdirfd.toInt(), newpath.rawAddress, flags.toInt()).toCInt()
 
 public actual fun mkdirat(dirfd: CInt, pathname: ConstPtr, mode: ModeT): CInt =
-    FuchsiaJniBridge.libcFuchsiaMkdirat(dirfd, pathname.rawAddress, mode.toInt())
+    FuchsiaJniBridge.libcFuchsiaMkdirat(dirfd.toInt(), pathname.rawAddress, mode.toInt()).toCInt()
 
 public actual fun readlinkat(dirfd: CInt, pathname: ConstPtr, buf: MutPtr, bufsiz: SizeT): SsizeT =
-    FuchsiaJniBridge.libcFuchsiaReadlinkat(dirfd, pathname.rawAddress, buf.rawAddress, bufsiz.toLong())
+    FuchsiaJniBridge.libcFuchsiaReadlinkat(dirfd.toInt(), pathname.rawAddress, buf.rawAddress, bufsiz.toLong()).toIsize()
 
 public actual fun renameat(olddirfd: CInt, oldpath: ConstPtr, newdirfd: CInt, newpath: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaRenameat(olddirfd, oldpath.rawAddress, newdirfd, newpath.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaRenameat(olddirfd.toInt(), oldpath.rawAddress, newdirfd.toInt(), newpath.rawAddress).toCInt()
 
 public actual fun symlinkat(target: ConstPtr, newdirfd: CInt, linkpath: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSymlinkat(target.rawAddress, newdirfd, linkpath.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSymlinkat(target.rawAddress, newdirfd.toInt(), linkpath.rawAddress).toCInt()
 
 public actual fun unlinkat(dirfd: CInt, pathname: ConstPtr, flags: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaUnlinkat(dirfd, pathname.rawAddress, flags)
+    FuchsiaJniBridge.libcFuchsiaUnlinkat(dirfd.toInt(), pathname.rawAddress, flags.toInt()).toCInt()
 
 public actual fun access(path: ConstPtr, amode: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaAccess(path.rawAddress, amode)
+    FuchsiaJniBridge.libcFuchsiaAccess(path.rawAddress, amode.toInt()).toCInt()
 
 public actual fun alarm(seconds: CUint): CUint =
-    FuchsiaJniBridge.libcFuchsiaAlarm(seconds.toInt()).toUInt()
+    FuchsiaJniBridge.libcFuchsiaAlarm(seconds.toInt()).toCUint()
 
 public actual fun chdir(dir: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaChdir(dir.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaChdir(dir.rawAddress).toCInt()
 
 public actual fun chown(path: ConstPtr, uid: UidT, gid: GidT): CInt =
-    FuchsiaJniBridge.libcFuchsiaChown(path.rawAddress, uid.toInt(), gid.toInt())
+    FuchsiaJniBridge.libcFuchsiaChown(path.rawAddress, uid.toInt(), gid.toInt()).toCInt()
 
 public actual fun lchown(path: ConstPtr, uid: UidT, gid: GidT): CInt =
-    FuchsiaJniBridge.libcFuchsiaLchown(path.rawAddress, uid.toInt(), gid.toInt())
+    FuchsiaJniBridge.libcFuchsiaLchown(path.rawAddress, uid.toInt(), gid.toInt()).toCInt()
 
 public actual fun close(fd: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaClose(fd)
+    FuchsiaJniBridge.libcFuchsiaClose(fd.toInt()).toCInt()
 
 public actual fun dup(fd: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaDup(fd)
+    FuchsiaJniBridge.libcFuchsiaDup(fd.toInt()).toCInt()
 
 public actual fun dup2(src: CInt, dst: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaDup2(src, dst)
+    FuchsiaJniBridge.libcFuchsiaDup2(src.toInt(), dst.toInt()).toCInt()
 
 public actual fun execl(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): CInt =
-    FuchsiaJniBridge.libcFuchsiaExecl(path.rawAddress, arg0.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    FuchsiaJniBridge.libcFuchsiaExecl(path.rawAddress, arg0.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun execle(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): CInt =
-    FuchsiaJniBridge.libcFuchsiaExecle(path.rawAddress, arg0.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    FuchsiaJniBridge.libcFuchsiaExecle(path.rawAddress, arg0.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun execlp(file: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): CInt =
-    FuchsiaJniBridge.libcFuchsiaExeclp(file.rawAddress, arg0.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    FuchsiaJniBridge.libcFuchsiaExeclp(file.rawAddress, arg0.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun execv(prog: ConstPtr, argv: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaExecv(prog.rawAddress, argv.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaExecv(prog.rawAddress, argv.rawAddress).toCInt()
 
 public actual fun execve(prog: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaExecve(prog.rawAddress, argv.rawAddress, envp.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaExecve(prog.rawAddress, argv.rawAddress, envp.rawAddress).toCInt()
 
 public actual fun execvp(c: ConstPtr, argv: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaExecvp(c.rawAddress, argv.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaExecvp(c.rawAddress, argv.rawAddress).toCInt()
 
 public actual fun fork(): PidT =
     FuchsiaJniBridge.libcFuchsiaFork()
 
 public actual fun fpathconf(filedes: CInt, name: CInt): CLong =
-    FuchsiaJniBridge.libcFuchsiaFpathconf(filedes, name)
+    FuchsiaJniBridge.libcFuchsiaFpathconf(filedes.toInt(), name.toInt()).toCLong()
 
 public actual fun getcwd(buf: MutPtr, size: SizeT): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaGetcwd(buf.rawAddress, size.toLong()))
@@ -2016,13 +2027,13 @@ public actual fun getgid(): GidT =
     FuchsiaJniBridge.libcFuchsiaGetgid().toUInt()
 
 public actual fun getgroups(ngroupsMax: CInt, groups: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaGetgroups(ngroupsMax, groups.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaGetgroups(ngroupsMax.toInt(), groups.rawAddress).toCInt()
 
 public actual fun getlogin(): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaGetlogin())
 
 public actual fun getopt(argc: CInt, argv: ConstPtr, optstr: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaGetopt(argc, argv.rawAddress, optstr.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaGetopt(argc.toInt(), argv.rawAddress, optstr.rawAddress).toCInt()
 
 public actual fun getpgid(pid: PidT): PidT =
     FuchsiaJniBridge.libcFuchsiaGetpgid(pid)
@@ -2040,154 +2051,154 @@ public actual fun getuid(): UidT =
     FuchsiaJniBridge.libcFuchsiaGetuid().toUInt()
 
 public actual fun isatty(fd: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaIsatty(fd)
+    FuchsiaJniBridge.libcFuchsiaIsatty(fd.toInt()).toCInt()
 
 public actual fun link(src: ConstPtr, dst: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaLink(src.rawAddress, dst.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaLink(src.rawAddress, dst.rawAddress).toCInt()
 
 public actual fun lseek(fd: CInt, offset: OffT, whence: CInt): OffT =
-    FuchsiaJniBridge.libcFuchsiaLseek(fd, offset, whence)
+    FuchsiaJniBridge.libcFuchsiaLseek(fd.toInt(), offset, whence.toInt())
 
 public actual fun pathconf(path: ConstPtr, name: CInt): CLong =
-    FuchsiaJniBridge.libcFuchsiaPathconf(path.rawAddress, name)
+    FuchsiaJniBridge.libcFuchsiaPathconf(path.rawAddress, name.toInt()).toCLong()
 
 public actual fun pause(): CInt =
-    FuchsiaJniBridge.libcFuchsiaPause()
+    FuchsiaJniBridge.libcFuchsiaPause().toCInt()
 
 public actual fun pipe(fds: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPipe(fds.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPipe(fds.rawAddress).toCInt()
 
 public actual fun posixMemalign(memptr: MutPtr, align: SizeT, size: SizeT): CInt =
-    FuchsiaJniBridge.libcFuchsiaPosixMemalign(memptr.rawAddress, align.toLong(), size.toLong())
+    FuchsiaJniBridge.libcFuchsiaPosixMemalign(memptr.rawAddress, align.toLong(), size.toLong()).toCInt()
 
 public actual fun read(fd: CInt, buf: MutPtr, count: SizeT): SsizeT =
-    FuchsiaJniBridge.libcFuchsiaRead(fd, buf.rawAddress, count.toLong())
+    FuchsiaJniBridge.libcFuchsiaRead(fd.toInt(), buf.rawAddress, count.toLong()).toIsize()
 
 public actual fun rmdir(path: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaRmdir(path.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaRmdir(path.rawAddress).toCInt()
 
 public actual fun seteuid(uid: UidT): CInt =
-    FuchsiaJniBridge.libcFuchsiaSeteuid(uid.toInt())
+    FuchsiaJniBridge.libcFuchsiaSeteuid(uid.toInt()).toCInt()
 
 public actual fun setegid(gid: GidT): CInt =
-    FuchsiaJniBridge.libcFuchsiaSetegid(gid.toInt())
+    FuchsiaJniBridge.libcFuchsiaSetegid(gid.toInt()).toCInt()
 
 public actual fun setgid(gid: GidT): CInt =
-    FuchsiaJniBridge.libcFuchsiaSetgid(gid.toInt())
+    FuchsiaJniBridge.libcFuchsiaSetgid(gid.toInt()).toCInt()
 
 public actual fun setpgid(pid: PidT, pgid: PidT): CInt =
-    FuchsiaJniBridge.libcFuchsiaSetpgid(pid, pgid)
+    FuchsiaJniBridge.libcFuchsiaSetpgid(pid, pgid).toCInt()
 
 public actual fun setsid(): PidT =
     FuchsiaJniBridge.libcFuchsiaSetsid()
 
 public actual fun setuid(uid: UidT): CInt =
-    FuchsiaJniBridge.libcFuchsiaSetuid(uid.toInt())
+    FuchsiaJniBridge.libcFuchsiaSetuid(uid.toInt()).toCInt()
 
 public actual fun sleep(secs: CUint): CUint =
-    FuchsiaJniBridge.libcFuchsiaSleep(secs.toInt()).toUInt()
+    FuchsiaJniBridge.libcFuchsiaSleep(secs.toInt()).toCUint()
 
 public actual fun nanosleep(rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaNanosleep(rqtp.rawAddress, rmtp.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaNanosleep(rqtp.rawAddress, rmtp.rawAddress).toCInt()
 
 public actual fun tcgetpgrp(fd: CInt): PidT =
-    FuchsiaJniBridge.libcFuchsiaTcgetpgrp(fd)
+    FuchsiaJniBridge.libcFuchsiaTcgetpgrp(fd.toInt())
 
 public actual fun tcsetpgrp(fd: CInt, pgrp: PidT): CInt =
-    FuchsiaJniBridge.libcFuchsiaTcsetpgrp(fd, pgrp)
+    FuchsiaJniBridge.libcFuchsiaTcsetpgrp(fd.toInt(), pgrp).toCInt()
 
 public actual fun ttyname(fd: CInt): MutPtr =
-    MutPtr(FuchsiaJniBridge.libcFuchsiaTtyname(fd))
+    MutPtr(FuchsiaJniBridge.libcFuchsiaTtyname(fd.toInt()))
 
 public actual fun unlink(c: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaUnlink(c.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaUnlink(c.rawAddress).toCInt()
 
 public actual fun wait(status: MutPtr): PidT =
     FuchsiaJniBridge.libcFuchsiaWait(status.rawAddress)
 
 public actual fun waitpid(pid: PidT, status: MutPtr, options: CInt): PidT =
-    FuchsiaJniBridge.libcFuchsiaWaitpid(pid, status.rawAddress, options)
+    FuchsiaJniBridge.libcFuchsiaWaitpid(pid, status.rawAddress, options.toInt())
 
 public actual fun write(fd: CInt, buf: ConstPtr, count: SizeT): SsizeT =
-    FuchsiaJniBridge.libcFuchsiaWrite(fd, buf.rawAddress, count.toLong())
+    FuchsiaJniBridge.libcFuchsiaWrite(fd.toInt(), buf.rawAddress, count.toLong()).toIsize()
 
 public actual fun pread(fd: CInt, buf: MutPtr, count: SizeT, offset: OffT): SsizeT =
-    FuchsiaJniBridge.libcFuchsiaPread(fd, buf.rawAddress, count.toLong(), offset)
+    FuchsiaJniBridge.libcFuchsiaPread(fd.toInt(), buf.rawAddress, count.toLong(), offset).toIsize()
 
 public actual fun pwrite(fd: CInt, buf: ConstPtr, count: SizeT, offset: OffT): SsizeT =
-    FuchsiaJniBridge.libcFuchsiaPwrite(fd, buf.rawAddress, count.toLong(), offset)
+    FuchsiaJniBridge.libcFuchsiaPwrite(fd.toInt(), buf.rawAddress, count.toLong(), offset).toIsize()
 
 public actual fun umask(mask: ModeT): ModeT =
     FuchsiaJniBridge.libcFuchsiaUmask(mask.toInt()).toUInt()
 
 public actual fun utime(file: ConstPtr, buf: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaUtime(file.rawAddress, buf.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaUtime(file.rawAddress, buf.rawAddress).toCInt()
 
 public actual fun kill(pid: PidT, sig: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaKill(pid, sig)
+    FuchsiaJniBridge.libcFuchsiaKill(pid, sig.toInt()).toCInt()
 
 public actual fun mlock(addr: ConstPtr, len: SizeT): CInt =
-    FuchsiaJniBridge.libcFuchsiaMlock(addr.rawAddress, len.toLong())
+    FuchsiaJniBridge.libcFuchsiaMlock(addr.rawAddress, len.toLong()).toCInt()
 
 public actual fun munlock(addr: ConstPtr, len: SizeT): CInt =
-    FuchsiaJniBridge.libcFuchsiaMunlock(addr.rawAddress, len.toLong())
+    FuchsiaJniBridge.libcFuchsiaMunlock(addr.rawAddress, len.toLong()).toCInt()
 
 public actual fun mlockall(flags: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaMlockall(flags)
+    FuchsiaJniBridge.libcFuchsiaMlockall(flags.toInt()).toCInt()
 
 public actual fun munlockall(): CInt =
-    FuchsiaJniBridge.libcFuchsiaMunlockall()
+    FuchsiaJniBridge.libcFuchsiaMunlockall().toCInt()
 
 public actual fun mmap(addr: MutPtr, len: SizeT, prot: CInt, flags: CInt, fd: CInt, offset: OffT): MutPtr =
-    MutPtr(FuchsiaJniBridge.libcFuchsiaMmap(addr.rawAddress, len.toLong(), prot, flags, fd, offset))
+    MutPtr(FuchsiaJniBridge.libcFuchsiaMmap(addr.rawAddress, len.toLong(), prot.toInt(), flags.toInt(), fd.toInt(), offset))
 
 public actual fun munmap(addr: MutPtr, len: SizeT): CInt =
-    FuchsiaJniBridge.libcFuchsiaMunmap(addr.rawAddress, len.toLong())
+    FuchsiaJniBridge.libcFuchsiaMunmap(addr.rawAddress, len.toLong()).toCInt()
 
 public actual fun ifNametoindex(ifname: ConstPtr): CUint =
-    FuchsiaJniBridge.libcFuchsiaIfNametoindex(ifname.rawAddress).toUInt()
+    FuchsiaJniBridge.libcFuchsiaIfNametoindex(ifname.rawAddress).toCUint()
 
 public actual fun ifIndextoname(ifindex: CUint, ifname: MutPtr): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaIfIndextoname(ifindex.toInt(), ifname.rawAddress))
 
 public actual fun lstat(path: ConstPtr, buf: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaLstat(path.rawAddress, buf.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaLstat(path.rawAddress, buf.rawAddress).toCInt()
 
 public actual fun fsync(fd: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaFsync(fd)
+    FuchsiaJniBridge.libcFuchsiaFsync(fd.toInt()).toCInt()
 
 public actual fun setenv(name: ConstPtr, value: ConstPtr, overwrite: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaSetenv(name.rawAddress, value.rawAddress, overwrite)
+    FuchsiaJniBridge.libcFuchsiaSetenv(name.rawAddress, value.rawAddress, overwrite.toInt()).toCInt()
 
 public actual fun unsetenv(name: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaUnsetenv(name.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaUnsetenv(name.rawAddress).toCInt()
 
 public actual fun symlink(path1: ConstPtr, path2: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSymlink(path1.rawAddress, path2.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSymlink(path1.rawAddress, path2.rawAddress).toCInt()
 
 public actual fun ftruncate(fd: CInt, length: OffT): CInt =
-    FuchsiaJniBridge.libcFuchsiaFtruncate(fd, length)
+    FuchsiaJniBridge.libcFuchsiaFtruncate(fd.toInt(), length).toCInt()
 
 public actual fun signal(signum: CInt, handler: SighandlerT): SighandlerT =
-    FuchsiaJniBridge.libcFuchsiaSignal(signum, handler.toLong()).toULong()
+    FuchsiaJniBridge.libcFuchsiaSignal(signum.toInt(), handler.toLong()).toUsize()
 
 public actual fun realpath(pathname: ConstPtr, resolved: MutPtr): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaRealpath(pathname.rawAddress, resolved.rawAddress))
 
 public actual fun flock(fd: CInt, operation: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaFlock(fd, operation)
+    FuchsiaJniBridge.libcFuchsiaFlock(fd.toInt(), operation.toInt()).toCInt()
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaGettimeofday(tp.rawAddress, tz.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaGettimeofday(tp.rawAddress, tz.rawAddress).toCInt()
 
 public actual fun times(buf: MutPtr): ClockT =
-    FuchsiaJniBridge.libcFuchsiaTimes(buf.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaTimes(buf.rawAddress).toCLong()
 
 public actual fun pthreadSelf(): PthreadT =
-    FuchsiaJniBridge.libcFuchsiaPthreadSelf().toULong()
+    FuchsiaJniBridge.libcFuchsiaPthreadSelf().toCUlong()
 
 public actual fun pthreadJoin(native: PthreadT, value: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadJoin(native.toLong(), value.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadJoin(native.toLong(), value.rawAddress).toCInt()
 
 public actual fun pthreadExit(value: MutPtr): Nothing {
     FuchsiaJniBridge.libcFuchsiaPthreadExit(value.rawAddress)
@@ -2195,136 +2206,136 @@ public actual fun pthreadExit(value: MutPtr): Nothing {
 }
 
 public actual fun pthreadAttrInit(attr: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadAttrInit(attr.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadAttrInit(attr.rawAddress).toCInt()
 
 public actual fun pthreadAttrDestroy(attr: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadAttrDestroy(attr.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadAttrDestroy(attr.rawAddress).toCInt()
 
 public actual fun pthreadAttrGetstacksize(attr: ConstPtr, stacksize: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadAttrGetstacksize(attr.rawAddress, stacksize.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadAttrGetstacksize(attr.rawAddress, stacksize.rawAddress).toCInt()
 
 public actual fun pthreadAttrSetstacksize(attr: MutPtr, stackSize: SizeT): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadAttrSetstacksize(attr.rawAddress, stackSize.toLong())
+    FuchsiaJniBridge.libcFuchsiaPthreadAttrSetstacksize(attr.rawAddress, stackSize.toLong()).toCInt()
 
 public actual fun pthreadAttrSetdetachstate(attr: MutPtr, state: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadAttrSetdetachstate(attr.rawAddress, state)
+    FuchsiaJniBridge.libcFuchsiaPthreadAttrSetdetachstate(attr.rawAddress, state.toInt()).toCInt()
 
 public actual fun pthreadDetach(thread: PthreadT): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadDetach(thread.toLong())
+    FuchsiaJniBridge.libcFuchsiaPthreadDetach(thread.toLong()).toCInt()
 
 public actual fun schedYield(): CInt =
-    FuchsiaJniBridge.libcFuchsiaSchedYield()
+    FuchsiaJniBridge.libcFuchsiaSchedYield().toCInt()
 
 public actual fun pthreadKeyCreate(key: MutPtr, dtor: CFnPtr?): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadKeyCreate(key.rawAddress, (dtor?.rawAddress ?: 0L))
+    FuchsiaJniBridge.libcFuchsiaPthreadKeyCreate(key.rawAddress, (dtor?.rawAddress ?: 0L)).toCInt()
 
 public actual fun pthreadKeyDelete(key: PthreadKeyT): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadKeyDelete(key.toInt())
+    FuchsiaJniBridge.libcFuchsiaPthreadKeyDelete(key.toInt()).toCInt()
 
 public actual fun pthreadGetspecific(key: PthreadKeyT): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaPthreadGetspecific(key.toInt()))
 
 public actual fun pthreadSetspecific(key: PthreadKeyT, value: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadSetspecific(key.toInt(), value.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadSetspecific(key.toInt(), value.rawAddress).toCInt()
 
 public actual fun pthreadMutexInit(lock: MutPtr, attr: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadMutexInit(lock.rawAddress, attr.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadMutexInit(lock.rawAddress, attr.rawAddress).toCInt()
 
 public actual fun pthreadMutexDestroy(lock: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadMutexDestroy(lock.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadMutexDestroy(lock.rawAddress).toCInt()
 
 public actual fun pthreadMutexLock(lock: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadMutexLock(lock.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadMutexLock(lock.rawAddress).toCInt()
 
 public actual fun pthreadMutexTrylock(lock: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadMutexTrylock(lock.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadMutexTrylock(lock.rawAddress).toCInt()
 
 public actual fun pthreadMutexUnlock(lock: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadMutexUnlock(lock.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadMutexUnlock(lock.rawAddress).toCInt()
 
 public actual fun pthreadMutexattrInit(attr: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadMutexattrInit(attr.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadMutexattrInit(attr.rawAddress).toCInt()
 
 public actual fun pthreadMutexattrDestroy(attr: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadMutexattrDestroy(attr.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadMutexattrDestroy(attr.rawAddress).toCInt()
 
 public actual fun pthreadMutexattrSettype(attr: MutPtr, type: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadMutexattrSettype(attr.rawAddress, type)
+    FuchsiaJniBridge.libcFuchsiaPthreadMutexattrSettype(attr.rawAddress, type.toInt()).toCInt()
 
 public actual fun pthreadCondInit(cond: MutPtr, attr: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadCondInit(cond.rawAddress, attr.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadCondInit(cond.rawAddress, attr.rawAddress).toCInt()
 
 public actual fun pthreadCondWait(cond: MutPtr, lock: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadCondWait(cond.rawAddress, lock.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadCondWait(cond.rawAddress, lock.rawAddress).toCInt()
 
 public actual fun pthreadCondTimedwait(cond: MutPtr, lock: MutPtr, abstime: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadCondTimedwait(cond.rawAddress, lock.rawAddress, abstime.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadCondTimedwait(cond.rawAddress, lock.rawAddress, abstime.rawAddress).toCInt()
 
 public actual fun pthreadCondSignal(cond: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadCondSignal(cond.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadCondSignal(cond.rawAddress).toCInt()
 
 public actual fun pthreadCondBroadcast(cond: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadCondBroadcast(cond.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadCondBroadcast(cond.rawAddress).toCInt()
 
 public actual fun pthreadCondDestroy(cond: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadCondDestroy(cond.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadCondDestroy(cond.rawAddress).toCInt()
 
 public actual fun pthreadCondattrInit(attr: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadCondattrInit(attr.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadCondattrInit(attr.rawAddress).toCInt()
 
 public actual fun pthreadCondattrDestroy(attr: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadCondattrDestroy(attr.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadCondattrDestroy(attr.rawAddress).toCInt()
 
 public actual fun pthreadRwlockInit(lock: MutPtr, attr: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadRwlockInit(lock.rawAddress, attr.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadRwlockInit(lock.rawAddress, attr.rawAddress).toCInt()
 
 public actual fun pthreadRwlockDestroy(lock: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadRwlockDestroy(lock.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadRwlockDestroy(lock.rawAddress).toCInt()
 
 public actual fun pthreadRwlockRdlock(lock: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadRwlockRdlock(lock.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadRwlockRdlock(lock.rawAddress).toCInt()
 
 public actual fun pthreadRwlockTryrdlock(lock: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadRwlockTryrdlock(lock.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadRwlockTryrdlock(lock.rawAddress).toCInt()
 
 public actual fun pthreadRwlockWrlock(lock: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadRwlockWrlock(lock.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadRwlockWrlock(lock.rawAddress).toCInt()
 
 public actual fun pthreadRwlockTrywrlock(lock: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadRwlockTrywrlock(lock.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadRwlockTrywrlock(lock.rawAddress).toCInt()
 
 public actual fun pthreadRwlockUnlock(lock: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadRwlockUnlock(lock.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadRwlockUnlock(lock.rawAddress).toCInt()
 
 public actual fun pthreadRwlockattrInit(attr: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadRwlockattrInit(attr.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadRwlockattrInit(attr.rawAddress).toCInt()
 
 public actual fun pthreadRwlockattrDestroy(attr: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadRwlockattrDestroy(attr.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadRwlockattrDestroy(attr.rawAddress).toCInt()
 
 public actual fun pthreadGetnameNp(thread: PthreadT, name: MutPtr, len: SizeT): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadGetnameNp(thread.toLong(), name.rawAddress, len.toLong())
+    FuchsiaJniBridge.libcFuchsiaPthreadGetnameNp(thread.toLong(), name.rawAddress, len.toLong()).toCInt()
 
 public actual fun pthreadSetnameNp(thread: PthreadT, name: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadSetnameNp(thread.toLong(), name.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadSetnameNp(thread.toLong(), name.rawAddress).toCInt()
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    FuchsiaJniBridge.libcFuchsiaStrerrorR(errnum, buf.rawAddress, buflen.toLong())
+    FuchsiaJniBridge.libcFuchsiaStrerrorR(errnum.toInt(), buf.rawAddress, buflen.toLong()).toCInt()
 
 public actual fun getsockopt(sockfd: CInt, level: CInt, optname: CInt, optval: MutPtr, optlen: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaGetsockopt(sockfd, level, optname, optval.rawAddress, optlen.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaGetsockopt(sockfd.toInt(), level.toInt(), optname.toInt(), optval.rawAddress, optlen.rawAddress).toCInt()
 
 public actual fun raise(signum: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaRaise(signum)
+    FuchsiaJniBridge.libcFuchsiaRaise(signum.toInt()).toCInt()
 
 public actual fun sigaction(signum: CInt, act: ConstPtr, oldact: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSigaction(signum, act.rawAddress, oldact.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSigaction(signum.toInt(), act.rawAddress, oldact.rawAddress).toCInt()
 
 public actual fun utimes(filename: ConstPtr, times: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaUtimes(filename.rawAddress, times.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaUtimes(filename.rawAddress, times.rawAddress).toCInt()
 
 public actual fun dlopen(filename: ConstPtr, flag: CInt): MutPtr =
-    MutPtr(FuchsiaJniBridge.libcFuchsiaDlopen(filename.rawAddress, flag))
+    MutPtr(FuchsiaJniBridge.libcFuchsiaDlopen(filename.rawAddress, flag.toInt()))
 
 public actual fun dlerror(): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaDlerror())
@@ -2333,23 +2344,23 @@ public actual fun dlsym(handle: MutPtr, symbol: ConstPtr): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaDlsym(handle.rawAddress, symbol.rawAddress))
 
 public actual fun dlclose(handle: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaDlclose(handle.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaDlclose(handle.rawAddress).toCInt()
 
 public actual fun dladdr(addr: ConstPtr, info: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaDladdr(addr.rawAddress, info.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaDladdr(addr.rawAddress, info.rawAddress).toCInt()
 
 public actual fun getaddrinfo(node: ConstPtr, service: ConstPtr, hints: ConstPtr, res: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaGetaddrinfo(node.rawAddress, service.rawAddress, hints.rawAddress, res.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaGetaddrinfo(node.rawAddress, service.rawAddress, hints.rawAddress, res.rawAddress).toCInt()
 
 public actual fun freeaddrinfo(res: MutPtr) {
     FuchsiaJniBridge.libcFuchsiaFreeaddrinfo(res.rawAddress)
 }
 
 public actual fun gaiStrerror(errcode: CInt): ConstPtr =
-    ConstPtr(FuchsiaJniBridge.libcFuchsiaGaiStrerror(errcode))
+    ConstPtr(FuchsiaJniBridge.libcFuchsiaGaiStrerror(errcode.toInt()))
 
 public actual fun resInit(): CInt =
-    FuchsiaJniBridge.libcFuchsiaResInit()
+    FuchsiaJniBridge.libcFuchsiaResInit().toCInt()
 
 public actual fun gmtimeR(timeP: ConstPtr, result: MutPtr): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaGmtimeR(timeP.rawAddress, result.rawAddress))
@@ -2358,10 +2369,10 @@ public actual fun localtimeR(timeP: ConstPtr, result: MutPtr): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaLocaltimeR(timeP.rawAddress, result.rawAddress))
 
 public actual fun mktime(tm: MutPtr): TimeT =
-    FuchsiaJniBridge.libcFuchsiaMktime(tm.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaMktime(tm.rawAddress).toCLong()
 
 public actual fun time(time: MutPtr): TimeT =
-    FuchsiaJniBridge.libcFuchsiaTime(time.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaTime(time.rawAddress).toCLong()
 
 public actual fun gmtime(timeP: ConstPtr): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaGmtime(timeP.rawAddress))
@@ -2370,13 +2381,13 @@ public actual fun localtime(timeP: ConstPtr): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaLocaltime(timeP.rawAddress))
 
 public actual fun mknod(pathname: ConstPtr, mode: ModeT, dev: DevT): CInt =
-    FuchsiaJniBridge.libcFuchsiaMknod(pathname.rawAddress, mode.toInt(), dev.toLong())
+    FuchsiaJniBridge.libcFuchsiaMknod(pathname.rawAddress, mode.toInt(), dev.toLong()).toCInt()
 
 public actual fun uname(buf: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaUname(buf.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaUname(buf.rawAddress).toCInt()
 
 public actual fun gethostname(name: MutPtr, len: SizeT): CInt =
-    FuchsiaJniBridge.libcFuchsiaGethostname(name.rawAddress, len.toLong())
+    FuchsiaJniBridge.libcFuchsiaGethostname(name.rawAddress, len.toLong()).toCInt()
 
 public actual fun getservbyname(name: ConstPtr, proto: ConstPtr): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaGetservbyname(name.rawAddress, proto.rawAddress))
@@ -2385,140 +2396,140 @@ public actual fun getprotobyname(name: ConstPtr): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaGetprotobyname(name.rawAddress))
 
 public actual fun getprotobynumber(proto: CInt): MutPtr =
-    MutPtr(FuchsiaJniBridge.libcFuchsiaGetprotobynumber(proto))
+    MutPtr(FuchsiaJniBridge.libcFuchsiaGetprotobynumber(proto.toInt()))
 
 public actual fun usleep(secs: CUint): CInt =
-    FuchsiaJniBridge.libcFuchsiaUsleep(secs.toInt())
+    FuchsiaJniBridge.libcFuchsiaUsleep(secs.toInt()).toCInt()
 
 public actual fun send(socket: CInt, buf: ConstPtr, len: SizeT, flags: CInt): SsizeT =
-    FuchsiaJniBridge.libcFuchsiaSend(socket, buf.rawAddress, len.toLong(), flags)
+    FuchsiaJniBridge.libcFuchsiaSend(socket.toInt(), buf.rawAddress, len.toLong(), flags.toInt()).toIsize()
 
 public actual fun recv(socket: CInt, buf: MutPtr, len: SizeT, flags: CInt): SsizeT =
-    FuchsiaJniBridge.libcFuchsiaRecv(socket, buf.rawAddress, len.toLong(), flags)
+    FuchsiaJniBridge.libcFuchsiaRecv(socket.toInt(), buf.rawAddress, len.toLong(), flags.toInt()).toIsize()
 
 public actual fun putenv(string: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPutenv(string.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPutenv(string.rawAddress).toCInt()
 
 public actual fun poll(fds: MutPtr, nfds: NfdsT, timeout: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaPoll(fds.rawAddress, nfds.toLong(), timeout)
+    FuchsiaJniBridge.libcFuchsiaPoll(fds.rawAddress, nfds.toLong(), timeout.toInt()).toCInt()
 
 public actual fun select(nfds: CInt, readfds: MutPtr, writefds: MutPtr, errorfds: MutPtr, timeout: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSelect(nfds, readfds.rawAddress, writefds.rawAddress, errorfds.rawAddress, timeout.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSelect(nfds.toInt(), readfds.rawAddress, writefds.rawAddress, errorfds.rawAddress, timeout.rawAddress).toCInt()
 
 public actual fun setlocale(category: CInt, locale: ConstPtr): MutPtr =
-    MutPtr(FuchsiaJniBridge.libcFuchsiaSetlocale(category, locale.rawAddress))
+    MutPtr(FuchsiaJniBridge.libcFuchsiaSetlocale(category.toInt(), locale.rawAddress))
 
 public actual fun localeconv(): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaLocaleconv())
 
 public actual fun semDestroy(sem: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSemDestroy(sem.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSemDestroy(sem.rawAddress).toCInt()
 
 public actual fun semWait(sem: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSemWait(sem.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSemWait(sem.rawAddress).toCInt()
 
 public actual fun semTrywait(sem: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSemTrywait(sem.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSemTrywait(sem.rawAddress).toCInt()
 
 public actual fun semPost(sem: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSemPost(sem.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSemPost(sem.rawAddress).toCInt()
 
 public actual fun semInit(sem: MutPtr, pshared: CInt, value: CUint): CInt =
-    FuchsiaJniBridge.libcFuchsiaSemInit(sem.rawAddress, pshared, value.toInt())
+    FuchsiaJniBridge.libcFuchsiaSemInit(sem.rawAddress, pshared.toInt(), value.toInt()).toCInt()
 
 public actual fun statvfs(path: ConstPtr, buf: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaStatvfs(path.rawAddress, buf.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaStatvfs(path.rawAddress, buf.rawAddress).toCInt()
 
 public actual fun fstatvfs(fd: CInt, buf: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaFstatvfs(fd, buf.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaFstatvfs(fd.toInt(), buf.rawAddress).toCInt()
 
 public actual fun readlink(path: ConstPtr, buf: MutPtr, bufsz: SizeT): SsizeT =
-    FuchsiaJniBridge.libcFuchsiaReadlink(path.rawAddress, buf.rawAddress, bufsz.toLong())
+    FuchsiaJniBridge.libcFuchsiaReadlink(path.rawAddress, buf.rawAddress, bufsz.toLong()).toIsize()
 
 public actual fun sigemptyset(set: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSigemptyset(set.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSigemptyset(set.rawAddress).toCInt()
 
 public actual fun sigaddset(set: MutPtr, signum: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaSigaddset(set.rawAddress, signum)
+    FuchsiaJniBridge.libcFuchsiaSigaddset(set.rawAddress, signum.toInt()).toCInt()
 
 public actual fun sigfillset(set: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSigfillset(set.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSigfillset(set.rawAddress).toCInt()
 
 public actual fun sigdelset(set: MutPtr, signum: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaSigdelset(set.rawAddress, signum)
+    FuchsiaJniBridge.libcFuchsiaSigdelset(set.rawAddress, signum.toInt()).toCInt()
 
 public actual fun sigismember(set: ConstPtr, signum: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaSigismember(set.rawAddress, signum)
+    FuchsiaJniBridge.libcFuchsiaSigismember(set.rawAddress, signum.toInt()).toCInt()
 
 public actual fun sigprocmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSigprocmask(how, set.rawAddress, oldset.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSigprocmask(how.toInt(), set.rawAddress, oldset.rawAddress).toCInt()
 
 public actual fun sigpending(set: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSigpending(set.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSigpending(set.rawAddress).toCInt()
 
 public actual fun timegm(tm: MutPtr): TimeT =
-    FuchsiaJniBridge.libcFuchsiaTimegm(tm.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaTimegm(tm.rawAddress).toCLong()
 
 public actual fun getsid(pid: PidT): PidT =
     FuchsiaJniBridge.libcFuchsiaGetsid(pid)
 
 public actual fun sysconf(name: CInt): CLong =
-    FuchsiaJniBridge.libcFuchsiaSysconf(name)
+    FuchsiaJniBridge.libcFuchsiaSysconf(name.toInt()).toCLong()
 
 public actual fun mkfifo(path: ConstPtr, mode: ModeT): CInt =
-    FuchsiaJniBridge.libcFuchsiaMkfifo(path.rawAddress, mode.toInt())
+    FuchsiaJniBridge.libcFuchsiaMkfifo(path.rawAddress, mode.toInt()).toCInt()
 
 public actual fun pselect(nfds: CInt, readfds: MutPtr, writefds: MutPtr, errorfds: MutPtr, timeout: ConstPtr, sigmask: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPselect(nfds, readfds.rawAddress, writefds.rawAddress, errorfds.rawAddress, timeout.rawAddress, sigmask.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPselect(nfds.toInt(), readfds.rawAddress, writefds.rawAddress, errorfds.rawAddress, timeout.rawAddress, sigmask.rawAddress).toCInt()
 
 public actual fun fseeko(stream: MutPtr, offset: OffT, whence: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaFseeko(stream.rawAddress, offset, whence)
+    FuchsiaJniBridge.libcFuchsiaFseeko(stream.rawAddress, offset, whence.toInt()).toCInt()
 
 public actual fun ftello(stream: MutPtr): OffT =
     FuchsiaJniBridge.libcFuchsiaFtello(stream.rawAddress)
 
 public actual fun tcdrain(fd: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaTcdrain(fd)
+    FuchsiaJniBridge.libcFuchsiaTcdrain(fd.toInt()).toCInt()
 
 public actual fun cfgetispeed(termios: ConstPtr): SpeedT =
-    FuchsiaJniBridge.libcFuchsiaCfgetispeed(termios.rawAddress).toUInt()
+    FuchsiaJniBridge.libcFuchsiaCfgetispeed(termios.rawAddress).toCUint()
 
 public actual fun cfgetospeed(termios: ConstPtr): SpeedT =
-    FuchsiaJniBridge.libcFuchsiaCfgetospeed(termios.rawAddress).toUInt()
+    FuchsiaJniBridge.libcFuchsiaCfgetospeed(termios.rawAddress).toCUint()
 
 public actual fun cfmakeraw(termios: MutPtr) {
     FuchsiaJniBridge.libcFuchsiaCfmakeraw(termios.rawAddress)
 }
 
 public actual fun cfsetispeed(termios: MutPtr, speed: SpeedT): CInt =
-    FuchsiaJniBridge.libcFuchsiaCfsetispeed(termios.rawAddress, speed.toInt())
+    FuchsiaJniBridge.libcFuchsiaCfsetispeed(termios.rawAddress, speed.toInt()).toCInt()
 
 public actual fun cfsetospeed(termios: MutPtr, speed: SpeedT): CInt =
-    FuchsiaJniBridge.libcFuchsiaCfsetospeed(termios.rawAddress, speed.toInt())
+    FuchsiaJniBridge.libcFuchsiaCfsetospeed(termios.rawAddress, speed.toInt()).toCInt()
 
 public actual fun cfsetspeed(termios: MutPtr, speed: SpeedT): CInt =
-    FuchsiaJniBridge.libcFuchsiaCfsetspeed(termios.rawAddress, speed.toInt())
+    FuchsiaJniBridge.libcFuchsiaCfsetspeed(termios.rawAddress, speed.toInt()).toCInt()
 
 public actual fun tcgetattr(fd: CInt, termios: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaTcgetattr(fd, termios.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaTcgetattr(fd.toInt(), termios.rawAddress).toCInt()
 
 public actual fun tcsetattr(fd: CInt, optionalActions: CInt, termios: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaTcsetattr(fd, optionalActions, termios.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaTcsetattr(fd.toInt(), optionalActions.toInt(), termios.rawAddress).toCInt()
 
 public actual fun tcflow(fd: CInt, action: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaTcflow(fd, action)
+    FuchsiaJniBridge.libcFuchsiaTcflow(fd.toInt(), action.toInt()).toCInt()
 
 public actual fun tcflush(fd: CInt, action: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaTcflush(fd, action)
+    FuchsiaJniBridge.libcFuchsiaTcflush(fd.toInt(), action.toInt()).toCInt()
 
 public actual fun tcgetsid(fd: CInt): PidT =
-    FuchsiaJniBridge.libcFuchsiaTcgetsid(fd)
+    FuchsiaJniBridge.libcFuchsiaTcgetsid(fd.toInt())
 
 public actual fun tcsendbreak(fd: CInt, duration: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaTcsendbreak(fd, duration)
+    FuchsiaJniBridge.libcFuchsiaTcsendbreak(fd.toInt(), duration.toInt()).toCInt()
 
 public actual fun mkstemp(template: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaMkstemp(template.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaMkstemp(template.rawAddress).toCInt()
 
 public actual fun mkdtemp(template: MutPtr): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaMkdtemp(template.rawAddress))
@@ -2527,7 +2538,7 @@ public actual fun tmpnam(ptr: MutPtr): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaTmpnam(ptr.rawAddress))
 
 public actual fun openlog(ident: ConstPtr, logopt: CInt, facility: CInt) {
-    FuchsiaJniBridge.libcFuchsiaOpenlog(ident.rawAddress, logopt, facility)
+    FuchsiaJniBridge.libcFuchsiaOpenlog(ident.rawAddress, logopt.toInt(), facility.toInt())
 }
 
 public actual fun closelog() {
@@ -2535,71 +2546,71 @@ public actual fun closelog() {
 }
 
 public actual fun setlogmask(maskpri: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaSetlogmask(maskpri)
+    FuchsiaJniBridge.libcFuchsiaSetlogmask(maskpri.toInt()).toCInt()
 
 public actual fun syslog(priority: CInt, message: ConstPtr, vararg variadicArgs: Long) {
-    FuchsiaJniBridge.libcFuchsiaSyslog(priority, message.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    FuchsiaJniBridge.libcFuchsiaSyslog(priority.toInt(), message.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
 }
 
 public actual fun grantpt(fd: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaGrantpt(fd)
+    FuchsiaJniBridge.libcFuchsiaGrantpt(fd.toInt()).toCInt()
 
 public actual fun posixOpenpt(flags: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaPosixOpenpt(flags)
+    FuchsiaJniBridge.libcFuchsiaPosixOpenpt(flags.toInt()).toCInt()
 
 public actual fun ptsname(fd: CInt): MutPtr =
-    MutPtr(FuchsiaJniBridge.libcFuchsiaPtsname(fd))
+    MutPtr(FuchsiaJniBridge.libcFuchsiaPtsname(fd.toInt()))
 
 public actual fun unlockpt(fd: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaUnlockpt(fd)
+    FuchsiaJniBridge.libcFuchsiaUnlockpt(fd.toInt()).toCInt()
 
 public actual fun fdatasync(fd: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaFdatasync(fd)
+    FuchsiaJniBridge.libcFuchsiaFdatasync(fd.toInt()).toCInt()
 
 public actual fun clockGetres(clkId: ClockidT, tp: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaClockGetres(clkId, tp.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaClockGetres(clkId.toInt(), tp.rawAddress).toCInt()
 
 public actual fun clockGettime(clkId: ClockidT, tp: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaClockGettime(clkId, tp.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaClockGettime(clkId.toInt(), tp.rawAddress).toCInt()
 
 public actual fun clockSettime(clkId: ClockidT, tp: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaClockSettime(clkId, tp.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaClockSettime(clkId.toInt(), tp.rawAddress).toCInt()
 
 public actual fun dirfd(dirp: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaDirfd(dirp.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaDirfd(dirp.rawAddress).toCInt()
 
 public actual fun pthreadGetattrNp(native: PthreadT, attr: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadGetattrNp(native.toLong(), attr.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadGetattrNp(native.toLong(), attr.rawAddress).toCInt()
 
 public actual fun pthreadAttrGetstack(attr: ConstPtr, stackaddr: MutPtr, stacksize: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadAttrGetstack(attr.rawAddress, stackaddr.rawAddress, stacksize.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadAttrGetstack(attr.rawAddress, stackaddr.rawAddress, stacksize.rawAddress).toCInt()
 
 public actual fun memalign(align: SizeT, size: SizeT): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaMemalign(align.toLong(), size.toLong()))
 
 public actual fun setgroups(ngroups: SizeT, ptr: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSetgroups(ngroups.toLong(), ptr.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSetgroups(ngroups.toLong(), ptr.rawAddress).toCInt()
 
 public actual fun pipe2(fds: MutPtr, flags: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaPipe2(fds.rawAddress, flags)
+    FuchsiaJniBridge.libcFuchsiaPipe2(fds.rawAddress, flags.toInt()).toCInt()
 
 public actual fun statfs(path: ConstPtr, buf: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaStatfs(path.rawAddress, buf.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaStatfs(path.rawAddress, buf.rawAddress).toCInt()
 
 public actual fun fstatfs(fd: CInt, buf: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaFstatfs(fd, buf.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaFstatfs(fd.toInt(), buf.rawAddress).toCInt()
 
 public actual fun memrchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(FuchsiaJniBridge.libcFuchsiaMemrchr(cx.rawAddress, c, n.toLong()))
+    MutPtr(FuchsiaJniBridge.libcFuchsiaMemrchr(cx.rawAddress, c.toInt(), n.toLong()))
 
 public actual fun posixFadvise(fd: CInt, offset: OffT, len: OffT, advise: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaPosixFadvise(fd, offset, len, advise)
+    FuchsiaJniBridge.libcFuchsiaPosixFadvise(fd.toInt(), offset, len, advise.toInt()).toCInt()
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaFutimens(fd, times.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaFutimens(fd.toInt(), times.rawAddress).toCInt()
 
 public actual fun utimensat(dirfd: CInt, path: ConstPtr, times: ConstPtr, flag: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaUtimensat(dirfd, path.rawAddress, times.rawAddress, flag)
+    FuchsiaJniBridge.libcFuchsiaUtimensat(dirfd.toInt(), path.rawAddress, times.rawAddress, flag.toInt()).toCInt()
 
 public actual fun duplocale(base: LocaleT): LocaleT =
     MutPtr(FuchsiaJniBridge.libcFuchsiaDuplocale(base.rawAddress))
@@ -2609,73 +2620,73 @@ public actual fun freelocale(loc: LocaleT) {
 }
 
 public actual fun newlocale(mask: CInt, locale: ConstPtr, base: LocaleT): LocaleT =
-    MutPtr(FuchsiaJniBridge.libcFuchsiaNewlocale(mask, locale.rawAddress, base.rawAddress))
+    MutPtr(FuchsiaJniBridge.libcFuchsiaNewlocale(mask.toInt(), locale.rawAddress, base.rawAddress))
 
 public actual fun uselocale(loc: LocaleT): LocaleT =
     MutPtr(FuchsiaJniBridge.libcFuchsiaUselocale(loc.rawAddress))
 
 public actual fun fdopendir(fd: CInt): MutPtr =
-    MutPtr(FuchsiaJniBridge.libcFuchsiaFdopendir(fd))
+    MutPtr(FuchsiaJniBridge.libcFuchsiaFdopendir(fd.toInt()))
 
 public actual fun mknodat(dirfd: CInt, pathname: ConstPtr, mode: ModeT, dev: DevT): CInt =
-    FuchsiaJniBridge.libcFuchsiaMknodat(dirfd, pathname.rawAddress, mode.toInt(), dev.toLong())
+    FuchsiaJniBridge.libcFuchsiaMknodat(dirfd.toInt(), pathname.rawAddress, mode.toInt(), dev.toLong()).toCInt()
 
 public actual fun pthreadCondattrGetclock(attr: ConstPtr, clockId: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadCondattrGetclock(attr.rawAddress, clockId.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadCondattrGetclock(attr.rawAddress, clockId.rawAddress).toCInt()
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadCondattrSetclock(attr.rawAddress, clockId)
+    FuchsiaJniBridge.libcFuchsiaPthreadCondattrSetclock(attr.rawAddress, clockId.toInt()).toCInt()
 
 public actual fun accept4(fd: CInt, addr: MutPtr, len: MutPtr, flg: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaAccept4(fd, addr.rawAddress, len.rawAddress, flg)
+    FuchsiaJniBridge.libcFuchsiaAccept4(fd.toInt(), addr.rawAddress, len.rawAddress, flg.toInt()).toCInt()
 
 public actual fun ptsnameR(fd: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    FuchsiaJniBridge.libcFuchsiaPtsnameR(fd, buf.rawAddress, buflen.toLong())
+    FuchsiaJniBridge.libcFuchsiaPtsnameR(fd.toInt(), buf.rawAddress, buflen.toLong()).toCInt()
 
 public actual fun clearenv(): CInt =
-    FuchsiaJniBridge.libcFuchsiaClearenv()
+    FuchsiaJniBridge.libcFuchsiaClearenv().toCInt()
 
 public actual fun waitid(idtype: IdtypeT, id: IdT, infop: MutPtr, options: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaWaitid(idtype.toInt(), id.toInt(), infop.rawAddress, options)
+    FuchsiaJniBridge.libcFuchsiaWaitid(idtype.toInt(), id.toInt(), infop.rawAddress, options.toInt()).toCInt()
 
 public actual fun setreuid(ruid: UidT, euid: UidT): CInt =
-    FuchsiaJniBridge.libcFuchsiaSetreuid(ruid.toInt(), euid.toInt())
+    FuchsiaJniBridge.libcFuchsiaSetreuid(ruid.toInt(), euid.toInt()).toCInt()
 
 public actual fun setregid(rgid: GidT, egid: GidT): CInt =
-    FuchsiaJniBridge.libcFuchsiaSetregid(rgid.toInt(), egid.toInt())
+    FuchsiaJniBridge.libcFuchsiaSetregid(rgid.toInt(), egid.toInt()).toCInt()
 
 public actual fun getresuid(ruid: MutPtr, euid: MutPtr, suid: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaGetresuid(ruid.rawAddress, euid.rawAddress, suid.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaGetresuid(ruid.rawAddress, euid.rawAddress, suid.rawAddress).toCInt()
 
 public actual fun getresgid(rgid: MutPtr, egid: MutPtr, sgid: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaGetresgid(rgid.rawAddress, egid.rawAddress, sgid.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaGetresgid(rgid.rawAddress, egid.rawAddress, sgid.rawAddress).toCInt()
 
 public actual fun acct(filename: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaAcct(filename.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaAcct(filename.rawAddress).toCInt()
 
 public actual fun brk(addr: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaBrk(addr.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaBrk(addr.rawAddress).toCInt()
 
 public actual fun setresgid(rgid: GidT, egid: GidT, sgid: GidT): CInt =
-    FuchsiaJniBridge.libcFuchsiaSetresgid(rgid.toInt(), egid.toInt(), sgid.toInt())
+    FuchsiaJniBridge.libcFuchsiaSetresgid(rgid.toInt(), egid.toInt(), sgid.toInt()).toCInt()
 
 public actual fun setresuid(ruid: UidT, euid: UidT, suid: UidT): CInt =
-    FuchsiaJniBridge.libcFuchsiaSetresuid(ruid.toInt(), euid.toInt(), suid.toInt())
+    FuchsiaJniBridge.libcFuchsiaSetresuid(ruid.toInt(), euid.toInt(), suid.toInt()).toCInt()
 
 public actual fun openpty(amaster: MutPtr, aslave: MutPtr, name: MutPtr, termp: ConstPtr, winp: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaOpenpty(amaster.rawAddress, aslave.rawAddress, name.rawAddress, termp.rawAddress, winp.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaOpenpty(amaster.rawAddress, aslave.rawAddress, name.rawAddress, termp.rawAddress, winp.rawAddress).toCInt()
 
 public actual fun execvpe(file: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaExecvpe(file.rawAddress, argv.rawAddress, envp.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaExecvpe(file.rawAddress, argv.rawAddress, envp.rawAddress).toCInt()
 
 public actual fun fexecve(fd: CInt, argv: ConstPtr, envp: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaFexecve(fd, argv.rawAddress, envp.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaFexecve(fd.toInt(), argv.rawAddress, envp.rawAddress).toCInt()
 
 public actual fun ioctl(fd: CInt, request: CInt, vararg variadicArgs: Long): CInt =
-    FuchsiaJniBridge.libcFuchsiaIoctl(fd, request, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    FuchsiaJniBridge.libcFuchsiaIoctl(fd.toInt(), request.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun lutimes(file: ConstPtr, times: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaLutimes(file.rawAddress, times.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaLutimes(file.rawAddress, times.rawAddress).toCInt()
 
 public actual fun setpwent() {
     FuchsiaJniBridge.libcFuchsiaSetpwent()
@@ -2689,112 +2700,112 @@ public actual fun getpwent(): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaGetpwent())
 
 public actual fun shmOpen(name: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    FuchsiaJniBridge.libcFuchsiaShmOpen(name.rawAddress, oflag, mode.toInt())
+    FuchsiaJniBridge.libcFuchsiaShmOpen(name.rawAddress, oflag.toInt(), mode.toInt()).toCInt()
 
 public actual fun shmget(key: KeyT, size: SizeT, shmflg: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaShmget(key, size.toLong(), shmflg)
+    FuchsiaJniBridge.libcFuchsiaShmget(key.toInt(), size.toLong(), shmflg.toInt()).toCInt()
 
 public actual fun shmat(shmid: CInt, shmaddr: ConstPtr, shmflg: CInt): MutPtr =
-    MutPtr(FuchsiaJniBridge.libcFuchsiaShmat(shmid, shmaddr.rawAddress, shmflg))
+    MutPtr(FuchsiaJniBridge.libcFuchsiaShmat(shmid.toInt(), shmaddr.rawAddress, shmflg.toInt()))
 
 public actual fun shmdt(shmaddr: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaShmdt(shmaddr.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaShmdt(shmaddr.rawAddress).toCInt()
 
 public actual fun shmctl(shmid: CInt, cmd: CInt, buf: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaShmctl(shmid, cmd, buf.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaShmctl(shmid.toInt(), cmd.toInt(), buf.rawAddress).toCInt()
 
 public actual fun ftok(pathname: ConstPtr, projId: CInt): KeyT =
-    FuchsiaJniBridge.libcFuchsiaFtok(pathname.rawAddress, projId)
+    FuchsiaJniBridge.libcFuchsiaFtok(pathname.rawAddress, projId.toInt()).toCInt()
 
 public actual fun semget(key: KeyT, nsems: CInt, semflag: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaSemget(key, nsems, semflag)
+    FuchsiaJniBridge.libcFuchsiaSemget(key.toInt(), nsems.toInt(), semflag.toInt()).toCInt()
 
 public actual fun semop(semid: CInt, sops: MutPtr, nsops: SizeT): CInt =
-    FuchsiaJniBridge.libcFuchsiaSemop(semid, sops.rawAddress, nsops.toLong())
+    FuchsiaJniBridge.libcFuchsiaSemop(semid.toInt(), sops.rawAddress, nsops.toLong()).toCInt()
 
 public actual fun semctl(semid: CInt, semnum: CInt, cmd: CInt, vararg variadicArgs: Long): CInt =
-    FuchsiaJniBridge.libcFuchsiaSemctl(semid, semnum, cmd, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    FuchsiaJniBridge.libcFuchsiaSemctl(semid.toInt(), semnum.toInt(), cmd.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun msgctl(msqid: CInt, cmd: CInt, buf: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaMsgctl(msqid, cmd, buf.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaMsgctl(msqid.toInt(), cmd.toInt(), buf.rawAddress).toCInt()
 
 public actual fun msgget(key: KeyT, msgflg: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaMsgget(key, msgflg)
+    FuchsiaJniBridge.libcFuchsiaMsgget(key.toInt(), msgflg.toInt()).toCInt()
 
 public actual fun msgrcv(msqid: CInt, msgp: MutPtr, msgsz: SizeT, msgtyp: CLong, msgflg: CInt): SsizeT =
-    FuchsiaJniBridge.libcFuchsiaMsgrcv(msqid, msgp.rawAddress, msgsz.toLong(), msgtyp, msgflg)
+    FuchsiaJniBridge.libcFuchsiaMsgrcv(msqid.toInt(), msgp.rawAddress, msgsz.toLong(), msgtyp.toLong(), msgflg.toInt()).toIsize()
 
 public actual fun msgsnd(msqid: CInt, msgp: ConstPtr, msgsz: SizeT, msgflg: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaMsgsnd(msqid, msgp.rawAddress, msgsz.toLong(), msgflg)
+    FuchsiaJniBridge.libcFuchsiaMsgsnd(msqid.toInt(), msgp.rawAddress, msgsz.toLong(), msgflg.toInt()).toCInt()
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaMprotect(addr.rawAddress, len.toLong(), prot)
+    FuchsiaJniBridge.libcFuchsiaMprotect(addr.rawAddress, len.toLong(), prot.toInt()).toCInt()
 
 public actual fun errnoLocation(): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaErrnoLocation())
 
 public actual fun fallocate(fd: CInt, mode: CInt, offset: OffT, len: OffT): CInt =
-    FuchsiaJniBridge.libcFuchsiaFallocate(fd, mode, offset, len)
+    FuchsiaJniBridge.libcFuchsiaFallocate(fd.toInt(), mode.toInt(), offset, len).toCInt()
 
 public actual fun posixFallocate(fd: CInt, offset: OffT, len: OffT): CInt =
-    FuchsiaJniBridge.libcFuchsiaPosixFallocate(fd, offset, len)
+    FuchsiaJniBridge.libcFuchsiaPosixFallocate(fd.toInt(), offset, len).toCInt()
 
 public actual fun readahead(fd: CInt, offset: Off64T, count: SizeT): SsizeT =
-    FuchsiaJniBridge.libcFuchsiaReadahead(fd, offset, count.toLong())
+    FuchsiaJniBridge.libcFuchsiaReadahead(fd.toInt(), offset, count.toLong()).toIsize()
 
 public actual fun signalfd(fd: CInt, mask: ConstPtr, flags: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaSignalfd(fd, mask.rawAddress, flags)
+    FuchsiaJniBridge.libcFuchsiaSignalfd(fd.toInt(), mask.rawAddress, flags.toInt()).toCInt()
 
 public actual fun timerfdCreate(clockid: CInt, flags: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaTimerfdCreate(clockid, flags)
+    FuchsiaJniBridge.libcFuchsiaTimerfdCreate(clockid.toInt(), flags.toInt()).toCInt()
 
 public actual fun timerfdGettime(fd: CInt, currValue: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaTimerfdGettime(fd, currValue.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaTimerfdGettime(fd.toInt(), currValue.rawAddress).toCInt()
 
 public actual fun timerfdSettime(fd: CInt, flags: CInt, newValue: ConstPtr, oldValue: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaTimerfdSettime(fd, flags, newValue.rawAddress, oldValue.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaTimerfdSettime(fd.toInt(), flags.toInt(), newValue.rawAddress, oldValue.rawAddress).toCInt()
 
 public actual fun pwritev(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    FuchsiaJniBridge.libcFuchsiaPwritev(fd, iov.rawAddress, iovcnt, offset)
+    FuchsiaJniBridge.libcFuchsiaPwritev(fd.toInt(), iov.rawAddress, iovcnt.toInt(), offset).toIsize()
 
 public actual fun preadv(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    FuchsiaJniBridge.libcFuchsiaPreadv(fd, iov.rawAddress, iovcnt, offset)
+    FuchsiaJniBridge.libcFuchsiaPreadv(fd.toInt(), iov.rawAddress, iovcnt.toInt(), offset).toIsize()
 
 public actual fun quotactl(cmd: CInt, special: ConstPtr, id: CInt, data: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaQuotactl(cmd, special.rawAddress, id, data.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaQuotactl(cmd.toInt(), special.rawAddress, id.toInt(), data.rawAddress).toCInt()
 
 public actual fun dup3(oldfd: CInt, newfd: CInt, flags: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaDup3(oldfd, newfd, flags)
+    FuchsiaJniBridge.libcFuchsiaDup3(oldfd.toInt(), newfd.toInt(), flags.toInt()).toCInt()
 
 public actual fun mkostemp(template: MutPtr, flags: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaMkostemp(template.rawAddress, flags)
+    FuchsiaJniBridge.libcFuchsiaMkostemp(template.rawAddress, flags.toInt()).toCInt()
 
 public actual fun mkostemps(template: MutPtr, suffixlen: CInt, flags: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaMkostemps(template.rawAddress, suffixlen, flags)
+    FuchsiaJniBridge.libcFuchsiaMkostemps(template.rawAddress, suffixlen.toInt(), flags.toInt()).toCInt()
 
 public actual fun sigtimedwait(set: ConstPtr, info: MutPtr, timeout: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSigtimedwait(set.rawAddress, info.rawAddress, timeout.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSigtimedwait(set.rawAddress, info.rawAddress, timeout.rawAddress).toCInt()
 
 public actual fun sigwaitinfo(set: ConstPtr, info: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSigwaitinfo(set.rawAddress, info.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSigwaitinfo(set.rawAddress, info.rawAddress).toCInt()
 
 public actual fun nlLanginfoL(item: NlItem, locale: LocaleT): MutPtr =
-    MutPtr(FuchsiaJniBridge.libcFuchsiaNlLanginfoL(item, locale.rawAddress))
+    MutPtr(FuchsiaJniBridge.libcFuchsiaNlLanginfoL(item.toInt(), locale.rawAddress))
 
 public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostlen: SocklenT, serv: MutPtr, servlen: SocklenT, flags: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaGetnameinfo(sa.rawAddress, salen.toInt(), host.rawAddress, hostlen.toInt(), serv.rawAddress, servlen.toInt(), flags)
+    FuchsiaJniBridge.libcFuchsiaGetnameinfo(sa.rawAddress, salen.toInt(), host.rawAddress, hostlen.toInt(), serv.rawAddress, servlen.toInt(), flags.toInt()).toCInt()
 
 public actual fun reboot(howTo: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaReboot(howTo)
+    FuchsiaJniBridge.libcFuchsiaReboot(howTo.toInt()).toCInt()
 
 public actual fun setfsgid(gid: GidT): CInt =
-    FuchsiaJniBridge.libcFuchsiaSetfsgid(gid.toInt())
+    FuchsiaJniBridge.libcFuchsiaSetfsgid(gid.toInt()).toCInt()
 
 public actual fun setfsuid(uid: UidT): CInt =
-    FuchsiaJniBridge.libcFuchsiaSetfsuid(uid.toInt())
+    FuchsiaJniBridge.libcFuchsiaSetfsuid(uid.toInt()).toCInt()
 
 public actual fun mkfifoat(dirfd: CInt, pathname: ConstPtr, mode: ModeT): CInt =
-    FuchsiaJniBridge.libcFuchsiaMkfifoat(dirfd, pathname.rawAddress, mode.toInt())
+    FuchsiaJniBridge.libcFuchsiaMkfifoat(dirfd.toInt(), pathname.rawAddress, mode.toInt()).toCInt()
 
 public actual fun ifNameindex(): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaIfNameindex())
@@ -2804,230 +2815,230 @@ public actual fun ifFreenameindex(ptr: MutPtr) {
 }
 
 public actual fun syncFileRange(fd: CInt, offset: Off64T, nbytes: Off64T, flags: CUint): CInt =
-    FuchsiaJniBridge.libcFuchsiaSyncFileRange(fd, offset, nbytes, flags.toInt())
+    FuchsiaJniBridge.libcFuchsiaSyncFileRange(fd.toInt(), offset, nbytes, flags.toInt()).toCInt()
 
 public actual fun getifaddrs(ifap: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaGetifaddrs(ifap.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaGetifaddrs(ifap.rawAddress).toCInt()
 
 public actual fun freeifaddrs(ifa: MutPtr) {
     FuchsiaJniBridge.libcFuchsiaFreeifaddrs(ifa.rawAddress)
 }
 
 public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaGlob(pattern.rawAddress, flags, (errfunc?.rawAddress ?: 0L), pglob.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaGlob(pattern.rawAddress, flags.toInt(), (errfunc?.rawAddress ?: 0L), pglob.rawAddress).toCInt()
 
 public actual fun globfree(pglob: MutPtr) {
     FuchsiaJniBridge.libcFuchsiaGlobfree(pglob.rawAddress)
 }
 
 public actual fun posixMadvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaPosixMadvise(addr.rawAddress, len.toLong(), advice)
+    FuchsiaJniBridge.libcFuchsiaPosixMadvise(addr.rawAddress, len.toLong(), advice.toInt()).toCInt()
 
 public actual fun shmUnlink(name: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaShmUnlink(name.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaShmUnlink(name.rawAddress).toCInt()
 
 public actual fun seekdir(dirp: MutPtr, loc: CLong) {
-    FuchsiaJniBridge.libcFuchsiaSeekdir(dirp.rawAddress, loc)
+    FuchsiaJniBridge.libcFuchsiaSeekdir(dirp.rawAddress, loc.toLong())
 }
 
 public actual fun telldir(dirp: MutPtr): CLong =
-    FuchsiaJniBridge.libcFuchsiaTelldir(dirp.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaTelldir(dirp.rawAddress).toCLong()
 
 public actual fun madvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaMadvise(addr.rawAddress, len.toLong(), advice)
+    FuchsiaJniBridge.libcFuchsiaMadvise(addr.rawAddress, len.toLong(), advice.toInt()).toCInt()
 
 public actual fun msync(addr: MutPtr, len: SizeT, flags: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaMsync(addr.rawAddress, len.toLong(), flags)
+    FuchsiaJniBridge.libcFuchsiaMsync(addr.rawAddress, len.toLong(), flags.toInt()).toCInt()
 
 public actual fun recvfrom(socket: CInt, buf: MutPtr, len: SizeT, flags: CInt, addr: MutPtr, addrlen: MutPtr): SsizeT =
-    FuchsiaJniBridge.libcFuchsiaRecvfrom(socket, buf.rawAddress, len.toLong(), flags, addr.rawAddress, addrlen.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaRecvfrom(socket.toInt(), buf.rawAddress, len.toLong(), flags.toInt(), addr.rawAddress, addrlen.rawAddress).toIsize()
 
 public actual fun mkstemps(template: MutPtr, suffixlen: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaMkstemps(template.rawAddress, suffixlen)
+    FuchsiaJniBridge.libcFuchsiaMkstemps(template.rawAddress, suffixlen.toInt()).toCInt()
 
 public actual fun futimes(fd: CInt, times: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaFutimes(fd, times.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaFutimes(fd.toInt(), times.rawAddress).toCInt()
 
 public actual fun nlLanginfo(item: NlItem): MutPtr =
-    MutPtr(FuchsiaJniBridge.libcFuchsiaNlLanginfo(item))
+    MutPtr(FuchsiaJniBridge.libcFuchsiaNlLanginfo(item.toInt()))
 
 public actual fun bind(socket: CInt, address: ConstPtr, addressLen: SocklenT): CInt =
-    FuchsiaJniBridge.libcFuchsiaBind(socket, address.rawAddress, addressLen.toInt())
+    FuchsiaJniBridge.libcFuchsiaBind(socket.toInt(), address.rawAddress, addressLen.toInt()).toCInt()
 
 public actual fun writev(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    FuchsiaJniBridge.libcFuchsiaWritev(fd, iov.rawAddress, iovcnt)
+    FuchsiaJniBridge.libcFuchsiaWritev(fd.toInt(), iov.rawAddress, iovcnt.toInt()).toIsize()
 
 public actual fun readv(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    FuchsiaJniBridge.libcFuchsiaReadv(fd, iov.rawAddress, iovcnt)
+    FuchsiaJniBridge.libcFuchsiaReadv(fd.toInt(), iov.rawAddress, iovcnt.toInt()).toIsize()
 
 public actual fun sendmsg(fd: CInt, msg: ConstPtr, flags: CInt): SsizeT =
-    FuchsiaJniBridge.libcFuchsiaSendmsg(fd, msg.rawAddress, flags)
+    FuchsiaJniBridge.libcFuchsiaSendmsg(fd.toInt(), msg.rawAddress, flags.toInt()).toIsize()
 
 public actual fun recvmsg(fd: CInt, msg: MutPtr, flags: CInt): SsizeT =
-    FuchsiaJniBridge.libcFuchsiaRecvmsg(fd, msg.rawAddress, flags)
+    FuchsiaJniBridge.libcFuchsiaRecvmsg(fd.toInt(), msg.rawAddress, flags.toInt()).toIsize()
 
 public actual fun getdomainname(name: MutPtr, len: SizeT): CInt =
-    FuchsiaJniBridge.libcFuchsiaGetdomainname(name.rawAddress, len.toLong())
+    FuchsiaJniBridge.libcFuchsiaGetdomainname(name.rawAddress, len.toLong()).toCInt()
 
 public actual fun setdomainname(name: ConstPtr, len: SizeT): CInt =
-    FuchsiaJniBridge.libcFuchsiaSetdomainname(name.rawAddress, len.toLong())
+    FuchsiaJniBridge.libcFuchsiaSetdomainname(name.rawAddress, len.toLong()).toCInt()
 
 public actual fun vhangup(): CInt =
-    FuchsiaJniBridge.libcFuchsiaVhangup()
+    FuchsiaJniBridge.libcFuchsiaVhangup().toCInt()
 
 public actual fun sendmmsg(sockfd: CInt, msgvec: MutPtr, vlen: CUint, flags: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaSendmmsg(sockfd, msgvec.rawAddress, vlen.toInt(), flags)
+    FuchsiaJniBridge.libcFuchsiaSendmmsg(sockfd.toInt(), msgvec.rawAddress, vlen.toInt(), flags.toInt()).toCInt()
 
 public actual fun recvmmsg(sockfd: CInt, msgvec: MutPtr, vlen: CUint, flags: CInt, timeout: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaRecvmmsg(sockfd, msgvec.rawAddress, vlen.toInt(), flags, timeout.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaRecvmmsg(sockfd.toInt(), msgvec.rawAddress, vlen.toInt(), flags.toInt(), timeout.rawAddress).toCInt()
 
 public actual fun sync() {
     FuchsiaJniBridge.libcFuchsiaSync()
 }
 
 public actual fun syscall(num: CLong, vararg variadicArgs: Long): CLong =
-    FuchsiaJniBridge.libcFuchsiaSyscall(num, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    FuchsiaJniBridge.libcFuchsiaSyscall(num.toLong(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCLong()
 
 public actual fun schedGetaffinity(pid: PidT, cpusetsize: SizeT, cpuset: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSchedGetaffinity(pid, cpusetsize.toLong(), cpuset.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSchedGetaffinity(pid, cpusetsize.toLong(), cpuset.rawAddress).toCInt()
 
 public actual fun schedSetaffinity(pid: PidT, cpusetsize: SizeT, cpuset: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSchedSetaffinity(pid, cpusetsize.toLong(), cpuset.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSchedSetaffinity(pid, cpusetsize.toLong(), cpuset.rawAddress).toCInt()
 
 public actual fun umount(target: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaUmount(target.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaUmount(target.rawAddress).toCInt()
 
 public actual fun schedGetPriorityMax(policy: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaSchedGetPriorityMax(policy)
+    FuchsiaJniBridge.libcFuchsiaSchedGetPriorityMax(policy.toInt()).toCInt()
 
 public actual fun tee(fdIn: CInt, fdOut: CInt, len: SizeT, flags: CUint): SsizeT =
-    FuchsiaJniBridge.libcFuchsiaTee(fdIn, fdOut, len.toLong(), flags.toInt())
+    FuchsiaJniBridge.libcFuchsiaTee(fdIn.toInt(), fdOut.toInt(), len.toLong(), flags.toInt()).toIsize()
 
 public actual fun settimeofday(tv: ConstPtr, tz: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSettimeofday(tv.rawAddress, tz.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSettimeofday(tv.rawAddress, tz.rawAddress).toCInt()
 
 public actual fun splice(fdIn: CInt, offIn: MutPtr, fdOut: CInt, offOut: MutPtr, len: SizeT, flags: CUint): SsizeT =
-    FuchsiaJniBridge.libcFuchsiaSplice(fdIn, offIn.rawAddress, fdOut, offOut.rawAddress, len.toLong(), flags.toInt())
+    FuchsiaJniBridge.libcFuchsiaSplice(fdIn.toInt(), offIn.rawAddress, fdOut.toInt(), offOut.rawAddress, len.toLong(), flags.toInt()).toIsize()
 
 public actual fun eventfd(initval: CUint, flags: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaEventfd(initval.toInt(), flags)
+    FuchsiaJniBridge.libcFuchsiaEventfd(initval.toInt(), flags.toInt()).toCInt()
 
 public actual fun schedRrGetInterval(pid: PidT, tp: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSchedRrGetInterval(pid, tp.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSchedRrGetInterval(pid, tp.rawAddress).toCInt()
 
 public actual fun semTimedwait(sem: MutPtr, abstime: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSemTimedwait(sem.rawAddress, abstime.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSemTimedwait(sem.rawAddress, abstime.rawAddress).toCInt()
 
 public actual fun semGetvalue(sem: MutPtr, sval: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSemGetvalue(sem.rawAddress, sval.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSemGetvalue(sem.rawAddress, sval.rawAddress).toCInt()
 
 public actual fun schedSetparam(pid: PidT, param: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSchedSetparam(pid, param.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSchedSetparam(pid, param.rawAddress).toCInt()
 
 public actual fun swapoff(puath: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSwapoff(puath.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSwapoff(puath.rawAddress).toCInt()
 
 public actual fun vmsplice(fd: CInt, iov: ConstPtr, nrSegs: SizeT, flags: CUint): SsizeT =
-    FuchsiaJniBridge.libcFuchsiaVmsplice(fd, iov.rawAddress, nrSegs.toLong(), flags.toInt())
+    FuchsiaJniBridge.libcFuchsiaVmsplice(fd.toInt(), iov.rawAddress, nrSegs.toLong(), flags.toInt()).toIsize()
 
 public actual fun mount(src: ConstPtr, target: ConstPtr, fstype: ConstPtr, flags: CUlong, data: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaMount(src.rawAddress, target.rawAddress, fstype.rawAddress, flags.toLong(), data.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaMount(src.rawAddress, target.rawAddress, fstype.rawAddress, flags.toLong(), data.rawAddress).toCInt()
 
 public actual fun personality(persona: CUlong): CInt =
-    FuchsiaJniBridge.libcFuchsiaPersonality(persona.toLong())
+    FuchsiaJniBridge.libcFuchsiaPersonality(persona.toLong()).toCInt()
 
 public actual fun schedGetparam(pid: PidT, param: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSchedGetparam(pid, param.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSchedGetparam(pid, param.rawAddress).toCInt()
 
 public actual fun ppoll(fds: MutPtr, nfds: NfdsT, timeout: ConstPtr, sigmask: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPpoll(fds.rawAddress, nfds.toLong(), timeout.rawAddress, sigmask.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPpoll(fds.rawAddress, nfds.toLong(), timeout.rawAddress, sigmask.rawAddress).toCInt()
 
 public actual fun pthreadMutexTimedlock(lock: MutPtr, abstime: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadMutexTimedlock(lock.rawAddress, abstime.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadMutexTimedlock(lock.rawAddress, abstime.rawAddress).toCInt()
 
 public actual fun clone(cb: CFnPtr, childStack: MutPtr, flags: CInt, arg: MutPtr, vararg variadicArgs: Long): CInt =
-    FuchsiaJniBridge.libcFuchsiaClone(cb.rawAddress, childStack.rawAddress, flags, arg.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    FuchsiaJniBridge.libcFuchsiaClone(cb.rawAddress, childStack.rawAddress, flags.toInt(), arg.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun schedGetscheduler(pid: PidT): CInt =
-    FuchsiaJniBridge.libcFuchsiaSchedGetscheduler(pid)
+    FuchsiaJniBridge.libcFuchsiaSchedGetscheduler(pid).toCInt()
 
 public actual fun clockNanosleep(clkId: ClockidT, flags: CInt, rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaClockNanosleep(clkId, flags, rqtp.rawAddress, rmtp.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaClockNanosleep(clkId.toInt(), flags.toInt(), rqtp.rawAddress, rmtp.rawAddress).toCInt()
 
 public actual fun pthreadAttrGetguardsize(attr: ConstPtr, guardsize: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadAttrGetguardsize(attr.rawAddress, guardsize.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadAttrGetguardsize(attr.rawAddress, guardsize.rawAddress).toCInt()
 
 public actual fun pthreadAttrSetguardsize(attr: MutPtr, guardsize: SizeT): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadAttrSetguardsize(attr.rawAddress, guardsize.toLong())
+    FuchsiaJniBridge.libcFuchsiaPthreadAttrSetguardsize(attr.rawAddress, guardsize.toLong()).toCInt()
 
 public actual fun sethostname(name: ConstPtr, len: SizeT): CInt =
-    FuchsiaJniBridge.libcFuchsiaSethostname(name.rawAddress, len.toLong())
+    FuchsiaJniBridge.libcFuchsiaSethostname(name.rawAddress, len.toLong()).toCInt()
 
 public actual fun schedGetPriorityMin(policy: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaSchedGetPriorityMin(policy)
+    FuchsiaJniBridge.libcFuchsiaSchedGetPriorityMin(policy.toInt()).toCInt()
 
 public actual fun umount2(target: ConstPtr, flags: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaUmount2(target.rawAddress, flags)
+    FuchsiaJniBridge.libcFuchsiaUmount2(target.rawAddress, flags.toInt()).toCInt()
 
 public actual fun swapon(path: ConstPtr, swapflags: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaSwapon(path.rawAddress, swapflags)
+    FuchsiaJniBridge.libcFuchsiaSwapon(path.rawAddress, swapflags.toInt()).toCInt()
 
 public actual fun schedSetscheduler(pid: PidT, policy: CInt, param: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSchedSetscheduler(pid, policy, param.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSchedSetscheduler(pid, policy.toInt(), param.rawAddress).toCInt()
 
 public actual fun sigsuspend(mask: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSigsuspend(mask.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSigsuspend(mask.rawAddress).toCInt()
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaGetgrgidR(gid.toInt(), grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaGetgrgidR(gid.toInt(), grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress).toCInt()
 
 public actual fun sigaltstack(ss: ConstPtr, oss: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSigaltstack(ss.rawAddress, oss.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSigaltstack(ss.rawAddress, oss.rawAddress).toCInt()
 
 public actual fun semClose(sem: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSemClose(sem.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSemClose(sem.rawAddress).toCInt()
 
 public actual fun getdtablesize(): CInt =
-    FuchsiaJniBridge.libcFuchsiaGetdtablesize()
+    FuchsiaJniBridge.libcFuchsiaGetdtablesize().toCInt()
 
 public actual fun getgrnamR(name: ConstPtr, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaGetgrnamR(name.rawAddress, grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaGetgrnamR(name.rawAddress, grp.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress).toCInt()
 
 public actual fun initgroups(user: ConstPtr, group: GidT): CInt =
-    FuchsiaJniBridge.libcFuchsiaInitgroups(user.rawAddress, group.toInt())
+    FuchsiaJniBridge.libcFuchsiaInitgroups(user.rawAddress, group.toInt()).toCInt()
 
 public actual fun pthreadSigmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadSigmask(how, set.rawAddress, oldset.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadSigmask(how.toInt(), set.rawAddress, oldset.rawAddress).toCInt()
 
 public actual fun semOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MutPtr =
-    MutPtr(FuchsiaJniBridge.libcFuchsiaSemOpen(name.rawAddress, oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L))
+    MutPtr(FuchsiaJniBridge.libcFuchsiaSemOpen(name.rawAddress, oflag.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L))
 
 public actual fun getgrnam(name: ConstPtr): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaGetgrnam(name.rawAddress))
 
 public actual fun pthreadCancel(thread: PthreadT): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadCancel(thread.toLong())
+    FuchsiaJniBridge.libcFuchsiaPthreadCancel(thread.toLong()).toCInt()
 
 public actual fun pthreadKill(thread: PthreadT, sig: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadKill(thread.toLong(), sig)
+    FuchsiaJniBridge.libcFuchsiaPthreadKill(thread.toLong(), sig.toInt()).toCInt()
 
 public actual fun semUnlink(name: ConstPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSemUnlink(name.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSemUnlink(name.rawAddress).toCInt()
 
 public actual fun daemon(nochdir: CInt, noclose: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaDaemon(nochdir, noclose)
+    FuchsiaJniBridge.libcFuchsiaDaemon(nochdir.toInt(), noclose.toInt()).toCInt()
 
 public actual fun getpwnamR(name: ConstPtr, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaGetpwnamR(name.rawAddress, pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaGetpwnamR(name.rawAddress, pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress).toCInt()
 
 public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaGetpwuidR(uid.toInt(), pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaGetpwuidR(uid.toInt(), pwd.rawAddress, buf.rawAddress, buflen.toLong(), result.rawAddress).toCInt()
 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaSigwait(set.rawAddress, sig.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaSigwait(set.rawAddress, sig.rawAddress).toCInt()
 
 public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadAtfork((prepare?.rawAddress ?: 0L), (parent?.rawAddress ?: 0L), (child?.rawAddress ?: 0L))
+    FuchsiaJniBridge.libcFuchsiaPthreadAtfork((prepare?.rawAddress ?: 0L), (parent?.rawAddress ?: 0L), (child?.rawAddress ?: 0L)).toCInt()
 
 public actual fun getgrgid(gid: GidT): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaGetgrgid(gid.toInt()))
@@ -3044,16 +3055,16 @@ public actual fun getgrent(): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaGetgrent())
 
 public actual fun getgrouplist(user: ConstPtr, group: GidT, groups: MutPtr, ngroups: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaGetgrouplist(user.rawAddress, group.toInt(), groups.rawAddress, ngroups.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaGetgrouplist(user.rawAddress, group.toInt(), groups.rawAddress, ngroups.rawAddress).toCInt()
 
 public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
     MutPtr(FuchsiaJniBridge.libcFuchsiaPopen(command.rawAddress, mode.rawAddress))
 
 public actual fun faccessat(dirfd: CInt, pathname: ConstPtr, mode: CInt, flags: CInt): CInt =
-    FuchsiaJniBridge.libcFuchsiaFaccessat(dirfd, pathname.rawAddress, mode, flags)
+    FuchsiaJniBridge.libcFuchsiaFaccessat(dirfd.toInt(), pathname.rawAddress, mode.toInt(), flags.toInt()).toCInt()
 
 public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaPthreadCreate(native.rawAddress, attr.rawAddress, f.rawAddress, value.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaPthreadCreate(native.rawAddress, attr.rawAddress, f.rawAddress, value.rawAddress).toCInt()
 
 public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
-    FuchsiaJniBridge.libcFuchsiaDlIteratePhdr((callback?.rawAddress ?: 0L), data.rawAddress)
+    FuchsiaJniBridge.libcFuchsiaDlIteratePhdr((callback?.rawAddress ?: 0L), data.rawAddress).toCInt()

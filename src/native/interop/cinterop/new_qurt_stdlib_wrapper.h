@@ -15,13 +15,13 @@ typedef struct km_v_DivT {
 } km_v_DivT_t;
 
 typedef struct km_v_LdivT {
-    int64_t m0;
-    int64_t m1;
+    long m0;
+    long m1;
 } km_v_LdivT_t;
 
 typedef struct km_v_LldivT {
-    int64_t m0;
-    int64_t m1;
+    long long m0;
+    long long m1;
 } km_v_LldivT_t;
 
 void* libcNewQurtStdlibMalloc(uint64_t size);

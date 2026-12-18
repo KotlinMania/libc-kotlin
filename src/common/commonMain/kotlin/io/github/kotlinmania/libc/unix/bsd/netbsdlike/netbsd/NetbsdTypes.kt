@@ -4,7 +4,11 @@ import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.aarch64.CpuSimpleLockNvT
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
 public typealias BlksizeT = Int
 
@@ -80,6 +84,17 @@ public sealed class FaeAction {
     public fun toLong(): Long = kmDiscriminant().toLong()
 
     public fun toULong(): ULong = kmDiscriminant().toULong()
+
+    public fun toIsize(): Isize = kmDiscriminant().toIsize()
+
+    public fun toUsize(): Usize = kmDiscriminant().toUsize()
+
+    final override fun toString(): String =
+        when (this) {
+            FaeOpen -> "FAE_OPEN"
+            FaeDup2 -> "FAE_DUP2"
+            FaeClose -> "FAE_CLOSE"
+        }
 }
 
 public open class Cpuset(

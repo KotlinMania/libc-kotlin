@@ -821,11 +821,13 @@ import io.github.kotlinmania.libc.psp.cinterop.libcPspSceWlanDevDetach
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceWlanDevIsPowerOn
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceWlanGetEtherAddr
 import io.github.kotlinmania.libc.psp.cinterop.libcPspSceWlanGetSwitchState
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAlloc
 import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toUsize
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
@@ -914,8 +916,8 @@ public actual fun sceAudioPollInputEnd(): Int =
 public actual fun sceAtracGetAtracID(uiCodecType: UInt): Int =
     libcPspSceAtracGetAtracID(uiCodecType)
 
-public actual fun sceAtracSetDataAndGetID(buf: MutPtr, bufsize: ULong): Int =
-    libcPspSceAtracSetDataAndGetID(buf.rawAddress.toCPointer<ByteVar>(), bufsize)
+public actual fun sceAtracSetDataAndGetID(buf: MutPtr, bufsize: Usize): Int =
+    libcPspSceAtracSetDataAndGetID(buf.rawAddress.toCPointer<ByteVar>(), bufsize.toULong())
 
 public actual fun sceAtracDecodeData(atracId: Int, outSamples: MutPtr, outN: MutPtr, outEnd: MutPtr, outRemainFrame: MutPtr): Int =
     libcPspSceAtracDecodeData(atracId, outSamples.rawAddress.toCPointer<ByteVar>(), outN.rawAddress.toCPointer<ByteVar>(), outEnd.rawAddress.toCPointer<ByteVar>(), outRemainFrame.rawAddress.toCPointer<ByteVar>())
@@ -1016,14 +1018,14 @@ public actual fun sceCtrlSetIdleCancelThreshold(idlereset: Int, idleback: Int): 
 public actual fun sceCtrlGetIdleCancelThreshold(idlereset: MutPtr, idleback: MutPtr): Int =
     libcPspSceCtrlGetIdleCancelThreshold(idlereset.rawAddress.toCPointer<ByteVar>(), idleback.rawAddress.toCPointer<ByteVar>())
 
-public actual fun sceDisplaySetMode(mode: DisplayMode, width: ULong, height: ULong): UInt =
-    libcPspSceDisplaySetMode(mode.toUInt(), width, height)
+public actual fun sceDisplaySetMode(mode: DisplayMode, width: Usize, height: Usize): UInt =
+    libcPspSceDisplaySetMode(mode.toUInt(), width.toULong(), height.toULong())
 
 public actual fun sceDisplayGetMode(pmode: MutPtr, pwidth: MutPtr, pheight: MutPtr): Int =
     libcPspSceDisplayGetMode(pmode.rawAddress.toCPointer<ByteVar>(), pwidth.rawAddress.toCPointer<ByteVar>(), pheight.rawAddress.toCPointer<ByteVar>())
 
-public actual fun sceDisplaySetFrameBuf(topAddr: ConstPtr, bufferWidth: ULong, pixelFormat: DisplayPixelFormat, sync: DisplaySetBufSync): UInt =
-    libcPspSceDisplaySetFrameBuf(topAddr.rawAddress.toCPointer<ByteVar>(), bufferWidth, pixelFormat.toUInt(), sync.toUInt())
+public actual fun sceDisplaySetFrameBuf(topAddr: ConstPtr, bufferWidth: Usize, pixelFormat: DisplayPixelFormat, sync: DisplaySetBufSync): UInt =
+    libcPspSceDisplaySetFrameBuf(topAddr.rawAddress.toCPointer<ByteVar>(), bufferWidth.toULong(), pixelFormat.toUInt(), sync.toUInt())
 
 public actual fun sceDisplayGetFrameBuf(topAddr: MutPtr, bufferWidth: MutPtr, pixelFormat: MutPtr, sync: DisplaySetBufSync): Int =
     libcPspSceDisplayGetFrameBuf(topAddr.rawAddress.toCPointer<ByteVar>(), bufferWidth.rawAddress.toCPointer<ByteVar>(), pixelFormat.rawAddress.toCPointer<ByteVar>(), sync.toUInt())
@@ -1131,11 +1133,11 @@ public actual fun sceKernelGetBlockHeadAddr(blockid: SceUid): MutPtr =
 public actual fun sceKernelFreePartitionMemory(blockid: SceUid): Int =
     libcPspSceKernelFreePartitionMemory(blockid.value)
 
-public actual fun sceKernelTotalFreeMemSize(): ULong =
-    libcPspSceKernelTotalFreeMemSize()
+public actual fun sceKernelTotalFreeMemSize(): Usize =
+    libcPspSceKernelTotalFreeMemSize().toUsize()
 
-public actual fun sceKernelMaxFreeMemSize(): ULong =
-    libcPspSceKernelMaxFreeMemSize()
+public actual fun sceKernelMaxFreeMemSize(): Usize =
+    libcPspSceKernelMaxFreeMemSize().toUsize()
 
 public actual fun sceKernelDevkitVersion(): UInt =
     libcPspSceKernelDevkitVersion()
@@ -1254,23 +1256,23 @@ public actual fun sceKernelLoadModuleMs(path: ConstPtr, flags: Int, option: MutP
 public actual fun sceKernelLoadModuleByID(fid: SceUid, flags: Int, option: MutPtr): SceUid =
     SceUid(libcPspSceKernelLoadModuleByID(fid.value, flags, option.rawAddress.toCPointer<ByteVar>()))
 
-public actual fun sceKernelLoadModuleBufferUsbWlan(bufSize: ULong, buf: MutPtr, flags: Int, option: MutPtr): SceUid =
-    SceUid(libcPspSceKernelLoadModuleBufferUsbWlan(bufSize, buf.rawAddress.toCPointer<ByteVar>(), flags, option.rawAddress.toCPointer<ByteVar>()))
+public actual fun sceKernelLoadModuleBufferUsbWlan(bufSize: Usize, buf: MutPtr, flags: Int, option: MutPtr): SceUid =
+    SceUid(libcPspSceKernelLoadModuleBufferUsbWlan(bufSize.toULong(), buf.rawAddress.toCPointer<ByteVar>(), flags, option.rawAddress.toCPointer<ByteVar>()))
 
-public actual fun sceKernelStartModule(modId: SceUid, argSize: ULong, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
-    libcPspSceKernelStartModule(modId.value, argSize, argp.rawAddress.toCPointer<ByteVar>(), status.rawAddress.toCPointer<ByteVar>(), option.rawAddress.toCPointer<ByteVar>())
+public actual fun sceKernelStartModule(modId: SceUid, argSize: Usize, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
+    libcPspSceKernelStartModule(modId.value, argSize.toULong(), argp.rawAddress.toCPointer<ByteVar>(), status.rawAddress.toCPointer<ByteVar>(), option.rawAddress.toCPointer<ByteVar>())
 
-public actual fun sceKernelStopModule(modId: SceUid, argSize: ULong, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
-    libcPspSceKernelStopModule(modId.value, argSize, argp.rawAddress.toCPointer<ByteVar>(), status.rawAddress.toCPointer<ByteVar>(), option.rawAddress.toCPointer<ByteVar>())
+public actual fun sceKernelStopModule(modId: SceUid, argSize: Usize, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
+    libcPspSceKernelStopModule(modId.value, argSize.toULong(), argp.rawAddress.toCPointer<ByteVar>(), status.rawAddress.toCPointer<ByteVar>(), option.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelUnloadModule(modId: SceUid): Int =
     libcPspSceKernelUnloadModule(modId.value)
 
-public actual fun sceKernelSelfStopUnloadModule(unknown: Int, argSize: ULong, argp: MutPtr): Int =
-    libcPspSceKernelSelfStopUnloadModule(unknown, argSize, argp.rawAddress.toCPointer<ByteVar>())
+public actual fun sceKernelSelfStopUnloadModule(unknown: Int, argSize: Usize, argp: MutPtr): Int =
+    libcPspSceKernelSelfStopUnloadModule(unknown, argSize.toULong(), argp.rawAddress.toCPointer<ByteVar>())
 
-public actual fun sceKernelStopUnloadSelfModule(argSize: ULong, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
-    libcPspSceKernelStopUnloadSelfModule(argSize, argp.rawAddress.toCPointer<ByteVar>(), status.rawAddress.toCPointer<ByteVar>(), option.rawAddress.toCPointer<ByteVar>())
+public actual fun sceKernelStopUnloadSelfModule(argSize: Usize, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
+    libcPspSceKernelStopUnloadSelfModule(argSize.toULong(), argp.rawAddress.toCPointer<ByteVar>(), status.rawAddress.toCPointer<ByteVar>(), option.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelQueryModuleInfo(modId: SceUid, info: MutPtr): Int =
     libcPspSceKernelQueryModuleInfo(modId.value, info.rawAddress.toCPointer<ByteVar>())
@@ -1305,8 +1307,8 @@ public actual fun sceKernelCreateThread(name: ConstPtr, entry: CFnPtr, initPrior
 public actual fun sceKernelDeleteThread(thid: SceUid): Int =
     libcPspSceKernelDeleteThread(thid.value)
 
-public actual fun sceKernelStartThread(id: SceUid, argLen: ULong, argP: MutPtr): Int =
-    libcPspSceKernelStartThread(id.value, argLen, argP.rawAddress.toCPointer<ByteVar>())
+public actual fun sceKernelStartThread(id: SceUid, argLen: Usize, argP: MutPtr): Int =
+    libcPspSceKernelStartThread(id.value, argLen.toULong(), argP.rawAddress.toCPointer<ByteVar>())
 
 public actual fun sceKernelExitThread(status: Int): Int =
     libcPspSceKernelExitThread(status)
@@ -1683,11 +1685,11 @@ public actual fun sceUsbCamSetupStill(param: MutPtr): Int =
 public actual fun sceUsbCamSetupStillEx(param: MutPtr): Int =
     libcPspSceUsbCamSetupStillEx(param.rawAddress.toCPointer<ByteVar>())
 
-public actual fun sceUsbCamStillInputBlocking(buf: MutPtr, size: ULong): Int =
-    libcPspSceUsbCamStillInputBlocking(buf.rawAddress.toCPointer<ByteVar>(), size)
+public actual fun sceUsbCamStillInputBlocking(buf: MutPtr, size: Usize): Int =
+    libcPspSceUsbCamStillInputBlocking(buf.rawAddress.toCPointer<ByteVar>(), size.toULong())
 
-public actual fun sceUsbCamStillInput(buf: MutPtr, size: ULong): Int =
-    libcPspSceUsbCamStillInput(buf.rawAddress.toCPointer<ByteVar>(), size)
+public actual fun sceUsbCamStillInput(buf: MutPtr, size: Usize): Int =
+    libcPspSceUsbCamStillInput(buf.rawAddress.toCPointer<ByteVar>(), size.toULong())
 
 public actual fun sceUsbCamStillWaitInputEnd(): Int =
     libcPspSceUsbCamStillWaitInputEnd()
@@ -1713,11 +1715,11 @@ public actual fun sceUsbCamStartVideo(): Int =
 public actual fun sceUsbCamStopVideo(): Int =
     libcPspSceUsbCamStopVideo()
 
-public actual fun sceUsbCamReadVideoFrameBlocking(buf: MutPtr, size: ULong): Int =
-    libcPspSceUsbCamReadVideoFrameBlocking(buf.rawAddress.toCPointer<ByteVar>(), size)
+public actual fun sceUsbCamReadVideoFrameBlocking(buf: MutPtr, size: Usize): Int =
+    libcPspSceUsbCamReadVideoFrameBlocking(buf.rawAddress.toCPointer<ByteVar>(), size.toULong())
 
-public actual fun sceUsbCamReadVideoFrame(buf: MutPtr, size: ULong): Int =
-    libcPspSceUsbCamReadVideoFrame(buf.rawAddress.toCPointer<ByteVar>(), size)
+public actual fun sceUsbCamReadVideoFrame(buf: MutPtr, size: Usize): Int =
+    libcPspSceUsbCamReadVideoFrame(buf.rawAddress.toCPointer<ByteVar>(), size.toULong())
 
 public actual fun sceUsbCamWaitReadVideoFrameEnd(): Int =
     libcPspSceUsbCamWaitReadVideoFrameEnd()
@@ -2022,8 +2024,8 @@ public actual fun sceIoRead(fd: SceUid, data: MutPtr, size: UInt): Int =
 public actual fun sceIoReadAsync(fd: SceUid, data: MutPtr, size: UInt): Int =
     libcPspSceIoReadAsync(fd.value, data.rawAddress.toCPointer<ByteVar>(), size)
 
-public actual fun sceIoWrite(fd: SceUid, data: ConstPtr, size: ULong): Int =
-    libcPspSceIoWrite(fd.value, data.rawAddress.toCPointer<ByteVar>(), size)
+public actual fun sceIoWrite(fd: SceUid, data: ConstPtr, size: Usize): Int =
+    libcPspSceIoWrite(fd.value, data.rawAddress.toCPointer<ByteVar>(), size.toULong())
 
 public actual fun sceIoWriteAsync(fd: SceUid, data: ConstPtr, size: UInt): Int =
     libcPspSceIoWriteAsync(fd.value, data.rawAddress.toCPointer<ByteVar>(), size)
@@ -2124,8 +2126,8 @@ public actual fun sceJpegCreateMJpeg(width: Int, height: Int): Int =
 public actual fun sceJpegDeleteMJpeg(): Int =
     libcPspSceJpegDeleteMJpeg()
 
-public actual fun sceJpegDecodeMJpeg(jpegBuf: MutPtr, size: ULong, rgba: MutPtr, unk: UInt): Int =
-    libcPspSceJpegDecodeMJpeg(jpegBuf.rawAddress.toCPointer<ByteVar>(), size, rgba.rawAddress.toCPointer<ByteVar>(), unk)
+public actual fun sceJpegDecodeMJpeg(jpegBuf: MutPtr, size: Usize, rgba: MutPtr, unk: UInt): Int =
+    libcPspSceJpegDecodeMJpeg(jpegBuf.rawAddress.toCPointer<ByteVar>(), size.toULong(), rgba.rawAddress.toCPointer<ByteVar>(), unk)
 
 public actual fun sceUmdCheckMedium(): Int =
     libcPspSceUmdCheckMedium()
@@ -2960,14 +2962,14 @@ public actual fun sceRegGetKeyInfo(dirHandle: RegHandle, name: ConstPtr, keyHand
 public actual fun sceRegGetKeyInfoByName(dirHandle: RegHandle, name: ConstPtr, type: MutPtr, size: MutPtr): Int =
     libcPspSceRegGetKeyInfoByName(dirHandle.value, name.rawAddress.toCPointer<ByteVar>(), type.rawAddress.toCPointer<ByteVar>(), size.rawAddress.toCPointer<ByteVar>())
 
-public actual fun sceRegGetKeyValue(dirHandle: RegHandle, keyHandle: RegHandle, buf: MutPtr, size: ULong): Int =
-    libcPspSceRegGetKeyValue(dirHandle.value, keyHandle.value, buf.rawAddress.toCPointer<ByteVar>(), size)
+public actual fun sceRegGetKeyValue(dirHandle: RegHandle, keyHandle: RegHandle, buf: MutPtr, size: Usize): Int =
+    libcPspSceRegGetKeyValue(dirHandle.value, keyHandle.value, buf.rawAddress.toCPointer<ByteVar>(), size.toULong())
 
-public actual fun sceRegGetKeyValueByName(dirHandle: RegHandle, name: ConstPtr, buf: MutPtr, size: ULong): Int =
-    libcPspSceRegGetKeyValueByName(dirHandle.value, name.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), size)
+public actual fun sceRegGetKeyValueByName(dirHandle: RegHandle, name: ConstPtr, buf: MutPtr, size: Usize): Int =
+    libcPspSceRegGetKeyValueByName(dirHandle.value, name.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), size.toULong())
 
-public actual fun sceRegSetKeyValue(dirHandle: RegHandle, name: ConstPtr, buf: ConstPtr, size: ULong): Int =
-    libcPspSceRegSetKeyValue(dirHandle.value, name.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), size)
+public actual fun sceRegSetKeyValue(dirHandle: RegHandle, name: ConstPtr, buf: ConstPtr, size: Usize): Int =
+    libcPspSceRegSetKeyValue(dirHandle.value, name.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), size.toULong())
 
 public actual fun sceRegGetKeysNum(dirHandle: RegHandle, num: MutPtr): Int =
     libcPspSceRegGetKeysNum(dirHandle.value, num.rawAddress.toCPointer<ByteVar>())
@@ -2975,8 +2977,8 @@ public actual fun sceRegGetKeysNum(dirHandle: RegHandle, num: MutPtr): Int =
 public actual fun sceRegGetKeys(dirHandle: RegHandle, buf: MutPtr, num: Int): Int =
     libcPspSceRegGetKeys(dirHandle.value, buf.rawAddress.toCPointer<ByteVar>(), num)
 
-public actual fun sceRegCreateKey(dirHandle: RegHandle, name: ConstPtr, type: Int, size: ULong): Int =
-    libcPspSceRegCreateKey(dirHandle.value, name.rawAddress.toCPointer<ByteVar>(), type, size)
+public actual fun sceRegCreateKey(dirHandle: RegHandle, name: ConstPtr, type: Int, size: Usize): Int =
+    libcPspSceRegCreateKey(dirHandle.value, name.rawAddress.toCPointer<ByteVar>(), type, size.toULong())
 
 public actual fun sceRegRemoveRegistry(key: MutPtr): Int =
     libcPspSceRegRemoveRegistry(key.rawAddress.toCPointer<ByteVar>())
@@ -3366,17 +3368,17 @@ public actual fun sceNetInetGetsockopt(s: Int, level: Int, optName: Int, optVal:
 public actual fun sceNetInetListen(s: Int, backlog: Int): Int =
     libcPspSceNetInetListen(s, backlog)
 
-public actual fun sceNetInetRecv(s: Int, buf: MutPtr, len: ULong, flags: Int): ULong =
-    libcPspSceNetInetRecv(s, buf.rawAddress.toCPointer<ByteVar>(), len, flags)
+public actual fun sceNetInetRecv(s: Int, buf: MutPtr, len: Usize, flags: Int): Usize =
+    libcPspSceNetInetRecv(s, buf.rawAddress.toCPointer<ByteVar>(), len.toULong(), flags).toUsize()
 
-public actual fun sceNetInetRecvfrom(s: Int, buf: MutPtr, flags: ULong, arg1: Int, from: MutPtr, fromLen: MutPtr): ULong =
-    libcPspSceNetInetRecvfrom(s, buf.rawAddress.toCPointer<ByteVar>(), flags, arg1, from.rawAddress.toCPointer<ByteVar>(), fromLen.rawAddress.toCPointer<ByteVar>())
+public actual fun sceNetInetRecvfrom(s: Int, buf: MutPtr, flags: Usize, arg1: Int, from: MutPtr, fromLen: MutPtr): Usize =
+    libcPspSceNetInetRecvfrom(s, buf.rawAddress.toCPointer<ByteVar>(), flags.toULong(), arg1, from.rawAddress.toCPointer<ByteVar>(), fromLen.rawAddress.toCPointer<ByteVar>()).toUsize()
 
-public actual fun sceNetInetSend(s: Int, buf: ConstPtr, len: ULong, flags: Int): ULong =
-    libcPspSceNetInetSend(s, buf.rawAddress.toCPointer<ByteVar>(), len, flags)
+public actual fun sceNetInetSend(s: Int, buf: ConstPtr, len: Usize, flags: Int): Usize =
+    libcPspSceNetInetSend(s, buf.rawAddress.toCPointer<ByteVar>(), len.toULong(), flags).toUsize()
 
-public actual fun sceNetInetSendto(s: Int, buf: ConstPtr, len: ULong, flags: Int, to: ConstPtr, toLen: SocklenT): ULong =
-    libcPspSceNetInetSendto(s, buf.rawAddress.toCPointer<ByteVar>(), len, flags, to.rawAddress.toCPointer<ByteVar>(), toLen)
+public actual fun sceNetInetSendto(s: Int, buf: ConstPtr, len: Usize, flags: Int, to: ConstPtr, toLen: SocklenT): Usize =
+    libcPspSceNetInetSendto(s, buf.rawAddress.toCPointer<ByteVar>(), len.toULong(), flags, to.rawAddress.toCPointer<ByteVar>(), toLen).toUsize()
 
 public actual fun sceNetInetSetsockopt(s: Int, level: Int, optName: Int, optVal: ConstPtr, optLen: SocklenT): Int =
     libcPspSceNetInetSetsockopt(s, level, optName, optVal.rawAddress.toCPointer<ByteVar>(), optLen)
@@ -3525,11 +3527,11 @@ public actual fun sceHttpGetAllHeader(request: Int, header: MutPtr, headerSize: 
 public actual fun sceHttpGetNetworkErrno(request: Int, errNum: MutPtr): Int =
     libcPspSceHttpGetNetworkErrno(request, errNum.rawAddress.toCPointer<ByteVar>())
 
-public actual fun sceHttpGetProxy(id: Int, activateFlag: MutPtr, mode: MutPtr, proxyHost: MutPtr, len: ULong, proxyPort: MutPtr): Int =
-    libcPspSceHttpGetProxy(id, activateFlag.rawAddress.toCPointer<ByteVar>(), mode.rawAddress.toCPointer<ByteVar>(), proxyHost.rawAddress.toCPointer<ByteVar>(), len, proxyPort.rawAddress.toCPointer<ByteVar>())
+public actual fun sceHttpGetProxy(id: Int, activateFlag: MutPtr, mode: MutPtr, proxyHost: MutPtr, len: Usize, proxyPort: MutPtr): Int =
+    libcPspSceHttpGetProxy(id, activateFlag.rawAddress.toCPointer<ByteVar>(), mode.rawAddress.toCPointer<ByteVar>(), proxyHost.rawAddress.toCPointer<ByteVar>(), len.toULong(), proxyPort.rawAddress.toCPointer<ByteVar>())
 
-public actual fun sceHttpInitCache(maxSize: ULong): Int =
-    libcPspSceHttpInitCache(maxSize)
+public actual fun sceHttpInitCache(maxSize: Usize): Int =
+    libcPspSceHttpInitCache(maxSize.toULong())
 
 public actual fun sceHttpSetAuthInfoCB(id: Int, cbfunc: CFnPtr?): Int =
     libcPspSceHttpSetAuthInfoCB(id, (cbfunc?.rawAddress ?: 0L).toCPointer<ByteVar>())

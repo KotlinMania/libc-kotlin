@@ -44,7 +44,7 @@ int32_t libcUnixSolarishSolarisFexecve(int32_t fd, void* argv, void* envp) {
 }
 
 int32_t libcUnixSolarishSolarisMincore(void* addr, uint64_t len, char* vec) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, char*);
+    typedef int32_t (*km_fn_t)(void*, size_t, char*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -100,7 +100,7 @@ int32_t libcUnixSolarishSolarisDoorCall(int32_t d, void* params) {
 }
 
 int32_t libcUnixSolarishSolarisDoorReturn(char* dataPtr, uint64_t dataSize, void* descPtr, uint32_t numDesc) {
-    typedef int32_t (*km_fn_t)(char*, uint64_t, void*, uint32_t);
+    typedef int32_t (*km_fn_t)(char*, size_t, void*, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

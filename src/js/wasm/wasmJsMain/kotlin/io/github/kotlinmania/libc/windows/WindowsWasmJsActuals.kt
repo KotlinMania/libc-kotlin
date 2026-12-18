@@ -12,11 +12,20 @@ import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCDouble
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCFloat
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLonglong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlonglong
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
-@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
+@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} try { var nested = req('@kotlinmania/libc-native-bindings/node-libc/index.js'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = nested; return nested; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
 private external fun loadWindowsNapiAddon(): JsAny?
 
 private val windowsNapiAddon: JsAny? = loadWindowsNapiAddon()
@@ -556,52 +565,52 @@ private external fun wasmLibcWindowsSetsockopt(addon: JsAny?, p0: String, p1: In
 private external fun wasmLibcWindowsSocket(addon: JsAny?, p0: Int, p1: Int, p2: Int): String
 
 public actual fun printf(format: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcWindowsPrintf(windowsNapiAddon, format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcWindowsPrintf(windowsNapiAddon, format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun fprintf(stream: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcWindowsFprintf(windowsNapiAddon, stream.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcWindowsFprintf(windowsNapiAddon, stream.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun isalnum(c: CInt): CInt =
-    wasmLibcWindowsIsalnum(windowsNapiAddon, c)
+    wasmLibcWindowsIsalnum(windowsNapiAddon, c.toInt()).toCInt()
 
 public actual fun isalpha(c: CInt): CInt =
-    wasmLibcWindowsIsalpha(windowsNapiAddon, c)
+    wasmLibcWindowsIsalpha(windowsNapiAddon, c.toInt()).toCInt()
 
 public actual fun iscntrl(c: CInt): CInt =
-    wasmLibcWindowsIscntrl(windowsNapiAddon, c)
+    wasmLibcWindowsIscntrl(windowsNapiAddon, c.toInt()).toCInt()
 
 public actual fun isdigit(c: CInt): CInt =
-    wasmLibcWindowsIsdigit(windowsNapiAddon, c)
+    wasmLibcWindowsIsdigit(windowsNapiAddon, c.toInt()).toCInt()
 
 public actual fun isgraph(c: CInt): CInt =
-    wasmLibcWindowsIsgraph(windowsNapiAddon, c)
+    wasmLibcWindowsIsgraph(windowsNapiAddon, c.toInt()).toCInt()
 
 public actual fun islower(c: CInt): CInt =
-    wasmLibcWindowsIslower(windowsNapiAddon, c)
+    wasmLibcWindowsIslower(windowsNapiAddon, c.toInt()).toCInt()
 
 public actual fun isprint(c: CInt): CInt =
-    wasmLibcWindowsIsprint(windowsNapiAddon, c)
+    wasmLibcWindowsIsprint(windowsNapiAddon, c.toInt()).toCInt()
 
 public actual fun ispunct(c: CInt): CInt =
-    wasmLibcWindowsIspunct(windowsNapiAddon, c)
+    wasmLibcWindowsIspunct(windowsNapiAddon, c.toInt()).toCInt()
 
 public actual fun isspace(c: CInt): CInt =
-    wasmLibcWindowsIsspace(windowsNapiAddon, c)
+    wasmLibcWindowsIsspace(windowsNapiAddon, c.toInt()).toCInt()
 
 public actual fun isupper(c: CInt): CInt =
-    wasmLibcWindowsIsupper(windowsNapiAddon, c)
+    wasmLibcWindowsIsupper(windowsNapiAddon, c.toInt()).toCInt()
 
 public actual fun isxdigit(c: CInt): CInt =
-    wasmLibcWindowsIsxdigit(windowsNapiAddon, c)
+    wasmLibcWindowsIsxdigit(windowsNapiAddon, c.toInt()).toCInt()
 
 public actual fun isblank(c: CInt): CInt =
-    wasmLibcWindowsIsblank(windowsNapiAddon, c)
+    wasmLibcWindowsIsblank(windowsNapiAddon, c.toInt()).toCInt()
 
 public actual fun tolower(c: CInt): CInt =
-    wasmLibcWindowsTolower(windowsNapiAddon, c)
+    wasmLibcWindowsTolower(windowsNapiAddon, c.toInt()).toCInt()
 
 public actual fun toupper(c: CInt): CInt =
-    wasmLibcWindowsToupper(windowsNapiAddon, c)
+    wasmLibcWindowsToupper(windowsNapiAddon, c.toInt()).toCInt()
 
 public actual fun qsort(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?) {
     wasmLibcWindowsQsort(windowsNapiAddon, base.rawAddress.toString(), num.toLong().toString(), size.toLong().toString(), (compar?.rawAddress ?: 0L).toString())
@@ -618,112 +627,112 @@ public actual fun freopen(filename: ConstPtr, mode: ConstPtr, file: MutPtr): Mut
     MutPtr(wasmLibcWindowsFreopen(windowsNapiAddon, filename.rawAddress.toString(), mode.rawAddress.toString(), file.rawAddress.toString()).toLong())
 
 public actual fun fflush(file: MutPtr): CInt =
-    wasmLibcWindowsFflush(windowsNapiAddon, file.rawAddress.toString())
+    wasmLibcWindowsFflush(windowsNapiAddon, file.rawAddress.toString()).toCInt()
 
 public actual fun fclose(file: MutPtr): CInt =
-    wasmLibcWindowsFclose(windowsNapiAddon, file.rawAddress.toString())
+    wasmLibcWindowsFclose(windowsNapiAddon, file.rawAddress.toString()).toCInt()
 
 public actual fun remove(filename: ConstPtr): CInt =
-    wasmLibcWindowsRemove(windowsNapiAddon, filename.rawAddress.toString())
+    wasmLibcWindowsRemove(windowsNapiAddon, filename.rawAddress.toString()).toCInt()
 
 public actual fun rename(oldname: ConstPtr, newname: ConstPtr): CInt =
-    wasmLibcWindowsRename(windowsNapiAddon, oldname.rawAddress.toString(), newname.rawAddress.toString())
+    wasmLibcWindowsRename(windowsNapiAddon, oldname.rawAddress.toString(), newname.rawAddress.toString()).toCInt()
 
 public actual fun tmpfile(): MutPtr =
     MutPtr(wasmLibcWindowsTmpfile(windowsNapiAddon).toLong())
 
 public actual fun setvbuf(stream: MutPtr, buffer: MutPtr, mode: CInt, size: SizeT): CInt =
-    wasmLibcWindowsSetvbuf(windowsNapiAddon, stream.rawAddress.toString(), buffer.rawAddress.toString(), mode, size.toLong().toString())
+    wasmLibcWindowsSetvbuf(windowsNapiAddon, stream.rawAddress.toString(), buffer.rawAddress.toString(), mode.toInt(), size.toLong().toString()).toCInt()
 
 public actual fun setbuf(stream: MutPtr, buf: MutPtr) {
     wasmLibcWindowsSetbuf(windowsNapiAddon, stream.rawAddress.toString(), buf.rawAddress.toString())
 }
 
 public actual fun getchar(): CInt =
-    wasmLibcWindowsGetchar(windowsNapiAddon)
+    wasmLibcWindowsGetchar(windowsNapiAddon).toCInt()
 
 public actual fun putchar(c: CInt): CInt =
-    wasmLibcWindowsPutchar(windowsNapiAddon, c)
+    wasmLibcWindowsPutchar(windowsNapiAddon, c.toInt()).toCInt()
 
 public actual fun fgetc(stream: MutPtr): CInt =
-    wasmLibcWindowsFgetc(windowsNapiAddon, stream.rawAddress.toString())
+    wasmLibcWindowsFgetc(windowsNapiAddon, stream.rawAddress.toString()).toCInt()
 
 public actual fun fgets(buf: MutPtr, n: CInt, stream: MutPtr): MutPtr =
-    MutPtr(wasmLibcWindowsFgets(windowsNapiAddon, buf.rawAddress.toString(), n, stream.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcWindowsFgets(windowsNapiAddon, buf.rawAddress.toString(), n.toInt(), stream.rawAddress.toString()).toLong())
 
 public actual fun fputc(c: CInt, stream: MutPtr): CInt =
-    wasmLibcWindowsFputc(windowsNapiAddon, c, stream.rawAddress.toString())
+    wasmLibcWindowsFputc(windowsNapiAddon, c.toInt(), stream.rawAddress.toString()).toCInt()
 
 public actual fun fputs(s: ConstPtr, stream: MutPtr): CInt =
-    wasmLibcWindowsFputs(windowsNapiAddon, s.rawAddress.toString(), stream.rawAddress.toString())
+    wasmLibcWindowsFputs(windowsNapiAddon, s.rawAddress.toString(), stream.rawAddress.toString()).toCInt()
 
 public actual fun puts(s: ConstPtr): CInt =
-    wasmLibcWindowsPuts(windowsNapiAddon, s.rawAddress.toString())
+    wasmLibcWindowsPuts(windowsNapiAddon, s.rawAddress.toString()).toCInt()
 
 public actual fun ungetc(c: CInt, stream: MutPtr): CInt =
-    wasmLibcWindowsUngetc(windowsNapiAddon, c, stream.rawAddress.toString())
+    wasmLibcWindowsUngetc(windowsNapiAddon, c.toInt(), stream.rawAddress.toString()).toCInt()
 
 public actual fun fread(ptr: MutPtr, size: SizeT, nobj: SizeT, stream: MutPtr): SizeT =
-    wasmLibcWindowsFread(windowsNapiAddon, ptr.rawAddress.toString(), size.toLong().toString(), nobj.toLong().toString(), stream.rawAddress.toString()).toULong()
+    wasmLibcWindowsFread(windowsNapiAddon, ptr.rawAddress.toString(), size.toLong().toString(), nobj.toLong().toString(), stream.rawAddress.toString()).toULong().toUsize()
 
 public actual fun fwrite(ptr: ConstPtr, size: SizeT, nobj: SizeT, stream: MutPtr): SizeT =
-    wasmLibcWindowsFwrite(windowsNapiAddon, ptr.rawAddress.toString(), size.toLong().toString(), nobj.toLong().toString(), stream.rawAddress.toString()).toULong()
+    wasmLibcWindowsFwrite(windowsNapiAddon, ptr.rawAddress.toString(), size.toLong().toString(), nobj.toLong().toString(), stream.rawAddress.toString()).toULong().toUsize()
 
 public actual fun fseek(stream: MutPtr, offset: CLong, whence: CInt): CInt =
-    wasmLibcWindowsFseek(windowsNapiAddon, stream.rawAddress.toString(), offset.toString(), whence)
+    wasmLibcWindowsFseek(windowsNapiAddon, stream.rawAddress.toString(), offset.toLong().toString(), whence.toInt()).toCInt()
 
 public actual fun ftell(stream: MutPtr): CLong =
-    wasmLibcWindowsFtell(windowsNapiAddon, stream.rawAddress.toString()).toLong()
+    wasmLibcWindowsFtell(windowsNapiAddon, stream.rawAddress.toString()).toLong().toCLong()
 
 public actual fun rewind(stream: MutPtr) {
     wasmLibcWindowsRewind(windowsNapiAddon, stream.rawAddress.toString())
 }
 
 public actual fun fgetpos(stream: MutPtr, ptr: MutPtr): CInt =
-    wasmLibcWindowsFgetpos(windowsNapiAddon, stream.rawAddress.toString(), ptr.rawAddress.toString())
+    wasmLibcWindowsFgetpos(windowsNapiAddon, stream.rawAddress.toString(), ptr.rawAddress.toString()).toCInt()
 
 public actual fun fsetpos(stream: MutPtr, ptr: ConstPtr): CInt =
-    wasmLibcWindowsFsetpos(windowsNapiAddon, stream.rawAddress.toString(), ptr.rawAddress.toString())
+    wasmLibcWindowsFsetpos(windowsNapiAddon, stream.rawAddress.toString(), ptr.rawAddress.toString()).toCInt()
 
 public actual fun feof(stream: MutPtr): CInt =
-    wasmLibcWindowsFeof(windowsNapiAddon, stream.rawAddress.toString())
+    wasmLibcWindowsFeof(windowsNapiAddon, stream.rawAddress.toString()).toCInt()
 
 public actual fun ferror(stream: MutPtr): CInt =
-    wasmLibcWindowsFerror(windowsNapiAddon, stream.rawAddress.toString())
+    wasmLibcWindowsFerror(windowsNapiAddon, stream.rawAddress.toString()).toCInt()
 
 public actual fun perror(s: ConstPtr) {
     wasmLibcWindowsPerror(windowsNapiAddon, s.rawAddress.toString())
 }
 
 public actual fun atof(s: ConstPtr): CDouble =
-    wasmLibcWindowsAtof(windowsNapiAddon, s.rawAddress.toString())
+    wasmLibcWindowsAtof(windowsNapiAddon, s.rawAddress.toString()).toCDouble()
 
 public actual fun atoi(s: ConstPtr): CInt =
-    wasmLibcWindowsAtoi(windowsNapiAddon, s.rawAddress.toString())
+    wasmLibcWindowsAtoi(windowsNapiAddon, s.rawAddress.toString()).toCInt()
 
 public actual fun atol(s: ConstPtr): CLong =
-    wasmLibcWindowsAtol(windowsNapiAddon, s.rawAddress.toString()).toLong()
+    wasmLibcWindowsAtol(windowsNapiAddon, s.rawAddress.toString()).toLong().toCLong()
 
 public actual fun atoll(s: ConstPtr): CLonglong =
-    wasmLibcWindowsAtoll(windowsNapiAddon, s.rawAddress.toString()).toLong()
+    wasmLibcWindowsAtoll(windowsNapiAddon, s.rawAddress.toString()).toLong().toCLonglong()
 
 public actual fun strtod(s: ConstPtr, endp: MutPtr): CDouble =
-    wasmLibcWindowsStrtod(windowsNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString())
+    wasmLibcWindowsStrtod(windowsNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString()).toCDouble()
 
 public actual fun strtof(s: ConstPtr, endp: MutPtr): CFloat =
-    wasmLibcWindowsStrtof(windowsNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString()).toFloat()
+    wasmLibcWindowsStrtof(windowsNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString()).toFloat().toCFloat()
 
 public actual fun strtol(s: ConstPtr, endp: MutPtr, base: CInt): CLong =
-    wasmLibcWindowsStrtol(windowsNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base).toLong()
+    wasmLibcWindowsStrtol(windowsNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base.toInt()).toLong().toCLong()
 
 public actual fun strtoll(s: ConstPtr, endp: MutPtr, base: CInt): CLonglong =
-    wasmLibcWindowsStrtoll(windowsNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base).toLong()
+    wasmLibcWindowsStrtoll(windowsNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base.toInt()).toLong().toCLonglong()
 
 public actual fun strtoul(s: ConstPtr, endp: MutPtr, base: CInt): CUlong =
-    wasmLibcWindowsStrtoul(windowsNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base).toULong()
+    wasmLibcWindowsStrtoul(windowsNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base.toInt()).toULong().toCUlong()
 
 public actual fun strtoull(s: ConstPtr, endp: MutPtr, base: CInt): CUlonglong =
-    wasmLibcWindowsStrtoull(windowsNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base).toULong()
+    wasmLibcWindowsStrtoull(windowsNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base.toInt()).toULong().toCUlonglong()
 
 public actual fun calloc(nobj: SizeT, size: SizeT): MutPtr =
     MutPtr(wasmLibcWindowsCalloc(windowsNapiAddon, nobj.toLong().toString(), size.toLong().toString()).toLong())
@@ -732,7 +741,7 @@ public actual fun malloc(size: SizeT): MutPtr =
     MutPtr(wasmLibcWindowsMalloc(windowsNapiAddon, size.toLong().toString()).toLong())
 
 public actual fun msize(p: MutPtr): SizeT =
-    wasmLibcWindowsMsize(windowsNapiAddon, p.rawAddress.toString()).toULong()
+    wasmLibcWindowsMsize(windowsNapiAddon, p.rawAddress.toString()).toULong().toUsize()
 
 public actual fun realloc(p: MutPtr, size: SizeT): MutPtr =
     MutPtr(wasmLibcWindowsRealloc(windowsNapiAddon, p.rawAddress.toString(), size.toLong().toString()).toLong())
@@ -747,15 +756,15 @@ public actual fun abort(): Nothing {
 }
 
 public actual fun exit(status: CInt): Nothing {
-    wasmLibcWindowsExit(windowsNapiAddon, status)
+    wasmLibcWindowsExit(windowsNapiAddon, status.toInt())
     kmAbort()
 }
 
 public actual fun atexit(cb: CFnPtr): CInt =
-    wasmLibcWindowsAtexit(windowsNapiAddon, cb.rawAddress.toString())
+    wasmLibcWindowsAtexit(windowsNapiAddon, cb.rawAddress.toString()).toCInt()
 
 public actual fun system(s: ConstPtr): CInt =
-    wasmLibcWindowsSystem(windowsNapiAddon, s.rawAddress.toString())
+    wasmLibcWindowsSystem(windowsNapiAddon, s.rawAddress.toString()).toCInt()
 
 public actual fun getenv(s: ConstPtr): MutPtr =
     MutPtr(wasmLibcWindowsGetenv(windowsNapiAddon, s.rawAddress.toString()).toLong())
@@ -773,25 +782,25 @@ public actual fun strncat(s: MutPtr, ct: ConstPtr, n: SizeT): MutPtr =
     MutPtr(wasmLibcWindowsStrncat(windowsNapiAddon, s.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString()).toLong())
 
 public actual fun strcmp(cs: ConstPtr, ct: ConstPtr): CInt =
-    wasmLibcWindowsStrcmp(windowsNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString())
+    wasmLibcWindowsStrcmp(windowsNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toCInt()
 
 public actual fun strncmp(cs: ConstPtr, ct: ConstPtr, n: SizeT): CInt =
-    wasmLibcWindowsStrncmp(windowsNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString())
+    wasmLibcWindowsStrncmp(windowsNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString()).toCInt()
 
 public actual fun strcoll(cs: ConstPtr, ct: ConstPtr): CInt =
-    wasmLibcWindowsStrcoll(windowsNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString())
+    wasmLibcWindowsStrcoll(windowsNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toCInt()
 
 public actual fun strchr(cs: ConstPtr, c: CInt): MutPtr =
-    MutPtr(wasmLibcWindowsStrchr(windowsNapiAddon, cs.rawAddress.toString(), c).toLong())
+    MutPtr(wasmLibcWindowsStrchr(windowsNapiAddon, cs.rawAddress.toString(), c.toInt()).toLong())
 
 public actual fun strrchr(cs: ConstPtr, c: CInt): MutPtr =
-    MutPtr(wasmLibcWindowsStrrchr(windowsNapiAddon, cs.rawAddress.toString(), c).toLong())
+    MutPtr(wasmLibcWindowsStrrchr(windowsNapiAddon, cs.rawAddress.toString(), c.toInt()).toLong())
 
 public actual fun strspn(cs: ConstPtr, ct: ConstPtr): SizeT =
-    wasmLibcWindowsStrspn(windowsNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toULong()
+    wasmLibcWindowsStrspn(windowsNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toULong().toUsize()
 
 public actual fun strcspn(cs: ConstPtr, ct: ConstPtr): SizeT =
-    wasmLibcWindowsStrcspn(windowsNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toULong()
+    wasmLibcWindowsStrcspn(windowsNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toULong().toUsize()
 
 public actual fun strdup(cs: ConstPtr): MutPtr =
     MutPtr(wasmLibcWindowsStrdup(windowsNapiAddon, cs.rawAddress.toString()).toLong())
@@ -803,34 +812,34 @@ public actual fun strstr(cs: ConstPtr, ct: ConstPtr): MutPtr =
     MutPtr(wasmLibcWindowsStrstr(windowsNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toLong())
 
 public actual fun strlen(cs: ConstPtr): SizeT =
-    wasmLibcWindowsStrlen(windowsNapiAddon, cs.rawAddress.toString()).toULong()
+    wasmLibcWindowsStrlen(windowsNapiAddon, cs.rawAddress.toString()).toULong().toUsize()
 
 public actual fun strnlen(cs: ConstPtr, maxlen: SizeT): SizeT =
-    wasmLibcWindowsStrnlen(windowsNapiAddon, cs.rawAddress.toString(), maxlen.toLong().toString()).toULong()
+    wasmLibcWindowsStrnlen(windowsNapiAddon, cs.rawAddress.toString(), maxlen.toLong().toString()).toULong().toUsize()
 
 public actual fun strerror(n: CInt): MutPtr =
-    MutPtr(wasmLibcWindowsStrerror(windowsNapiAddon, n).toLong())
+    MutPtr(wasmLibcWindowsStrerror(windowsNapiAddon, n.toInt()).toLong())
 
 public actual fun strtok(s: MutPtr, t: ConstPtr): MutPtr =
     MutPtr(wasmLibcWindowsStrtok(windowsNapiAddon, s.rawAddress.toString(), t.rawAddress.toString()).toLong())
 
 public actual fun strxfrm(s: MutPtr, ct: ConstPtr, n: SizeT): SizeT =
-    wasmLibcWindowsStrxfrm(windowsNapiAddon, s.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString()).toULong()
+    wasmLibcWindowsStrxfrm(windowsNapiAddon, s.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString()).toULong().toUsize()
 
 public actual fun wcslen(buf: ConstPtr): SizeT =
-    wasmLibcWindowsWcslen(windowsNapiAddon, buf.rawAddress.toString()).toULong()
+    wasmLibcWindowsWcslen(windowsNapiAddon, buf.rawAddress.toString()).toULong().toUsize()
 
 public actual fun wcsnlen(str: ConstPtr, numberOfElements: SizeT): SizeT =
-    wasmLibcWindowsWcsnlen(windowsNapiAddon, str.rawAddress.toString(), numberOfElements.toLong().toString()).toULong()
+    wasmLibcWindowsWcsnlen(windowsNapiAddon, str.rawAddress.toString(), numberOfElements.toLong().toString()).toULong().toUsize()
 
 public actual fun wcstombs(dest: MutPtr, src: ConstPtr, n: SizeT): SizeT =
-    wasmLibcWindowsWcstombs(windowsNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toULong()
+    wasmLibcWindowsWcstombs(windowsNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toULong().toUsize()
 
 public actual fun memchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(wasmLibcWindowsMemchr(windowsNapiAddon, cx.rawAddress.toString(), c, n.toLong().toString()).toLong())
+    MutPtr(wasmLibcWindowsMemchr(windowsNapiAddon, cx.rawAddress.toString(), c.toInt(), n.toLong().toString()).toLong())
 
 public actual fun memcmp(cx: ConstPtr, ct: ConstPtr, n: SizeT): CInt =
-    wasmLibcWindowsMemcmp(windowsNapiAddon, cx.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString())
+    wasmLibcWindowsMemcmp(windowsNapiAddon, cx.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString()).toCInt()
 
 public actual fun memcpy(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
     MutPtr(wasmLibcWindowsMemcpy(windowsNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toLong())
@@ -839,26 +848,26 @@ public actual fun memmove(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
     MutPtr(wasmLibcWindowsMemmove(windowsNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toLong())
 
 public actual fun memset(dest: MutPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(wasmLibcWindowsMemset(windowsNapiAddon, dest.rawAddress.toString(), c, n.toLong().toString()).toLong())
+    MutPtr(wasmLibcWindowsMemset(windowsNapiAddon, dest.rawAddress.toString(), c.toInt(), n.toLong().toString()).toLong())
 
 public actual fun abs(i: CInt): CInt =
-    wasmLibcWindowsAbs(windowsNapiAddon, i)
+    wasmLibcWindowsAbs(windowsNapiAddon, i.toInt()).toCInt()
 
 public actual fun labs(i: CLong): CLong =
-    wasmLibcWindowsLabs(windowsNapiAddon, i.toString()).toLong()
+    wasmLibcWindowsLabs(windowsNapiAddon, i.toLong().toString()).toLong().toCLong()
 
 public actual fun rand(): CInt =
-    wasmLibcWindowsRand(windowsNapiAddon)
+    wasmLibcWindowsRand(windowsNapiAddon).toCInt()
 
 public actual fun srand(seed: CUint) {
     wasmLibcWindowsSrand(windowsNapiAddon, seed.toInt())
 }
 
 public actual fun signal(signum: CInt, handler: SighandlerT): SighandlerT =
-    wasmLibcWindowsSignal(windowsNapiAddon, signum, handler.toLong().toString()).toULong()
+    wasmLibcWindowsSignal(windowsNapiAddon, signum.toInt(), handler.toLong().toString()).toULong().toUsize()
 
 public actual fun raise(signum: CInt): CInt =
-    wasmLibcWindowsRaise(windowsNapiAddon, signum)
+    wasmLibcWindowsRaise(windowsNapiAddon, signum.toInt()).toCInt()
 
 public actual fun clock(): ClockT =
     wasmLibcWindowsClock(windowsNapiAddon)
@@ -867,25 +876,25 @@ public actual fun ctime(sourceTime: ConstPtr): MutPtr =
     MutPtr(wasmLibcWindowsCtime(windowsNapiAddon, sourceTime.rawAddress.toString()).toLong())
 
 public actual fun difftime(timeEnd: TimeT, timeStart: TimeT): CDouble =
-    wasmLibcWindowsDifftime(windowsNapiAddon, timeEnd.toString(), timeStart.toString())
+    wasmLibcWindowsDifftime(windowsNapiAddon, timeEnd.toString(), timeStart.toString()).toCDouble()
 
 public actual fun gmtimeS(destTime: MutPtr, srcTime: ConstPtr): CInt =
-    wasmLibcWindowsGmtimeS(windowsNapiAddon, destTime.rawAddress.toString(), srcTime.rawAddress.toString())
+    wasmLibcWindowsGmtimeS(windowsNapiAddon, destTime.rawAddress.toString(), srcTime.rawAddress.toString()).toCInt()
 
 public actual fun getDaylight(hours: MutPtr): ErrnoT =
-    wasmLibcWindowsGetDaylight(windowsNapiAddon, hours.rawAddress.toString())
+    wasmLibcWindowsGetDaylight(windowsNapiAddon, hours.rawAddress.toString()).toCInt()
 
 public actual fun getDstbias(seconds: MutPtr): ErrnoT =
-    wasmLibcWindowsGetDstbias(windowsNapiAddon, seconds.rawAddress.toString())
+    wasmLibcWindowsGetDstbias(windowsNapiAddon, seconds.rawAddress.toString()).toCInt()
 
 public actual fun getTimezone(seconds: MutPtr): ErrnoT =
-    wasmLibcWindowsGetTimezone(windowsNapiAddon, seconds.rawAddress.toString())
+    wasmLibcWindowsGetTimezone(windowsNapiAddon, seconds.rawAddress.toString()).toCInt()
 
 public actual fun getTzname(pReturnValue: MutPtr, timeZoneName: MutPtr, sizeInBytes: SizeT, index: CInt): ErrnoT =
-    wasmLibcWindowsGetTzname(windowsNapiAddon, pReturnValue.rawAddress.toString(), timeZoneName.rawAddress.toString(), sizeInBytes.toLong().toString(), index)
+    wasmLibcWindowsGetTzname(windowsNapiAddon, pReturnValue.rawAddress.toString(), timeZoneName.rawAddress.toString(), sizeInBytes.toLong().toString(), index.toInt()).toCInt()
 
 public actual fun localtimeS(tmDest: MutPtr, sourceTime: ConstPtr): ErrnoT =
-    wasmLibcWindowsLocaltimeS(windowsNapiAddon, tmDest.rawAddress.toString(), sourceTime.rawAddress.toString())
+    wasmLibcWindowsLocaltimeS(windowsNapiAddon, tmDest.rawAddress.toString(), sourceTime.rawAddress.toString()).toCInt()
 
 public actual fun time(destTime: MutPtr): TimeT =
     wasmLibcWindowsTime(windowsNapiAddon, destTime.rawAddress.toString()).toLong()
@@ -895,157 +904,157 @@ public actual fun tzset() {
 }
 
 public actual fun chmod(path: ConstPtr, mode: CInt): CInt =
-    wasmLibcWindowsChmod(windowsNapiAddon, path.rawAddress.toString(), mode)
+    wasmLibcWindowsChmod(windowsNapiAddon, path.rawAddress.toString(), mode.toInt()).toCInt()
 
 public actual fun wchmod(path: ConstPtr, mode: CInt): CInt =
-    wasmLibcWindowsWchmod(windowsNapiAddon, path.rawAddress.toString(), mode)
+    wasmLibcWindowsWchmod(windowsNapiAddon, path.rawAddress.toString(), mode.toInt()).toCInt()
 
 public actual fun mkdir(path: ConstPtr): CInt =
-    wasmLibcWindowsMkdir(windowsNapiAddon, path.rawAddress.toString())
+    wasmLibcWindowsMkdir(windowsNapiAddon, path.rawAddress.toString()).toCInt()
 
 public actual fun wrmdir(path: ConstPtr): CInt =
-    wasmLibcWindowsWrmdir(windowsNapiAddon, path.rawAddress.toString())
+    wasmLibcWindowsWrmdir(windowsNapiAddon, path.rawAddress.toString()).toCInt()
 
 public actual fun fstat(fildes: CInt, buf: MutPtr): CInt =
-    wasmLibcWindowsFstat(windowsNapiAddon, fildes, buf.rawAddress.toString())
+    wasmLibcWindowsFstat(windowsNapiAddon, fildes.toInt(), buf.rawAddress.toString()).toCInt()
 
 public actual fun stat(path: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcWindowsStat(windowsNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString())
+    wasmLibcWindowsStat(windowsNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString()).toCInt()
 
 public actual fun wstat(path: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcWindowsWstat(windowsNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString())
+    wasmLibcWindowsWstat(windowsNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString()).toCInt()
 
 public actual fun wutime(file: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcWindowsWutime(windowsNapiAddon, file.rawAddress.toString(), buf.rawAddress.toString())
+    wasmLibcWindowsWutime(windowsNapiAddon, file.rawAddress.toString(), buf.rawAddress.toString()).toCInt()
 
 public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
     MutPtr(wasmLibcWindowsPopen(windowsNapiAddon, command.rawAddress.toString(), mode.rawAddress.toString()).toLong())
 
 public actual fun pclose(stream: MutPtr): CInt =
-    wasmLibcWindowsPclose(windowsNapiAddon, stream.rawAddress.toString())
+    wasmLibcWindowsPclose(windowsNapiAddon, stream.rawAddress.toString()).toCInt()
 
 public actual fun fdopen(fd: CInt, mode: ConstPtr): MutPtr =
-    MutPtr(wasmLibcWindowsFdopen(windowsNapiAddon, fd, mode.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcWindowsFdopen(windowsNapiAddon, fd.toInt(), mode.rawAddress.toString()).toLong())
 
 public actual fun fileno(stream: MutPtr): CInt =
-    wasmLibcWindowsFileno(windowsNapiAddon, stream.rawAddress.toString())
+    wasmLibcWindowsFileno(windowsNapiAddon, stream.rawAddress.toString()).toCInt()
 
 public actual fun open(path: ConstPtr, oflag: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcWindowsOpen(windowsNapiAddon, path.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcWindowsOpen(windowsNapiAddon, path.rawAddress.toString(), oflag.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun wopen(path: ConstPtr, oflag: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcWindowsWopen(windowsNapiAddon, path.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcWindowsWopen(windowsNapiAddon, path.rawAddress.toString(), oflag.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun creat(path: ConstPtr, mode: CInt): CInt =
-    wasmLibcWindowsCreat(windowsNapiAddon, path.rawAddress.toString(), mode)
+    wasmLibcWindowsCreat(windowsNapiAddon, path.rawAddress.toString(), mode.toInt()).toCInt()
 
 public actual fun access(path: ConstPtr, amode: CInt): CInt =
-    wasmLibcWindowsAccess(windowsNapiAddon, path.rawAddress.toString(), amode)
+    wasmLibcWindowsAccess(windowsNapiAddon, path.rawAddress.toString(), amode.toInt()).toCInt()
 
 public actual fun chdir(dir: ConstPtr): CInt =
-    wasmLibcWindowsChdir(windowsNapiAddon, dir.rawAddress.toString())
+    wasmLibcWindowsChdir(windowsNapiAddon, dir.rawAddress.toString()).toCInt()
 
 public actual fun close(fd: CInt): CInt =
-    wasmLibcWindowsClose(windowsNapiAddon, fd)
+    wasmLibcWindowsClose(windowsNapiAddon, fd.toInt()).toCInt()
 
 public actual fun dup(fd: CInt): CInt =
-    wasmLibcWindowsDup(windowsNapiAddon, fd)
+    wasmLibcWindowsDup(windowsNapiAddon, fd.toInt()).toCInt()
 
 public actual fun dup2(src: CInt, dst: CInt): CInt =
-    wasmLibcWindowsDup2(windowsNapiAddon, src, dst)
+    wasmLibcWindowsDup2(windowsNapiAddon, src.toInt(), dst.toInt()).toCInt()
 
 public actual fun execl(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): IntptrT =
-    wasmLibcWindowsExecl(windowsNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()
+    wasmLibcWindowsExecl(windowsNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong().toIsize()
 
 public actual fun wexecl(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): IntptrT =
-    wasmLibcWindowsWexecl(windowsNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()
+    wasmLibcWindowsWexecl(windowsNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong().toIsize()
 
 public actual fun execle(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): IntptrT =
-    wasmLibcWindowsExecle(windowsNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()
+    wasmLibcWindowsExecle(windowsNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong().toIsize()
 
 public actual fun wexecle(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): IntptrT =
-    wasmLibcWindowsWexecle(windowsNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()
+    wasmLibcWindowsWexecle(windowsNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong().toIsize()
 
 public actual fun execlp(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): IntptrT =
-    wasmLibcWindowsExeclp(windowsNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()
+    wasmLibcWindowsExeclp(windowsNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong().toIsize()
 
 public actual fun wexeclp(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): IntptrT =
-    wasmLibcWindowsWexeclp(windowsNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()
+    wasmLibcWindowsWexeclp(windowsNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong().toIsize()
 
 public actual fun execlpe(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): IntptrT =
-    wasmLibcWindowsExeclpe(windowsNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()
+    wasmLibcWindowsExeclpe(windowsNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong().toIsize()
 
 public actual fun wexeclpe(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): IntptrT =
-    wasmLibcWindowsWexeclpe(windowsNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()
+    wasmLibcWindowsWexeclpe(windowsNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong().toIsize()
 
 public actual fun execv(prog: ConstPtr, argv: ConstPtr): IntptrT =
-    wasmLibcWindowsExecv(windowsNapiAddon, prog.rawAddress.toString(), argv.rawAddress.toString()).toLong()
+    wasmLibcWindowsExecv(windowsNapiAddon, prog.rawAddress.toString(), argv.rawAddress.toString()).toLong().toIsize()
 
 public actual fun execve(prog: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcWindowsExecve(windowsNapiAddon, prog.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString())
+    wasmLibcWindowsExecve(windowsNapiAddon, prog.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()).toCInt()
 
 public actual fun execvp(c: ConstPtr, argv: ConstPtr): CInt =
-    wasmLibcWindowsExecvp(windowsNapiAddon, c.rawAddress.toString(), argv.rawAddress.toString())
+    wasmLibcWindowsExecvp(windowsNapiAddon, c.rawAddress.toString(), argv.rawAddress.toString()).toCInt()
 
 public actual fun execvpe(c: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcWindowsExecvpe(windowsNapiAddon, c.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString())
+    wasmLibcWindowsExecvpe(windowsNapiAddon, c.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()).toCInt()
 
 public actual fun wexecv(prog: ConstPtr, argv: ConstPtr): IntptrT =
-    wasmLibcWindowsWexecv(windowsNapiAddon, prog.rawAddress.toString(), argv.rawAddress.toString()).toLong()
+    wasmLibcWindowsWexecv(windowsNapiAddon, prog.rawAddress.toString(), argv.rawAddress.toString()).toLong().toIsize()
 
 public actual fun wexecve(prog: ConstPtr, argv: ConstPtr, envp: ConstPtr): IntptrT =
-    wasmLibcWindowsWexecve(windowsNapiAddon, prog.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()).toLong()
+    wasmLibcWindowsWexecve(windowsNapiAddon, prog.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()).toLong().toIsize()
 
 public actual fun wexecvp(c: ConstPtr, argv: ConstPtr): IntptrT =
-    wasmLibcWindowsWexecvp(windowsNapiAddon, c.rawAddress.toString(), argv.rawAddress.toString()).toLong()
+    wasmLibcWindowsWexecvp(windowsNapiAddon, c.rawAddress.toString(), argv.rawAddress.toString()).toLong().toIsize()
 
 public actual fun wexecvpe(c: ConstPtr, argv: ConstPtr, envp: ConstPtr): IntptrT =
-    wasmLibcWindowsWexecvpe(windowsNapiAddon, c.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()).toLong()
+    wasmLibcWindowsWexecvpe(windowsNapiAddon, c.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()).toLong().toIsize()
 
 public actual fun getcwd(buf: MutPtr, size: CInt): MutPtr =
-    MutPtr(wasmLibcWindowsGetcwd(windowsNapiAddon, buf.rawAddress.toString(), size).toLong())
+    MutPtr(wasmLibcWindowsGetcwd(windowsNapiAddon, buf.rawAddress.toString(), size.toInt()).toLong())
 
 public actual fun getpid(): CInt =
-    wasmLibcWindowsGetpid(windowsNapiAddon)
+    wasmLibcWindowsGetpid(windowsNapiAddon).toCInt()
 
 public actual fun isatty(fd: CInt): CInt =
-    wasmLibcWindowsIsatty(windowsNapiAddon, fd)
+    wasmLibcWindowsIsatty(windowsNapiAddon, fd.toInt()).toCInt()
 
 public actual fun lseek(fd: CInt, offset: CLong, origin: CInt): CLong =
-    wasmLibcWindowsLseek(windowsNapiAddon, fd, offset.toString(), origin).toLong()
+    wasmLibcWindowsLseek(windowsNapiAddon, fd.toInt(), offset.toLong().toString(), origin.toInt()).toLong().toCLong()
 
 public actual fun lseek64(fd: CInt, offset: CLonglong, origin: CInt): CLonglong =
-    wasmLibcWindowsLseek64(windowsNapiAddon, fd, offset.toString(), origin).toLong()
+    wasmLibcWindowsLseek64(windowsNapiAddon, fd.toInt(), offset.toLong().toString(), origin.toInt()).toLong().toCLonglong()
 
 public actual fun pipe(fds: MutPtr, psize: CUint, textmode: CInt): CInt =
-    wasmLibcWindowsPipe(windowsNapiAddon, fds.rawAddress.toString(), psize.toInt(), textmode)
+    wasmLibcWindowsPipe(windowsNapiAddon, fds.rawAddress.toString(), psize.toInt(), textmode.toInt()).toCInt()
 
 public actual fun read(fd: CInt, buf: MutPtr, count: CUint): CInt =
-    wasmLibcWindowsRead(windowsNapiAddon, fd, buf.rawAddress.toString(), count.toInt())
+    wasmLibcWindowsRead(windowsNapiAddon, fd.toInt(), buf.rawAddress.toString(), count.toInt()).toCInt()
 
 public actual fun rmdir(path: ConstPtr): CInt =
-    wasmLibcWindowsRmdir(windowsNapiAddon, path.rawAddress.toString())
+    wasmLibcWindowsRmdir(windowsNapiAddon, path.rawAddress.toString()).toCInt()
 
 public actual fun unlink(c: ConstPtr): CInt =
-    wasmLibcWindowsUnlink(windowsNapiAddon, c.rawAddress.toString())
+    wasmLibcWindowsUnlink(windowsNapiAddon, c.rawAddress.toString()).toCInt()
 
 public actual fun write(fd: CInt, buf: ConstPtr, count: CUint): CInt =
-    wasmLibcWindowsWrite(windowsNapiAddon, fd, buf.rawAddress.toString(), count.toInt())
+    wasmLibcWindowsWrite(windowsNapiAddon, fd.toInt(), buf.rawAddress.toString(), count.toInt()).toCInt()
 
 public actual fun commit(fd: CInt): CInt =
-    wasmLibcWindowsCommit(windowsNapiAddon, fd)
+    wasmLibcWindowsCommit(windowsNapiAddon, fd.toInt()).toCInt()
 
 public actual fun getOsfhandle(fd: CInt): IntptrT =
-    wasmLibcWindowsGetOsfhandle(windowsNapiAddon, fd).toLong()
+    wasmLibcWindowsGetOsfhandle(windowsNapiAddon, fd.toInt()).toLong().toIsize()
 
 public actual fun openOsfhandle(osfhandle: IntptrT, flags: CInt): CInt =
-    wasmLibcWindowsOpenOsfhandle(windowsNapiAddon, osfhandle.toString(), flags)
+    wasmLibcWindowsOpenOsfhandle(windowsNapiAddon, osfhandle.toLong().toString(), flags.toInt()).toCInt()
 
 public actual fun setlocale(category: CInt, locale: ConstPtr): MutPtr =
-    MutPtr(wasmLibcWindowsSetlocale(windowsNapiAddon, category, locale.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcWindowsSetlocale(windowsNapiAddon, category.toInt(), locale.rawAddress.toString()).toLong())
 
 public actual fun wsetlocale(category: CInt, locale: ConstPtr): MutPtr =
-    MutPtr(wasmLibcWindowsWsetlocale(windowsNapiAddon, category, locale.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcWindowsWsetlocale(windowsNapiAddon, category.toInt(), locale.rawAddress.toString()).toLong())
 
 public actual fun alignedMalloc(size: SizeT, alignment: SizeT): MutPtr =
     MutPtr(wasmLibcWindowsAlignedMalloc(windowsNapiAddon, size.toLong().toString(), alignment.toLong().toString()).toLong())
@@ -1058,46 +1067,46 @@ public actual fun alignedRealloc(memblock: MutPtr, size: SizeT, alignment: SizeT
     MutPtr(wasmLibcWindowsAlignedRealloc(windowsNapiAddon, memblock.rawAddress.toString(), size.toLong().toString(), alignment.toLong().toString()).toLong())
 
 public actual fun putenv(envstring: ConstPtr): CInt =
-    wasmLibcWindowsPutenv(windowsNapiAddon, envstring.rawAddress.toString())
+    wasmLibcWindowsPutenv(windowsNapiAddon, envstring.rawAddress.toString()).toCInt()
 
 public actual fun wputenv(envstring: ConstPtr): CInt =
-    wasmLibcWindowsWputenv(windowsNapiAddon, envstring.rawAddress.toString())
+    wasmLibcWindowsWputenv(windowsNapiAddon, envstring.rawAddress.toString()).toCInt()
 
 public actual fun putenvS(envstring: ConstPtr, valueString: ConstPtr): ErrnoT =
-    wasmLibcWindowsPutenvS(windowsNapiAddon, envstring.rawAddress.toString(), valueString.rawAddress.toString())
+    wasmLibcWindowsPutenvS(windowsNapiAddon, envstring.rawAddress.toString(), valueString.rawAddress.toString()).toCInt()
 
 public actual fun wputenvS(envstring: ConstPtr, valueString: ConstPtr): ErrnoT =
-    wasmLibcWindowsWputenvS(windowsNapiAddon, envstring.rawAddress.toString(), valueString.rawAddress.toString())
+    wasmLibcWindowsWputenvS(windowsNapiAddon, envstring.rawAddress.toString(), valueString.rawAddress.toString()).toCInt()
 
 public actual fun listen(s: Socket, backlog: CInt): CInt =
-    wasmLibcWindowsListen(windowsNapiAddon, s.toLong().toString(), backlog)
+    wasmLibcWindowsListen(windowsNapiAddon, s.toLong().toString(), backlog.toInt()).toCInt()
 
 public actual fun accept(s: Socket, addr: MutPtr, addrlen: MutPtr): Socket =
-    wasmLibcWindowsAccept(windowsNapiAddon, s.toLong().toString(), addr.rawAddress.toString(), addrlen.rawAddress.toString()).toULong()
+    wasmLibcWindowsAccept(windowsNapiAddon, s.toLong().toString(), addr.rawAddress.toString(), addrlen.rawAddress.toString()).toULong().toUsize()
 
 public actual fun bind(s: Socket, name: ConstPtr, namelen: CInt): CInt =
-    wasmLibcWindowsBind(windowsNapiAddon, s.toLong().toString(), name.rawAddress.toString(), namelen)
+    wasmLibcWindowsBind(windowsNapiAddon, s.toLong().toString(), name.rawAddress.toString(), namelen.toInt()).toCInt()
 
 public actual fun connect(s: Socket, name: ConstPtr, namelen: CInt): CInt =
-    wasmLibcWindowsConnect(windowsNapiAddon, s.toLong().toString(), name.rawAddress.toString(), namelen)
+    wasmLibcWindowsConnect(windowsNapiAddon, s.toLong().toString(), name.rawAddress.toString(), namelen.toInt()).toCInt()
 
 public actual fun getpeername(s: Socket, name: MutPtr, nameln: MutPtr): CInt =
-    wasmLibcWindowsGetpeername(windowsNapiAddon, s.toLong().toString(), name.rawAddress.toString(), nameln.rawAddress.toString())
+    wasmLibcWindowsGetpeername(windowsNapiAddon, s.toLong().toString(), name.rawAddress.toString(), nameln.rawAddress.toString()).toCInt()
 
 public actual fun getsockname(s: Socket, name: MutPtr, nameln: MutPtr): CInt =
-    wasmLibcWindowsGetsockname(windowsNapiAddon, s.toLong().toString(), name.rawAddress.toString(), nameln.rawAddress.toString())
+    wasmLibcWindowsGetsockname(windowsNapiAddon, s.toLong().toString(), name.rawAddress.toString(), nameln.rawAddress.toString()).toCInt()
 
 public actual fun getsockopt(s: Socket, level: CInt, optname: CInt, optval: MutPtr, optlen: MutPtr): CInt =
-    wasmLibcWindowsGetsockopt(windowsNapiAddon, s.toLong().toString(), level, optname, optval.rawAddress.toString(), optlen.rawAddress.toString())
+    wasmLibcWindowsGetsockopt(windowsNapiAddon, s.toLong().toString(), level.toInt(), optname.toInt(), optval.rawAddress.toString(), optlen.rawAddress.toString()).toCInt()
 
 public actual fun recvfrom(s: Socket, buf: MutPtr, len: CInt, flags: CInt, from: MutPtr, fromlen: MutPtr): CInt =
-    wasmLibcWindowsRecvfrom(windowsNapiAddon, s.toLong().toString(), buf.rawAddress.toString(), len, flags, from.rawAddress.toString(), fromlen.rawAddress.toString())
+    wasmLibcWindowsRecvfrom(windowsNapiAddon, s.toLong().toString(), buf.rawAddress.toString(), len.toInt(), flags.toInt(), from.rawAddress.toString(), fromlen.rawAddress.toString()).toCInt()
 
 public actual fun sendto(s: Socket, buf: ConstPtr, len: CInt, flags: CInt, to: ConstPtr, tolen: CInt): CInt =
-    wasmLibcWindowsSendto(windowsNapiAddon, s.toLong().toString(), buf.rawAddress.toString(), len, flags, to.rawAddress.toString(), tolen)
+    wasmLibcWindowsSendto(windowsNapiAddon, s.toLong().toString(), buf.rawAddress.toString(), len.toInt(), flags.toInt(), to.rawAddress.toString(), tolen.toInt()).toCInt()
 
 public actual fun setsockopt(s: Socket, level: CInt, optname: CInt, optval: ConstPtr, optlen: CInt): CInt =
-    wasmLibcWindowsSetsockopt(windowsNapiAddon, s.toLong().toString(), level, optname, optval.rawAddress.toString(), optlen)
+    wasmLibcWindowsSetsockopt(windowsNapiAddon, s.toLong().toString(), level.toInt(), optname.toInt(), optval.rawAddress.toString(), optlen.toInt()).toCInt()
 
 public actual fun socket(af: CInt, socketType: CInt, protocol: CInt): Socket =
-    wasmLibcWindowsSocket(windowsNapiAddon, af, socketType, protocol).toULong()
+    wasmLibcWindowsSocket(windowsNapiAddon, af.toInt(), socketType.toInt(), protocol.toInt()).toULong().toUsize()

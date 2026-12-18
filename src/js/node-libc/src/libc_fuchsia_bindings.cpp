@@ -753,7 +753,7 @@ static Napi::Value libcFuchsiaSetvbuf_napi(const Napi::CallbackInfo& km_info) {
     char* buffer = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     int32_t mode = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     uint64_t size = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int32_t (*km_fn_t)(void*, char*, int32_t, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, char*, int32_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1089,7 +1089,7 @@ static Napi::Value libcFuchsiaFread_napi(const Napi::CallbackInfo& km_info) {
     uint64_t size = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     uint64_t nobj = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* stream = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef uint64_t (*km_fn_t)(void*, uint64_t, uint64_t, void*);
+    typedef size_t (*km_fn_t)(void*, size_t, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1109,7 +1109,7 @@ static Napi::Value libcFuchsiaFread_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "fread"));
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(ptr, size, nobj, stream);
     } else {
@@ -1125,7 +1125,7 @@ static Napi::Value libcFuchsiaFwrite_napi(const Napi::CallbackInfo& km_info) {
     uint64_t size = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     uint64_t nobj = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* stream = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef uint64_t (*km_fn_t)(void*, uint64_t, uint64_t, void*);
+    typedef size_t (*km_fn_t)(void*, size_t, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1145,7 +1145,7 @@ static Napi::Value libcFuchsiaFwrite_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "fwrite"));
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(ptr, size, nobj, stream);
     } else {
@@ -1160,7 +1160,7 @@ static Napi::Value libcFuchsiaFseek_napi(const Napi::CallbackInfo& km_info) {
     void* stream = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     int64_t offset = km_info.Length() > 1 ? km_napi_arg_i64(km_info[1]) : 0;
     int32_t whence = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int32_t (*km_fn_t)(void*, int64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, long, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1193,7 +1193,7 @@ static Napi::Value libcFuchsiaFseek_napi(const Napi::CallbackInfo& km_info) {
 static Napi::Value libcFuchsiaFtell_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     void* stream = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1213,7 +1213,7 @@ static Napi::Value libcFuchsiaFtell_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "ftell"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(stream);
     } else {
@@ -1488,7 +1488,7 @@ static Napi::Value libcFuchsiaAtoi_napi(const Napi::CallbackInfo& km_info) {
 static Napi::Value libcFuchsiaAtol_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     const char* s = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
-    typedef int64_t (*km_fn_t)(const char*);
+    typedef long (*km_fn_t)(const char*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1508,7 +1508,7 @@ static Napi::Value libcFuchsiaAtol_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "atol"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(s);
     } else {
@@ -1624,7 +1624,7 @@ static Napi::Value libcFuchsiaStrtol_napi(const Napi::CallbackInfo& km_info) {
     const char* s = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* endp = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     int32_t base = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(const char*, void*, int32_t);
+    typedef long (*km_fn_t)(const char*, void*, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1644,7 +1644,7 @@ static Napi::Value libcFuchsiaStrtol_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "strtol"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(s, endp, base);
     } else {
@@ -1694,7 +1694,7 @@ static Napi::Value libcFuchsiaStrtoul_napi(const Napi::CallbackInfo& km_info) {
     const char* s = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* endp = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     int32_t base = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef uint64_t (*km_fn_t)(const char*, void*, int32_t);
+    typedef unsigned long (*km_fn_t)(const char*, void*, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1714,7 +1714,7 @@ static Napi::Value libcFuchsiaStrtoul_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "strtoul"));
     }
 #endif
-    uint64_t km_res;
+    unsigned long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(s, endp, base);
     } else {
@@ -1763,7 +1763,7 @@ static Napi::Value libcFuchsiaCalloc_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     uint64_t nobj = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     uint64_t size = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(size_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1796,7 +1796,7 @@ static Napi::Value libcFuchsiaCalloc_napi(const Napi::CallbackInfo& km_info) {
 static Napi::Value libcFuchsiaMalloc_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     uint64_t size = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
-    typedef void* (*km_fn_t)(uint64_t);
+    typedef void* (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1830,7 +1830,7 @@ static Napi::Value libcFuchsiaRealloc_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     void* p = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t size = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef void* (*km_fn_t)(void*, uint64_t);
+    typedef void* (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2099,7 +2099,7 @@ static Napi::Value libcFuchsiaStrncpy_napi(const Napi::CallbackInfo& km_info) {
     char* dst = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     const char* src = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t n = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef char* (*km_fn_t)(char*, const char*, uint64_t);
+    typedef char* (*km_fn_t)(char*, const char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2168,7 +2168,7 @@ static Napi::Value libcFuchsiaStrncat_napi(const Napi::CallbackInfo& km_info) {
     char* s = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     const char* ct = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t n = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef char* (*km_fn_t)(char*, const char*, uint64_t);
+    typedef char* (*km_fn_t)(char*, const char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2237,7 +2237,7 @@ static Napi::Value libcFuchsiaStrncmp_napi(const Napi::CallbackInfo& km_info) {
     const char* cs = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     const char* ct = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t n = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(const char*, const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, const char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2373,7 +2373,7 @@ static Napi::Value libcFuchsiaStrspn_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     const char* cs = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     const char* ct = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
-    typedef uint64_t (*km_fn_t)(const char*, const char*);
+    typedef size_t (*km_fn_t)(const char*, const char*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2393,7 +2393,7 @@ static Napi::Value libcFuchsiaStrspn_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "strspn"));
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(cs, ct);
     } else {
@@ -2407,7 +2407,7 @@ static Napi::Value libcFuchsiaStrcspn_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     const char* cs = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     const char* ct = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
-    typedef uint64_t (*km_fn_t)(const char*, const char*);
+    typedef size_t (*km_fn_t)(const char*, const char*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2427,7 +2427,7 @@ static Napi::Value libcFuchsiaStrcspn_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "strcspn"));
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(cs, ct);
     } else {
@@ -2541,7 +2541,7 @@ static Napi::Value libcFuchsiaStrstr_napi(const Napi::CallbackInfo& km_info) {
 static Napi::Value libcFuchsiaStrlen_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     const char* cs = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
-    typedef uint64_t (*km_fn_t)(const char*);
+    typedef size_t (*km_fn_t)(const char*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2561,7 +2561,7 @@ static Napi::Value libcFuchsiaStrlen_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "strlen"));
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(cs);
     } else {
@@ -2575,7 +2575,7 @@ static Napi::Value libcFuchsiaStrnlen_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     const char* cs = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t maxlen = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef uint64_t (*km_fn_t)(const char*, uint64_t);
+    typedef size_t (*km_fn_t)(const char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2595,7 +2595,7 @@ static Napi::Value libcFuchsiaStrnlen_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "strnlen"));
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(cs, maxlen);
     } else {
@@ -2677,7 +2677,7 @@ static Napi::Value libcFuchsiaStrxfrm_napi(const Napi::CallbackInfo& km_info) {
     char* s = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     const char* ct = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t n = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef uint64_t (*km_fn_t)(char*, const char*, uint64_t);
+    typedef size_t (*km_fn_t)(char*, const char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2697,7 +2697,7 @@ static Napi::Value libcFuchsiaStrxfrm_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "strxfrm"));
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(s, ct, n);
     } else {
@@ -2710,7 +2710,7 @@ static Napi::Value libcFuchsiaStrxfrm_napi(const Napi::CallbackInfo& km_info) {
 static Napi::Value libcFuchsiaWcslen_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     void* buf = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
-    typedef uint64_t (*km_fn_t)(void*);
+    typedef size_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2730,7 +2730,7 @@ static Napi::Value libcFuchsiaWcslen_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "wcslen"));
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(buf);
     } else {
@@ -2745,7 +2745,7 @@ static Napi::Value libcFuchsiaWcstombs_napi(const Napi::CallbackInfo& km_info) {
     char* dest = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* src = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t n = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef uint64_t (*km_fn_t)(char*, void*, uint64_t);
+    typedef size_t (*km_fn_t)(char*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2765,7 +2765,7 @@ static Napi::Value libcFuchsiaWcstombs_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "wcstombs"));
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(dest, src, n);
     } else {
@@ -2780,7 +2780,7 @@ static Napi::Value libcFuchsiaMemchr_napi(const Napi::CallbackInfo& km_info) {
     void* cx = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     int32_t c = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     uint64_t n = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef void* (*km_fn_t)(void*, int32_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, int32_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2815,7 +2815,7 @@ static Napi::Value libcFuchsiaWmemchr_napi(const Napi::CallbackInfo& km_info) {
     void* cx = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint32_t c = static_cast<uint32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     uint64_t n = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef void* (*km_fn_t)(void*, uint32_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, uint32_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2850,7 +2850,7 @@ static Napi::Value libcFuchsiaMemcmp_napi(const Napi::CallbackInfo& km_info) {
     void* cx = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* ct = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t n = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2885,7 +2885,7 @@ static Napi::Value libcFuchsiaMemcpy_napi(const Napi::CallbackInfo& km_info) {
     void* dest = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* src = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t n = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef void* (*km_fn_t)(void*, void*, uint64_t);
+    typedef void* (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2920,7 +2920,7 @@ static Napi::Value libcFuchsiaMemmove_napi(const Napi::CallbackInfo& km_info) {
     void* dest = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* src = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t n = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef void* (*km_fn_t)(void*, void*, uint64_t);
+    typedef void* (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2955,7 +2955,7 @@ static Napi::Value libcFuchsiaMemset_napi(const Napi::CallbackInfo& km_info) {
     void* dest = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     int32_t c = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     uint64_t n = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef void* (*km_fn_t)(void*, int32_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, int32_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3021,7 +3021,7 @@ static Napi::Value libcFuchsiaAbs_napi(const Napi::CallbackInfo& km_info) {
 static Napi::Value libcFuchsiaLabs_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int64_t i = km_info.Length() > 0 ? km_napi_arg_i64(km_info[0]) : 0;
-    typedef int64_t (*km_fn_t)(int64_t);
+    typedef long (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3041,7 +3041,7 @@ static Napi::Value libcFuchsiaLabs_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "labs"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(i);
     } else {
@@ -3277,7 +3277,7 @@ static Napi::Value libcFuchsiaSnprintf_napi(const Napi::CallbackInfo& km_info) {
     int64_t km_va1 = km_info.Length() > 5 ? km_napi_arg_i64(km_info[5]) : 0;
     int64_t km_va2 = km_info.Length() > 6 ? km_napi_arg_i64(km_info[6]) : 0;
     int64_t km_va3 = km_info.Length() > 7 ? km_napi_arg_i64(km_info[7]) : 0;
-    typedef int32_t (*km_fn_t)(char*, uint64_t, const char*, ...);
+    typedef int32_t (*km_fn_t)(char*, size_t, const char*, ...);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3842,7 +3842,7 @@ static Napi::Value libcFuchsiaSendto_napi(const Napi::CallbackInfo& km_info) {
     int32_t flags = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
     void* addr = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0));
     uint32_t addrlen = static_cast<uint32_t>(km_info.Length() > 5 ? km_info[5].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int32_t, void*, uint32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, int32_t, void*, uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3862,7 +3862,7 @@ static Napi::Value libcFuchsiaSendto_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "sendto"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(arg0Socket, buf, len, flags, addr, addrlen);
     } else {
@@ -4730,7 +4730,7 @@ static Napi::Value libcFuchsiaReadlinkat_napi(const Napi::CallbackInfo& km_info)
     const char* pathname = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     char* buf = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t bufsiz = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, const char*, char*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, const char*, char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4750,7 +4750,7 @@ static Napi::Value libcFuchsiaReadlinkat_napi(const Napi::CallbackInfo& km_info)
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "readlinkat"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(dirfd, pathname, buf, bufsiz);
     } else {
@@ -5407,7 +5407,7 @@ static Napi::Value libcFuchsiaFpathconf_napi(const Napi::CallbackInfo& km_info) 
     Napi::Env km_env = km_info.Env();
     int32_t filedes = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int32_t name = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -5427,7 +5427,7 @@ static Napi::Value libcFuchsiaFpathconf_napi(const Napi::CallbackInfo& km_info) 
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "fpathconf"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(filedes, name);
     } else {
@@ -5441,7 +5441,7 @@ static Napi::Value libcFuchsiaGetcwd_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     char* buf = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t size = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef char* (*km_fn_t)(char*, uint64_t);
+    typedef char* (*km_fn_t)(char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -5933,7 +5933,7 @@ static Napi::Value libcFuchsiaPathconf_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     const char* path = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     int32_t name = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(const char*, int32_t);
+    typedef long (*km_fn_t)(const char*, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -5953,7 +5953,7 @@ static Napi::Value libcFuchsiaPathconf_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "pathconf"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(path, name);
     } else {
@@ -6033,7 +6033,7 @@ static Napi::Value libcFuchsiaPosixMemalign_napi(const Napi::CallbackInfo& km_in
     void* memptr = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t align = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     uint64_t size = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(void*, uint64_t, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6068,11 +6068,7 @@ static Napi::Value libcFuchsiaRead_napi(const Napi::CallbackInfo& km_info) {
     int32_t fd = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* buf = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t count = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-#ifdef _WIN32
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint32_t);
-#else
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t);
-#endif
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6092,13 +6088,9 @@ static Napi::Value libcFuchsiaRead_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "read"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
-#ifdef _WIN32
-        km_res = static_cast<int64_t>(km_fn_ptr(fd, buf, static_cast<uint32_t>(count)));
-#else
         km_res = km_fn_ptr(fd, buf, count);
-#endif
     } else {
         errno = ENOSYS;
         km_res = -1;
@@ -6610,11 +6602,7 @@ static Napi::Value libcFuchsiaWrite_napi(const Napi::CallbackInfo& km_info) {
     int32_t fd = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* buf = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t count = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-#ifdef _WIN32
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint32_t);
-#else
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t);
-#endif
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6634,13 +6622,9 @@ static Napi::Value libcFuchsiaWrite_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "write"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
-#ifdef _WIN32
-        km_res = static_cast<int64_t>(km_fn_ptr(fd, buf, static_cast<uint32_t>(count)));
-#else
         km_res = km_fn_ptr(fd, buf, count);
-#endif
     } else {
         errno = ENOSYS;
         km_res = -1;
@@ -6654,7 +6638,7 @@ static Napi::Value libcFuchsiaPread_napi(const Napi::CallbackInfo& km_info) {
     void* buf = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t count = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     int64_t offset = km_info.Length() > 3 ? km_napi_arg_i64(km_info[3]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, int64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6674,7 +6658,7 @@ static Napi::Value libcFuchsiaPread_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "pread"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(fd, buf, count, offset);
     } else {
@@ -6690,7 +6674,7 @@ static Napi::Value libcFuchsiaPwrite_napi(const Napi::CallbackInfo& km_info) {
     void* buf = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t count = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     int64_t offset = km_info.Length() > 3 ? km_napi_arg_i64(km_info[3]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, int64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6710,7 +6694,7 @@ static Napi::Value libcFuchsiaPwrite_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "pwrite"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(fd, buf, count, offset);
     } else {
@@ -6825,7 +6809,7 @@ static Napi::Value libcFuchsiaMlock_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     void* addr = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t len = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6859,7 +6843,7 @@ static Napi::Value libcFuchsiaMunlock_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     void* addr = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t len = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6962,7 +6946,7 @@ static Napi::Value libcFuchsiaMmap_napi(const Napi::CallbackInfo& km_info) {
     int32_t flags = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
     int32_t fd = static_cast<int32_t>(km_info.Length() > 4 ? km_info[4].ToNumber().Int32Value() : 0);
     int64_t offset = km_info.Length() > 5 ? km_napi_arg_i64(km_info[5]) : 0;
-    typedef void* (*km_fn_t)(void*, uint64_t, int32_t, int32_t, int32_t, int64_t);
+    typedef void* (*km_fn_t)(void*, size_t, int32_t, int32_t, int32_t, int64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -6996,7 +6980,7 @@ static Napi::Value libcFuchsiaMunmap_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     void* addr = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t len = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -7300,7 +7284,7 @@ static Napi::Value libcFuchsiaSignal_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t signum = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     uint64_t handler = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef uint64_t (*km_fn_t)(int32_t, uint64_t);
+    typedef size_t (*km_fn_t)(int32_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -7320,7 +7304,7 @@ static Napi::Value libcFuchsiaSignal_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "signal"));
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(signum, handler);
     } else {
@@ -7435,7 +7419,7 @@ static Napi::Value libcFuchsiaGettimeofday_napi(const Napi::CallbackInfo& km_inf
 static Napi::Value libcFuchsiaTimes_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     void* buf = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -7455,7 +7439,7 @@ static Napi::Value libcFuchsiaTimes_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "times"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(buf);
     } else {
@@ -7467,7 +7451,7 @@ static Napi::Value libcFuchsiaTimes_napi(const Napi::CallbackInfo& km_info) {
 
 static Napi::Value libcFuchsiaPthreadSelf_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    typedef uint64_t (*km_fn_t)(void);
+    typedef unsigned long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -7487,7 +7471,7 @@ static Napi::Value libcFuchsiaPthreadSelf_napi(const Napi::CallbackInfo& km_info
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "pthread_self"));
     }
 #endif
-    uint64_t km_res;
+    unsigned long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr();
     } else {
@@ -7501,7 +7485,7 @@ static Napi::Value libcFuchsiaPthreadJoin_napi(const Napi::CallbackInfo& km_info
     Napi::Env km_env = km_info.Env();
     uint64_t native = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     void* value = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -7666,7 +7650,7 @@ static Napi::Value libcFuchsiaPthreadAttrSetstacksize_napi(const Napi::CallbackI
     Napi::Env km_env = km_info.Env();
     void* attr = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t stackSize = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -7733,7 +7717,7 @@ static Napi::Value libcFuchsiaPthreadAttrSetdetachstate_napi(const Napi::Callbac
 static Napi::Value libcFuchsiaPthreadDetach_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     uint64_t thread = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
-    typedef int32_t (*km_fn_t)(uint64_t);
+    typedef int32_t (*km_fn_t)(unsigned long);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -8766,7 +8750,7 @@ static Napi::Value libcFuchsiaPthreadGetnameNp_napi(const Napi::CallbackInfo& km
     uint64_t thread = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     char* name = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t len = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(uint64_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(unsigned long, char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -8800,7 +8784,7 @@ static Napi::Value libcFuchsiaPthreadSetnameNp_napi(const Napi::CallbackInfo& km
     Napi::Env km_env = km_info.Env();
     uint64_t thread = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     const char* name = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
-    typedef int32_t (*km_fn_t)(uint64_t, const char*);
+    typedef int32_t (*km_fn_t)(unsigned long, const char*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -8835,7 +8819,7 @@ static Napi::Value libcFuchsiaStrerrorR_napi(const Napi::CallbackInfo& km_info) 
     int32_t errnum = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     char* buf = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t buflen = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -9374,7 +9358,7 @@ static Napi::Value libcFuchsiaLocaltimeR_napi(const Napi::CallbackInfo& km_info)
 static Napi::Value libcFuchsiaMktime_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     void* tm = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -9394,7 +9378,7 @@ static Napi::Value libcFuchsiaMktime_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "mktime"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(tm);
     } else {
@@ -9407,7 +9391,7 @@ static Napi::Value libcFuchsiaMktime_napi(const Napi::CallbackInfo& km_info) {
 static Napi::Value libcFuchsiaTime_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     void* arg0Time = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -9427,7 +9411,7 @@ static Napi::Value libcFuchsiaTime_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "time"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(arg0Time);
     } else {
@@ -9575,7 +9559,7 @@ static Napi::Value libcFuchsiaGethostname_napi(const Napi::CallbackInfo& km_info
     Napi::Env km_env = km_info.Env();
     char* name = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t len = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef int32_t (*km_fn_t)(char*, uint64_t);
+    typedef int32_t (*km_fn_t)(char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -9744,7 +9728,7 @@ static Napi::Value libcFuchsiaSend_napi(const Napi::CallbackInfo& km_info) {
     void* buf = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t len = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     int32_t flags = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -9764,7 +9748,7 @@ static Napi::Value libcFuchsiaSend_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "send"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(arg0Socket, buf, len, flags);
     } else {
@@ -9780,7 +9764,7 @@ static Napi::Value libcFuchsiaRecv_napi(const Napi::CallbackInfo& km_info) {
     void* buf = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t len = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     int32_t flags = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -9800,7 +9784,7 @@ static Napi::Value libcFuchsiaRecv_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "recv"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(arg0Socket, buf, len, flags);
     } else {
@@ -9848,7 +9832,7 @@ static Napi::Value libcFuchsiaPoll_napi(const Napi::CallbackInfo& km_info) {
     void* fds = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t nfds = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     int32_t timeout = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, unsigned long, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -10221,7 +10205,7 @@ static Napi::Value libcFuchsiaReadlink_napi(const Napi::CallbackInfo& km_info) {
     const char* path = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     char* buf = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t bufsz = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int64_t (*km_fn_t)(const char*, char*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(const char*, char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -10241,7 +10225,7 @@ static Napi::Value libcFuchsiaReadlink_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "readlink"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(path, buf, bufsz);
     } else {
@@ -10490,7 +10474,7 @@ static Napi::Value libcFuchsiaSigpending_napi(const Napi::CallbackInfo& km_info)
 static Napi::Value libcFuchsiaTimegm_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     void* tm = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -10510,7 +10494,7 @@ static Napi::Value libcFuchsiaTimegm_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "timegm"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(tm);
     } else {
@@ -10556,7 +10540,7 @@ static Napi::Value libcFuchsiaGetsid_napi(const Napi::CallbackInfo& km_info) {
 static Napi::Value libcFuchsiaSysconf_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t name = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -10576,7 +10560,7 @@ static Napi::Value libcFuchsiaSysconf_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "sysconf"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(name);
     } else {
@@ -11704,7 +11688,7 @@ static Napi::Value libcFuchsiaPthreadGetattrNp_napi(const Napi::CallbackInfo& km
     Napi::Env km_env = km_info.Env();
     uint64_t native = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     void* attr = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -11773,7 +11757,7 @@ static Napi::Value libcFuchsiaMemalign_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     uint64_t align = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     uint64_t size = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(size_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -11807,7 +11791,7 @@ static Napi::Value libcFuchsiaSetgroups_napi(const Napi::CallbackInfo& km_info) 
     Napi::Env km_env = km_info.Env();
     uint64_t ngroups = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     void* ptr = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+    typedef int32_t (*km_fn_t)(size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -11944,7 +11928,7 @@ static Napi::Value libcFuchsiaMemrchr_napi(const Napi::CallbackInfo& km_info) {
     void* cx = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     int32_t c = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     uint64_t n = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef void* (*km_fn_t)(void*, int32_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, int32_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -12390,7 +12374,7 @@ static Napi::Value libcFuchsiaPtsnameR_napi(const Napi::CallbackInfo& km_info) {
     int32_t fd = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     char* buf = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t buflen = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -13079,7 +13063,7 @@ static Napi::Value libcFuchsiaShmget_napi(const Napi::CallbackInfo& km_info) {
     int32_t key = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     uint64_t size = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     int32_t shmflg = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -13286,7 +13270,7 @@ static Napi::Value libcFuchsiaSemop_napi(const Napi::CallbackInfo& km_info) {
     int32_t semid = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* sops = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t nsops = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -13437,7 +13421,7 @@ static Napi::Value libcFuchsiaMsgrcv_napi(const Napi::CallbackInfo& km_info) {
     uint64_t msgsz = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     int64_t msgtyp = km_info.Length() > 3 ? km_napi_arg_i64(km_info[3]) : 0;
     int32_t msgflg = static_cast<int32_t>(km_info.Length() > 4 ? km_info[4].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int64_t, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, long, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -13457,7 +13441,7 @@ static Napi::Value libcFuchsiaMsgrcv_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "msgrcv"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(msqid, msgp, msgsz, msgtyp, msgflg);
     } else {
@@ -13473,7 +13457,7 @@ static Napi::Value libcFuchsiaMsgsnd_napi(const Napi::CallbackInfo& km_info) {
     void* msgp = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t msgsz = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     int32_t msgflg = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -13508,7 +13492,7 @@ static Napi::Value libcFuchsiaMprotect_napi(const Napi::CallbackInfo& km_info) {
     void* addr = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t len = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     int32_t prot = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -13644,7 +13628,7 @@ static Napi::Value libcFuchsiaReadahead_napi(const Napi::CallbackInfo& km_info) 
     int32_t fd = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     int64_t offset = km_info.Length() > 1 ? km_napi_arg_i64(km_info[1]) : 0;
     uint64_t count = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, int64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, int64_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -13664,7 +13648,7 @@ static Napi::Value libcFuchsiaReadahead_napi(const Napi::CallbackInfo& km_info) 
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "readahead"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(fd, offset, count);
     } else {
@@ -13819,7 +13803,7 @@ static Napi::Value libcFuchsiaPwritev_napi(const Napi::CallbackInfo& km_info) {
     void* iov = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     int32_t iovcnt = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int64_t offset = km_info.Length() > 3 ? km_napi_arg_i64(km_info[3]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -13839,7 +13823,7 @@ static Napi::Value libcFuchsiaPwritev_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "pwritev"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(fd, iov, iovcnt, offset);
     } else {
@@ -13855,7 +13839,7 @@ static Napi::Value libcFuchsiaPreadv_napi(const Napi::CallbackInfo& km_info) {
     void* iov = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     int32_t iovcnt = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int64_t offset = km_info.Length() > 3 ? km_napi_arg_i64(km_info[3]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -13875,7 +13859,7 @@ static Napi::Value libcFuchsiaPreadv_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "preadv"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(fd, iov, iovcnt, offset);
     } else {
@@ -14536,7 +14520,7 @@ static Napi::Value libcFuchsiaPosixMadvise_napi(const Napi::CallbackInfo& km_inf
     void* addr = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t len = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     int32_t advice = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -14603,7 +14587,7 @@ static Napi::Value libcFuchsiaSeekdir_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     void* dirp = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     int64_t loc = km_info.Length() > 1 ? km_napi_arg_i64(km_info[1]) : 0;
-    typedef void (*km_fn_t)(void*, int64_t);
+    typedef void (*km_fn_t)(void*, long);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -14634,7 +14618,7 @@ static Napi::Value libcFuchsiaSeekdir_napi(const Napi::CallbackInfo& km_info) {
 static Napi::Value libcFuchsiaTelldir_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     void* dirp = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -14654,7 +14638,7 @@ static Napi::Value libcFuchsiaTelldir_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "telldir"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(dirp);
     } else {
@@ -14669,7 +14653,7 @@ static Napi::Value libcFuchsiaMadvise_napi(const Napi::CallbackInfo& km_info) {
     void* addr = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t len = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     int32_t advice = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -14704,7 +14688,7 @@ static Napi::Value libcFuchsiaMsync_napi(const Napi::CallbackInfo& km_info) {
     void* addr = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t len = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     int32_t flags = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -14742,7 +14726,7 @@ static Napi::Value libcFuchsiaRecvfrom_napi(const Napi::CallbackInfo& km_info) {
     int32_t flags = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
     void* addr = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0));
     void* addrlen = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 5 ? km_napi_arg_u64(km_info[5]) : 0));
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int32_t, void*, void*);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, int32_t, void*, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -14762,7 +14746,7 @@ static Napi::Value libcFuchsiaRecvfrom_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "recvfrom"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(arg0Socket, buf, len, flags, addr, addrlen);
     } else {
@@ -14913,7 +14897,7 @@ static Napi::Value libcFuchsiaWritev_napi(const Napi::CallbackInfo& km_info) {
     int32_t fd = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* iov = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     int32_t iovcnt = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -14933,7 +14917,7 @@ static Napi::Value libcFuchsiaWritev_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "writev"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(fd, iov, iovcnt);
     } else {
@@ -14948,7 +14932,7 @@ static Napi::Value libcFuchsiaReadv_napi(const Napi::CallbackInfo& km_info) {
     int32_t fd = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* iov = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     int32_t iovcnt = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -14968,7 +14952,7 @@ static Napi::Value libcFuchsiaReadv_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "readv"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(fd, iov, iovcnt);
     } else {
@@ -14983,7 +14967,7 @@ static Napi::Value libcFuchsiaSendmsg_napi(const Napi::CallbackInfo& km_info) {
     int32_t fd = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* msg = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     int32_t flags = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -15003,7 +14987,7 @@ static Napi::Value libcFuchsiaSendmsg_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "sendmsg"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(fd, msg, flags);
     } else {
@@ -15018,7 +15002,7 @@ static Napi::Value libcFuchsiaRecvmsg_napi(const Napi::CallbackInfo& km_info) {
     int32_t fd = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* msg = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     int32_t flags = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -15038,7 +15022,7 @@ static Napi::Value libcFuchsiaRecvmsg_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "recvmsg"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(fd, msg, flags);
     } else {
@@ -15052,7 +15036,7 @@ static Napi::Value libcFuchsiaGetdomainname_napi(const Napi::CallbackInfo& km_in
     Napi::Env km_env = km_info.Env();
     char* name = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t len = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef int32_t (*km_fn_t)(char*, uint64_t);
+    typedef int32_t (*km_fn_t)(char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -15086,7 +15070,7 @@ static Napi::Value libcFuchsiaSetdomainname_napi(const Napi::CallbackInfo& km_in
     Napi::Env km_env = km_info.Env();
     const char* name = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t len = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef int32_t (*km_fn_t)(const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -15259,7 +15243,7 @@ static Napi::Value libcFuchsiaSyscall_napi(const Napi::CallbackInfo& km_info) {
     int64_t km_va1 = km_info.Length() > 3 ? km_napi_arg_i64(km_info[3]) : 0;
     int64_t km_va2 = km_info.Length() > 4 ? km_napi_arg_i64(km_info[4]) : 0;
     int64_t km_va3 = km_info.Length() > 5 ? km_napi_arg_i64(km_info[5]) : 0;
-    typedef int64_t (*km_fn_t)(int64_t, ...);
+    typedef long (*km_fn_t)(long, ...);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -15279,7 +15263,7 @@ static Napi::Value libcFuchsiaSyscall_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "syscall"));
     }
 #endif
-    int64_t km_res = -1;
+    long km_res = -1;
     if (km_fn_ptr != nullptr) {
         switch (km_vac) {
             case 0: km_res = km_fn_ptr(num); break;
@@ -15299,7 +15283,7 @@ static Napi::Value libcFuchsiaSchedGetaffinity_napi(const Napi::CallbackInfo& km
     int32_t pid = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     uint64_t cpusetsize = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     void* cpuset = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -15334,7 +15318,7 @@ static Napi::Value libcFuchsiaSchedSetaffinity_napi(const Napi::CallbackInfo& km
     int32_t pid = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     uint64_t cpusetsize = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     void* cpuset = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -15436,7 +15420,7 @@ static Napi::Value libcFuchsiaTee_napi(const Napi::CallbackInfo& km_info) {
     int32_t fdOut = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     uint64_t len = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     uint32_t flags = static_cast<uint32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, uint64_t, uint32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, int32_t, size_t, uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -15456,7 +15440,7 @@ static Napi::Value libcFuchsiaTee_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "tee"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(fdIn, fdOut, len, flags);
     } else {
@@ -15508,7 +15492,7 @@ static Napi::Value libcFuchsiaSplice_napi(const Napi::CallbackInfo& km_info) {
     void* offOut = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t len = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
     uint32_t flags = static_cast<uint32_t>(km_info.Length() > 5 ? km_info[5].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, void*, uint64_t, uint32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -15528,7 +15512,7 @@ static Napi::Value libcFuchsiaSplice_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "splice"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(fdIn, offIn, fdOut, offOut, len, flags);
     } else {
@@ -15747,7 +15731,7 @@ static Napi::Value libcFuchsiaVmsplice_napi(const Napi::CallbackInfo& km_info) {
     void* iov = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t nrSegs = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     uint32_t flags = static_cast<uint32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -15767,7 +15751,7 @@ static Napi::Value libcFuchsiaVmsplice_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "vmsplice"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(fd, iov, nrSegs, flags);
     } else {
@@ -15784,7 +15768,7 @@ static Napi::Value libcFuchsiaMount_napi(const Napi::CallbackInfo& km_info) {
     const char* fstype = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t flags = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
     void* data = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0));
-    typedef int32_t (*km_fn_t)(const char*, const char*, const char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, const char*, const char*, unsigned long, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -15817,7 +15801,7 @@ static Napi::Value libcFuchsiaMount_napi(const Napi::CallbackInfo& km_info) {
 static Napi::Value libcFuchsiaPersonality_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     uint64_t persona = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
-    typedef int32_t (*km_fn_t)(uint64_t);
+    typedef int32_t (*km_fn_t)(unsigned long);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -15887,7 +15871,7 @@ static Napi::Value libcFuchsiaPpoll_napi(const Napi::CallbackInfo& km_info) {
     uint64_t nfds = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     void* timeout = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     void* sigmask = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef int32_t (*km_fn_t)(void*, uint64_t, void*, void*);
+    typedef int32_t (*km_fn_t)(void*, unsigned long, void*, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -16104,7 +16088,7 @@ static Napi::Value libcFuchsiaPthreadAttrSetguardsize_napi(const Napi::CallbackI
     Napi::Env km_env = km_info.Env();
     void* attr = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t guardsize = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -16138,7 +16122,7 @@ static Napi::Value libcFuchsiaSethostname_napi(const Napi::CallbackInfo& km_info
     Napi::Env km_env = km_info.Env();
     const char* name = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t len = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef int32_t (*km_fn_t)(const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -16344,7 +16328,7 @@ static Napi::Value libcFuchsiaGetgrgidR_napi(const Napi::CallbackInfo& km_info) 
     char* buf = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t buflen = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
     void* result = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0));
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -16480,7 +16464,7 @@ static Napi::Value libcFuchsiaGetgrnamR_napi(const Napi::CallbackInfo& km_info) 
     char* buf = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t buflen = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
     void* result = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0));
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -16659,7 +16643,7 @@ static Napi::Value libcFuchsiaGetgrnam_napi(const Napi::CallbackInfo& km_info) {
 static Napi::Value libcFuchsiaPthreadCancel_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     uint64_t thread = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
-    typedef int32_t (*km_fn_t)(uint64_t);
+    typedef int32_t (*km_fn_t)(unsigned long);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -16693,7 +16677,7 @@ static Napi::Value libcFuchsiaPthreadKill_napi(const Napi::CallbackInfo& km_info
     Napi::Env km_env = km_info.Env();
     uint64_t thread = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     int32_t sig = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int32_t (*km_fn_t)(uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(unsigned long, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -16797,7 +16781,7 @@ static Napi::Value libcFuchsiaGetpwnamR_napi(const Napi::CallbackInfo& km_info) 
     char* buf = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t buflen = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
     void* result = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0));
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -16834,7 +16818,7 @@ static Napi::Value libcFuchsiaGetpwuidR_napi(const Napi::CallbackInfo& km_info) 
     char* buf = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t buflen = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
     void* result = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0));
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {

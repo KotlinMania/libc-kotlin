@@ -5,197 +5,203 @@ import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CLong
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUshort
+import io.github.kotlinmania.rustlang.core.Usize
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUshort
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
+import io.github.kotlinmania.rustlang.core.toUsize
 
-public val SIGEV_SIGNAL: CInt = 1
+public val SIGEV_SIGNAL: CInt = 1.toCInt()
 
-public val SIGEV_THREAD: CInt = 3
+public val SIGEV_THREAD: CInt = 3.toCInt()
 
-public val AIO_CANCELED: CInt = 2
+public val AIO_CANCELED: CInt = 2.toCInt()
 
-public val AIO_NOTCANCELED: CInt = 4
+public val AIO_NOTCANCELED: CInt = 4.toCInt()
 
-public val AIO_ALLDONE: CInt = 1
+public val AIO_ALLDONE: CInt = 1.toCInt()
 
-public val AIO_LISTIO_MAX: CInt = 16
+public val AIO_LISTIO_MAX: CInt = 16.toCInt()
 
-public val LIO_NOP: CInt = 0
+public val LIO_NOP: CInt = 0.toCInt()
 
-public val LIO_WRITE: CInt = 2
+public val LIO_WRITE: CInt = 2.toCInt()
 
-public val LIO_READ: CInt = 1
+public val LIO_READ: CInt = 1.toCInt()
 
-public val LIO_WAIT: CInt = 2
+public val LIO_WAIT: CInt = 2.toCInt()
 
-public val LIO_NOWAIT: CInt = 1
+public val LIO_NOWAIT: CInt = 1.toCInt()
 
-public val WEXITED: CInt = 0x00000004
+public val WEXITED: CInt = 0x00000004.toCInt()
 
-public val WSTOPPED: CInt = 0x00000008
+public val WSTOPPED: CInt = 0x00000008.toCInt()
 
-public val WCONTINUED: CInt = 0x00000010
+public val WCONTINUED: CInt = 0x00000010.toCInt()
 
-public val WNOWAIT: CInt = 0x00000020
+public val WNOWAIT: CInt = 0x00000020.toCInt()
 
-public val P_ALL: IdtypeT = 0u
+public val P_ALL: IdtypeT = 0u.toCUint()
 
-public val P_PID: IdtypeT = 1u
+public val P_PID: IdtypeT = 1u.toCUint()
 
-public val P_PGID: IdtypeT = 2u
+public val P_PGID: IdtypeT = 2u.toCUint()
 
-public val UTIME_OMIT: CLong = -2L
+public val UTIME_OMIT: CLong = -2.toCLong()
 
-public val UTIME_NOW: CLong = -1L
+public val UTIME_NOW: CLong = -1.toCLong()
 
-public val XATTR_NOFOLLOW: CInt = 0x0001
+public val XATTR_NOFOLLOW: CInt = 0x0001.toCInt()
 
-public val XATTR_CREATE: CInt = 0x0002
+public val XATTR_CREATE: CInt = 0x0002.toCInt()
 
-public val XATTR_REPLACE: CInt = 0x0004
+public val XATTR_REPLACE: CInt = 0x0004.toCInt()
 
-public val XATTR_NOSECURITY: CInt = 0x0008
+public val XATTR_NOSECURITY: CInt = 0x0008.toCInt()
 
-public val XATTR_NODEFAULT: CInt = 0x0010
+public val XATTR_NODEFAULT: CInt = 0x0010.toCInt()
 
-public val XATTR_SHOWCOMPRESSION: CInt = 0x0020
+public val XATTR_SHOWCOMPRESSION: CInt = 0x0020.toCInt()
 
-public val NET_RT_IFLIST2: CInt = 0x0006
+public val NET_RT_IFLIST2: CInt = 0x0006.toCInt()
 
 // net/route.h
-public val RTF_DELCLONE: CInt = 0x80
+public val RTF_DELCLONE: CInt = 0x80.toCInt()
 
-public val RTF_CLONING: CInt = 0x100
+public val RTF_CLONING: CInt = 0x100.toCInt()
 
-public val RTF_XRESOLVE: CInt = 0x200
+public val RTF_XRESOLVE: CInt = 0x200.toCInt()
 
-public val RTF_LLINFO: CInt = 0x400
+public val RTF_LLINFO: CInt = 0x400.toCInt()
 
-public val RTF_NOIFREF: CInt = 0x2000
+public val RTF_NOIFREF: CInt = 0x2000.toCInt()
 
-public val RTF_PRCLONING: CInt = 0x10000
+public val RTF_PRCLONING: CInt = 0x10000.toCInt()
 
-public val RTF_WASCLONED: CInt = 0x20000
+public val RTF_WASCLONED: CInt = 0x20000.toCInt()
 
-public val RTF_PROTO3: CInt = 0x40000
+public val RTF_PROTO3: CInt = 0x40000.toCInt()
 
-public val RTF_PINNED: CInt = 0x100000
+public val RTF_PINNED: CInt = 0x100000.toCInt()
 
-public val RTF_LOCAL: CInt = 0x200000
+public val RTF_LOCAL: CInt = 0x200000.toCInt()
 
-public val RTF_BROADCAST: CInt = 0x400000
+public val RTF_BROADCAST: CInt = 0x400000.toCInt()
 
-public val RTF_MULTICAST: CInt = 0x800000
+public val RTF_MULTICAST: CInt = 0x800000.toCInt()
 
-public val RTF_IFSCOPE: CInt = 0x1000000
+public val RTF_IFSCOPE: CInt = 0x1000000.toCInt()
 
-public val RTF_CONDEMNED: CInt = 0x2000000
+public val RTF_CONDEMNED: CInt = 0x2000000.toCInt()
 
-public val RTF_IFREF: CInt = 0x4000000
+public val RTF_IFREF: CInt = 0x4000000.toCInt()
 
-public val RTF_PROXY: CInt = 0x8000000
+public val RTF_PROXY: CInt = 0x8000000.toCInt()
 
-public val RTF_ROUTER: CInt = 0x10000000
+public val RTF_ROUTER: CInt = 0x10000000.toCInt()
 
-public val RTF_DEAD: CInt = 0x20000000
+public val RTF_DEAD: CInt = 0x20000000.toCInt()
 
-public val RTF_GLOBAL: CInt = 0x40000000
+public val RTF_GLOBAL: CInt = 0x40000000.toCInt()
 
-public val RTM_VERSION: CInt = 5
+public val RTM_VERSION: CInt = 5.toCInt()
 
 // Message types
-public val RTM_LOCK: CInt = 0x8
+public val RTM_LOCK: CInt = 0x8.toCInt()
 
-public val RTM_OLDADD: CInt = 0x9
+public val RTM_OLDADD: CInt = 0x9.toCInt()
 
-public val RTM_OLDDEL: CInt = 0xa
+public val RTM_OLDDEL: CInt = 0xa.toCInt()
 
-public val RTM_RESOLVE: CInt = 0xb
+public val RTM_RESOLVE: CInt = 0xb.toCInt()
 
-public val RTM_NEWADDR: CInt = 0xc
+public val RTM_NEWADDR: CInt = 0xc.toCInt()
 
-public val RTM_DELADDR: CInt = 0xd
+public val RTM_DELADDR: CInt = 0xd.toCInt()
 
-public val RTM_IFINFO: CInt = 0xe
+public val RTM_IFINFO: CInt = 0xe.toCInt()
 
-public val RTM_NEWMADDR: CInt = 0xf
+public val RTM_NEWMADDR: CInt = 0xf.toCInt()
 
-public val RTM_DELMADDR: CInt = 0x10
+public val RTM_DELMADDR: CInt = 0x10.toCInt()
 
-public val RTM_IFINFO2: CInt = 0x12
+public val RTM_IFINFO2: CInt = 0x12.toCInt()
 
-public val RTM_NEWMADDR2: CInt = 0x13
+public val RTM_NEWMADDR2: CInt = 0x13.toCInt()
 
-public val RTM_GET2: CInt = 0x14
+public val RTM_GET2: CInt = 0x14.toCInt()
 
 // Bitmask values for rtmInits and rmxLocks.
-public val RTV_MTU: CInt = 0x1
+public val RTV_MTU: CInt = 0x1.toCInt()
 
-public val RTV_HOPCOUNT: CInt = 0x2
+public val RTV_HOPCOUNT: CInt = 0x2.toCInt()
 
-public val RTV_EXPIRE: CInt = 0x4
+public val RTV_EXPIRE: CInt = 0x4.toCInt()
 
-public val RTV_RPIPE: CInt = 0x8
+public val RTV_RPIPE: CInt = 0x8.toCInt()
 
-public val RTV_SPIPE: CInt = 0x10
+public val RTV_SPIPE: CInt = 0x10.toCInt()
 
-public val RTV_SSTHRESH: CInt = 0x20
+public val RTV_SSTHRESH: CInt = 0x20.toCInt()
 
-public val RTV_RTT: CInt = 0x40
+public val RTV_RTT: CInt = 0x40.toCInt()
 
-public val RTV_RTTVAR: CInt = 0x80
+public val RTV_RTTVAR: CInt = 0x80.toCInt()
 
-public val RTAX_MAX: CInt = 8
+public val RTAX_MAX: CInt = 8.toCInt()
 
-public val KERN_PROCARGS2: CInt = 49
+public val KERN_PROCARGS2: CInt = 49.toCInt()
 
-public val PROC_PIDTASKALLINFO: CInt = 2
+public val PROC_PIDTASKALLINFO: CInt = 2.toCInt()
 
-public val PROC_PIDTBSDINFO: CInt = 3
+public val PROC_PIDTBSDINFO: CInt = 3.toCInt()
 
-public val PROC_PIDTASKINFO: CInt = 4
+public val PROC_PIDTASKINFO: CInt = 4.toCInt()
 
-public val PROC_PIDTHREADINFO: CInt = 5
+public val PROC_PIDTHREADINFO: CInt = 5.toCInt()
 
-public val PROC_PIDVNODEPATHINFO: CInt = 9
+public val PROC_PIDVNODEPATHINFO: CInt = 9.toCInt()
 
-public val PROC_PIDPATHINFO_MAXSIZE: CInt = 4096
+public val PROC_PIDPATHINFO_MAXSIZE: CInt = 4096.toCInt()
 
-public val PROC_PIDLISTFDS: CInt = 1
+public val PROC_PIDLISTFDS: CInt = 1.toCInt()
 
-public val PROX_FDTYPE_ATALK: CInt = 0
+public val PROX_FDTYPE_ATALK: CInt = 0.toCInt()
 
-public val PROX_FDTYPE_VNODE: CInt = 1
+public val PROX_FDTYPE_VNODE: CInt = 1.toCInt()
 
-public val PROX_FDTYPE_SOCKET: CInt = 2
+public val PROX_FDTYPE_SOCKET: CInt = 2.toCInt()
 
-public val PROX_FDTYPE_PSHM: CInt = 3
+public val PROX_FDTYPE_PSHM: CInt = 3.toCInt()
 
-public val PROX_FDTYPE_PSEM: CInt = 4
+public val PROX_FDTYPE_PSEM: CInt = 4.toCInt()
 
-public val PROX_FDTYPE_KQUEUE: CInt = 5
+public val PROX_FDTYPE_KQUEUE: CInt = 5.toCInt()
 
-public val PROX_FDTYPE_PIPE: CInt = 6
+public val PROX_FDTYPE_PIPE: CInt = 6.toCInt()
 
-public val PROX_FDTYPE_FSEVENTS: CInt = 7
+public val PROX_FDTYPE_FSEVENTS: CInt = 7.toCInt()
 
-public val PROX_FDTYPE_NETPOLICY: CInt = 9
+public val PROX_FDTYPE_NETPOLICY: CInt = 9.toCInt()
 
-public val PROX_FDTYPE_CHANNEL: CInt = 10
+public val PROX_FDTYPE_CHANNEL: CInt = 10.toCInt()
 
-public val PROX_FDTYPE_NEXUS: CInt = 11
+public val PROX_FDTYPE_NEXUS: CInt = 11.toCInt()
 
-public val PROC_CSM_ALL: CUint = 0x0001u
+public val PROC_CSM_ALL: CUint = 0x0001u.toCUint()
 
-public val PROC_CSM_NOSMT: CUint = 0x0002u
+public val PROC_CSM_NOSMT: CUint = 0x0002u.toCUint()
 
-public val PROC_CSM_TECS: CUint = 0x0004u
+public val PROC_CSM_TECS: CUint = 0x0004u.toCUint()
 
-public val MAXCOMLEN: Int = 16
+public val MAXCOMLEN: Usize = 16u.toUsize()
 
-public val MAXTHREADNAMESIZE: Int = 64
+public val MAXTHREADNAMESIZE: Usize = 64u.toUsize()
 
-public val XUCRED_VERSION: CUint = 0u
+public val XUCRED_VERSION: CUint = 0u.toCUint()
 
 public val LC_SEGMENT: UInt = 0x1u
 
@@ -206,323 +212,323 @@ public val MH_MAGIC: UInt = 0xfeedfaceu
 public val MH_MAGIC_64: UInt = 0xfeedfacfu
 
 // net/ifUtun.h
-public val UTUN_OPT_FLAGS: CInt = 1
+public val UTUN_OPT_FLAGS: CInt = 1.toCInt()
 
-public val UTUN_OPT_IFNAME: CInt = 2
+public val UTUN_OPT_IFNAME: CInt = 2.toCInt()
 
 // net/bpf.h
-public val DLT_NULL: CUint = 0u
+public val DLT_NULL: CUint = 0u.toCUint()
 
 // no link-layer encapsulation
-public val DLT_EN10MB: CUint = 1u
+public val DLT_EN10MB: CUint = 1u.toCUint()
 
 // Ethernet (10Mb)
-public val DLT_EN3MB: CUint = 2u
+public val DLT_EN3MB: CUint = 2u.toCUint()
 
 // Experimental Ethernet (3Mb)
-public val DLT_AX25: CUint = 3u
+public val DLT_AX25: CUint = 3u.toCUint()
 
 // Amateur Radio AX.25
-public val DLT_PRONET: CUint = 4u
+public val DLT_PRONET: CUint = 4u.toCUint()
 
 // Proteon ProNET Token Ring
-public val DLT_CHAOS: CUint = 5u
+public val DLT_CHAOS: CUint = 5u.toCUint()
 
 // Chaos
-public val DLT_IEEE802: CUint = 6u
+public val DLT_IEEE802: CUint = 6u.toCUint()
 
 // IEEE 802 Networks
-public val DLT_ARCNET: CUint = 7u
+public val DLT_ARCNET: CUint = 7u.toCUint()
 
 // ARCNET
-public val DLT_SLIP: CUint = 8u
+public val DLT_SLIP: CUint = 8u.toCUint()
 
 // Serial Line IP
-public val DLT_PPP: CUint = 9u
+public val DLT_PPP: CUint = 9u.toCUint()
 
 // Point-to-point Protocol
-public val DLT_FDDI: CUint = 10u
+public val DLT_FDDI: CUint = 10u.toCUint()
 
 // FDDI
-public val DLT_ATM_RFC1483: CUint = 11u
+public val DLT_ATM_RFC1483: CUint = 11u.toCUint()
 
 // LLC/SNAP encapsulated atm
-public val DLT_RAW: CUint = 12u
+public val DLT_RAW: CUint = 12u.toCUint()
 
 // raw IP
-public val DLT_LOOP: CUint = 108u
+public val DLT_LOOP: CUint = 108u.toCUint()
 
 // https://github.com/apple/darwin-xnu/blob/HEAD/bsd/net/bpf.h#L100
 // sizeof(i32)
-public val BPF_ALIGNMENT: CInt = 4
+public val BPF_ALIGNMENT: CInt = 4.toCInt()
 
 // sys/mount.h
-public val MNT_NODEV: CInt = 0x00000010
+public val MNT_NODEV: CInt = 0x00000010.toCInt()
 
-public val MNT_UNION: CInt = 0x00000020
+public val MNT_UNION: CInt = 0x00000020.toCInt()
 
-public val MNT_CPROTECT: CInt = 0x00000080
+public val MNT_CPROTECT: CInt = 0x00000080.toCInt()
 
 // MAC labeled / "quarantined" flag
-public val MNT_QUARANTINE: CInt = 0x00000400
+public val MNT_QUARANTINE: CInt = 0x00000400.toCInt()
 
 // Flags set by internal operations.
-public val MNT_LOCAL: CInt = 0x00001000
+public val MNT_LOCAL: CInt = 0x00001000.toCInt()
 
-public val MNT_QUOTA: CInt = 0x00002000
+public val MNT_QUOTA: CInt = 0x00002000.toCInt()
 
-public val MNT_ROOTFS: CInt = 0x00004000
+public val MNT_ROOTFS: CInt = 0x00004000.toCInt()
 
-public val MNT_DOVOLFS: CInt = 0x00008000
+public val MNT_DOVOLFS: CInt = 0x00008000.toCInt()
 
-public val MNT_DONTBROWSE: CInt = 0x00100000
+public val MNT_DONTBROWSE: CInt = 0x00100000.toCInt()
 
-public val MNT_IGNORE_OWNERSHIP: CInt = 0x00200000
+public val MNT_IGNORE_OWNERSHIP: CInt = 0x00200000.toCInt()
 
-public val MNT_AUTOMOUNTED: CInt = 0x00400000
+public val MNT_AUTOMOUNTED: CInt = 0x00400000.toCInt()
 
-public val MNT_JOURNALED: CInt = 0x00800000
+public val MNT_JOURNALED: CInt = 0x00800000.toCInt()
 
-public val MNT_NOUSERXATTR: CInt = 0x01000000
+public val MNT_NOUSERXATTR: CInt = 0x01000000.toCInt()
 
-public val MNT_DEFWRITE: CInt = 0x02000000
+public val MNT_DEFWRITE: CInt = 0x02000000.toCInt()
 
-public val MNT_MULTILABEL: CInt = 0x04000000
+public val MNT_MULTILABEL: CInt = 0x04000000.toCInt()
 
-public val MNT_NOATIME: CInt = 0x10000000
+public val MNT_NOATIME: CInt = 0x10000000.toCInt()
 
-public val MNT_SNAPSHOT: CInt = 0x40000000
+public val MNT_SNAPSHOT: CInt = 0x40000000.toCInt()
 
 // External filesystem command modifier flags.
-public val MNT_NOBLOCK: CInt = 0x00020000
+public val MNT_NOBLOCK: CInt = 0x00020000.toCInt()
 
 // sys/spawn.h:
 // DIFF(main): changed to `cShort` in f62eb023ab
-public val POSIX_SPAWN_RESETIDS: CInt = 0x0001
+public val POSIX_SPAWN_RESETIDS: CInt = 0x0001.toCInt()
 
-public val POSIX_SPAWN_SETPGROUP: CInt = 0x0002
+public val POSIX_SPAWN_SETPGROUP: CInt = 0x0002.toCInt()
 
-public val POSIX_SPAWN_SETSIGDEF: CInt = 0x0004
+public val POSIX_SPAWN_SETSIGDEF: CInt = 0x0004.toCInt()
 
-public val POSIX_SPAWN_SETSIGMASK: CInt = 0x0008
+public val POSIX_SPAWN_SETSIGMASK: CInt = 0x0008.toCInt()
 
-public val POSIX_SPAWN_SETEXEC: CInt = 0x0040
+public val POSIX_SPAWN_SETEXEC: CInt = 0x0040.toCInt()
 
-public val POSIX_SPAWN_START_SUSPENDED: CInt = 0x0080
+public val POSIX_SPAWN_START_SUSPENDED: CInt = 0x0080.toCInt()
 
-public val POSIX_SPAWN_CLOEXEC_DEFAULT: CInt = 0x4000
+public val POSIX_SPAWN_CLOEXEC_DEFAULT: CInt = 0x4000.toCInt()
 
 // sys/ipc.h:
-public val IPC_CREAT: CInt = 0x200
+public val IPC_CREAT: CInt = 0x200.toCInt()
 
-public val IPC_EXCL: CInt = 0x400
+public val IPC_EXCL: CInt = 0x400.toCInt()
 
-public val IPC_NOWAIT: CInt = 0x800
+public val IPC_NOWAIT: CInt = 0x800.toCInt()
 
-public val IPC_PRIVATE: KeyT = 0
+public val IPC_PRIVATE: KeyT = 0.toCInt()
 
-public val IPC_RMID: CInt = 0
+public val IPC_RMID: CInt = 0.toCInt()
 
-public val IPC_SET: CInt = 1
+public val IPC_SET: CInt = 1.toCInt()
 
-public val IPC_STAT: CInt = 2
+public val IPC_STAT: CInt = 2.toCInt()
 
-public val IPC_R: CInt = 0x100
+public val IPC_R: CInt = 0x100.toCInt()
 
-public val IPC_W: CInt = 0x80
+public val IPC_W: CInt = 0x80.toCInt()
 
-public val IPC_M: CInt = 0x1000
+public val IPC_M: CInt = 0x1000.toCInt()
 
 // sys/sem.h
-public val SEM_UNDO: CInt = 4096
+public val SEM_UNDO: CInt = 4096.toCInt()
 
-public val GETNCNT: CInt = 3
+public val GETNCNT: CInt = 3.toCInt()
 
-public val GETPID: CInt = 4
+public val GETPID: CInt = 4.toCInt()
 
-public val GETVAL: CInt = 5
+public val GETVAL: CInt = 5.toCInt()
 
-public val GETALL: CInt = 6
+public val GETALL: CInt = 6.toCInt()
 
-public val GETZCNT: CInt = 7
+public val GETZCNT: CInt = 7.toCInt()
 
-public val SETVAL: CInt = 8
+public val SETVAL: CInt = 8.toCInt()
 
-public val SETALL: CInt = 9
+public val SETALL: CInt = 9.toCInt()
 
 // sys/shm.h
-public val SHM_RDONLY: CInt = 0x1000
+public val SHM_RDONLY: CInt = 0x1000.toCInt()
 
-public val SHM_RND: CInt = 0x2000
+public val SHM_RND: CInt = 0x2000.toCInt()
 
-public val SHMLBA: CInt = 16 * 1024
+public val SHMLBA: CInt = 16.toCInt() * 1024.toCInt()
 
 public val SHM_R: CInt = IPC_R
 
 public val SHM_W: CInt = IPC_W
 
 // Flags for chflags(2)
-public val UF_SETTABLE: CUint = 0x0000ffffu
+public val UF_SETTABLE: CUint = 0x0000ffffu.toCUint()
 
-public val UF_NODUMP: CUint = 0x00000001u
+public val UF_NODUMP: CUint = 0x00000001u.toCUint()
 
-public val UF_IMMUTABLE: CUint = 0x00000002u
+public val UF_IMMUTABLE: CUint = 0x00000002u.toCUint()
 
-public val UF_APPEND: CUint = 0x00000004u
+public val UF_APPEND: CUint = 0x00000004u.toCUint()
 
-public val UF_OPAQUE: CUint = 0x00000008u
+public val UF_OPAQUE: CUint = 0x00000008u.toCUint()
 
-public val UF_COMPRESSED: CUint = 0x00000020u
+public val UF_COMPRESSED: CUint = 0x00000020u.toCUint()
 
-public val UF_TRACKED: CUint = 0x00000040u
+public val UF_TRACKED: CUint = 0x00000040u.toCUint()
 
-public val SF_SETTABLE: CUint = 0x3fff0000u
+public val SF_SETTABLE: CUint = 0x3fff0000u.toCUint()
 
-public val SF_ARCHIVED: CUint = 0x00010000u
+public val SF_ARCHIVED: CUint = 0x00010000u.toCUint()
 
-public val SF_IMMUTABLE: CUint = 0x00020000u
+public val SF_IMMUTABLE: CUint = 0x00020000u.toCUint()
 
-public val SF_APPEND: CUint = 0x00040000u
+public val SF_APPEND: CUint = 0x00040000u.toCUint()
 
-public val UF_HIDDEN: CUint = 0x00008000u
+public val UF_HIDDEN: CUint = 0x00008000u.toCUint()
 
 // <sys/timex.h>
-public val NTP_API: CInt = 4
+public val NTP_API: CInt = 4.toCInt()
 
-public val MAXPHASE: CLong = 500000000L
+public val MAXPHASE: CLong = 500000000.toCLong()
 
-public val MAXFREQ: CLong = 500000L
+public val MAXFREQ: CLong = 500000.toCLong()
 
-public val MINSEC: CInt = 256
+public val MINSEC: CInt = 256.toCInt()
 
-public val MAXSEC: CInt = 2048
+public val MAXSEC: CInt = 2048.toCInt()
 
-public val NANOSECOND: CLong = 1000000000L
+public val NANOSECOND: CLong = 1000000000.toCLong()
 
-public val SCALE_PPM: CInt = 65
+public val SCALE_PPM: CInt = 65.toCInt()
 
-public val MAXTC: CInt = 10
+public val MAXTC: CInt = 10.toCInt()
 
-public val MOD_OFFSET: CUint = 0x0001u
+public val MOD_OFFSET: CUint = 0x0001u.toCUint()
 
-public val MOD_FREQUENCY: CUint = 0x0002u
+public val MOD_FREQUENCY: CUint = 0x0002u.toCUint()
 
-public val MOD_MAXERROR: CUint = 0x0004u
+public val MOD_MAXERROR: CUint = 0x0004u.toCUint()
 
-public val MOD_ESTERROR: CUint = 0x0008u
+public val MOD_ESTERROR: CUint = 0x0008u.toCUint()
 
-public val MOD_STATUS: CUint = 0x0010u
+public val MOD_STATUS: CUint = 0x0010u.toCUint()
 
-public val MOD_TIMECONST: CUint = 0x0020u
+public val MOD_TIMECONST: CUint = 0x0020u.toCUint()
 
-public val MOD_PPSMAX: CUint = 0x0040u
+public val MOD_PPSMAX: CUint = 0x0040u.toCUint()
 
-public val MOD_TAI: CUint = 0x0080u
+public val MOD_TAI: CUint = 0x0080u.toCUint()
 
-public val MOD_MICRO: CUint = 0x1000u
+public val MOD_MICRO: CUint = 0x1000u.toCUint()
 
-public val MOD_NANO: CUint = 0x2000u
+public val MOD_NANO: CUint = 0x2000u.toCUint()
 
-public val MOD_CLKB: CUint = 0x4000u
+public val MOD_CLKB: CUint = 0x4000u.toCUint()
 
-public val MOD_CLKA: CUint = 0x8000u
+public val MOD_CLKA: CUint = 0x8000u.toCUint()
 
-public val STA_PLL: CInt = 0x0001
+public val STA_PLL: CInt = 0x0001.toCInt()
 
-public val STA_PPSFREQ: CInt = 0x0002
+public val STA_PPSFREQ: CInt = 0x0002.toCInt()
 
-public val STA_PPSTIME: CInt = 0x0004
+public val STA_PPSTIME: CInt = 0x0004.toCInt()
 
-public val STA_FLL: CInt = 0x0008
+public val STA_FLL: CInt = 0x0008.toCInt()
 
-public val STA_INS: CInt = 0x0010
+public val STA_INS: CInt = 0x0010.toCInt()
 
-public val STA_DEL: CInt = 0x0020
+public val STA_DEL: CInt = 0x0020.toCInt()
 
-public val STA_UNSYNC: CInt = 0x0040
+public val STA_UNSYNC: CInt = 0x0040.toCInt()
 
-public val STA_FREQHOLD: CInt = 0x0080
+public val STA_FREQHOLD: CInt = 0x0080.toCInt()
 
-public val STA_PPSSIGNAL: CInt = 0x0100
+public val STA_PPSSIGNAL: CInt = 0x0100.toCInt()
 
-public val STA_PPSJITTER: CInt = 0x0200
+public val STA_PPSJITTER: CInt = 0x0200.toCInt()
 
-public val STA_PPSWANDER: CInt = 0x0400
+public val STA_PPSWANDER: CInt = 0x0400.toCInt()
 
-public val STA_PPSERROR: CInt = 0x0800
+public val STA_PPSERROR: CInt = 0x0800.toCInt()
 
-public val STA_CLOCKERR: CInt = 0x1000
+public val STA_CLOCKERR: CInt = 0x1000.toCInt()
 
-public val STA_NANO: CInt = 0x2000
+public val STA_NANO: CInt = 0x2000.toCInt()
 
-public val STA_MODE: CInt = 0x4000
+public val STA_MODE: CInt = 0x4000.toCInt()
 
-public val STA_CLK: CInt = 0x8000
+public val STA_CLK: CInt = 0x8000.toCInt()
 
 public val STA_RONLY: CInt = STA_PPSSIGNAL or STA_PPSJITTER or STA_PPSWANDER or STA_PPSERROR or STA_CLOCKERR or STA_NANO or STA_MODE or STA_CLK
 
-public val TIME_OK: CInt = 0
+public val TIME_OK: CInt = 0.toCInt()
 
-public val TIME_INS: CInt = 1
+public val TIME_INS: CInt = 1.toCInt()
 
-public val TIME_DEL: CInt = 2
+public val TIME_DEL: CInt = 2.toCInt()
 
-public val TIME_OOP: CInt = 3
+public val TIME_OOP: CInt = 3.toCInt()
 
-public val TIME_WAIT: CInt = 4
+public val TIME_WAIT: CInt = 4.toCInt()
 
-public val TIME_ERROR: CInt = 5
+public val TIME_ERROR: CInt = 5.toCInt()
 
 // <sys/mount.h>
-public val MNT_WAIT: CInt = 1
+public val MNT_WAIT: CInt = 1.toCInt()
 
-public val MNT_NOWAIT: CInt = 2
+public val MNT_NOWAIT: CInt = 2.toCInt()
 
 // <mach/threadPolicy.h>
-public val THREAD_STANDARD_POLICY: CInt = 1
+public val THREAD_STANDARD_POLICY: CInt = 1.toCInt()
 
-public val THREAD_STANDARD_POLICY_COUNT: CInt = 0
+public val THREAD_STANDARD_POLICY_COUNT: CInt = 0.toCInt()
 
-public val THREAD_EXTENDED_POLICY: CInt = 1
+public val THREAD_EXTENDED_POLICY: CInt = 1.toCInt()
 
-public val THREAD_TIME_CONSTRAINT_POLICY: CInt = 2
+public val THREAD_TIME_CONSTRAINT_POLICY: CInt = 2.toCInt()
 
-public val THREAD_PRECEDENCE_POLICY: CInt = 3
+public val THREAD_PRECEDENCE_POLICY: CInt = 3.toCInt()
 
-public val THREAD_AFFINITY_POLICY: CInt = 4
+public val THREAD_AFFINITY_POLICY: CInt = 4.toCInt()
 
-public val THREAD_AFFINITY_TAG_NULL: CInt = 0
+public val THREAD_AFFINITY_TAG_NULL: CInt = 0.toCInt()
 
-public val THREAD_BACKGROUND_POLICY: CInt = 5
+public val THREAD_BACKGROUND_POLICY: CInt = 5.toCInt()
 
-public val THREAD_BACKGROUND_POLICY_DARWIN_BG: CInt = 0x1000
+public val THREAD_BACKGROUND_POLICY_DARWIN_BG: CInt = 0x1000.toCInt()
 
-public val THREAD_LATENCY_QOS_POLICY: CInt = 7
+public val THREAD_LATENCY_QOS_POLICY: CInt = 7.toCInt()
 
-public val THREAD_THROUGHPUT_QOS_POLICY: CInt = 8
+public val THREAD_THROUGHPUT_QOS_POLICY: CInt = 8.toCInt()
 
 // <mach/threadInfo.h>
-public val TH_STATE_RUNNING: CInt = 1
+public val TH_STATE_RUNNING: CInt = 1.toCInt()
 
-public val TH_STATE_STOPPED: CInt = 2
+public val TH_STATE_STOPPED: CInt = 2.toCInt()
 
-public val TH_STATE_WAITING: CInt = 3
+public val TH_STATE_WAITING: CInt = 3.toCInt()
 
-public val TH_STATE_UNINTERRUPTIBLE: CInt = 4
+public val TH_STATE_UNINTERRUPTIBLE: CInt = 4.toCInt()
 
-public val TH_STATE_HALTED: CInt = 5
+public val TH_STATE_HALTED: CInt = 5.toCInt()
 
-public val TH_FLAGS_SWAPPED: CInt = 0x1
+public val TH_FLAGS_SWAPPED: CInt = 0x1.toCInt()
 
-public val TH_FLAGS_IDLE: CInt = 0x2
+public val TH_FLAGS_IDLE: CInt = 0x2.toCInt()
 
-public val TH_FLAGS_GLOBAL_FORCED_IDLE: CInt = 0x4
+public val TH_FLAGS_GLOBAL_FORCED_IDLE: CInt = 0x4.toCInt()
 
-public val THREAD_BASIC_INFO: CInt = 3
+public val THREAD_BASIC_INFO: CInt = 3.toCInt()
 
-public val THREAD_IDENTIFIER_INFO: CInt = 4
+public val THREAD_IDENTIFIER_INFO: CInt = 4.toCInt()
 
-public val THREAD_EXTENDED_INFO: CInt = 5
+public val THREAD_EXTENDED_INFO: CInt = 5.toCInt()
 
 // CommonCrypto/CommonCryptoError.h
 public val K_CC_SUCCESS: Int = 0
@@ -596,15 +602,15 @@ public val MACH_TASK_BASIC_INFO: UInt = 20u
 
 public val MACH_PORT_NULL: Int = 0
 
-public val RUSAGE_INFO_V0: CInt = 0
+public val RUSAGE_INFO_V0: CInt = 0.toCInt()
 
-public val RUSAGE_INFO_V1: CInt = 1
+public val RUSAGE_INFO_V1: CInt = 1.toCInt()
 
-public val RUSAGE_INFO_V2: CInt = 2
+public val RUSAGE_INFO_V2: CInt = 2.toCInt()
 
-public val RUSAGE_INFO_V3: CInt = 3
+public val RUSAGE_INFO_V3: CInt = 3.toCInt()
 
-public val RUSAGE_INFO_V4: CInt = 4
+public val RUSAGE_INFO_V4: CInt = 4.toCInt()
 
 // copyfile.h
 public val COPYFILE_ACL: CopyfileFlagsT = 1u shl 0
@@ -651,60 +657,60 @@ public val COPYFILE_PRESERVE_DST_TRACKED: CopyfileFlagsT = 1u shl 28
 
 public val COPYFILE_VERBOSE: CopyfileFlagsT = 1u shl 30
 
-public val COPYFILE_RECURSE_ERROR: CInt = 0
+public val COPYFILE_RECURSE_ERROR: CInt = 0.toCInt()
 
-public val COPYFILE_RECURSE_FILE: CInt = 1
+public val COPYFILE_RECURSE_FILE: CInt = 1.toCInt()
 
-public val COPYFILE_RECURSE_DIR: CInt = 2
+public val COPYFILE_RECURSE_DIR: CInt = 2.toCInt()
 
-public val COPYFILE_RECURSE_DIR_CLEANUP: CInt = 3
+public val COPYFILE_RECURSE_DIR_CLEANUP: CInt = 3.toCInt()
 
-public val COPYFILE_COPY_DATA: CInt = 4
+public val COPYFILE_COPY_DATA: CInt = 4.toCInt()
 
-public val COPYFILE_COPY_XATTR: CInt = 5
+public val COPYFILE_COPY_XATTR: CInt = 5.toCInt()
 
-public val COPYFILE_START: CInt = 1
+public val COPYFILE_START: CInt = 1.toCInt()
 
-public val COPYFILE_FINISH: CInt = 2
+public val COPYFILE_FINISH: CInt = 2.toCInt()
 
-public val COPYFILE_ERR: CInt = 3
+public val COPYFILE_ERR: CInt = 3.toCInt()
 
-public val COPYFILE_PROGRESS: CInt = 4
+public val COPYFILE_PROGRESS: CInt = 4.toCInt()
 
-public val COPYFILE_CONTINUE: CInt = 0
+public val COPYFILE_CONTINUE: CInt = 0.toCInt()
 
-public val COPYFILE_SKIP: CInt = 1
+public val COPYFILE_SKIP: CInt = 1.toCInt()
 
-public val COPYFILE_QUIT: CInt = 2
+public val COPYFILE_QUIT: CInt = 2.toCInt()
 
-public val COPYFILE_STATE_SRC_FD: CInt = 1
+public val COPYFILE_STATE_SRC_FD: CInt = 1.toCInt()
 
-public val COPYFILE_STATE_SRC_FILENAME: CInt = 2
+public val COPYFILE_STATE_SRC_FILENAME: CInt = 2.toCInt()
 
-public val COPYFILE_STATE_DST_FD: CInt = 3
+public val COPYFILE_STATE_DST_FD: CInt = 3.toCInt()
 
-public val COPYFILE_STATE_DST_FILENAME: CInt = 4
+public val COPYFILE_STATE_DST_FILENAME: CInt = 4.toCInt()
 
-public val COPYFILE_STATE_QUARANTINE: CInt = 5
+public val COPYFILE_STATE_QUARANTINE: CInt = 5.toCInt()
 
-public val COPYFILE_STATE_STATUS_CB: CInt = 6
+public val COPYFILE_STATE_STATUS_CB: CInt = 6.toCInt()
 
-public val COPYFILE_STATE_STATUS_CTX: CInt = 7
+public val COPYFILE_STATE_STATUS_CTX: CInt = 7.toCInt()
 
-public val COPYFILE_STATE_COPIED: CInt = 8
+public val COPYFILE_STATE_COPIED: CInt = 8.toCInt()
 
-public val COPYFILE_STATE_XATTRNAME: CInt = 9
+public val COPYFILE_STATE_XATTRNAME: CInt = 9.toCInt()
 
-public val COPYFILE_STATE_WAS_CLONED: CInt = 10
+public val COPYFILE_STATE_WAS_CLONED: CInt = 10.toCInt()
 
-public val COPYFILE_STATE_SRC_BSIZE: CInt = 11
+public val COPYFILE_STATE_SRC_BSIZE: CInt = 11.toCInt()
 
-public val COPYFILE_STATE_DST_BSIZE: CInt = 12
+public val COPYFILE_STATE_DST_BSIZE: CInt = 12.toCInt()
 
-public val COPYFILE_STATE_BSIZE: CInt = 13
+public val COPYFILE_STATE_BSIZE: CInt = 13.toCInt()
 
 // <sys/attr.h>
-public val ATTR_BIT_MAP_COUNT: CUshort = 5u.toUShort()
+public val ATTR_BIT_MAP_COUNT: CUshort = 5u.toCUshort()
 
 public val FSOPT_NOFOLLOW: UInt = 0x1u
 
@@ -882,9 +888,9 @@ public val ATTR_CMNEXT_RECURSIVE_GENCOUNT: AttrgroupT = 0x00000400u
 
 public val DIR_MNTSTATUS_MNTPOINT: UInt = 0x1u
 
-public val VOL_CAPABILITIES_FORMAT: Int = 0
+public val VOL_CAPABILITIES_FORMAT: Usize = 0u.toUsize()
 
-public val VOL_CAPABILITIES_INTERFACES: Int = 1
+public val VOL_CAPABILITIES_INTERFACES: Usize = 1u.toUsize()
 
 public val VOL_CAP_FMT_PERSISTENTOBJECTIDS: AttrgroupT = 0x00000001u
 
@@ -1018,94 +1024,94 @@ public val SSTOP: UInt = 4u
 public val SZOMB: UInt = 5u
 
 // sys/vsock.h
-public val VMADDR_CID_ANY: CUint = 0xFFFFFFFFu
+public val VMADDR_CID_ANY: CUint = 0xFFFFFFFFu.toCUint()
 
-public val VMADDR_CID_HYPERVISOR: CUint = 0u
+public val VMADDR_CID_HYPERVISOR: CUint = 0u.toCUint()
 
-public val VMADDR_CID_RESERVED: CUint = 1u
+public val VMADDR_CID_RESERVED: CUint = 1u.toCUint()
 
-public val VMADDR_CID_HOST: CUint = 2u
+public val VMADDR_CID_HOST: CUint = 2u.toCUint()
 
-public val VMADDR_PORT_ANY: CUint = 0xFFFFFFFFu
+public val VMADDR_PORT_ANY: CUint = 0xFFFFFFFFu.toCUint()
 
 // bsd/net/ifMib.h
 
 /**
  * Non-interface-specific
  */
-public val IFMIB_SYSTEM: CInt = 1
+public val IFMIB_SYSTEM: CInt = 1.toCInt()
 
 /**
  * Per-interface data table
  */
-public val IFMIB_IFDATA: CInt = 2
+public val IFMIB_IFDATA: CInt = 2.toCInt()
 
 /**
  * All interfaces data at once
  */
-public val IFMIB_IFALLDATA: CInt = 3
+public val IFMIB_IFALLDATA: CInt = 3.toCInt()
 
 /**
  * Generic stats for all kinds of ifaces
  */
-public val IFDATA_GENERAL: CInt = 1
+public val IFDATA_GENERAL: CInt = 1.toCInt()
 
 /**
  * Specific to the type of interface
  */
-public val IFDATA_LINKSPECIFIC: CInt = 2
+public val IFDATA_LINKSPECIFIC: CInt = 2.toCInt()
 
 /**
  * Addresses assigned to interface
  */
-public val IFDATA_ADDRS: CInt = 3
+public val IFDATA_ADDRS: CInt = 3.toCInt()
 
 /**
  * Multicast addresses assigned to interface
  */
-public val IFDATA_MULTIADDRS: CInt = 4
+public val IFDATA_MULTIADDRS: CInt = 4.toCInt()
 
 /**
  * Number of interfaces configured
  */
-public val IFMIB_IFCOUNT: CInt = 1
+public val IFMIB_IFCOUNT: CInt = 1.toCInt()
 
 /**
  * Functions not specific to a type of iface
  */
-public val NETLINK_GENERIC: CInt = 0
+public val NETLINK_GENERIC: CInt = 0.toCInt()
 
-public val DOT3COMPLIANCE_STATS: CInt = 1
+public val DOT3COMPLIANCE_STATS: CInt = 1.toCInt()
 
-public val DOT3COMPLIANCE_COLLS: CInt = 2
+public val DOT3COMPLIANCE_COLLS: CInt = 2.toCInt()
 
 // kernControl.h
-public val MAX_KCTL_NAME: Int = 96
+public val MAX_KCTL_NAME: Usize = 96u.toUsize()
 
-public val PROC_PIDLISTFD_SIZE: CInt = sizeOf<ProcFdinfo>(typeLayoutT = ProcFdinfo.typeLayout())
+public val PROC_PIDLISTFD_SIZE: CInt = sizeOf<ProcFdinfo>(typeLayoutT = ProcFdinfo.typeLayout()).toCInt()
 
-public val THREAD_EXTENDED_POLICY_COUNT: MachMsgTypeNumberT = (sizeOf<ThreadExtendedPolicyDataT>(typeLayoutT = ThreadExtendedPolicy.typeLayout()) / sizeOf<IntegerT>(typeLayoutT = PrimitiveLayouts.I32)).toUInt()
+public val THREAD_EXTENDED_POLICY_COUNT: MachMsgTypeNumberT = (sizeOf<ThreadExtendedPolicyDataT>(typeLayoutT = ThreadExtendedPolicy.typeLayout()) / sizeOf<IntegerT>(typeLayoutT = PrimitiveLayouts.C_INT)).toUInt()
 
-public val THREAD_TIME_CONSTRAINT_POLICY_COUNT: MachMsgTypeNumberT = (sizeOf<ThreadTimeConstraintPolicyDataT>(typeLayoutT = ThreadTimeConstraintPolicy.typeLayout()) / sizeOf<IntegerT>(typeLayoutT = PrimitiveLayouts.I32)).toUInt()
+public val THREAD_TIME_CONSTRAINT_POLICY_COUNT: MachMsgTypeNumberT = (sizeOf<ThreadTimeConstraintPolicyDataT>(typeLayoutT = ThreadTimeConstraintPolicy.typeLayout()) / sizeOf<IntegerT>(typeLayoutT = PrimitiveLayouts.C_INT)).toUInt()
 
-public val THREAD_PRECEDENCE_POLICY_COUNT: MachMsgTypeNumberT = (sizeOf<ThreadPrecedencePolicyDataT>(typeLayoutT = ThreadPrecedencePolicy.typeLayout()) / sizeOf<IntegerT>(typeLayoutT = PrimitiveLayouts.I32)).toUInt()
+public val THREAD_PRECEDENCE_POLICY_COUNT: MachMsgTypeNumberT = (sizeOf<ThreadPrecedencePolicyDataT>(typeLayoutT = ThreadPrecedencePolicy.typeLayout()) / sizeOf<IntegerT>(typeLayoutT = PrimitiveLayouts.C_INT)).toUInt()
 
-public val THREAD_AFFINITY_POLICY_COUNT: MachMsgTypeNumberT = (sizeOf<ThreadAffinityPolicyDataT>(typeLayoutT = ThreadAffinityPolicy.typeLayout()) / sizeOf<IntegerT>(typeLayoutT = PrimitiveLayouts.I32)).toUInt()
+public val THREAD_AFFINITY_POLICY_COUNT: MachMsgTypeNumberT = (sizeOf<ThreadAffinityPolicyDataT>(typeLayoutT = ThreadAffinityPolicy.typeLayout()) / sizeOf<IntegerT>(typeLayoutT = PrimitiveLayouts.C_INT)).toUInt()
 
-public val THREAD_BACKGROUND_POLICY_COUNT: MachMsgTypeNumberT = (sizeOf<ThreadBackgroundPolicyDataT>(typeLayoutT = ThreadBackgroundPolicy.typeLayout()) / sizeOf<IntegerT>(typeLayoutT = PrimitiveLayouts.I32)).toUInt()
+public val THREAD_BACKGROUND_POLICY_COUNT: MachMsgTypeNumberT = (sizeOf<ThreadBackgroundPolicyDataT>(typeLayoutT = ThreadBackgroundPolicy.typeLayout()) / sizeOf<IntegerT>(typeLayoutT = PrimitiveLayouts.C_INT)).toUInt()
 
-public val THREAD_LATENCY_QOS_POLICY_COUNT: MachMsgTypeNumberT = (sizeOf<ThreadLatencyQosPolicyDataT>(typeLayoutT = ThreadLatencyQosPolicy.typeLayout()) / sizeOf<IntegerT>(typeLayoutT = PrimitiveLayouts.I32)).toUInt()
+public val THREAD_LATENCY_QOS_POLICY_COUNT: MachMsgTypeNumberT = (sizeOf<ThreadLatencyQosPolicyDataT>(typeLayoutT = ThreadLatencyQosPolicy.typeLayout()) / sizeOf<IntegerT>(typeLayoutT = PrimitiveLayouts.C_INT)).toUInt()
 
-public val THREAD_THROUGHPUT_QOS_POLICY_COUNT: MachMsgTypeNumberT = (sizeOf<ThreadThroughputQosPolicyDataT>(typeLayoutT = ThreadThroughputQosPolicy.typeLayout()) / sizeOf<IntegerT>(typeLayoutT = PrimitiveLayouts.I32)).toUInt()
+public val THREAD_THROUGHPUT_QOS_POLICY_COUNT: MachMsgTypeNumberT = (sizeOf<ThreadThroughputQosPolicyDataT>(typeLayoutT = ThreadThroughputQosPolicy.typeLayout()) / sizeOf<IntegerT>(typeLayoutT = PrimitiveLayouts.C_INT)).toUInt()
 
-public val THREAD_BASIC_INFO_COUNT: MachMsgTypeNumberT = (sizeOf<ThreadBasicInfoDataT>(typeLayoutT = ThreadBasicInfo.typeLayout()) / sizeOf<IntegerT>(typeLayoutT = PrimitiveLayouts.I32)).toUInt()
+public val THREAD_BASIC_INFO_COUNT: MachMsgTypeNumberT = (sizeOf<ThreadBasicInfoDataT>(typeLayoutT = ThreadBasicInfo.typeLayout()) / sizeOf<IntegerT>(typeLayoutT = PrimitiveLayouts.C_INT)).toUInt()
 
-public val THREAD_IDENTIFIER_INFO_COUNT: MachMsgTypeNumberT = (sizeOf<ThreadIdentifierInfoDataT>(typeLayoutT = ThreadIdentifierInfo.typeLayout()) / sizeOf<IntegerT>(typeLayoutT = PrimitiveLayouts.I32)).toUInt()
+public val THREAD_IDENTIFIER_INFO_COUNT: MachMsgTypeNumberT = (sizeOf<ThreadIdentifierInfoDataT>(typeLayoutT = ThreadIdentifierInfo.typeLayout()) / sizeOf<IntegerT>(typeLayoutT = PrimitiveLayouts.C_INT)).toUInt()
 
-public val THREAD_EXTENDED_INFO_COUNT: MachMsgTypeNumberT = (sizeOf<ThreadExtendedInfoDataT>(typeLayoutT = ThreadExtendedInfo.typeLayout()) / sizeOf<IntegerT>(typeLayoutT = PrimitiveLayouts.I32)).toUInt()
+public val THREAD_EXTENDED_INFO_COUNT: MachMsgTypeNumberT = (sizeOf<ThreadExtendedInfoDataT>(typeLayoutT = ThreadExtendedInfo.typeLayout()) / sizeOf<IntegerT>(typeLayoutT = PrimitiveLayouts.C_INT)).toUInt()
 
 public val TASK_THREAD_TIMES_INFO_COUNT: UInt = (sizeOf<TaskThreadTimesInfoDataT>(typeLayoutT = TaskThreadTimesInfo.typeLayout()) / sizeOf<NaturalT>(typeLayoutT = PrimitiveLayouts.U32)).toUInt()
 
 public val MACH_TASK_BASIC_INFO_COUNT: UInt = (sizeOf<MachTaskBasicInfoDataT>(typeLayoutT = MachTaskBasicInfo.typeLayout()) / sizeOf<NaturalT>(typeLayoutT = PrimitiveLayouts.U32)).toUInt()
 
-public val HOST_VM_INFO64_COUNT: MachMsgTypeNumberT = (sizeOf<VmStatistics64DataT>(typeLayoutT = VmStatistics64.typeLayout()) / sizeOf<IntegerT>(typeLayoutT = PrimitiveLayouts.I32)).toUInt()
+public val HOST_VM_INFO64_COUNT: MachMsgTypeNumberT = (sizeOf<VmStatistics64DataT>(typeLayoutT = VmStatistics64.typeLayout()) / sizeOf<IntegerT>(typeLayoutT = PrimitiveLayouts.C_INT)).toUInt()

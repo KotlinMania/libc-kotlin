@@ -60,7 +60,7 @@ static Napi::Value libcTeeosCalloc_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     uint64_t nobj = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     uint64_t size = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(size_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -93,7 +93,7 @@ static Napi::Value libcTeeosCalloc_napi(const Napi::CallbackInfo& km_info) {
 static Napi::Value libcTeeosMalloc_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     uint64_t size = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
-    typedef void* (*km_fn_t)(uint64_t);
+    typedef void* (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -127,7 +127,7 @@ static Napi::Value libcTeeosRealloc_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     void* p = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t size = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef void* (*km_fn_t)(void*, uint64_t);
+    typedef void* (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -161,7 +161,7 @@ static Napi::Value libcTeeosAlignedAlloc_napi(const Napi::CallbackInfo& km_info)
     Napi::Env km_env = km_info.Env();
     uint64_t align = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     uint64_t len = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(size_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -227,7 +227,7 @@ static Napi::Value libcTeeosPosixMemalign_napi(const Napi::CallbackInfo& km_info
     void* memptr = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t align = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     uint64_t size = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(void*, uint64_t, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -262,7 +262,7 @@ static Napi::Value libcTeeosMemchr_napi(const Napi::CallbackInfo& km_info) {
     void* cx = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     int32_t c = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     uint64_t n = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef void* (*km_fn_t)(void*, int32_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, int32_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -297,7 +297,7 @@ static Napi::Value libcTeeosWmemchr_napi(const Napi::CallbackInfo& km_info) {
     void* cx = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint32_t c = static_cast<uint32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     uint64_t n = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef void* (*km_fn_t)(void*, uint32_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, uint32_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -332,7 +332,7 @@ static Napi::Value libcTeeosMemcmp_napi(const Napi::CallbackInfo& km_info) {
     void* cx = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* ct = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t n = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -367,7 +367,7 @@ static Napi::Value libcTeeosMemcpy_napi(const Napi::CallbackInfo& km_info) {
     void* dest = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* src = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t n = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef void* (*km_fn_t)(void*, void*, uint64_t);
+    typedef void* (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -402,7 +402,7 @@ static Napi::Value libcTeeosMemmove_napi(const Napi::CallbackInfo& km_info) {
     void* dest = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* src = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t n = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef void* (*km_fn_t)(void*, void*, uint64_t);
+    typedef void* (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -437,7 +437,7 @@ static Napi::Value libcTeeosMemset_napi(const Napi::CallbackInfo& km_info) {
     void* dest = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     int32_t c = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     uint64_t n = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef void* (*km_fn_t)(void*, int32_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, int32_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -469,7 +469,7 @@ static Napi::Value libcTeeosMemset_napi(const Napi::CallbackInfo& km_info) {
 
 static Napi::Value libcTeeosPthreadSelf_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    typedef uint64_t (*km_fn_t)(void);
+    typedef unsigned long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -489,7 +489,7 @@ static Napi::Value libcTeeosPthreadSelf_napi(const Napi::CallbackInfo& km_info) 
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "pthread_self"));
     }
 #endif
-    uint64_t km_res;
+    unsigned long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr();
     } else {
@@ -503,7 +503,7 @@ static Napi::Value libcTeeosPthreadJoin_napi(const Napi::CallbackInfo& km_info) 
     Napi::Env km_env = km_info.Env();
     uint64_t native = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     void* value = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -669,7 +669,7 @@ static Napi::Value libcTeeosPthreadAttrSetstacksize_napi(const Napi::CallbackInf
     Napi::Env km_env = km_info.Env();
     void* attr = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t stackSize = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1677,7 +1677,7 @@ static Napi::Value libcTeeosPthreadSetschedprio_napi(const Napi::CallbackInfo& k
     Napi::Env km_env = km_info.Env();
     uint64_t native = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     int32_t priority = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int32_t (*km_fn_t)(uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(unsigned long, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1745,7 +1745,7 @@ static Napi::Value libcTeeosPthreadEqual_napi(const Napi::CallbackInfo& km_info)
     Napi::Env km_env = km_info.Env();
     uint64_t p1 = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     uint64_t p2 = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef int32_t (*km_fn_t)(uint64_t, uint64_t);
+    typedef int32_t (*km_fn_t)(unsigned long, unsigned long);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1814,7 +1814,7 @@ static Napi::Value libcTeeosPthreadAttrSetstack_napi(const Napi::CallbackInfo& k
     void* attr = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* stack = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t size = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1849,7 +1849,7 @@ static Napi::Value libcTeeosPthreadSetaffinityNp_napi(const Napi::CallbackInfo& 
     uint64_t td = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     uint64_t size = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     void* set = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef int32_t (*km_fn_t)(uint64_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1884,7 +1884,7 @@ static Napi::Value libcTeeosPthreadGetaffinityNp_napi(const Napi::CallbackInfo& 
     uint64_t td = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     uint64_t size = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     void* set = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef int32_t (*km_fn_t)(uint64_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2010,7 +2010,7 @@ static Napi::Value libcTeeosSnprintf_napi(const Napi::CallbackInfo& km_info) {
     int64_t km_va1 = km_info.Length() > 5 ? km_napi_arg_i64(km_info[5]) : 0;
     int64_t km_va2 = km_info.Length() > 6 ? km_napi_arg_i64(km_info[6]) : 0;
     int64_t km_va3 = km_info.Length() > 7 ? km_napi_arg_i64(km_info[7]) : 0;
-    typedef int32_t (*km_fn_t)(char*, uint64_t, const char*, ...);
+    typedef int32_t (*km_fn_t)(char*, size_t, const char*, ...);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2095,7 +2095,7 @@ static Napi::Value libcTeeosVsnprintf_napi(const Napi::CallbackInfo& km_info) {
     uint64_t n = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     const char* fmt = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     char* ap = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef int32_t (*km_fn_t)(char*, uint64_t, const char*, char*);
+    typedef int32_t (*km_fn_t)(char*, size_t, const char*, char*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2195,7 +2195,7 @@ static Napi::Value libcTeeosSchedGetaffinity_napi(const Napi::CallbackInfo& km_i
     int32_t pid = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     uint64_t cpusetsize = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     void* cpuset = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2230,7 +2230,7 @@ static Napi::Value libcTeeosSchedSetaffinity_napi(const Napi::CallbackInfo& km_i
     int32_t pid = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     uint64_t cpusetsize = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     void* cpuset = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2263,7 +2263,7 @@ static Napi::Value libcTeeosSchedSetaffinity_napi(const Napi::CallbackInfo& km_i
 static Napi::Value libcTeeosSysconf_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t name = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2283,7 +2283,7 @@ static Napi::Value libcTeeosSysconf_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "sysconf"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(name);
     } else {
@@ -2301,7 +2301,7 @@ static Napi::Value libcTeeosMmap_napi(const Napi::CallbackInfo& km_info) {
     int32_t flags = static_cast<int32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
     int32_t fd = static_cast<int32_t>(km_info.Length() > 4 ? km_info[4].ToNumber().Int32Value() : 0);
     int64_t offset = km_info.Length() > 5 ? km_napi_arg_i64(km_info[5]) : 0;
-    typedef void* (*km_fn_t)(void*, uint64_t, int32_t, int32_t, int32_t, int64_t);
+    typedef void* (*km_fn_t)(void*, size_t, int32_t, int32_t, int32_t, int64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2335,7 +2335,7 @@ static Napi::Value libcTeeosMunmap_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     void* addr = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t len = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2534,7 +2534,7 @@ static Napi::Value libcTeeosStrftime_napi(const Napi::CallbackInfo& km_info) {
     uint64_t sz = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     const char* arg2Restrict = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     void* arg3Restrict = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef uint64_t (*km_fn_t)(char*, uint64_t, const char*, void*);
+    typedef size_t (*km_fn_t)(char*, size_t, const char*, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2554,7 +2554,7 @@ static Napi::Value libcTeeosStrftime_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "strftime"));
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(arg0Restrict, sz, arg2Restrict, arg3Restrict);
     } else {
@@ -2567,7 +2567,7 @@ static Napi::Value libcTeeosStrftime_napi(const Napi::CallbackInfo& km_info) {
 static Napi::Value libcTeeosTime_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     void* t = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2587,7 +2587,7 @@ static Napi::Value libcTeeosTime_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "time"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(t);
     } else {
@@ -2948,7 +2948,7 @@ static Napi::Value libcTeeosStrxfrm_napi(const Napi::CallbackInfo& km_info) {
     char* dest = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     const char* src = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t n = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef uint64_t (*km_fn_t)(char*, const char*, uint64_t);
+    typedef size_t (*km_fn_t)(char*, const char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2968,7 +2968,7 @@ static Napi::Value libcTeeosStrxfrm_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "strxfrm"));
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(dest, src, n);
     } else {
@@ -3018,7 +3018,7 @@ static Napi::Value libcTeeosMbrtowc_napi(const Napi::CallbackInfo& km_info) {
     const char* src = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t n = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* st = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef uint64_t (*km_fn_t)(void*, const char*, uint64_t, void*);
+    typedef size_t (*km_fn_t)(void*, const char*, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3038,7 +3038,7 @@ static Napi::Value libcTeeosMbrtowc_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "mbrtowc"));
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(wc, src, n, st);
     } else {
@@ -3053,7 +3053,7 @@ static Napi::Value libcTeeosWcrtomb_napi(const Napi::CallbackInfo& km_info) {
     char* s = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint32_t wc = static_cast<uint32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     void* st = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
-    typedef uint64_t (*km_fn_t)(char*, uint32_t, void*);
+    typedef size_t (*km_fn_t)(char*, uint32_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3073,7 +3073,7 @@ static Napi::Value libcTeeosWcrtomb_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "wcrtomb"));
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(s, wc, st);
     } else {
@@ -3152,7 +3152,7 @@ static Napi::Value libcTeeosInitstate_napi(const Napi::CallbackInfo& km_info) {
     uint32_t seed = static_cast<uint32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     char* state = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t size = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef char* (*km_fn_t)(uint32_t, char*, uint64_t);
+    typedef char* (*km_fn_t)(uint32_t, char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3217,7 +3217,7 @@ static Napi::Value libcTeeosSetstate_napi(const Napi::CallbackInfo& km_info) {
 
 static Napi::Value libcTeeosRandom_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3237,7 +3237,7 @@ static Napi::Value libcTeeosRandom_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "random"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr();
     } else {
@@ -3284,7 +3284,7 @@ static Napi::Value libcTeeosStrchr_napi(const Napi::CallbackInfo& km_info) {
 static Napi::Value libcTeeosStrlen_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     const char* cs = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
-    typedef uint64_t (*km_fn_t)(const char*);
+    typedef size_t (*km_fn_t)(const char*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3304,7 +3304,7 @@ static Napi::Value libcTeeosStrlen_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "strlen"));
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(cs);
     } else {
@@ -3387,7 +3387,7 @@ static Napi::Value libcTeeosStrncmp_napi(const Napi::CallbackInfo& km_info) {
     const char* l = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     const char* r = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t n = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(const char*, const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, const char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3422,7 +3422,7 @@ static Napi::Value libcTeeosStrncpy_napi(const Napi::CallbackInfo& km_info) {
     char* dest = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     const char* src = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t n = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef char* (*km_fn_t)(char*, const char*, uint64_t);
+    typedef char* (*km_fn_t)(char*, const char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3456,7 +3456,7 @@ static Napi::Value libcTeeosStrnlen_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     const char* cs = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t n = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef uint64_t (*km_fn_t)(const char*, uint64_t);
+    typedef size_t (*km_fn_t)(const char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3476,7 +3476,7 @@ static Napi::Value libcTeeosStrnlen_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "strnlen"));
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(cs, n);
     } else {
@@ -3591,7 +3591,7 @@ static Napi::Value libcTeeosWcschr_napi(const Napi::CallbackInfo& km_info) {
 static Napi::Value libcTeeosWcslen_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     void* s = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
-    typedef uint64_t (*km_fn_t)(void*);
+    typedef size_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3611,7 +3611,7 @@ static Napi::Value libcTeeosWcslen_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "wcslen"));
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(s);
     } else {
@@ -3823,7 +3823,7 @@ static Napi::Value libcTeeosIswctype_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     uint32_t wc = static_cast<uint32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     uint64_t ttype = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef int32_t (*km_fn_t)(uint32_t, uint64_t);
+    typedef int32_t (*km_fn_t)(uint32_t, unsigned long);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4585,7 +4585,7 @@ static Napi::Value libcTeeosAtoi_napi(const Napi::CallbackInfo& km_info) {
 static Napi::Value libcTeeosAtol_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     const char* s = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
-    typedef int64_t (*km_fn_t)(const char*);
+    typedef long (*km_fn_t)(const char*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4605,7 +4605,7 @@ static Napi::Value libcTeeosAtol_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "atol"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(s);
     } else {
@@ -4655,7 +4655,7 @@ static Napi::Value libcTeeosBsearch_napi(const Napi::CallbackInfo& km_info) {
     uint64_t nel = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     uint64_t width = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
     void* cmp = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0));
-    typedef void* (*km_fn_t)(void*, void*, uint64_t, uint64_t, void*);
+    typedef void* (*km_fn_t)(void*, void*, size_t, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4826,7 +4826,7 @@ static Napi::Value libcTeeosQsort_napi(const Napi::CallbackInfo& km_info) {
     uint64_t nel = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     uint64_t width = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* cmp = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef void (*km_fn_t)(void*, uint64_t, uint64_t, void*);
+    typedef void (*km_fn_t)(void*, size_t, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4859,7 +4859,7 @@ static Napi::Value libcTeeosStrtoul_napi(const Napi::CallbackInfo& km_info) {
     const char* s = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* p = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     int32_t base = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef uint64_t (*km_fn_t)(const char*, void*, int32_t);
+    typedef unsigned long (*km_fn_t)(const char*, void*, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4879,7 +4879,7 @@ static Napi::Value libcTeeosStrtoul_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "strtoul"));
     }
 #endif
-    uint64_t km_res;
+    unsigned long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(s, p, base);
     } else {
@@ -4894,7 +4894,7 @@ static Napi::Value libcTeeosStrtol_napi(const Napi::CallbackInfo& km_info) {
     const char* s = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* p = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     int32_t base = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(const char*, void*, int32_t);
+    typedef long (*km_fn_t)(const char*, void*, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4914,7 +4914,7 @@ static Napi::Value libcTeeosStrtol_napi(const Napi::CallbackInfo& km_info) {
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "strtol"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(s, p, base);
     } else {

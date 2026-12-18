@@ -319,7 +319,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtP
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtPthreadJniBridge_libcNewQurtPthreadPthreadAttrSetstacksize(JNIEnv* km_env, jclass km_clazz, jlong attr, jlong stacksize) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1210,7 +1210,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtP
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtPthreadJniBridge_libcNewQurtPthreadPthreadGetnameNp(JNIEnv* km_env, jclass km_clazz, jint thread, jlong name, jlong len) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(uint32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1243,7 +1243,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtP
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtPthreadJniBridge_libcNewQurtPthreadPthreadAttrSetaffinityNp(JNIEnv* km_env, jclass km_clazz, jlong attr, jlong cpusetsize, jlong cpuset) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1276,7 +1276,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtP
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtPthreadJniBridge_libcNewQurtPthreadPthreadAttrGetaffinityNp(JNIEnv* km_env, jclass km_clazz, jlong attr, jlong cpusetsize, jlong cpuset) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1309,7 +1309,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtP
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_qurt_pthread_NewQurtPthreadJniBridge_libcNewQurtPthreadPosixMemalign(JNIEnv* km_env, jclass km_clazz, jlong memptr, jlong alignment, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

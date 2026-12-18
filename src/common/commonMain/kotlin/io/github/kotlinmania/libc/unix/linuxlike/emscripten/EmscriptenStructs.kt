@@ -3,6 +3,7 @@
 package io.github.kotlinmania.libc.unix.linuxlike.emscripten
 
 import io.github.kotlinmania.libc.*
+import io.github.kotlinmania.libc.CChar
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CLong
 import io.github.kotlinmania.libc.CShort
@@ -19,10 +20,10 @@ import io.github.kotlinmania.libc.unix.UidT
 import io.github.kotlinmania.libc.unix.linuxlike.KeyT
 import io.github.kotlinmania.libc.unix.linuxlike.SpeedT
 import io.github.kotlinmania.libc.unix.linuxlike.TcflagT
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.mem.AlignedTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.FieldSpec
-import io.github.kotlinmania.rustlang.core.mem.NativeHandleTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.ReprKind
@@ -31,6 +32,7 @@ import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.TransparentTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.TypeLayout
 import io.github.kotlinmania.rustlang.core.mem.allocateNativeCell
+import io.github.kotlinmania.rustlang.core.mem.fixedListTypeLayout
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 public fun interface FnCallback {
@@ -68,7 +70,7 @@ public open class GlobT internal constructor(
 
     public open fun clone(): GlobT = GlobT(glPathc, glPathv, glOffs, glFlags, unused1, unused2, unused3, unused4, unused5)
 
-    override fun toString(): String = "GlobT(glPathc=$glPathc, glPathv=$glPathv, glOffs=$glOffs, glFlags=$glFlags, unused1=$unused1, unused2=$unused2, unused3=$unused3, unused4=$unused4, unused5=$unused5)"
+    override fun toString(): String = "glob_t { gl_pathc: $glPathc, gl_pathv: $glPathv, gl_offs: $glOffs, gl_flags: $glFlags, __unused1: $unused1, __unused2: $unused2, __unused3: $unused3, __unused4: $unused4, __unused5: $unused5 }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<GlobT> =
@@ -77,9 +79,9 @@ public open class GlobT internal constructor(
                     name = "GlobT",
                     fields =
                         listOf(
-                            FieldSpec("glPathc", 8L, 8L),
+                            FieldSpec("glPathc", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                             FieldSpec("glPathv", 8L, 8L),
-                            FieldSpec("glOffs", 8L, 8L),
+                            FieldSpec("glOffs", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                             FieldSpec("glFlags", 4L, 4L),
                             FieldSpec("unused1", 8L, 8L),
                             FieldSpec("unused2", 8L, 8L),
@@ -91,27 +93,27 @@ public open class GlobT internal constructor(
                 ),
                 { addr ->
                     GlobT(
-                        (PrimitiveLayouts.U64).readNative(addr),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 8L),
-                        (PrimitiveLayouts.U64).readNative(addr + 16L),
-                        (PrimitiveLayouts.I32).readNative(addr + 24L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 32L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 40L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 48L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 56L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 64L),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("glPathc")),
+                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("glPathv")),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("glOffs")),
+                        (PrimitiveLayouts.C_INT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("glFlags")),
+                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("unused1")),
+                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("unused2")),
+                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("unused3")),
+                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("unused4")),
+                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("unused5")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.U64).writeNative(addr, value.glPathc)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 8L, value.glPathv)
-                    (PrimitiveLayouts.U64).writeNative(addr + 16L, value.glOffs)
-                    (PrimitiveLayouts.I32).writeNative(addr + 24L, value.glFlags)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 32L, value.unused1)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 40L, value.unused2)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 48L, value.unused3)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 56L, value.unused4)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 64L, value.unused5)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("glPathc"), value.glPathc)
+                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("glPathv"), value.glPathv)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("glOffs"), value.glOffs)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("glFlags"), value.glFlags)
+                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("unused1"), value.unused1)
+                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("unused2"), value.unused2)
+                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("unused3"), value.unused3)
+                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("unused4"), value.unused4)
+                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("unused5"), value.unused5)
                 },
             )
 
@@ -168,7 +170,7 @@ public open class Passwd internal constructor(
 
     public open fun clone(): Passwd = Passwd(pwName, pwPasswd, pwUid, pwGid, pwGecos, pwDir, pwShell)
 
-    override fun toString(): String = "Passwd(pwName=$pwName, pwPasswd=$pwPasswd, pwUid=$pwUid, pwGid=$pwGid, pwGecos=$pwGecos, pwDir=$pwDir, pwShell=$pwShell)"
+    override fun toString(): String = "passwd { pw_name: $pwName, pw_passwd: $pwPasswd, pw_uid: $pwUid, pw_gid: $pwGid, pw_gecos: $pwGecos, pw_dir: $pwDir, pw_shell: $pwShell }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Passwd> =
@@ -251,7 +253,7 @@ public open class Spwd internal constructor(
 
     public open fun clone(): Spwd = Spwd(spNamp, spPwdp, spLstchg, spMin, spMax, spWarn, spInact, spExpire, spFlag)
 
-    override fun toString(): String = "Spwd(spNamp=$spNamp, spPwdp=$spPwdp, spLstchg=$spLstchg, spMin=$spMin, spMax=$spMax, spWarn=$spWarn, spInact=$spInact, spExpire=$spExpire, spFlag=$spFlag)"
+    override fun toString(): String = "spwd { sp_namp: $spNamp, sp_pwdp: $spPwdp, sp_lstchg: $spLstchg, sp_min: $spMin, sp_max: $spMax, sp_warn: $spWarn, sp_inact: $spInact, sp_expire: $spExpire, sp_flag: $spFlag }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Spwd> =
@@ -262,13 +264,13 @@ public open class Spwd internal constructor(
                         listOf(
                             FieldSpec("spNamp", 8L, 8L),
                             FieldSpec("spPwdp", 8L, 8L),
-                            FieldSpec("spLstchg", 8L, 8L),
-                            FieldSpec("spMin", 8L, 8L),
-                            FieldSpec("spMax", 8L, 8L),
-                            FieldSpec("spWarn", 8L, 8L),
-                            FieldSpec("spInact", 8L, 8L),
-                            FieldSpec("spExpire", 8L, 8L),
-                            FieldSpec("spFlag", 8L, 8L),
+                            FieldSpec("spLstchg", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("spMin", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("spMax", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("spWarn", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("spInact", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("spExpire", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("spFlag", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
                         ),
                     repr = ReprKind.C,
                 ),
@@ -276,25 +278,25 @@ public open class Spwd internal constructor(
                     Spwd(
                         (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr),
                         (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 8L),
-                        (PrimitiveLayouts.I64).readNative(addr + 16L),
-                        (PrimitiveLayouts.I64).readNative(addr + 24L),
-                        (PrimitiveLayouts.I64).readNative(addr + 32L),
-                        (PrimitiveLayouts.I64).readNative(addr + 40L),
-                        (PrimitiveLayouts.I64).readNative(addr + 48L),
-                        (PrimitiveLayouts.I64).readNative(addr + 56L),
-                        (PrimitiveLayouts.U64).readNative(addr + 64L),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("spLstchg")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("spMin")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("spMax")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("spWarn")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("spInact")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("spExpire")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("spFlag")),
                     )
                 },
                 { addr, value ->
                     (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr, value.spNamp)
                     (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 8L, value.spPwdp)
-                    (PrimitiveLayouts.I64).writeNative(addr + 16L, value.spLstchg)
-                    (PrimitiveLayouts.I64).writeNative(addr + 24L, value.spMin)
-                    (PrimitiveLayouts.I64).writeNative(addr + 32L, value.spMax)
-                    (PrimitiveLayouts.I64).writeNative(addr + 40L, value.spWarn)
-                    (PrimitiveLayouts.I64).writeNative(addr + 48L, value.spInact)
-                    (PrimitiveLayouts.I64).writeNative(addr + 56L, value.spExpire)
-                    (PrimitiveLayouts.U64).writeNative(addr + 64L, value.spFlag)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("spLstchg"), value.spLstchg)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("spMin"), value.spMin)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("spMax"), value.spMax)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("spWarn"), value.spWarn)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("spInact"), value.spInact)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("spExpire"), value.spExpire)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("spFlag"), value.spFlag)
                 },
             )
 
@@ -338,11 +340,11 @@ public open class Statvfs(
     public var fUnused: CInt,
     public var fFlag: CUlong,
     public var fNamemax: CUlong,
-    public var fSpare: IntArray,
+    public var fSpare: MutableList<CInt>,
 ) {
-    public open fun clone(): Statvfs = Statvfs(fBsize, fFrsize, fBlocks, fBfree, fBavail, fFiles, fFfree, fFavail, fFsid, fUnused, fFlag, fNamemax, fSpare)
+    public open fun clone(): Statvfs = Statvfs(fBsize, fFrsize, fBlocks, fBfree, fBavail, fFiles, fFfree, fFavail, fFsid, fUnused, fFlag, fNamemax, fSpare.toMutableList())
 
-    override fun toString(): String = "Statvfs(fBsize=$fBsize, fFrsize=$fFrsize, fBlocks=$fBlocks, fBfree=$fBfree, fBavail=$fBavail, fFiles=$fFiles, fFfree=$fFfree, fFavail=$fFavail, fFsid=$fFsid, fUnused=$fUnused, fFlag=$fFlag, fNamemax=$fNamemax, fSpare=$fSpare)"
+    override fun toString(): String = "statvfs { f_bsize: $fBsize, f_frsize: $fFrsize, f_blocks: $fBlocks, f_bfree: $fBfree, f_bavail: $fBavail, f_files: $fFiles, f_ffree: $fFfree, f_favail: $fFavail, f_fsid: $fFsid, __f_unused: $fUnused, f_flag: $fFlag, f_namemax: $fNamemax, __f_spare: $fSpare }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Statvfs> =
@@ -351,53 +353,53 @@ public open class Statvfs(
                     name = "Statvfs",
                     fields =
                         listOf(
-                            FieldSpec("fBsize", 8L, 8L),
-                            FieldSpec("fFrsize", 8L, 8L),
+                            FieldSpec("fBsize", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
+                            FieldSpec("fFrsize", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
                             FieldSpec("fBlocks", 4L, 4L),
                             FieldSpec("fBfree", 4L, 4L),
                             FieldSpec("fBavail", 4L, 4L),
                             FieldSpec("fFiles", 4L, 4L),
                             FieldSpec("fFfree", 4L, 4L),
                             FieldSpec("fFavail", 4L, 4L),
-                            FieldSpec("fFsid", 8L, 8L),
+                            FieldSpec("fFsid", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
                             FieldSpec("fUnused", 4L, 4L),
-                            FieldSpec("fFlag", 8L, 8L),
-                            FieldSpec("fNamemax", 8L, 8L),
+                            FieldSpec("fFlag", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
+                            FieldSpec("fNamemax", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
                             FieldSpec("fSpare", 24L, 4L),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     Statvfs(
-                        (PrimitiveLayouts.U64).readNative(addr),
-                        (PrimitiveLayouts.U64).readNative(addr + 8L),
-                        (PrimitiveLayouts.U32).readNative(addr + 16L),
-                        (PrimitiveLayouts.U32).readNative(addr + 20L),
-                        (PrimitiveLayouts.U32).readNative(addr + 24L),
-                        (PrimitiveLayouts.U32).readNative(addr + 28L),
-                        (PrimitiveLayouts.U32).readNative(addr + 32L),
-                        (PrimitiveLayouts.U32).readNative(addr + 36L),
-                        (PrimitiveLayouts.U64).readNative(addr + 40L),
-                        (PrimitiveLayouts.I32).readNative(addr + 48L),
-                        (PrimitiveLayouts.U64).readNative(addr + 56L),
-                        (PrimitiveLayouts.U64).readNative(addr + 64L),
-                        (PrimitiveArrayLayouts.intArray(6)).readNative(addr + 72L),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fBsize")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFrsize")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fBlocks")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fBfree")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fBavail")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFiles")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFfree")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFavail")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFsid")),
+                        (PrimitiveLayouts.C_INT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fUnused")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFlag")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fNamemax")),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_INT, 6)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fSpare")).toMutableList(),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.U64).writeNative(addr, value.fBsize)
-                    (PrimitiveLayouts.U64).writeNative(addr + 8L, value.fFrsize)
-                    (PrimitiveLayouts.U32).writeNative(addr + 16L, value.fBlocks)
-                    (PrimitiveLayouts.U32).writeNative(addr + 20L, value.fBfree)
-                    (PrimitiveLayouts.U32).writeNative(addr + 24L, value.fBavail)
-                    (PrimitiveLayouts.U32).writeNative(addr + 28L, value.fFiles)
-                    (PrimitiveLayouts.U32).writeNative(addr + 32L, value.fFfree)
-                    (PrimitiveLayouts.U32).writeNative(addr + 36L, value.fFavail)
-                    (PrimitiveLayouts.U64).writeNative(addr + 40L, value.fFsid)
-                    (PrimitiveLayouts.I32).writeNative(addr + 48L, value.fUnused)
-                    (PrimitiveLayouts.U64).writeNative(addr + 56L, value.fFlag)
-                    (PrimitiveLayouts.U64).writeNative(addr + 64L, value.fNamemax)
-                    (PrimitiveArrayLayouts.intArray(6)).writeNative(addr + 72L, value.fSpare)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fBsize"), value.fBsize)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFrsize"), value.fFrsize)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fBlocks"), value.fBlocks)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fBfree"), value.fBfree)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fBavail"), value.fBavail)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFiles"), value.fFiles)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFfree"), value.fFfree)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFavail"), value.fFavail)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFsid"), value.fFsid)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fUnused"), value.fUnused)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFlag"), value.fFlag)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fNamemax"), value.fNamemax)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_INT, 6)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fSpare"), value.fSpare)
                 },
             )
 
@@ -429,9 +431,9 @@ public open class SignalfdSiginfo(
     public var ssiArch: UInt,
     public var pad: UByteArray,
 ) {
-    public open fun clone(): SignalfdSiginfo = SignalfdSiginfo(ssiSigno, ssiErrno, ssiCode, ssiPid, ssiUid, ssiFd, ssiTid, ssiBand, ssiOverrun, ssiTrapno, ssiStatus, ssiInt, ssiPtr, ssiUtime, ssiStime, ssiAddr, ssiAddrLsb, pad2, ssiSyscall, ssiCallAddr, ssiArch, pad)
+    public open fun clone(): SignalfdSiginfo = SignalfdSiginfo(ssiSigno, ssiErrno, ssiCode, ssiPid, ssiUid, ssiFd, ssiTid, ssiBand, ssiOverrun, ssiTrapno, ssiStatus, ssiInt, ssiPtr, ssiUtime, ssiStime, ssiAddr, ssiAddrLsb, pad2, ssiSyscall, ssiCallAddr, ssiArch, pad.copyOf())
 
-    override fun toString(): String = "SignalfdSiginfo(ssiSigno=$ssiSigno, ssiErrno=$ssiErrno, ssiCode=$ssiCode, ssiPid=$ssiPid, ssiUid=$ssiUid, ssiFd=$ssiFd, ssiTid=$ssiTid, ssiBand=$ssiBand, ssiOverrun=$ssiOverrun, ssiTrapno=$ssiTrapno, ssiStatus=$ssiStatus, ssiInt=$ssiInt, ssiPtr=$ssiPtr, ssiUtime=$ssiUtime, ssiStime=$ssiStime, ssiAddr=$ssiAddr, ssiAddrLsb=$ssiAddrLsb, pad2=$pad2, ssiSyscall=$ssiSyscall, ssiCallAddr=$ssiCallAddr, ssiArch=$ssiArch, pad=$pad)"
+    override fun toString(): String = "signalfd_siginfo { ssi_signo: $ssiSigno, ssi_errno: $ssiErrno, ssi_code: $ssiCode, ssi_pid: $ssiPid, ssi_uid: $ssiUid, ssi_fd: $ssiFd, ssi_tid: $ssiTid, ssi_band: $ssiBand, ssi_overrun: $ssiOverrun, ssi_trapno: $ssiTrapno, ssi_status: $ssiStatus, ssi_int: $ssiInt, ssi_ptr: $ssiPtr, ssi_utime: $ssiUtime, ssi_stime: $ssiStime, ssi_addr: $ssiAddr, ssi_addr_lsb: $ssiAddrLsb, _pad2: $pad2, ssi_syscall: $ssiSyscall, ssi_call_addr: $ssiCallAddr, ssi_arch: $ssiArch, _pad: ${pad.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SignalfdSiginfo> =
@@ -522,11 +524,11 @@ public open class SignalfdSiginfo(
 }
 
 public open class FsidT(
-    public var value: IntArray,
+    public var value: MutableList<CInt>,
 ) {
-    public open fun clone(): FsidT = FsidT(value)
+    public open fun clone(): FsidT = FsidT(value.toMutableList())
 
-    override fun toString(): String = "FsidT(value=$value)"
+    override fun toString(): String = "fsid_t { __val: $value }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<FsidT> =
@@ -541,11 +543,11 @@ public open class FsidT(
                 ),
                 { addr ->
                     FsidT(
-                        (PrimitiveArrayLayouts.intArray(2)).readNative(addr),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_INT, 2)).readNative(addr).toMutableList(),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveArrayLayouts.intArray(2)).writeNative(addr, value.value)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_INT, 2)).writeNative(addr, value.value)
                 },
             )
 
@@ -556,9 +558,9 @@ public open class FsidT(
 public open class CpuSetT(
     public var bits: UIntArray,
 ) {
-    public open fun clone(): CpuSetT = CpuSetT(bits)
+    public open fun clone(): CpuSetT = CpuSetT(bits.copyOf())
 
-    override fun toString(): String = "CpuSetT(bits=$bits)"
+    override fun toString(): String = "cpu_set_t { bits: ${bits.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<CpuSetT> =
@@ -598,7 +600,7 @@ public open class Msginfo(
 ) {
     public open fun clone(): Msginfo = Msginfo(msgpool, msgmap, msgmax, msgmnb, msgmni, msgssz, msgtql, msgseg)
 
-    override fun toString(): String = "Msginfo(msgpool=$msgpool, msgmap=$msgmap, msgmax=$msgmax, msgmnb=$msgmnb, msgmni=$msgmni, msgssz=$msgssz, msgtql=$msgtql, msgseg=$msgseg)"
+    override fun toString(): String = "msginfo { msgpool: $msgpool, msgmap: $msgmap, msgmax: $msgmax, msgmnb: $msgmnb, msgmni: $msgmni, msgssz: $msgssz, msgtql: $msgtql, msgseg: $msgseg }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Msginfo> =
@@ -620,25 +622,25 @@ public open class Msginfo(
                 ),
                 { addr ->
                     Msginfo(
-                        (PrimitiveLayouts.I32).readNative(addr),
-                        (PrimitiveLayouts.I32).readNative(addr + 4L),
-                        (PrimitiveLayouts.I32).readNative(addr + 8L),
-                        (PrimitiveLayouts.I32).readNative(addr + 12L),
-                        (PrimitiveLayouts.I32).readNative(addr + 16L),
-                        (PrimitiveLayouts.I32).readNative(addr + 20L),
-                        (PrimitiveLayouts.I32).readNative(addr + 24L),
-                        (PrimitiveLayouts.U16).readNative(addr + 28L),
+                        (PrimitiveLayouts.C_INT).readNative(addr),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 4L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 8L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 12L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 16L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 20L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 24L),
+                        (PrimitiveLayouts.C_USHORT).readNative(addr + 28L),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.I32).writeNative(addr, value.msgpool)
-                    (PrimitiveLayouts.I32).writeNative(addr + 4L, value.msgmap)
-                    (PrimitiveLayouts.I32).writeNative(addr + 8L, value.msgmax)
-                    (PrimitiveLayouts.I32).writeNative(addr + 12L, value.msgmnb)
-                    (PrimitiveLayouts.I32).writeNative(addr + 16L, value.msgmni)
-                    (PrimitiveLayouts.I32).writeNative(addr + 20L, value.msgssz)
-                    (PrimitiveLayouts.I32).writeNative(addr + 24L, value.msgtql)
-                    (PrimitiveLayouts.U16).writeNative(addr + 28L, value.msgseg)
+                    (PrimitiveLayouts.C_INT).writeNative(addr, value.msgpool)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 4L, value.msgmap)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 8L, value.msgmax)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 12L, value.msgmnb)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 16L, value.msgmni)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 20L, value.msgssz)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 24L, value.msgtql)
+                    (PrimitiveLayouts.C_USHORT).writeNative(addr + 28L, value.msgseg)
                 },
             )
 
@@ -653,7 +655,7 @@ public open class Sembuf(
 ) {
     public open fun clone(): Sembuf = Sembuf(semNum, semOp, semFlg)
 
-    override fun toString(): String = "Sembuf(semNum=$semNum, semOp=$semOp, semFlg=$semFlg)"
+    override fun toString(): String = "sembuf { sem_num: $semNum, sem_op: $semOp, sem_flg: $semFlg }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Sembuf> =
@@ -670,15 +672,15 @@ public open class Sembuf(
                 ),
                 { addr ->
                     Sembuf(
-                        (PrimitiveLayouts.U16).readNative(addr),
-                        (PrimitiveLayouts.I16).readNative(addr + 2L),
-                        (PrimitiveLayouts.I16).readNative(addr + 4L),
+                        (PrimitiveLayouts.C_USHORT).readNative(addr),
+                        (PrimitiveLayouts.C_SHORT).readNative(addr + 2L),
+                        (PrimitiveLayouts.C_SHORT).readNative(addr + 4L),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.U16).writeNative(addr, value.semNum)
-                    (PrimitiveLayouts.I16).writeNative(addr + 2L, value.semOp)
-                    (PrimitiveLayouts.I16).writeNative(addr + 4L, value.semFlg)
+                    (PrimitiveLayouts.C_USHORT).writeNative(addr, value.semNum)
+                    (PrimitiveLayouts.C_SHORT).writeNative(addr + 2L, value.semOp)
+                    (PrimitiveLayouts.C_SHORT).writeNative(addr + 4L, value.semFlg)
                 },
             )
 
@@ -694,7 +696,7 @@ public open class Sigaction(
 ) {
     public open fun clone(): Sigaction = Sigaction(saSigaction, saMask, saFlags, saRestorer)
 
-    override fun toString(): String = "Sigaction(saSigaction=$saSigaction, saMask=$saMask, saFlags=$saFlags, saRestorer=$saRestorer)"
+    override fun toString(): String = "sigaction { sa_sigaction: $saSigaction, sa_mask: $saMask, sa_flags: $saFlags, sa_restorer: ${saRestorer?.let { "Some($it)" } ?: "None"} }"
 
     public companion object
 }
@@ -712,7 +714,7 @@ public open class IpcPerm(
 ) {
     public open fun clone(): IpcPerm = IpcPerm(ipcPermKey, uid, gid, cuid, cgid, mode, seq, unused1, unused2)
 
-    override fun toString(): String = "IpcPerm(ipcPermKey=$ipcPermKey, uid=$uid, gid=$gid, cuid=$cuid, cgid=$cgid, mode=$mode, seq=$seq, unused1=$unused1, unused2=$unused2)"
+    override fun toString(): String = "ipc_perm { __ipc_perm_key: $ipcPermKey, uid: $uid, gid: $gid, cuid: $cuid, cgid: $cgid, mode: $mode, __seq: $seq, __unused1: $unused1, __unused2: $unused2 }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<IpcPerm> =
@@ -728,34 +730,34 @@ public open class IpcPerm(
                             FieldSpec("cgid", 4L, 4L),
                             FieldSpec("mode", 4L, 4L),
                             FieldSpec("seq", 4L, 4L),
-                            FieldSpec("unused1", 8L, 8L),
-                            FieldSpec("unused2", 8L, 8L),
+                            FieldSpec("unused1", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("unused2", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     IpcPerm(
-                        (PrimitiveLayouts.I32).readNative(addr),
+                        (PrimitiveLayouts.C_INT).readNative(addr),
                         (PrimitiveLayouts.U32).readNative(addr + 4L),
                         (PrimitiveLayouts.U32).readNative(addr + 8L),
                         (PrimitiveLayouts.U32).readNative(addr + 12L),
                         (PrimitiveLayouts.U32).readNative(addr + 16L),
                         (PrimitiveLayouts.U32).readNative(addr + 20L),
-                        (PrimitiveLayouts.I32).readNative(addr + 24L),
-                        (PrimitiveLayouts.I64).readNative(addr + 32L),
-                        (PrimitiveLayouts.I64).readNative(addr + 40L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 24L),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("unused1")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("unused2")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.I32).writeNative(addr, value.ipcPermKey)
+                    (PrimitiveLayouts.C_INT).writeNative(addr, value.ipcPermKey)
                     (PrimitiveLayouts.U32).writeNative(addr + 4L, value.uid)
                     (PrimitiveLayouts.U32).writeNative(addr + 8L, value.gid)
                     (PrimitiveLayouts.U32).writeNative(addr + 12L, value.cuid)
                     (PrimitiveLayouts.U32).writeNative(addr + 16L, value.cgid)
                     (PrimitiveLayouts.U32).writeNative(addr + 20L, value.mode)
-                    (PrimitiveLayouts.I32).writeNative(addr + 24L, value.seq)
-                    (PrimitiveLayouts.I64).writeNative(addr + 32L, value.unused1)
-                    (PrimitiveLayouts.I64).writeNative(addr + 40L, value.unused2)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 24L, value.seq)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("unused1"), value.unused1)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("unused2"), value.unused2)
                 },
             )
 
@@ -769,13 +771,13 @@ public open class Termios(
     public var cCflag: TcflagT,
     public var cLflag: TcflagT,
     public var cLine: CcT,
-    public var cCc: UByteArray,
+    public var cCc: MutableList<CcT>,
     public var cIspeed: SpeedT,
     public var cOspeed: SpeedT,
 ) {
-    public open fun clone(): Termios = Termios(cIflag, cOflag, cCflag, cLflag, cLine, cCc, cIspeed, cOspeed)
+    public open fun clone(): Termios = Termios(cIflag, cOflag, cCflag, cLflag, cLine, cCc.toMutableList(), cIspeed, cOspeed)
 
-    override fun toString(): String = "Termios(cIflag=$cIflag, cOflag=$cOflag, cCflag=$cCflag, cLflag=$cLflag, cLine=$cLine, cCc=$cCc, cIspeed=$cIspeed, cOspeed=$cOspeed)"
+    override fun toString(): String = "termios { c_iflag: $cIflag, c_oflag: $cOflag, c_cflag: $cCflag, c_lflag: $cLflag, c_line: $cLine, c_cc: $cCc, __c_ispeed: $cIspeed, __c_ospeed: $cOspeed }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Termios> =
@@ -789,7 +791,7 @@ public open class Termios(
                             FieldSpec("cCflag", 4L, 4L),
                             FieldSpec("cLflag", 4L, 4L),
                             FieldSpec("cLine", 1L, 1L),
-                            FieldSpec("cCc", ((NCCS).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
+                            FieldSpec("cCc", ((NCCS).toLong() * (PrimitiveLayouts.C_UCHAR).strideBytes), 1L),
                             FieldSpec("cIspeed", 4L, 4L),
                             FieldSpec("cOspeed", 4L, 4L),
                         ),
@@ -797,25 +799,25 @@ public open class Termios(
                 ),
                 { addr ->
                     Termios(
-                        (PrimitiveLayouts.U32).readNative(addr),
-                        (PrimitiveLayouts.U32).readNative(addr + 4L),
-                        (PrimitiveLayouts.U32).readNative(addr + 8L),
-                        (PrimitiveLayouts.U32).readNative(addr + 12L),
-                        (PrimitiveLayouts.U8).readNative(addr + 16L),
-                        (PrimitiveArrayLayouts.uByteArray(NCCS)).readNative(addr + 17L),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("cIspeed")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("cOspeed")),
+                        (PrimitiveLayouts.C_UINT).readNative(addr),
+                        (PrimitiveLayouts.C_UINT).readNative(addr + 4L),
+                        (PrimitiveLayouts.C_UINT).readNative(addr + 8L),
+                        (PrimitiveLayouts.C_UINT).readNative(addr + 12L),
+                        (PrimitiveLayouts.C_UCHAR).readNative(addr + 16L),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_UCHAR, NCCS.toIndex())).readNative(addr + 17L).toMutableList(),
+                        (PrimitiveLayouts.C_UINT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("cIspeed")),
+                        (PrimitiveLayouts.C_UINT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("cOspeed")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.U32).writeNative(addr, value.cIflag)
-                    (PrimitiveLayouts.U32).writeNative(addr + 4L, value.cOflag)
-                    (PrimitiveLayouts.U32).writeNative(addr + 8L, value.cCflag)
-                    (PrimitiveLayouts.U32).writeNative(addr + 12L, value.cLflag)
-                    (PrimitiveLayouts.U8).writeNative(addr + 16L, value.cLine)
-                    (PrimitiveArrayLayouts.uByteArray(NCCS)).writeNative(addr + 17L, value.cCc)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("cIspeed"), value.cIspeed)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("cOspeed"), value.cOspeed)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr, value.cIflag)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr + 4L, value.cOflag)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr + 8L, value.cCflag)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr + 12L, value.cLflag)
+                    (PrimitiveLayouts.C_UCHAR).writeNative(addr + 16L, value.cLine)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_UCHAR, NCCS.toIndex())).writeNative(addr + 17L, value.cCc)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("cIspeed"), value.cIspeed)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("cOspeed"), value.cOspeed)
                 },
             )
 
@@ -832,7 +834,7 @@ public open class Flock(
 ) {
     public open fun clone(): Flock = Flock(lType, lWhence, lStart, lLen, lPid)
 
-    override fun toString(): String = "Flock(lType=$lType, lWhence=$lWhence, lStart=$lStart, lLen=$lLen, lPid=$lPid)"
+    override fun toString(): String = "flock { l_type: $lType, l_whence: $lWhence, l_start: $lStart, l_len: $lLen, l_pid: $lPid }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Flock> =
@@ -851,16 +853,16 @@ public open class Flock(
                 ),
                 { addr ->
                     Flock(
-                        (PrimitiveLayouts.I16).readNative(addr),
-                        (PrimitiveLayouts.I16).readNative(addr + 2L),
+                        (PrimitiveLayouts.C_SHORT).readNative(addr),
+                        (PrimitiveLayouts.C_SHORT).readNative(addr + 2L),
                         (PrimitiveLayouts.I64).readNative(addr + 8L),
                         (PrimitiveLayouts.I64).readNative(addr + 16L),
                         (PrimitiveLayouts.I32).readNative(addr + 24L),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.I16).writeNative(addr, value.lType)
-                    (PrimitiveLayouts.I16).writeNative(addr + 2L, value.lWhence)
+                    (PrimitiveLayouts.C_SHORT).writeNative(addr, value.lType)
+                    (PrimitiveLayouts.C_SHORT).writeNative(addr + 2L, value.lWhence)
                     (PrimitiveLayouts.I64).writeNative(addr + 8L, value.lStart)
                     (PrimitiveLayouts.I64).writeNative(addr + 16L, value.lLen)
                     (PrimitiveLayouts.I32).writeNative(addr + 24L, value.lPid)
@@ -874,9 +876,9 @@ public open class Flock(
 public open class PthreadAttrT(
     public var size: UIntArray,
 ) {
-    public open fun clone(): PthreadAttrT = PthreadAttrT(size)
+    public open fun clone(): PthreadAttrT = PthreadAttrT(size.copyOf())
 
-    override fun toString(): String = "PthreadAttrT(size=$size)"
+    override fun toString(): String = "pthread_attr_t { __size: ${size.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<PthreadAttrT> =
@@ -904,11 +906,11 @@ public open class PthreadAttrT(
 }
 
 public open class SigsetT(
-    public var value: ULongArray,
+    public var value: MutableList<CUlong>,
 ) {
-    public open fun clone(): SigsetT = SigsetT(value)
+    public open fun clone(): SigsetT = SigsetT(value.toMutableList())
 
-    override fun toString(): String = "SigsetT(value=$value)"
+    override fun toString(): String = "sigset_t { __val: $value }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SigsetT> =
@@ -917,17 +919,17 @@ public open class SigsetT(
                     name = "SigsetT",
                     fields =
                         listOf(
-                            FieldSpec("value", 256L, 8L),
+                            FieldSpec("value", ((32).toLong() * (PrimitiveLayouts.C_ULONG).strideBytes), PrimitiveLayouts.C_ULONG.alignBytes),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     SigsetT(
-                        (PrimitiveArrayLayouts.uLongArray(32)).readNative(addr),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_ULONG, 32)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("value")).toMutableList(),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveArrayLayouts.uLongArray(32)).writeNative(addr, value.value)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_ULONG, 32)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("value"), value.value)
                 },
             )
 
@@ -955,7 +957,7 @@ public open class Msghdr internal constructor(
 
     public open fun clone(): Msghdr = Msghdr(msgName, msgNamelen, msgIov, msgIovlen, msgControl, msgControllen, msgFlags)
 
-    override fun toString(): String = "Msghdr(msgName=$msgName, msgNamelen=$msgNamelen, msgIov=$msgIov, msgIovlen=$msgIovlen, msgControl=$msgControl, msgControllen=$msgControllen, msgFlags=$msgFlags)"
+    override fun toString(): String = "msghdr { msg_name: $msgName, msg_namelen: $msgNamelen, msg_iov: $msgIov, msg_iovlen: $msgIovlen, msg_control: $msgControl, msg_controllen: $msgControllen, msg_flags: $msgFlags }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Msghdr> =
@@ -979,20 +981,20 @@ public open class Msghdr internal constructor(
                         (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr),
                         (PrimitiveLayouts.U32).readNative(addr + 8L),
                         (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 16L),
-                        (PrimitiveLayouts.I32).readNative(addr + 24L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 24L),
                         (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 32L),
                         (PrimitiveLayouts.U32).readNative(addr + 40L),
-                        (PrimitiveLayouts.I32).readNative(addr + 44L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 44L),
                     )
                 },
                 { addr, value ->
                     (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr, value.msgName)
                     (PrimitiveLayouts.U32).writeNative(addr + 8L, value.msgNamelen)
                     (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 16L, value.msgIov)
-                    (PrimitiveLayouts.I32).writeNative(addr + 24L, value.msgIovlen)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 24L, value.msgIovlen)
                     (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 32L, value.msgControl)
                     (PrimitiveLayouts.U32).writeNative(addr + 40L, value.msgControllen)
-                    (PrimitiveLayouts.I32).writeNative(addr + 44L, value.msgFlags)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 44L, value.msgFlags)
                 },
             )
 
@@ -1026,7 +1028,7 @@ public open class Cmsghdr(
 ) {
     public open fun clone(): Cmsghdr = Cmsghdr(cmsgLen, cmsgLevel, cmsgType)
 
-    override fun toString(): String = "Cmsghdr(cmsgLen=$cmsgLen, cmsgLevel=$cmsgLevel, cmsgType=$cmsgType)"
+    override fun toString(): String = "cmsghdr { cmsg_len: $cmsgLen, cmsg_level: $cmsgLevel, cmsg_type: $cmsgType }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Cmsghdr> =
@@ -1044,14 +1046,14 @@ public open class Cmsghdr(
                 { addr ->
                     Cmsghdr(
                         (PrimitiveLayouts.U32).readNative(addr),
-                        (PrimitiveLayouts.I32).readNative(addr + 4L),
-                        (PrimitiveLayouts.I32).readNative(addr + 8L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 4L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 8L),
                     )
                 },
                 { addr, value ->
                     (PrimitiveLayouts.U32).writeNative(addr, value.cmsgLen)
-                    (PrimitiveLayouts.I32).writeNative(addr + 4L, value.cmsgLevel)
-                    (PrimitiveLayouts.I32).writeNative(addr + 8L, value.cmsgType)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 4L, value.cmsgLevel)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 8L, value.cmsgType)
                 },
             )
 
@@ -1060,11 +1062,11 @@ public open class Cmsghdr(
 }
 
 public open class SemT(
-    public var value: IntArray,
+    public var value: MutableList<CInt>,
 ) {
-    public open fun clone(): SemT = SemT(value)
+    public open fun clone(): SemT = SemT(value.toMutableList())
 
-    override fun toString(): String = "SemT(value=$value)"
+    override fun toString(): String = "sem_t { __val: $value }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SemT> =
@@ -1079,11 +1081,11 @@ public open class SemT(
                 ),
                 { addr ->
                     SemT(
-                        (PrimitiveArrayLayouts.intArray(4)).readNative(addr),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_INT, 4)).readNative(addr).toMutableList(),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveArrayLayouts.intArray(4)).writeNative(addr, value.value)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_INT, 4)).writeNative(addr, value.value)
                 },
             )
 
@@ -1114,7 +1116,7 @@ public open class Stat(
 ) {
     public open fun clone(): Stat = Stat(stDev, stDevPadding, stInoTruncated, stMode, stNlink, stUid, stGid, stRdev, stRdevPadding, stSize, stBlksize, stBlocks, stAtime, stAtimeNsec, stMtime, stMtimeNsec, stCtime, stCtimeNsec, stIno)
 
-    override fun toString(): String = "Stat(stDev=$stDev, stDevPadding=$stDevPadding, stInoTruncated=$stInoTruncated, stMode=$stMode, stNlink=$stNlink, stUid=$stUid, stGid=$stGid, stRdev=$stRdev, stRdevPadding=$stRdevPadding, stSize=$stSize, stBlksize=$stBlksize, stBlocks=$stBlocks, stAtime=$stAtime, stAtimeNsec=$stAtimeNsec, stMtime=$stMtime, stMtimeNsec=$stMtimeNsec, stCtime=$stCtime, stCtimeNsec=$stCtimeNsec, stIno=$stIno)"
+    override fun toString(): String = "stat { st_dev: $stDev, __st_dev_padding: $stDevPadding, __st_ino_truncated: $stInoTruncated, st_mode: $stMode, st_nlink: $stNlink, st_uid: $stUid, st_gid: $stGid, st_rdev: $stRdev, __st_rdev_padding: $stRdevPadding, st_size: $stSize, st_blksize: $stBlksize, st_blocks: $stBlocks, st_atime: $stAtime, st_atime_nsec: $stAtimeNsec, st_mtime: $stMtime, st_mtime_nsec: $stMtimeNsec, st_ctime: $stCtime, st_ctime_nsec: $stCtimeNsec, st_ino: $stIno }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Stat> =
@@ -1125,7 +1127,7 @@ public open class Stat(
                         listOf(
                             FieldSpec("stDev", 4L, 4L),
                             FieldSpec("stDevPadding", 4L, 4L),
-                            FieldSpec("stInoTruncated", 8L, 8L),
+                            FieldSpec("stInoTruncated", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
                             FieldSpec("stMode", 4L, 4L),
                             FieldSpec("stNlink", 4L, 4L),
                             FieldSpec("stUid", 4L, 4L),
@@ -1133,14 +1135,14 @@ public open class Stat(
                             FieldSpec("stRdev", 4L, 4L),
                             FieldSpec("stRdevPadding", 4L, 4L),
                             FieldSpec("stSize", 8L, 8L),
-                            FieldSpec("stBlksize", 8L, 8L),
+                            FieldSpec("stBlksize", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
                             FieldSpec("stBlocks", 4L, 4L),
                             FieldSpec("stAtime", 8L, 8L),
-                            FieldSpec("stAtimeNsec", 8L, 8L),
+                            FieldSpec("stAtimeNsec", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
                             FieldSpec("stMtime", 8L, 8L),
-                            FieldSpec("stMtimeNsec", 8L, 8L),
+                            FieldSpec("stMtimeNsec", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
                             FieldSpec("stCtime", 8L, 8L),
-                            FieldSpec("stCtimeNsec", 8L, 8L),
+                            FieldSpec("stCtimeNsec", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
                             FieldSpec("stIno", 8L, 8L),
                         ),
                     repr = ReprKind.C,
@@ -1148,46 +1150,46 @@ public open class Stat(
                 { addr ->
                     Stat(
                         (PrimitiveLayouts.U32).readNative(addr),
-                        (PrimitiveLayouts.I32).readNative(addr + 4L),
-                        (PrimitiveLayouts.I64).readNative(addr + 8L),
-                        (PrimitiveLayouts.U32).readNative(addr + 16L),
-                        (PrimitiveLayouts.U32).readNative(addr + 20L),
-                        (PrimitiveLayouts.U32).readNative(addr + 24L),
-                        (PrimitiveLayouts.U32).readNative(addr + 28L),
-                        (PrimitiveLayouts.U32).readNative(addr + 32L),
-                        (PrimitiveLayouts.I32).readNative(addr + 36L),
-                        (PrimitiveLayouts.I64).readNative(addr + 40L),
-                        (PrimitiveLayouts.I64).readNative(addr + 48L),
-                        (PrimitiveLayouts.I32).readNative(addr + 56L),
-                        (PrimitiveLayouts.I64).readNative(addr + 64L),
-                        (PrimitiveLayouts.I64).readNative(addr + 72L),
-                        (PrimitiveLayouts.I64).readNative(addr + 80L),
-                        (PrimitiveLayouts.I64).readNative(addr + 88L),
-                        (PrimitiveLayouts.I64).readNative(addr + 96L),
-                        (PrimitiveLayouts.I64).readNative(addr + 104L),
-                        (PrimitiveLayouts.U64).readNative(addr + 112L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 4L),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stInoTruncated")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stMode")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stNlink")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stUid")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stGid")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stRdev")),
+                        (PrimitiveLayouts.C_INT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stRdevPadding")),
+                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stSize")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stBlksize")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stBlocks")),
+                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stAtime")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stAtimeNsec")),
+                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stMtime")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stMtimeNsec")),
+                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stCtime")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stCtimeNsec")),
+                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stIno")),
                     )
                 },
                 { addr, value ->
                     (PrimitiveLayouts.U32).writeNative(addr, value.stDev)
-                    (PrimitiveLayouts.I32).writeNative(addr + 4L, value.stDevPadding)
-                    (PrimitiveLayouts.I64).writeNative(addr + 8L, value.stInoTruncated)
-                    (PrimitiveLayouts.U32).writeNative(addr + 16L, value.stMode)
-                    (PrimitiveLayouts.U32).writeNative(addr + 20L, value.stNlink)
-                    (PrimitiveLayouts.U32).writeNative(addr + 24L, value.stUid)
-                    (PrimitiveLayouts.U32).writeNative(addr + 28L, value.stGid)
-                    (PrimitiveLayouts.U32).writeNative(addr + 32L, value.stRdev)
-                    (PrimitiveLayouts.I32).writeNative(addr + 36L, value.stRdevPadding)
-                    (PrimitiveLayouts.I64).writeNative(addr + 40L, value.stSize)
-                    (PrimitiveLayouts.I64).writeNative(addr + 48L, value.stBlksize)
-                    (PrimitiveLayouts.I32).writeNative(addr + 56L, value.stBlocks)
-                    (PrimitiveLayouts.I64).writeNative(addr + 64L, value.stAtime)
-                    (PrimitiveLayouts.I64).writeNative(addr + 72L, value.stAtimeNsec)
-                    (PrimitiveLayouts.I64).writeNative(addr + 80L, value.stMtime)
-                    (PrimitiveLayouts.I64).writeNative(addr + 88L, value.stMtimeNsec)
-                    (PrimitiveLayouts.I64).writeNative(addr + 96L, value.stCtime)
-                    (PrimitiveLayouts.I64).writeNative(addr + 104L, value.stCtimeNsec)
-                    (PrimitiveLayouts.U64).writeNative(addr + 112L, value.stIno)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 4L, value.stDevPadding)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stInoTruncated"), value.stInoTruncated)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stMode"), value.stMode)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stNlink"), value.stNlink)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stUid"), value.stUid)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stGid"), value.stGid)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stRdev"), value.stRdev)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stRdevPadding"), value.stRdevPadding)
+                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stSize"), value.stSize)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stBlksize"), value.stBlksize)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stBlocks"), value.stBlocks)
+                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stAtime"), value.stAtime)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stAtimeNsec"), value.stAtimeNsec)
+                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stMtime"), value.stMtime)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stMtimeNsec"), value.stMtimeNsec)
+                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stCtime"), value.stCtime)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stCtimeNsec"), value.stCtimeNsec)
+                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stIno"), value.stIno)
                 },
             )
 
@@ -1205,7 +1207,7 @@ public open class StackT internal constructor(
 
     public open fun clone(): StackT = StackT(ssSp, ssFlags, ssSize)
 
-    override fun toString(): String = "StackT(ssSp=$ssSp, ssFlags=$ssFlags, ssSize=$ssSize)"
+    override fun toString(): String = "stack_t { ss_sp: $ssSp, ss_flags: $ssFlags, ss_size: $ssSize }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<StackT> =
@@ -1216,21 +1218,21 @@ public open class StackT internal constructor(
                         listOf(
                             FieldSpec("ssSp", 8L, 8L),
                             FieldSpec("ssFlags", 4L, 4L),
-                            FieldSpec("ssSize", 8L, 8L),
+                            FieldSpec("ssSize", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     StackT(
                         (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr),
-                        (PrimitiveLayouts.I32).readNative(addr + 8L),
-                        (PrimitiveLayouts.U64).readNative(addr + 16L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 8L),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ssSize")),
                     )
                 },
                 { addr, value ->
                     (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr, value.ssSp)
-                    (PrimitiveLayouts.I32).writeNative(addr + 8L, value.ssFlags)
-                    (PrimitiveLayouts.U64).writeNative(addr + 16L, value.ssSize)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 8L, value.ssFlags)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ssSize"), value.ssSize)
                 },
             )
 
@@ -1263,7 +1265,7 @@ public open class ShmidDs(
 ) {
     public open fun clone(): ShmidDs = ShmidDs(shmPerm, shmSegsz, shmAtime, shmDtime, shmCtime, shmCpid, shmLpid, shmNattch, pad1, pad2)
 
-    override fun toString(): String = "ShmidDs(shmPerm=$shmPerm, shmSegsz=$shmSegsz, shmAtime=$shmAtime, shmDtime=$shmDtime, shmCtime=$shmCtime, shmCpid=$shmCpid, shmLpid=$shmLpid, shmNattch=$shmNattch, pad1=$pad1, pad2=$pad2)"
+    override fun toString(): String = "shmid_ds { shm_perm: $shmPerm, shm_segsz: $shmSegsz, shm_atime: $shmAtime, shm_dtime: $shmDtime, shm_ctime: $shmCtime, shm_cpid: $shmCpid, shm_lpid: $shmLpid, shm_nattch: $shmNattch, __pad1: $pad1, __pad2: $pad2 }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ShmidDs> =
@@ -1272,44 +1274,44 @@ public open class ShmidDs(
                     name = "ShmidDs",
                     fields =
                         listOf(
-                            FieldSpec("shmPerm", 48L, 8L),
-                            FieldSpec("shmSegsz", 8L, 8L),
+                            FieldSpec("shmPerm", IpcPerm.typeLayout().sizeBytes, IpcPerm.typeLayout().alignBytes),
+                            FieldSpec("shmSegsz", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                             FieldSpec("shmAtime", 8L, 8L),
                             FieldSpec("shmDtime", 8L, 8L),
                             FieldSpec("shmCtime", 8L, 8L),
                             FieldSpec("shmCpid", 4L, 4L),
                             FieldSpec("shmLpid", 4L, 4L),
-                            FieldSpec("shmNattch", 8L, 8L),
-                            FieldSpec("pad1", 8L, 8L),
-                            FieldSpec("pad2", 8L, 8L),
+                            FieldSpec("shmNattch", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
+                            FieldSpec("pad1", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
+                            FieldSpec("pad2", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     ShmidDs(
-                        (IpcPerm.typeLayout()).readNative(addr),
-                        (PrimitiveLayouts.U64).readNative(addr + 48L),
-                        (PrimitiveLayouts.I64).readNative(addr + 56L),
-                        (PrimitiveLayouts.I64).readNative(addr + 64L),
-                        (PrimitiveLayouts.I64).readNative(addr + 72L),
-                        (PrimitiveLayouts.I32).readNative(addr + 80L),
-                        (PrimitiveLayouts.I32).readNative(addr + 84L),
-                        (PrimitiveLayouts.U64).readNative(addr + 88L),
-                        (PrimitiveLayouts.U64).readNative(addr + 96L),
-                        (PrimitiveLayouts.U64).readNative(addr + 104L),
+                        (IpcPerm.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmPerm")),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmSegsz")),
+                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmAtime")),
+                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmDtime")),
+                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmCtime")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmCpid")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmLpid")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmNattch")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pad1")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pad2")),
                     )
                 },
                 { addr, value ->
-                    (IpcPerm.typeLayout()).writeNative(addr, value.shmPerm)
-                    (PrimitiveLayouts.U64).writeNative(addr + 48L, value.shmSegsz)
-                    (PrimitiveLayouts.I64).writeNative(addr + 56L, value.shmAtime)
-                    (PrimitiveLayouts.I64).writeNative(addr + 64L, value.shmDtime)
-                    (PrimitiveLayouts.I64).writeNative(addr + 72L, value.shmCtime)
-                    (PrimitiveLayouts.I32).writeNative(addr + 80L, value.shmCpid)
-                    (PrimitiveLayouts.I32).writeNative(addr + 84L, value.shmLpid)
-                    (PrimitiveLayouts.U64).writeNative(addr + 88L, value.shmNattch)
-                    (PrimitiveLayouts.U64).writeNative(addr + 96L, value.pad1)
-                    (PrimitiveLayouts.U64).writeNative(addr + 104L, value.pad2)
+                    (IpcPerm.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmPerm"), value.shmPerm)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmSegsz"), value.shmSegsz)
+                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmAtime"), value.shmAtime)
+                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmDtime"), value.shmDtime)
+                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmCtime"), value.shmCtime)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmCpid"), value.shmCpid)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmLpid"), value.shmLpid)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shmNattch"), value.shmNattch)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pad1"), value.pad1)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pad2"), value.pad2)
                 },
             )
 
@@ -1332,7 +1334,7 @@ public open class MsqidDs(
 ) {
     public open fun clone(): MsqidDs = MsqidDs(msgPerm, msgStime, msgRtime, msgCtime, msgCbytes, msgQnum, msgQbytes, msgLspid, msgLrpid, pad1, pad2)
 
-    override fun toString(): String = "MsqidDs(msgPerm=$msgPerm, msgStime=$msgStime, msgRtime=$msgRtime, msgCtime=$msgCtime, msgCbytes=$msgCbytes, msgQnum=$msgQnum, msgQbytes=$msgQbytes, msgLspid=$msgLspid, msgLrpid=$msgLrpid, pad1=$pad1, pad2=$pad2)"
+    override fun toString(): String = "msqid_ds { msg_perm: $msgPerm, msg_stime: $msgStime, msg_rtime: $msgRtime, msg_ctime: $msgCtime, __msg_cbytes: $msgCbytes, msg_qnum: $msgQnum, msg_qbytes: $msgQbytes, msg_lspid: $msgLspid, msg_lrpid: $msgLrpid, __pad1: $pad1, __pad2: $pad2 }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<MsqidDs> =
@@ -1341,47 +1343,47 @@ public open class MsqidDs(
                     name = "MsqidDs",
                     fields =
                         listOf(
-                            FieldSpec("msgPerm", 48L, 8L),
+                            FieldSpec("msgPerm", IpcPerm.typeLayout().sizeBytes, IpcPerm.typeLayout().alignBytes),
                             FieldSpec("msgStime", 8L, 8L),
                             FieldSpec("msgRtime", 8L, 8L),
                             FieldSpec("msgCtime", 8L, 8L),
-                            FieldSpec("msgCbytes", 8L, 8L),
-                            FieldSpec("msgQnum", 8L, 8L),
-                            FieldSpec("msgQbytes", 8L, 8L),
+                            FieldSpec("msgCbytes", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
+                            FieldSpec("msgQnum", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
+                            FieldSpec("msgQbytes", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
                             FieldSpec("msgLspid", 4L, 4L),
                             FieldSpec("msgLrpid", 4L, 4L),
-                            FieldSpec("pad1", 8L, 8L),
-                            FieldSpec("pad2", 8L, 8L),
+                            FieldSpec("pad1", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
+                            FieldSpec("pad2", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     MsqidDs(
-                        (IpcPerm.typeLayout()).readNative(addr),
-                        (PrimitiveLayouts.I64).readNative(addr + 48L),
-                        (PrimitiveLayouts.I64).readNative(addr + 56L),
-                        (PrimitiveLayouts.I64).readNative(addr + 64L),
-                        (PrimitiveLayouts.U64).readNative(addr + 72L),
-                        (PrimitiveLayouts.U64).readNative(addr + 80L),
-                        (PrimitiveLayouts.U64).readNative(addr + 88L),
-                        (PrimitiveLayouts.I32).readNative(addr + 96L),
-                        (PrimitiveLayouts.I32).readNative(addr + 100L),
-                        (PrimitiveLayouts.U64).readNative(addr + 104L),
-                        (PrimitiveLayouts.U64).readNative(addr + 112L),
+                        (IpcPerm.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("msgPerm")),
+                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("msgStime")),
+                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("msgRtime")),
+                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("msgCtime")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("msgCbytes")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("msgQnum")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("msgQbytes")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("msgLspid")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("msgLrpid")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pad1")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pad2")),
                     )
                 },
                 { addr, value ->
-                    (IpcPerm.typeLayout()).writeNative(addr, value.msgPerm)
-                    (PrimitiveLayouts.I64).writeNative(addr + 48L, value.msgStime)
-                    (PrimitiveLayouts.I64).writeNative(addr + 56L, value.msgRtime)
-                    (PrimitiveLayouts.I64).writeNative(addr + 64L, value.msgCtime)
-                    (PrimitiveLayouts.U64).writeNative(addr + 72L, value.msgCbytes)
-                    (PrimitiveLayouts.U64).writeNative(addr + 80L, value.msgQnum)
-                    (PrimitiveLayouts.U64).writeNative(addr + 88L, value.msgQbytes)
-                    (PrimitiveLayouts.I32).writeNative(addr + 96L, value.msgLspid)
-                    (PrimitiveLayouts.I32).writeNative(addr + 100L, value.msgLrpid)
-                    (PrimitiveLayouts.U64).writeNative(addr + 104L, value.pad1)
-                    (PrimitiveLayouts.U64).writeNative(addr + 112L, value.pad2)
+                    (IpcPerm.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("msgPerm"), value.msgPerm)
+                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("msgStime"), value.msgStime)
+                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("msgRtime"), value.msgRtime)
+                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("msgCtime"), value.msgCtime)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("msgCbytes"), value.msgCbytes)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("msgQnum"), value.msgQnum)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("msgQbytes"), value.msgQbytes)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("msgLspid"), value.msgLspid)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("msgLrpid"), value.msgLrpid)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pad1"), value.pad1)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pad2"), value.pad2)
                 },
             )
 
@@ -1401,11 +1403,11 @@ public open class Statfs(
     public var fNamelen: CUlong,
     public var fFrsize: CUlong,
     public var fFlags: CUlong,
-    public var fSpare: ULongArray,
+    public var fSpare: MutableList<CUlong>,
 ) {
-    public open fun clone(): Statfs = Statfs(fType, fBsize, fBlocks, fBfree, fBavail, fFiles, fFfree, fFsid, fNamelen, fFrsize, fFlags, fSpare)
+    public open fun clone(): Statfs = Statfs(fType, fBsize, fBlocks, fBfree, fBavail, fFiles, fFfree, fFsid, fNamelen, fFrsize, fFlags, fSpare.toMutableList())
 
-    override fun toString(): String = "Statfs(fType=$fType, fBsize=$fBsize, fBlocks=$fBlocks, fBfree=$fBfree, fBavail=$fBavail, fFiles=$fFiles, fFfree=$fFfree, fFsid=$fFsid, fNamelen=$fNamelen, fFrsize=$fFrsize, fFlags=$fFlags, fSpare=$fSpare)"
+    override fun toString(): String = "statfs { f_type: $fType, f_bsize: $fBsize, f_blocks: $fBlocks, f_bfree: $fBfree, f_bavail: $fBavail, f_files: $fFiles, f_ffree: $fFfree, f_fsid: $fFsid, f_namelen: $fNamelen, f_frsize: $fFrsize, f_flags: $fFlags, f_spare: $fSpare }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Statfs> =
@@ -1414,50 +1416,50 @@ public open class Statfs(
                     name = "Statfs",
                     fields =
                         listOf(
-                            FieldSpec("fType", 8L, 8L),
-                            FieldSpec("fBsize", 8L, 8L),
+                            FieldSpec("fType", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
+                            FieldSpec("fBsize", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
                             FieldSpec("fBlocks", 4L, 4L),
                             FieldSpec("fBfree", 4L, 4L),
                             FieldSpec("fBavail", 4L, 4L),
                             FieldSpec("fFiles", 4L, 4L),
                             FieldSpec("fFfree", 4L, 4L),
                             FieldSpec("fFsid", 8L, 4L),
-                            FieldSpec("fNamelen", 8L, 8L),
-                            FieldSpec("fFrsize", 8L, 8L),
-                            FieldSpec("fFlags", 8L, 8L),
-                            FieldSpec("fSpare", 32L, 8L),
+                            FieldSpec("fNamelen", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
+                            FieldSpec("fFrsize", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
+                            FieldSpec("fFlags", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
+                            FieldSpec("fSpare", ((4).toLong() * (PrimitiveLayouts.C_ULONG).strideBytes), PrimitiveLayouts.C_ULONG.alignBytes),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     Statfs(
-                        (PrimitiveLayouts.U64).readNative(addr),
-                        (PrimitiveLayouts.U64).readNative(addr + 8L),
-                        (PrimitiveLayouts.U32).readNative(addr + 16L),
-                        (PrimitiveLayouts.U32).readNative(addr + 20L),
-                        (PrimitiveLayouts.U32).readNative(addr + 24L),
-                        (PrimitiveLayouts.U32).readNative(addr + 28L),
-                        (PrimitiveLayouts.U32).readNative(addr + 32L),
-                        (FsidT.typeLayout()).readNative(addr + 36L),
-                        (PrimitiveLayouts.U64).readNative(addr + 48L),
-                        (PrimitiveLayouts.U64).readNative(addr + 56L),
-                        (PrimitiveLayouts.U64).readNative(addr + 64L),
-                        (PrimitiveArrayLayouts.uLongArray(4)).readNative(addr + 72L),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fType")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fBsize")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fBlocks")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fBfree")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fBavail")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFiles")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFfree")),
+                        (FsidT.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFsid")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fNamelen")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFrsize")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFlags")),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_ULONG, 4)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fSpare")).toMutableList(),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.U64).writeNative(addr, value.fType)
-                    (PrimitiveLayouts.U64).writeNative(addr + 8L, value.fBsize)
-                    (PrimitiveLayouts.U32).writeNative(addr + 16L, value.fBlocks)
-                    (PrimitiveLayouts.U32).writeNative(addr + 20L, value.fBfree)
-                    (PrimitiveLayouts.U32).writeNative(addr + 24L, value.fBavail)
-                    (PrimitiveLayouts.U32).writeNative(addr + 28L, value.fFiles)
-                    (PrimitiveLayouts.U32).writeNative(addr + 32L, value.fFfree)
-                    (FsidT.typeLayout()).writeNative(addr + 36L, value.fFsid)
-                    (PrimitiveLayouts.U64).writeNative(addr + 48L, value.fNamelen)
-                    (PrimitiveLayouts.U64).writeNative(addr + 56L, value.fFrsize)
-                    (PrimitiveLayouts.U64).writeNative(addr + 64L, value.fFlags)
-                    (PrimitiveArrayLayouts.uLongArray(4)).writeNative(addr + 72L, value.fSpare)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fType"), value.fType)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fBsize"), value.fBsize)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fBlocks"), value.fBlocks)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fBfree"), value.fBfree)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fBavail"), value.fBavail)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFiles"), value.fFiles)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFfree"), value.fFfree)
+                    (FsidT.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFsid"), value.fFsid)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fNamelen"), value.fNamelen)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFrsize"), value.fFrsize)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fFlags"), value.fFlags)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_ULONG, 4)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("fSpare"), value.fSpare)
                 },
             )
 
@@ -1469,12 +1471,12 @@ public open class SiginfoT(
     public var siSigno: CInt,
     public var siErrno: CInt,
     public var siCode: CInt,
-    public var pad: IntArray,
-    public var align: IntArray,
+    public var pad: MutableList<CInt>,
+    public var align: MutableList<Usize>,
 ) {
-    public open fun clone(): SiginfoT = SiginfoT(siSigno, siErrno, siCode, pad, align)
+    public open fun clone(): SiginfoT = SiginfoT(siSigno, siErrno, siCode, pad.toMutableList(), align.toMutableList())
 
-    override fun toString(): String = "SiginfoT(siSigno=$siSigno, siErrno=$siErrno, siCode=$siCode, pad=$pad, align=$align)"
+    override fun toString(): String = "siginfo_t { si_signo: $siSigno, si_errno: $siErrno, si_code: $siCode, _pad: $pad, _align: $align }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SiginfoT> =
@@ -1487,25 +1489,25 @@ public open class SiginfoT(
                             FieldSpec("siErrno", 4L, 4L),
                             FieldSpec("siCode", 4L, 4L),
                             FieldSpec("pad", 116L, 4L),
-                            FieldSpec("align", 0L, 4L),
+                            FieldSpec("align", ((0).toLong() * (PrimitiveLayouts.USIZE).strideBytes), PrimitiveLayouts.USIZE.alignBytes),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     SiginfoT(
-                        (PrimitiveLayouts.I32).readNative(addr),
-                        (PrimitiveLayouts.I32).readNative(addr + 4L),
-                        (PrimitiveLayouts.I32).readNative(addr + 8L),
-                        (PrimitiveArrayLayouts.intArray(29)).readNative(addr + 12L),
-                        (PrimitiveArrayLayouts.intArray(0)).readNative(addr + 128L),
+                        (PrimitiveLayouts.C_INT).readNative(addr),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 4L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 8L),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_INT, 29)).readNative(addr + 12L).toMutableList(),
+                        (fixedListTypeLayout(PrimitiveLayouts.USIZE, 0)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("align")).toMutableList(),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.I32).writeNative(addr, value.siSigno)
-                    (PrimitiveLayouts.I32).writeNative(addr + 4L, value.siErrno)
-                    (PrimitiveLayouts.I32).writeNative(addr + 8L, value.siCode)
-                    (PrimitiveArrayLayouts.intArray(29)).writeNative(addr + 12L, value.pad)
-                    (PrimitiveArrayLayouts.intArray(0)).writeNative(addr + 128L, value.align)
+                    (PrimitiveLayouts.C_INT).writeNative(addr, value.siSigno)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 4L, value.siErrno)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 8L, value.siCode)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_INT, 29)).writeNative(addr + 12L, value.pad)
+                    (fixedListTypeLayout(PrimitiveLayouts.USIZE, 0)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("align"), value.align)
                 },
             )
 
@@ -1519,11 +1521,11 @@ public open class ArpdRequest(
     public var dev: CUlong,
     public var stamp: CUlong,
     public var updated: CUlong,
-    public var ha: UByteArray,
+    public var ha: MutableList<CUchar>,
 ) {
-    public open fun clone(): ArpdRequest = ArpdRequest(req, ip, dev, stamp, updated, ha)
+    public open fun clone(): ArpdRequest = ArpdRequest(req, ip, dev, stamp, updated, ha.toMutableList())
 
-    override fun toString(): String = "ArpdRequest(req=$req, ip=$ip, dev=$dev, stamp=$stamp, updated=$updated, ha=$ha)"
+    override fun toString(): String = "arpd_request { req: $req, ip: $ip, dev: $dev, stamp: $stamp, updated: $updated, ha: $ha }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ArpdRequest> =
@@ -1534,30 +1536,30 @@ public open class ArpdRequest(
                         listOf(
                             FieldSpec("req", 2L, 2L),
                             FieldSpec("ip", 4L, 4L),
-                            FieldSpec("dev", 8L, 8L),
-                            FieldSpec("stamp", 8L, 8L),
-                            FieldSpec("updated", 8L, 8L),
-                            FieldSpec("ha", ((MAX_ADDR_LEN).toLong() * (PrimitiveLayouts.U8).strideBytes), 1L),
+                            FieldSpec("dev", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
+                            FieldSpec("stamp", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
+                            FieldSpec("updated", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
+                            FieldSpec("ha", ((MAX_ADDR_LEN).toLong() * (PrimitiveLayouts.C_UCHAR).strideBytes), 1L),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     ArpdRequest(
-                        (PrimitiveLayouts.U16).readNative(addr),
+                        (PrimitiveLayouts.C_USHORT).readNative(addr),
                         (PrimitiveLayouts.U32).readNative(addr + 4L),
-                        (PrimitiveLayouts.U64).readNative(addr + 8L),
-                        (PrimitiveLayouts.U64).readNative(addr + 16L),
-                        (PrimitiveLayouts.U64).readNative(addr + 24L),
-                        (PrimitiveArrayLayouts.uByteArray(MAX_ADDR_LEN)).readNative(addr + 32L),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("dev")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stamp")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("updated")),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_UCHAR, MAX_ADDR_LEN.toIndex())).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ha")).toMutableList(),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.U16).writeNative(addr, value.req)
+                    (PrimitiveLayouts.C_USHORT).writeNative(addr, value.req)
                     (PrimitiveLayouts.U32).writeNative(addr + 4L, value.ip)
-                    (PrimitiveLayouts.U64).writeNative(addr + 8L, value.dev)
-                    (PrimitiveLayouts.U64).writeNative(addr + 16L, value.stamp)
-                    (PrimitiveLayouts.U64).writeNative(addr + 24L, value.updated)
-                    (PrimitiveArrayLayouts.uByteArray(MAX_ADDR_LEN)).writeNative(addr + 32L, value.ha)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("dev"), value.dev)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stamp"), value.stamp)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("updated"), value.updated)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_UCHAR, MAX_ADDR_LEN.toIndex())).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ha"), value.ha)
                 },
             )
 
@@ -1567,7 +1569,7 @@ public open class ArpdRequest(
 
 public open class PthreadMutexT internal constructor(
     public val fieldStorage: MutPtr,
-    public val fieldLayout: TypeLayout<UByteArray> = NativeHandleTypeLayout(),
+    public val fieldLayout: TypeLayout<UByteArray> = PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_MUTEX_T.toIndex()),
 ) {
     public var size: UByteArray
         get() = fieldLayout.readNative(fieldStorage.rawAddress)
@@ -1575,24 +1577,24 @@ public open class PthreadMutexT internal constructor(
             fieldLayout.writeNative(fieldStorage.rawAddress, value)
         }
 
-    internal constructor(size: UByteArray, fieldLayout: TypeLayout<UByteArray> = NativeHandleTypeLayout()) : this(allocateNativeCell(size, AlignedTypeLayout(fieldLayout, 4L)), AlignedTypeLayout(fieldLayout, 4L))
+    internal constructor(size: UByteArray, fieldLayout: TypeLayout<UByteArray> = PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_MUTEX_T.toIndex())) : this(allocateNativeCell(size, AlignedTypeLayout(fieldLayout, 4L)), AlignedTypeLayout(fieldLayout, 4L))
 
     public fun pointerLayout(): TypeLayout<PthreadMutexT> = TransparentTypeLayout(fieldLayout, { ptr, layout -> PthreadMutexT(ptr, layout) }, { it.size })
 
     public open fun clone(): PthreadMutexT = PthreadMutexT(size, fieldLayout)
 
     public companion object {
-        public operator fun invoke(size: UByteArray, fieldLayout: TypeLayout<UByteArray> = NativeHandleTypeLayout()): PthreadMutexT = PthreadMutexT(size, fieldLayout)
+        public operator fun invoke(size: UByteArray, fieldLayout: TypeLayout<UByteArray> = PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_MUTEX_T.toIndex())): PthreadMutexT = PthreadMutexT(size, fieldLayout)
 
-        public fun fromFieldStorage(fieldStorage: MutPtr, fieldLayout: TypeLayout<UByteArray> = NativeHandleTypeLayout()): PthreadMutexT = PthreadMutexT(fieldStorage, fieldLayout)
+        public fun fromFieldStorage(fieldStorage: MutPtr, fieldLayout: TypeLayout<UByteArray> = PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_MUTEX_T.toIndex())): PthreadMutexT = PthreadMutexT(fieldStorage, fieldLayout)
 
-        public fun typeLayout(): TypeLayout<PthreadMutexT> = TransparentTypeLayout(AlignedTypeLayout(PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_MUTEX_T), 4L), { ptr, layout -> PthreadMutexT(ptr, layout) }, { it.size })
+        public fun typeLayout(): TypeLayout<PthreadMutexT> = TransparentTypeLayout(AlignedTypeLayout(PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_MUTEX_T.toIndex()), 4L), { ptr, layout -> PthreadMutexT(ptr, layout) }, { it.size })
     }
 }
 
 public open class PthreadRwlockT internal constructor(
     public val fieldStorage: MutPtr,
-    public val fieldLayout: TypeLayout<UByteArray> = NativeHandleTypeLayout(),
+    public val fieldLayout: TypeLayout<UByteArray> = PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_RWLOCK_T.toIndex()),
 ) {
     public var size: UByteArray
         get() = fieldLayout.readNative(fieldStorage.rawAddress)
@@ -1600,24 +1602,24 @@ public open class PthreadRwlockT internal constructor(
             fieldLayout.writeNative(fieldStorage.rawAddress, value)
         }
 
-    internal constructor(size: UByteArray, fieldLayout: TypeLayout<UByteArray> = NativeHandleTypeLayout()) : this(allocateNativeCell(size, AlignedTypeLayout(fieldLayout, 4L)), AlignedTypeLayout(fieldLayout, 4L))
+    internal constructor(size: UByteArray, fieldLayout: TypeLayout<UByteArray> = PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_RWLOCK_T.toIndex())) : this(allocateNativeCell(size, AlignedTypeLayout(fieldLayout, 4L)), AlignedTypeLayout(fieldLayout, 4L))
 
     public fun pointerLayout(): TypeLayout<PthreadRwlockT> = TransparentTypeLayout(fieldLayout, { ptr, layout -> PthreadRwlockT(ptr, layout) }, { it.size })
 
     public open fun clone(): PthreadRwlockT = PthreadRwlockT(size, fieldLayout)
 
     public companion object {
-        public operator fun invoke(size: UByteArray, fieldLayout: TypeLayout<UByteArray> = NativeHandleTypeLayout()): PthreadRwlockT = PthreadRwlockT(size, fieldLayout)
+        public operator fun invoke(size: UByteArray, fieldLayout: TypeLayout<UByteArray> = PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_RWLOCK_T.toIndex())): PthreadRwlockT = PthreadRwlockT(size, fieldLayout)
 
-        public fun fromFieldStorage(fieldStorage: MutPtr, fieldLayout: TypeLayout<UByteArray> = NativeHandleTypeLayout()): PthreadRwlockT = PthreadRwlockT(fieldStorage, fieldLayout)
+        public fun fromFieldStorage(fieldStorage: MutPtr, fieldLayout: TypeLayout<UByteArray> = PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_RWLOCK_T.toIndex())): PthreadRwlockT = PthreadRwlockT(fieldStorage, fieldLayout)
 
-        public fun typeLayout(): TypeLayout<PthreadRwlockT> = TransparentTypeLayout(AlignedTypeLayout(PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_RWLOCK_T), 4L), { ptr, layout -> PthreadRwlockT(ptr, layout) }, { it.size })
+        public fun typeLayout(): TypeLayout<PthreadRwlockT> = TransparentTypeLayout(AlignedTypeLayout(PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_RWLOCK_T.toIndex()), 4L), { ptr, layout -> PthreadRwlockT(ptr, layout) }, { it.size })
     }
 }
 
 public open class PthreadMutexattrT internal constructor(
     public val fieldStorage: MutPtr,
-    public val fieldLayout: TypeLayout<UByteArray> = NativeHandleTypeLayout(),
+    public val fieldLayout: TypeLayout<UByteArray> = PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_MUTEXATTR_T.toIndex()),
 ) {
     public var size: UByteArray
         get() = fieldLayout.readNative(fieldStorage.rawAddress)
@@ -1625,24 +1627,24 @@ public open class PthreadMutexattrT internal constructor(
             fieldLayout.writeNative(fieldStorage.rawAddress, value)
         }
 
-    internal constructor(size: UByteArray, fieldLayout: TypeLayout<UByteArray> = NativeHandleTypeLayout()) : this(allocateNativeCell(size, AlignedTypeLayout(fieldLayout, 4L)), AlignedTypeLayout(fieldLayout, 4L))
+    internal constructor(size: UByteArray, fieldLayout: TypeLayout<UByteArray> = PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_MUTEXATTR_T.toIndex())) : this(allocateNativeCell(size, AlignedTypeLayout(fieldLayout, 4L)), AlignedTypeLayout(fieldLayout, 4L))
 
     public fun pointerLayout(): TypeLayout<PthreadMutexattrT> = TransparentTypeLayout(fieldLayout, { ptr, layout -> PthreadMutexattrT(ptr, layout) }, { it.size })
 
     public open fun clone(): PthreadMutexattrT = PthreadMutexattrT(size, fieldLayout)
 
     public companion object {
-        public operator fun invoke(size: UByteArray, fieldLayout: TypeLayout<UByteArray> = NativeHandleTypeLayout()): PthreadMutexattrT = PthreadMutexattrT(size, fieldLayout)
+        public operator fun invoke(size: UByteArray, fieldLayout: TypeLayout<UByteArray> = PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_MUTEXATTR_T.toIndex())): PthreadMutexattrT = PthreadMutexattrT(size, fieldLayout)
 
-        public fun fromFieldStorage(fieldStorage: MutPtr, fieldLayout: TypeLayout<UByteArray> = NativeHandleTypeLayout()): PthreadMutexattrT = PthreadMutexattrT(fieldStorage, fieldLayout)
+        public fun fromFieldStorage(fieldStorage: MutPtr, fieldLayout: TypeLayout<UByteArray> = PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_MUTEXATTR_T.toIndex())): PthreadMutexattrT = PthreadMutexattrT(fieldStorage, fieldLayout)
 
-        public fun typeLayout(): TypeLayout<PthreadMutexattrT> = TransparentTypeLayout(AlignedTypeLayout(PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_MUTEXATTR_T), 4L), { ptr, layout -> PthreadMutexattrT(ptr, layout) }, { it.size })
+        public fun typeLayout(): TypeLayout<PthreadMutexattrT> = TransparentTypeLayout(AlignedTypeLayout(PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_MUTEXATTR_T.toIndex()), 4L), { ptr, layout -> PthreadMutexattrT(ptr, layout) }, { it.size })
     }
 }
 
 public open class PthreadRwlockattrT internal constructor(
     public val fieldStorage: MutPtr,
-    public val fieldLayout: TypeLayout<UByteArray> = NativeHandleTypeLayout(),
+    public val fieldLayout: TypeLayout<UByteArray> = PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_RWLOCKATTR_T.toIndex()),
 ) {
     public var size: UByteArray
         get() = fieldLayout.readNative(fieldStorage.rawAddress)
@@ -1650,24 +1652,24 @@ public open class PthreadRwlockattrT internal constructor(
             fieldLayout.writeNative(fieldStorage.rawAddress, value)
         }
 
-    internal constructor(size: UByteArray, fieldLayout: TypeLayout<UByteArray> = NativeHandleTypeLayout()) : this(allocateNativeCell(size, AlignedTypeLayout(fieldLayout, 4L)), AlignedTypeLayout(fieldLayout, 4L))
+    internal constructor(size: UByteArray, fieldLayout: TypeLayout<UByteArray> = PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_RWLOCKATTR_T.toIndex())) : this(allocateNativeCell(size, AlignedTypeLayout(fieldLayout, 4L)), AlignedTypeLayout(fieldLayout, 4L))
 
     public fun pointerLayout(): TypeLayout<PthreadRwlockattrT> = TransparentTypeLayout(fieldLayout, { ptr, layout -> PthreadRwlockattrT(ptr, layout) }, { it.size })
 
     public open fun clone(): PthreadRwlockattrT = PthreadRwlockattrT(size, fieldLayout)
 
     public companion object {
-        public operator fun invoke(size: UByteArray, fieldLayout: TypeLayout<UByteArray> = NativeHandleTypeLayout()): PthreadRwlockattrT = PthreadRwlockattrT(size, fieldLayout)
+        public operator fun invoke(size: UByteArray, fieldLayout: TypeLayout<UByteArray> = PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_RWLOCKATTR_T.toIndex())): PthreadRwlockattrT = PthreadRwlockattrT(size, fieldLayout)
 
-        public fun fromFieldStorage(fieldStorage: MutPtr, fieldLayout: TypeLayout<UByteArray> = NativeHandleTypeLayout()): PthreadRwlockattrT = PthreadRwlockattrT(fieldStorage, fieldLayout)
+        public fun fromFieldStorage(fieldStorage: MutPtr, fieldLayout: TypeLayout<UByteArray> = PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_RWLOCKATTR_T.toIndex())): PthreadRwlockattrT = PthreadRwlockattrT(fieldStorage, fieldLayout)
 
-        public fun typeLayout(): TypeLayout<PthreadRwlockattrT> = TransparentTypeLayout(AlignedTypeLayout(PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_RWLOCKATTR_T), 4L), { ptr, layout -> PthreadRwlockattrT(ptr, layout) }, { it.size })
+        public fun typeLayout(): TypeLayout<PthreadRwlockattrT> = TransparentTypeLayout(AlignedTypeLayout(PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_RWLOCKATTR_T.toIndex()), 4L), { ptr, layout -> PthreadRwlockattrT(ptr, layout) }, { it.size })
     }
 }
 
 public open class PthreadCondattrT internal constructor(
     public val fieldStorage: MutPtr,
-    public val fieldLayout: TypeLayout<UByteArray> = NativeHandleTypeLayout(),
+    public val fieldLayout: TypeLayout<UByteArray> = PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_CONDATTR_T.toIndex()),
 ) {
     public var size: UByteArray
         get() = fieldLayout.readNative(fieldStorage.rawAddress)
@@ -1675,18 +1677,18 @@ public open class PthreadCondattrT internal constructor(
             fieldLayout.writeNative(fieldStorage.rawAddress, value)
         }
 
-    internal constructor(size: UByteArray, fieldLayout: TypeLayout<UByteArray> = NativeHandleTypeLayout()) : this(allocateNativeCell(size, AlignedTypeLayout(fieldLayout, 4L)), AlignedTypeLayout(fieldLayout, 4L))
+    internal constructor(size: UByteArray, fieldLayout: TypeLayout<UByteArray> = PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_CONDATTR_T.toIndex())) : this(allocateNativeCell(size, AlignedTypeLayout(fieldLayout, 4L)), AlignedTypeLayout(fieldLayout, 4L))
 
     public fun pointerLayout(): TypeLayout<PthreadCondattrT> = TransparentTypeLayout(fieldLayout, { ptr, layout -> PthreadCondattrT(ptr, layout) }, { it.size })
 
     public open fun clone(): PthreadCondattrT = PthreadCondattrT(size, fieldLayout)
 
     public companion object {
-        public operator fun invoke(size: UByteArray, fieldLayout: TypeLayout<UByteArray> = NativeHandleTypeLayout()): PthreadCondattrT = PthreadCondattrT(size, fieldLayout)
+        public operator fun invoke(size: UByteArray, fieldLayout: TypeLayout<UByteArray> = PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_CONDATTR_T.toIndex())): PthreadCondattrT = PthreadCondattrT(size, fieldLayout)
 
-        public fun fromFieldStorage(fieldStorage: MutPtr, fieldLayout: TypeLayout<UByteArray> = NativeHandleTypeLayout()): PthreadCondattrT = PthreadCondattrT(fieldStorage, fieldLayout)
+        public fun fromFieldStorage(fieldStorage: MutPtr, fieldLayout: TypeLayout<UByteArray> = PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_CONDATTR_T.toIndex())): PthreadCondattrT = PthreadCondattrT(fieldStorage, fieldLayout)
 
-        public fun typeLayout(): TypeLayout<PthreadCondattrT> = TransparentTypeLayout(AlignedTypeLayout(PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_CONDATTR_T), 4L), { ptr, layout -> PthreadCondattrT(ptr, layout) }, { it.size })
+        public fun typeLayout(): TypeLayout<PthreadCondattrT> = TransparentTypeLayout(AlignedTypeLayout(PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_CONDATTR_T.toIndex()), 4L), { ptr, layout -> PthreadCondattrT(ptr, layout) }, { it.size })
     }
 }
 
@@ -1695,11 +1697,11 @@ public open class Dirent(
     public var dOff: OffT,
     public var dReclen: CUshort,
     public var dType: CUchar,
-    public var dName: UByteArray,
+    public var dName: MutableList<CChar>,
 ) {
-    public open fun clone(): Dirent = Dirent(dIno, dOff, dReclen, dType, dName)
+    public open fun clone(): Dirent = Dirent(dIno, dOff, dReclen, dType, dName.toMutableList())
 
-    override fun toString(): String = "Dirent(dIno=$dIno, dOff=$dOff, dReclen=$dReclen, dType=$dType, dName=$dName)"
+    override fun toString(): String = "dirent { d_ino: $dIno, d_off: $dOff, d_reclen: $dReclen, d_type: $dType, d_name: $dName }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Dirent> =
@@ -1720,17 +1722,17 @@ public open class Dirent(
                     Dirent(
                         (PrimitiveLayouts.U64).readNative(addr),
                         (PrimitiveLayouts.I64).readNative(addr + 8L),
-                        (PrimitiveLayouts.U16).readNative(addr + 16L),
-                        (PrimitiveLayouts.U8).readNative(addr + 18L),
-                        (PrimitiveArrayLayouts.uByteArray(256)).readNative(addr + 19L),
+                        (PrimitiveLayouts.C_USHORT).readNative(addr + 16L),
+                        (PrimitiveLayouts.C_UCHAR).readNative(addr + 18L),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 256)).readNative(addr + 19L).toMutableList(),
                     )
                 },
                 { addr, value ->
                     (PrimitiveLayouts.U64).writeNative(addr, value.dIno)
                     (PrimitiveLayouts.I64).writeNative(addr + 8L, value.dOff)
-                    (PrimitiveLayouts.U16).writeNative(addr + 16L, value.dReclen)
-                    (PrimitiveLayouts.U8).writeNative(addr + 18L, value.dType)
-                    (PrimitiveArrayLayouts.uByteArray(256)).writeNative(addr + 19L, value.dName)
+                    (PrimitiveLayouts.C_USHORT).writeNative(addr + 16L, value.dReclen)
+                    (PrimitiveLayouts.C_UCHAR).writeNative(addr + 18L, value.dType)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 256)).writeNative(addr + 19L, value.dName)
                 },
             )
 
@@ -1740,7 +1742,7 @@ public open class Dirent(
 
 public open class Sysinfo(
     public var uptime: CUlong,
-    public var loads: ULongArray,
+    public var loads: MutableList<CUlong>,
     public var totalram: CUlong,
     public var freeram: CUlong,
     public var sharedram: CUlong,
@@ -1752,11 +1754,11 @@ public open class Sysinfo(
     public var totalhigh: CUlong,
     public var freehigh: CUlong,
     public var memUnit: CUint,
-    public var reserved: UByteArray,
+    public var reserved: MutableList<CChar>,
 ) {
-    public open fun clone(): Sysinfo = Sysinfo(uptime, loads, totalram, freeram, sharedram, bufferram, totalswap, freeswap, procs, pad, totalhigh, freehigh, memUnit, reserved)
+    public open fun clone(): Sysinfo = Sysinfo(uptime, loads.toMutableList(), totalram, freeram, sharedram, bufferram, totalswap, freeswap, procs, pad, totalhigh, freehigh, memUnit, reserved.toMutableList())
 
-    override fun toString(): String = "Sysinfo(uptime=$uptime, loads=$loads, totalram=$totalram, freeram=$freeram, sharedram=$sharedram, bufferram=$bufferram, totalswap=$totalswap, freeswap=$freeswap, procs=$procs, pad=$pad, totalhigh=$totalhigh, freehigh=$freehigh, memUnit=$memUnit, reserved=$reserved)"
+    override fun toString(): String = "sysinfo { uptime: $uptime, loads: $loads, totalram: $totalram, freeram: $freeram, sharedram: $sharedram, bufferram: $bufferram, totalswap: $totalswap, freeswap: $freeswap, procs: $procs, pad: $pad, totalhigh: $totalhigh, freehigh: $freehigh, mem_unit: $memUnit, __reserved: $reserved }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Sysinfo> =
@@ -1765,18 +1767,18 @@ public open class Sysinfo(
                     name = "Sysinfo",
                     fields =
                         listOf(
-                            FieldSpec("uptime", 8L, 8L),
-                            FieldSpec("loads", 24L, 8L),
-                            FieldSpec("totalram", 8L, 8L),
-                            FieldSpec("freeram", 8L, 8L),
-                            FieldSpec("sharedram", 8L, 8L),
-                            FieldSpec("bufferram", 8L, 8L),
-                            FieldSpec("totalswap", 8L, 8L),
-                            FieldSpec("freeswap", 8L, 8L),
+                            FieldSpec("uptime", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
+                            FieldSpec("loads", ((3).toLong() * (PrimitiveLayouts.C_ULONG).strideBytes), PrimitiveLayouts.C_ULONG.alignBytes),
+                            FieldSpec("totalram", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
+                            FieldSpec("freeram", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
+                            FieldSpec("sharedram", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
+                            FieldSpec("bufferram", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
+                            FieldSpec("totalswap", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
+                            FieldSpec("freeswap", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
                             FieldSpec("procs", 2L, 2L),
                             FieldSpec("pad", 2L, 2L),
-                            FieldSpec("totalhigh", 8L, 8L),
-                            FieldSpec("freehigh", 8L, 8L),
+                            FieldSpec("totalhigh", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
+                            FieldSpec("freehigh", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
                             FieldSpec("memUnit", 4L, 4L),
                             FieldSpec("reserved", 256L, 1L),
                         ),
@@ -1784,37 +1786,37 @@ public open class Sysinfo(
                 ),
                 { addr ->
                     Sysinfo(
-                        (PrimitiveLayouts.U64).readNative(addr),
-                        (PrimitiveArrayLayouts.uLongArray(3)).readNative(addr + 8L),
-                        (PrimitiveLayouts.U64).readNative(addr + 32L),
-                        (PrimitiveLayouts.U64).readNative(addr + 40L),
-                        (PrimitiveLayouts.U64).readNative(addr + 48L),
-                        (PrimitiveLayouts.U64).readNative(addr + 56L),
-                        (PrimitiveLayouts.U64).readNative(addr + 64L),
-                        (PrimitiveLayouts.U64).readNative(addr + 72L),
-                        (PrimitiveLayouts.U16).readNative(addr + 80L),
-                        (PrimitiveLayouts.U16).readNative(addr + 82L),
-                        (PrimitiveLayouts.U64).readNative(addr + 88L),
-                        (PrimitiveLayouts.U64).readNative(addr + 96L),
-                        (PrimitiveLayouts.U32).readNative(addr + 104L),
-                        (PrimitiveArrayLayouts.uByteArray(256)).readNative(addr + 108L),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("uptime")),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_ULONG, 3)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("loads")).toMutableList(),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("totalram")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("freeram")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("sharedram")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("bufferram")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("totalswap")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("freeswap")),
+                        (PrimitiveLayouts.C_USHORT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("procs")),
+                        (PrimitiveLayouts.C_USHORT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pad")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("totalhigh")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("freehigh")),
+                        (PrimitiveLayouts.C_UINT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("memUnit")),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 256)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("reserved")).toMutableList(),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.U64).writeNative(addr, value.uptime)
-                    (PrimitiveArrayLayouts.uLongArray(3)).writeNative(addr + 8L, value.loads)
-                    (PrimitiveLayouts.U64).writeNative(addr + 32L, value.totalram)
-                    (PrimitiveLayouts.U64).writeNative(addr + 40L, value.freeram)
-                    (PrimitiveLayouts.U64).writeNative(addr + 48L, value.sharedram)
-                    (PrimitiveLayouts.U64).writeNative(addr + 56L, value.bufferram)
-                    (PrimitiveLayouts.U64).writeNative(addr + 64L, value.totalswap)
-                    (PrimitiveLayouts.U64).writeNative(addr + 72L, value.freeswap)
-                    (PrimitiveLayouts.U16).writeNative(addr + 80L, value.procs)
-                    (PrimitiveLayouts.U16).writeNative(addr + 82L, value.pad)
-                    (PrimitiveLayouts.U64).writeNative(addr + 88L, value.totalhigh)
-                    (PrimitiveLayouts.U64).writeNative(addr + 96L, value.freehigh)
-                    (PrimitiveLayouts.U32).writeNative(addr + 104L, value.memUnit)
-                    (PrimitiveArrayLayouts.uByteArray(256)).writeNative(addr + 108L, value.reserved)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("uptime"), value.uptime)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_ULONG, 3)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("loads"), value.loads)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("totalram"), value.totalram)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("freeram"), value.freeram)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("sharedram"), value.sharedram)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("bufferram"), value.bufferram)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("totalswap"), value.totalswap)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("freeswap"), value.freeswap)
+                    (PrimitiveLayouts.C_USHORT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("procs"), value.procs)
+                    (PrimitiveLayouts.C_USHORT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pad"), value.pad)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("totalhigh"), value.totalhigh)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("freehigh"), value.freehigh)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("memUnit"), value.memUnit)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 256)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("reserved"), value.reserved)
                 },
             )
 
@@ -1827,11 +1829,11 @@ public open class MqAttr(
     public var mqMaxmsg: CLong,
     public var mqMsgsize: CLong,
     public var mqCurmsgs: CLong,
-    public var pad: LongArray,
+    public var pad: MutableList<CLong>,
 ) {
-    public open fun clone(): MqAttr = MqAttr(mqFlags, mqMaxmsg, mqMsgsize, mqCurmsgs, pad)
+    public open fun clone(): MqAttr = MqAttr(mqFlags, mqMaxmsg, mqMsgsize, mqCurmsgs, pad.toMutableList())
 
-    override fun toString(): String = "MqAttr(mqFlags=$mqFlags, mqMaxmsg=$mqMaxmsg, mqMsgsize=$mqMsgsize, mqCurmsgs=$mqCurmsgs, pad=$pad)"
+    override fun toString(): String = "mq_attr { mq_flags: $mqFlags, mq_maxmsg: $mqMaxmsg, mq_msgsize: $mqMsgsize, mq_curmsgs: $mqCurmsgs, pad: $pad }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<MqAttr> =
@@ -1840,29 +1842,29 @@ public open class MqAttr(
                     name = "MqAttr",
                     fields =
                         listOf(
-                            FieldSpec("mqFlags", 8L, 8L),
-                            FieldSpec("mqMaxmsg", 8L, 8L),
-                            FieldSpec("mqMsgsize", 8L, 8L),
-                            FieldSpec("mqCurmsgs", 8L, 8L),
-                            FieldSpec("pad", 32L, 8L),
+                            FieldSpec("mqFlags", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("mqMaxmsg", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("mqMsgsize", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("mqCurmsgs", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("pad", ((4).toLong() * (PrimitiveLayouts.C_LONG).strideBytes), PrimitiveLayouts.C_LONG.alignBytes),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     MqAttr(
-                        (PrimitiveLayouts.I64).readNative(addr),
-                        (PrimitiveLayouts.I64).readNative(addr + 8L),
-                        (PrimitiveLayouts.I64).readNative(addr + 16L),
-                        (PrimitiveLayouts.I64).readNative(addr + 24L),
-                        (PrimitiveArrayLayouts.longArray(4)).readNative(addr + 32L),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("mqFlags")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("mqMaxmsg")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("mqMsgsize")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("mqCurmsgs")),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_LONG, 4)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pad")).toMutableList(),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.I64).writeNative(addr, value.mqFlags)
-                    (PrimitiveLayouts.I64).writeNative(addr + 8L, value.mqMaxmsg)
-                    (PrimitiveLayouts.I64).writeNative(addr + 16L, value.mqMsgsize)
-                    (PrimitiveLayouts.I64).writeNative(addr + 24L, value.mqCurmsgs)
-                    (PrimitiveArrayLayouts.longArray(4)).writeNative(addr + 32L, value.pad)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("mqFlags"), value.mqFlags)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("mqMaxmsg"), value.mqMaxmsg)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("mqMsgsize"), value.mqMsgsize)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("mqCurmsgs"), value.mqCurmsgs)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_LONG, 4)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("pad"), value.pad)
                 },
             )
 
@@ -1873,9 +1875,9 @@ public open class MqAttr(
 public open class PthreadCondT(
     public var size: UByteArray,
 ) {
-    public open fun clone(): PthreadCondT = PthreadCondT(size)
+    public open fun clone(): PthreadCondT = PthreadCondT(size.copyOf())
 
-    override fun toString(): String = "PthreadCondT(size=$size)"
+    override fun toString(): String = "pthread_cond_t { size: ${size.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<PthreadCondT> =
@@ -1890,11 +1892,11 @@ public open class PthreadCondT(
                 ),
                 { addr ->
                     PthreadCondT(
-                        (PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_COND_T)).readNative(addr),
+                        (PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_COND_T.toIndex())).readNative(addr),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_COND_T)).writeNative(addr, value.size)
+                    (PrimitiveArrayLayouts.uByteArray(SIZEOF_PTHREAD_COND_T.toIndex())).writeNative(addr, value.size)
                 },
             )
 
@@ -1904,7 +1906,7 @@ public open class PthreadCondT(
 
 public open class MaxAlignT internal constructor(
     public val fieldStorage: MutPtr,
-    public val fieldLayout: TypeLayout<DoubleArray> = NativeHandleTypeLayout(),
+    public val fieldLayout: TypeLayout<DoubleArray> = PrimitiveArrayLayouts.doubleArray(3),
 ) {
     public var priv: DoubleArray
         get() = fieldLayout.readNative(fieldStorage.rawAddress)
@@ -1912,16 +1914,16 @@ public open class MaxAlignT internal constructor(
             fieldLayout.writeNative(fieldStorage.rawAddress, value)
         }
 
-    internal constructor(priv: DoubleArray, fieldLayout: TypeLayout<DoubleArray> = NativeHandleTypeLayout()) : this(allocateNativeCell(priv, AlignedTypeLayout(fieldLayout, 8L)), AlignedTypeLayout(fieldLayout, 8L))
+    internal constructor(priv: DoubleArray, fieldLayout: TypeLayout<DoubleArray> = PrimitiveArrayLayouts.doubleArray(3)) : this(allocateNativeCell(priv, AlignedTypeLayout(fieldLayout, 8L)), AlignedTypeLayout(fieldLayout, 8L))
 
     public fun pointerLayout(): TypeLayout<MaxAlignT> = TransparentTypeLayout(fieldLayout, { ptr, layout -> MaxAlignT(ptr, layout) }, { it.priv })
 
     public open fun clone(): MaxAlignT = MaxAlignT(priv, fieldLayout)
 
     public companion object {
-        public operator fun invoke(priv: DoubleArray, fieldLayout: TypeLayout<DoubleArray> = NativeHandleTypeLayout()): MaxAlignT = MaxAlignT(priv, fieldLayout)
+        public operator fun invoke(priv: DoubleArray, fieldLayout: TypeLayout<DoubleArray> = PrimitiveArrayLayouts.doubleArray(3)): MaxAlignT = MaxAlignT(priv, fieldLayout)
 
-        public fun fromFieldStorage(fieldStorage: MutPtr, fieldLayout: TypeLayout<DoubleArray> = NativeHandleTypeLayout()): MaxAlignT = MaxAlignT(fieldStorage, fieldLayout)
+        public fun fromFieldStorage(fieldStorage: MutPtr, fieldLayout: TypeLayout<DoubleArray> = PrimitiveArrayLayouts.doubleArray(3)): MaxAlignT = MaxAlignT(fieldStorage, fieldLayout)
 
         public fun typeLayout(): TypeLayout<MaxAlignT> = TransparentTypeLayout(AlignedTypeLayout(PrimitiveArrayLayouts.doubleArray(3), 8L), { ptr, layout -> MaxAlignT(ptr, layout) }, { it.priv })
     }

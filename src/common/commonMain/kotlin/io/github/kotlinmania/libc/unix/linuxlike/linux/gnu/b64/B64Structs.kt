@@ -3,6 +3,7 @@
 package io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64
 
 import io.github.kotlinmania.libc.*
+import io.github.kotlinmania.libc.CChar
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CLong
 import io.github.kotlinmania.libc.CUint
@@ -16,13 +17,14 @@ import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.ReprKind
 import io.github.kotlinmania.rustlang.core.mem.StructLayout
 import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
+import io.github.kotlinmania.rustlang.core.mem.fixedListTypeLayout
 
 public open class SigsetT(
     public var value: ULongArray,
 ) {
-    public open fun clone(): SigsetT = SigsetT(value)
+    public open fun clone(): SigsetT = SigsetT(value.copyOf())
 
-    override fun toString(): String = "SigsetT(value=$value)"
+    override fun toString(): String = "sigset_t { __val: ${value.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SigsetT> =
@@ -63,11 +65,11 @@ public open class Sysinfo(
     public var totalhigh: ULong,
     public var freehigh: ULong,
     public var memUnit: CUint,
-    public var f: UByteArray,
+    public var f: MutableList<CChar>,
 ) {
-    public open fun clone(): Sysinfo = Sysinfo(uptime, loads, totalram, freeram, sharedram, bufferram, totalswap, freeswap, procs, pad, totalhigh, freehigh, memUnit, f)
+    public open fun clone(): Sysinfo = Sysinfo(uptime, loads.copyOf(), totalram, freeram, sharedram, bufferram, totalswap, freeswap, procs, pad, totalhigh, freehigh, memUnit, f.toMutableList())
 
-    override fun toString(): String = "Sysinfo(uptime=$uptime, loads=$loads, totalram=$totalram, freeram=$freeram, sharedram=$sharedram, bufferram=$bufferram, totalswap=$totalswap, freeswap=$freeswap, procs=$procs, pad=$pad, totalhigh=$totalhigh, freehigh=$freehigh, memUnit=$memUnit, f=$f)"
+    override fun toString(): String = "sysinfo { uptime: $uptime, loads: ${loads.asList()}, totalram: $totalram, freeram: $freeram, sharedram: $sharedram, bufferram: $bufferram, totalswap: $totalswap, freeswap: $freeswap, procs: $procs, pad: $pad, totalhigh: $totalhigh, freehigh: $freehigh, mem_unit: $memUnit, _f: $f }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Sysinfo> =
@@ -103,12 +105,12 @@ public open class Sysinfo(
                         (PrimitiveLayouts.U64).readNative(addr + 56L),
                         (PrimitiveLayouts.U64).readNative(addr + 64L),
                         (PrimitiveLayouts.U64).readNative(addr + 72L),
-                        (PrimitiveLayouts.U16).readNative(addr + 80L),
-                        (PrimitiveLayouts.U16).readNative(addr + 82L),
+                        (PrimitiveLayouts.C_USHORT).readNative(addr + 80L),
+                        (PrimitiveLayouts.C_USHORT).readNative(addr + 82L),
                         (PrimitiveLayouts.U64).readNative(addr + 88L),
                         (PrimitiveLayouts.U64).readNative(addr + 96L),
-                        (PrimitiveLayouts.U32).readNative(addr + 104L),
-                        (PrimitiveArrayLayouts.uByteArray(0)).readNative(addr + 108L),
+                        (PrimitiveLayouts.C_UINT).readNative(addr + 104L),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 0)).readNative(addr + 108L).toMutableList(),
                     )
                 },
                 { addr, value ->
@@ -120,12 +122,12 @@ public open class Sysinfo(
                     (PrimitiveLayouts.U64).writeNative(addr + 56L, value.bufferram)
                     (PrimitiveLayouts.U64).writeNative(addr + 64L, value.totalswap)
                     (PrimitiveLayouts.U64).writeNative(addr + 72L, value.freeswap)
-                    (PrimitiveLayouts.U16).writeNative(addr + 80L, value.procs)
-                    (PrimitiveLayouts.U16).writeNative(addr + 82L, value.pad)
+                    (PrimitiveLayouts.C_USHORT).writeNative(addr + 80L, value.procs)
+                    (PrimitiveLayouts.C_USHORT).writeNative(addr + 82L, value.pad)
                     (PrimitiveLayouts.U64).writeNative(addr + 88L, value.totalhigh)
                     (PrimitiveLayouts.U64).writeNative(addr + 96L, value.freehigh)
-                    (PrimitiveLayouts.U32).writeNative(addr + 104L, value.memUnit)
-                    (PrimitiveArrayLayouts.uByteArray(0)).writeNative(addr + 108L, value.f)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr + 104L, value.memUnit)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 0)).writeNative(addr + 108L, value.f)
                 },
             )
 
@@ -146,9 +148,9 @@ public open class MsqidDs(
     public var glibcReserved4: ULong,
     public var glibcReserved5: ULong,
 ) {
-    public open fun clone(): MsqidDs = MsqidDs(msgPerm, msgStime, msgRtime, msgCtime, msgCbytes, msgQnum, msgQbytes, msgLspid, msgLrpid, glibcReserved4, glibcReserved5)
+    public open fun clone(): MsqidDs = MsqidDs(msgPerm.clone(), msgStime, msgRtime, msgCtime, msgCbytes, msgQnum, msgQbytes, msgLspid, msgLrpid, glibcReserved4, glibcReserved5)
 
-    override fun toString(): String = "MsqidDs(msgPerm=$msgPerm, msgStime=$msgStime, msgRtime=$msgRtime, msgCtime=$msgCtime, msgCbytes=$msgCbytes, msgQnum=$msgQnum, msgQbytes=$msgQbytes, msgLspid=$msgLspid, msgLrpid=$msgLrpid, glibcReserved4=$glibcReserved4, glibcReserved5=$glibcReserved5)"
+    override fun toString(): String = "msqid_ds { msg_perm: $msgPerm, msg_stime: $msgStime, msg_rtime: $msgRtime, msg_ctime: $msgCtime, __msg_cbytes: $msgCbytes, msg_qnum: $msgQnum, msg_qbytes: $msgQbytes, msg_lspid: $msgLspid, msg_lrpid: $msgLrpid, __glibc_reserved4: $glibcReserved4, __glibc_reserved5: $glibcReserved5 }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<MsqidDs> =
@@ -215,9 +217,9 @@ public open class SemidDs(
     public var glibcReserved3: SyscallUlongT,
     public var glibcReserved4: SyscallUlongT,
 ) {
-    public open fun clone(): SemidDs = SemidDs(semPerm, semOtime, reserved, semCtime, reserved2, semNsems, glibcReserved3, glibcReserved4)
+    public open fun clone(): SemidDs = SemidDs(semPerm.clone(), semOtime, reserved, semCtime, reserved2, semNsems, glibcReserved3, glibcReserved4)
 
-    override fun toString(): String = "SemidDs(semPerm=$semPerm, semOtime=$semOtime, reserved=$reserved, semCtime=$semCtime, reserved2=$reserved2, semNsems=$semNsems, glibcReserved3=$glibcReserved3, glibcReserved4=$glibcReserved4)"
+    override fun toString(): String = "semid_ds { sem_perm: $semPerm, sem_otime: $semOtime, __reserved: $reserved, sem_ctime: $semCtime, __reserved2: $reserved2, sem_nsems: $semNsems, __glibc_reserved3: $glibcReserved3, __glibc_reserved4: $glibcReserved4 }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SemidDs> =
@@ -228,12 +230,12 @@ public open class SemidDs(
                         listOf(
                             FieldSpec("semPerm", IpcPerm.typeLayout().sizeBytes, IpcPerm.typeLayout().alignBytes),
                             FieldSpec("semOtime", 8L, 8L),
-                            FieldSpec("reserved", 8L, 8L),
+                            FieldSpec("reserved", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
                             FieldSpec("semCtime", 8L, 8L),
-                            FieldSpec("reserved2", 8L, 8L),
-                            FieldSpec("semNsems", 8L, 8L),
-                            FieldSpec("glibcReserved3", 8L, 8L),
-                            FieldSpec("glibcReserved4", 8L, 8L),
+                            FieldSpec("reserved2", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
+                            FieldSpec("semNsems", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
+                            FieldSpec("glibcReserved3", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
+                            FieldSpec("glibcReserved4", PrimitiveLayouts.C_ULONG.sizeBytes, PrimitiveLayouts.C_ULONG.alignBytes),
                         ),
                     repr = ReprKind.C,
                 ),
@@ -241,23 +243,23 @@ public open class SemidDs(
                     SemidDs(
                         (IpcPerm.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("semPerm")),
                         (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("semOtime")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("reserved")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("reserved")),
                         (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("semCtime")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("reserved2")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("semNsems")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("glibcReserved3")),
-                        (PrimitiveLayouts.U64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("glibcReserved4")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("reserved2")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("semNsems")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("glibcReserved3")),
+                        (PrimitiveLayouts.C_ULONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("glibcReserved4")),
                     )
                 },
                 { addr, value ->
                     (IpcPerm.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("semPerm"), value.semPerm)
                     (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("semOtime"), value.semOtime)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("reserved"), value.reserved)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("reserved"), value.reserved)
                     (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("semCtime"), value.semCtime)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("reserved2"), value.reserved2)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("semNsems"), value.semNsems)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("glibcReserved3"), value.glibcReserved3)
-                    (PrimitiveLayouts.U64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("glibcReserved4"), value.glibcReserved4)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("reserved2"), value.reserved2)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("semNsems"), value.semNsems)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("glibcReserved3"), value.glibcReserved3)
+                    (PrimitiveLayouts.C_ULONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("glibcReserved4"), value.glibcReserved4)
                 },
             )
 
@@ -298,9 +300,9 @@ public open class Timex(
     public var unused10: Int,
     public var unused11: Int,
 ) {
-    public open fun clone(): Timex = Timex(modes, offset, freq, maxerror, esterror, status, constant, precision, tolerance, time, tick, ppsfreq, jitter, shift, stabil, jitcnt, calcnt, errcnt, stbcnt, tai, unused1, unused2, unused3, unused4, unused5, unused6, unused7, unused8, unused9, unused10, unused11)
+    public open fun clone(): Timex = Timex(modes, offset, freq, maxerror, esterror, status, constant, precision, tolerance, time.clone(), tick, ppsfreq, jitter, shift, stabil, jitcnt, calcnt, errcnt, stbcnt, tai, unused1, unused2, unused3, unused4, unused5, unused6, unused7, unused8, unused9, unused10, unused11)
 
-    override fun toString(): String = "Timex(modes=$modes, offset=$offset, freq=$freq, maxerror=$maxerror, esterror=$esterror, status=$status, constant=$constant, precision=$precision, tolerance=$tolerance, time=$time, tick=$tick, ppsfreq=$ppsfreq, jitter=$jitter, shift=$shift, stabil=$stabil, jitcnt=$jitcnt, calcnt=$calcnt, errcnt=$errcnt, stbcnt=$stbcnt, tai=$tai, unused1=$unused1, unused2=$unused2, unused3=$unused3, unused4=$unused4, unused5=$unused5, unused6=$unused6, unused7=$unused7, unused8=$unused8, unused9=$unused9, unused10=$unused10, unused11=$unused11)"
+    override fun toString(): String = "timex { modes: $modes, offset: $offset, freq: $freq, maxerror: $maxerror, esterror: $esterror, status: $status, constant: $constant, precision: $precision, tolerance: $tolerance, time: $time, tick: $tick, ppsfreq: $ppsfreq, jitter: $jitter, shift: $shift, stabil: $stabil, jitcnt: $jitcnt, calcnt: $calcnt, errcnt: $errcnt, stbcnt: $stbcnt, tai: $tai, __unused1: $unused1, __unused2: $unused2, __unused3: $unused3, __unused4: $unused4, __unused5: $unused5, __unused6: $unused6, __unused7: $unused7, __unused8: $unused8, __unused9: $unused9, __unused10: $unused10, __unused11: $unused11 }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Timex> =
@@ -310,24 +312,24 @@ public open class Timex(
                     fields =
                         listOf(
                             FieldSpec("modes", 4L, 4L),
-                            FieldSpec("offset", 8L, 8L),
-                            FieldSpec("freq", 8L, 8L),
-                            FieldSpec("maxerror", 8L, 8L),
-                            FieldSpec("esterror", 8L, 8L),
+                            FieldSpec("offset", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("freq", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("maxerror", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("esterror", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
                             FieldSpec("status", 4L, 4L),
-                            FieldSpec("constant", 8L, 8L),
-                            FieldSpec("precision", 8L, 8L),
-                            FieldSpec("tolerance", 8L, 8L),
+                            FieldSpec("constant", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("precision", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("tolerance", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
                             FieldSpec("time", Timeval.typeLayout().sizeBytes, Timeval.typeLayout().alignBytes),
-                            FieldSpec("tick", 8L, 8L),
-                            FieldSpec("ppsfreq", 8L, 8L),
-                            FieldSpec("jitter", 8L, 8L),
+                            FieldSpec("tick", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("ppsfreq", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("jitter", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
                             FieldSpec("shift", 4L, 4L),
-                            FieldSpec("stabil", 8L, 8L),
-                            FieldSpec("jitcnt", 8L, 8L),
-                            FieldSpec("calcnt", 8L, 8L),
-                            FieldSpec("errcnt", 8L, 8L),
-                            FieldSpec("stbcnt", 8L, 8L),
+                            FieldSpec("stabil", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("jitcnt", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("calcnt", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("errcnt", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("stbcnt", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
                             FieldSpec("tai", 4L, 4L),
                             FieldSpec("unused1", 4L, 4L),
                             FieldSpec("unused2", 4L, 4L),
@@ -345,26 +347,26 @@ public open class Timex(
                 ),
                 { addr ->
                     Timex(
-                        (PrimitiveLayouts.U32).readNative(addr),
-                        (PrimitiveLayouts.I64).readNative(addr + 8L),
-                        (PrimitiveLayouts.I64).readNative(addr + 16L),
-                        (PrimitiveLayouts.I64).readNative(addr + 24L),
-                        (PrimitiveLayouts.I64).readNative(addr + 32L),
-                        (PrimitiveLayouts.I32).readNative(addr + 40L),
-                        (PrimitiveLayouts.I64).readNative(addr + 48L),
-                        (PrimitiveLayouts.I64).readNative(addr + 56L),
-                        (PrimitiveLayouts.I64).readNative(addr + 64L),
+                        (PrimitiveLayouts.C_UINT).readNative(addr),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("offset")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("freq")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("maxerror")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("esterror")),
+                        (PrimitiveLayouts.C_INT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("status")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("constant")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("precision")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("tolerance")),
                         (Timeval.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("time")),
-                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("tick")),
-                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ppsfreq")),
-                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("jitter")),
-                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shift")),
-                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stabil")),
-                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("jitcnt")),
-                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("calcnt")),
-                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("errcnt")),
-                        (PrimitiveLayouts.I64).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stbcnt")),
-                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("tai")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("tick")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ppsfreq")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("jitter")),
+                        (PrimitiveLayouts.C_INT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shift")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stabil")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("jitcnt")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("calcnt")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("errcnt")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stbcnt")),
+                        (PrimitiveLayouts.C_INT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("tai")),
                         (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("unused1")),
                         (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("unused2")),
                         (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("unused3")),
@@ -379,26 +381,26 @@ public open class Timex(
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.U32).writeNative(addr, value.modes)
-                    (PrimitiveLayouts.I64).writeNative(addr + 8L, value.offset)
-                    (PrimitiveLayouts.I64).writeNative(addr + 16L, value.freq)
-                    (PrimitiveLayouts.I64).writeNative(addr + 24L, value.maxerror)
-                    (PrimitiveLayouts.I64).writeNative(addr + 32L, value.esterror)
-                    (PrimitiveLayouts.I32).writeNative(addr + 40L, value.status)
-                    (PrimitiveLayouts.I64).writeNative(addr + 48L, value.constant)
-                    (PrimitiveLayouts.I64).writeNative(addr + 56L, value.precision)
-                    (PrimitiveLayouts.I64).writeNative(addr + 64L, value.tolerance)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr, value.modes)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("offset"), value.offset)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("freq"), value.freq)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("maxerror"), value.maxerror)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("esterror"), value.esterror)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("status"), value.status)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("constant"), value.constant)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("precision"), value.precision)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("tolerance"), value.tolerance)
                     (Timeval.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("time"), value.time)
-                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("tick"), value.tick)
-                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ppsfreq"), value.ppsfreq)
-                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("jitter"), value.jitter)
-                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shift"), value.shift)
-                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stabil"), value.stabil)
-                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("jitcnt"), value.jitcnt)
-                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("calcnt"), value.calcnt)
-                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("errcnt"), value.errcnt)
-                    (PrimitiveLayouts.I64).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stbcnt"), value.stbcnt)
-                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("tai"), value.tai)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("tick"), value.tick)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ppsfreq"), value.ppsfreq)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("jitter"), value.jitter)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("shift"), value.shift)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stabil"), value.stabil)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("jitcnt"), value.jitcnt)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("calcnt"), value.calcnt)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("errcnt"), value.errcnt)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("stbcnt"), value.stbcnt)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("tai"), value.tai)
                     (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("unused1"), value.unused1)
                     (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("unused2"), value.unused2)
                     (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("unused3"), value.unused3)

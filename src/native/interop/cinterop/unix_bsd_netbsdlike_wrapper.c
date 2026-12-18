@@ -291,7 +291,7 @@ int32_t libcUnixBsdNetbsdlikeAccept4(int32_t s, void* addr, void* addrlen, int32
 }
 
 int32_t libcUnixBsdNetbsdlikeMincore(void* addr, uint64_t len, char* vec) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, char*);
+    typedef int32_t (*km_fn_t)(void*, size_t, char*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -618,7 +618,7 @@ int32_t libcUnixBsdNetbsdlikeShmOpen(const char* name, int32_t oflag, uint32_t m
 }
 
 void* libcUnixBsdNetbsdlikeMemrchr(void* cx, int32_t c, uint64_t n) {
-    typedef void* (*km_fn_t)(void*, int32_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -783,7 +783,7 @@ int32_t libcUnixBsdNetbsdlikeMkostemps(char* arg0Template, int32_t suffixlen, in
 }
 
 int64_t libcUnixBsdNetbsdlikePwritev(int32_t fd, void* iov, int32_t iovcnt, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -838,7 +838,7 @@ int64_t libcUnixBsdNetbsdlikePwritev(int32_t fd, void* iov, int32_t iovcnt, int6
 }
 
 int64_t libcUnixBsdNetbsdlikePreadv(int32_t fd, void* iov, int32_t iovcnt, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1498,7 +1498,7 @@ int32_t libcUnixBsdNetbsdlikePthreadCondattrSetclock(void* attr, int32_t clockId
 }
 
 int32_t libcUnixBsdNetbsdlikeSethostname(const char* name, uint64_t len) {
-    typedef int32_t (*km_fn_t)(const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2213,7 +2213,7 @@ int32_t libcUnixBsdNetbsdlikeInitgroups(const char* name, uint32_t basegid) {
 }
 
 int32_t libcUnixBsdNetbsdlikeGetdomainname(char* name, uint64_t len) {
-    typedef int32_t (*km_fn_t)(char*, uint64_t);
+    typedef int32_t (*km_fn_t)(char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2268,7 +2268,7 @@ int32_t libcUnixBsdNetbsdlikeGetdomainname(char* name, uint64_t len) {
 }
 
 int32_t libcUnixBsdNetbsdlikeSetdomainname(const char* name, uint64_t len) {
-    typedef int32_t (*km_fn_t)(const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2378,7 +2378,7 @@ int32_t libcUnixBsdNetbsdlikeUname(void* buf) {
 }
 
 int32_t libcUnixBsdNetbsdlikeShmget(int64_t key, uint64_t size, int32_t shmflg) {
-    typedef int32_t (*km_fn_t)(int64_t, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(long, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3863,7 +3863,7 @@ int32_t libcUnixBsdNetbsdlikePosixSpawnFileActionsAdddup2(void* actions, int32_t
 }
 
 void* libcUnixBsdNetbsdlikeReallocarray(void* ptr, uint64_t nmemb, uint64_t size) {
-    typedef void* (*km_fn_t)(void*, uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3891,7 +3891,7 @@ void* libcUnixBsdNetbsdlikeReallocarray(void* ptr, uint64_t nmemb, uint64_t size
 }
 
 int64_t libcUnixBsdNetbsdlikeGethostid(void) {
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3919,7 +3919,7 @@ int64_t libcUnixBsdNetbsdlikeGethostid(void) {
 }
 
 int32_t libcUnixBsdNetbsdlikeSethostid(int64_t hostid) {
-    typedef int32_t (*km_fn_t)(int64_t);
+    typedef int32_t (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3947,7 +3947,7 @@ int32_t libcUnixBsdNetbsdlikeSethostid(int64_t hostid) {
 }
 
 int64_t libcUnixBsdNetbsdlikeFtok(const char* path, int32_t id) {
-    typedef int64_t (*km_fn_t)(const char*, int32_t);
+    typedef long (*km_fn_t)(const char*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4031,7 +4031,7 @@ char* libcUnixBsdNetbsdlikeBasename(char* path) {
 }
 
 int32_t libcUnixBsdNetbsdlikeGetentropy(void* buf, uint64_t buflen) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

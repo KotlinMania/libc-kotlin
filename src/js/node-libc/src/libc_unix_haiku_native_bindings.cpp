@@ -59,7 +59,7 @@ static Napi::Value libcUnixHaikuNativeCreateArea_napi(const Napi::CallbackInfo& 
     uint64_t size = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
     uint32_t lock = static_cast<uint32_t>(km_info.Length() > 4 ? km_info[4].ToNumber().Int32Value() : 0);
     uint32_t protection = static_cast<uint32_t>(km_info.Length() > 5 ? km_info[5].ToNumber().Int32Value() : 0);
-    typedef int32_t (*km_fn_t)(const char*, void*, uint32_t, uint64_t, uint32_t, uint32_t);
+    typedef int32_t (*km_fn_t)(const char*, void*, uint32_t, size_t, uint32_t, uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -229,7 +229,7 @@ static Napi::Value libcUnixHaikuNativeResizeArea_napi(const Napi::CallbackInfo& 
     Napi::Env km_env = km_info.Env();
     int32_t id = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     uint64_t newSize = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -298,7 +298,7 @@ static Napi::Value libcUnixHaikuNativeExternGetAreaInfo_napi(const Napi::Callbac
     int32_t id = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* areaInfo = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t size = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -332,7 +332,7 @@ static Napi::Value libcUnixHaikuNativeExternGetNextAreaInfo_napi(const Napi::Cal
     void* cookie = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     void* areaInfo = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t size = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -433,7 +433,7 @@ static Napi::Value libcUnixHaikuNativeReadPort_napi(const Napi::CallbackInfo& km
     void* code = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     void* buffer = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t bufferSize = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -453,7 +453,7 @@ static Napi::Value libcUnixHaikuNativeReadPort_napi(const Napi::CallbackInfo& km
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "read_port"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(port, code, buffer, bufferSize);
     } else {
@@ -471,7 +471,7 @@ static Napi::Value libcUnixHaikuNativeReadPortEtc_napi(const Napi::CallbackInfo&
     uint64_t bufferSize = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
     uint32_t flags = static_cast<uint32_t>(km_info.Length() > 4 ? km_info[4].ToNumber().Int32Value() : 0);
     int64_t timeout = km_info.Length() > 5 ? km_napi_arg_i64(km_info[5]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, void*, uint64_t, uint32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, void*, size_t, uint32_t, int64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -491,7 +491,7 @@ static Napi::Value libcUnixHaikuNativeReadPortEtc_napi(const Napi::CallbackInfo&
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "read_port_etc"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(port, code, buffer, bufferSize, flags, timeout);
     } else {
@@ -507,7 +507,7 @@ static Napi::Value libcUnixHaikuNativeWritePort_napi(const Napi::CallbackInfo& k
     int32_t code = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     void* buffer = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t bufferSize = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, int32_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -545,7 +545,7 @@ static Napi::Value libcUnixHaikuNativeWritePortEtc_napi(const Napi::CallbackInfo
     uint64_t bufferSize = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
     uint32_t flags = static_cast<uint32_t>(km_info.Length() > 4 ? km_info[4].ToNumber().Int32Value() : 0);
     int64_t timeout = km_info.Length() > 5 ? km_napi_arg_i64(km_info[5]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, int32_t, void*, uint64_t, uint32_t, int64_t);
+    typedef int32_t (*km_fn_t)(int32_t, int32_t, void*, size_t, uint32_t, int64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -644,7 +644,7 @@ static Napi::Value libcUnixHaikuNativeDeletePort_napi(const Napi::CallbackInfo& 
 static Napi::Value libcUnixHaikuNativePortBufferSize_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t port = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -664,7 +664,7 @@ static Napi::Value libcUnixHaikuNativePortBufferSize_napi(const Napi::CallbackIn
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "port_buffer_size"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(port);
     } else {
@@ -679,7 +679,7 @@ static Napi::Value libcUnixHaikuNativePortBufferSizeEtc_napi(const Napi::Callbac
     int32_t port = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     uint32_t flags = static_cast<uint32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     int64_t timeout = km_info.Length() > 2 ? km_napi_arg_i64(km_info[2]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, uint32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, uint32_t, int64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -699,7 +699,7 @@ static Napi::Value libcUnixHaikuNativePortBufferSizeEtc_napi(const Napi::Callbac
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "port_buffer_size_etc"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(port, flags, timeout);
     } else {
@@ -712,7 +712,7 @@ static Napi::Value libcUnixHaikuNativePortBufferSizeEtc_napi(const Napi::Callbac
 static Napi::Value libcUnixHaikuNativePortCount_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t port = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -732,7 +732,7 @@ static Napi::Value libcUnixHaikuNativePortCount_napi(const Napi::CallbackInfo& k
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "port_count"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(port);
     } else {
@@ -781,7 +781,7 @@ static Napi::Value libcUnixHaikuNativeExternGetPortInfo_napi(const Napi::Callbac
     int32_t port = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* buf = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t portInfoSize = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -815,7 +815,7 @@ static Napi::Value libcUnixHaikuNativeExternGetNextPortInfo_napi(const Napi::Cal
     void* cookie = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     void* portInfo = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t portInfoSize = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -850,7 +850,7 @@ static Napi::Value libcUnixHaikuNativeExternGetPortMessageInfoEtc_napi(const Nap
     uint64_t infoSize = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     uint32_t flags = static_cast<uint32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
     int64_t timeout = km_info.Length() > 4 ? km_napi_arg_i64(km_info[4]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, uint32_t, int64_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, uint32_t, int64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1226,7 +1226,7 @@ static Napi::Value libcUnixHaikuNativeExternGetSemInfo_napi(const Napi::Callback
     int32_t id = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* info = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t infoSize = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1260,7 +1260,7 @@ static Napi::Value libcUnixHaikuNativeExternGetNextSemInfo_napi(const Napi::Call
     void* cookie = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     void* info = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t infoSize = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1326,7 +1326,7 @@ static Napi::Value libcUnixHaikuNativeExternGetTeamInfo_napi(const Napi::Callbac
     int32_t team = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* info = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t size = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1359,7 +1359,7 @@ static Napi::Value libcUnixHaikuNativeExternGetNextTeamInfo_napi(const Napi::Cal
     void* cookie = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* info = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t size = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1862,7 +1862,7 @@ static Napi::Value libcUnixHaikuNativeSendData_napi(const Napi::CallbackInfo& km
     int32_t code = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     void* buffer = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t bufferSize = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, int32_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1897,7 +1897,7 @@ static Napi::Value libcUnixHaikuNativeReceiveData_napi(const Napi::CallbackInfo&
     void* sender = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     void* buffer = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t bufferSize = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2067,7 +2067,7 @@ static Napi::Value libcUnixHaikuNativeExternGetThreadInfo_napi(const Napi::Callb
     int32_t id = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* info = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t size = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2101,7 +2101,7 @@ static Napi::Value libcUnixHaikuNativeExternGetNextThreadInfo_napi(const Napi::C
     void* cookie = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     void* info = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t size = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2132,7 +2132,7 @@ static Napi::Value libcUnixHaikuNativeExternGetNextThreadInfo_napi(const Napi::C
 static Napi::Value libcUnixHaikuNativeGetPthreadThreadId_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     uint64_t thread = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
-    typedef int32_t (*km_fn_t)(uint64_t);
+    typedef int32_t (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2168,7 +2168,7 @@ static Napi::Value libcUnixHaikuNativeExternGetTeamUsageInfo_napi(const Napi::Ca
     int32_t who = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     void* info = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t size = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, int32_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2198,7 +2198,7 @@ static Napi::Value libcUnixHaikuNativeExternGetTeamUsageInfo_napi(const Napi::Ca
 
 static Napi::Value libcUnixHaikuNativeRealTimeClock_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
-    typedef uint64_t (*km_fn_t)(void);
+    typedef unsigned long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2218,7 +2218,7 @@ static Napi::Value libcUnixHaikuNativeRealTimeClock_napi(const Napi::CallbackInf
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "real_time_clock"));
     }
 #endif
-    uint64_t km_res;
+    unsigned long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr();
     } else {
@@ -2231,7 +2231,7 @@ static Napi::Value libcUnixHaikuNativeRealTimeClock_napi(const Napi::CallbackInf
 static Napi::Value libcUnixHaikuNativeSetRealTimeClock_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     uint64_t secsSinceJan1st1970 = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
-    typedef void (*km_fn_t)(uint64_t);
+    typedef void (*km_fn_t)(unsigned long);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2492,7 +2492,7 @@ static Napi::Value libcUnixHaikuNativeGetCpuInfoEtc_napi(const Napi::CallbackInf
     uint32_t cpuCount = static_cast<uint32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     void* info = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t size = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int32_t (*km_fn_t)(uint32_t, uint32_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(uint32_t, uint32_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2656,7 +2656,7 @@ static Napi::Value libcUnixHaikuNativeSetSignalStack_napi(const Napi::CallbackIn
     Napi::Env km_env = km_info.Env();
     void* base = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t size = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef void (*km_fn_t)(void*, uint64_t);
+    typedef void (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2688,7 +2688,7 @@ static Napi::Value libcUnixHaikuNativeWaitForObjects_napi(const Napi::CallbackIn
     Napi::Env km_env = km_info.Env();
     void* infos = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     int32_t numInfos = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(void*, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2708,7 +2708,7 @@ static Napi::Value libcUnixHaikuNativeWaitForObjects_napi(const Napi::CallbackIn
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "wait_for_objects"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(infos, numInfos);
     } else {
@@ -2724,7 +2724,7 @@ static Napi::Value libcUnixHaikuNativeWaitForObjectsEtc_napi(const Napi::Callbac
     int32_t numInfos = static_cast<int32_t>(km_info.Length() > 1 ? km_info[1].ToNumber().Int32Value() : 0);
     uint32_t flags = static_cast<uint32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int64_t timeout = km_info.Length() > 3 ? km_napi_arg_i64(km_info[3]) : 0;
-    typedef int64_t (*km_fn_t)(void*, int32_t, uint32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(void*, int32_t, uint32_t, int64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2744,7 +2744,7 @@ static Napi::Value libcUnixHaikuNativeWaitForObjectsEtc_napi(const Napi::Callbac
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "wait_for_objects_etc"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(infos, numInfos, flags, timeout);
     } else {
@@ -2762,7 +2762,7 @@ static Napi::Value libcUnixHaikuNativeFsReadAttr_napi(const Napi::CallbackInfo& 
     int64_t pos = km_info.Length() > 3 ? km_napi_arg_i64(km_info[3]) : 0;
     void* buffer = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0));
     uint64_t readBytes = km_info.Length() > 5 ? km_napi_arg_u64(km_info[5]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, const char*, uint32_t, int64_t, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, const char*, uint32_t, int64_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2782,7 +2782,7 @@ static Napi::Value libcUnixHaikuNativeFsReadAttr_napi(const Napi::CallbackInfo& 
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "fs_read_attr"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(fd, attribute, type, pos, buffer, readBytes);
     } else {
@@ -2800,7 +2800,7 @@ static Napi::Value libcUnixHaikuNativeFsWriteAttr_napi(const Napi::CallbackInfo&
     int64_t pos = km_info.Length() > 3 ? km_napi_arg_i64(km_info[3]) : 0;
     void* buffer = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0));
     uint64_t writeBytes = km_info.Length() > 5 ? km_napi_arg_u64(km_info[5]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, const char*, uint32_t, int64_t, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, const char*, uint32_t, int64_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2820,7 +2820,7 @@ static Napi::Value libcUnixHaikuNativeFsWriteAttr_napi(const Napi::CallbackInfo&
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "fs_write_attr"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(fd, attribute, type, pos, buffer, writeBytes);
     } else {
@@ -3678,7 +3678,7 @@ static Napi::Value libcUnixHaikuNativeGetPathForDirent_napi(const Napi::Callback
     void* dent = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     char* buf = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t len = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(void*, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3959,7 +3959,7 @@ static Napi::Value libcUnixHaikuNativeClearCaches_napi(const Napi::CallbackInfo&
     void* address = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0));
     uint64_t length = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
     uint32_t flags = static_cast<uint32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
-    typedef void (*km_fn_t)(void*, uint64_t, uint32_t);
+    typedef void (*km_fn_t)(void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3992,7 +3992,7 @@ static Napi::Value libcUnixHaikuNativeExternGetImageInfo_napi(const Napi::Callba
     int32_t image = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* info = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t size = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4026,7 +4026,7 @@ static Napi::Value libcUnixHaikuNativeExternGetNextImageInfo_napi(const Napi::Ca
     void* cookie = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     void* info = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t size = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4061,7 +4061,7 @@ static Napi::Value libcUnixHaikuNativeFindPath_napi(const Napi::CallbackInfo& km
     const char* subPath = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     char* pathBuffer = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t bufferSize = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int32_t (*km_fn_t)(void*, int32_t, const char*, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, int32_t, const char*, char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4101,7 +4101,7 @@ static Napi::Value libcUnixHaikuNativeFindPathEtc_napi(const Napi::CallbackInfo&
     uint32_t flags = static_cast<uint32_t>(km_info.Length() > 5 ? km_info[5].ToNumber().Int32Value() : 0);
     char* pathBuffer = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 6 ? km_napi_arg_u64(km_info[6]) : 0));
     uint64_t bufferSize = km_info.Length() > 7 ? km_napi_arg_u64(km_info[7]) : 0;
-    typedef int32_t (*km_fn_t)(void*, const char*, const char*, int32_t, const char*, uint32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, const char*, const char*, int32_t, const char*, uint32_t, char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4138,7 +4138,7 @@ static Napi::Value libcUnixHaikuNativeFindPathForPath_napi(const Napi::CallbackI
     const char* subPath = reinterpret_cast<const char*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     char* pathBuffer = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t bufferSize = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int32_t (*km_fn_t)(const char*, int32_t, const char*, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, int32_t, const char*, char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -4178,7 +4178,7 @@ static Napi::Value libcUnixHaikuNativeFindPathForPathEtc_napi(const Napi::Callba
     uint32_t flags = static_cast<uint32_t>(km_info.Length() > 5 ? km_info[5].ToNumber().Int32Value() : 0);
     char* pathBuffer = reinterpret_cast<char*>(static_cast<uintptr_t>(km_info.Length() > 6 ? km_napi_arg_u64(km_info[6]) : 0));
     uint64_t bufferSize = km_info.Length() > 7 ? km_napi_arg_u64(km_info[7]) : 0;
-    typedef int32_t (*km_fn_t)(const char*, const char*, const char*, int32_t, const char*, uint32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, const char*, const char*, int32_t, const char*, uint32_t, char*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {

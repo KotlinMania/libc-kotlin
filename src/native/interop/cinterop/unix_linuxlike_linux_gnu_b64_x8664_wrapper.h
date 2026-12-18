@@ -10,8 +10,8 @@ extern "C" {
 #endif
 
 typedef struct km_c_Flock {
-    int16_t lType;
-    int16_t lWhence;
+    short lType;
+    short lWhence;
     int64_t lStart;
     int64_t lLen;
     int32_t lPid;
@@ -26,8 +26,8 @@ _Static_assert(offsetof(km_c_Flock_t, lPid) == 24, "km_c_Flock_t.lPid offset mis
 #endif
 
 typedef struct km_c_Flock64 {
-    int16_t lType;
-    int16_t lWhence;
+    short lType;
+    short lWhence;
     int64_t lStart;
     int64_t lLen;
     int32_t lPid;
@@ -41,46 +41,34 @@ _Static_assert(offsetof(km_c_Flock64_t, lLen) == 16, "km_c_Flock64_t.lLen offset
 _Static_assert(offsetof(km_c_Flock64_t, lPid) == 24, "km_c_Flock64_t.lPid offset mismatch");
 #endif
 
-typedef struct km_c_StackT {
-    void* ssSp;
-    int32_t ssFlags;
-    uint64_t ssSize;
-} km_c_StackT_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_StackT_t) == 24, "km_c_StackT_t size mismatch");
-_Static_assert(offsetof(km_c_StackT_t, ssSp) == 0, "km_c_StackT_t.ssSp offset mismatch");
-_Static_assert(offsetof(km_c_StackT_t, ssFlags) == 8, "km_c_StackT_t.ssFlags offset mismatch");
-_Static_assert(offsetof(km_c_StackT_t, ssSize) == 16, "km_c_StackT_t.ssSize offset mismatch");
-#endif
-
 typedef struct km_c_UserRegsStruct {
-    uint64_t r15;
-    uint64_t r14;
-    uint64_t r13;
-    uint64_t r12;
-    uint64_t rbp;
-    uint64_t rbx;
-    uint64_t r11;
-    uint64_t r10;
-    uint64_t r9;
-    uint64_t r8;
-    uint64_t rax;
-    uint64_t rcx;
-    uint64_t rdx;
-    uint64_t rsi;
-    uint64_t rdi;
-    uint64_t origRax;
-    uint64_t rip;
-    uint64_t cs;
-    uint64_t eflags;
-    uint64_t rsp;
-    uint64_t ss;
-    uint64_t fsBase;
-    uint64_t gsBase;
-    uint64_t ds;
-    uint64_t es;
-    uint64_t fs;
-    uint64_t gs;
+    unsigned long long r15;
+    unsigned long long r14;
+    unsigned long long r13;
+    unsigned long long r12;
+    unsigned long long rbp;
+    unsigned long long rbx;
+    unsigned long long r11;
+    unsigned long long r10;
+    unsigned long long r9;
+    unsigned long long r8;
+    unsigned long long rax;
+    unsigned long long rcx;
+    unsigned long long rdx;
+    unsigned long long rsi;
+    unsigned long long rdi;
+    unsigned long long origRax;
+    unsigned long long rip;
+    unsigned long long cs;
+    unsigned long long eflags;
+    unsigned long long rsp;
+    unsigned long long ss;
+    unsigned long long fsBase;
+    unsigned long long gsBase;
+    unsigned long long ds;
+    unsigned long long es;
+    unsigned long long fs;
+    unsigned long long gs;
 } km_c_UserRegsStruct_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_UserRegsStruct_t) == 216, "km_c_UserRegsStruct_t size mismatch");
@@ -114,15 +102,15 @@ _Static_assert(offsetof(km_c_UserRegsStruct_t, gs) == 208, "km_c_UserRegsStruct_
 #endif
 
 typedef struct km_c_IpcPerm {
-    int32_t key;
+    int key;
     uint32_t uid;
     uint32_t gid;
     uint32_t cuid;
     uint32_t cgid;
-    uint16_t mode;
-    uint16_t pad1;
-    uint16_t seq;
-    uint16_t pad2;
+    unsigned short mode;
+    unsigned short pad1;
+    unsigned short seq;
+    unsigned short pad2;
     uint64_t unused1;
     uint64_t unused2;
 } km_c_IpcPerm_t;
@@ -142,11 +130,11 @@ _Static_assert(offsetof(km_c_IpcPerm_t, unused2) == 40, "km_c_IpcPerm_t.unused2 
 #endif
 
 typedef struct km_c_PtraceRseqConfiguration {
-    uint64_t rseqAbiPointer;
-    uint32_t rseqAbiSize;
-    uint32_t signature;
-    uint32_t flags;
-    uint32_t pad;
+    unsigned long long rseqAbiPointer;
+    unsigned int rseqAbiSize;
+    unsigned int signature;
+    unsigned int flags;
+    unsigned int pad;
 } km_c_PtraceRseqConfiguration_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_PtraceRseqConfiguration_t) == 24, "km_c_PtraceRseqConfiguration_t size mismatch");
@@ -158,17 +146,17 @@ _Static_assert(offsetof(km_c_PtraceRseqConfiguration_t, pad) == 20, "km_c_Ptrace
 #endif
 
 typedef struct __attribute__((aligned(8))) km_c_CloneArgs {
-    uint64_t flags;
-    uint64_t pidfd;
-    uint64_t childTid;
-    uint64_t parentTid;
-    uint64_t exitSignal;
-    uint64_t stack;
-    uint64_t stackSize;
-    uint64_t tls;
-    uint64_t setTid;
-    uint64_t setTidSize;
-    uint64_t cgroup;
+    unsigned long long flags;
+    unsigned long long pidfd;
+    unsigned long long childTid;
+    unsigned long long parentTid;
+    unsigned long long exitSignal;
+    unsigned long long stack;
+    unsigned long long stackSize;
+    unsigned long long tls;
+    unsigned long long setTid;
+    unsigned long long setTidSize;
+    unsigned long long cgroup;
 } km_c_CloneArgs_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_CloneArgs_t) == 88, "km_c_CloneArgs_t size mismatch");

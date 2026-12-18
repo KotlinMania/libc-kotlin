@@ -1140,7 +1140,7 @@ int32_t libcSolidSiscanf(char* arg1, const char* arg2, int32_t km_vac, int64_t k
 }
 
 int32_t libcSolidSniprintf(char* arg1, uint64_t arg2, const char* arg3, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef int32_t (*km_fn_t)(char*, uint64_t, const char*, ...);
+    typedef int32_t (*km_fn_t)(char*, size_t, const char*, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1370,7 +1370,7 @@ int32_t libcSolidVsiscanf(const char* arg1, const char* arg2, char* arg3) {
 }
 
 int32_t libcSolidVsniprintf(char* arg1, uint64_t arg2, const char* arg3, char* arg4) {
-    typedef int32_t (*km_fn_t)(char*, uint64_t, const char*, char*);
+    typedef int32_t (*km_fn_t)(char*, size_t, const char*, char*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1768,7 +1768,7 @@ int32_t libcSolidPutcharUnlocked(int32_t arg1) {
 }
 
 int32_t libcSolidSnprintf(char* arg1, uint64_t arg2, const char* arg3, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef int32_t (*km_fn_t)(char*, uint64_t, const char*, ...);
+    typedef int32_t (*km_fn_t)(char*, size_t, const char*, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1802,7 +1802,7 @@ int32_t libcSolidSnprintf(char* arg1, uint64_t arg2, const char* arg3, int32_t k
 }
 
 int32_t libcSolidVsnprintf(char* arg1, uint64_t arg2, const char* arg3, char* arg4) {
-    typedef int32_t (*km_fn_t)(char*, uint64_t, const char*, char*);
+    typedef int32_t (*km_fn_t)(char*, size_t, const char*, char*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2066,7 +2066,7 @@ double libcSolidStrtold(const char* arg1, void* arg2) {
 }
 
 double libcSolidStrtodL(const char* arg1, void* arg2, uint64_t arg3) {
-    typedef double (*km_fn_t)(const char*, void*, uint64_t);
+    typedef double (*km_fn_t)(const char*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2094,7 +2094,7 @@ double libcSolidStrtodL(const char* arg1, void* arg2, uint64_t arg3) {
 }
 
 float libcSolidStrtofL(const char* arg1, void* arg2, uint64_t arg3) {
-    typedef float (*km_fn_t)(const char*, void*, uint64_t);
+    typedef float (*km_fn_t)(const char*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2122,7 +2122,7 @@ float libcSolidStrtofL(const char* arg1, void* arg2, uint64_t arg3) {
 }
 
 double libcSolidStrtoldL(const char* arg1, void* arg2, uint64_t arg3) {
-    typedef double (*km_fn_t)(const char*, void*, uint64_t);
+    typedef double (*km_fn_t)(const char*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2256,7 +2256,7 @@ char* libcSolidItoa(int32_t arg1, char* arg2, int32_t arg3) {
 }
 
 char* libcSolidLtoa(int64_t arg1, char* arg2, int32_t arg3) {
-    typedef char* (*km_fn_t)(int64_t, char*, int32_t);
+    typedef char* (*km_fn_t)(long, char*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2284,7 +2284,7 @@ char* libcSolidLtoa(int64_t arg1, char* arg2, int32_t arg3) {
 }
 
 char* libcSolidUltoa(uint64_t arg1, char* arg2, int32_t arg3) {
-    typedef char* (*km_fn_t)(uint64_t, char*, int32_t);
+    typedef char* (*km_fn_t)(unsigned long, char*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2312,7 +2312,7 @@ char* libcSolidUltoa(uint64_t arg1, char* arg2, int32_t arg3) {
 }
 
 void* libcSolidBsearch(void* arg1, void* arg2, uint64_t arg3, uint64_t arg4, void* arg5) {
-    typedef void* (*km_fn_t)(void*, void*, uint64_t, uint64_t, void*);
+    typedef void* (*km_fn_t)(void*, void*, size_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2380,7 +2380,7 @@ char* libcSolidGetenv(const char* arg1) {
 }
 
 int64_t libcSolidLabs(int64_t arg1) {
-    typedef int64_t (*km_fn_t)(int64_t);
+    typedef long (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2408,7 +2408,7 @@ int64_t libcSolidLabs(int64_t arg1) {
 }
 
 void libcSolidLdiv(int64_t arg1, int64_t arg2, void* km_ret) {
-    typedef km_v_LdivT_t (*km_fn_t)(int64_t, int64_t);
+    typedef km_v_LdivT_t (*km_fn_t)(long, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2440,7 +2440,7 @@ void* libcSolidMalloc(uint64_t arg1) {
 }
 
 void libcSolidQsort(void* arg1, uint64_t arg2, uint64_t arg3, void* arg4) {
-    typedef void (*km_fn_t)(void*, uint64_t, uint64_t, void*);
+    typedef void (*km_fn_t)(void*, size_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2488,7 +2488,7 @@ uint64_t libcSolidStrtoul(const char* arg1, void* arg2, int32_t arg3) {
 }
 
 int32_t libcSolidMblen(const char* arg1, uint64_t arg2) {
-    typedef int32_t (*km_fn_t)(const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2516,7 +2516,7 @@ int32_t libcSolidMblen(const char* arg1, uint64_t arg2) {
 }
 
 uint64_t libcSolidMbstowcs(void* arg1, const char* arg2, uint64_t arg3) {
-    typedef uint64_t (*km_fn_t)(void*, const char*, uint64_t);
+    typedef size_t (*km_fn_t)(void*, const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2572,7 +2572,7 @@ int32_t libcSolidWctomb(char* arg1, uint32_t arg2) {
 }
 
 int32_t libcSolidMbtowc(void* arg1, const char* arg2, uint64_t arg3) {
-    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2600,7 +2600,7 @@ int32_t libcSolidMbtowc(void* arg1, const char* arg2, uint64_t arg3) {
 }
 
 uint64_t libcSolidWcstombs(char* arg1, void* arg2, uint64_t arg3) {
-    typedef uint64_t (*km_fn_t)(char*, void*, uint64_t);
+    typedef size_t (*km_fn_t)(char*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2656,7 +2656,7 @@ int32_t libcSolidRandR(void* arg1) {
 }
 
 int64_t libcSolidJrand48(void* arg1) {
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2712,7 +2712,7 @@ void libcSolidLcong48(void* arg1) {
 }
 
 int64_t libcSolidLrand48(void) {
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2740,7 +2740,7 @@ int64_t libcSolidLrand48(void) {
 }
 
 int64_t libcSolidMrand48(void) {
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2768,7 +2768,7 @@ int64_t libcSolidMrand48(void) {
 }
 
 int64_t libcSolidNrand48(void* arg1) {
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2824,7 +2824,7 @@ void* libcSolidSeed48(void* arg1) {
 }
 
 void libcSolidSrand48(int64_t arg1) {
-    typedef void (*km_fn_t)(int64_t);
+    typedef void (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2880,7 +2880,7 @@ int32_t libcSolidPutenv(char* arg1) {
 }
 
 int64_t libcSolidA64l(const char* arg1) {
-    typedef int64_t (*km_fn_t)(const char*);
+    typedef long (*km_fn_t)(const char*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2908,7 +2908,7 @@ int64_t libcSolidA64l(const char* arg1) {
 }
 
 char* libcSolidL64a(int64_t arg1) {
-    typedef char* (*km_fn_t)(int64_t);
+    typedef char* (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2936,7 +2936,7 @@ char* libcSolidL64a(int64_t arg1) {
 }
 
 int64_t libcSolidRandom(void) {
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2992,7 +2992,7 @@ char* libcSolidSetstate(char* arg1) {
 }
 
 char* libcSolidInitstate(uint32_t arg1, char* arg2, uint64_t arg3) {
-    typedef char* (*km_fn_t)(uint32_t, char*, uint64_t);
+    typedef char* (*km_fn_t)(uint32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3232,7 +3232,7 @@ uint64_t libcSolidStrtoull(const char* arg1, void* arg2, int32_t arg3) {
 }
 
 void* libcSolidAlignedAlloc(uint64_t arg1, uint64_t arg2) {
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3338,7 +3338,7 @@ int32_t libcSolidUnsetenv(const char* arg1) {
 }
 
 int32_t libcSolidHumanizeNumber(char* arg1, uint64_t arg2, int64_t arg3, const char* arg4, int32_t arg5, int32_t arg6) {
-    typedef int32_t (*km_fn_t)(char*, uint64_t, int64_t, const char*, int32_t, int32_t);
+    typedef int32_t (*km_fn_t)(char*, size_t, int64_t, const char*, int32_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3394,7 +3394,7 @@ int32_t libcSolidDehumanizeNumber(const char* arg1, void* arg2) {
 }
 
 int32_t libcSolidGetenvR(const char* arg1, char* arg2, uint64_t arg3) {
-    typedef int32_t (*km_fn_t)(const char*, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3422,7 +3422,7 @@ int32_t libcSolidGetenvR(const char* arg1, char* arg2, uint64_t arg3) {
 }
 
 int32_t libcSolidHeapsort(void* arg1, uint64_t arg2, uint64_t arg3, void* arg4) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, size_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3450,7 +3450,7 @@ int32_t libcSolidHeapsort(void* arg1, uint64_t arg2, uint64_t arg3, void* arg4) 
 }
 
 int32_t libcSolidMergesort(void* arg1, uint64_t arg2, uint64_t arg3, void* arg4) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, size_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3646,7 +3646,7 @@ int64_t libcSolidStrtoq(const char* arg1, void* arg2, int32_t arg3) {
 }
 
 uint64_t libcSolidStrtouq(const char* arg1, void* arg2, int32_t arg3) {
-    typedef uint64_t (*km_fn_t)(const char*, void*, int32_t);
+    typedef unsigned long (*km_fn_t)(const char*, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3702,7 +3702,7 @@ int64_t libcSolidStrsuftoll(const char* arg1, const char* arg2, int64_t arg3, in
 }
 
 int64_t libcSolidStrsuftollx(const char* arg1, const char* arg2, int64_t arg3, int64_t arg4, char* arg5, uint64_t arg6) {
-    typedef int64_t (*km_fn_t)(const char*, const char*, int64_t, int64_t, char*, uint64_t);
+    typedef int64_t (*km_fn_t)(const char*, const char*, int64_t, int64_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3730,7 +3730,7 @@ int64_t libcSolidStrsuftollx(const char* arg1, const char* arg2, int64_t arg3, i
 }
 
 int32_t libcSolidL64aR(int64_t arg1, char* arg2, int32_t arg3) {
-    typedef int32_t (*km_fn_t)(int64_t, char*, int32_t);
+    typedef int32_t (*km_fn_t)(long, char*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3786,7 +3786,7 @@ void libcSolidQdiv(int64_t arg1, int64_t arg2, void* km_ret) {
 }
 
 int64_t libcSolidStrtolL(const char* arg1, void* arg2, int32_t arg3, uint64_t arg4) {
-    typedef int64_t (*km_fn_t)(const char*, void*, int32_t, uint64_t);
+    typedef long (*km_fn_t)(const char*, void*, int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3814,7 +3814,7 @@ int64_t libcSolidStrtolL(const char* arg1, void* arg2, int32_t arg3, uint64_t ar
 }
 
 uint64_t libcSolidStrtoulL(const char* arg1, void* arg2, int32_t arg3, uint64_t arg4) {
-    typedef uint64_t (*km_fn_t)(const char*, void*, int32_t, uint64_t);
+    typedef unsigned long (*km_fn_t)(const char*, void*, int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3842,7 +3842,7 @@ uint64_t libcSolidStrtoulL(const char* arg1, void* arg2, int32_t arg3, uint64_t 
 }
 
 int64_t libcSolidStrtollL(const char* arg1, void* arg2, int32_t arg3, uint64_t arg4) {
-    typedef int64_t (*km_fn_t)(const char*, void*, int32_t, uint64_t);
+    typedef int64_t (*km_fn_t)(const char*, void*, int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3870,7 +3870,7 @@ int64_t libcSolidStrtollL(const char* arg1, void* arg2, int32_t arg3, uint64_t a
 }
 
 uint64_t libcSolidStrtoullL(const char* arg1, void* arg2, int32_t arg3, uint64_t arg4) {
-    typedef uint64_t (*km_fn_t)(const char*, void*, int32_t, uint64_t);
+    typedef unsigned long (*km_fn_t)(const char*, void*, int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3898,7 +3898,7 @@ uint64_t libcSolidStrtoullL(const char* arg1, void* arg2, int32_t arg3, uint64_t
 }
 
 int64_t libcSolidStrtoqL(const char* arg1, void* arg2, int32_t arg3, uint64_t arg4) {
-    typedef int64_t (*km_fn_t)(const char*, void*, int32_t, uint64_t);
+    typedef int64_t (*km_fn_t)(const char*, void*, int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3926,7 +3926,7 @@ int64_t libcSolidStrtoqL(const char* arg1, void* arg2, int32_t arg3, uint64_t ar
 }
 
 uint64_t libcSolidStrtouqL(const char* arg1, void* arg2, int32_t arg3, uint64_t arg4) {
-    typedef uint64_t (*km_fn_t)(const char*, void*, int32_t, uint64_t);
+    typedef unsigned long (*km_fn_t)(const char*, void*, int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3954,7 +3954,7 @@ uint64_t libcSolidStrtouqL(const char* arg1, void* arg2, int32_t arg3, uint64_t 
 }
 
 uint64_t libcSolidMbCurMaxL(uint64_t arg1) {
-    typedef uint64_t (*km_fn_t)(uint64_t);
+    typedef size_t (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3980,7 +3980,7 @@ uint64_t libcSolidMbCurMaxL(uint64_t arg1) {
 }
 
 int32_t libcSolidMblenL(const char* arg1, uint64_t arg2, uint64_t arg3) {
-    typedef int32_t (*km_fn_t)(const char*, uint64_t, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4008,7 +4008,7 @@ int32_t libcSolidMblenL(const char* arg1, uint64_t arg2, uint64_t arg3) {
 }
 
 uint64_t libcSolidMbstowcsL(void* arg1, const char* arg2, uint64_t arg3, uint64_t arg4) {
-    typedef uint64_t (*km_fn_t)(void*, const char*, uint64_t, uint64_t);
+    typedef size_t (*km_fn_t)(void*, const char*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4036,7 +4036,7 @@ uint64_t libcSolidMbstowcsL(void* arg1, const char* arg2, uint64_t arg3, uint64_
 }
 
 int32_t libcSolidWctombL(char* arg1, uint32_t arg2, uint64_t arg3) {
-    typedef int32_t (*km_fn_t)(char*, uint32_t, uint64_t);
+    typedef int32_t (*km_fn_t)(char*, uint32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4064,7 +4064,7 @@ int32_t libcSolidWctombL(char* arg1, uint32_t arg2, uint64_t arg3) {
 }
 
 int32_t libcSolidMbtowcL(void* arg1, const char* arg2, uint64_t arg3, uint64_t arg4) {
-    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, const char*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4092,7 +4092,7 @@ int32_t libcSolidMbtowcL(void* arg1, const char* arg2, uint64_t arg3, uint64_t a
 }
 
 uint64_t libcSolidWcstombsL(char* arg1, void* arg2, uint64_t arg3, uint64_t arg4) {
-    typedef uint64_t (*km_fn_t)(char*, void*, uint64_t, uint64_t);
+    typedef size_t (*km_fn_t)(char*, void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4232,7 +4232,7 @@ char* libcSolidStrtokR(char* arg1, const char* arg2, void* arg3) {
 }
 
 int32_t libcSolidStrerrorR(int32_t arg1, char* arg2, uint64_t arg3) {
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4264,7 +4264,7 @@ uint64_t libcSolidStrxfrm(char* arg1, const char* arg2, uint64_t arg3) {
 }
 
 void* libcSolidMemccpy(void* arg1, void* arg2, int32_t arg3, uint64_t arg4) {
-    typedef void* (*km_fn_t)(void*, void*, int32_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, void*, int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4324,7 +4324,7 @@ char* libcSolidStpcpy(char* arg1, const char* arg2) {
 }
 
 char* libcSolidStpncpy(char* arg1, const char* arg2, uint64_t arg3) {
-    typedef char* (*km_fn_t)(char*, const char*, uint64_t);
+    typedef char* (*km_fn_t)(char*, const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4356,7 +4356,7 @@ uint64_t libcSolidStrnlen(const char* arg1, uint64_t arg2) {
 }
 
 void* libcSolidMemmem(void* arg1, uint64_t arg2, void* arg3, uint64_t arg4) {
-    typedef void* (*km_fn_t)(void*, uint64_t, void*, uint64_t);
+    typedef void* (*km_fn_t)(void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4412,7 +4412,7 @@ char* libcSolidStrcasestr(const char* arg1, const char* arg2) {
 }
 
 uint64_t libcSolidStrlcat(char* arg1, const char* arg2, uint64_t arg3) {
-    typedef uint64_t (*km_fn_t)(char*, const char*, uint64_t);
+    typedef size_t (*km_fn_t)(char*, const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4440,7 +4440,7 @@ uint64_t libcSolidStrlcat(char* arg1, const char* arg2, uint64_t arg3) {
 }
 
 uint64_t libcSolidStrlcpy(char* arg1, const char* arg2, uint64_t arg3) {
-    typedef uint64_t (*km_fn_t)(char*, const char*, uint64_t);
+    typedef size_t (*km_fn_t)(char*, const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4535,7 +4535,7 @@ char* libcSolidStrndup(const char* arg1, uint64_t arg2) {
 }
 
 void* libcSolidMemrchr(void* arg1, int32_t arg2, uint64_t arg3) {
-    typedef void* (*km_fn_t)(void*, int32_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4563,7 +4563,7 @@ void* libcSolidMemrchr(void* arg1, int32_t arg2, uint64_t arg3) {
 }
 
 void* libcSolidExplicitMemset(void* arg1, int32_t arg2, uint64_t arg3) {
-    typedef void* (*km_fn_t)(void*, int32_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4591,7 +4591,7 @@ void* libcSolidExplicitMemset(void* arg1, int32_t arg2, uint64_t arg3) {
 }
 
 int32_t libcSolidConsttimeMemequal(void* arg1, void* arg2, uint64_t arg3) {
-    typedef int32_t (*km_fn_t)(void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4619,7 +4619,7 @@ int32_t libcSolidConsttimeMemequal(void* arg1, void* arg2, uint64_t arg3) {
 }
 
 int32_t libcSolidStrcollL(const char* arg1, const char* arg2, uint64_t arg3) {
-    typedef int32_t (*km_fn_t)(const char*, const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4647,7 +4647,7 @@ int32_t libcSolidStrcollL(const char* arg1, const char* arg2, uint64_t arg3) {
 }
 
 uint64_t libcSolidStrxfrmL(char* arg1, const char* arg2, uint64_t arg3, uint64_t arg4) {
-    typedef uint64_t (*km_fn_t)(char*, const char*, uint64_t, uint64_t);
+    typedef size_t (*km_fn_t)(char*, const char*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4675,7 +4675,7 @@ uint64_t libcSolidStrxfrmL(char* arg1, const char* arg2, uint64_t arg3, uint64_t
 }
 
 char* libcSolidStrerrorL(int32_t arg1, uint64_t arg2) {
-    typedef char* (*km_fn_t)(int32_t, uint64_t);
+    typedef char* (*km_fn_t)(int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4703,7 +4703,7 @@ char* libcSolidStrerrorL(int32_t arg1, uint64_t arg2) {
 }
 
 int32_t libcSolidBcmp(void* arg1, void* arg2, uint64_t arg3) {
-    typedef int32_t (*km_fn_t)(void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4731,7 +4731,7 @@ int32_t libcSolidBcmp(void* arg1, void* arg2, uint64_t arg3) {
 }
 
 void libcSolidBcopy(void* arg1, void* arg2, uint64_t arg3) {
-    typedef void (*km_fn_t)(void*, void*, uint64_t);
+    typedef void (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4759,7 +4759,7 @@ void libcSolidBcopy(void* arg1, void* arg2, uint64_t arg3) {
 }
 
 void libcSolidBzero(void* arg1, uint64_t arg2) {
-    typedef void (*km_fn_t)(void*, uint64_t);
+    typedef void (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4843,7 +4843,7 @@ uint32_t libcSolidPopcount(uint32_t arg1) {
 }
 
 uint32_t libcSolidPopcountl(uint64_t arg1) {
-    typedef uint32_t (*km_fn_t)(uint64_t);
+    typedef uint32_t (*km_fn_t)(unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4871,7 +4871,7 @@ uint32_t libcSolidPopcountl(uint64_t arg1) {
 }
 
 uint32_t libcSolidPopcountll(uint64_t arg1) {
-    typedef uint32_t (*km_fn_t)(uint64_t);
+    typedef uint32_t (*km_fn_t)(unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4927,7 +4927,7 @@ uint32_t libcSolidPopcount32(uint32_t arg1) {
 }
 
 uint32_t libcSolidPopcount64(uint64_t arg1) {
-    typedef uint32_t (*km_fn_t)(uint64_t);
+    typedef uint32_t (*km_fn_t)(unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5016,7 +5016,7 @@ int32_t libcSolidStrcasecmp(const char* arg1, const char* arg2) {
 }
 
 int32_t libcSolidStrncasecmp(const char* arg1, const char* arg2, uint64_t arg3) {
-    typedef int32_t (*km_fn_t)(const char*, const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5044,7 +5044,7 @@ int32_t libcSolidStrncasecmp(const char* arg1, const char* arg2, uint64_t arg3) 
 }
 
 uint64_t libcSolidSignal(int32_t arg1, uint64_t arg2) {
-    typedef uint64_t (*km_fn_t)(int32_t, uint64_t);
+    typedef size_t (*km_fn_t)(int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5364,7 +5364,7 @@ int32_t libcSolidUnlink(const char* arg1) {
 }
 
 int64_t libcSolidTell(int32_t arg1) {
-    typedef int64_t (*km_fn_t)(int32_t);
+    typedef long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5566,7 +5566,7 @@ char* libcSolidSetlocale(int32_t arg1, const char* arg2) {
 }
 
 uint64_t libcSolidDuplocale(uint64_t arg1) {
-    typedef uint64_t (*km_fn_t)(uint64_t);
+    typedef size_t (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5594,7 +5594,7 @@ uint64_t libcSolidDuplocale(uint64_t arg1) {
 }
 
 void libcSolidFreelocale(uint64_t arg1) {
-    typedef void (*km_fn_t)(uint64_t);
+    typedef void (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5622,7 +5622,7 @@ void libcSolidFreelocale(uint64_t arg1) {
 }
 
 void* libcSolidLocaleconvL(uint64_t arg1) {
-    typedef void* (*km_fn_t)(uint64_t);
+    typedef void* (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5650,7 +5650,7 @@ void* libcSolidLocaleconvL(uint64_t arg1) {
 }
 
 uint64_t libcSolidNewlocale(int32_t arg1, const char* arg2, uint64_t arg3) {
-    typedef uint64_t (*km_fn_t)(int32_t, const char*, uint64_t);
+    typedef size_t (*km_fn_t)(int32_t, const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5678,7 +5678,7 @@ uint64_t libcSolidNewlocale(int32_t arg1, const char* arg2, uint64_t arg3) {
 }
 
 char* libcSolidNlLanginfo(int64_t item) {
-    typedef char* (*km_fn_t)(int64_t);
+    typedef char* (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5706,7 +5706,7 @@ char* libcSolidNlLanginfo(int64_t item) {
 }
 
 char* libcSolidNlLanginfoL(int64_t item, uint64_t locale) {
-    typedef char* (*km_fn_t)(int64_t, uint64_t);
+    typedef char* (*km_fn_t)(long, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5734,7 +5734,7 @@ char* libcSolidNlLanginfoL(int64_t item, uint64_t locale) {
 }
 
 void* libcSolidMemalign(uint64_t align, uint64_t size) {
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

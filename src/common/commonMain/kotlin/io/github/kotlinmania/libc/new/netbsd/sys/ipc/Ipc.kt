@@ -28,7 +28,7 @@ public open class IpcPerm(
 ) {
     public open fun clone(): IpcPerm = IpcPerm(uid, gid, cuid, cgid, mode, seq, key)
 
-    override fun toString(): String = "IpcPerm(uid=$uid, gid=$gid, cuid=$cuid, cgid=$cgid, mode=$mode, seq=$seq, key=$key)"
+    override fun toString(): String = "ipc_perm { uid: $uid, gid: $gid, cuid: $cuid, cgid: $cgid, mode: $mode, _seq: $seq, _key: $key }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<IpcPerm> =
@@ -43,29 +43,29 @@ public open class IpcPerm(
                             FieldSpec("cgid", 4L, 4L),
                             FieldSpec("mode", 4L, 4L),
                             FieldSpec("seq", 2L, 2L),
-                            FieldSpec("key", 8L, 8L),
+                            FieldSpec("key", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     IpcPerm(
-                        (PrimitiveLayouts.U32).readNative(addr),
-                        (PrimitiveLayouts.U32).readNative(addr + 4L),
-                        (PrimitiveLayouts.U32).readNative(addr + 8L),
-                        (PrimitiveLayouts.U32).readNative(addr + 12L),
-                        (PrimitiveLayouts.U32).readNative(addr + 16L),
-                        (PrimitiveLayouts.U16).readNative(addr + 20L),
-                        (PrimitiveLayouts.I64).readNative(addr + 24L),
+                        (PrimitiveLayouts.C_UINT).readNative(addr),
+                        (PrimitiveLayouts.C_UINT).readNative(addr + 4L),
+                        (PrimitiveLayouts.C_UINT).readNative(addr + 8L),
+                        (PrimitiveLayouts.C_UINT).readNative(addr + 12L),
+                        (PrimitiveLayouts.C_UINT).readNative(addr + 16L),
+                        (PrimitiveLayouts.C_USHORT).readNative(addr + 20L),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("key")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.U32).writeNative(addr, value.uid)
-                    (PrimitiveLayouts.U32).writeNative(addr + 4L, value.gid)
-                    (PrimitiveLayouts.U32).writeNative(addr + 8L, value.cuid)
-                    (PrimitiveLayouts.U32).writeNative(addr + 12L, value.cgid)
-                    (PrimitiveLayouts.U32).writeNative(addr + 16L, value.mode)
-                    (PrimitiveLayouts.U16).writeNative(addr + 20L, value.seq)
-                    (PrimitiveLayouts.I64).writeNative(addr + 24L, value.key)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr, value.uid)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr + 4L, value.gid)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr + 8L, value.cuid)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr + 12L, value.cgid)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr + 16L, value.mode)
+                    (PrimitiveLayouts.C_USHORT).writeNative(addr + 20L, value.seq)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("key"), value.key)
                 },
             )
 

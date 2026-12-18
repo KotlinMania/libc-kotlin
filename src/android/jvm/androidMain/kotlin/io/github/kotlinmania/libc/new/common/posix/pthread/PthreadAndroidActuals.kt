@@ -9,6 +9,7 @@ import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.bsd.apple.ClockidT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.PthreadT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -157,139 +158,139 @@ private object NewCommonPosixPthreadJniBridge {
 }
 
 public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadAtfork((prepare?.rawAddress ?: 0L), (parent?.rawAddress ?: 0L), (child?.rawAddress ?: 0L))
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadAtfork((prepare?.rawAddress ?: 0L), (parent?.rawAddress ?: 0L), (child?.rawAddress ?: 0L)).toCInt()
 
 public actual fun pthreadAttrGetguardsize(attr: ConstPtr, guardsize: MutPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadAttrGetguardsize(attr.rawAddress, guardsize.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadAttrGetguardsize(attr.rawAddress, guardsize.rawAddress).toCInt()
 
 public actual fun pthreadAttrGetinheritsched(attr: ConstPtr, inheritsched: MutPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadAttrGetinheritsched(attr.rawAddress, inheritsched.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadAttrGetinheritsched(attr.rawAddress, inheritsched.rawAddress).toCInt()
 
 public actual fun pthreadAttrGetschedparam(attr: ConstPtr, param: MutPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadAttrGetschedparam(attr.rawAddress, param.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadAttrGetschedparam(attr.rawAddress, param.rawAddress).toCInt()
 
 public actual fun pthreadAttrGetschedpolicy(attr: ConstPtr, policy: MutPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadAttrGetschedpolicy(attr.rawAddress, policy.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadAttrGetschedpolicy(attr.rawAddress, policy.rawAddress).toCInt()
 
 public actual fun pthreadAttrGetstack(attr: ConstPtr, stackaddr: MutPtr, stacksize: MutPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadAttrGetstack(attr.rawAddress, stackaddr.rawAddress, stacksize.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadAttrGetstack(attr.rawAddress, stackaddr.rawAddress, stacksize.rawAddress).toCInt()
 
 public actual fun pthreadAttrSetguardsize(attr: MutPtr, guardsize: SizeT): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadAttrSetguardsize(attr.rawAddress, guardsize.toLong())
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadAttrSetguardsize(attr.rawAddress, guardsize.toLong()).toCInt()
 
 public actual fun pthreadAttrSetinheritsched(attr: MutPtr, inheritsched: CInt): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadAttrSetinheritsched(attr.rawAddress, inheritsched)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadAttrSetinheritsched(attr.rawAddress, inheritsched.toInt()).toCInt()
 
 public actual fun pthreadAttrSetschedparam(attr: MutPtr, param: ConstPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadAttrSetschedparam(attr.rawAddress, param.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadAttrSetschedparam(attr.rawAddress, param.rawAddress).toCInt()
 
 public actual fun pthreadAttrSetschedpolicy(attr: MutPtr, policy: CInt): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadAttrSetschedpolicy(attr.rawAddress, policy)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadAttrSetschedpolicy(attr.rawAddress, policy.toInt()).toCInt()
 
 public actual fun pthreadAttrSetstack(attr: MutPtr, stackaddr: MutPtr, stacksize: SizeT): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadAttrSetstack(attr.rawAddress, stackaddr.rawAddress, stacksize.toLong())
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadAttrSetstack(attr.rawAddress, stackaddr.rawAddress, stacksize.toLong()).toCInt()
 
 public actual fun pthreadBarrierDestroy(barrier: MutPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadBarrierDestroy(barrier.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadBarrierDestroy(barrier.rawAddress).toCInt()
 
 public actual fun pthreadBarrierInit(barrier: MutPtr, attr: ConstPtr, count: CUint): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadBarrierInit(barrier.rawAddress, attr.rawAddress, count.toInt())
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadBarrierInit(barrier.rawAddress, attr.rawAddress, count.toInt()).toCInt()
 
 public actual fun pthreadBarrierWait(barrier: MutPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadBarrierWait(barrier.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadBarrierWait(barrier.rawAddress).toCInt()
 
 public actual fun pthreadBarrierattrDestroy(attr: MutPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadBarrierattrDestroy(attr.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadBarrierattrDestroy(attr.rawAddress).toCInt()
 
 public actual fun pthreadBarrierattrGetpshared(attr: ConstPtr, shared: MutPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadBarrierattrGetpshared(attr.rawAddress, shared.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadBarrierattrGetpshared(attr.rawAddress, shared.rawAddress).toCInt()
 
 public actual fun pthreadBarrierattrInit(attr: MutPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadBarrierattrInit(attr.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadBarrierattrInit(attr.rawAddress).toCInt()
 
 public actual fun pthreadBarrierattrSetpshared(attr: MutPtr, shared: CInt): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadBarrierattrSetpshared(attr.rawAddress, shared)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadBarrierattrSetpshared(attr.rawAddress, shared.toInt()).toCInt()
 
 public actual fun pthreadCancel(thread: PthreadT): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadCancel(thread.toLong())
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadCancel(thread.toLong()).toCInt()
 
 public actual fun pthreadCondattrGetclock(attr: ConstPtr, clockId: MutPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadCondattrGetclock(attr.rawAddress, clockId.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadCondattrGetclock(attr.rawAddress, clockId.rawAddress).toCInt()
 
 public actual fun pthreadCondattrGetpshared(attr: ConstPtr, pshared: MutPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadCondattrGetpshared(attr.rawAddress, pshared.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadCondattrGetpshared(attr.rawAddress, pshared.rawAddress).toCInt()
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadCondattrSetclock(attr.rawAddress, clockId.toInt())
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadCondattrSetclock(attr.rawAddress, clockId.toInt()).toCInt()
 
 public actual fun pthreadCondattrSetpshared(attr: MutPtr, pshared: CInt): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadCondattrSetpshared(attr.rawAddress, pshared)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadCondattrSetpshared(attr.rawAddress, pshared.toInt()).toCInt()
 
 public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadCreate(native.rawAddress, attr.rawAddress, f.rawAddress, value.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadCreate(native.rawAddress, attr.rawAddress, f.rawAddress, value.rawAddress).toCInt()
 
 public actual fun pthreadGetcpuclockid(thread: PthreadT, clkId: MutPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadGetcpuclockid(thread.toLong(), clkId.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadGetcpuclockid(thread.toLong(), clkId.rawAddress).toCInt()
 
 public actual fun pthreadGetschedparam(native: PthreadT, policy: MutPtr, param: MutPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadGetschedparam(native.toLong(), policy.rawAddress, param.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadGetschedparam(native.toLong(), policy.rawAddress, param.rawAddress).toCInt()
 
 public actual fun pthreadKill(thread: PthreadT, sig: CInt): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadKill(thread.toLong(), sig)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadKill(thread.toLong(), sig.toInt()).toCInt()
 
 public actual fun pthreadMutexConsistent(mutex: MutPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadMutexConsistent(mutex.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadMutexConsistent(mutex.rawAddress).toCInt()
 
 public actual fun pthreadMutexTimedlock(lock: MutPtr, abstime: ConstPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadMutexTimedlock(lock.rawAddress, abstime.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadMutexTimedlock(lock.rawAddress, abstime.rawAddress).toCInt()
 
 public actual fun pthreadMutexattrGetprotocol(attr: ConstPtr, protocol: MutPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadMutexattrGetprotocol(attr.rawAddress, protocol.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadMutexattrGetprotocol(attr.rawAddress, protocol.rawAddress).toCInt()
 
 public actual fun pthreadMutexattrGetpshared(attr: ConstPtr, pshared: MutPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadMutexattrGetpshared(attr.rawAddress, pshared.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadMutexattrGetpshared(attr.rawAddress, pshared.rawAddress).toCInt()
 
 public actual fun pthreadMutexattrGetrobust(attr: ConstPtr, robustness: MutPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadMutexattrGetrobust(attr.rawAddress, robustness.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadMutexattrGetrobust(attr.rawAddress, robustness.rawAddress).toCInt()
 
 public actual fun pthreadMutexattrSetprotocol(attr: MutPtr, protocol: CInt): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadMutexattrSetprotocol(attr.rawAddress, protocol)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadMutexattrSetprotocol(attr.rawAddress, protocol.toInt()).toCInt()
 
 public actual fun pthreadMutexattrSetpshared(attr: MutPtr, pshared: CInt): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadMutexattrSetpshared(attr.rawAddress, pshared)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadMutexattrSetpshared(attr.rawAddress, pshared.toInt()).toCInt()
 
 public actual fun pthreadMutexattrSetrobust(attr: MutPtr, robustness: CInt): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadMutexattrSetrobust(attr.rawAddress, robustness)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadMutexattrSetrobust(attr.rawAddress, robustness.toInt()).toCInt()
 
 public actual fun pthreadRwlockattrGetpshared(attr: ConstPtr, value: MutPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadRwlockattrGetpshared(attr.rawAddress, value.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadRwlockattrGetpshared(attr.rawAddress, value.rawAddress).toCInt()
 
 public actual fun pthreadRwlockattrSetpshared(attr: MutPtr, value: CInt): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadRwlockattrSetpshared(attr.rawAddress, value)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadRwlockattrSetpshared(attr.rawAddress, value.toInt()).toCInt()
 
 public actual fun pthreadOnce(control: MutPtr, routine: CFnPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadOnce(control.rawAddress, routine.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadOnce(control.rawAddress, routine.rawAddress).toCInt()
 
 public actual fun pthreadSetschedparam(native: PthreadT, policy: CInt, param: ConstPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadSetschedparam(native.toLong(), policy, param.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadSetschedparam(native.toLong(), policy.toInt(), param.rawAddress).toCInt()
 
 public actual fun pthreadSetschedprio(native: PthreadT, priority: CInt): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadSetschedprio(native.toLong(), priority)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadSetschedprio(native.toLong(), priority.toInt()).toCInt()
 
 public actual fun pthreadSigmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadSigmask(how, set.rawAddress, oldset.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadSigmask(how.toInt(), set.rawAddress, oldset.rawAddress).toCInt()
 
 public actual fun pthreadSpinDestroy(lock: MutPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadSpinDestroy(lock.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadSpinDestroy(lock.rawAddress).toCInt()
 
 public actual fun pthreadSpinInit(lock: MutPtr, pshared: CInt): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadSpinInit(lock.rawAddress, pshared)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadSpinInit(lock.rawAddress, pshared.toInt()).toCInt()
 
 public actual fun pthreadSpinLock(lock: MutPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadSpinLock(lock.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadSpinLock(lock.rawAddress).toCInt()
 
 public actual fun pthreadSpinTrylock(lock: MutPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadSpinTrylock(lock.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadSpinTrylock(lock.rawAddress).toCInt()
 
 public actual fun pthreadSpinUnlock(lock: MutPtr): CInt =
-    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadSpinUnlock(lock.rawAddress)
+    NewCommonPosixPthreadJniBridge.libcNewCommonPosixPthreadPthreadSpinUnlock(lock.rawAddress).toCInt()

@@ -3,6 +3,7 @@ package io.github.kotlinmania.libc.new.qurt.sys.sched
 
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.mem.FieldSpec
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.ReprKind
@@ -15,13 +16,13 @@ import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 // QuRT scheduling parameters and functions.
 
 // Scheduling policies (from QuRT sys/sched.h)
-public val SCHED_FIFO: CInt = 0
+public val SCHED_FIFO: CInt = 0.toCInt()
 
-public val SCHED_RR: CInt = 1
+public val SCHED_RR: CInt = 1.toCInt()
 
-public val SCHED_SPORADIC: CInt = 2
+public val SCHED_SPORADIC: CInt = 2.toCInt()
 
-public val SCHED_OTHER: CInt = 3
+public val SCHED_OTHER: CInt = 3.toCInt()
 
 public open class SchedParam internal constructor(
     unsupportedBranchCtorArg: MutPtr,
@@ -32,7 +33,7 @@ public open class SchedParam internal constructor(
 
     public open fun clone(): SchedParam = SchedParam(unsupportedBranch, schedPriority)
 
-    override fun toString(): String = "SchedParam(unsupportedBranch=$unsupportedBranch, schedPriority=$schedPriority)"
+    override fun toString(): String = "sched_param { unimplemented: $unsupportedBranch, sched_priority: $schedPriority }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SchedParam> =
@@ -49,12 +50,12 @@ public open class SchedParam internal constructor(
                 { addr ->
                     SchedParam(
                         (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr),
-                        (PrimitiveLayouts.I32).readNative(addr + 8L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 8L),
                     )
                 },
                 { addr, value ->
                     (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr, value.unsupportedBranch)
-                    (PrimitiveLayouts.I32).writeNative(addr + 8L, value.schedPriority)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 8L, value.schedPriority)
                 },
             )
 

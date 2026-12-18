@@ -289,7 +289,7 @@ int32_t libcUnixLinuxlikeAndroidPrlimit64(int32_t pid, int32_t resource, void* n
 }
 
 int32_t libcUnixLinuxlikeAndroidStrerrorR(int32_t errnum, char* buf, uint64_t buflen) {
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -345,7 +345,7 @@ int32_t libcUnixLinuxlikeAndroidGettimeofday(void* tp, void* tz) {
 }
 
 int32_t libcUnixLinuxlikeAndroidMlock2(void* addr, uint64_t len, int32_t flags) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -373,7 +373,7 @@ int32_t libcUnixLinuxlikeAndroidMlock2(void* addr, uint64_t len, int32_t flags) 
 }
 
 int32_t libcUnixLinuxlikeAndroidMadvise(void* addr, uint64_t len, int32_t advice) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -425,7 +425,7 @@ int32_t libcUnixLinuxlikeAndroidMprotect(void* addr, uint64_t len, int32_t prot)
 }
 
 int32_t libcUnixLinuxlikeAndroidGetnameinfo(void* sa, uint32_t salen, char* host, uint64_t hostlen, char* serv, uint64_t servlen, int32_t flags) {
-    typedef int32_t (*km_fn_t)(void*, uint32_t, char*, uint64_t, char*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, uint32_t, char*, size_t, char*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -453,7 +453,7 @@ int32_t libcUnixLinuxlikeAndroidGetnameinfo(void* sa, uint32_t salen, char* host
 }
 
 int64_t libcUnixLinuxlikeAndroidPreadv(int32_t fd, void* iov, int32_t count, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -481,7 +481,7 @@ int64_t libcUnixLinuxlikeAndroidPreadv(int32_t fd, void* iov, int32_t count, int
 }
 
 int64_t libcUnixLinuxlikeAndroidPwritev(int32_t fd, void* iov, int32_t count, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -509,7 +509,7 @@ int64_t libcUnixLinuxlikeAndroidPwritev(int32_t fd, void* iov, int32_t count, in
 }
 
 int64_t libcUnixLinuxlikeAndroidProcessVmReadv(int32_t pid, void* localIov, uint64_t localIovCount, void* remoteIov, uint64_t remoteIovCount, uint64_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, unsigned long, void*, unsigned long, unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -537,7 +537,7 @@ int64_t libcUnixLinuxlikeAndroidProcessVmReadv(int32_t pid, void* localIov, uint
 }
 
 int64_t libcUnixLinuxlikeAndroidProcessVmWritev(int32_t pid, void* localIov, uint64_t localIovCount, void* remoteIov, uint64_t remoteIovCount, uint64_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, unsigned long, void*, unsigned long, unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -565,7 +565,7 @@ int64_t libcUnixLinuxlikeAndroidProcessVmWritev(int32_t pid, void* localIov, uin
 }
 
 int64_t libcUnixLinuxlikeAndroidPtrace(int32_t request, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef int64_t (*km_fn_t)(int32_t, ...);
+    typedef long (*km_fn_t)(int32_t, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -655,7 +655,7 @@ int32_t libcUnixLinuxlikeAndroidSetpriority(int32_t which, uint32_t who, int32_t
 }
 
 void* libcUnixLinuxlikeAndroidSchedCpualloc(uint64_t count) {
-    typedef void* (*km_fn_t)(uint64_t);
+    typedef void* (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -707,7 +707,7 @@ void libcUnixLinuxlikeAndroidSchedCpufree(void* set) {
 }
 
 int32_t libcUnixLinuxlikeAndroidSchedCpucount(uint64_t setsize, void* set) {
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+    typedef int32_t (*km_fn_t)(size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -817,7 +817,7 @@ int32_t libcUnixLinuxlikeAndroidMallocInfo(int32_t options, void* stream) {
 }
 
 uint64_t libcUnixLinuxlikeAndroidMallocUsableSize(void* ptr) {
-    typedef uint64_t (*km_fn_t)(void*);
+    typedef size_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -929,7 +929,7 @@ void* libcUnixLinuxlikeAndroidGetutent(void) {
 }
 
 void libcUnixLinuxlikeAndroidSeekdir(void* dirp, int64_t loc) {
-    typedef void (*km_fn_t)(void*, int64_t);
+    typedef void (*km_fn_t)(void*, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -957,7 +957,7 @@ void libcUnixLinuxlikeAndroidSeekdir(void* dirp, int64_t loc) {
 }
 
 int64_t libcUnixLinuxlikeAndroidTelldir(void* dirp) {
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -985,7 +985,7 @@ int64_t libcUnixLinuxlikeAndroidTelldir(void* dirp) {
 }
 
 int32_t libcUnixLinuxlikeAndroidFallocate(int32_t fd, int32_t mode, int64_t offset, int64_t len) {
-    typedef int32_t (*km_fn_t)(int32_t, int32_t, int64_t, int64_t);
+    typedef int32_t (*km_fn_t)(int32_t, int32_t, long, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1046,7 +1046,7 @@ int32_t libcUnixLinuxlikeAndroidFallocate64(int32_t fd, int32_t mode, int64_t of
 }
 
 int32_t libcUnixLinuxlikeAndroidPosixFallocate(int32_t fd, int64_t offset, int64_t len) {
-    typedef int32_t (*km_fn_t)(int32_t, int64_t, int64_t);
+    typedef int32_t (*km_fn_t)(int32_t, long, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1107,7 +1107,7 @@ int32_t libcUnixLinuxlikeAndroidPosixFallocate64(int32_t fd, int64_t offset, int
 }
 
 int64_t libcUnixLinuxlikeAndroidGetxattr(const char* path, const char* name, void* value, uint64_t size) {
-    typedef int64_t (*km_fn_t)(const char*, const char*, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(const char*, const char*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1135,7 +1135,7 @@ int64_t libcUnixLinuxlikeAndroidGetxattr(const char* path, const char* name, voi
 }
 
 int64_t libcUnixLinuxlikeAndroidLgetxattr(const char* path, const char* name, void* value, uint64_t size) {
-    typedef int64_t (*km_fn_t)(const char*, const char*, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(const char*, const char*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1163,7 +1163,7 @@ int64_t libcUnixLinuxlikeAndroidLgetxattr(const char* path, const char* name, vo
 }
 
 int64_t libcUnixLinuxlikeAndroidFgetxattr(int32_t filedes, const char* name, void* value, uint64_t size) {
-    typedef int64_t (*km_fn_t)(int32_t, const char*, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, const char*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1191,7 +1191,7 @@ int64_t libcUnixLinuxlikeAndroidFgetxattr(int32_t filedes, const char* name, voi
 }
 
 int32_t libcUnixLinuxlikeAndroidSetxattr(const char* path, const char* name, void* value, uint64_t size, int32_t flags) {
-    typedef int32_t (*km_fn_t)(const char*, const char*, void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(const char*, const char*, void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1219,7 +1219,7 @@ int32_t libcUnixLinuxlikeAndroidSetxattr(const char* path, const char* name, voi
 }
 
 int32_t libcUnixLinuxlikeAndroidLsetxattr(const char* path, const char* name, void* value, uint64_t size, int32_t flags) {
-    typedef int32_t (*km_fn_t)(const char*, const char*, void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(const char*, const char*, void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1247,7 +1247,7 @@ int32_t libcUnixLinuxlikeAndroidLsetxattr(const char* path, const char* name, vo
 }
 
 int32_t libcUnixLinuxlikeAndroidFsetxattr(int32_t filedes, const char* name, void* value, uint64_t size, int32_t flags) {
-    typedef int32_t (*km_fn_t)(int32_t, const char*, void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(int32_t, const char*, void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1275,7 +1275,7 @@ int32_t libcUnixLinuxlikeAndroidFsetxattr(int32_t filedes, const char* name, voi
 }
 
 int64_t libcUnixLinuxlikeAndroidListxattr(const char* path, char* list, uint64_t size) {
-    typedef int64_t (*km_fn_t)(const char*, char*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(const char*, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1303,7 +1303,7 @@ int64_t libcUnixLinuxlikeAndroidListxattr(const char* path, char* list, uint64_t
 }
 
 int64_t libcUnixLinuxlikeAndroidLlistxattr(const char* path, char* list, uint64_t size) {
-    typedef int64_t (*km_fn_t)(const char*, char*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(const char*, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1331,7 +1331,7 @@ int64_t libcUnixLinuxlikeAndroidLlistxattr(const char* path, char* list, uint64_
 }
 
 int64_t libcUnixLinuxlikeAndroidFlistxattr(int32_t filedes, char* list, uint64_t size) {
-    typedef int64_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1555,7 +1555,7 @@ int32_t libcUnixLinuxlikeAndroidTimerfdSettime(int32_t fd, int32_t flags, void* 
 }
 
 int64_t libcUnixLinuxlikeAndroidSyscall(int64_t num, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef int64_t (*km_fn_t)(int64_t, ...);
+    typedef long (*km_fn_t)(long, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1589,7 +1589,7 @@ int64_t libcUnixLinuxlikeAndroidSyscall(int64_t num, int32_t km_vac, int64_t km_
 }
 
 int32_t libcUnixLinuxlikeAndroidSchedGetaffinity(int32_t pid, uint64_t cpusetsize, void* cpuset) {
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1617,7 +1617,7 @@ int32_t libcUnixLinuxlikeAndroidSchedGetaffinity(int32_t pid, uint64_t cpusetsiz
 }
 
 int32_t libcUnixLinuxlikeAndroidSchedSetaffinity(int32_t pid, uint64_t cpusetsize, void* cpuset) {
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1775,7 +1775,7 @@ int32_t libcUnixLinuxlikeAndroidSchedGetPriorityMax(int32_t policy) {
 }
 
 int64_t libcUnixLinuxlikeAndroidTee(int32_t fdIn, int32_t fdOut, uint64_t len, uint32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, uint64_t, uint32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, int32_t, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1831,7 +1831,7 @@ int32_t libcUnixLinuxlikeAndroidSettimeofday(void* tv, void* tz) {
 }
 
 int64_t libcUnixLinuxlikeAndroidSplice(int32_t fdIn, void* offIn, int32_t fdOut, void* offOut, uint64_t len, uint32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, void*, uint64_t, uint32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2111,7 +2111,7 @@ int32_t libcUnixLinuxlikeAndroidSwapoff(const char* puath) {
 }
 
 int64_t libcUnixLinuxlikeAndroidVmsplice(int32_t fd, void* iov, uint64_t nrSegs, uint32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2139,7 +2139,7 @@ int64_t libcUnixLinuxlikeAndroidVmsplice(int32_t fd, void* iov, uint64_t nrSegs,
 }
 
 int32_t libcUnixLinuxlikeAndroidMount(const char* src, const char* target, const char* fstype, uint64_t flags, void* data) {
-    typedef int32_t (*km_fn_t)(const char*, const char*, const char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, const char*, const char*, unsigned long, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2375,7 +2375,7 @@ int32_t libcUnixLinuxlikeAndroidClockNanosleep(int32_t clkId, int32_t flags, voi
 }
 
 int32_t libcUnixLinuxlikeAndroidSethostname(const char* name, uint64_t len) {
-    typedef int32_t (*km_fn_t)(const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2543,7 +2543,7 @@ int32_t libcUnixLinuxlikeAndroidSchedSetscheduler(int32_t pid, int32_t policy, v
 }
 
 int64_t libcUnixLinuxlikeAndroidSendfile(int32_t outFd, int32_t inFd, void* offset, uint64_t count) {
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2571,7 +2571,7 @@ int64_t libcUnixLinuxlikeAndroidSendfile(int32_t outFd, int32_t inFd, void* offs
 }
 
 int64_t libcUnixLinuxlikeAndroidSendfile64(int32_t outFd, int32_t inFd, void* offset, uint64_t count) {
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2688,7 +2688,7 @@ int32_t libcUnixLinuxlikeAndroidSigsuspend(void* mask) {
 }
 
 int32_t libcUnixLinuxlikeAndroidGetgrgidR(uint32_t gid, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2772,7 +2772,7 @@ int32_t libcUnixLinuxlikeAndroidSemClose(void* sem) {
 }
 
 int32_t libcUnixLinuxlikeAndroidGetgrnamR(const char* name, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3280,7 +3280,7 @@ int32_t libcUnixLinuxlikeAndroidRegcomp(void* preg, const char* pattern, int32_t
 }
 
 int32_t libcUnixLinuxlikeAndroidRegexec(void* preg, const char* input, uint64_t nmatch, void* pmatch, int32_t eflags) {
-    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t, void*, int32_t);
+    typedef int32_t (*km_fn_t)(void*, const char*, size_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3308,7 +3308,7 @@ int32_t libcUnixLinuxlikeAndroidRegexec(void* preg, const char* input, uint64_t 
 }
 
 uint64_t libcUnixLinuxlikeAndroidRegerror(int32_t errcode, void* preg, char* errbuf, uint64_t errbufSize) {
-    typedef uint64_t (*km_fn_t)(int32_t, void*, char*, uint64_t);
+    typedef size_t (*km_fn_t)(int32_t, void*, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3448,7 +3448,7 @@ int32_t libcUnixLinuxlikeAndroidTgkill(int32_t tgid, int32_t tid, int32_t sig) {
 }
 
 uint64_t libcUnixLinuxlikeAndroidGetauxval(uint64_t type) {
-    typedef uint64_t (*km_fn_t)(uint64_t);
+    typedef unsigned long (*km_fn_t)(unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3476,7 +3476,7 @@ uint64_t libcUnixLinuxlikeAndroidGetauxval(uint64_t type) {
 }
 
 int64_t libcUnixLinuxlikeAndroidGetrandom(void* buf, uint64_t buflen, uint32_t flags) {
-    typedef int64_t (*km_fn_t)(void*, uint64_t, uint32_t);
+    typedef ptrdiff_t (*km_fn_t)(void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3504,7 +3504,7 @@ int64_t libcUnixLinuxlikeAndroidGetrandom(void* buf, uint64_t buflen, uint32_t f
 }
 
 int32_t libcUnixLinuxlikeAndroidGetentropy(void* buf, uint64_t buflen) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3746,7 +3746,7 @@ uint32_t libcUnixLinuxlikeAndroidArc4randomUniform(uint32_t upperBound) {
 }
 
 void libcUnixLinuxlikeAndroidArc4randomBuf(void* buf, uint64_t n) {
-    typedef void (*km_fn_t)(void*, uint64_t);
+    typedef void (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3774,7 +3774,7 @@ void libcUnixLinuxlikeAndroidArc4randomBuf(void* buf, uint64_t n) {
 }
 
 void* libcUnixLinuxlikeAndroidReallocarray(void* ptr, uint64_t nmemb, uint64_t size) {
-    typedef void* (*km_fn_t)(void*, uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3942,7 +3942,7 @@ int32_t libcUnixLinuxlikeAndroidSyncfs(int32_t fd) {
 }
 
 void* libcUnixLinuxlikeAndroidMemmem(void* haystack, uint64_t haystacklen, void* needle, uint64_t needlelen) {
-    typedef void* (*km_fn_t)(void*, uint64_t, void*, uint64_t);
+    typedef void* (*km_fn_t)(void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3970,7 +3970,7 @@ void* libcUnixLinuxlikeAndroidMemmem(void* haystack, uint64_t haystacklen, void*
 }
 
 uint64_t libcUnixLinuxlikeAndroidFreadUnlocked(void* buf, uint64_t size, uint64_t nobj, void* stream) {
-    typedef uint64_t (*km_fn_t)(void*, uint64_t, uint64_t, void*);
+    typedef size_t (*km_fn_t)(void*, size_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3998,7 +3998,7 @@ uint64_t libcUnixLinuxlikeAndroidFreadUnlocked(void* buf, uint64_t size, uint64_
 }
 
 uint64_t libcUnixLinuxlikeAndroidFwriteUnlocked(void* buf, uint64_t size, uint64_t nobj, void* stream) {
-    typedef uint64_t (*km_fn_t)(void*, uint64_t, uint64_t, void*);
+    typedef size_t (*km_fn_t)(void*, size_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

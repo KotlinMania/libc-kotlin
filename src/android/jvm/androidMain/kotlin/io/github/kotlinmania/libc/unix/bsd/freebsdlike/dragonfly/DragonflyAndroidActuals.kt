@@ -13,10 +13,12 @@ import io.github.kotlinmania.libc.unix.UidT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.IdT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.KeyT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.ModeT
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
 import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
 
 private object UnixBsdFreebsdlikeDragonflyJniBridge {
     init {
@@ -188,90 +190,90 @@ public actual fun setgrent() {
 }
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyMprotect(addr.rawAddress, len.toLong(), prot)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyMprotect(addr.rawAddress, len.toLong(), prot.toInt()).toCInt()
 
 public actual fun setutxdb(type: CUint, file: MutPtr): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflySetutxdb(type.toInt(), file.rawAddress)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflySetutxdb(type.toInt(), file.rawAddress).toCInt()
 
 public actual fun aioWaitcomplete(iocbp: MutPtr, timeout: MutPtr): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyAioWaitcomplete(iocbp.rawAddress, timeout.rawAddress)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyAioWaitcomplete(iocbp.rawAddress, timeout.rawAddress).toCInt()
 
 public actual fun devnameR(dev: DevT, mode: ModeT, buf: MutPtr, len: SizeT): MutPtr =
     MutPtr(UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyDevnameR(dev.toInt(), mode.toShort(), buf.rawAddress, len.toLong()))
 
 public actual fun waitid(idtype: IdtypeT, id: IdT, infop: MutPtr, options: CInt): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyWaitid(idtype.toInt(), id, infop.rawAddress, options)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyWaitid(idtype.toInt(), id, infop.rawAddress, options.toInt()).toCInt()
 
 public actual fun freelocale(loc: LocaleT) {
     UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyFreelocale(loc.rawAddress)
 }
 
 public actual fun lwpRtprio(function: CInt, pid: PidT, lwpid: LwpidT, rtp: MutPtr): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyLwpRtprio(function, pid, lwpid, rtp.rawAddress)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyLwpRtprio(function.toInt(), pid, lwpid, rtp.rawAddress).toCInt()
 
 public actual fun statfs(path: ConstPtr, buf: MutPtr): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyStatfs(path.rawAddress, buf.rawAddress)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyStatfs(path.rawAddress, buf.rawAddress).toCInt()
 
 public actual fun fstatfs(fd: CInt, buf: MutPtr): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyFstatfs(fd, buf.rawAddress)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyFstatfs(fd.toInt(), buf.rawAddress).toCInt()
 
 public actual fun uname(buf: MutPtr): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyUname(buf.rawAddress)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyUname(buf.rawAddress).toCInt()
 
 public actual fun memmem(haystack: ConstPtr, haystacklen: SizeT, needle: ConstPtr, needlelen: SizeT): MutPtr =
     MutPtr(UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyMemmem(haystack.rawAddress, haystacklen.toLong(), needle.rawAddress, needlelen.toLong()))
 
 public actual fun pthreadSpinInit(lock: MutPtr, pshared: CInt): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyPthreadSpinInit(lock.rawAddress, pshared)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyPthreadSpinInit(lock.rawAddress, pshared.toInt()).toCInt()
 
 public actual fun pthreadSpinDestroy(lock: MutPtr): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyPthreadSpinDestroy(lock.rawAddress)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyPthreadSpinDestroy(lock.rawAddress).toCInt()
 
 public actual fun pthreadSpinLock(lock: MutPtr): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyPthreadSpinLock(lock.rawAddress)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyPthreadSpinLock(lock.rawAddress).toCInt()
 
 public actual fun pthreadSpinTrylock(lock: MutPtr): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyPthreadSpinTrylock(lock.rawAddress)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyPthreadSpinTrylock(lock.rawAddress).toCInt()
 
 public actual fun pthreadSpinUnlock(lock: MutPtr): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyPthreadSpinUnlock(lock.rawAddress)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyPthreadSpinUnlock(lock.rawAddress).toCInt()
 
 public actual fun schedGetaffinity(pid: PidT, cpusetsize: SizeT, mask: MutPtr): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflySchedGetaffinity(pid, cpusetsize.toLong(), mask.rawAddress)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflySchedGetaffinity(pid, cpusetsize.toLong(), mask.rawAddress).toCInt()
 
 public actual fun schedSetaffinity(pid: PidT, cpusetsize: SizeT, mask: ConstPtr): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflySchedSetaffinity(pid, cpusetsize.toLong(), mask.rawAddress)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflySchedSetaffinity(pid, cpusetsize.toLong(), mask.rawAddress).toCInt()
 
 public actual fun schedGetcpu(): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflySchedGetcpu()
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflySchedGetcpu().toCInt()
 
 public actual fun setproctitle(fmt: ConstPtr, vararg variadicArgs: Long) {
     UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflySetproctitle(fmt.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
 }
 
 public actual fun shmget(key: KeyT, size: SizeT, shmflg: CInt): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyShmget(key, size.toLong(), shmflg)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyShmget(key.toLong(), size.toLong(), shmflg.toInt()).toCInt()
 
 public actual fun shmat(shmid: CInt, shmaddr: ConstPtr, shmflg: CInt): MutPtr =
-    MutPtr(UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyShmat(shmid, shmaddr.rawAddress, shmflg))
+    MutPtr(UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyShmat(shmid.toInt(), shmaddr.rawAddress, shmflg.toInt()))
 
 public actual fun shmdt(shmaddr: ConstPtr): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyShmdt(shmaddr.rawAddress)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyShmdt(shmaddr.rawAddress).toCInt()
 
 public actual fun shmctl(shmid: CInt, cmd: CInt, buf: MutPtr): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyShmctl(shmid, cmd, buf.rawAddress)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyShmctl(shmid.toInt(), cmd.toInt(), buf.rawAddress).toCInt()
 
 public actual fun procctl(idtype: IdtypeT, id: IdT, cmd: CInt, data: MutPtr): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyProcctl(idtype.toInt(), id, cmd, data.rawAddress)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyProcctl(idtype.toInt(), id, cmd.toInt(), data.rawAddress).toCInt()
 
 public actual fun updwtmpx(file: ConstPtr, ut: ConstPtr): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyUpdwtmpx(file.rawAddress, ut.rawAddress)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyUpdwtmpx(file.rawAddress, ut.rawAddress).toCInt()
 
 public actual fun getlastlogx(fname: ConstPtr, uid: UidT, ll: MutPtr): MutPtr =
     MutPtr(UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyGetlastlogx(fname.rawAddress, uid.toInt(), ll.rawAddress))
 
 public actual fun updlastlogx(fname: ConstPtr, uid: UidT, ll: MutPtr): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyUpdlastlogx(fname.rawAddress, uid.toInt(), ll.rawAddress)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyUpdlastlogx(fname.rawAddress, uid.toInt(), ll.rawAddress).toCInt()
 
 public actual fun getutxuser(name: ConstPtr): Utmpx {
     val kmRetLayout = Utmpx.TYPE_LAYOUT
@@ -288,16 +290,16 @@ public actual fun getutxuser(name: ConstPtr): Utmpx {
 }
 
 public actual fun utmpxname(file: ConstPtr): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyUtmpxname(file.rawAddress)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyUtmpxname(file.rawAddress).toCInt()
 
 public actual fun sysCheckpoint(tpe: CInt, fd: CInt, pid: PidT, retval: CInt): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflySysCheckpoint(tpe, fd, pid, retval)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflySysCheckpoint(tpe.toInt(), fd.toInt(), pid, retval.toInt()).toCInt()
 
 public actual fun umtxSleep(ptr: ConstPtr, value: CInt, timeout: CInt): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyUmtxSleep(ptr.rawAddress, value, timeout)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyUmtxSleep(ptr.rawAddress, value.toInt(), timeout.toInt()).toCInt()
 
 public actual fun umtxWakeup(ptr: ConstPtr, count: CInt): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyUmtxWakeup(ptr.rawAddress, count)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyUmtxWakeup(ptr.rawAddress, count.toInt()).toCInt()
 
 public actual fun dirname(path: MutPtr): MutPtr =
     MutPtr(UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyDirname(path.rawAddress))
@@ -306,37 +308,37 @@ public actual fun basename(path: MutPtr): MutPtr =
     MutPtr(UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyBasename(path.rawAddress))
 
 public actual fun getmntinfo(mntbufp: MutPtr, flags: CInt): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyGetmntinfo(mntbufp.rawAddress, flags)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyGetmntinfo(mntbufp.rawAddress, flags.toInt()).toCInt()
 
 public actual fun getmntvinfo(mntbufp: MutPtr, mntvbufp: MutPtr, flags: CInt): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyGetmntvinfo(mntbufp.rawAddress, mntvbufp.rawAddress, flags)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyGetmntvinfo(mntbufp.rawAddress, mntvbufp.rawAddress, flags.toInt()).toCInt()
 
 public actual fun closefrom(lowfd: CInt): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyClosefrom(lowfd)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyClosefrom(lowfd.toInt()).toCInt()
 
 public actual fun aioCancel(fd: CInt, aiocbp: MutPtr): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyAioCancel(fd, aiocbp.rawAddress)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyAioCancel(fd.toInt(), aiocbp.rawAddress).toCInt()
 
 public actual fun aioError(aiocbp: ConstPtr): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyAioError(aiocbp.rawAddress)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyAioError(aiocbp.rawAddress).toCInt()
 
 public actual fun aioFsync(op: CInt, aiocbp: MutPtr): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyAioFsync(op, aiocbp.rawAddress)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyAioFsync(op.toInt(), aiocbp.rawAddress).toCInt()
 
 public actual fun aioRead(aiocbp: MutPtr): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyAioRead(aiocbp.rawAddress)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyAioRead(aiocbp.rawAddress).toCInt()
 
 public actual fun aioReturn(aiocbp: MutPtr): SsizeT =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyAioReturn(aiocbp.rawAddress)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyAioReturn(aiocbp.rawAddress).toIsize()
 
 public actual fun aioSuspend(aiocbList: ConstPtr, nitems: CInt, timeout: ConstPtr): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyAioSuspend(aiocbList.rawAddress, nitems, timeout.rawAddress)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyAioSuspend(aiocbList.rawAddress, nitems.toInt(), timeout.rawAddress).toCInt()
 
 public actual fun aioWrite(aiocbp: MutPtr): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyAioWrite(aiocbp.rawAddress)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyAioWrite(aiocbp.rawAddress).toCInt()
 
 public actual fun lioListio(mode: CInt, aiocbList: ConstPtr, nitems: CInt, sevp: MutPtr): CInt =
-    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyLioListio(mode, aiocbList.rawAddress, nitems, sevp.rawAddress)
+    UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyLioListio(mode.toInt(), aiocbList.rawAddress, nitems.toInt(), sevp.rawAddress).toCInt()
 
 public actual fun reallocf(ptr: MutPtr, size: SizeT): MutPtr =
     MutPtr(UnixBsdFreebsdlikeDragonflyJniBridge.libcUnixBsdFreebsdlikeDragonflyReallocf(ptr.rawAddress, size.toLong()))

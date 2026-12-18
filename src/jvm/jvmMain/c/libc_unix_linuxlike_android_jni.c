@@ -56,16 +56,16 @@ struct JNINativeInterface_ {
 #endif
 
 typedef struct km_v_Mallinfo {
-    uint64_t m0;
-    uint64_t m1;
-    uint64_t m2;
-    uint64_t m3;
-    uint64_t m4;
-    uint64_t m5;
-    uint64_t m6;
-    uint64_t m7;
-    uint64_t m8;
-    uint64_t m9;
+    size_t m0;
+    size_t m1;
+    size_t m2;
+    size_t m3;
+    size_t m4;
+    size_t m5;
+    size_t m6;
+    size_t m7;
+    size_t m8;
+    size_t m9;
 } km_v_Mallinfo_t;
 
 JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidSetgrent(JNIEnv* km_env, jclass km_clazz) {
@@ -377,7 +377,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidStrerrorR(JNIEnv* km_env, jclass km_clazz, jint errnum, jlong buf, jlong buflen) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -443,7 +443,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidMlock2(JNIEnv* km_env, jclass km_clazz, jlong addr, jlong len, jint flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -476,7 +476,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidMadvise(JNIEnv* km_env, jclass km_clazz, jlong addr, jlong len, jint advice) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -509,7 +509,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidMsync(JNIEnv* km_env, jclass km_clazz, jlong addr, jlong len, jint flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -542,7 +542,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidMprotect(JNIEnv* km_env, jclass km_clazz, jlong addr, jlong len, jint prot) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -575,7 +575,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidGetnameinfo(JNIEnv* km_env, jclass km_clazz, jlong sa, jint salen, jlong host, jlong hostlen, jlong serv, jlong servlen, jint flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint32_t, char*, uint64_t, char*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, uint32_t, char*, size_t, char*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -608,7 +608,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidPreadv(JNIEnv* km_env, jclass km_clazz, jint fd, jlong iov, jint count, jlong offset) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -628,7 +628,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "preadv");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)fd, (void*)(uintptr_t)iov, (int32_t)count, (int64_t)offset);
     } else {
@@ -641,7 +641,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidPwritev(JNIEnv* km_env, jclass km_clazz, jint fd, jlong iov, jint count, jlong offset) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -661,7 +661,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "pwritev");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)fd, (void*)(uintptr_t)iov, (int32_t)count, (int64_t)offset);
     } else {
@@ -674,7 +674,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidProcessVmReadv(JNIEnv* km_env, jclass km_clazz, jint pid, jlong localIov, jlong localIovCount, jlong remoteIov, jlong remoteIovCount, jlong flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, unsigned long, void*, unsigned long, unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -694,7 +694,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "process_vm_readv");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)pid, (void*)(uintptr_t)localIov, (uint64_t)localIovCount, (void*)(uintptr_t)remoteIov, (uint64_t)remoteIovCount, (uint64_t)flags);
     } else {
@@ -707,7 +707,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidProcessVmWritev(JNIEnv* km_env, jclass km_clazz, jint pid, jlong localIov, jlong localIovCount, jlong remoteIov, jlong remoteIovCount, jlong flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, unsigned long, void*, unsigned long, unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -727,7 +727,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "process_vm_writev");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)pid, (void*)(uintptr_t)localIov, (uint64_t)localIovCount, (void*)(uintptr_t)remoteIov, (uint64_t)remoteIovCount, (uint64_t)flags);
     } else {
@@ -740,7 +740,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidPtrace(JNIEnv* km_env, jclass km_clazz, jint request, jint km_vac, jlong km_va0, jlong km_va1, jlong km_va2, jlong km_va3) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, ...);
+    typedef long (*km_fn_t)(int32_t, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -760,7 +760,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "ptrace");
     }
 #endif
-    int64_t km_res = -1;
+    long km_res = -1;
     if (km_fn_ptr != NULL) {
         switch (km_vac) {
             case 0: km_res = km_fn_ptr((int32_t)request); break;
@@ -844,7 +844,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidSchedCpualloc(JNIEnv* km_env, jclass km_clazz, jlong count) {
     (void)km_env;
     (void)km_clazz;
-    typedef void* (*km_fn_t)(uint64_t);
+    typedef void* (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -903,7 +903,7 @@ JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidSchedCpucount(JNIEnv* km_env, jclass km_clazz, jlong setsize, jlong set) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+    typedef int32_t (*km_fn_t)(size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1030,7 +1030,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidMallocUsableSize(JNIEnv* km_env, jclass km_clazz, jlong ptr) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(void*);
+    typedef size_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1050,7 +1050,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "malloc_usable_size");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((void*)(uintptr_t)ptr);
     } else {
@@ -1159,7 +1159,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
 JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidSeekdir(JNIEnv* km_env, jclass km_clazz, jlong dirp, jlong loc) {
     (void)km_env;
     (void)km_clazz;
-    typedef void (*km_fn_t)(void*, int64_t);
+    typedef void (*km_fn_t)(void*, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1189,7 +1189,7 @@ JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidTelldir(JNIEnv* km_env, jclass km_clazz, jlong dirp) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1209,7 +1209,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "telldir");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((void*)(uintptr_t)dirp);
     } else {
@@ -1222,7 +1222,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidFallocate(JNIEnv* km_env, jclass km_clazz, jint fd, jint mode, jlong offset, jlong len) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, int32_t, int64_t, int64_t);
+    typedef int32_t (*km_fn_t)(int32_t, int32_t, long, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1293,7 +1293,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidPosixFallocate(JNIEnv* km_env, jclass km_clazz, jint fd, jlong offset, jlong len) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, int64_t, int64_t);
+    typedef int32_t (*km_fn_t)(int32_t, long, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1364,7 +1364,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidGetxattr(JNIEnv* km_env, jclass km_clazz, jlong path, jlong name, jlong value, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(const char*, const char*, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(const char*, const char*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1384,7 +1384,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "getxattr");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((const char*)(uintptr_t)path, (const char*)(uintptr_t)name, (void*)(uintptr_t)value, (uint64_t)size);
     } else {
@@ -1397,7 +1397,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidLgetxattr(JNIEnv* km_env, jclass km_clazz, jlong path, jlong name, jlong value, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(const char*, const char*, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(const char*, const char*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1417,7 +1417,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "lgetxattr");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((const char*)(uintptr_t)path, (const char*)(uintptr_t)name, (void*)(uintptr_t)value, (uint64_t)size);
     } else {
@@ -1430,7 +1430,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidFgetxattr(JNIEnv* km_env, jclass km_clazz, jint filedes, jlong name, jlong value, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, const char*, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, const char*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1450,7 +1450,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "fgetxattr");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)filedes, (const char*)(uintptr_t)name, (void*)(uintptr_t)value, (uint64_t)size);
     } else {
@@ -1463,7 +1463,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidSetxattr(JNIEnv* km_env, jclass km_clazz, jlong path, jlong name, jlong value, jlong size, jint flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(const char*, const char*, void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(const char*, const char*, void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1496,7 +1496,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidLsetxattr(JNIEnv* km_env, jclass km_clazz, jlong path, jlong name, jlong value, jlong size, jint flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(const char*, const char*, void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(const char*, const char*, void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1529,7 +1529,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidFsetxattr(JNIEnv* km_env, jclass km_clazz, jint filedes, jlong name, jlong value, jlong size, jint flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, const char*, void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(int32_t, const char*, void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1562,7 +1562,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidListxattr(JNIEnv* km_env, jclass km_clazz, jlong path, jlong list, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(const char*, char*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(const char*, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1582,7 +1582,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "listxattr");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((const char*)(uintptr_t)path, (char*)(uintptr_t)list, (uint64_t)size);
     } else {
@@ -1595,7 +1595,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidLlistxattr(JNIEnv* km_env, jclass km_clazz, jlong path, jlong list, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(const char*, char*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(const char*, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1615,7 +1615,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "llistxattr");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((const char*)(uintptr_t)path, (char*)(uintptr_t)list, (uint64_t)size);
     } else {
@@ -1628,7 +1628,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidFlistxattr(JNIEnv* km_env, jclass km_clazz, jint filedes, jlong list, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1648,7 +1648,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "flistxattr");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)filedes, (char*)(uintptr_t)list, (uint64_t)size);
     } else {
@@ -1892,7 +1892,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidSyscall(JNIEnv* km_env, jclass km_clazz, jlong num, jint km_vac, jlong km_va0, jlong km_va1, jlong km_va2, jlong km_va3) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int64_t, ...);
+    typedef long (*km_fn_t)(long, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1912,7 +1912,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "syscall");
     }
 #endif
-    int64_t km_res = -1;
+    long km_res = -1;
     if (km_fn_ptr != NULL) {
         switch (km_vac) {
             case 0: km_res = km_fn_ptr((int64_t)num); break;
@@ -1930,7 +1930,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidSchedGetaffinity(JNIEnv* km_env, jclass km_clazz, jint pid, jlong cpusetsize, jlong cpuset) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1963,7 +1963,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidSchedSetaffinity(JNIEnv* km_env, jclass km_clazz, jint pid, jlong cpusetsize, jlong cpuset) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2227,7 +2227,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidTee(JNIEnv* km_env, jclass km_clazz, jint fdIn, jint fdOut, jlong len, jint flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, uint64_t, uint32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, int32_t, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2247,7 +2247,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "tee");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)fdIn, (int32_t)fdOut, (uint64_t)len, (uint32_t)flags);
     } else {
@@ -2293,7 +2293,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidSplice(JNIEnv* km_env, jclass km_clazz, jint fdIn, jlong offIn, jint fdOut, jlong offOut, jlong len, jint flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, void*, uint64_t, uint32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2313,7 +2313,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "splice");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)fdIn, (void*)(uintptr_t)offIn, (int32_t)fdOut, (void*)(uintptr_t)offOut, (uint64_t)len, (uint32_t)flags);
     } else {
@@ -2623,7 +2623,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidVmsplice(JNIEnv* km_env, jclass km_clazz, jint fd, jlong iov, jlong nrSegs, jint flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2643,7 +2643,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "vmsplice");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)fd, (void*)(uintptr_t)iov, (uint64_t)nrSegs, (uint32_t)flags);
     } else {
@@ -2656,7 +2656,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidMount(JNIEnv* km_env, jclass km_clazz, jlong src, jlong target, jlong fstype, jlong flags, jlong data) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(const char*, const char*, const char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, const char*, const char*, unsigned long, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2930,7 +2930,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidSethostname(JNIEnv* km_env, jclass km_clazz, jlong name, jlong len) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3128,7 +3128,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidSendfile(JNIEnv* km_env, jclass km_clazz, jint outFd, jint inFd, jlong offset, jlong count) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3148,7 +3148,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "sendfile");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)outFd, (int32_t)inFd, (void*)(uintptr_t)offset, (uint64_t)count);
     } else {
@@ -3161,7 +3161,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidSendfile64(JNIEnv* km_env, jclass km_clazz, jint outFd, jint inFd, jlong offset, jlong count) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3186,7 +3186,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
 #endif
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)outFd, (int32_t)inFd, (void*)(uintptr_t)offset, (uint64_t)count);
     } else {
@@ -3298,7 +3298,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidGetgrgidR(JNIEnv* km_env, jclass km_clazz, jint gid, jlong grp, jlong buf, jlong buflen, jlong result) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3397,7 +3397,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidGetgrnamR(JNIEnv* km_env, jclass km_clazz, jlong name, jlong grp, jlong buf, jlong buflen, jlong result) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3994,7 +3994,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidRegexec(JNIEnv* km_env, jclass km_clazz, jlong preg, jlong input, jlong nmatch, jlong pmatch, jint eflags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t, void*, int32_t);
+    typedef int32_t (*km_fn_t)(void*, const char*, size_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4027,7 +4027,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidRegerror(JNIEnv* km_env, jclass km_clazz, jint errcode, jlong preg, jlong errbuf, jlong errbufSize) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(int32_t, void*, char*, uint64_t);
+    typedef size_t (*km_fn_t)(int32_t, void*, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4047,7 +4047,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "regerror");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)errcode, (void*)(uintptr_t)preg, (char*)(uintptr_t)errbuf, (uint64_t)errbufSize);
     } else {
@@ -4186,7 +4186,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidGetauxval(JNIEnv* km_env, jclass km_clazz, jlong type) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(uint64_t);
+    typedef unsigned long (*km_fn_t)(unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4206,7 +4206,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "getauxval");
     }
 #endif
-    uint64_t km_res;
+    unsigned long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((uint64_t)type);
     } else {
@@ -4219,7 +4219,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidGetrandom(JNIEnv* km_env, jclass km_clazz, jlong buf, jlong buflen, jint flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(void*, uint64_t, uint32_t);
+    typedef ptrdiff_t (*km_fn_t)(void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4239,7 +4239,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "getrandom");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((void*)(uintptr_t)buf, (uint64_t)buflen, (uint32_t)flags);
     } else {
@@ -4252,7 +4252,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidGetentropy(JNIEnv* km_env, jclass km_clazz, jlong buf, jlong buflen) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4539,7 +4539,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidArc4randomBuf(JNIEnv* km_env, jclass km_clazz, jlong buf, jlong n) {
     (void)km_env;
     (void)km_clazz;
-    typedef void (*km_fn_t)(void*, uint64_t);
+    typedef void (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4569,7 +4569,7 @@ JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidReallocarray(JNIEnv* km_env, jclass km_clazz, jlong ptr, jlong nmemb, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef void* (*km_fn_t)(void*, uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4764,7 +4764,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_Un
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidMemmem(JNIEnv* km_env, jclass km_clazz, jlong haystack, jlong haystacklen, jlong needle, jlong needlelen) {
     (void)km_env;
     (void)km_clazz;
-    typedef void* (*km_fn_t)(void*, uint64_t, void*, uint64_t);
+    typedef void* (*km_fn_t)(void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4797,7 +4797,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidFreadUnlocked(JNIEnv* km_env, jclass km_clazz, jlong buf, jlong size, jlong nobj, jlong stream) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(void*, uint64_t, uint64_t, void*);
+    typedef size_t (*km_fn_t)(void*, size_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4817,7 +4817,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "fread_unlocked");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((void*)(uintptr_t)buf, (uint64_t)size, (uint64_t)nobj, (void*)(uintptr_t)stream);
     } else {
@@ -4830,7 +4830,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_UnixLinuxlikeAndroidJniBridge_libcUnixLinuxlikeAndroidFwriteUnlocked(JNIEnv* km_env, jclass km_clazz, jlong buf, jlong size, jlong nobj, jlong stream) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(void*, uint64_t, uint64_t, void*);
+    typedef size_t (*km_fn_t)(void*, size_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4850,7 +4850,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_android_U
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "fwrite_unlocked");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((void*)(uintptr_t)buf, (uint64_t)size, (uint64_t)nobj, (void*)(uintptr_t)stream);
     } else {

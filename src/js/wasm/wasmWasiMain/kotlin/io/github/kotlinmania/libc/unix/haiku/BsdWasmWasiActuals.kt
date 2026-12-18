@@ -9,15 +9,18 @@ import io.github.kotlinmania.libc.unix.PidT
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLonglong
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
+// The C wrapper is import module libc, over this module's linear memory.
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuBsdDaemon")
 private external fun wasiLibcUnixHaikuBsdDaemon(p0: Int, p1: Int): Int
 
 public actual fun daemon(nochdir: CInt, noclose: CInt): CInt =
-    wasiLibcUnixHaikuBsdDaemon(nochdir, noclose)
+    wasiLibcUnixHaikuBsdDaemon(nochdir.toInt(), noclose.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuBsdGetprogname")
 private external fun wasiLibcUnixHaikuBsdGetprogname(): Int
@@ -55,25 +58,25 @@ public actual fun arc4randomBuf(buf: MutPtr, n: SizeT) {
 private external fun wasiLibcUnixHaikuBsdMkstemps(p0: Int, p1: Int): Int
 
 public actual fun mkstemps(template: MutPtr, suffixlen: CInt): CInt =
-    wasiLibcUnixHaikuBsdMkstemps(template.rawAddress.toInt(), suffixlen)
+    wasiLibcUnixHaikuBsdMkstemps(template.rawAddress.toInt(), suffixlen.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuBsdStrtonum")
 private external fun wasiLibcUnixHaikuBsdStrtonum(p0: Int, p1: Long, p2: Long, p3: Int): Long
 
 public actual fun strtonum(nptr: ConstPtr, minval: CLonglong, maxval: CLonglong, errstr: MutPtr): CLonglong =
-    wasiLibcUnixHaikuBsdStrtonum(nptr.rawAddress.toInt(), minval, maxval, errstr.rawAddress.toInt())
+    wasiLibcUnixHaikuBsdStrtonum(nptr.rawAddress.toInt(), minval.toLong(), maxval.toLong(), errstr.rawAddress.toInt()).toCLonglong()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuBsdOpenpty")
 private external fun wasiLibcUnixHaikuBsdOpenpty(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int): Int
 
 public actual fun openpty(amaster: MutPtr, aslave: MutPtr, name: MutPtr, termp: MutPtr, winp: MutPtr): CInt =
-    wasiLibcUnixHaikuBsdOpenpty(amaster.rawAddress.toInt(), aslave.rawAddress.toInt(), name.rawAddress.toInt(), termp.rawAddress.toInt(), winp.rawAddress.toInt())
+    wasiLibcUnixHaikuBsdOpenpty(amaster.rawAddress.toInt(), aslave.rawAddress.toInt(), name.rawAddress.toInt(), termp.rawAddress.toInt(), winp.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuBsdLoginTty")
 private external fun wasiLibcUnixHaikuBsdLoginTty(p0: Int): Int
 
 public actual fun loginTty(fd: CInt): CInt =
-    wasiLibcUnixHaikuBsdLoginTty(fd)
+    wasiLibcUnixHaikuBsdLoginTty(fd.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuBsdForkpty")
 private external fun wasiLibcUnixHaikuBsdForkpty(p0: Int, p1: Int, p2: Int, p3: Int): Int
@@ -104,13 +107,13 @@ public actual fun slInit(): MutPtr =
 private external fun wasiLibcUnixHaikuBsdSlAdd(p0: Int, p1: Int): Int
 
 public actual fun slAdd(sl: MutPtr, n: MutPtr): CInt =
-    wasiLibcUnixHaikuBsdSlAdd(sl.rawAddress.toInt(), n.rawAddress.toInt())
+    wasiLibcUnixHaikuBsdSlAdd(sl.rawAddress.toInt(), n.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuBsdSlFree")
 private external fun wasiLibcUnixHaikuBsdSlFree(p0: Int, p1: Int)
 
 public actual fun slFree(sl: MutPtr, i: CInt) {
-    wasiLibcUnixHaikuBsdSlFree(sl.rawAddress.toInt(), i)
+    wasiLibcUnixHaikuBsdSlFree(sl.rawAddress.toInt(), i.toInt())
 }
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuBsdSlFind")
@@ -123,40 +126,40 @@ public actual fun slFind(sl: MutPtr, n: MutPtr): MutPtr =
 private external fun wasiLibcUnixHaikuBsdKqueue(): Int
 
 public actual fun kqueue(): CInt =
-    wasiLibcUnixHaikuBsdKqueue()
+    wasiLibcUnixHaikuBsdKqueue().toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuBsdKevent")
 private external fun wasiLibcUnixHaikuBsdKevent(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int): Int
 
 public actual fun kevent(kq: CInt, changelist: ConstPtr, nchanges: CInt, eventlist: MutPtr, nevents: CInt, timeout: ConstPtr): CInt =
-    wasiLibcUnixHaikuBsdKevent(kq, changelist.rawAddress.toInt(), nchanges, eventlist.rawAddress.toInt(), nevents, timeout.rawAddress.toInt())
+    wasiLibcUnixHaikuBsdKevent(kq.toInt(), changelist.rawAddress.toInt(), nchanges.toInt(), eventlist.rawAddress.toInt(), nevents.toInt(), timeout.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuBsdDlIteratePhdr")
 private external fun wasiLibcUnixHaikuBsdDlIteratePhdr(p0: Int, p1: Int): Int
 
 public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
-    wasiLibcUnixHaikuBsdDlIteratePhdr((callback?.rawAddress ?: 0L).toInt(), data.rawAddress.toInt())
+    wasiLibcUnixHaikuBsdDlIteratePhdr((callback?.rawAddress ?: 0L).toInt(), data.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuBsdLutimes")
 private external fun wasiLibcUnixHaikuBsdLutimes(p0: Int, p1: Int): Int
 
 public actual fun lutimes(file: ConstPtr, times: ConstPtr): CInt =
-    wasiLibcUnixHaikuBsdLutimes(file.rawAddress.toInt(), times.rawAddress.toInt())
+    wasiLibcUnixHaikuBsdLutimes(file.rawAddress.toInt(), times.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuBsdPreadv")
 private external fun wasiLibcUnixHaikuBsdPreadv(p0: Int, p1: Int, p2: Int, p3: Long): Long
 
 public actual fun preadv(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    wasiLibcUnixHaikuBsdPreadv(fd, iov.rawAddress.toInt(), iovcnt, offset)
+    wasiLibcUnixHaikuBsdPreadv(fd.toInt(), iov.rawAddress.toInt(), iovcnt.toInt(), offset).toIsize()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuBsdPwritev")
 private external fun wasiLibcUnixHaikuBsdPwritev(p0: Int, p1: Int, p2: Int, p3: Long): Long
 
 public actual fun pwritev(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    wasiLibcUnixHaikuBsdPwritev(fd, iov.rawAddress.toInt(), iovcnt, offset)
+    wasiLibcUnixHaikuBsdPwritev(fd.toInt(), iov.rawAddress.toInt(), iovcnt.toInt(), offset).toIsize()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuBsdWait4")
 private external fun wasiLibcUnixHaikuBsdWait4(p0: Int, p1: Int, p2: Int, p3: Int): Int
 
 public actual fun wait4(pid: PidT, status: MutPtr, options: CInt, rusage: MutPtr): PidT =
-    wasiLibcUnixHaikuBsdWait4(pid, status.rawAddress.toInt(), options, rusage.rawAddress.toInt())
+    wasiLibcUnixHaikuBsdWait4(pid, status.rawAddress.toInt(), options.toInt(), rusage.rawAddress.toInt())

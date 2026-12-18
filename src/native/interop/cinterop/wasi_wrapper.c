@@ -167,7 +167,7 @@ void libcWasiAbort(void) {
 }
 
 void* libcWasiAlignedAlloc(uint64_t a, uint64_t b) {
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -211,7 +211,7 @@ void* libcWasiMalloc(uint64_t amt) {
 }
 
 uint64_t libcWasiMallocUsableSize(void* ptr) {
-    typedef uint64_t (*km_fn_t)(void*);
+    typedef size_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -239,7 +239,7 @@ uint64_t libcWasiMallocUsableSize(void* ptr) {
 }
 
 void* libcWasiSbrk(int64_t increment) {
-    typedef void* (*km_fn_t)(int64_t);
+    typedef void* (*km_fn_t)(ptrdiff_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -605,7 +605,7 @@ void libcWasiQuickExit(int32_t a) {
 }
 
 int32_t libcWasiPosixMemalign(void* a, uint64_t b, uint64_t c) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -661,7 +661,7 @@ int32_t libcWasiRandR(void* a) {
 }
 
 int64_t libcWasiRandom(void) {
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1200,7 +1200,7 @@ int32_t libcWasiStrcasecmp(const char* s1, const char* s2) {
 }
 
 int32_t libcWasiStrncasecmp(const char* s1, const char* s2, uint64_t n) {
-    typedef int32_t (*km_fn_t)(const char*, const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1336,7 +1336,7 @@ int32_t libcWasiPrintf(const char* format, int32_t km_vac, int64_t km_va0, int64
 }
 
 int32_t libcWasiSnprintf(char* s, uint64_t n, const char* format, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef int32_t (*km_fn_t)(char*, uint64_t, const char*, ...);
+    typedef int32_t (*km_fn_t)(char*, size_t, const char*, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1825,7 +1825,7 @@ int32_t libcWasiDirfd(void* dirp) {
 }
 
 void libcWasiSeekdir(void* dirp, int64_t loc) {
-    typedef void (*km_fn_t)(void*, int64_t);
+    typedef void (*km_fn_t)(void*, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1853,7 +1853,7 @@ void libcWasiSeekdir(void* dirp, int64_t loc) {
 }
 
 int64_t libcWasiTelldir(void* dirp) {
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1999,7 +1999,7 @@ int32_t libcWasiMkdirat(int32_t dirfd, const char* pathname, uint32_t mode) {
 }
 
 int64_t libcWasiReadlinkat(int32_t dirfd, const char* pathname, char* buf, uint64_t bufsiz) {
-    typedef int64_t (*km_fn_t)(int32_t, const char*, char*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, const char*, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2119,7 +2119,7 @@ int32_t libcWasiClose(int32_t fd) {
 }
 
 int64_t libcWasiFpathconf(int32_t filedes, int32_t name) {
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2194,7 +2194,7 @@ int64_t libcWasiLseek(int32_t fd, int64_t offset, int32_t whence) {
 }
 
 int64_t libcWasiPathconf(const char* path, int32_t name) {
-    typedef int64_t (*km_fn_t)(const char*, int32_t);
+    typedef long (*km_fn_t)(const char*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2240,7 +2240,7 @@ int32_t libcWasiUnlink(const char* c) {
 }
 
 int64_t libcWasiPread(int32_t fd, void* buf, uint64_t count, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2268,7 +2268,7 @@ int64_t libcWasiPread(int32_t fd, void* buf, uint64_t count, int64_t offset) {
 }
 
 int64_t libcWasiPwrite(int32_t fd, void* buf, uint64_t count, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2462,7 +2462,7 @@ int64_t libcWasiTimes(void* buf) {
 }
 
 int32_t libcWasiStrerrorR(int32_t errnum, char* buf, uint64_t buflen) {
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2724,7 +2724,7 @@ char* libcWasiStrcasestr(const char* cs, const char* ct) {
 }
 
 int64_t libcWasiGetline(void* lineptr, void* n, void* stream) {
-    typedef int64_t (*km_fn_t)(void*, void*, void*);
+    typedef ptrdiff_t (*km_fn_t)(void*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2780,7 +2780,7 @@ int32_t libcWasiFaccessat(int32_t dirfd, const char* pathname, int32_t mode, int
 }
 
 int64_t libcWasiWritev(int32_t fd, void* iov, int32_t iovcnt) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2808,7 +2808,7 @@ int64_t libcWasiWritev(int32_t fd, void* iov, int32_t iovcnt) {
 }
 
 int64_t libcWasiReadv(int32_t fd, void* iov, int32_t iovcnt) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2836,7 +2836,7 @@ int64_t libcWasiReadv(int32_t fd, void* iov, int32_t iovcnt) {
 }
 
 int64_t libcWasiPwritev(int32_t fd, void* iov, int32_t iovcnt, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2864,7 +2864,7 @@ int64_t libcWasiPwritev(int32_t fd, void* iov, int32_t iovcnt, int64_t offset) {
 }
 
 int64_t libcWasiPreadv(int32_t fd, void* iov, int32_t iovcnt, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2976,7 +2976,7 @@ int32_t libcWasiUtimensat(int32_t dirfd, const char* path, void* times, int32_t 
 }
 
 int32_t libcWasiGetentropy(void* buf, uint64_t buflen) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3004,7 +3004,7 @@ int32_t libcWasiGetentropy(void* buf, uint64_t buflen) {
 }
 
 void* libcWasiMemrchr(void* cx, int32_t c, uint64_t n) {
-    typedef void* (*km_fn_t)(void*, int32_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3036,7 +3036,7 @@ int32_t libcWasiAbs(int32_t i) {
 }
 
 int64_t libcWasiLabs(int64_t i) {
-    typedef int64_t (*km_fn_t)(int64_t);
+    typedef long (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3400,7 +3400,7 @@ int32_t libcWasiWasilibcRmdirat(int32_t fd, const char* path) {
 }
 
 int32_t libcWasiWasilibcFindRelpath(const char* path, void* absPrefix, void* relativePath, uint64_t relativePathLen) {
-    typedef int32_t (*km_fn_t)(const char*, void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3556,7 +3556,7 @@ int32_t libcWasiWasilibcNocwdSymlinkat(const char* target, int32_t dirfd, const 
 }
 
 int64_t libcWasiWasilibcNocwdReadlinkat(int32_t dirfd, const char* path, char* buf, uint64_t bufsize) {
-    typedef int64_t (*km_fn_t)(int32_t, const char*, char*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, const char*, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4000,7 +4000,7 @@ uint32_t libcWasiArc4random(void) {
 }
 
 void libcWasiArc4randomBuf(void* a, uint64_t b) {
-    typedef void (*km_fn_t)(void*, uint64_t);
+    typedef void (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4328,7 +4328,7 @@ int32_t libcWasiPthreadAttrGetstacksize(void* attr, void* stacksize) {
 }
 
 int32_t libcWasiPthreadAttrSetstacksize(void* attr, uint64_t stackSize) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

@@ -161,7 +161,7 @@ static Napi::Value libcUnixLinuxlikeLinuxUclibcPtrace_napi(const Napi::CallbackI
     int64_t km_va1 = km_info.Length() > 3 ? km_napi_arg_i64(km_info[3]) : 0;
     int64_t km_va2 = km_info.Length() > 4 ? km_napi_arg_i64(km_info[4]) : 0;
     int64_t km_va3 = km_info.Length() > 5 ? km_napi_arg_i64(km_info[5]) : 0;
-    typedef int64_t (*km_fn_t)(uint32_t, ...);
+    typedef long (*km_fn_t)(uint32_t, ...);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -181,7 +181,7 @@ static Napi::Value libcUnixLinuxlikeLinuxUclibcPtrace_napi(const Napi::CallbackI
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "ptrace"));
     }
 #endif
-    int64_t km_res = -1;
+    long km_res = -1;
     if (km_fn_ptr != nullptr) {
         switch (km_vac) {
             case 0: km_res = km_fn_ptr(request); break;
@@ -387,7 +387,7 @@ static Napi::Value libcUnixLinuxlikeLinuxUclibcPwritev_napi(const Napi::Callback
     void* iov = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     int32_t iovcnt = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int64_t offset = km_info.Length() > 3 ? km_napi_arg_i64(km_info[3]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -407,7 +407,7 @@ static Napi::Value libcUnixLinuxlikeLinuxUclibcPwritev_napi(const Napi::Callback
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "pwritev"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(fd, iov, iovcnt, offset);
     } else {
@@ -423,7 +423,7 @@ static Napi::Value libcUnixLinuxlikeLinuxUclibcPreadv_napi(const Napi::CallbackI
     void* iov = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     int32_t iovcnt = static_cast<int32_t>(km_info.Length() > 2 ? km_info[2].ToNumber().Int32Value() : 0);
     int64_t offset = km_info.Length() > 3 ? km_napi_arg_i64(km_info[3]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -443,7 +443,7 @@ static Napi::Value libcUnixLinuxlikeLinuxUclibcPreadv_napi(const Napi::CallbackI
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "preadv"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(fd, iov, iovcnt, offset);
     } else {
@@ -456,7 +456,7 @@ static Napi::Value libcUnixLinuxlikeLinuxUclibcPreadv_napi(const Napi::CallbackI
 static Napi::Value libcUnixLinuxlikeLinuxUclibcSethostid_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int64_t hostid = km_info.Length() > 0 ? km_napi_arg_i64(km_info[0]) : 0;
-    typedef int32_t (*km_fn_t)(int64_t);
+    typedef int32_t (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -527,7 +527,7 @@ static Napi::Value libcUnixLinuxlikeLinuxUclibcGetrlimit64_napi(const Napi::Call
     Napi::Env km_env = km_info.Env();
     uint64_t resource = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     void* rlim = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -566,7 +566,7 @@ static Napi::Value libcUnixLinuxlikeLinuxUclibcSetrlimit64_napi(const Napi::Call
     Napi::Env km_env = km_info.Env();
     uint64_t resource = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     void* rlim = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -605,7 +605,7 @@ static Napi::Value libcUnixLinuxlikeLinuxUclibcGetrlimit_napi(const Napi::Callba
     Napi::Env km_env = km_info.Env();
     uint64_t resource = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     void* rlim = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -639,7 +639,7 @@ static Napi::Value libcUnixLinuxlikeLinuxUclibcSetrlimit_napi(const Napi::Callba
     Napi::Env km_env = km_info.Env();
     uint64_t resource = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     void* rlim = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -741,7 +741,7 @@ static Napi::Value libcUnixLinuxlikeLinuxUclibcSetpriority_napi(const Napi::Call
 static Napi::Value libcUnixLinuxlikeLinuxUclibcGetauxval_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     uint64_t type = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
-    typedef uint64_t (*km_fn_t)(uint64_t);
+    typedef unsigned long (*km_fn_t)(unsigned long);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -761,7 +761,7 @@ static Napi::Value libcUnixLinuxlikeLinuxUclibcGetauxval_napi(const Napi::Callba
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "getauxval"));
     }
 #endif
-    uint64_t km_res;
+    unsigned long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(type);
     } else {

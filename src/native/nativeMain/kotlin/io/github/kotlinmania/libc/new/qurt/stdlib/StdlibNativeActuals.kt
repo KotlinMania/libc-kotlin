@@ -44,6 +44,13 @@ import io.github.kotlinmania.libc.new.qurt.stdlib.cinterop.libcNewQurtStdlibStrt
 import io.github.kotlinmania.libc.new.qurt.stdlib.cinterop.libcNewQurtStdlibStrtoull
 import io.github.kotlinmania.libc.new.qurt.stdlib.cinterop.libcNewQurtStdlibUnsetenv
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCDouble
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCFloat
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLonglong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlonglong
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
 import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
@@ -55,13 +62,13 @@ import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
 public actual fun malloc(size: SizeT): MutPtr =
-    MutPtr(libcNewQurtStdlibMalloc(size)?.toLong() ?: 0L)
+    MutPtr(libcNewQurtStdlibMalloc(size.toULong())?.toLong() ?: 0L)
 
 public actual fun calloc(nmemb: SizeT, size: SizeT): MutPtr =
-    MutPtr(libcNewQurtStdlibCalloc(nmemb, size)?.toLong() ?: 0L)
+    MutPtr(libcNewQurtStdlibCalloc(nmemb.toULong(), size.toULong())?.toLong() ?: 0L)
 
 public actual fun realloc(ptr: MutPtr, size: SizeT): MutPtr =
-    MutPtr(libcNewQurtStdlibRealloc(ptr.rawAddress.toCPointer<ByteVar>(), size)?.toLong() ?: 0L)
+    MutPtr(libcNewQurtStdlibRealloc(ptr.rawAddress.toCPointer<ByteVar>(), size.toULong())?.toLong() ?: 0L)
 
 public actual fun free(ptr: MutPtr) {
     libcNewQurtStdlibFree(ptr.rawAddress.toCPointer<ByteVar>())
@@ -73,71 +80,71 @@ public actual fun abort(): Nothing {
 }
 
 public actual fun exit(status: CInt): Nothing {
-    libcNewQurtStdlibExit(status)
+    libcNewQurtStdlibExit(status.toInt())
     kmAbort()
 }
 
 public actual fun atexit(function: CFnPtr): CInt =
-    libcNewQurtStdlibAtexit(function.rawAddress.toCPointer<ByteVar>())
+    libcNewQurtStdlibAtexit(function.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getenv(name: ConstPtr): MutPtr =
     MutPtr(libcNewQurtStdlibGetenv(name.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun setenv(name: ConstPtr, value: ConstPtr, overwrite: CInt): CInt =
-    libcNewQurtStdlibSetenv(name.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>(), overwrite)
+    libcNewQurtStdlibSetenv(name.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>(), overwrite.toInt()).toCInt()
 
 public actual fun unsetenv(name: ConstPtr): CInt =
-    libcNewQurtStdlibUnsetenv(name.rawAddress.toCPointer<ByteVar>())
+    libcNewQurtStdlibUnsetenv(name.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun atoi(nptr: ConstPtr): CInt =
-    libcNewQurtStdlibAtoi(nptr.rawAddress.toCPointer<ByteVar>())
+    libcNewQurtStdlibAtoi(nptr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun atol(nptr: ConstPtr): CLong =
-    libcNewQurtStdlibAtol(nptr.rawAddress.toCPointer<ByteVar>())
+    libcNewQurtStdlibAtol(nptr.rawAddress.toCPointer<ByteVar>()).toCLong()
 
 public actual fun atoll(nptr: ConstPtr): CLonglong =
-    libcNewQurtStdlibAtoll(nptr.rawAddress.toCPointer<ByteVar>())
+    libcNewQurtStdlibAtoll(nptr.rawAddress.toCPointer<ByteVar>()).toCLonglong()
 
 public actual fun strtol(nptr: ConstPtr, endptr: MutPtr, base: CInt): CLong =
-    libcNewQurtStdlibStrtol(nptr.rawAddress.toCPointer<ByteVar>(), endptr.rawAddress.toCPointer<ByteVar>(), base)
+    libcNewQurtStdlibStrtol(nptr.rawAddress.toCPointer<ByteVar>(), endptr.rawAddress.toCPointer<ByteVar>(), base.toInt()).toCLong()
 
 public actual fun strtoul(nptr: ConstPtr, endptr: MutPtr, base: CInt): CUlong =
-    libcNewQurtStdlibStrtoul(nptr.rawAddress.toCPointer<ByteVar>(), endptr.rawAddress.toCPointer<ByteVar>(), base)
+    libcNewQurtStdlibStrtoul(nptr.rawAddress.toCPointer<ByteVar>(), endptr.rawAddress.toCPointer<ByteVar>(), base.toInt()).toCUlong()
 
 public actual fun strtoll(nptr: ConstPtr, endptr: MutPtr, base: CInt): CLonglong =
-    libcNewQurtStdlibStrtoll(nptr.rawAddress.toCPointer<ByteVar>(), endptr.rawAddress.toCPointer<ByteVar>(), base)
+    libcNewQurtStdlibStrtoll(nptr.rawAddress.toCPointer<ByteVar>(), endptr.rawAddress.toCPointer<ByteVar>(), base.toInt()).toCLonglong()
 
 public actual fun strtoull(nptr: ConstPtr, endptr: MutPtr, base: CInt): CUlonglong =
-    libcNewQurtStdlibStrtoull(nptr.rawAddress.toCPointer<ByteVar>(), endptr.rawAddress.toCPointer<ByteVar>(), base)
+    libcNewQurtStdlibStrtoull(nptr.rawAddress.toCPointer<ByteVar>(), endptr.rawAddress.toCPointer<ByteVar>(), base.toInt()).toCUlonglong()
 
 public actual fun strtod(nptr: ConstPtr, endptr: MutPtr): CDouble =
-    libcNewQurtStdlibStrtod(nptr.rawAddress.toCPointer<ByteVar>(), endptr.rawAddress.toCPointer<ByteVar>())
+    libcNewQurtStdlibStrtod(nptr.rawAddress.toCPointer<ByteVar>(), endptr.rawAddress.toCPointer<ByteVar>()).toCDouble()
 
 public actual fun strtof(nptr: ConstPtr, endptr: MutPtr): CFloat =
-    libcNewQurtStdlibStrtof(nptr.rawAddress.toCPointer<ByteVar>(), endptr.rawAddress.toCPointer<ByteVar>())
+    libcNewQurtStdlibStrtof(nptr.rawAddress.toCPointer<ByteVar>(), endptr.rawAddress.toCPointer<ByteVar>()).toCFloat()
 
 public actual fun rand(): CInt =
-    libcNewQurtStdlibRand()
+    libcNewQurtStdlibRand().toCInt()
 
 public actual fun srand(seed: CUint) {
-    libcNewQurtStdlibSrand(seed)
+    libcNewQurtStdlibSrand(seed.toUInt())
 }
 
 public actual fun qsort(base: MutPtr, nmemb: SizeT, size: SizeT, compar: CFnPtr) {
-    libcNewQurtStdlibQsort(base.rawAddress.toCPointer<ByteVar>(), nmemb, size, compar.rawAddress.toCPointer<ByteVar>())
+    libcNewQurtStdlibQsort(base.rawAddress.toCPointer<ByteVar>(), nmemb.toULong(), size.toULong(), compar.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun bsearch(key: ConstPtr, base: ConstPtr, nmemb: SizeT, size: SizeT, compar: CFnPtr): MutPtr =
-    MutPtr(libcNewQurtStdlibBsearch(key.rawAddress.toCPointer<ByteVar>(), base.rawAddress.toCPointer<ByteVar>(), nmemb, size, compar.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
+    MutPtr(libcNewQurtStdlibBsearch(key.rawAddress.toCPointer<ByteVar>(), base.rawAddress.toCPointer<ByteVar>(), nmemb.toULong(), size.toULong(), compar.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun abs(j: CInt): CInt =
-    libcNewQurtStdlibAbs(j)
+    libcNewQurtStdlibAbs(j.toInt()).toCInt()
 
 public actual fun labs(j: CLong): CLong =
-    libcNewQurtStdlibLabs(j)
+    libcNewQurtStdlibLabs(j.toLong()).toCLong()
 
 public actual fun llabs(j: CLonglong): CLonglong =
-    libcNewQurtStdlibLlabs(j)
+    libcNewQurtStdlibLlabs(j.toLong()).toCLonglong()
 
 public actual fun div(numer: CInt, denom: CInt): DivT {
     val kmRetLayout = DivT.typeLayout()
@@ -146,7 +153,7 @@ public actual fun div(numer: CInt, denom: CInt): DivT {
     var kmRetAddr = 0L
     try {
         kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        libcNewQurtStdlibDiv(numer, denom, kmRetAddr.toCPointer<ByteVar>())
+        libcNewQurtStdlibDiv(numer.toInt(), denom.toInt(), kmRetAddr.toCPointer<ByteVar>())
         return kmRetLayout.readNative(kmRetAddr)
     } finally {
         if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
@@ -160,7 +167,7 @@ public actual fun ldiv(numer: CLong, denom: CLong): LdivT {
     var kmRetAddr = 0L
     try {
         kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        libcNewQurtStdlibLdiv(numer, denom, kmRetAddr.toCPointer<ByteVar>())
+        libcNewQurtStdlibLdiv(numer.toLong(), denom.toLong(), kmRetAddr.toCPointer<ByteVar>())
         return kmRetLayout.readNative(kmRetAddr)
     } finally {
         if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
@@ -174,7 +181,7 @@ public actual fun lldiv(numer: CLonglong, denom: CLonglong): LldivT {
     var kmRetAddr = 0L
     try {
         kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        libcNewQurtStdlibLldiv(numer, denom, kmRetAddr.toCPointer<ByteVar>())
+        libcNewQurtStdlibLldiv(numer.toLong(), denom.toLong(), kmRetAddr.toCPointer<ByteVar>())
         return kmRetLayout.readNative(kmRetAddr)
     } finally {
         if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)

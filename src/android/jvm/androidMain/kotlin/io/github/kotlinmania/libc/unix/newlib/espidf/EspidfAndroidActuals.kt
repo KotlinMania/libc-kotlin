@@ -8,8 +8,10 @@ import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
 
 private object UnixNewlibEspidfJniBridge {
     init {
@@ -36,20 +38,20 @@ private object UnixNewlibEspidfJniBridge {
 }
 
 public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    UnixNewlibEspidfJniBridge.libcUnixNewlibEspidfPthreadCreate(native.rawAddress, attr.rawAddress, f.rawAddress, value.rawAddress)
+    UnixNewlibEspidfJniBridge.libcUnixNewlibEspidfPthreadCreate(native.rawAddress, attr.rawAddress, f.rawAddress, value.rawAddress).toCInt()
 
 public actual fun getrandom(buf: MutPtr, buflen: SizeT, flags: CUint): SsizeT =
-    UnixNewlibEspidfJniBridge.libcUnixNewlibEspidfGetrandom(buf.rawAddress, buflen.toLong(), flags.toInt())
+    UnixNewlibEspidfJniBridge.libcUnixNewlibEspidfGetrandom(buf.rawAddress, buflen.toLong(), flags.toInt()).toIsize()
 
 public actual fun gethostname(name: MutPtr, namelen: SsizeT) {
-    UnixNewlibEspidfJniBridge.libcUnixNewlibEspidfGethostname(name.rawAddress, namelen)
+    UnixNewlibEspidfJniBridge.libcUnixNewlibEspidfGethostname(name.rawAddress, namelen.toLong())
 }
 
 public actual fun sendmsg(s: CInt, msg: ConstPtr, flags: CInt): SsizeT =
-    UnixNewlibEspidfJniBridge.libcUnixNewlibEspidfSendmsg(s, msg.rawAddress, flags)
+    UnixNewlibEspidfJniBridge.libcUnixNewlibEspidfSendmsg(s.toInt(), msg.rawAddress, flags.toInt()).toIsize()
 
 public actual fun recvmsg(s: CInt, msg: MutPtr, flags: CInt): SsizeT =
-    UnixNewlibEspidfJniBridge.libcUnixNewlibEspidfRecvmsg(s, msg.rawAddress, flags)
+    UnixNewlibEspidfJniBridge.libcUnixNewlibEspidfRecvmsg(s.toInt(), msg.rawAddress, flags.toInt()).toIsize()
 
 public actual fun eventfd(initval: CUint, flags: CInt): CInt =
-    UnixNewlibEspidfJniBridge.libcUnixNewlibEspidfEventfd(initval.toInt(), flags)
+    UnixNewlibEspidfJniBridge.libcUnixNewlibEspidfEventfd(initval.toInt(), flags.toInt()).toCInt()

@@ -10,31 +10,19 @@ extern "C" {
 #endif
 
 typedef struct km_c_SchedParam {
-    int32_t schedPriority;
+    int schedPriority;
 } km_c_SchedParam_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_SchedParam_t) == 4, "km_c_SchedParam_t size mismatch");
 _Static_assert(offsetof(km_c_SchedParam_t, schedPriority) == 0, "km_c_SchedParam_t.schedPriority offset mismatch");
 #endif
 
-typedef struct km_c_StackT {
-    void* ssSp;
-    uint64_t ssSize;
-    int32_t ssFlags;
-} km_c_StackT_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_StackT_t) == 24, "km_c_StackT_t size mismatch");
-_Static_assert(offsetof(km_c_StackT_t, ssSp) == 0, "km_c_StackT_t.ssSp offset mismatch");
-_Static_assert(offsetof(km_c_StackT_t, ssSize) == 8, "km_c_StackT_t.ssSize offset mismatch");
-_Static_assert(offsetof(km_c_StackT_t, ssFlags) == 16, "km_c_StackT_t.ssFlags offset mismatch");
-#endif
-
 typedef struct km_c_Flock {
     int64_t lStart;
     int64_t lLen;
     int32_t lPid;
-    int16_t lType;
-    int16_t lWhence;
+    short lType;
+    short lWhence;
 } km_c_Flock_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_Flock_t) == 24, "km_c_Flock_t size mismatch");
@@ -43,20 +31,6 @@ _Static_assert(offsetof(km_c_Flock_t, lLen) == 8, "km_c_Flock_t.lLen offset mism
 _Static_assert(offsetof(km_c_Flock_t, lPid) == 16, "km_c_Flock_t.lPid offset mismatch");
 _Static_assert(offsetof(km_c_Flock_t, lType) == 20, "km_c_Flock_t.lType offset mismatch");
 _Static_assert(offsetof(km_c_Flock_t, lWhence) == 22, "km_c_Flock_t.lWhence offset mismatch");
-#endif
-
-typedef struct km_c_PtraceIoDesc {
-    int32_t piodOp;
-    void* piodOffs;
-    void* piodAddr;
-    uint64_t piodLen;
-} km_c_PtraceIoDesc_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_PtraceIoDesc_t) == 32, "km_c_PtraceIoDesc_t size mismatch");
-_Static_assert(offsetof(km_c_PtraceIoDesc_t, piodOp) == 0, "km_c_PtraceIoDesc_t.piodOp offset mismatch");
-_Static_assert(offsetof(km_c_PtraceIoDesc_t, piodOffs) == 8, "km_c_PtraceIoDesc_t.piodOffs offset mismatch");
-_Static_assert(offsetof(km_c_PtraceIoDesc_t, piodAddr) == 16, "km_c_PtraceIoDesc_t.piodAddr offset mismatch");
-_Static_assert(offsetof(km_c_PtraceIoDesc_t, piodLen) == 24, "km_c_PtraceIoDesc_t.piodLen offset mismatch");
 #endif
 
 void libcUnixBsdNetbsdlikeSetgrent(void);

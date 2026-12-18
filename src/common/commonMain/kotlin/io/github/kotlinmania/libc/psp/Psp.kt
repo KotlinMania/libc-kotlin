@@ -5,8 +5,11 @@ package io.github.kotlinmania.libc.psp
 
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
+import io.github.kotlinmania.rustlang.core.Isize
 import io.github.kotlinmania.rustlang.core.U128
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.mem.FieldSpec
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
@@ -20,6 +23,8 @@ import io.github.kotlinmania.rustlang.core.mem.allocateNativeCell
 import io.github.kotlinmania.rustlang.core.mem.fixedListTypeLayout
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
 // PSP C type definitions
 //
@@ -28,7 +33,7 @@ import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 // crate graph, include a Note provider crate such as the `psp` crate.
 
 public fun interface FnCallback {
-    public operator fun invoke(args: ULong, argp: MutPtr): Int
+    public operator fun invoke(args: Usize, argp: MutPtr): Int
 }
 
 public fun interface FnCallback1 {
@@ -76,7 +81,7 @@ public fun interface FnCallback11 {
 }
 
 public fun interface FnCallback12 {
-    public operator fun invoke(size: ULong): MutPtr
+    public operator fun invoke(size: Usize): MutPtr
 }
 
 public fun interface FnCallback13 {
@@ -84,22 +89,22 @@ public fun interface FnCallback13 {
 }
 
 public fun interface FnCallback14 {
-    public operator fun invoke(p: MutPtr, size: ULong): MutPtr
+    public operator fun invoke(p: MutPtr, size: Usize): MutPtr
 }
 
 public typealias IntmaxT = Long
 
 public typealias UintmaxT = ULong
 
-public typealias SizeT = ULong
+public typealias SizeT = Usize
 
-public typealias PtrdiffT = Long
+public typealias PtrdiffT = Isize
 
-public typealias IntptrT = Long
+public typealias IntptrT = Isize
 
-public typealias UintptrT = ULong
+public typealias UintptrT = Usize
 
-public typealias SsizeT = Long
+public typealias SsizeT = Isize
 
 public fun interface SceKernelVTimerHandler {
     public operator fun invoke(uid: SceUid, arg1: MutPtr, arg2: MutPtr, arg3: MutPtr): UInt
@@ -122,7 +127,7 @@ public fun interface SceKernelCallbackFunction {
 }
 
 public fun interface SceKernelThreadEntry {
-    public operator fun invoke(args: ULong, argp: MutPtr): Int
+    public operator fun invoke(args: Usize, argp: MutPtr): Int
 }
 
 public fun interface PowerCallback {
@@ -172,13 +177,13 @@ public fun interface SceNetApctlHandlerFn {
 public typealias SceNetApctlHandler = SceNetApctlHandlerFn?
 
 public fun interface HttpMallocFunctionFn {
-    public operator fun invoke(size: ULong): MutPtr
+    public operator fun invoke(size: Usize): MutPtr
 }
 
 public typealias HttpMallocFunction = HttpMallocFunctionFn?
 
 public fun interface HttpReallocFunctionFn {
-    public operator fun invoke(p: MutPtr, size: ULong): MutPtr
+    public operator fun invoke(p: MutPtr, size: Usize): MutPtr
 }
 
 public typealias HttpReallocFunction = HttpReallocFunctionFn?
@@ -219,6 +224,10 @@ public sealed class AudioFormat(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): AudioFormat =
             when (value) {
@@ -252,6 +261,10 @@ public sealed class DisplayMode(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): DisplayMode =
@@ -289,6 +302,10 @@ public sealed class DisplayPixelFormat(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): DisplayPixelFormat =
             when (value) {
@@ -325,6 +342,10 @@ public sealed class DisplaySetBufSync(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): DisplaySetBufSync =
@@ -367,6 +388,23 @@ public sealed class AudioOutputFrequency(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
+    final override fun toString(): String =
+        when (this) {
+            Khz48 -> "Khz48"
+            Khz441 -> "Khz44_1"
+            Khz32 -> "Khz32"
+            Khz24 -> "Khz24"
+            Khz2205 -> "Khz22_05"
+            Khz16 -> "Khz16"
+            Khz12 -> "Khz12"
+            Khz11025 -> "Khz11_025"
+            Khz8 -> "Khz8"
+        }
 
     public companion object {
         public fun fromValue(value: Int): AudioOutputFrequency =
@@ -411,6 +449,17 @@ public sealed class AudioInputFrequency(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
+    final override fun toString(): String =
+        when (this) {
+            Khz441 -> "Khz44_1"
+            Khz2205 -> "Khz22_05"
+            Khz11025 -> "Khz11_025"
+        }
+
     public companion object {
         public fun fromValue(value: Int): AudioInputFrequency =
             when (value) {
@@ -446,6 +495,10 @@ public sealed class CtrlMode(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): CtrlMode =
@@ -491,6 +544,10 @@ public sealed class GeMatrixType(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: Int): GeMatrixType =
@@ -539,6 +596,10 @@ public sealed class GeListState(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: Int): GeListState =
@@ -831,6 +892,10 @@ public sealed class GeCommand(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UByte): GeCommand =
@@ -1132,6 +1197,10 @@ public sealed class SceSysMemPartitionId(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: Int): SceSysMemPartitionId =
             when (value) {
@@ -1178,6 +1247,10 @@ public sealed class SceSysMemBlockTypes(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: Int): SceSysMemBlockTypes =
@@ -1239,6 +1312,10 @@ public enum class Interrupt(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): Interrupt =
@@ -1303,6 +1380,10 @@ public sealed class SubInterrupt(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): SubInterrupt =
             when (value) {
@@ -1354,6 +1435,10 @@ public sealed class SceKernelIdListType(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): SceKernelIdListType =
@@ -1410,6 +1495,23 @@ public sealed class UsbCamResolution(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
+    final override fun toString(): String =
+        when (this) {
+            Px160120 -> "Px160_120"
+            Px176144 -> "Px176_144"
+            Px320240 -> "Px320_240"
+            Px352288 -> "Px352_288"
+            Px640480 -> "Px640_480"
+            Px1024768 -> "Px1024_768"
+            Px1280960 -> "Px1280_960"
+            Px480272 -> "Px480_272"
+            Px360272 -> "Px360_272"
+        }
+
     public companion object {
         public fun fromValue(value: Int): UsbCamResolution =
             when (value) {
@@ -1459,6 +1561,23 @@ public sealed class UsbCamResolutionEx(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
+    final override fun toString(): String =
+        when (this) {
+            Px160120 -> "Px160_120"
+            Px176144 -> "Px176_144"
+            Px320240 -> "Px320_240"
+            Px352288 -> "Px352_288"
+            Px360272 -> "Px360_272"
+            Px480272 -> "Px480_272"
+            Px640480 -> "Px640_480"
+            Px1024768 -> "Px1024_768"
+            Px1280960 -> "Px1280_960"
+        }
+
     public companion object {
         public fun fromValue(value: Int): UsbCamResolutionEx =
             when (value) {
@@ -1503,6 +1622,10 @@ public sealed class UsbCamDelay(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: Int): UsbCamDelay =
             when (value) {
@@ -1545,6 +1668,22 @@ public sealed class UsbCamFrameRate(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
+    final override fun toString(): String =
+        when (this) {
+            Fps375 -> "Fps3_75"
+            Fps5 -> "Fps5"
+            Fps75 -> "Fps7_5"
+            Fps10 -> "Fps10"
+            Fps15 -> "Fps15"
+            Fps20 -> "Fps20"
+            Fps30 -> "Fps30"
+            Fps60 -> "Fps60"
+        }
 
     public companion object {
         public fun fromValue(value: Int): UsbCamFrameRate =
@@ -1589,6 +1728,10 @@ public sealed class UsbCamWb(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: Int): UsbCamWb =
             when (value) {
@@ -1630,6 +1773,10 @@ public sealed class UsbCamEffectMode(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: Int): UsbCamEffectMode =
@@ -1686,6 +1833,31 @@ public sealed class UsbCamEvLevel(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
+    final override fun toString(): String =
+        when (this) {
+            Pos20 -> "Pos2_0"
+            Pos17 -> "Pos1_7"
+            Pos15 -> "Pos1_5"
+            Pos13 -> "Pos1_3"
+            Pos10 -> "Pos1_0"
+            Pos07 -> "Pos0_7"
+            Pos05 -> "Pos0_5"
+            Pos03 -> "Pos0_3"
+            Zero -> "Zero"
+            Neg03 -> "Neg0_3"
+            Neg05 -> "Neg0_5"
+            Neg07 -> "Neg0_7"
+            Neg10 -> "Neg1_0"
+            Neg13 -> "Neg1_3"
+            Neg15 -> "Neg1_5"
+            Neg17 -> "Neg1_7"
+            Neg20 -> "Neg2_0"
+        }
+
     public companion object {
         public fun fromValue(value: Int): UsbCamEvLevel =
             when (value) {
@@ -1741,6 +1913,10 @@ public sealed class RtcCheckValidError(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: Int): RtcCheckValidError =
             when (value) {
@@ -1782,6 +1958,10 @@ public sealed class PowerTick(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): PowerTick =
             when (value) {
@@ -1817,6 +1997,10 @@ public sealed class IoAssignPerms(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): IoAssignPerms =
@@ -1854,6 +2038,10 @@ public sealed class IoWhence(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): IoWhence =
             when (value) {
@@ -1890,6 +2078,10 @@ public sealed class UmdType(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): UmdType =
@@ -1932,6 +2124,10 @@ public sealed class GuPrimitive(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): GuPrimitive =
             when (value) {
@@ -1972,6 +2168,10 @@ public sealed class PatchPrimitive(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): PatchPrimitive =
@@ -2028,6 +2228,10 @@ public sealed class GuState(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): GuState =
@@ -2086,6 +2290,10 @@ public sealed class MatrixMode(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): MatrixMode =
             when (value) {
@@ -2131,6 +2339,10 @@ public sealed class TexturePixelFormat(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): TexturePixelFormat =
@@ -2178,6 +2390,10 @@ public sealed class SplineMode(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): SplineMode =
             when (value) {
@@ -2214,6 +2430,10 @@ public sealed class ShadingModel(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): ShadingModel =
@@ -2263,6 +2483,10 @@ public sealed class LogicalOperation(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): LogicalOperation =
@@ -2317,6 +2541,10 @@ public sealed class TextureFilter(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): TextureFilter =
             when (value) {
@@ -2357,6 +2585,10 @@ public sealed class TextureMapMode(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): TextureMapMode =
             when (value) {
@@ -2393,6 +2625,10 @@ public sealed class TextureLevelMode(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): TextureLevelMode =
@@ -2432,6 +2668,10 @@ public sealed class TextureProjectionMapMode(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): TextureProjectionMapMode =
             when (value) {
@@ -2469,6 +2709,10 @@ public sealed class GuTexWrapMode(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): GuTexWrapMode =
             when (value) {
@@ -2503,6 +2747,10 @@ public sealed class FrontFaceDirection(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): FrontFaceDirection =
@@ -2544,6 +2792,10 @@ public sealed class AlphaFunc(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): AlphaFunc =
@@ -2592,6 +2844,10 @@ public sealed class StencilFunc(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): StencilFunc =
             when (value) {
@@ -2635,6 +2891,10 @@ public sealed class ColorFunc(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): ColorFunc =
             when (value) {
@@ -2677,6 +2937,10 @@ public sealed class DepthFunc(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): DepthFunc =
@@ -2722,6 +2986,10 @@ public sealed class TextureEffect(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): TextureEffect =
             when (value) {
@@ -2759,6 +3027,10 @@ public sealed class TextureColorComponent(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): TextureColorComponent =
@@ -2800,6 +3072,10 @@ public sealed class MipmapLevel(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): MipmapLevel =
@@ -2846,6 +3122,10 @@ public sealed class BlendOp(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): BlendOp =
             when (value) {
@@ -2888,6 +3168,10 @@ public sealed class BlendSrc(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): BlendSrc =
             when (value) {
@@ -2928,6 +3212,10 @@ public sealed class BlendDst(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): BlendDst =
@@ -2971,6 +3259,10 @@ public sealed class StencilOperation(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): StencilOperation =
             when (value) {
@@ -3010,6 +3302,10 @@ public sealed class LightMode(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): LightMode =
             when (value) {
@@ -3045,6 +3341,10 @@ public sealed class LightType(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): LightType =
@@ -3083,6 +3383,10 @@ public sealed class GuContextType(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): GuContextType =
             when (value) {
@@ -3118,6 +3422,10 @@ public sealed class GuQueueMode(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): GuQueueMode =
@@ -3157,6 +3465,10 @@ public sealed class GuSyncMode(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): GuSyncMode =
             when (value) {
@@ -3195,6 +3507,10 @@ public sealed class GuSyncBehavior(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): GuSyncBehavior =
             when (value) {
@@ -3230,6 +3546,10 @@ public sealed class GuCallbackId(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): GuCallbackId =
             when (value) {
@@ -3264,6 +3584,10 @@ public sealed class SignalBehavior(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): SignalBehavior =
@@ -3301,6 +3625,10 @@ public sealed class ClutPixelFormat(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): ClutPixelFormat =
@@ -3340,6 +3668,10 @@ public sealed class KeyType(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 }
 
 public sealed class UtilityMsgDialogMode(
@@ -3363,6 +3695,10 @@ public sealed class UtilityMsgDialogMode(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): UtilityMsgDialogMode =
@@ -3401,6 +3737,10 @@ public sealed class UtilityMsgDialogPressed(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): UtilityMsgDialogPressed =
             when (value) {
@@ -3437,6 +3777,10 @@ public sealed class UtilityDialogButtonAccept(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): UtilityDialogButtonAccept =
@@ -3481,6 +3825,10 @@ public sealed class SceUtilityOskInputLanguage(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): SceUtilityOskInputLanguage =
@@ -3541,6 +3889,10 @@ public sealed class SceUtilityOskInputType(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): SceUtilityOskInputType =
             when (value) {
@@ -3595,6 +3947,10 @@ public sealed class SceUtilityOskState(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): SceUtilityOskState =
             when (value) {
@@ -3634,6 +3990,10 @@ public sealed class SceUtilityOskResult(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): SceUtilityOskResult =
@@ -3680,6 +4040,10 @@ public sealed class SystemParamLanguage(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): SystemParamLanguage =
@@ -3733,6 +4097,10 @@ public sealed class SystemParamId(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): SystemParamId =
             when (value) {
@@ -3777,6 +4145,10 @@ public sealed class SystemParamAdhocChannel(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): SystemParamAdhocChannel =
             when (value) {
@@ -3814,6 +4186,10 @@ public sealed class SystemParamWlanPowerSaveState(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): SystemParamWlanPowerSaveState =
             when (value) {
@@ -3849,6 +4225,17 @@ public sealed class SystemParamDateFormat(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
+    final override fun toString(): String =
+        when (this) {
+            Yyyymmdd -> "YYYYMMDD"
+            Mmddyyyy -> "MMDDYYYY"
+            Ddmmyyyy -> "DDMMYYYY"
+        }
 
     public companion object {
         public fun fromValue(value: UInt): SystemParamDateFormat =
@@ -3886,6 +4273,10 @@ public sealed class SystemParamTimeFormat(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): SystemParamTimeFormat =
             when (value) {
@@ -3920,6 +4311,10 @@ public sealed class SystemParamDaylightSavings(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): SystemParamDaylightSavings =
@@ -3961,6 +4356,10 @@ public sealed class AvModule(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): AvModule =
@@ -4024,6 +4423,10 @@ public sealed class Module(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): Module =
             when (value) {
@@ -4084,6 +4487,10 @@ public sealed class NetModule(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): NetModule =
             when (value) {
@@ -4125,6 +4532,10 @@ public sealed class UsbModule(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): UsbModule =
@@ -4180,6 +4591,10 @@ public sealed class NetParam(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): NetParam =
             when (value) {
@@ -4232,6 +4647,10 @@ public sealed class UtilityNetconfAction(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): UtilityNetconfAction =
             when (value) {
@@ -4273,6 +4692,10 @@ public sealed class UtilitySavedataMode(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): UtilitySavedataMode =
@@ -4322,6 +4745,10 @@ public sealed class UtilitySavedataFocus(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): UtilitySavedataFocus =
             when (value) {
@@ -4364,6 +4791,10 @@ public sealed class UtilityGameSharingMode(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): UtilityGameSharingMode =
             when (value) {
@@ -4398,6 +4829,10 @@ public sealed class UtilityGameSharingDataType(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): UtilityGameSharingDataType =
@@ -4434,6 +4869,10 @@ public sealed class UtilityHtmlViewerInterfaceMode(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): UtilityHtmlViewerInterfaceMode =
@@ -4473,6 +4912,10 @@ public sealed class UtilityHtmlViewerCookieMode(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): UtilityHtmlViewerCookieMode =
             when (value) {
@@ -4511,6 +4954,10 @@ public sealed class UtilityHtmlViewerTextSize(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): UtilityHtmlViewerTextSize =
             when (value) {
@@ -4547,6 +4994,10 @@ public sealed class UtilityHtmlViewerDisplayMode(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): UtilityHtmlViewerDisplayMode =
@@ -4585,6 +5036,10 @@ public sealed class UtilityHtmlViewerConnectMode(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): UtilityHtmlViewerConnectMode =
             when (value) {
@@ -4621,6 +5076,10 @@ public sealed class UtilityHtmlViewerDisconnectMode(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): UtilityHtmlViewerDisconnectMode =
@@ -4661,6 +5120,10 @@ public sealed class ScePspnetAdhocPtpState(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): ScePspnetAdhocPtpState =
             when (value) {
@@ -4699,6 +5162,10 @@ public sealed class AdhocMatchingMode(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): AdhocMatchingMode =
@@ -4740,6 +5207,10 @@ public sealed class ApctlState(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): ApctlState =
@@ -4789,6 +5260,10 @@ public sealed class ApctlEvent(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): ApctlEvent =
@@ -4851,6 +5326,10 @@ public sealed class ApctlInfo(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): ApctlInfo =
             when (value) {
@@ -4904,6 +5383,10 @@ public sealed class ApctlInfoSecurityType(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): ApctlInfoSecurityType =
             when (value) {
@@ -4941,6 +5424,10 @@ public sealed class HttpMethod(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
     public companion object {
         public fun fromValue(value: UInt): HttpMethod =
             when (value) {
@@ -4976,6 +5463,10 @@ public sealed class HttpAuthType(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 
     public companion object {
         public fun fromValue(value: UInt): HttpAuthType =
@@ -5035,7 +5526,7 @@ public open class SceMpeg internal constructor(
 
     public open fun clone(): SceMpeg = SceMpeg(value)
 
-    override fun toString(): String = "SceMpeg(value=$value)"
+    override fun toString(): String = "SceMpeg($value)"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceMpeg> =
@@ -5083,7 +5574,7 @@ public open class SceMpegStream internal constructor(
 
     public open fun clone(): SceMpegStream = SceMpegStream(value)
 
-    override fun toString(): String = "SceMpegStream(value=$value)"
+    override fun toString(): String = "SceMpegStream($value)"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceMpegStream> =
@@ -5184,9 +5675,9 @@ public open class Sockaddr(
     public var saFamily: UByte,
     public var saData: UByteArray,
 ) {
-    public open fun clone(): Sockaddr = Sockaddr(saLen, saFamily, saData)
+    public open fun clone(): Sockaddr = Sockaddr(saLen, saFamily, saData.copyOf())
 
-    override fun toString(): String = "Sockaddr(saLen=$saLen, saFamily=$saFamily, saData=$saData)"
+    override fun toString(): String = "sockaddr { sa_len: $saLen, sa_family: $saFamily, sa_data: ${saData.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Sockaddr> =
@@ -5224,7 +5715,7 @@ public open class InAddr(
 ) {
     public open fun clone(): InAddr = InAddr(sAddr)
 
-    override fun toString(): String = "InAddr(sAddr=$sAddr)"
+    override fun toString(): String = "in_addr { s_addr: $sAddr }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<InAddr> =
@@ -5261,7 +5752,7 @@ public open class AudioInputParams(
 ) {
     public open fun clone(): AudioInputParams = AudioInputParams(unknown1, gain, unknown2, unknown3, unknown4, unknown5)
 
-    override fun toString(): String = "AudioInputParams(unknown1=$unknown1, gain=$gain, unknown2=$unknown2, unknown3=$unknown3, unknown4=$unknown4, unknown5=$unknown5)"
+    override fun toString(): String = "AudioInputParams { unknown1: $unknown1, gain: $gain, unknown2: $unknown2, unknown3: $unknown3, unknown4: $unknown4, unknown5: $unknown5 }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<AudioInputParams> =
@@ -5321,7 +5812,7 @@ public open class Atrac3BufferInfo internal constructor(
 
     public open fun clone(): Atrac3BufferInfo = Atrac3BufferInfo(pucWritePositionFirstBuf, uiWritableByteFirstBuf, uiMinWriteByteFirstBuf, uiReadPositionFirstBuf, pucWritePositionSecondBuf, uiWritableByteSecondBuf, uiMinWriteByteSecondBuf, uiReadPositionSecondBuf)
 
-    override fun toString(): String = "Atrac3BufferInfo(pucWritePositionFirstBuf=$pucWritePositionFirstBuf, uiWritableByteFirstBuf=$uiWritableByteFirstBuf, uiMinWriteByteFirstBuf=$uiMinWriteByteFirstBuf, uiReadPositionFirstBuf=$uiReadPositionFirstBuf, pucWritePositionSecondBuf=$pucWritePositionSecondBuf, uiWritableByteSecondBuf=$uiWritableByteSecondBuf, uiMinWriteByteSecondBuf=$uiMinWriteByteSecondBuf, uiReadPositionSecondBuf=$uiReadPositionSecondBuf)"
+    override fun toString(): String = "Atrac3BufferInfo { puc_write_position_first_buf: $pucWritePositionFirstBuf, ui_writable_byte_first_buf: $uiWritableByteFirstBuf, ui_min_write_byte_first_buf: $uiMinWriteByteFirstBuf, ui_read_position_first_buf: $uiReadPositionFirstBuf, puc_write_position_second_buf: $pucWritePositionSecondBuf, ui_writable_byte_second_buf: $uiWritableByteSecondBuf, ui_min_write_byte_second_buf: $uiMinWriteByteSecondBuf, ui_read_position_second_buf: $uiReadPositionSecondBuf }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Atrac3BufferInfo> =
@@ -5397,9 +5888,9 @@ public open class SceCtrlData(
     public var ly: UByte,
     public var rsrv: UByteArray,
 ) {
-    public open fun clone(): SceCtrlData = SceCtrlData(timestamp, buttons, lx, ly, rsrv)
+    public open fun clone(): SceCtrlData = SceCtrlData(timestamp, buttons, lx, ly, rsrv.copyOf())
 
-    override fun toString(): String = "SceCtrlData(timestamp=$timestamp, buttons=$buttons, lx=$lx, ly=$ly, rsrv=$rsrv)"
+    override fun toString(): String = "SceCtrlData { timestamp: $timestamp, buttons: $buttons, lx: $lx, ly: $ly, rsrv: ${rsrv.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceCtrlData> =
@@ -5446,7 +5937,7 @@ public open class SceCtrlLatch(
 ) {
     public open fun clone(): SceCtrlLatch = SceCtrlLatch(uiMake, uiBreak, uiPress, uiRelease)
 
-    override fun toString(): String = "SceCtrlLatch(uiMake=$uiMake, uiBreak=$uiBreak, uiPress=$uiPress, uiRelease=$uiRelease)"
+    override fun toString(): String = "SceCtrlLatch { ui_make: $uiMake, ui_break: $uiBreak, ui_press: $uiPress, ui_release: $uiRelease }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceCtrlLatch> =
@@ -5485,9 +5976,9 @@ public open class SceCtrlLatch(
 public open class GeStack(
     public var stack: UIntArray,
 ) {
-    public open fun clone(): GeStack = GeStack(stack)
+    public open fun clone(): GeStack = GeStack(stack.copyOf())
 
-    override fun toString(): String = "GeStack(stack=$stack)"
+    override fun toString(): String = "GeStack { stack: ${stack.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<GeStack> =
@@ -5528,7 +6019,7 @@ public open class GeCallbackData internal constructor(
 
     public open fun clone(): GeCallbackData = GeCallbackData(signalFunc, signalArg, finishFunc, finishArg)
 
-    override fun toString(): String = "GeCallbackData(signalFunc=$signalFunc, signalArg=$signalArg, finishFunc=$finishFunc, finishArg=$finishArg)"
+    override fun toString(): String = "GeCallbackData { signal_func: ${signalFunc?.let { "Some($it)" } ?: "None"}, signal_arg: $signalArg, finish_func: ${finishFunc?.let { "Some($it)" } ?: "None"}, finish_arg: $finishArg }"
 
     public companion object {
         public operator fun invoke(
@@ -5560,7 +6051,7 @@ public open class GeListArgs internal constructor(
 
     public open fun clone(): GeListArgs = GeListArgs(size, context, numStacks, stacks)
 
-    override fun toString(): String = "GeListArgs(size=$size, context=$context, numStacks=$numStacks, stacks=$stacks)"
+    override fun toString(): String = "GeListArgs { size: $size, context: $context, num_stacks: $numStacks, stacks: $stacks }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<GeListArgs> =
@@ -5612,9 +6103,9 @@ public open class GeListArgs internal constructor(
 public open class GeBreakParam(
     public var buf: UIntArray,
 ) {
-    public open fun clone(): GeBreakParam = GeBreakParam(buf)
+    public open fun clone(): GeBreakParam = GeBreakParam(buf.copyOf())
 
-    override fun toString(): String = "GeBreakParam(buf=$buf)"
+    override fun toString(): String = "GeBreakParam { buf: ${buf.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<GeBreakParam> =
@@ -5642,8 +6133,8 @@ public open class GeBreakParam(
 }
 
 public open class SceKernelLoadExecParam internal constructor(
-    public var size: Int,
-    public var args: Int,
+    public var size: Usize,
+    public var args: Usize,
     argpCtorArg: MutPtr,
     keyCtorArg: ConstPtr,
 ) {
@@ -5655,7 +6146,7 @@ public open class SceKernelLoadExecParam internal constructor(
 
     public open fun clone(): SceKernelLoadExecParam = SceKernelLoadExecParam(size, args, argp, key)
 
-    override fun toString(): String = "SceKernelLoadExecParam(size=$size, args=$args, argp=$argp, key=$key)"
+    override fun toString(): String = "SceKernelLoadExecParam { size: $size, args: $args, argp: $argp, key: $key }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceKernelLoadExecParam> =
@@ -5664,8 +6155,8 @@ public open class SceKernelLoadExecParam internal constructor(
                     name = "SceKernelLoadExecParam",
                     fields =
                         listOf(
-                            FieldSpec("size", 4L, 4L),
-                            FieldSpec("args", 4L, 4L),
+                            FieldSpec("size", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
+                            FieldSpec("args", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                             FieldSpec("argp", 8L, 8L),
                             FieldSpec("key", 8L, 8L),
                         ),
@@ -5673,25 +6164,25 @@ public open class SceKernelLoadExecParam internal constructor(
                 ),
                 { addr ->
                     SceKernelLoadExecParam(
-                        (PrimitiveLayouts.USIZE32).readNative(addr),
-                        (PrimitiveLayouts.USIZE32).readNative(addr + 4L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 8L),
-                        (PrimitiveLayouts.constPtrLayout(64)).readNative(addr + 16L),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size")),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("args")),
+                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("argp")),
+                        (PrimitiveLayouts.constPtrLayout(64)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("key")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.USIZE32).writeNative(addr, value.size)
-                    (PrimitiveLayouts.USIZE32).writeNative(addr + 4L, value.args)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 8L, value.argp)
-                    (PrimitiveLayouts.constPtrLayout(64)).writeNative(addr + 16L, value.key)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size"), value.size)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("args"), value.args)
+                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("argp"), value.argp)
+                    (PrimitiveLayouts.constPtrLayout(64)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("key"), value.key)
                 },
             )
 
         public fun typeLayout(): StructTypeLayout<SceKernelLoadExecParam> = TYPE_LAYOUT
 
         public operator fun invoke(
-            size: Int,
-            args: Int,
+            size: Usize,
+            args: Usize,
             argp: MutPtr,
             key: ConstPtr,
         ): SceKernelLoadExecParam =
@@ -5710,7 +6201,7 @@ public open class Timeval(
 ) {
     public open fun clone(): Timeval = Timeval(tvSec, tvUsec)
 
-    override fun toString(): String = "Timeval(tvSec=$tvSec, tvUsec=$tvUsec)"
+    override fun toString(): String = "timeval { tv_sec: $tvSec, tv_usec: $tvUsec }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Timeval> =
@@ -5746,7 +6237,7 @@ public open class Timezone(
 ) {
     public open fun clone(): Timezone = Timezone(tzMinutesWest, tzDstTime)
 
-    override fun toString(): String = "Timezone(tzMinutesWest=$tzMinutesWest, tzDstTime=$tzDstTime)"
+    override fun toString(): String = "timezone { tz_minutes_west: $tzMinutesWest, tz_dst_time: $tzDstTime }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Timezone> =
@@ -5796,7 +6287,7 @@ public open class IntrHandlerOptionParam(
 ) {
     public open fun clone(): IntrHandlerOptionParam = IntrHandlerOptionParam(size, entry, common, gp, intrCode, subCount, intrLevel, enabled, calls, field1c, totalClockLo, totalClockHi, minClockLo, minClockHi, maxClockLo, maxClockHi)
 
-    override fun toString(): String = "IntrHandlerOptionParam(size=$size, entry=$entry, common=$common, gp=$gp, intrCode=$intrCode, subCount=$subCount, intrLevel=$intrLevel, enabled=$enabled, calls=$calls, field1c=$field1c, totalClockLo=$totalClockLo, totalClockHi=$totalClockHi, minClockLo=$minClockLo, minClockHi=$minClockHi, maxClockLo=$maxClockLo, maxClockHi=$maxClockHi)"
+    override fun toString(): String = "IntrHandlerOptionParam { size: $size, entry: $entry, common: $common, gp: $gp, intr_code: $intrCode, sub_count: $subCount, intr_level: $intrLevel, enabled: $enabled, calls: $calls, field_1c: $field1c, total_clock_lo: $totalClockLo, total_clock_hi: $totalClockHi, min_clock_lo: $minClockLo, min_clock_hi: $minClockHi, max_clock_lo: $maxClockLo, max_clock_hi: $maxClockHi }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<IntrHandlerOptionParam> =
@@ -5869,7 +6360,7 @@ public open class IntrHandlerOptionParam(
 }
 
 public open class SceKernelLMOption(
-    public var size: Int,
+    public var size: Usize,
     public var mPidText: SceUid,
     public var mPidData: SceUid,
     public var flags: UInt,
@@ -5877,29 +6368,29 @@ public open class SceKernelLMOption(
     public var access: UByte,
     public var cReserved: UByteArray,
 ) {
-    public open fun clone(): SceKernelLMOption = SceKernelLMOption(size, mPidText, mPidData, flags, position, access, cReserved)
+    public open fun clone(): SceKernelLMOption = SceKernelLMOption(size, mPidText, mPidData, flags, position, access, cReserved.copyOf())
 
-    override fun toString(): String = "SceKernelLMOption(size=$size, mPidText=$mPidText, mPidData=$mPidData, flags=$flags, position=$position, access=$access, cReserved=$cReserved)"
+    override fun toString(): String = "SceKernelLMOption { size: $size, m_pid_text: $mPidText, m_pid_data: $mPidData, flags: $flags, position: $position, access: $access, c_reserved: ${cReserved.asList()} }"
 
     public companion object
 }
 
 public open class SceKernelSMOption(
-    public var size: Int,
+    public var size: Usize,
     public var mPidStack: SceUid,
-    public var stackSize: Int,
+    public var stackSize: Usize,
     public var priority: Int,
     public var attribute: UInt,
 ) {
     public open fun clone(): SceKernelSMOption = SceKernelSMOption(size, mPidStack, stackSize, priority, attribute)
 
-    override fun toString(): String = "SceKernelSMOption(size=$size, mPidStack=$mPidStack, stackSize=$stackSize, priority=$priority, attribute=$attribute)"
+    override fun toString(): String = "SceKernelSMOption { size: $size, m_pid_stack: $mPidStack, stack_size: $stackSize, priority: $priority, attribute: $attribute }"
 
     public companion object
 }
 
 public open class SceKernelModuleInfo(
-    public var size: Int,
+    public var size: Usize,
     public var nSegment: UByte,
     public var reserved: UByteArray,
     public var segmentAddr: IntArray,
@@ -5914,9 +6405,9 @@ public open class SceKernelModuleInfo(
     public var version: UByteArray,
     public var name: UByteArray,
 ) {
-    public open fun clone(): SceKernelModuleInfo = SceKernelModuleInfo(size, nSegment, reserved, segmentAddr, segmentSize, entryAddr, gpValue, textAddr, textSize, dataSize, bssSize, attribute, version, name)
+    public open fun clone(): SceKernelModuleInfo = SceKernelModuleInfo(size, nSegment, reserved.copyOf(), segmentAddr.copyOf(), segmentSize.copyOf(), entryAddr, gpValue, textAddr, textSize, dataSize, bssSize, attribute, version.copyOf(), name.copyOf())
 
-    override fun toString(): String = "SceKernelModuleInfo(size=$size, nSegment=$nSegment, reserved=$reserved, segmentAddr=$segmentAddr, segmentSize=$segmentSize, entryAddr=$entryAddr, gpValue=$gpValue, textAddr=$textAddr, textSize=$textSize, dataSize=$dataSize, bssSize=$bssSize, attribute=$attribute, version=$version, name=$name)"
+    override fun toString(): String = "SceKernelModuleInfo { size: $size, n_segment: $nSegment, reserved: ${reserved.asList()}, segment_addr: ${segmentAddr.asList()}, segment_size: ${segmentSize.asList()}, entry_addr: $entryAddr, gp_value: $gpValue, text_addr: $textAddr, text_size: $textSize, data_size: $dataSize, bss_size: $bssSize, attribute: $attribute, version: ${version.asList()}, name: ${name.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceKernelModuleInfo> =
@@ -5925,7 +6416,7 @@ public open class SceKernelModuleInfo(
                     name = "SceKernelModuleInfo",
                     fields =
                         listOf(
-                            FieldSpec("size", 4L, 4L),
+                            FieldSpec("size", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                             FieldSpec("nSegment", 1L, 1L),
                             FieldSpec("reserved", 3L, 1L),
                             FieldSpec("segmentAddr", 16L, 4L),
@@ -5944,37 +6435,37 @@ public open class SceKernelModuleInfo(
                 ),
                 { addr ->
                     SceKernelModuleInfo(
-                        (PrimitiveLayouts.USIZE32).readNative(addr),
-                        (PrimitiveLayouts.U8).readNative(addr + 4L),
-                        (PrimitiveArrayLayouts.uByteArray(3)).readNative(addr + 5L),
-                        (PrimitiveArrayLayouts.intArray(4)).readNative(addr + 8L),
-                        (PrimitiveArrayLayouts.intArray(4)).readNative(addr + 24L),
-                        (PrimitiveLayouts.U32).readNative(addr + 40L),
-                        (PrimitiveLayouts.U32).readNative(addr + 44L),
-                        (PrimitiveLayouts.U32).readNative(addr + 48L),
-                        (PrimitiveLayouts.U32).readNative(addr + 52L),
-                        (PrimitiveLayouts.U32).readNative(addr + 56L),
-                        (PrimitiveLayouts.U32).readNative(addr + 60L),
-                        (PrimitiveLayouts.U16).readNative(addr + 64L),
-                        (PrimitiveArrayLayouts.uByteArray(2)).readNative(addr + 66L),
-                        (PrimitiveArrayLayouts.uByteArray(28)).readNative(addr + 68L),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size")),
+                        (PrimitiveLayouts.U8).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("nSegment")),
+                        (PrimitiveArrayLayouts.uByteArray(3)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("reserved")),
+                        (PrimitiveArrayLayouts.intArray(4)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("segmentAddr")),
+                        (PrimitiveArrayLayouts.intArray(4)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("segmentSize")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("entryAddr")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("gpValue")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("textAddr")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("textSize")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("dataSize")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("bssSize")),
+                        (PrimitiveLayouts.U16).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("attribute")),
+                        (PrimitiveArrayLayouts.uByteArray(2)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("version")),
+                        (PrimitiveArrayLayouts.uByteArray(28)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("name")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.USIZE32).writeNative(addr, value.size)
-                    (PrimitiveLayouts.U8).writeNative(addr + 4L, value.nSegment)
-                    (PrimitiveArrayLayouts.uByteArray(3)).writeNative(addr + 5L, value.reserved)
-                    (PrimitiveArrayLayouts.intArray(4)).writeNative(addr + 8L, value.segmentAddr)
-                    (PrimitiveArrayLayouts.intArray(4)).writeNative(addr + 24L, value.segmentSize)
-                    (PrimitiveLayouts.U32).writeNative(addr + 40L, value.entryAddr)
-                    (PrimitiveLayouts.U32).writeNative(addr + 44L, value.gpValue)
-                    (PrimitiveLayouts.U32).writeNative(addr + 48L, value.textAddr)
-                    (PrimitiveLayouts.U32).writeNative(addr + 52L, value.textSize)
-                    (PrimitiveLayouts.U32).writeNative(addr + 56L, value.dataSize)
-                    (PrimitiveLayouts.U32).writeNative(addr + 60L, value.bssSize)
-                    (PrimitiveLayouts.U16).writeNative(addr + 64L, value.attribute)
-                    (PrimitiveArrayLayouts.uByteArray(2)).writeNative(addr + 66L, value.version)
-                    (PrimitiveArrayLayouts.uByteArray(28)).writeNative(addr + 68L, value.name)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size"), value.size)
+                    (PrimitiveLayouts.U8).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("nSegment"), value.nSegment)
+                    (PrimitiveArrayLayouts.uByteArray(3)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("reserved"), value.reserved)
+                    (PrimitiveArrayLayouts.intArray(4)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("segmentAddr"), value.segmentAddr)
+                    (PrimitiveArrayLayouts.intArray(4)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("segmentSize"), value.segmentSize)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("entryAddr"), value.entryAddr)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("gpValue"), value.gpValue)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("textAddr"), value.textAddr)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("textSize"), value.textSize)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("dataSize"), value.dataSize)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("bssSize"), value.bssSize)
+                    (PrimitiveLayouts.U16).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("attribute"), value.attribute)
+                    (PrimitiveArrayLayouts.uByteArray(2)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("version"), value.version)
+                    (PrimitiveArrayLayouts.uByteArray(28)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("name"), value.name)
                 },
             )
 
@@ -6006,7 +6497,7 @@ public open class DebugProfilerRegs(
 ) {
     public open fun clone(): DebugProfilerRegs = DebugProfilerRegs(enable, systemck, cpuck, internal, memory, copz, vfpu, sleep, busAccess, uncachedLoad, uncachedStore, cachedLoad, cachedStore, iMiss, dMiss, dWriteback, cop0Inst, fpuInst, vfpuInst, localBus)
 
-    override fun toString(): String = "DebugProfilerRegs(enable=$enable, systemck=$systemck, cpuck=$cpuck, internal=$internal, memory=$memory, copz=$copz, vfpu=$vfpu, sleep=$sleep, busAccess=$busAccess, uncachedLoad=$uncachedLoad, uncachedStore=$uncachedStore, cachedLoad=$cachedLoad, cachedStore=$cachedStore, iMiss=$iMiss, dMiss=$dMiss, dWriteback=$dWriteback, cop0Inst=$cop0Inst, fpuInst=$fpuInst, vfpuInst=$vfpuInst, localBus=$localBus)"
+    override fun toString(): String = "DebugProfilerRegs { enable: $enable, systemck: $systemck, cpuck: $cpuck, internal: $internal, memory: $memory, copz: $copz, vfpu: $vfpu, sleep: $sleep, bus_access: $busAccess, uncached_load: $uncachedLoad, uncached_store: $uncachedStore, cached_load: $cachedLoad, cached_store: $cachedStore, i_miss: $iMiss, d_miss: $dMiss, d_writeback: $dWriteback, cop0_inst: $cop0Inst, fpu_inst: $fpuInst, vfpu_inst: $vfpuInst, local_bus: $localBus }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<DebugProfilerRegs> =
@@ -6096,7 +6587,7 @@ public open class SceKernelSysClock(
 ) {
     public open fun clone(): SceKernelSysClock = SceKernelSysClock(low, hi)
 
-    override fun toString(): String = "SceKernelSysClock(low=$low, hi=$hi)"
+    override fun toString(): String = "SceKernelSysClock { low: $low, hi: $hi }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceKernelSysClock> =
@@ -6127,18 +6618,18 @@ public open class SceKernelSysClock(
 }
 
 public open class SceKernelThreadOptParam(
-    public var size: Int,
+    public var size: Usize,
     public var stackMpid: SceUid,
 ) {
     public open fun clone(): SceKernelThreadOptParam = SceKernelThreadOptParam(size, stackMpid)
 
-    override fun toString(): String = "SceKernelThreadOptParam(size=$size, stackMpid=$stackMpid)"
+    override fun toString(): String = "SceKernelThreadOptParam { size: $size, stack_mpid: $stackMpid }"
 
     public companion object
 }
 
 public open class SceKernelThreadInfo internal constructor(
-    public var size: Int,
+    public var size: Usize,
     public var name: UByteArray,
     public var attr: UInt,
     public var status: Int,
@@ -6163,13 +6654,13 @@ public open class SceKernelThreadInfo internal constructor(
     public var gpReg: MutPtr = gpRegCtorArg
         internal set
 
-    public open fun clone(): SceKernelThreadInfo = SceKernelThreadInfo(size, name, attr, status, entry, stack, stackSize, gpReg, initPriority, currentPriority, waitType, waitId, wakeupCount, exitStatus, runClocks, intrPreemptCount, threadPreemptCount, releaseCount)
+    public open fun clone(): SceKernelThreadInfo = SceKernelThreadInfo(size, name.copyOf(), attr, status, entry, stack, stackSize, gpReg, initPriority, currentPriority, waitType, waitId, wakeupCount, exitStatus, runClocks, intrPreemptCount, threadPreemptCount, releaseCount)
 
-    override fun toString(): String = "SceKernelThreadInfo(size=$size, name=$name, attr=$attr, status=$status, entry=$entry, stack=$stack, stackSize=$stackSize, gpReg=$gpReg, initPriority=$initPriority, currentPriority=$currentPriority, waitType=$waitType, waitId=$waitId, wakeupCount=$wakeupCount, exitStatus=$exitStatus, runClocks=$runClocks, intrPreemptCount=$intrPreemptCount, threadPreemptCount=$threadPreemptCount, releaseCount=$releaseCount)"
+    override fun toString(): String = "SceKernelThreadInfo { size: $size, name: ${name.asList()}, attr: $attr, status: $status, entry: $entry, stack: $stack, stack_size: $stackSize, gp_reg: $gpReg, init_priority: $initPriority, current_priority: $currentPriority, wait_type: $waitType, wait_id: $waitId, wakeup_count: $wakeupCount, exit_status: $exitStatus, run_clocks: $runClocks, intr_preempt_count: $intrPreemptCount, thread_preempt_count: $threadPreemptCount, release_count: $releaseCount }"
 
     public companion object {
         public operator fun invoke(
-            size: Int,
+            size: Usize,
             name: UByteArray,
             attr: UInt,
             status: Int,
@@ -6212,7 +6703,7 @@ public open class SceKernelThreadInfo internal constructor(
 }
 
 public open class SceKernelThreadRunStatus(
-    public var size: Int,
+    public var size: Usize,
     public var status: Int,
     public var currentPriority: Int,
     public var waitType: Int,
@@ -6225,7 +6716,7 @@ public open class SceKernelThreadRunStatus(
 ) {
     public open fun clone(): SceKernelThreadRunStatus = SceKernelThreadRunStatus(size, status, currentPriority, waitType, waitId, wakeupCount, runClocks, intrPreemptCount, threadPreemptCount, releaseCount)
 
-    override fun toString(): String = "SceKernelThreadRunStatus(size=$size, status=$status, currentPriority=$currentPriority, waitType=$waitType, waitId=$waitId, wakeupCount=$wakeupCount, runClocks=$runClocks, intrPreemptCount=$intrPreemptCount, threadPreemptCount=$threadPreemptCount, releaseCount=$releaseCount)"
+    override fun toString(): String = "SceKernelThreadRunStatus { size: $size, status: $status, current_priority: $currentPriority, wait_type: $waitType, wait_id: $waitId, wakeup_count: $wakeupCount, run_clocks: $runClocks, intr_preempt_count: $intrPreemptCount, thread_preempt_count: $threadPreemptCount, release_count: $releaseCount }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceKernelThreadRunStatus> =
@@ -6234,7 +6725,7 @@ public open class SceKernelThreadRunStatus(
                     name = "SceKernelThreadRunStatus",
                     fields =
                         listOf(
-                            FieldSpec("size", 4L, 4L),
+                            FieldSpec("size", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                             FieldSpec("status", 4L, 4L),
                             FieldSpec("currentPriority", 4L, 4L),
                             FieldSpec("waitType", 4L, 4L),
@@ -6249,29 +6740,29 @@ public open class SceKernelThreadRunStatus(
                 ),
                 { addr ->
                     SceKernelThreadRunStatus(
-                        (PrimitiveLayouts.USIZE32).readNative(addr),
-                        (PrimitiveLayouts.I32).readNative(addr + 4L),
-                        (PrimitiveLayouts.I32).readNative(addr + 8L),
-                        (PrimitiveLayouts.I32).readNative(addr + 12L),
-                        (PrimitiveLayouts.I32).readNative(addr + 16L),
-                        (PrimitiveLayouts.I32).readNative(addr + 20L),
-                        (SceKernelSysClock.typeLayout()).readNative(addr + 24L),
-                        (PrimitiveLayouts.U32).readNative(addr + 32L),
-                        (PrimitiveLayouts.U32).readNative(addr + 36L),
-                        (PrimitiveLayouts.U32).readNative(addr + 40L),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("status")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("currentPriority")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("waitType")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("waitId")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("wakeupCount")),
+                        (SceKernelSysClock.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("runClocks")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("intrPreemptCount")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("threadPreemptCount")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("releaseCount")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.USIZE32).writeNative(addr, value.size)
-                    (PrimitiveLayouts.I32).writeNative(addr + 4L, value.status)
-                    (PrimitiveLayouts.I32).writeNative(addr + 8L, value.currentPriority)
-                    (PrimitiveLayouts.I32).writeNative(addr + 12L, value.waitType)
-                    (PrimitiveLayouts.I32).writeNative(addr + 16L, value.waitId)
-                    (PrimitiveLayouts.I32).writeNative(addr + 20L, value.wakeupCount)
-                    (SceKernelSysClock.typeLayout()).writeNative(addr + 24L, value.runClocks)
-                    (PrimitiveLayouts.U32).writeNative(addr + 32L, value.intrPreemptCount)
-                    (PrimitiveLayouts.U32).writeNative(addr + 36L, value.threadPreemptCount)
-                    (PrimitiveLayouts.U32).writeNative(addr + 40L, value.releaseCount)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size"), value.size)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("status"), value.status)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("currentPriority"), value.currentPriority)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("waitType"), value.waitType)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("waitId"), value.waitId)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("wakeupCount"), value.wakeupCount)
+                    (SceKernelSysClock.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("runClocks"), value.runClocks)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("intrPreemptCount"), value.intrPreemptCount)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("threadPreemptCount"), value.threadPreemptCount)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("releaseCount"), value.releaseCount)
                 },
             )
 
@@ -6280,11 +6771,11 @@ public open class SceKernelThreadRunStatus(
 }
 
 public open class SceKernelSemaOptParam(
-    public var size: Int,
+    public var size: Usize,
 ) {
     public open fun clone(): SceKernelSemaOptParam = SceKernelSemaOptParam(size)
 
-    override fun toString(): String = "SceKernelSemaOptParam(size=$size)"
+    override fun toString(): String = "SceKernelSemaOptParam { size: $size }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceKernelSemaOptParam> =
@@ -6293,17 +6784,17 @@ public open class SceKernelSemaOptParam(
                     name = "SceKernelSemaOptParam",
                     fields =
                         listOf(
-                            FieldSpec("size", 4L, 4L),
+                            FieldSpec("size", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     SceKernelSemaOptParam(
-                        (PrimitiveLayouts.USIZE32).readNative(addr),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.USIZE32).writeNative(addr, value.size)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size"), value.size)
                 },
             )
 
@@ -6312,7 +6803,7 @@ public open class SceKernelSemaOptParam(
 }
 
 public open class SceKernelSemaInfo(
-    public var size: Int,
+    public var size: Usize,
     public var name: UByteArray,
     public var attr: UInt,
     public var initCount: Int,
@@ -6320,9 +6811,9 @@ public open class SceKernelSemaInfo(
     public var maxCount: Int,
     public var numWaitThreads: Int,
 ) {
-    public open fun clone(): SceKernelSemaInfo = SceKernelSemaInfo(size, name, attr, initCount, currentCount, maxCount, numWaitThreads)
+    public open fun clone(): SceKernelSemaInfo = SceKernelSemaInfo(size, name.copyOf(), attr, initCount, currentCount, maxCount, numWaitThreads)
 
-    override fun toString(): String = "SceKernelSemaInfo(size=$size, name=$name, attr=$attr, initCount=$initCount, currentCount=$currentCount, maxCount=$maxCount, numWaitThreads=$numWaitThreads)"
+    override fun toString(): String = "SceKernelSemaInfo { size: $size, name: ${name.asList()}, attr: $attr, init_count: $initCount, current_count: $currentCount, max_count: $maxCount, num_wait_threads: $numWaitThreads }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceKernelSemaInfo> =
@@ -6331,7 +6822,7 @@ public open class SceKernelSemaInfo(
                     name = "SceKernelSemaInfo",
                     fields =
                         listOf(
-                            FieldSpec("size", 4L, 4L),
+                            FieldSpec("size", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                             FieldSpec("name", 32L, 1L),
                             FieldSpec("attr", 4L, 4L),
                             FieldSpec("initCount", 4L, 4L),
@@ -6343,23 +6834,23 @@ public open class SceKernelSemaInfo(
                 ),
                 { addr ->
                     SceKernelSemaInfo(
-                        (PrimitiveLayouts.USIZE32).readNative(addr),
-                        (PrimitiveArrayLayouts.uByteArray(32)).readNative(addr + 4L),
-                        (PrimitiveLayouts.U32).readNative(addr + 36L),
-                        (PrimitiveLayouts.I32).readNative(addr + 40L),
-                        (PrimitiveLayouts.I32).readNative(addr + 44L),
-                        (PrimitiveLayouts.I32).readNative(addr + 48L),
-                        (PrimitiveLayouts.I32).readNative(addr + 52L),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size")),
+                        (PrimitiveArrayLayouts.uByteArray(32)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("name")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("attr")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("initCount")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("currentCount")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("maxCount")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("numWaitThreads")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.USIZE32).writeNative(addr, value.size)
-                    (PrimitiveArrayLayouts.uByteArray(32)).writeNative(addr + 4L, value.name)
-                    (PrimitiveLayouts.U32).writeNative(addr + 36L, value.attr)
-                    (PrimitiveLayouts.I32).writeNative(addr + 40L, value.initCount)
-                    (PrimitiveLayouts.I32).writeNative(addr + 44L, value.currentCount)
-                    (PrimitiveLayouts.I32).writeNative(addr + 48L, value.maxCount)
-                    (PrimitiveLayouts.I32).writeNative(addr + 52L, value.numWaitThreads)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size"), value.size)
+                    (PrimitiveArrayLayouts.uByteArray(32)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("name"), value.name)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("attr"), value.attr)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("initCount"), value.initCount)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("currentCount"), value.currentCount)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("maxCount"), value.maxCount)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("numWaitThreads"), value.numWaitThreads)
                 },
             )
 
@@ -6368,16 +6859,16 @@ public open class SceKernelSemaInfo(
 }
 
 public open class SceKernelEventFlagInfo(
-    public var size: Int,
+    public var size: Usize,
     public var name: UByteArray,
     public var attr: UInt,
     public var initPattern: UInt,
     public var currentPattern: UInt,
     public var numWaitThreads: Int,
 ) {
-    public open fun clone(): SceKernelEventFlagInfo = SceKernelEventFlagInfo(size, name, attr, initPattern, currentPattern, numWaitThreads)
+    public open fun clone(): SceKernelEventFlagInfo = SceKernelEventFlagInfo(size, name.copyOf(), attr, initPattern, currentPattern, numWaitThreads)
 
-    override fun toString(): String = "SceKernelEventFlagInfo(size=$size, name=$name, attr=$attr, initPattern=$initPattern, currentPattern=$currentPattern, numWaitThreads=$numWaitThreads)"
+    override fun toString(): String = "SceKernelEventFlagInfo { size: $size, name: ${name.asList()}, attr: $attr, init_pattern: $initPattern, current_pattern: $currentPattern, num_wait_threads: $numWaitThreads }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceKernelEventFlagInfo> =
@@ -6386,7 +6877,7 @@ public open class SceKernelEventFlagInfo(
                     name = "SceKernelEventFlagInfo",
                     fields =
                         listOf(
-                            FieldSpec("size", 4L, 4L),
+                            FieldSpec("size", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                             FieldSpec("name", 32L, 1L),
                             FieldSpec("attr", 4L, 4L),
                             FieldSpec("initPattern", 4L, 4L),
@@ -6397,21 +6888,21 @@ public open class SceKernelEventFlagInfo(
                 ),
                 { addr ->
                     SceKernelEventFlagInfo(
-                        (PrimitiveLayouts.USIZE32).readNative(addr),
-                        (PrimitiveArrayLayouts.uByteArray(32)).readNative(addr + 4L),
-                        (PrimitiveLayouts.U32).readNative(addr + 36L),
-                        (PrimitiveLayouts.U32).readNative(addr + 40L),
-                        (PrimitiveLayouts.U32).readNative(addr + 44L),
-                        (PrimitiveLayouts.I32).readNative(addr + 48L),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size")),
+                        (PrimitiveArrayLayouts.uByteArray(32)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("name")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("attr")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("initPattern")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("currentPattern")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("numWaitThreads")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.USIZE32).writeNative(addr, value.size)
-                    (PrimitiveArrayLayouts.uByteArray(32)).writeNative(addr + 4L, value.name)
-                    (PrimitiveLayouts.U32).writeNative(addr + 36L, value.attr)
-                    (PrimitiveLayouts.U32).writeNative(addr + 40L, value.initPattern)
-                    (PrimitiveLayouts.U32).writeNative(addr + 44L, value.currentPattern)
-                    (PrimitiveLayouts.I32).writeNative(addr + 48L, value.numWaitThreads)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size"), value.size)
+                    (PrimitiveArrayLayouts.uByteArray(32)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("name"), value.name)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("attr"), value.attr)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("initPattern"), value.initPattern)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("currentPattern"), value.currentPattern)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("numWaitThreads"), value.numWaitThreads)
                 },
             )
 
@@ -6420,11 +6911,11 @@ public open class SceKernelEventFlagInfo(
 }
 
 public open class SceKernelEventFlagOptParam(
-    public var size: Int,
+    public var size: Usize,
 ) {
     public open fun clone(): SceKernelEventFlagOptParam = SceKernelEventFlagOptParam(size)
 
-    override fun toString(): String = "SceKernelEventFlagOptParam(size=$size)"
+    override fun toString(): String = "SceKernelEventFlagOptParam { size: $size }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceKernelEventFlagOptParam> =
@@ -6433,17 +6924,17 @@ public open class SceKernelEventFlagOptParam(
                     name = "SceKernelEventFlagOptParam",
                     fields =
                         listOf(
-                            FieldSpec("size", 4L, 4L),
+                            FieldSpec("size", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     SceKernelEventFlagOptParam(
-                        (PrimitiveLayouts.USIZE32).readNative(addr),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.USIZE32).writeNative(addr, value.size)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size"), value.size)
                 },
             )
 
@@ -6452,11 +6943,11 @@ public open class SceKernelEventFlagOptParam(
 }
 
 public open class SceKernelMbxOptParam(
-    public var size: Int,
+    public var size: Usize,
 ) {
     public open fun clone(): SceKernelMbxOptParam = SceKernelMbxOptParam(size)
 
-    override fun toString(): String = "SceKernelMbxOptParam(size=$size)"
+    override fun toString(): String = "SceKernelMbxOptParam { size: $size }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceKernelMbxOptParam> =
@@ -6465,17 +6956,17 @@ public open class SceKernelMbxOptParam(
                     name = "SceKernelMbxOptParam",
                     fields =
                         listOf(
-                            FieldSpec("size", 4L, 4L),
+                            FieldSpec("size", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     SceKernelMbxOptParam(
-                        (PrimitiveLayouts.USIZE32).readNative(addr),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.USIZE32).writeNative(addr, value.size)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size"), value.size)
                 },
             )
 
@@ -6484,7 +6975,7 @@ public open class SceKernelMbxOptParam(
 }
 
 public open class SceKernelMbxInfo internal constructor(
-    public var size: Int,
+    public var size: Usize,
     public var name: UByteArray,
     public var attr: UInt,
     public var numWaitThreads: Int,
@@ -6494,9 +6985,9 @@ public open class SceKernelMbxInfo internal constructor(
     public var firstMessage: MutPtr = firstMessageCtorArg
         internal set
 
-    public open fun clone(): SceKernelMbxInfo = SceKernelMbxInfo(size, name, attr, numWaitThreads, numMessages, firstMessage)
+    public open fun clone(): SceKernelMbxInfo = SceKernelMbxInfo(size, name.copyOf(), attr, numWaitThreads, numMessages, firstMessage)
 
-    override fun toString(): String = "SceKernelMbxInfo(size=$size, name=$name, attr=$attr, numWaitThreads=$numWaitThreads, numMessages=$numMessages, firstMessage=$firstMessage)"
+    override fun toString(): String = "SceKernelMbxInfo { size: $size, name: ${name.asList()}, attr: $attr, num_wait_threads: $numWaitThreads, num_messages: $numMessages, first_message: $firstMessage }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceKernelMbxInfo> =
@@ -6505,7 +6996,7 @@ public open class SceKernelMbxInfo internal constructor(
                     name = "SceKernelMbxInfo",
                     fields =
                         listOf(
-                            FieldSpec("size", 4L, 4L),
+                            FieldSpec("size", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                             FieldSpec("name", 32L, 1L),
                             FieldSpec("attr", 4L, 4L),
                             FieldSpec("numWaitThreads", 4L, 4L),
@@ -6516,28 +7007,28 @@ public open class SceKernelMbxInfo internal constructor(
                 ),
                 { addr ->
                     SceKernelMbxInfo(
-                        (PrimitiveLayouts.USIZE32).readNative(addr),
-                        (PrimitiveArrayLayouts.uByteArray(32)).readNative(addr + 4L),
-                        (PrimitiveLayouts.U32).readNative(addr + 36L),
-                        (PrimitiveLayouts.I32).readNative(addr + 40L),
-                        (PrimitiveLayouts.I32).readNative(addr + 44L),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 48L),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size")),
+                        (PrimitiveArrayLayouts.uByteArray(32)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("name")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("attr")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("numWaitThreads")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("numMessages")),
+                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("firstMessage")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.USIZE32).writeNative(addr, value.size)
-                    (PrimitiveArrayLayouts.uByteArray(32)).writeNative(addr + 4L, value.name)
-                    (PrimitiveLayouts.U32).writeNative(addr + 36L, value.attr)
-                    (PrimitiveLayouts.I32).writeNative(addr + 40L, value.numWaitThreads)
-                    (PrimitiveLayouts.I32).writeNative(addr + 44L, value.numMessages)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 48L, value.firstMessage)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size"), value.size)
+                    (PrimitiveArrayLayouts.uByteArray(32)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("name"), value.name)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("attr"), value.attr)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("numWaitThreads"), value.numWaitThreads)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("numMessages"), value.numMessages)
+                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("firstMessage"), value.firstMessage)
                 },
             )
 
         public fun typeLayout(): StructTypeLayout<SceKernelMbxInfo> = TYPE_LAYOUT
 
         public operator fun invoke(
-            size: Int,
+            size: Usize,
             name: UByteArray,
             attr: UInt,
             numWaitThreads: Int,
@@ -6556,7 +7047,7 @@ public open class SceKernelMbxInfo internal constructor(
 }
 
 public open class SceKernelVTimerInfo internal constructor(
-    public var size: Int,
+    public var size: Usize,
     public var name: UByteArray,
     public var active: Int,
     public var base: SceKernelSysClock,
@@ -6568,13 +7059,13 @@ public open class SceKernelVTimerInfo internal constructor(
     public var common: MutPtr = commonCtorArg
         internal set
 
-    public open fun clone(): SceKernelVTimerInfo = SceKernelVTimerInfo(size, name, active, base, current, schedule, handler, common)
+    public open fun clone(): SceKernelVTimerInfo = SceKernelVTimerInfo(size, name.copyOf(), active, base, current, schedule, handler, common)
 
-    override fun toString(): String = "SceKernelVTimerInfo(size=$size, name=$name, active=$active, base=$base, current=$current, schedule=$schedule, handler=$handler, common=$common)"
+    override fun toString(): String = "SceKernelVTimerInfo { size: $size, name: ${name.asList()}, active: $active, base: $base, current: $current, schedule: $schedule, handler: $handler, common: $common }"
 
     public companion object {
         public operator fun invoke(
-            size: Int,
+            size: Usize,
             name: UByteArray,
             active: Int,
             base: SceKernelSysClock,
@@ -6597,7 +7088,7 @@ public open class SceKernelVTimerInfo internal constructor(
 }
 
 public open class SceKernelThreadEventHandlerInfo internal constructor(
-    public var size: Int,
+    public var size: Usize,
     public var name: UByteArray,
     public var threadId: SceUid,
     public var mask: Int,
@@ -6607,13 +7098,13 @@ public open class SceKernelThreadEventHandlerInfo internal constructor(
     public var common: MutPtr = commonCtorArg
         internal set
 
-    public open fun clone(): SceKernelThreadEventHandlerInfo = SceKernelThreadEventHandlerInfo(size, name, threadId, mask, handler, common)
+    public open fun clone(): SceKernelThreadEventHandlerInfo = SceKernelThreadEventHandlerInfo(size, name.copyOf(), threadId, mask, handler, common)
 
-    override fun toString(): String = "SceKernelThreadEventHandlerInfo(size=$size, name=$name, threadId=$threadId, mask=$mask, handler=$handler, common=$common)"
+    override fun toString(): String = "SceKernelThreadEventHandlerInfo { size: $size, name: ${name.asList()}, thread_id: $threadId, mask: $mask, handler: $handler, common: $common }"
 
     public companion object {
         public operator fun invoke(
-            size: Int,
+            size: Usize,
             name: UByteArray,
             threadId: SceUid,
             mask: Int,
@@ -6632,7 +7123,7 @@ public open class SceKernelThreadEventHandlerInfo internal constructor(
 }
 
 public open class SceKernelAlarmInfo internal constructor(
-    public var size: Int,
+    public var size: Usize,
     public var schedule: SceKernelSysClock,
     public var handler: CFnPtr,
     commonCtorArg: MutPtr,
@@ -6642,11 +7133,11 @@ public open class SceKernelAlarmInfo internal constructor(
 
     public open fun clone(): SceKernelAlarmInfo = SceKernelAlarmInfo(size, schedule, handler, common)
 
-    override fun toString(): String = "SceKernelAlarmInfo(size=$size, schedule=$schedule, handler=$handler, common=$common)"
+    override fun toString(): String = "SceKernelAlarmInfo { size: $size, schedule: $schedule, handler: $handler, common: $common }"
 
     public companion object {
         public operator fun invoke(
-            size: Int,
+            size: Usize,
             schedule: SceKernelSysClock,
             handler: CFnPtr,
             common: MutPtr,
@@ -6661,7 +7152,7 @@ public open class SceKernelAlarmInfo internal constructor(
 }
 
 public open class SceKernelSystemStatus(
-    public var size: Int,
+    public var size: Usize,
     public var status: UInt,
     public var idleClocks: SceKernelSysClock,
     public var comesOutOfIdleCount: UInt,
@@ -6670,7 +7161,7 @@ public open class SceKernelSystemStatus(
 ) {
     public open fun clone(): SceKernelSystemStatus = SceKernelSystemStatus(size, status, idleClocks, comesOutOfIdleCount, threadSwitchCount, vfpuSwitchCount)
 
-    override fun toString(): String = "SceKernelSystemStatus(size=$size, status=$status, idleClocks=$idleClocks, comesOutOfIdleCount=$comesOutOfIdleCount, threadSwitchCount=$threadSwitchCount, vfpuSwitchCount=$vfpuSwitchCount)"
+    override fun toString(): String = "SceKernelSystemStatus { size: $size, status: $status, idle_clocks: $idleClocks, comes_out_of_idle_count: $comesOutOfIdleCount, thread_switch_count: $threadSwitchCount, vfpu_switch_count: $vfpuSwitchCount }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceKernelSystemStatus> =
@@ -6679,7 +7170,7 @@ public open class SceKernelSystemStatus(
                     name = "SceKernelSystemStatus",
                     fields =
                         listOf(
-                            FieldSpec("size", 4L, 4L),
+                            FieldSpec("size", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                             FieldSpec("status", 4L, 4L),
                             FieldSpec("idleClocks", 8L, 4L),
                             FieldSpec("comesOutOfIdleCount", 4L, 4L),
@@ -6690,21 +7181,21 @@ public open class SceKernelSystemStatus(
                 ),
                 { addr ->
                     SceKernelSystemStatus(
-                        (PrimitiveLayouts.USIZE32).readNative(addr),
-                        (PrimitiveLayouts.U32).readNative(addr + 4L),
-                        (SceKernelSysClock.typeLayout()).readNative(addr + 8L),
-                        (PrimitiveLayouts.U32).readNative(addr + 16L),
-                        (PrimitiveLayouts.U32).readNative(addr + 20L),
-                        (PrimitiveLayouts.U32).readNative(addr + 24L),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("status")),
+                        (SceKernelSysClock.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("idleClocks")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("comesOutOfIdleCount")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("threadSwitchCount")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("vfpuSwitchCount")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.USIZE32).writeNative(addr, value.size)
-                    (PrimitiveLayouts.U32).writeNative(addr + 4L, value.status)
-                    (SceKernelSysClock.typeLayout()).writeNative(addr + 8L, value.idleClocks)
-                    (PrimitiveLayouts.U32).writeNative(addr + 16L, value.comesOutOfIdleCount)
-                    (PrimitiveLayouts.U32).writeNative(addr + 20L, value.threadSwitchCount)
-                    (PrimitiveLayouts.U32).writeNative(addr + 24L, value.vfpuSwitchCount)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size"), value.size)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("status"), value.status)
+                    (SceKernelSysClock.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("idleClocks"), value.idleClocks)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("comesOutOfIdleCount"), value.comesOutOfIdleCount)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("threadSwitchCount"), value.threadSwitchCount)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("vfpuSwitchCount"), value.vfpuSwitchCount)
                 },
             )
 
@@ -6713,7 +7204,7 @@ public open class SceKernelSystemStatus(
 }
 
 public open class SceKernelMppInfo(
-    public var size: Int,
+    public var size: Usize,
     public var name: UByteArray,
     public var attr: UInt,
     public var bufSize: Int,
@@ -6721,9 +7212,9 @@ public open class SceKernelMppInfo(
     public var numSendWaitThreads: Int,
     public var numReceiveWaitThreads: Int,
 ) {
-    public open fun clone(): SceKernelMppInfo = SceKernelMppInfo(size, name, attr, bufSize, freeSize, numSendWaitThreads, numReceiveWaitThreads)
+    public open fun clone(): SceKernelMppInfo = SceKernelMppInfo(size, name.copyOf(), attr, bufSize, freeSize, numSendWaitThreads, numReceiveWaitThreads)
 
-    override fun toString(): String = "SceKernelMppInfo(size=$size, name=$name, attr=$attr, bufSize=$bufSize, freeSize=$freeSize, numSendWaitThreads=$numSendWaitThreads, numReceiveWaitThreads=$numReceiveWaitThreads)"
+    override fun toString(): String = "SceKernelMppInfo { size: $size, name: ${name.asList()}, attr: $attr, buf_size: $bufSize, free_size: $freeSize, num_send_wait_threads: $numSendWaitThreads, num_receive_wait_threads: $numReceiveWaitThreads }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceKernelMppInfo> =
@@ -6732,7 +7223,7 @@ public open class SceKernelMppInfo(
                     name = "SceKernelMppInfo",
                     fields =
                         listOf(
-                            FieldSpec("size", 4L, 4L),
+                            FieldSpec("size", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                             FieldSpec("name", 32L, 1L),
                             FieldSpec("attr", 4L, 4L),
                             FieldSpec("bufSize", 4L, 4L),
@@ -6744,23 +7235,23 @@ public open class SceKernelMppInfo(
                 ),
                 { addr ->
                     SceKernelMppInfo(
-                        (PrimitiveLayouts.USIZE32).readNative(addr),
-                        (PrimitiveArrayLayouts.uByteArray(32)).readNative(addr + 4L),
-                        (PrimitiveLayouts.U32).readNative(addr + 36L),
-                        (PrimitiveLayouts.I32).readNative(addr + 40L),
-                        (PrimitiveLayouts.I32).readNative(addr + 44L),
-                        (PrimitiveLayouts.I32).readNative(addr + 48L),
-                        (PrimitiveLayouts.I32).readNative(addr + 52L),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size")),
+                        (PrimitiveArrayLayouts.uByteArray(32)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("name")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("attr")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("bufSize")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("freeSize")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("numSendWaitThreads")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("numReceiveWaitThreads")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.USIZE32).writeNative(addr, value.size)
-                    (PrimitiveArrayLayouts.uByteArray(32)).writeNative(addr + 4L, value.name)
-                    (PrimitiveLayouts.U32).writeNative(addr + 36L, value.attr)
-                    (PrimitiveLayouts.I32).writeNative(addr + 40L, value.bufSize)
-                    (PrimitiveLayouts.I32).writeNative(addr + 44L, value.freeSize)
-                    (PrimitiveLayouts.I32).writeNative(addr + 48L, value.numSendWaitThreads)
-                    (PrimitiveLayouts.I32).writeNative(addr + 52L, value.numReceiveWaitThreads)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size"), value.size)
+                    (PrimitiveArrayLayouts.uByteArray(32)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("name"), value.name)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("attr"), value.attr)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("bufSize"), value.bufSize)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("freeSize"), value.freeSize)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("numSendWaitThreads"), value.numSendWaitThreads)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("numReceiveWaitThreads"), value.numReceiveWaitThreads)
                 },
             )
 
@@ -6769,11 +7260,11 @@ public open class SceKernelMppInfo(
 }
 
 public open class SceKernelVplOptParam(
-    public var size: Int,
+    public var size: Usize,
 ) {
     public open fun clone(): SceKernelVplOptParam = SceKernelVplOptParam(size)
 
-    override fun toString(): String = "SceKernelVplOptParam(size=$size)"
+    override fun toString(): String = "SceKernelVplOptParam { size: $size }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceKernelVplOptParam> =
@@ -6782,17 +7273,17 @@ public open class SceKernelVplOptParam(
                     name = "SceKernelVplOptParam",
                     fields =
                         listOf(
-                            FieldSpec("size", 4L, 4L),
+                            FieldSpec("size", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     SceKernelVplOptParam(
-                        (PrimitiveLayouts.USIZE32).readNative(addr),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.USIZE32).writeNative(addr, value.size)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size"), value.size)
                 },
             )
 
@@ -6801,16 +7292,16 @@ public open class SceKernelVplOptParam(
 }
 
 public open class SceKernelVplInfo(
-    public var size: Int,
+    public var size: Usize,
     public var name: UByteArray,
     public var attr: UInt,
     public var poolSize: Int,
     public var freeSize: Int,
     public var numWaitThreads: Int,
 ) {
-    public open fun clone(): SceKernelVplInfo = SceKernelVplInfo(size, name, attr, poolSize, freeSize, numWaitThreads)
+    public open fun clone(): SceKernelVplInfo = SceKernelVplInfo(size, name.copyOf(), attr, poolSize, freeSize, numWaitThreads)
 
-    override fun toString(): String = "SceKernelVplInfo(size=$size, name=$name, attr=$attr, poolSize=$poolSize, freeSize=$freeSize, numWaitThreads=$numWaitThreads)"
+    override fun toString(): String = "SceKernelVplInfo { size: $size, name: ${name.asList()}, attr: $attr, pool_size: $poolSize, free_size: $freeSize, num_wait_threads: $numWaitThreads }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceKernelVplInfo> =
@@ -6819,7 +7310,7 @@ public open class SceKernelVplInfo(
                     name = "SceKernelVplInfo",
                     fields =
                         listOf(
-                            FieldSpec("size", 4L, 4L),
+                            FieldSpec("size", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                             FieldSpec("name", 32L, 1L),
                             FieldSpec("attr", 4L, 4L),
                             FieldSpec("poolSize", 4L, 4L),
@@ -6830,21 +7321,21 @@ public open class SceKernelVplInfo(
                 ),
                 { addr ->
                     SceKernelVplInfo(
-                        (PrimitiveLayouts.USIZE32).readNative(addr),
-                        (PrimitiveArrayLayouts.uByteArray(32)).readNative(addr + 4L),
-                        (PrimitiveLayouts.U32).readNative(addr + 36L),
-                        (PrimitiveLayouts.I32).readNative(addr + 40L),
-                        (PrimitiveLayouts.I32).readNative(addr + 44L),
-                        (PrimitiveLayouts.I32).readNative(addr + 48L),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size")),
+                        (PrimitiveArrayLayouts.uByteArray(32)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("name")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("attr")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("poolSize")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("freeSize")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("numWaitThreads")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.USIZE32).writeNative(addr, value.size)
-                    (PrimitiveArrayLayouts.uByteArray(32)).writeNative(addr + 4L, value.name)
-                    (PrimitiveLayouts.U32).writeNative(addr + 36L, value.attr)
-                    (PrimitiveLayouts.I32).writeNative(addr + 40L, value.poolSize)
-                    (PrimitiveLayouts.I32).writeNative(addr + 44L, value.freeSize)
-                    (PrimitiveLayouts.I32).writeNative(addr + 48L, value.numWaitThreads)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size"), value.size)
+                    (PrimitiveArrayLayouts.uByteArray(32)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("name"), value.name)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("attr"), value.attr)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("poolSize"), value.poolSize)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("freeSize"), value.freeSize)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("numWaitThreads"), value.numWaitThreads)
                 },
             )
 
@@ -6853,11 +7344,11 @@ public open class SceKernelVplInfo(
 }
 
 public open class SceKernelFplOptParam(
-    public var size: Int,
+    public var size: Usize,
 ) {
     public open fun clone(): SceKernelFplOptParam = SceKernelFplOptParam(size)
 
-    override fun toString(): String = "SceKernelFplOptParam(size=$size)"
+    override fun toString(): String = "SceKernelFplOptParam { size: $size }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceKernelFplOptParam> =
@@ -6866,17 +7357,17 @@ public open class SceKernelFplOptParam(
                     name = "SceKernelFplOptParam",
                     fields =
                         listOf(
-                            FieldSpec("size", 4L, 4L),
+                            FieldSpec("size", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     SceKernelFplOptParam(
-                        (PrimitiveLayouts.USIZE32).readNative(addr),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.USIZE32).writeNative(addr, value.size)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size"), value.size)
                 },
             )
 
@@ -6885,7 +7376,7 @@ public open class SceKernelFplOptParam(
 }
 
 public open class SceKernelFplInfo(
-    public var size: Int,
+    public var size: Usize,
     public var name: UByteArray,
     public var attr: UInt,
     public var blockSize: Int,
@@ -6893,9 +7384,9 @@ public open class SceKernelFplInfo(
     public var freeBlocks: Int,
     public var numWaitThreads: Int,
 ) {
-    public open fun clone(): SceKernelFplInfo = SceKernelFplInfo(size, name, attr, blockSize, numBlocks, freeBlocks, numWaitThreads)
+    public open fun clone(): SceKernelFplInfo = SceKernelFplInfo(size, name.copyOf(), attr, blockSize, numBlocks, freeBlocks, numWaitThreads)
 
-    override fun toString(): String = "SceKernelFplInfo(size=$size, name=$name, attr=$attr, blockSize=$blockSize, numBlocks=$numBlocks, freeBlocks=$freeBlocks, numWaitThreads=$numWaitThreads)"
+    override fun toString(): String = "SceKernelFplInfo { size: $size, name: ${name.asList()}, attr: $attr, block_size: $blockSize, num_blocks: $numBlocks, free_blocks: $freeBlocks, num_wait_threads: $numWaitThreads }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceKernelFplInfo> =
@@ -6904,7 +7395,7 @@ public open class SceKernelFplInfo(
                     name = "SceKernelFplInfo",
                     fields =
                         listOf(
-                            FieldSpec("size", 4L, 4L),
+                            FieldSpec("size", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                             FieldSpec("name", 32L, 1L),
                             FieldSpec("attr", 4L, 4L),
                             FieldSpec("blockSize", 4L, 4L),
@@ -6916,23 +7407,23 @@ public open class SceKernelFplInfo(
                 ),
                 { addr ->
                     SceKernelFplInfo(
-                        (PrimitiveLayouts.USIZE32).readNative(addr),
-                        (PrimitiveArrayLayouts.uByteArray(32)).readNative(addr + 4L),
-                        (PrimitiveLayouts.U32).readNative(addr + 36L),
-                        (PrimitiveLayouts.I32).readNative(addr + 40L),
-                        (PrimitiveLayouts.I32).readNative(addr + 44L),
-                        (PrimitiveLayouts.I32).readNative(addr + 48L),
-                        (PrimitiveLayouts.I32).readNative(addr + 52L),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size")),
+                        (PrimitiveArrayLayouts.uByteArray(32)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("name")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("attr")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("blockSize")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("numBlocks")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("freeBlocks")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("numWaitThreads")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.USIZE32).writeNative(addr, value.size)
-                    (PrimitiveArrayLayouts.uByteArray(32)).writeNative(addr + 4L, value.name)
-                    (PrimitiveLayouts.U32).writeNative(addr + 36L, value.attr)
-                    (PrimitiveLayouts.I32).writeNative(addr + 40L, value.blockSize)
-                    (PrimitiveLayouts.I32).writeNative(addr + 44L, value.numBlocks)
-                    (PrimitiveLayouts.I32).writeNative(addr + 48L, value.freeBlocks)
-                    (PrimitiveLayouts.I32).writeNative(addr + 52L, value.numWaitThreads)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size"), value.size)
+                    (PrimitiveArrayLayouts.uByteArray(32)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("name"), value.name)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("attr"), value.attr)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("blockSize"), value.blockSize)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("numBlocks"), value.numBlocks)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("freeBlocks"), value.freeBlocks)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("numWaitThreads"), value.numWaitThreads)
                 },
             )
 
@@ -6941,11 +7432,11 @@ public open class SceKernelFplInfo(
 }
 
 public open class SceKernelVTimerOptParam(
-    public var size: Int,
+    public var size: Usize,
 ) {
     public open fun clone(): SceKernelVTimerOptParam = SceKernelVTimerOptParam(size)
 
-    override fun toString(): String = "SceKernelVTimerOptParam(size=$size)"
+    override fun toString(): String = "SceKernelVTimerOptParam { size: $size }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceKernelVTimerOptParam> =
@@ -6954,17 +7445,17 @@ public open class SceKernelVTimerOptParam(
                     name = "SceKernelVTimerOptParam",
                     fields =
                         listOf(
-                            FieldSpec("size", 4L, 4L),
+                            FieldSpec("size", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     SceKernelVTimerOptParam(
-                        (PrimitiveLayouts.USIZE32).readNative(addr),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.USIZE32).writeNative(addr, value.size)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size"), value.size)
                 },
             )
 
@@ -6973,7 +7464,7 @@ public open class SceKernelVTimerOptParam(
 }
 
 public open class SceKernelCallbackInfo internal constructor(
-    public var size: Int,
+    public var size: Usize,
     public var name: UByteArray,
     public var threadId: SceUid,
     public var callback: CFnPtr,
@@ -6984,13 +7475,13 @@ public open class SceKernelCallbackInfo internal constructor(
     public var common: MutPtr = commonCtorArg
         internal set
 
-    public open fun clone(): SceKernelCallbackInfo = SceKernelCallbackInfo(size, name, threadId, callback, common, notifyCount, notifyArg)
+    public open fun clone(): SceKernelCallbackInfo = SceKernelCallbackInfo(size, name.copyOf(), threadId, callback, common, notifyCount, notifyArg)
 
-    override fun toString(): String = "SceKernelCallbackInfo(size=$size, name=$name, threadId=$threadId, callback=$callback, common=$common, notifyCount=$notifyCount, notifyArg=$notifyArg)"
+    override fun toString(): String = "SceKernelCallbackInfo { size: $size, name: ${name.asList()}, thread_id: $threadId, callback: $callback, common: $common, notify_count: $notifyCount, notify_arg: $notifyArg }"
 
     public companion object {
         public operator fun invoke(
-            size: Int,
+            size: Usize,
             name: UByteArray,
             threadId: SceUid,
             callback: CFnPtr,
@@ -7020,7 +7511,7 @@ public open class UsbCamSetupStillParam(
 ) {
     public open fun clone(): UsbCamSetupStillParam = UsbCamSetupStillParam(size, resolution, jpegSize, reverseFlags, delay, compLevel)
 
-    override fun toString(): String = "UsbCamSetupStillParam(size=$size, resolution=$resolution, jpegSize=$jpegSize, reverseFlags=$reverseFlags, delay=$delay, compLevel=$compLevel)"
+    override fun toString(): String = "UsbCamSetupStillParam { size: $size, resolution: $resolution, jpeg_size: $jpegSize, reverse_flags: $reverseFlags, delay: $delay, comp_level: $compLevel }"
 
     public companion object
 }
@@ -7038,9 +7529,9 @@ public open class UsbCamSetupStillExParam(
     public var delay: UsbCamDelay,
     public var unk4: UIntArray,
 ) {
-    public open fun clone(): UsbCamSetupStillExParam = UsbCamSetupStillExParam(size, unk, resolution, jpegSize, compLevel, unk2, unk3, flip, mirror, delay, unk4)
+    public open fun clone(): UsbCamSetupStillExParam = UsbCamSetupStillExParam(size, unk, resolution, jpegSize, compLevel, unk2, unk3, flip, mirror, delay, unk4.copyOf())
 
-    override fun toString(): String = "UsbCamSetupStillExParam(size=$size, unk=$unk, resolution=$resolution, jpegSize=$jpegSize, compLevel=$compLevel, unk2=$unk2, unk3=$unk3, flip=$flip, mirror=$mirror, delay=$delay, unk4=$unk4)"
+    override fun toString(): String = "UsbCamSetupStillExParam { size: $size, unk: $unk, resolution: $resolution, jpeg_size: $jpegSize, comp_level: $compLevel, unk2: $unk2, unk3: $unk3, flip: $flip, mirror: $mirror, delay: $delay, unk4: ${unk4.asList()} }"
 
     public companion object
 }
@@ -7061,7 +7552,7 @@ public open class UsbCamSetupVideoParam(
 ) {
     public open fun clone(): UsbCamSetupVideoParam = UsbCamSetupVideoParam(size, resolution, framerate, whiteBalance, saturation, brightness, contrast, sharpness, effectMode, frameSize, unk, evlEvel)
 
-    override fun toString(): String = "UsbCamSetupVideoParam(size=$size, resolution=$resolution, framerate=$framerate, whiteBalance=$whiteBalance, saturation=$saturation, brightness=$brightness, contrast=$contrast, sharpness=$sharpness, effectMode=$effectMode, frameSize=$frameSize, unk=$unk, evlEvel=$evlEvel)"
+    override fun toString(): String = "UsbCamSetupVideoParam { size: $size, resolution: $resolution, framerate: $framerate, white_balance: $whiteBalance, saturation: $saturation, brightness: $brightness, contrast: $contrast, sharpness: $sharpness, effect_mode: $effectMode, frame_size: $frameSize, unk: $unk, evl_evel: $evlEvel }"
 
     public companion object
 }
@@ -7091,9 +7582,9 @@ public open class UsbCamSetupVideoExParam(
     public var unk12: UInt,
     public var evLevel: UsbCamEvLevel,
 ) {
-    public open fun clone(): UsbCamSetupVideoExParam = UsbCamSetupVideoExParam(size, unk, resolution, framerate, unk2, unk3, whiteBalance, saturation, brightness, contrast, sharpness, unk4, unk5, unk6, effectMode, unk7, unk8, unk9, unk10, unk11, frameSize, unk12, evLevel)
+    public open fun clone(): UsbCamSetupVideoExParam = UsbCamSetupVideoExParam(size, unk, resolution, framerate, unk2, unk3, whiteBalance, saturation, brightness, contrast, sharpness, unk4, unk5, unk6.copyOf(), effectMode, unk7, unk8, unk9, unk10, unk11, frameSize, unk12, evLevel)
 
-    override fun toString(): String = "UsbCamSetupVideoExParam(size=$size, unk=$unk, resolution=$resolution, framerate=$framerate, unk2=$unk2, unk3=$unk3, whiteBalance=$whiteBalance, saturation=$saturation, brightness=$brightness, contrast=$contrast, sharpness=$sharpness, unk4=$unk4, unk5=$unk5, unk6=$unk6, effectMode=$effectMode, unk7=$unk7, unk8=$unk8, unk9=$unk9, unk10=$unk10, unk11=$unk11, frameSize=$frameSize, unk12=$unk12, evLevel=$evLevel)"
+    override fun toString(): String = "UsbCamSetupVideoExParam { size: $size, unk: $unk, resolution: $resolution, framerate: $framerate, unk2: $unk2, unk3: $unk3, white_balance: $whiteBalance, saturation: $saturation, brightness: $brightness, contrast: $contrast, sharpness: $sharpness, unk4: $unk4, unk5: $unk5, unk6: ${unk6.asList()}, effect_mode: $effectMode, unk7: $unk7, unk8: $unk8, unk9: $unk9, unk10: $unk10, unk11: $unk11, frame_size: $frameSize, unk12: $unk12, ev_level: $evLevel }"
 
     public companion object
 }
@@ -7109,7 +7600,7 @@ public open class ScePspDateTime(
 ) {
     public open fun clone(): ScePspDateTime = ScePspDateTime(year, month, day, hour, minutes, seconds, microseconds)
 
-    override fun toString(): String = "ScePspDateTime(year=$year, month=$month, day=$day, hour=$hour, minutes=$minutes, seconds=$seconds, microseconds=$microseconds)"
+    override fun toString(): String = "ScePspDateTime { year: $year, month: $month, day: $day, hour: $hour, minutes: $minutes, seconds: $seconds, microseconds: $microseconds }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ScePspDateTime> =
@@ -7163,9 +7654,9 @@ public open class SceIoStat(
     public var stMtime: ScePspDateTime,
     public var stPrivate: UIntArray,
 ) {
-    public open fun clone(): SceIoStat = SceIoStat(stMode, stAttr, stSize, stCtime, stAtime, stMtime, stPrivate)
+    public open fun clone(): SceIoStat = SceIoStat(stMode, stAttr, stSize, stCtime, stAtime, stMtime, stPrivate.copyOf())
 
-    override fun toString(): String = "SceIoStat(stMode=$stMode, stAttr=$stAttr, stSize=$stSize, stCtime=$stCtime, stAtime=$stAtime, stMtime=$stMtime, stPrivate=$stPrivate)"
+    override fun toString(): String = "SceIoStat { st_mode: $stMode, st_attr: $stAttr, st_size: $stSize, st_ctime: $stCtime, st_atime: $stAtime, st_mtime: $stMtime, st_private: ${stPrivate.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceIoStat> =
@@ -7216,7 +7707,7 @@ public open class UmdInfo(
 ) {
     public open fun clone(): UmdInfo = UmdInfo(size, type)
 
-    override fun toString(): String = "UmdInfo(size=$size, type=$type)"
+    override fun toString(): String = "UmdInfo { size: $size, type_: $type }"
 
     public companion object
 }
@@ -7245,7 +7736,7 @@ public open class SceMpegRingbuffer internal constructor(
 
     public open fun clone(): SceMpegRingbuffer = SceMpegRingbuffer(packets, unk0, unk1, unk2, unk3, data, callback, cbParam, unk4, unk5, sceMpeg)
 
-    override fun toString(): String = "SceMpegRingbuffer(packets=$packets, unk0=$unk0, unk1=$unk1, unk2=$unk2, unk3=$unk3, data=$data, callback=$callback, cbParam=$cbParam, unk4=$unk4, unk5=$unk5, sceMpeg=$sceMpeg)"
+    override fun toString(): String = "SceMpegRingbuffer { packets: $packets, unk0: $unk0, unk1: $unk1, unk2: $unk2, unk3: $unk3, data: $data, callback: $callback, cb_param: $cbParam, unk4: $unk4, unk5: $unk5, sce_mpeg: $sceMpeg }"
 
     public companion object {
         public operator fun invoke(
@@ -7287,7 +7778,7 @@ public open class SceMpegAu(
 ) {
     public open fun clone(): SceMpegAu = SceMpegAu(ptsMsb, pts, dtsMsb, dts, esBuffer, auSize)
 
-    override fun toString(): String = "SceMpegAu(ptsMsb=$ptsMsb, pts=$pts, dtsMsb=$dtsMsb, dts=$dts, esBuffer=$esBuffer, auSize=$auSize)"
+    override fun toString(): String = "SceMpegAu { pts_msb: $ptsMsb, pts: $pts, dts_msb: $dtsMsb, dts: $dts, es_buffer: $esBuffer, au_size: $auSize }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceMpegAu> =
@@ -7335,7 +7826,7 @@ public open class SceMpegAvcMode(
 ) {
     public open fun clone(): SceMpegAvcMode = SceMpegAvcMode(unk0, pixelFormat)
 
-    override fun toString(): String = "SceMpegAvcMode(unk0=$unk0, pixelFormat=$pixelFormat)"
+    override fun toString(): String = "SceMpegAvcMode { unk0: $unk0, pixel_format: $pixelFormat }"
 
     public companion object
 }
@@ -7357,7 +7848,7 @@ public open class SceMpegLLI internal constructor(
 
     public open fun clone(): SceMpegLLI = SceMpegLLI(src, dst, next, size)
 
-    override fun toString(): String = "SceMpegLLI(src=$src, dst=$dst, next=$next, size=$size)"
+    override fun toString(): String = "SceMpegLLI { src: $src, dst: $dst, next: $next, size: $size }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceMpegLLI> =
@@ -7441,9 +7932,9 @@ public open class SceMpegYCrCbBuffer internal constructor(
     public var cbBuffer2: MutPtr = cbBuffer2CtorArg
         internal set
 
-    public open fun clone(): SceMpegYCrCbBuffer = SceMpegYCrCbBuffer(frameBufferHeight16, frameBufferWidth16, unknown, unknown2, yBuffer, yBuffer2, crBuffer, cbBuffer, crBuffer2, cbBuffer2, frameHeight, frameWidth, frameBufferWidth, unknown3)
+    public open fun clone(): SceMpegYCrCbBuffer = SceMpegYCrCbBuffer(frameBufferHeight16, frameBufferWidth16, unknown, unknown2, yBuffer, yBuffer2, crBuffer, cbBuffer, crBuffer2, cbBuffer2, frameHeight, frameWidth, frameBufferWidth, unknown3.copyOf())
 
-    override fun toString(): String = "SceMpegYCrCbBuffer(frameBufferHeight16=$frameBufferHeight16, frameBufferWidth16=$frameBufferWidth16, unknown=$unknown, unknown2=$unknown2, yBuffer=$yBuffer, yBuffer2=$yBuffer2, crBuffer=$crBuffer, cbBuffer=$cbBuffer, crBuffer2=$crBuffer2, cbBuffer2=$cbBuffer2, frameHeight=$frameHeight, frameWidth=$frameWidth, frameBufferWidth=$frameBufferWidth, unknown3=$unknown3)"
+    override fun toString(): String = "SceMpegYCrCbBuffer { frame_buffer_height16: $frameBufferHeight16, frame_buffer_width16: $frameBufferWidth16, unknown: $unknown, unknown2: $unknown2, y_buffer: $yBuffer, y_buffer2: $yBuffer2, cr_buffer: $crBuffer, cb_buffer: $cbBuffer, cr_buffer2: $crBuffer2, cb_buffer2: $cbBuffer2, frame_height: $frameHeight, frame_width: $frameWidth, frame_buffer_width: $frameBufferWidth, unknown3: ${unknown3.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceMpegYCrCbBuffer> =
@@ -7551,7 +8042,7 @@ public open class ScePspSRect(
 ) {
     public open fun clone(): ScePspSRect = ScePspSRect(x, y, w, h)
 
-    override fun toString(): String = "ScePspSRect(x=$x, y=$y, w=$w, h=$h)"
+    override fun toString(): String = "ScePspSRect { x: $x, y: $y, w: $w, h: $h }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ScePspSRect> =
@@ -7595,7 +8086,7 @@ public open class ScePspIRect(
 ) {
     public open fun clone(): ScePspIRect = ScePspIRect(x, y, w, h)
 
-    override fun toString(): String = "ScePspIRect(x=$x, y=$y, w=$w, h=$h)"
+    override fun toString(): String = "ScePspIRect { x: $x, y: $y, w: $w, h: $h }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ScePspIRect> =
@@ -7639,7 +8130,7 @@ public open class ScePspL64Rect(
 ) {
     public open fun clone(): ScePspL64Rect = ScePspL64Rect(x, y, w, h)
 
-    override fun toString(): String = "ScePspL64Rect(x=$x, y=$y, w=$w, h=$h)"
+    override fun toString(): String = "ScePspL64Rect { x: $x, y: $y, w: $w, h: $h }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ScePspL64Rect> =
@@ -7681,7 +8172,7 @@ public open class ScePspSVector2(
 ) {
     public open fun clone(): ScePspSVector2 = ScePspSVector2(x, y)
 
-    override fun toString(): String = "ScePspSVector2(x=$x, y=$y)"
+    override fun toString(): String = "ScePspSVector2 { x: $x, y: $y }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ScePspSVector2> =
@@ -7717,7 +8208,7 @@ public open class ScePspIVector2(
 ) {
     public open fun clone(): ScePspIVector2 = ScePspIVector2(x, y)
 
-    override fun toString(): String = "ScePspIVector2(x=$x, y=$y)"
+    override fun toString(): String = "ScePspIVector2 { x: $x, y: $y }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ScePspIVector2> =
@@ -7753,7 +8244,7 @@ public open class ScePspL64Vector2(
 ) {
     public open fun clone(): ScePspL64Vector2 = ScePspL64Vector2(x, y)
 
-    override fun toString(): String = "ScePspL64Vector2(x=$x, y=$y)"
+    override fun toString(): String = "ScePspL64Vector2 { x: $x, y: $y }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ScePspL64Vector2> =
@@ -7790,7 +8281,7 @@ public open class ScePspSVector3(
 ) {
     public open fun clone(): ScePspSVector3 = ScePspSVector3(x, y, z)
 
-    override fun toString(): String = "ScePspSVector3(x=$x, y=$y, z=$z)"
+    override fun toString(): String = "ScePspSVector3 { x: $x, y: $y, z: $z }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ScePspSVector3> =
@@ -7830,7 +8321,7 @@ public open class ScePspIVector3(
 ) {
     public open fun clone(): ScePspIVector3 = ScePspIVector3(x, y, z)
 
-    override fun toString(): String = "ScePspIVector3(x=$x, y=$y, z=$z)"
+    override fun toString(): String = "ScePspIVector3 { x: $x, y: $y, z: $z }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ScePspIVector3> =
@@ -7870,7 +8361,7 @@ public open class ScePspL64Vector3(
 ) {
     public open fun clone(): ScePspL64Vector3 = ScePspL64Vector3(x, y, z)
 
-    override fun toString(): String = "ScePspL64Vector3(x=$x, y=$y, z=$z)"
+    override fun toString(): String = "ScePspL64Vector3 { x: $x, y: $y, z: $z }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ScePspL64Vector3> =
@@ -7911,7 +8402,7 @@ public open class ScePspSVector4(
 ) {
     public open fun clone(): ScePspSVector4 = ScePspSVector4(x, y, z, w)
 
-    override fun toString(): String = "ScePspSVector4(x=$x, y=$y, z=$z, w=$w)"
+    override fun toString(): String = "ScePspSVector4 { x: $x, y: $y, z: $z, w: $w }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ScePspSVector4> =
@@ -7955,7 +8446,7 @@ public open class ScePspIVector4(
 ) {
     public open fun clone(): ScePspIVector4 = ScePspIVector4(x, y, z, w)
 
-    override fun toString(): String = "ScePspIVector4(x=$x, y=$y, z=$z, w=$w)"
+    override fun toString(): String = "ScePspIVector4 { x: $x, y: $y, z: $z, w: $w }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ScePspIVector4> =
@@ -7999,7 +8490,7 @@ public open class ScePspL64Vector4(
 ) {
     public open fun clone(): ScePspL64Vector4 = ScePspL64Vector4(x, y, z, w)
 
-    override fun toString(): String = "ScePspL64Vector4(x=$x, y=$y, z=$z, w=$w)"
+    override fun toString(): String = "ScePspL64Vector4 { x: $x, y: $y, z: $z, w: $w }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ScePspL64Vector4> =
@@ -8041,7 +8532,7 @@ public open class ScePspIMatrix2(
 ) {
     public open fun clone(): ScePspIMatrix2 = ScePspIMatrix2(x, y)
 
-    override fun toString(): String = "ScePspIMatrix2(x=$x, y=$y)"
+    override fun toString(): String = "ScePspIMatrix2 { x: $x, y: $y }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ScePspIMatrix2> =
@@ -8078,7 +8569,7 @@ public open class ScePspIMatrix3(
 ) {
     public open fun clone(): ScePspIMatrix3 = ScePspIMatrix3(x, y, z)
 
-    override fun toString(): String = "ScePspIMatrix3(x=$x, y=$y, z=$z)"
+    override fun toString(): String = "ScePspIMatrix3 { x: $x, y: $y, z: $z }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ScePspIMatrix3> =
@@ -8119,7 +8610,7 @@ public open class ScePspIMatrix4(
 ) {
     public open fun clone(): ScePspIMatrix4 = ScePspIMatrix4(x, y, z, w)
 
-    override fun toString(): String = "ScePspIMatrix4(x=$x, y=$y, z=$z, w=$w)"
+    override fun toString(): String = "ScePspIMatrix4 { x: $x, y: $y, z: $z, w: $w }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ScePspIMatrix4> =
@@ -8164,7 +8655,7 @@ public open class ScePspIMatrix4Unaligned(
 ) {
     public open fun clone(): ScePspIMatrix4Unaligned = ScePspIMatrix4Unaligned(x, y, z, w)
 
-    override fun toString(): String = "ScePspIMatrix4Unaligned(x=$x, y=$y, z=$z, w=$w)"
+    override fun toString(): String = "ScePspIMatrix4Unaligned { x: $x, y: $y, z: $z, w: $w }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ScePspIMatrix4Unaligned> =
@@ -8218,7 +8709,7 @@ public open class SceMp3InitArg internal constructor(
 
     public open fun clone(): SceMp3InitArg = SceMp3InitArg(mp3StreamStart, unk1, mp3StreamEnd, unk2, mp3Buf, mp3BufSize, pcmBuf, pcmBufSize)
 
-    override fun toString(): String = "SceMp3InitArg(mp3StreamStart=$mp3StreamStart, unk1=$unk1, mp3StreamEnd=$mp3StreamEnd, unk2=$unk2, mp3Buf=$mp3Buf, mp3BufSize=$mp3BufSize, pcmBuf=$pcmBuf, pcmBufSize=$pcmBufSize)"
+    override fun toString(): String = "SceMp3InitArg { mp3_stream_start: $mp3StreamStart, unk1: $unk1, mp3_stream_end: $mp3StreamEnd, unk2: $unk2, mp3_buf: $mp3Buf, mp3_buf_size: $mp3BufSize, pcm_buf: $pcmBuf, pcm_buf_size: $pcmBufSize }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceMp3InitArg> =
@@ -8290,9 +8781,9 @@ public open class SceMp3InitArg internal constructor(
 public open class OpenPSID(
     public var data: UByteArray,
 ) {
-    public open fun clone(): OpenPSID = OpenPSID(data)
+    public open fun clone(): OpenPSID = OpenPSID(data.copyOf())
 
-    override fun toString(): String = "OpenPSID(data=$data)"
+    override fun toString(): String = "OpenPSID { data: ${data.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<OpenPSID> =
@@ -8330,9 +8821,9 @@ public open class UtilityDialogCommon(
     public var result: Int,
     public var reserved: IntArray,
 ) {
-    public open fun clone(): UtilityDialogCommon = UtilityDialogCommon(size, language, buttonAccept, graphicsThread, accessThread, fontThread, soundThread, result, reserved)
+    public open fun clone(): UtilityDialogCommon = UtilityDialogCommon(size, language, buttonAccept, graphicsThread, accessThread, fontThread, soundThread, result, reserved.copyOf())
 
-    override fun toString(): String = "UtilityDialogCommon(size=$size, language=$language, buttonAccept=$buttonAccept, graphicsThread=$graphicsThread, accessThread=$accessThread, fontThread=$fontThread, soundThread=$soundThread, result=$result, reserved=$reserved)"
+    override fun toString(): String = "UtilityDialogCommon { size: $size, language: $language, button_accept: $buttonAccept, graphics_thread: $graphicsThread, access_thread: $accessThread, font_thread: $fontThread, sound_thread: $soundThread, result: $result, reserved: ${reserved.asList()} }"
 
     public companion object
 }
@@ -8341,9 +8832,9 @@ public open class UtilityNetconfAdhoc(
     public var name: UByteArray,
     public var timeout: UInt,
 ) {
-    public open fun clone(): UtilityNetconfAdhoc = UtilityNetconfAdhoc(name, timeout)
+    public open fun clone(): UtilityNetconfAdhoc = UtilityNetconfAdhoc(name.copyOf(), timeout)
 
-    override fun toString(): String = "UtilityNetconfAdhoc(name=$name, timeout=$timeout)"
+    override fun toString(): String = "UtilityNetconfAdhoc { name: ${name.asList()}, timeout: $timeout }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<UtilityNetconfAdhoc> =
@@ -8386,7 +8877,7 @@ public open class UtilityNetconfData internal constructor(
 
     public open fun clone(): UtilityNetconfData = UtilityNetconfData(base, action, adhocparam, hotspot, hotspotConnected, wifisp)
 
-    override fun toString(): String = "UtilityNetconfData(base=$base, action=$action, adhocparam=$adhocparam, hotspot=$hotspot, hotspotConnected=$hotspotConnected, wifisp=$wifisp)"
+    override fun toString(): String = "UtilityNetconfData { base: $base, action: $action, adhocparam: $adhocparam, hotspot: $hotspot, hotspot_connected: $hotspotConnected, wifisp: $wifisp }"
 
     public companion object {
         public operator fun invoke(
@@ -8410,8 +8901,8 @@ public open class UtilityNetconfData internal constructor(
 
 public open class UtilitySavedataFileData internal constructor(
     bufCtorArg: MutPtr,
-    public var bufSize: Int,
-    public var size: Int,
+    public var bufSize: Usize,
+    public var size: Usize,
     public var unknown: Int,
 ) {
     public var buf: MutPtr = bufCtorArg
@@ -8419,7 +8910,7 @@ public open class UtilitySavedataFileData internal constructor(
 
     public open fun clone(): UtilitySavedataFileData = UtilitySavedataFileData(buf, bufSize, size, unknown)
 
-    override fun toString(): String = "UtilitySavedataFileData(buf=$buf, bufSize=$bufSize, size=$size, unknown=$unknown)"
+    override fun toString(): String = "UtilitySavedataFileData { buf: $buf, buf_size: $bufSize, size: $size, unknown: $unknown }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<UtilitySavedataFileData> =
@@ -8429,8 +8920,8 @@ public open class UtilitySavedataFileData internal constructor(
                     fields =
                         listOf(
                             FieldSpec("buf", 8L, 8L),
-                            FieldSpec("bufSize", 4L, 4L),
-                            FieldSpec("size", 4L, 4L),
+                            FieldSpec("bufSize", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
+                            FieldSpec("size", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                             FieldSpec("unknown", 4L, 4L),
                         ),
                     repr = ReprKind.C,
@@ -8438,16 +8929,16 @@ public open class UtilitySavedataFileData internal constructor(
                 { addr ->
                     UtilitySavedataFileData(
                         (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr),
-                        (PrimitiveLayouts.USIZE32).readNative(addr + 8L),
-                        (PrimitiveLayouts.USIZE32).readNative(addr + 12L),
-                        (PrimitiveLayouts.I32).readNative(addr + 16L),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("bufSize")),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size")),
+                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("unknown")),
                     )
                 },
                 { addr, value ->
                     (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr, value.buf)
-                    (PrimitiveLayouts.USIZE32).writeNative(addr + 8L, value.bufSize)
-                    (PrimitiveLayouts.USIZE32).writeNative(addr + 12L, value.size)
-                    (PrimitiveLayouts.I32).writeNative(addr + 16L, value.unknown)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("bufSize"), value.bufSize)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("size"), value.size)
+                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("unknown"), value.unknown)
                 },
             )
 
@@ -8455,8 +8946,8 @@ public open class UtilitySavedataFileData internal constructor(
 
         public operator fun invoke(
             buf: MutPtr,
-            bufSize: Int,
-            size: Int,
+            bufSize: Usize,
+            size: Usize,
             unknown: Int,
         ): UtilitySavedataFileData =
             UtilitySavedataFileData(
@@ -8477,7 +8968,7 @@ public open class UtilitySavedataListSaveNewData internal constructor(
 
     public open fun clone(): UtilitySavedataListSaveNewData = UtilitySavedataListSaveNewData(icon0, title)
 
-    override fun toString(): String = "UtilitySavedataListSaveNewData(icon0=$icon0, title=$title)"
+    override fun toString(): String = "UtilitySavedataListSaveNewData { icon0: $icon0, title: $title }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<UtilitySavedataListSaveNewData> =
@@ -8486,20 +8977,20 @@ public open class UtilitySavedataListSaveNewData internal constructor(
                     name = "UtilitySavedataListSaveNewData",
                     fields =
                         listOf(
-                            FieldSpec("icon0", 24L, 8L),
+                            FieldSpec("icon0", UtilitySavedataFileData.typeLayout().sizeBytes, UtilitySavedataFileData.typeLayout().alignBytes),
                             FieldSpec("title", 8L, 8L),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     UtilitySavedataListSaveNewData(
-                        (UtilitySavedataFileData.typeLayout()).readNative(addr),
-                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 24L),
+                        (UtilitySavedataFileData.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("icon0")),
+                        (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("title")),
                     )
                 },
                 { addr, value ->
-                    (UtilitySavedataFileData.typeLayout()).writeNative(addr, value.icon0)
-                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 24L, value.title)
+                    (UtilitySavedataFileData.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("icon0"), value.icon0)
+                    (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("title"), value.title)
                 },
             )
 
@@ -8537,9 +9028,9 @@ public open class UtilityGameSharingParams internal constructor(
     public var data: MutPtr = dataCtorArg
         internal set
 
-    public open fun clone(): UtilityGameSharingParams = UtilityGameSharingParams(base, unknown1, unknown2, name, unknown3, unknown4, unknown5, result, filepath, mode, datatype, data, datasize)
+    public open fun clone(): UtilityGameSharingParams = UtilityGameSharingParams(base, unknown1, unknown2, name.copyOf(), unknown3, unknown4, unknown5, result, filepath, mode, datatype, data, datasize)
 
-    override fun toString(): String = "UtilityGameSharingParams(base=$base, unknown1=$unknown1, unknown2=$unknown2, name=$name, unknown3=$unknown3, unknown4=$unknown4, unknown5=$unknown5, result=$result, filepath=$filepath, mode=$mode, datatype=$datatype, data=$data, datasize=$datasize)"
+    override fun toString(): String = "UtilityGameSharingParams { base: $base, unknown1: $unknown1, unknown2: $unknown2, name: ${name.asList()}, unknown3: $unknown3, unknown4: $unknown4, unknown5: $unknown5, result: $result, filepath: $filepath, mode: $mode, datatype: $datatype, data: $data, datasize: $datasize }"
 
     public companion object {
         public operator fun invoke(
@@ -8620,9 +9111,9 @@ public open class UtilityHtmlViewerParam internal constructor(
     public var homeurl: MutPtr = homeurlCtorArg
         internal set
 
-    public open fun clone(): UtilityHtmlViewerParam = UtilityHtmlViewerParam(base, memaddr, memsize, unknown1, unknown2, initialurl, numtabs, interfacemode, options, dldirname, dlfilename, uldirname, ulfilename, cookiemode, unknown3, homeurl, textsize, displaymode, connectmode, disconnectmode, memused, unknown4)
+    public open fun clone(): UtilityHtmlViewerParam = UtilityHtmlViewerParam(base, memaddr, memsize, unknown1, unknown2, initialurl, numtabs, interfacemode, options, dldirname, dlfilename, uldirname, ulfilename, cookiemode, unknown3, homeurl, textsize, displaymode, connectmode, disconnectmode, memused, unknown4.copyOf())
 
-    override fun toString(): String = "UtilityHtmlViewerParam(base=$base, memaddr=$memaddr, memsize=$memsize, unknown1=$unknown1, unknown2=$unknown2, initialurl=$initialurl, numtabs=$numtabs, interfacemode=$interfacemode, options=$options, dldirname=$dldirname, dlfilename=$dlfilename, uldirname=$uldirname, ulfilename=$ulfilename, cookiemode=$cookiemode, unknown3=$unknown3, homeurl=$homeurl, textsize=$textsize, displaymode=$displaymode, connectmode=$connectmode, disconnectmode=$disconnectmode, memused=$memused, unknown4=$unknown4)"
+    override fun toString(): String = "UtilityHtmlViewerParam { base: $base, memaddr: $memaddr, memsize: $memsize, unknown1: $unknown1, unknown2: $unknown2, initialurl: $initialurl, numtabs: $numtabs, interfacemode: $interfacemode, options: $options, dldirname: $dldirname, dlfilename: $dlfilename, uldirname: $uldirname, ulfilename: $ulfilename, cookiemode: $cookiemode, unknown3: $unknown3, homeurl: $homeurl, textsize: $textsize, displaymode: $displaymode, connectmode: $connectmode, disconnectmode: $disconnectmode, memused: $memused, unknown4: ${unknown4.asList()} }"
 
     public companion object {
         public operator fun invoke(
@@ -8702,7 +9193,7 @@ public open class SceUtilityOskData internal constructor(
 
     public open fun clone(): SceUtilityOskData = SceUtilityOskData(unk00, unk04, language, unk12, inputtype, lines, unk24, desc, intext, outtextlength, outtext, result, outtextlimit)
 
-    override fun toString(): String = "SceUtilityOskData(unk00=$unk00, unk04=$unk04, language=$language, unk12=$unk12, inputtype=$inputtype, lines=$lines, unk24=$unk24, desc=$desc, intext=$intext, outtextlength=$outtextlength, outtext=$outtext, result=$result, outtextlimit=$outtextlimit)"
+    override fun toString(): String = "SceUtilityOskData { unk_00: $unk00, unk_04: $unk04, language: $language, unk_12: $unk12, inputtype: $inputtype, lines: $lines, unk_24: $unk24, desc: $desc, intext: $intext, outtextlength: $outtextlength, outtext: $outtext, result: $result, outtextlimit: $outtextlimit }"
 
     public companion object {
         public operator fun invoke(
@@ -8750,7 +9241,7 @@ public open class SceUtilityOskParams internal constructor(
 
     public open fun clone(): SceUtilityOskParams = SceUtilityOskParams(base, datacount, data, state, unk60)
 
-    override fun toString(): String = "SceUtilityOskParams(base=$base, datacount=$datacount, data=$data, state=$state, unk60=$unk60)"
+    override fun toString(): String = "SceUtilityOskParams { base: $base, datacount: $datacount, data: $data, state: $state, unk_60: $unk60 }"
 
     public companion object {
         public operator fun invoke(
@@ -8777,7 +9268,7 @@ public open class SceNetMallocStat(
 ) {
     public open fun clone(): SceNetMallocStat = SceNetMallocStat(pool, maximum, free)
 
-    override fun toString(): String = "SceNetMallocStat(pool=$pool, maximum=$maximum, free=$free)"
+    override fun toString(): String = "SceNetMallocStat { pool: $pool, maximum: $maximum, free: $free }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceNetMallocStat> =
@@ -8815,9 +9306,9 @@ public open class SceNetAdhocctlAdhocId(
     public var adhocId: UByteArray,
     public var unk: UByteArray,
 ) {
-    public open fun clone(): SceNetAdhocctlAdhocId = SceNetAdhocctlAdhocId(unknown, adhocId, unk)
+    public open fun clone(): SceNetAdhocctlAdhocId = SceNetAdhocctlAdhocId(unknown, adhocId.copyOf(), unk.copyOf())
 
-    override fun toString(): String = "SceNetAdhocctlAdhocId(unknown=$unknown, adhocId=$adhocId, unk=$unk)"
+    override fun toString(): String = "SceNetAdhocctlAdhocId { unknown: $unknown, adhoc_id: ${adhocId.asList()}, unk: ${unk.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceNetAdhocctlAdhocId> =
@@ -8861,9 +9352,9 @@ public open class SceNetAdhocctlScanInfo internal constructor(
     public var next: MutPtr = nextCtorArg
         internal set
 
-    public open fun clone(): SceNetAdhocctlScanInfo = SceNetAdhocctlScanInfo(next, channel, name, bssid, unknown, unknown2)
+    public open fun clone(): SceNetAdhocctlScanInfo = SceNetAdhocctlScanInfo(next, channel, name.copyOf(), bssid.copyOf(), unknown.copyOf(), unknown2)
 
-    override fun toString(): String = "SceNetAdhocctlScanInfo(next=$next, channel=$channel, name=$name, bssid=$bssid, unknown=$unknown, unknown2=$unknown2)"
+    override fun toString(): String = "SceNetAdhocctlScanInfo { next: $next, channel: $channel, name: ${name.asList()}, bssid: ${bssid.asList()}, unknown: ${unknown.asList()}, unknown2: $unknown2 }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceNetAdhocctlScanInfo> =
@@ -8928,7 +9419,7 @@ public open class SceNetAdhocctlGameModeInfo(
 ) {
     public open fun clone(): SceNetAdhocctlGameModeInfo = SceNetAdhocctlGameModeInfo(count, macs)
 
-    override fun toString(): String = "SceNetAdhocctlGameModeInfo(count=$count, macs=$macs)"
+    override fun toString(): String = "SceNetAdhocctlGameModeInfo { count: $count, macs: $macs }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceNetAdhocctlGameModeInfo> =
@@ -8972,9 +9463,9 @@ public open class SceNetAdhocPtpStat internal constructor(
     public var next: MutPtr = nextCtorArg
         internal set
 
-    public open fun clone(): SceNetAdhocPtpStat = SceNetAdhocPtpStat(next, ptpId, mac, peermac, port, peerport, sentData, rcvdData, state)
+    public open fun clone(): SceNetAdhocPtpStat = SceNetAdhocPtpStat(next, ptpId, mac.copyOf(), peermac.copyOf(), port, peerport, sentData, rcvdData, state)
 
-    override fun toString(): String = "SceNetAdhocPtpStat(next=$next, ptpId=$ptpId, mac=$mac, peermac=$peermac, port=$port, peerport=$peerport, sentData=$sentData, rcvdData=$rcvdData, state=$state)"
+    override fun toString(): String = "SceNetAdhocPtpStat { next: $next, ptp_id: $ptpId, mac: ${mac.asList()}, peermac: ${peermac.asList()}, port: $port, peerport: $peerport, sent_data: $sentData, rcvd_data: $rcvdData, state: $state }"
 
     public companion object {
         public operator fun invoke(
@@ -9012,9 +9503,9 @@ public open class SceNetAdhocPdpStat internal constructor(
     public var next: MutPtr = nextCtorArg
         internal set
 
-    public open fun clone(): SceNetAdhocPdpStat = SceNetAdhocPdpStat(next, pdpId, mac, port, rcvdData)
+    public open fun clone(): SceNetAdhocPdpStat = SceNetAdhocPdpStat(next, pdpId, mac.copyOf(), port, rcvdData)
 
-    override fun toString(): String = "SceNetAdhocPdpStat(next=$next, pdpId=$pdpId, mac=$mac, port=$port, rcvdData=$rcvdData)"
+    override fun toString(): String = "SceNetAdhocPdpStat { next: $next, pdp_id: $pdpId, mac: ${mac.asList()}, port: $port, rcvd_data: $rcvdData }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceNetAdhocPdpStat> =
@@ -9075,7 +9566,7 @@ public open class AdhocPoolStat(
 ) {
     public open fun clone(): AdhocPoolStat = AdhocPoolStat(size, maxsize, freesize)
 
-    override fun toString(): String = "AdhocPoolStat(size=$size, maxsize=$maxsize, freesize=$freesize)"
+    override fun toString(): String = "AdhocPoolStat { size: $size, maxsize: $maxsize, freesize: $freesize }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<AdhocPoolStat> =
@@ -9111,9 +9602,9 @@ public open class AdhocPoolStat(
 public open class GeContext(
     public var context: UIntArray,
 ) {
-    public open fun clone(): GeContext = GeContext(context)
+    public open fun clone(): GeContext = GeContext(context.copyOf())
 
-    override fun toString(): String = "GeContext(context=$context)"
+    override fun toString(): String = "GeContext { context: ${context.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<GeContext> =
@@ -9147,9 +9638,9 @@ public open class SceKernelUtilsSha1Context(
     public var ullTotalLen: ULong,
     public var buf: UByteArray,
 ) {
-    public open fun clone(): SceKernelUtilsSha1Context = SceKernelUtilsSha1Context(h, usRemains, usComputed, ullTotalLen, buf)
+    public open fun clone(): SceKernelUtilsSha1Context = SceKernelUtilsSha1Context(h.copyOf(), usRemains, usComputed, ullTotalLen, buf.copyOf())
 
-    override fun toString(): String = "SceKernelUtilsSha1Context(h=$h, usRemains=$usRemains, usComputed=$usComputed, ullTotalLen=$ullTotalLen, buf=$buf)"
+    override fun toString(): String = "SceKernelUtilsSha1Context { h: ${h.asList()}, us_remains: $usRemains, us_computed: $usComputed, ull_total_len: $ullTotalLen, buf: ${buf.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceKernelUtilsSha1Context> =
@@ -9192,9 +9683,9 @@ public open class SceKernelUtilsMt19937Context(
     public var count: UInt,
     public var state: UIntArray,
 ) {
-    public open fun clone(): SceKernelUtilsMt19937Context = SceKernelUtilsMt19937Context(count, state)
+    public open fun clone(): SceKernelUtilsMt19937Context = SceKernelUtilsMt19937Context(count, state.copyOf())
 
-    override fun toString(): String = "SceKernelUtilsMt19937Context(count=$count, state=$state)"
+    override fun toString(): String = "SceKernelUtilsMt19937Context { count: $count, state: ${state.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceKernelUtilsMt19937Context> =
@@ -9232,9 +9723,9 @@ public open class SceKernelUtilsMd5Context(
     public var ullTotalLen: ULong,
     public var buf: UByteArray,
 ) {
-    public open fun clone(): SceKernelUtilsMd5Context = SceKernelUtilsMd5Context(h, pad, usRemains, usComputed, ullTotalLen, buf)
+    public open fun clone(): SceKernelUtilsMd5Context = SceKernelUtilsMd5Context(h.copyOf(), pad, usRemains, usComputed, ullTotalLen, buf.copyOf())
 
-    override fun toString(): String = "SceKernelUtilsMd5Context(h=$h, pad=$pad, usRemains=$usRemains, usComputed=$usComputed, ullTotalLen=$ullTotalLen, buf=$buf)"
+    override fun toString(): String = "SceKernelUtilsMd5Context { h: ${h.asList()}, pad: $pad, us_remains: $usRemains, us_computed: $usComputed, ull_total_len: $ullTotalLen, buf: ${buf.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceKernelUtilsMd5Context> =
@@ -9285,9 +9776,9 @@ public open class SceIoDirent internal constructor(
     public var dPrivate: MutPtr = dPrivateCtorArg
         internal set
 
-    public open fun clone(): SceIoDirent = SceIoDirent(dStat, dName, dPrivate, dummy)
+    public open fun clone(): SceIoDirent = SceIoDirent(dStat, dName.copyOf(), dPrivate, dummy)
 
-    override fun toString(): String = "SceIoDirent(dStat=$dStat, dName=$dName, dPrivate=$dPrivate, dummy=$dummy)"
+    override fun toString(): String = "SceIoDirent { d_stat: $dStat, d_name: ${dName.asList()}, d_private: $dPrivate, dummy: $dummy }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceIoDirent> =
@@ -9344,7 +9835,7 @@ public open class ScePspFRect(
 ) {
     public open fun clone(): ScePspFRect = ScePspFRect(x, y, w, h)
 
-    override fun toString(): String = "ScePspFRect(x=$x, y=$y, w=$w, h=$h)"
+    override fun toString(): String = "ScePspFRect { x: $x, y: $y, w: $w, h: $h }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ScePspFRect> =
@@ -9387,7 +9878,7 @@ public open class ScePspFVector3(
 ) {
     public open fun clone(): ScePspFVector3 = ScePspFVector3(x, y, z)
 
-    override fun toString(): String = "ScePspFVector3(x=$x, y=$y, z=$z)"
+    override fun toString(): String = "ScePspFVector3 { x: $x, y: $y, z: $z }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ScePspFVector3> =
@@ -9429,7 +9920,7 @@ public open class ScePspFVector4(
 ) {
     public open fun clone(): ScePspFVector4 = ScePspFVector4(x, y, z, w)
 
-    override fun toString(): String = "ScePspFVector4(x=$x, y=$y, z=$z, w=$w)"
+    override fun toString(): String = "ScePspFVector4 { x: $x, y: $y, z: $z, w: $w }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ScePspFVector4> =
@@ -9474,7 +9965,7 @@ public open class ScePspFVector4Unaligned(
 ) {
     public open fun clone(): ScePspFVector4Unaligned = ScePspFVector4Unaligned(x, y, z, w)
 
-    override fun toString(): String = "ScePspFVector4Unaligned(x=$x, y=$y, z=$z, w=$w)"
+    override fun toString(): String = "ScePspFVector4Unaligned { x: $x, y: $y, z: $z, w: $w }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ScePspFVector4Unaligned> =
@@ -9516,7 +10007,7 @@ public open class ScePspFVector2(
 ) {
     public open fun clone(): ScePspFVector2 = ScePspFVector2(x, y)
 
-    override fun toString(): String = "ScePspFVector2(x=$x, y=$y)"
+    override fun toString(): String = "ScePspFVector2 { x: $x, y: $y }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ScePspFVector2> =
@@ -9552,7 +10043,7 @@ public open class ScePspFMatrix2(
 ) {
     public open fun clone(): ScePspFMatrix2 = ScePspFMatrix2(x, y)
 
-    override fun toString(): String = "ScePspFMatrix2(x=$x, y=$y)"
+    override fun toString(): String = "ScePspFMatrix2 { x: $x, y: $y }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ScePspFMatrix2> =
@@ -9589,7 +10080,7 @@ public open class ScePspFMatrix3(
 ) {
     public open fun clone(): ScePspFMatrix3 = ScePspFMatrix3(x, y, z)
 
-    override fun toString(): String = "ScePspFMatrix3(x=$x, y=$y, z=$z)"
+    override fun toString(): String = "ScePspFMatrix3 { x: $x, y: $y, z: $z }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ScePspFMatrix3> =
@@ -9630,7 +10121,7 @@ public open class ScePspFMatrix4(
 ) {
     public open fun clone(): ScePspFMatrix4 = ScePspFMatrix4(x, y, z, w)
 
-    override fun toString(): String = "ScePspFMatrix4(x=$x, y=$y, z=$z, w=$w)"
+    override fun toString(): String = "ScePspFMatrix4 { x: $x, y: $y, z: $z, w: $w }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ScePspFMatrix4> =
@@ -9675,7 +10166,7 @@ public open class ScePspFMatrix4Unaligned(
 ) {
     public open fun clone(): ScePspFMatrix4Unaligned = ScePspFMatrix4Unaligned(x, y, z, w)
 
-    override fun toString(): String = "ScePspFMatrix4Unaligned(x=$x, y=$y, z=$z, w=$w)"
+    override fun toString(): String = "ScePspFMatrix4Unaligned { x: $x, y: $y, z: $z, w: $w }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ScePspFMatrix4Unaligned> =
@@ -9819,9 +10310,9 @@ public open class Key(
     public var unk2: UInt,
     public var unk3: UInt,
 ) {
-    public open fun clone(): Key = Key(keyType, name, nameLen, unk2, unk3)
+    public open fun clone(): Key = Key(keyType, name.copyOf(), nameLen, unk2, unk3)
 
-    override fun toString(): String = "Key(keyType=$keyType, name=$name, nameLen=$nameLen, unk2=$unk2, unk3=$unk3)"
+    override fun toString(): String = "Key { key_type: $keyType, name: ${name.asList()}, name_len: $nameLen, unk2: $unk2, unk3: $unk3 }"
 
     public companion object
 }
@@ -9835,9 +10326,9 @@ public open class UtilityMsgDialogParams(
     public var options: Int,
     public var buttonPressed: UtilityMsgDialogPressed,
 ) {
-    public open fun clone(): UtilityMsgDialogParams = UtilityMsgDialogParams(base, unknown, mode, errorValue, message, options, buttonPressed)
+    public open fun clone(): UtilityMsgDialogParams = UtilityMsgDialogParams(base, unknown, mode, errorValue, message.copyOf(), options, buttonPressed)
 
-    override fun toString(): String = "UtilityMsgDialogParams(base=$base, unknown=$unknown, mode=$mode, errorValue=$errorValue, message=$message, options=$options, buttonPressed=$buttonPressed)"
+    override fun toString(): String = "UtilityMsgDialogParams { base: $base, unknown: $unknown, mode: $mode, error_value: $errorValue, message: ${message.asList()}, options: $options, button_pressed: $buttonPressed }"
 
     public companion object
 }
@@ -9868,9 +10359,9 @@ public open class UtilitySavedataSFOParam(
     public var parentalLevel: UByte,
     public var unknown: UByteArray,
 ) {
-    public open fun clone(): UtilitySavedataSFOParam = UtilitySavedataSFOParam(title, savedataTitle, detail, parentalLevel, unknown)
+    public open fun clone(): UtilitySavedataSFOParam = UtilitySavedataSFOParam(title.copyOf(), savedataTitle.copyOf(), detail.copyOf(), parentalLevel, unknown.copyOf())
 
-    override fun toString(): String = "UtilitySavedataSFOParam(title=$title, savedataTitle=$savedataTitle, detail=$detail, parentalLevel=$parentalLevel, unknown=$unknown)"
+    override fun toString(): String = "UtilitySavedataSFOParam { title: ${title.asList()}, savedata_title: ${savedataTitle.asList()}, detail: ${detail.asList()}, parental_level: $parentalLevel, unknown: ${unknown.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<UtilitySavedataSFOParam> =
@@ -9921,8 +10412,8 @@ public open class SceUtilitySavedataParam internal constructor(
     public var fileName: UByteArray,
     public var reserved1: UByteArray,
     dataBufCtorArg: MutPtr,
-    public var dataBufSize: Int,
-    public var dataSize: Int,
+    public var dataBufSize: Usize,
+    public var dataSize: Usize,
     public var sfoParam: UtilitySavedataSFOParam,
     public var icon0FileData: UtilitySavedataFileData,
     public var icon1FileData: UtilitySavedataFileData,
@@ -9943,9 +10434,9 @@ public open class SceUtilitySavedataParam internal constructor(
     public var newData: MutPtr = newDataCtorArg
         internal set
 
-    public open fun clone(): SceUtilitySavedataParam = SceUtilitySavedataParam(base, mode, unknown1, overwrite, gameName, reserved, saveName, saveNameList, fileName, reserved1, dataBuf, dataBufSize, dataSize, sfoParam, icon0FileData, icon1FileData, pic1FileData, snd0FileData, newData, focus, unknown2, key, unknown3)
+    public open fun clone(): SceUtilitySavedataParam = SceUtilitySavedataParam(base, mode, unknown1, overwrite, gameName.copyOf(), reserved.copyOf(), saveName.copyOf(), saveNameList, fileName.copyOf(), reserved1.copyOf(), dataBuf, dataBufSize, dataSize, sfoParam, icon0FileData, icon1FileData, pic1FileData, snd0FileData, newData, focus, unknown2.copyOf(), key.copyOf(), unknown3.copyOf())
 
-    override fun toString(): String = "SceUtilitySavedataParam(base=$base, mode=$mode, unknown1=$unknown1, overwrite=$overwrite, gameName=$gameName, reserved=$reserved, saveName=$saveName, saveNameList=$saveNameList, fileName=$fileName, reserved1=$reserved1, dataBuf=$dataBuf, dataBufSize=$dataBufSize, dataSize=$dataSize, sfoParam=$sfoParam, icon0FileData=$icon0FileData, icon1FileData=$icon1FileData, pic1FileData=$pic1FileData, snd0FileData=$snd0FileData, newData=$newData, focus=$focus, unknown2=$unknown2, key=$key, unknown3=$unknown3)"
+    override fun toString(): String = "SceUtilitySavedataParam { base: $base, mode: $mode, unknown1: $unknown1, overwrite: $overwrite, game_name: ${gameName.asList()}, reserved: ${reserved.asList()}, save_name: ${saveName.asList()}, save_name_list: $saveNameList, file_name: ${fileName.asList()}, reserved1: ${reserved1.asList()}, data_buf: $dataBuf, data_buf_size: $dataBufSize, data_size: $dataSize, sfo_param: $sfoParam, icon0_file_data: $icon0FileData, icon1_file_data: $icon1FileData, pic1_file_data: $pic1FileData, snd0_file_data: $snd0FileData, new_data: $newData, focus: $focus, unknown2: ${unknown2.asList()}, key: ${key.asList()}, unknown3: ${unknown3.asList()} }"
 
     public companion object {
         public operator fun invoke(
@@ -9960,8 +10451,8 @@ public open class SceUtilitySavedataParam internal constructor(
             fileName: UByteArray,
             reserved1: UByteArray,
             dataBuf: MutPtr,
-            dataBufSize: Int,
-            dataSize: Int,
+            dataBufSize: Usize,
+            dataSize: Usize,
             sfoParam: UtilitySavedataSFOParam,
             icon0FileData: UtilitySavedataFileData,
             icon1FileData: UtilitySavedataFileData,
@@ -10011,9 +10502,9 @@ public open class SceNetAdhocctlPeerInfo internal constructor(
     public var next: MutPtr = nextCtorArg
         internal set
 
-    public open fun clone(): SceNetAdhocctlPeerInfo = SceNetAdhocctlPeerInfo(next, nickname, mac, unknown, timestamp)
+    public open fun clone(): SceNetAdhocctlPeerInfo = SceNetAdhocctlPeerInfo(next, nickname.copyOf(), mac.copyOf(), unknown.copyOf(), timestamp)
 
-    override fun toString(): String = "SceNetAdhocctlPeerInfo(next=$next, nickname=$nickname, mac=$mac, unknown=$unknown, timestamp=$timestamp)"
+    override fun toString(): String = "SceNetAdhocctlPeerInfo { next: $next, nickname: ${nickname.asList()}, mac: ${mac.asList()}, unknown: ${unknown.asList()}, timestamp: $timestamp }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceNetAdhocctlPeerInfo> =
@@ -10073,9 +10564,9 @@ public open class SceNetAdhocctlParams(
     public var bssid: UByteArray,
     public var nickname: UByteArray,
 ) {
-    public open fun clone(): SceNetAdhocctlParams = SceNetAdhocctlParams(channel, name, bssid, nickname)
+    public open fun clone(): SceNetAdhocctlParams = SceNetAdhocctlParams(channel, name.copyOf(), bssid.copyOf(), nickname.copyOf())
 
-    override fun toString(): String = "SceNetAdhocctlParams(channel=$channel, name=$name, bssid=$bssid, nickname=$nickname)"
+    override fun toString(): String = "SceNetAdhocctlParams { channel: $channel, name: ${name.asList()}, bssid: ${bssid.asList()}, nickname: ${nickname.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SceNetAdhocctlParams> =
@@ -10164,9 +10655,9 @@ public open class SceNetApctlInfo(
     }
 }
 
-public val INT_MIN: CInt = -2147483648.toInt()
+public val INT_MIN: CInt = -2147483648L.toCInt()
 
-public val INT_MAX: CInt = 2147483647
+public val INT_MAX: CInt = 2147483647.toCInt()
 
 public val AUDIO_VOLUME_MAX: UInt = 0x8000u
 
@@ -10550,7 +11041,7 @@ public expect fun sceAudioPollInputEnd(): Int
 
 public expect fun sceAtracGetAtracID(uiCodecType: UInt): Int
 
-public expect fun sceAtracSetDataAndGetID(buf: MutPtr, bufsize: ULong): Int
+public expect fun sceAtracSetDataAndGetID(buf: MutPtr, bufsize: Usize): Int
 
 public expect fun sceAtracDecodeData(atracId: Int, outSamples: MutPtr, outN: MutPtr, outEnd: MutPtr, outRemainFrame: MutPtr): Int
 
@@ -10618,11 +11109,11 @@ public expect fun sceCtrlSetIdleCancelThreshold(idlereset: Int, idleback: Int): 
 
 public expect fun sceCtrlGetIdleCancelThreshold(idlereset: MutPtr, idleback: MutPtr): Int
 
-public expect fun sceDisplaySetMode(mode: DisplayMode, width: ULong, height: ULong): UInt
+public expect fun sceDisplaySetMode(mode: DisplayMode, width: Usize, height: Usize): UInt
 
 public expect fun sceDisplayGetMode(pmode: MutPtr, pwidth: MutPtr, pheight: MutPtr): Int
 
-public expect fun sceDisplaySetFrameBuf(topAddr: ConstPtr, bufferWidth: ULong, pixelFormat: DisplayPixelFormat, sync: DisplaySetBufSync): UInt
+public expect fun sceDisplaySetFrameBuf(topAddr: ConstPtr, bufferWidth: Usize, pixelFormat: DisplayPixelFormat, sync: DisplaySetBufSync): UInt
 
 public expect fun sceDisplayGetFrameBuf(topAddr: MutPtr, bufferWidth: MutPtr, pixelFormat: MutPtr, sync: DisplaySetBufSync): Int
 
@@ -10694,9 +11185,9 @@ public expect fun sceKernelGetBlockHeadAddr(blockid: SceUid): MutPtr
 
 public expect fun sceKernelFreePartitionMemory(blockid: SceUid): Int
 
-public expect fun sceKernelTotalFreeMemSize(): ULong
+public expect fun sceKernelTotalFreeMemSize(): Usize
 
-public expect fun sceKernelMaxFreeMemSize(): ULong
+public expect fun sceKernelMaxFreeMemSize(): Usize
 
 public expect fun sceKernelDevkitVersion(): UInt
 
@@ -10770,17 +11261,17 @@ public expect fun sceKernelLoadModuleMs(path: ConstPtr, flags: Int, option: MutP
 
 public expect fun sceKernelLoadModuleByID(fid: SceUid, flags: Int, option: MutPtr): SceUid
 
-public expect fun sceKernelLoadModuleBufferUsbWlan(bufSize: ULong, buf: MutPtr, flags: Int, option: MutPtr): SceUid
+public expect fun sceKernelLoadModuleBufferUsbWlan(bufSize: Usize, buf: MutPtr, flags: Int, option: MutPtr): SceUid
 
-public expect fun sceKernelStartModule(modId: SceUid, argSize: ULong, argp: MutPtr, status: MutPtr, option: MutPtr): Int
+public expect fun sceKernelStartModule(modId: SceUid, argSize: Usize, argp: MutPtr, status: MutPtr, option: MutPtr): Int
 
-public expect fun sceKernelStopModule(modId: SceUid, argSize: ULong, argp: MutPtr, status: MutPtr, option: MutPtr): Int
+public expect fun sceKernelStopModule(modId: SceUid, argSize: Usize, argp: MutPtr, status: MutPtr, option: MutPtr): Int
 
 public expect fun sceKernelUnloadModule(modId: SceUid): Int
 
-public expect fun sceKernelSelfStopUnloadModule(unknown: Int, argSize: ULong, argp: MutPtr): Int
+public expect fun sceKernelSelfStopUnloadModule(unknown: Int, argSize: Usize, argp: MutPtr): Int
 
-public expect fun sceKernelStopUnloadSelfModule(argSize: ULong, argp: MutPtr, status: MutPtr, option: MutPtr): Int
+public expect fun sceKernelStopUnloadSelfModule(argSize: Usize, argp: MutPtr, status: MutPtr, option: MutPtr): Int
 
 public expect fun sceKernelQueryModuleInfo(modId: SceUid, info: MutPtr): Int
 
@@ -10804,7 +11295,7 @@ public expect fun sceKernelCreateThread(name: ConstPtr, entry: CFnPtr, initPrior
 
 public expect fun sceKernelDeleteThread(thid: SceUid): Int
 
-public expect fun sceKernelStartThread(id: SceUid, argLen: ULong, argP: MutPtr): Int
+public expect fun sceKernelStartThread(id: SceUid, argLen: Usize, argP: MutPtr): Int
 
 public expect fun sceKernelExitThread(status: Int): Int
 
@@ -11056,9 +11547,9 @@ public expect fun sceUsbCamSetupStill(param: MutPtr): Int
 
 public expect fun sceUsbCamSetupStillEx(param: MutPtr): Int
 
-public expect fun sceUsbCamStillInputBlocking(buf: MutPtr, size: ULong): Int
+public expect fun sceUsbCamStillInputBlocking(buf: MutPtr, size: Usize): Int
 
-public expect fun sceUsbCamStillInput(buf: MutPtr, size: ULong): Int
+public expect fun sceUsbCamStillInput(buf: MutPtr, size: Usize): Int
 
 public expect fun sceUsbCamStillWaitInputEnd(): Int
 
@@ -11076,9 +11567,9 @@ public expect fun sceUsbCamStartVideo(): Int
 
 public expect fun sceUsbCamStopVideo(): Int
 
-public expect fun sceUsbCamReadVideoFrameBlocking(buf: MutPtr, size: ULong): Int
+public expect fun sceUsbCamReadVideoFrameBlocking(buf: MutPtr, size: Usize): Int
 
-public expect fun sceUsbCamReadVideoFrame(buf: MutPtr, size: ULong): Int
+public expect fun sceUsbCamReadVideoFrame(buf: MutPtr, size: Usize): Int
 
 public expect fun sceUsbCamWaitReadVideoFrameEnd(): Int
 
@@ -11282,7 +11773,7 @@ public expect fun sceIoRead(fd: SceUid, data: MutPtr, size: UInt): Int
 
 public expect fun sceIoReadAsync(fd: SceUid, data: MutPtr, size: UInt): Int
 
-public expect fun sceIoWrite(fd: SceUid, data: ConstPtr, size: ULong): Int
+public expect fun sceIoWrite(fd: SceUid, data: ConstPtr, size: Usize): Int
 
 public expect fun sceIoWriteAsync(fd: SceUid, data: ConstPtr, size: UInt): Int
 
@@ -11350,7 +11841,7 @@ public expect fun sceJpegCreateMJpeg(width: Int, height: Int): Int
 
 public expect fun sceJpegDeleteMJpeg(): Int
 
-public expect fun sceJpegDecodeMJpeg(jpegBuf: MutPtr, size: ULong, rgba: MutPtr, unk: UInt): Int
+public expect fun sceJpegDecodeMJpeg(jpegBuf: MutPtr, size: Usize, rgba: MutPtr, unk: UInt): Int
 
 public expect fun sceUmdCheckMedium(): Int
 
@@ -11734,17 +12225,17 @@ public expect fun sceRegGetKeyInfo(dirHandle: RegHandle, name: ConstPtr, keyHand
 
 public expect fun sceRegGetKeyInfoByName(dirHandle: RegHandle, name: ConstPtr, type: MutPtr, size: MutPtr): Int
 
-public expect fun sceRegGetKeyValue(dirHandle: RegHandle, keyHandle: RegHandle, buf: MutPtr, size: ULong): Int
+public expect fun sceRegGetKeyValue(dirHandle: RegHandle, keyHandle: RegHandle, buf: MutPtr, size: Usize): Int
 
-public expect fun sceRegGetKeyValueByName(dirHandle: RegHandle, name: ConstPtr, buf: MutPtr, size: ULong): Int
+public expect fun sceRegGetKeyValueByName(dirHandle: RegHandle, name: ConstPtr, buf: MutPtr, size: Usize): Int
 
-public expect fun sceRegSetKeyValue(dirHandle: RegHandle, name: ConstPtr, buf: ConstPtr, size: ULong): Int
+public expect fun sceRegSetKeyValue(dirHandle: RegHandle, name: ConstPtr, buf: ConstPtr, size: Usize): Int
 
 public expect fun sceRegGetKeysNum(dirHandle: RegHandle, num: MutPtr): Int
 
 public expect fun sceRegGetKeys(dirHandle: RegHandle, buf: MutPtr, num: Int): Int
 
-public expect fun sceRegCreateKey(dirHandle: RegHandle, name: ConstPtr, type: Int, size: ULong): Int
+public expect fun sceRegCreateKey(dirHandle: RegHandle, name: ConstPtr, type: Int, size: Usize): Int
 
 public expect fun sceRegRemoveRegistry(key: MutPtr): Int
 
@@ -12000,13 +12491,13 @@ public expect fun sceNetInetGetsockopt(s: Int, level: Int, optName: Int, optVal:
 
 public expect fun sceNetInetListen(s: Int, backlog: Int): Int
 
-public expect fun sceNetInetRecv(s: Int, buf: MutPtr, len: ULong, flags: Int): ULong
+public expect fun sceNetInetRecv(s: Int, buf: MutPtr, len: Usize, flags: Int): Usize
 
-public expect fun sceNetInetRecvfrom(s: Int, buf: MutPtr, flags: ULong, arg1: Int, from: MutPtr, fromLen: MutPtr): ULong
+public expect fun sceNetInetRecvfrom(s: Int, buf: MutPtr, flags: Usize, arg1: Int, from: MutPtr, fromLen: MutPtr): Usize
 
-public expect fun sceNetInetSend(s: Int, buf: ConstPtr, len: ULong, flags: Int): ULong
+public expect fun sceNetInetSend(s: Int, buf: ConstPtr, len: Usize, flags: Int): Usize
 
-public expect fun sceNetInetSendto(s: Int, buf: ConstPtr, len: ULong, flags: Int, to: ConstPtr, toLen: SocklenT): ULong
+public expect fun sceNetInetSendto(s: Int, buf: ConstPtr, len: Usize, flags: Int, to: ConstPtr, toLen: SocklenT): Usize
 
 public expect fun sceNetInetSetsockopt(s: Int, level: Int, optName: Int, optVal: ConstPtr, optLen: SocklenT): Int
 
@@ -12106,9 +12597,9 @@ public expect fun sceHttpGetAllHeader(request: Int, header: MutPtr, headerSize: 
 
 public expect fun sceHttpGetNetworkErrno(request: Int, errNum: MutPtr): Int
 
-public expect fun sceHttpGetProxy(id: Int, activateFlag: MutPtr, mode: MutPtr, proxyHost: MutPtr, len: ULong, proxyPort: MutPtr): Int
+public expect fun sceHttpGetProxy(id: Int, activateFlag: MutPtr, mode: MutPtr, proxyHost: MutPtr, len: Usize, proxyPort: MutPtr): Int
 
-public expect fun sceHttpInitCache(maxSize: ULong): Int
+public expect fun sceHttpInitCache(maxSize: Usize): Int
 
 public expect fun sceHttpSetAuthInfoCB(id: Int, cbfunc: CFnPtr?): Int
 

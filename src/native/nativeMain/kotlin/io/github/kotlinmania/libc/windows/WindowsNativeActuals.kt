@@ -189,68 +189,77 @@ import io.github.kotlinmania.libc.windows.cinterop.libcWindowsWsetlocale
 import io.github.kotlinmania.libc.windows.cinterop.libcWindowsWstat
 import io.github.kotlinmania.libc.windows.cinterop.libcWindowsWutime
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCDouble
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCFloat
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLonglong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlonglong
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
 public actual fun printf(format: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcWindowsPrintf(format.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcWindowsPrintf(format.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun fprintf(stream: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcWindowsFprintf(stream.rawAddress.toCPointer<ByteVar>(), format.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcWindowsFprintf(stream.rawAddress.toCPointer<ByteVar>(), format.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun isalnum(c: CInt): CInt =
-    libcWindowsIsalnum(c)
+    libcWindowsIsalnum(c.toInt()).toCInt()
 
 public actual fun isalpha(c: CInt): CInt =
-    libcWindowsIsalpha(c)
+    libcWindowsIsalpha(c.toInt()).toCInt()
 
 public actual fun iscntrl(c: CInt): CInt =
-    libcWindowsIscntrl(c)
+    libcWindowsIscntrl(c.toInt()).toCInt()
 
 public actual fun isdigit(c: CInt): CInt =
-    libcWindowsIsdigit(c)
+    libcWindowsIsdigit(c.toInt()).toCInt()
 
 public actual fun isgraph(c: CInt): CInt =
-    libcWindowsIsgraph(c)
+    libcWindowsIsgraph(c.toInt()).toCInt()
 
 public actual fun islower(c: CInt): CInt =
-    libcWindowsIslower(c)
+    libcWindowsIslower(c.toInt()).toCInt()
 
 public actual fun isprint(c: CInt): CInt =
-    libcWindowsIsprint(c)
+    libcWindowsIsprint(c.toInt()).toCInt()
 
 public actual fun ispunct(c: CInt): CInt =
-    libcWindowsIspunct(c)
+    libcWindowsIspunct(c.toInt()).toCInt()
 
 public actual fun isspace(c: CInt): CInt =
-    libcWindowsIsspace(c)
+    libcWindowsIsspace(c.toInt()).toCInt()
 
 public actual fun isupper(c: CInt): CInt =
-    libcWindowsIsupper(c)
+    libcWindowsIsupper(c.toInt()).toCInt()
 
 public actual fun isxdigit(c: CInt): CInt =
-    libcWindowsIsxdigit(c)
+    libcWindowsIsxdigit(c.toInt()).toCInt()
 
 public actual fun isblank(c: CInt): CInt =
-    libcWindowsIsblank(c)
+    libcWindowsIsblank(c.toInt()).toCInt()
 
 public actual fun tolower(c: CInt): CInt =
-    libcWindowsTolower(c)
+    libcWindowsTolower(c.toInt()).toCInt()
 
 public actual fun toupper(c: CInt): CInt =
-    libcWindowsToupper(c)
+    libcWindowsToupper(c.toInt()).toCInt()
 
 public actual fun qsort(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?) {
-    libcWindowsQsort(base.rawAddress.toCPointer<ByteVar>(), num, size, (compar?.rawAddress ?: 0L).toCPointer<ByteVar>())
+    libcWindowsQsort(base.rawAddress.toCPointer<ByteVar>(), num.toULong(), size.toULong(), (compar?.rawAddress ?: 0L).toCPointer<ByteVar>())
 }
 
 public actual fun qsortS(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?, arg: MutPtr) {
-    libcWindowsQsortS(base.rawAddress.toCPointer<ByteVar>(), num, size, (compar?.rawAddress ?: 0L).toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>())
+    libcWindowsQsortS(base.rawAddress.toCPointer<ByteVar>(), num.toULong(), size.toULong(), (compar?.rawAddress ?: 0L).toCPointer<ByteVar>(), arg.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun fopen(filename: ConstPtr, mode: ConstPtr): MutPtr =
@@ -260,124 +269,124 @@ public actual fun freopen(filename: ConstPtr, mode: ConstPtr, file: MutPtr): Mut
     MutPtr(libcWindowsFreopen(filename.rawAddress.toCPointer<ByteVar>(), mode.rawAddress.toCPointer<ByteVar>(), file.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun fflush(file: MutPtr): CInt =
-    libcWindowsFflush(file.rawAddress.toCPointer<ByteVar>())
+    libcWindowsFflush(file.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fclose(file: MutPtr): CInt =
-    libcWindowsFclose(file.rawAddress.toCPointer<ByteVar>())
+    libcWindowsFclose(file.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun remove(filename: ConstPtr): CInt =
-    libcWindowsRemove(filename.rawAddress.toCPointer<ByteVar>())
+    libcWindowsRemove(filename.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun rename(oldname: ConstPtr, newname: ConstPtr): CInt =
-    libcWindowsRename(oldname.rawAddress.toCPointer<ByteVar>(), newname.rawAddress.toCPointer<ByteVar>())
+    libcWindowsRename(oldname.rawAddress.toCPointer<ByteVar>(), newname.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun tmpfile(): MutPtr =
     MutPtr(libcWindowsTmpfile()?.toLong() ?: 0L)
 
 public actual fun setvbuf(stream: MutPtr, buffer: MutPtr, mode: CInt, size: SizeT): CInt =
-    libcWindowsSetvbuf(stream.rawAddress.toCPointer<ByteVar>(), buffer.rawAddress.toCPointer<ByteVar>(), mode, size)
+    libcWindowsSetvbuf(stream.rawAddress.toCPointer<ByteVar>(), buffer.rawAddress.toCPointer<ByteVar>(), mode.toInt(), size.toULong()).toCInt()
 
 public actual fun setbuf(stream: MutPtr, buf: MutPtr) {
     libcWindowsSetbuf(stream.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun getchar(): CInt =
-    libcWindowsGetchar()
+    libcWindowsGetchar().toCInt()
 
 public actual fun putchar(c: CInt): CInt =
-    libcWindowsPutchar(c)
+    libcWindowsPutchar(c.toInt()).toCInt()
 
 public actual fun fgetc(stream: MutPtr): CInt =
-    libcWindowsFgetc(stream.rawAddress.toCPointer<ByteVar>())
+    libcWindowsFgetc(stream.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fgets(buf: MutPtr, n: CInt, stream: MutPtr): MutPtr =
-    MutPtr(libcWindowsFgets(buf.rawAddress.toCPointer<ByteVar>(), n, stream.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
+    MutPtr(libcWindowsFgets(buf.rawAddress.toCPointer<ByteVar>(), n.toInt(), stream.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun fputc(c: CInt, stream: MutPtr): CInt =
-    libcWindowsFputc(c, stream.rawAddress.toCPointer<ByteVar>())
+    libcWindowsFputc(c.toInt(), stream.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fputs(s: ConstPtr, stream: MutPtr): CInt =
-    libcWindowsFputs(s.rawAddress.toCPointer<ByteVar>(), stream.rawAddress.toCPointer<ByteVar>())
+    libcWindowsFputs(s.rawAddress.toCPointer<ByteVar>(), stream.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun puts(s: ConstPtr): CInt =
-    libcWindowsPuts(s.rawAddress.toCPointer<ByteVar>())
+    libcWindowsPuts(s.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun ungetc(c: CInt, stream: MutPtr): CInt =
-    libcWindowsUngetc(c, stream.rawAddress.toCPointer<ByteVar>())
+    libcWindowsUngetc(c.toInt(), stream.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fread(ptr: MutPtr, size: SizeT, nobj: SizeT, stream: MutPtr): SizeT =
-    libcWindowsFread(ptr.rawAddress.toCPointer<ByteVar>(), size, nobj, stream.rawAddress.toCPointer<ByteVar>())
+    libcWindowsFread(ptr.rawAddress.toCPointer<ByteVar>(), size.toULong(), nobj.toULong(), stream.rawAddress.toCPointer<ByteVar>()).toUsize()
 
 public actual fun fwrite(ptr: ConstPtr, size: SizeT, nobj: SizeT, stream: MutPtr): SizeT =
-    libcWindowsFwrite(ptr.rawAddress.toCPointer<ByteVar>(), size, nobj, stream.rawAddress.toCPointer<ByteVar>())
+    libcWindowsFwrite(ptr.rawAddress.toCPointer<ByteVar>(), size.toULong(), nobj.toULong(), stream.rawAddress.toCPointer<ByteVar>()).toUsize()
 
 public actual fun fseek(stream: MutPtr, offset: CLong, whence: CInt): CInt =
-    libcWindowsFseek(stream.rawAddress.toCPointer<ByteVar>(), offset, whence)
+    libcWindowsFseek(stream.rawAddress.toCPointer<ByteVar>(), offset.toLong(), whence.toInt()).toCInt()
 
 public actual fun ftell(stream: MutPtr): CLong =
-    libcWindowsFtell(stream.rawAddress.toCPointer<ByteVar>())
+    libcWindowsFtell(stream.rawAddress.toCPointer<ByteVar>()).toCLong()
 
 public actual fun rewind(stream: MutPtr) {
     libcWindowsRewind(stream.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun fgetpos(stream: MutPtr, ptr: MutPtr): CInt =
-    libcWindowsFgetpos(stream.rawAddress.toCPointer<ByteVar>(), ptr.rawAddress.toCPointer<ByteVar>())
+    libcWindowsFgetpos(stream.rawAddress.toCPointer<ByteVar>(), ptr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fsetpos(stream: MutPtr, ptr: ConstPtr): CInt =
-    libcWindowsFsetpos(stream.rawAddress.toCPointer<ByteVar>(), ptr.rawAddress.toCPointer<ByteVar>())
+    libcWindowsFsetpos(stream.rawAddress.toCPointer<ByteVar>(), ptr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun feof(stream: MutPtr): CInt =
-    libcWindowsFeof(stream.rawAddress.toCPointer<ByteVar>())
+    libcWindowsFeof(stream.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun ferror(stream: MutPtr): CInt =
-    libcWindowsFerror(stream.rawAddress.toCPointer<ByteVar>())
+    libcWindowsFerror(stream.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun perror(s: ConstPtr) {
     libcWindowsPerror(s.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun atof(s: ConstPtr): CDouble =
-    libcWindowsAtof(s.rawAddress.toCPointer<ByteVar>())
+    libcWindowsAtof(s.rawAddress.toCPointer<ByteVar>()).toCDouble()
 
 public actual fun atoi(s: ConstPtr): CInt =
-    libcWindowsAtoi(s.rawAddress.toCPointer<ByteVar>())
+    libcWindowsAtoi(s.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun atol(s: ConstPtr): CLong =
-    libcWindowsAtol(s.rawAddress.toCPointer<ByteVar>())
+    libcWindowsAtol(s.rawAddress.toCPointer<ByteVar>()).toCLong()
 
 public actual fun atoll(s: ConstPtr): CLonglong =
-    libcWindowsAtoll(s.rawAddress.toCPointer<ByteVar>())
+    libcWindowsAtoll(s.rawAddress.toCPointer<ByteVar>()).toCLonglong()
 
 public actual fun strtod(s: ConstPtr, endp: MutPtr): CDouble =
-    libcWindowsStrtod(s.rawAddress.toCPointer<ByteVar>(), endp.rawAddress.toCPointer<ByteVar>())
+    libcWindowsStrtod(s.rawAddress.toCPointer<ByteVar>(), endp.rawAddress.toCPointer<ByteVar>()).toCDouble()
 
 public actual fun strtof(s: ConstPtr, endp: MutPtr): CFloat =
-    libcWindowsStrtof(s.rawAddress.toCPointer<ByteVar>(), endp.rawAddress.toCPointer<ByteVar>())
+    libcWindowsStrtof(s.rawAddress.toCPointer<ByteVar>(), endp.rawAddress.toCPointer<ByteVar>()).toCFloat()
 
 public actual fun strtol(s: ConstPtr, endp: MutPtr, base: CInt): CLong =
-    libcWindowsStrtol(s.rawAddress.toCPointer<ByteVar>(), endp.rawAddress.toCPointer<ByteVar>(), base)
+    libcWindowsStrtol(s.rawAddress.toCPointer<ByteVar>(), endp.rawAddress.toCPointer<ByteVar>(), base.toInt()).toCLong()
 
 public actual fun strtoll(s: ConstPtr, endp: MutPtr, base: CInt): CLonglong =
-    libcWindowsStrtoll(s.rawAddress.toCPointer<ByteVar>(), endp.rawAddress.toCPointer<ByteVar>(), base)
+    libcWindowsStrtoll(s.rawAddress.toCPointer<ByteVar>(), endp.rawAddress.toCPointer<ByteVar>(), base.toInt()).toCLonglong()
 
 public actual fun strtoul(s: ConstPtr, endp: MutPtr, base: CInt): CUlong =
-    libcWindowsStrtoul(s.rawAddress.toCPointer<ByteVar>(), endp.rawAddress.toCPointer<ByteVar>(), base)
+    libcWindowsStrtoul(s.rawAddress.toCPointer<ByteVar>(), endp.rawAddress.toCPointer<ByteVar>(), base.toInt()).toCUlong()
 
 public actual fun strtoull(s: ConstPtr, endp: MutPtr, base: CInt): CUlonglong =
-    libcWindowsStrtoull(s.rawAddress.toCPointer<ByteVar>(), endp.rawAddress.toCPointer<ByteVar>(), base)
+    libcWindowsStrtoull(s.rawAddress.toCPointer<ByteVar>(), endp.rawAddress.toCPointer<ByteVar>(), base.toInt()).toCUlonglong()
 
 public actual fun calloc(nobj: SizeT, size: SizeT): MutPtr =
-    MutPtr(libcWindowsCalloc(nobj, size)?.toLong() ?: 0L)
+    MutPtr(libcWindowsCalloc(nobj.toULong(), size.toULong())?.toLong() ?: 0L)
 
 public actual fun malloc(size: SizeT): MutPtr =
-    MutPtr(libcWindowsMalloc(size)?.toLong() ?: 0L)
+    MutPtr(libcWindowsMalloc(size.toULong())?.toLong() ?: 0L)
 
 public actual fun msize(p: MutPtr): SizeT =
-    libcWindowsMsize(p.rawAddress.toCPointer<ByteVar>())
+    libcWindowsMsize(p.rawAddress.toCPointer<ByteVar>()).toUsize()
 
 public actual fun realloc(p: MutPtr, size: SizeT): MutPtr =
-    MutPtr(libcWindowsRealloc(p.rawAddress.toCPointer<ByteVar>(), size)?.toLong() ?: 0L)
+    MutPtr(libcWindowsRealloc(p.rawAddress.toCPointer<ByteVar>(), size.toULong())?.toLong() ?: 0L)
 
 public actual fun free(p: MutPtr) {
     libcWindowsFree(p.rawAddress.toCPointer<ByteVar>())
@@ -389,15 +398,15 @@ public actual fun abort(): Nothing {
 }
 
 public actual fun exit(status: CInt): Nothing {
-    libcWindowsExit(status)
+    libcWindowsExit(status.toInt())
     kmAbort()
 }
 
 public actual fun atexit(cb: CFnPtr): CInt =
-    libcWindowsAtexit(cb.rawAddress.toCPointer<ByteVar>())
+    libcWindowsAtexit(cb.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun system(s: ConstPtr): CInt =
-    libcWindowsSystem(s.rawAddress.toCPointer<ByteVar>())
+    libcWindowsSystem(s.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getenv(s: ConstPtr): MutPtr =
     MutPtr(libcWindowsGetenv(s.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
@@ -406,34 +415,34 @@ public actual fun strcpy(dst: MutPtr, src: ConstPtr): MutPtr =
     MutPtr(libcWindowsStrcpy(dst.rawAddress.toCPointer<ByteVar>(), src.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun strncpy(dst: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
-    MutPtr(libcWindowsStrncpy(dst.rawAddress.toCPointer<ByteVar>(), src.rawAddress.toCPointer<ByteVar>(), n)?.toLong() ?: 0L)
+    MutPtr(libcWindowsStrncpy(dst.rawAddress.toCPointer<ByteVar>(), src.rawAddress.toCPointer<ByteVar>(), n.toULong())?.toLong() ?: 0L)
 
 public actual fun strcat(s: MutPtr, ct: ConstPtr): MutPtr =
     MutPtr(libcWindowsStrcat(s.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun strncat(s: MutPtr, ct: ConstPtr, n: SizeT): MutPtr =
-    MutPtr(libcWindowsStrncat(s.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>(), n)?.toLong() ?: 0L)
+    MutPtr(libcWindowsStrncat(s.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>(), n.toULong())?.toLong() ?: 0L)
 
 public actual fun strcmp(cs: ConstPtr, ct: ConstPtr): CInt =
-    libcWindowsStrcmp(cs.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>())
+    libcWindowsStrcmp(cs.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun strncmp(cs: ConstPtr, ct: ConstPtr, n: SizeT): CInt =
-    libcWindowsStrncmp(cs.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>(), n)
+    libcWindowsStrncmp(cs.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>(), n.toULong()).toCInt()
 
 public actual fun strcoll(cs: ConstPtr, ct: ConstPtr): CInt =
-    libcWindowsStrcoll(cs.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>())
+    libcWindowsStrcoll(cs.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun strchr(cs: ConstPtr, c: CInt): MutPtr =
-    MutPtr(libcWindowsStrchr(cs.rawAddress.toCPointer<ByteVar>(), c)?.toLong() ?: 0L)
+    MutPtr(libcWindowsStrchr(cs.rawAddress.toCPointer<ByteVar>(), c.toInt())?.toLong() ?: 0L)
 
 public actual fun strrchr(cs: ConstPtr, c: CInt): MutPtr =
-    MutPtr(libcWindowsStrrchr(cs.rawAddress.toCPointer<ByteVar>(), c)?.toLong() ?: 0L)
+    MutPtr(libcWindowsStrrchr(cs.rawAddress.toCPointer<ByteVar>(), c.toInt())?.toLong() ?: 0L)
 
 public actual fun strspn(cs: ConstPtr, ct: ConstPtr): SizeT =
-    libcWindowsStrspn(cs.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>())
+    libcWindowsStrspn(cs.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>()).toUsize()
 
 public actual fun strcspn(cs: ConstPtr, ct: ConstPtr): SizeT =
-    libcWindowsStrcspn(cs.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>())
+    libcWindowsStrcspn(cs.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>()).toUsize()
 
 public actual fun strdup(cs: ConstPtr): MutPtr =
     MutPtr(libcWindowsStrdup(cs.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
@@ -445,62 +454,62 @@ public actual fun strstr(cs: ConstPtr, ct: ConstPtr): MutPtr =
     MutPtr(libcWindowsStrstr(cs.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun strlen(cs: ConstPtr): SizeT =
-    libcWindowsStrlen(cs.rawAddress.toCPointer<ByteVar>())
+    libcWindowsStrlen(cs.rawAddress.toCPointer<ByteVar>()).toUsize()
 
 public actual fun strnlen(cs: ConstPtr, maxlen: SizeT): SizeT =
-    libcWindowsStrnlen(cs.rawAddress.toCPointer<ByteVar>(), maxlen)
+    libcWindowsStrnlen(cs.rawAddress.toCPointer<ByteVar>(), maxlen.toULong()).toUsize()
 
 public actual fun strerror(n: CInt): MutPtr =
-    MutPtr(libcWindowsStrerror(n)?.toLong() ?: 0L)
+    MutPtr(libcWindowsStrerror(n.toInt())?.toLong() ?: 0L)
 
 public actual fun strtok(s: MutPtr, t: ConstPtr): MutPtr =
     MutPtr(libcWindowsStrtok(s.rawAddress.toCPointer<ByteVar>(), t.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun strxfrm(s: MutPtr, ct: ConstPtr, n: SizeT): SizeT =
-    libcWindowsStrxfrm(s.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>(), n)
+    libcWindowsStrxfrm(s.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>(), n.toULong()).toUsize()
 
 public actual fun wcslen(buf: ConstPtr): SizeT =
-    libcWindowsWcslen(buf.rawAddress.toCPointer<ByteVar>())
+    libcWindowsWcslen(buf.rawAddress.toCPointer<ByteVar>()).toUsize()
 
 public actual fun wcsnlen(str: ConstPtr, numberOfElements: SizeT): SizeT =
-    libcWindowsWcsnlen(str.rawAddress.toCPointer<ByteVar>(), numberOfElements)
+    libcWindowsWcsnlen(str.rawAddress.toCPointer<ByteVar>(), numberOfElements.toULong()).toUsize()
 
 public actual fun wcstombs(dest: MutPtr, src: ConstPtr, n: SizeT): SizeT =
-    libcWindowsWcstombs(dest.rawAddress.toCPointer<ByteVar>(), src.rawAddress.toCPointer<ByteVar>(), n)
+    libcWindowsWcstombs(dest.rawAddress.toCPointer<ByteVar>(), src.rawAddress.toCPointer<ByteVar>(), n.toULong()).toUsize()
 
 public actual fun memchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(libcWindowsMemchr(cx.rawAddress.toCPointer<ByteVar>(), c, n)?.toLong() ?: 0L)
+    MutPtr(libcWindowsMemchr(cx.rawAddress.toCPointer<ByteVar>(), c.toInt(), n.toULong())?.toLong() ?: 0L)
 
 public actual fun memcmp(cx: ConstPtr, ct: ConstPtr, n: SizeT): CInt =
-    libcWindowsMemcmp(cx.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>(), n)
+    libcWindowsMemcmp(cx.rawAddress.toCPointer<ByteVar>(), ct.rawAddress.toCPointer<ByteVar>(), n.toULong()).toCInt()
 
 public actual fun memcpy(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
-    MutPtr(libcWindowsMemcpy(dest.rawAddress.toCPointer<ByteVar>(), src.rawAddress.toCPointer<ByteVar>(), n)?.toLong() ?: 0L)
+    MutPtr(libcWindowsMemcpy(dest.rawAddress.toCPointer<ByteVar>(), src.rawAddress.toCPointer<ByteVar>(), n.toULong())?.toLong() ?: 0L)
 
 public actual fun memmove(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
-    MutPtr(libcWindowsMemmove(dest.rawAddress.toCPointer<ByteVar>(), src.rawAddress.toCPointer<ByteVar>(), n)?.toLong() ?: 0L)
+    MutPtr(libcWindowsMemmove(dest.rawAddress.toCPointer<ByteVar>(), src.rawAddress.toCPointer<ByteVar>(), n.toULong())?.toLong() ?: 0L)
 
 public actual fun memset(dest: MutPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(libcWindowsMemset(dest.rawAddress.toCPointer<ByteVar>(), c, n)?.toLong() ?: 0L)
+    MutPtr(libcWindowsMemset(dest.rawAddress.toCPointer<ByteVar>(), c.toInt(), n.toULong())?.toLong() ?: 0L)
 
 public actual fun abs(i: CInt): CInt =
-    libcWindowsAbs(i)
+    libcWindowsAbs(i.toInt()).toCInt()
 
 public actual fun labs(i: CLong): CLong =
-    libcWindowsLabs(i)
+    libcWindowsLabs(i.toLong()).toCLong()
 
 public actual fun rand(): CInt =
-    libcWindowsRand()
+    libcWindowsRand().toCInt()
 
 public actual fun srand(seed: CUint) {
-    libcWindowsSrand(seed)
+    libcWindowsSrand(seed.toUInt())
 }
 
 public actual fun signal(signum: CInt, handler: SighandlerT): SighandlerT =
-    libcWindowsSignal(signum, handler)
+    libcWindowsSignal(signum.toInt(), handler.toULong()).toUsize()
 
 public actual fun raise(signum: CInt): CInt =
-    libcWindowsRaise(signum)
+    libcWindowsRaise(signum.toInt()).toCInt()
 
 public actual fun clock(): ClockT =
     libcWindowsClock()
@@ -509,25 +518,25 @@ public actual fun ctime(sourceTime: ConstPtr): MutPtr =
     MutPtr(libcWindowsCtime(sourceTime.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun difftime(timeEnd: TimeT, timeStart: TimeT): CDouble =
-    libcWindowsDifftime(timeEnd, timeStart)
+    libcWindowsDifftime(timeEnd, timeStart).toCDouble()
 
 public actual fun gmtimeS(destTime: MutPtr, srcTime: ConstPtr): CInt =
-    libcWindowsGmtimeS(destTime.rawAddress.toCPointer<ByteVar>(), srcTime.rawAddress.toCPointer<ByteVar>())
+    libcWindowsGmtimeS(destTime.rawAddress.toCPointer<ByteVar>(), srcTime.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getDaylight(hours: MutPtr): ErrnoT =
-    libcWindowsGetDaylight(hours.rawAddress.toCPointer<ByteVar>())
+    libcWindowsGetDaylight(hours.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getDstbias(seconds: MutPtr): ErrnoT =
-    libcWindowsGetDstbias(seconds.rawAddress.toCPointer<ByteVar>())
+    libcWindowsGetDstbias(seconds.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getTimezone(seconds: MutPtr): ErrnoT =
-    libcWindowsGetTimezone(seconds.rawAddress.toCPointer<ByteVar>())
+    libcWindowsGetTimezone(seconds.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getTzname(pReturnValue: MutPtr, timeZoneName: MutPtr, sizeInBytes: SizeT, index: CInt): ErrnoT =
-    libcWindowsGetTzname(pReturnValue.rawAddress.toCPointer<ByteVar>(), timeZoneName.rawAddress.toCPointer<ByteVar>(), sizeInBytes, index)
+    libcWindowsGetTzname(pReturnValue.rawAddress.toCPointer<ByteVar>(), timeZoneName.rawAddress.toCPointer<ByteVar>(), sizeInBytes.toULong(), index.toInt()).toCInt()
 
 public actual fun localtimeS(tmDest: MutPtr, sourceTime: ConstPtr): ErrnoT =
-    libcWindowsLocaltimeS(tmDest.rawAddress.toCPointer<ByteVar>(), sourceTime.rawAddress.toCPointer<ByteVar>())
+    libcWindowsLocaltimeS(tmDest.rawAddress.toCPointer<ByteVar>(), sourceTime.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun time(destTime: MutPtr): TimeT =
     libcWindowsTime(destTime.rawAddress.toCPointer<ByteVar>())
@@ -537,209 +546,209 @@ public actual fun tzset() {
 }
 
 public actual fun chmod(path: ConstPtr, mode: CInt): CInt =
-    libcWindowsChmod(path.rawAddress.toCPointer<ByteVar>(), mode)
+    libcWindowsChmod(path.rawAddress.toCPointer<ByteVar>(), mode.toInt()).toCInt()
 
 public actual fun wchmod(path: ConstPtr, mode: CInt): CInt =
-    libcWindowsWchmod(path.rawAddress.toCPointer<ByteVar>(), mode)
+    libcWindowsWchmod(path.rawAddress.toCPointer<ByteVar>(), mode.toInt()).toCInt()
 
 public actual fun mkdir(path: ConstPtr): CInt =
-    libcWindowsMkdir(path.rawAddress.toCPointer<ByteVar>())
+    libcWindowsMkdir(path.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun wrmdir(path: ConstPtr): CInt =
-    libcWindowsWrmdir(path.rawAddress.toCPointer<ByteVar>())
+    libcWindowsWrmdir(path.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fstat(fildes: CInt, buf: MutPtr): CInt =
-    libcWindowsFstat(fildes, buf.rawAddress.toCPointer<ByteVar>())
+    libcWindowsFstat(fildes.toInt(), buf.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun stat(path: ConstPtr, buf: MutPtr): CInt =
-    libcWindowsStat(path.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>())
+    libcWindowsStat(path.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun wstat(path: ConstPtr, buf: MutPtr): CInt =
-    libcWindowsWstat(path.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>())
+    libcWindowsWstat(path.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun wutime(file: ConstPtr, buf: MutPtr): CInt =
-    libcWindowsWutime(file.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>())
+    libcWindowsWutime(file.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
     MutPtr(libcWindowsPopen(command.rawAddress.toCPointer<ByteVar>(), mode.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun pclose(stream: MutPtr): CInt =
-    libcWindowsPclose(stream.rawAddress.toCPointer<ByteVar>())
+    libcWindowsPclose(stream.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fdopen(fd: CInt, mode: ConstPtr): MutPtr =
-    MutPtr(libcWindowsFdopen(fd, mode.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
+    MutPtr(libcWindowsFdopen(fd.toInt(), mode.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun fileno(stream: MutPtr): CInt =
-    libcWindowsFileno(stream.rawAddress.toCPointer<ByteVar>())
+    libcWindowsFileno(stream.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun open(path: ConstPtr, oflag: CInt, vararg variadicArgs: Long): CInt =
-    libcWindowsOpen(path.rawAddress.toCPointer<ByteVar>(), oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcWindowsOpen(path.rawAddress.toCPointer<ByteVar>(), oflag.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun wopen(path: ConstPtr, oflag: CInt, vararg variadicArgs: Long): CInt =
-    libcWindowsWopen(path.rawAddress.toCPointer<ByteVar>(), oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcWindowsWopen(path.rawAddress.toCPointer<ByteVar>(), oflag.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun creat(path: ConstPtr, mode: CInt): CInt =
-    libcWindowsCreat(path.rawAddress.toCPointer<ByteVar>(), mode)
+    libcWindowsCreat(path.rawAddress.toCPointer<ByteVar>(), mode.toInt()).toCInt()
 
 public actual fun access(path: ConstPtr, amode: CInt): CInt =
-    libcWindowsAccess(path.rawAddress.toCPointer<ByteVar>(), amode)
+    libcWindowsAccess(path.rawAddress.toCPointer<ByteVar>(), amode.toInt()).toCInt()
 
 public actual fun chdir(dir: ConstPtr): CInt =
-    libcWindowsChdir(dir.rawAddress.toCPointer<ByteVar>())
+    libcWindowsChdir(dir.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun close(fd: CInt): CInt =
-    libcWindowsClose(fd)
+    libcWindowsClose(fd.toInt()).toCInt()
 
 public actual fun dup(fd: CInt): CInt =
-    libcWindowsDup(fd)
+    libcWindowsDup(fd.toInt()).toCInt()
 
 public actual fun dup2(src: CInt, dst: CInt): CInt =
-    libcWindowsDup2(src, dst)
+    libcWindowsDup2(src.toInt(), dst.toInt()).toCInt()
 
 public actual fun execl(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): IntptrT =
-    libcWindowsExecl(path.rawAddress.toCPointer<ByteVar>(), arg0.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcWindowsExecl(path.rawAddress.toCPointer<ByteVar>(), arg0.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toIsize()
 
 public actual fun wexecl(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): IntptrT =
-    libcWindowsWexecl(path.rawAddress.toCPointer<ByteVar>(), arg0.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcWindowsWexecl(path.rawAddress.toCPointer<ByteVar>(), arg0.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toIsize()
 
 public actual fun execle(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): IntptrT =
-    libcWindowsExecle(path.rawAddress.toCPointer<ByteVar>(), arg0.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcWindowsExecle(path.rawAddress.toCPointer<ByteVar>(), arg0.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toIsize()
 
 public actual fun wexecle(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): IntptrT =
-    libcWindowsWexecle(path.rawAddress.toCPointer<ByteVar>(), arg0.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcWindowsWexecle(path.rawAddress.toCPointer<ByteVar>(), arg0.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toIsize()
 
 public actual fun execlp(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): IntptrT =
-    libcWindowsExeclp(path.rawAddress.toCPointer<ByteVar>(), arg0.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcWindowsExeclp(path.rawAddress.toCPointer<ByteVar>(), arg0.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toIsize()
 
 public actual fun wexeclp(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): IntptrT =
-    libcWindowsWexeclp(path.rawAddress.toCPointer<ByteVar>(), arg0.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcWindowsWexeclp(path.rawAddress.toCPointer<ByteVar>(), arg0.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toIsize()
 
 public actual fun execlpe(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): IntptrT =
-    libcWindowsExeclpe(path.rawAddress.toCPointer<ByteVar>(), arg0.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcWindowsExeclpe(path.rawAddress.toCPointer<ByteVar>(), arg0.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toIsize()
 
 public actual fun wexeclpe(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): IntptrT =
-    libcWindowsWexeclpe(path.rawAddress.toCPointer<ByteVar>(), arg0.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcWindowsWexeclpe(path.rawAddress.toCPointer<ByteVar>(), arg0.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toIsize()
 
 public actual fun execv(prog: ConstPtr, argv: ConstPtr): IntptrT =
-    libcWindowsExecv(prog.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>())
+    libcWindowsExecv(prog.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>()).toIsize()
 
 public actual fun execve(prog: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    libcWindowsExecve(prog.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>())
+    libcWindowsExecve(prog.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun execvp(c: ConstPtr, argv: ConstPtr): CInt =
-    libcWindowsExecvp(c.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>())
+    libcWindowsExecvp(c.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun execvpe(c: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    libcWindowsExecvpe(c.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>())
+    libcWindowsExecvpe(c.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun wexecv(prog: ConstPtr, argv: ConstPtr): IntptrT =
-    libcWindowsWexecv(prog.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>())
+    libcWindowsWexecv(prog.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>()).toIsize()
 
 public actual fun wexecve(prog: ConstPtr, argv: ConstPtr, envp: ConstPtr): IntptrT =
-    libcWindowsWexecve(prog.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>())
+    libcWindowsWexecve(prog.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>()).toIsize()
 
 public actual fun wexecvp(c: ConstPtr, argv: ConstPtr): IntptrT =
-    libcWindowsWexecvp(c.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>())
+    libcWindowsWexecvp(c.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>()).toIsize()
 
 public actual fun wexecvpe(c: ConstPtr, argv: ConstPtr, envp: ConstPtr): IntptrT =
-    libcWindowsWexecvpe(c.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>())
+    libcWindowsWexecvpe(c.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>()).toIsize()
 
 public actual fun getcwd(buf: MutPtr, size: CInt): MutPtr =
-    MutPtr(libcWindowsGetcwd(buf.rawAddress.toCPointer<ByteVar>(), size)?.toLong() ?: 0L)
+    MutPtr(libcWindowsGetcwd(buf.rawAddress.toCPointer<ByteVar>(), size.toInt())?.toLong() ?: 0L)
 
 public actual fun getpid(): CInt =
-    libcWindowsGetpid()
+    libcWindowsGetpid().toCInt()
 
 public actual fun isatty(fd: CInt): CInt =
-    libcWindowsIsatty(fd)
+    libcWindowsIsatty(fd.toInt()).toCInt()
 
 public actual fun lseek(fd: CInt, offset: CLong, origin: CInt): CLong =
-    libcWindowsLseek(fd, offset, origin)
+    libcWindowsLseek(fd.toInt(), offset.toLong(), origin.toInt()).toCLong()
 
 public actual fun lseek64(fd: CInt, offset: CLonglong, origin: CInt): CLonglong =
-    libcWindowsLseek64(fd, offset, origin)
+    libcWindowsLseek64(fd.toInt(), offset.toLong(), origin.toInt()).toCLonglong()
 
 public actual fun pipe(fds: MutPtr, psize: CUint, textmode: CInt): CInt =
-    libcWindowsPipe(fds.rawAddress.toCPointer<ByteVar>(), psize, textmode)
+    libcWindowsPipe(fds.rawAddress.toCPointer<ByteVar>(), psize.toUInt(), textmode.toInt()).toCInt()
 
 public actual fun read(fd: CInt, buf: MutPtr, count: CUint): CInt =
-    libcWindowsRead(fd, buf.rawAddress.toCPointer<ByteVar>(), count)
+    libcWindowsRead(fd.toInt(), buf.rawAddress.toCPointer<ByteVar>(), count.toUInt()).toCInt()
 
 public actual fun rmdir(path: ConstPtr): CInt =
-    libcWindowsRmdir(path.rawAddress.toCPointer<ByteVar>())
+    libcWindowsRmdir(path.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun unlink(c: ConstPtr): CInt =
-    libcWindowsUnlink(c.rawAddress.toCPointer<ByteVar>())
+    libcWindowsUnlink(c.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun write(fd: CInt, buf: ConstPtr, count: CUint): CInt =
-    libcWindowsWrite(fd, buf.rawAddress.toCPointer<ByteVar>(), count)
+    libcWindowsWrite(fd.toInt(), buf.rawAddress.toCPointer<ByteVar>(), count.toUInt()).toCInt()
 
 public actual fun commit(fd: CInt): CInt =
-    libcWindowsCommit(fd)
+    libcWindowsCommit(fd.toInt()).toCInt()
 
 public actual fun getOsfhandle(fd: CInt): IntptrT =
-    libcWindowsGetOsfhandle(fd)
+    libcWindowsGetOsfhandle(fd.toInt()).toIsize()
 
 public actual fun openOsfhandle(osfhandle: IntptrT, flags: CInt): CInt =
-    libcWindowsOpenOsfhandle(osfhandle, flags)
+    libcWindowsOpenOsfhandle(osfhandle.toLong(), flags.toInt()).toCInt()
 
 public actual fun setlocale(category: CInt, locale: ConstPtr): MutPtr =
-    MutPtr(libcWindowsSetlocale(category, locale.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
+    MutPtr(libcWindowsSetlocale(category.toInt(), locale.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun wsetlocale(category: CInt, locale: ConstPtr): MutPtr =
-    MutPtr(libcWindowsWsetlocale(category, locale.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
+    MutPtr(libcWindowsWsetlocale(category.toInt(), locale.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun alignedMalloc(size: SizeT, alignment: SizeT): MutPtr =
-    MutPtr(libcWindowsAlignedMalloc(size, alignment)?.toLong() ?: 0L)
+    MutPtr(libcWindowsAlignedMalloc(size.toULong(), alignment.toULong())?.toLong() ?: 0L)
 
 public actual fun alignedFree(ptr: MutPtr) {
     libcWindowsAlignedFree(ptr.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun alignedRealloc(memblock: MutPtr, size: SizeT, alignment: SizeT): MutPtr =
-    MutPtr(libcWindowsAlignedRealloc(memblock.rawAddress.toCPointer<ByteVar>(), size, alignment)?.toLong() ?: 0L)
+    MutPtr(libcWindowsAlignedRealloc(memblock.rawAddress.toCPointer<ByteVar>(), size.toULong(), alignment.toULong())?.toLong() ?: 0L)
 
 public actual fun putenv(envstring: ConstPtr): CInt =
-    libcWindowsPutenv(envstring.rawAddress.toCPointer<ByteVar>())
+    libcWindowsPutenv(envstring.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun wputenv(envstring: ConstPtr): CInt =
-    libcWindowsWputenv(envstring.rawAddress.toCPointer<ByteVar>())
+    libcWindowsWputenv(envstring.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun putenvS(envstring: ConstPtr, valueString: ConstPtr): ErrnoT =
-    libcWindowsPutenvS(envstring.rawAddress.toCPointer<ByteVar>(), valueString.rawAddress.toCPointer<ByteVar>())
+    libcWindowsPutenvS(envstring.rawAddress.toCPointer<ByteVar>(), valueString.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun wputenvS(envstring: ConstPtr, valueString: ConstPtr): ErrnoT =
-    libcWindowsWputenvS(envstring.rawAddress.toCPointer<ByteVar>(), valueString.rawAddress.toCPointer<ByteVar>())
+    libcWindowsWputenvS(envstring.rawAddress.toCPointer<ByteVar>(), valueString.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun listen(s: Socket, backlog: CInt): CInt =
-    libcWindowsListen(s, backlog)
+    libcWindowsListen(s.toULong(), backlog.toInt()).toCInt()
 
 public actual fun accept(s: Socket, addr: MutPtr, addrlen: MutPtr): Socket =
-    libcWindowsAccept(s, addr.rawAddress.toCPointer<ByteVar>(), addrlen.rawAddress.toCPointer<ByteVar>())
+    libcWindowsAccept(s.toULong(), addr.rawAddress.toCPointer<ByteVar>(), addrlen.rawAddress.toCPointer<ByteVar>()).toUsize()
 
 public actual fun bind(s: Socket, name: ConstPtr, namelen: CInt): CInt =
-    libcWindowsBind(s, name.rawAddress.toCPointer<ByteVar>(), namelen)
+    libcWindowsBind(s.toULong(), name.rawAddress.toCPointer<ByteVar>(), namelen.toInt()).toCInt()
 
 public actual fun connect(s: Socket, name: ConstPtr, namelen: CInt): CInt =
-    libcWindowsConnect(s, name.rawAddress.toCPointer<ByteVar>(), namelen)
+    libcWindowsConnect(s.toULong(), name.rawAddress.toCPointer<ByteVar>(), namelen.toInt()).toCInt()
 
 public actual fun getpeername(s: Socket, name: MutPtr, nameln: MutPtr): CInt =
-    libcWindowsGetpeername(s, name.rawAddress.toCPointer<ByteVar>(), nameln.rawAddress.toCPointer<ByteVar>())
+    libcWindowsGetpeername(s.toULong(), name.rawAddress.toCPointer<ByteVar>(), nameln.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getsockname(s: Socket, name: MutPtr, nameln: MutPtr): CInt =
-    libcWindowsGetsockname(s, name.rawAddress.toCPointer<ByteVar>(), nameln.rawAddress.toCPointer<ByteVar>())
+    libcWindowsGetsockname(s.toULong(), name.rawAddress.toCPointer<ByteVar>(), nameln.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getsockopt(s: Socket, level: CInt, optname: CInt, optval: MutPtr, optlen: MutPtr): CInt =
-    libcWindowsGetsockopt(s, level, optname, optval.rawAddress.toCPointer<ByteVar>(), optlen.rawAddress.toCPointer<ByteVar>())
+    libcWindowsGetsockopt(s.toULong(), level.toInt(), optname.toInt(), optval.rawAddress.toCPointer<ByteVar>(), optlen.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun recvfrom(s: Socket, buf: MutPtr, len: CInt, flags: CInt, from: MutPtr, fromlen: MutPtr): CInt =
-    libcWindowsRecvfrom(s, buf.rawAddress.toCPointer<ByteVar>(), len, flags, from.rawAddress.toCPointer<ByteVar>(), fromlen.rawAddress.toCPointer<ByteVar>())
+    libcWindowsRecvfrom(s.toULong(), buf.rawAddress.toCPointer<ByteVar>(), len.toInt(), flags.toInt(), from.rawAddress.toCPointer<ByteVar>(), fromlen.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun sendto(s: Socket, buf: ConstPtr, len: CInt, flags: CInt, to: ConstPtr, tolen: CInt): CInt =
-    libcWindowsSendto(s, buf.rawAddress.toCPointer<ByteVar>(), len, flags, to.rawAddress.toCPointer<ByteVar>(), tolen)
+    libcWindowsSendto(s.toULong(), buf.rawAddress.toCPointer<ByteVar>(), len.toInt(), flags.toInt(), to.rawAddress.toCPointer<ByteVar>(), tolen.toInt()).toCInt()
 
 public actual fun setsockopt(s: Socket, level: CInt, optname: CInt, optval: ConstPtr, optlen: CInt): CInt =
-    libcWindowsSetsockopt(s, level, optname, optval.rawAddress.toCPointer<ByteVar>(), optlen)
+    libcWindowsSetsockopt(s.toULong(), level.toInt(), optname.toInt(), optval.rawAddress.toCPointer<ByteVar>(), optlen.toInt()).toCInt()
 
 public actual fun socket(af: CInt, socketType: CInt, protocol: CInt): Socket =
-    libcWindowsSocket(af, socketType, protocol)
+    libcWindowsSocket(af.toInt(), socketType.toInt(), protocol.toInt()).toUsize()

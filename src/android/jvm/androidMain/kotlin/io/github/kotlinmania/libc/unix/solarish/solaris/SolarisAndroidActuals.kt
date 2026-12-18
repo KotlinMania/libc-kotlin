@@ -9,6 +9,7 @@ import io.github.kotlinmania.libc.unix.PidT
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.solarish.PthreadT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -49,31 +50,31 @@ private object UnixSolarishSolarisJniBridge {
 }
 
 public actual fun fexecve(fd: CInt, argv: ConstPtr, envp: ConstPtr): CInt =
-    UnixSolarishSolarisJniBridge.libcUnixSolarishSolarisFexecve(fd, argv.rawAddress, envp.rawAddress)
+    UnixSolarishSolarisJniBridge.libcUnixSolarishSolarisFexecve(fd.toInt(), argv.rawAddress, envp.rawAddress).toCInt()
 
 public actual fun mincore(addr: MutPtr, len: SizeT, vec: MutPtr): CInt =
-    UnixSolarishSolarisJniBridge.libcUnixSolarishSolarisMincore(addr.rawAddress, len.toLong(), vec.rawAddress)
+    UnixSolarishSolarisJniBridge.libcUnixSolarishSolarisMincore(addr.rawAddress, len.toLong(), vec.rawAddress).toCInt()
 
 public actual fun doorCall(d: CInt, params: MutPtr): CInt =
-    UnixSolarishSolarisJniBridge.libcUnixSolarishSolarisDoorCall(d, params.rawAddress)
+    UnixSolarishSolarisJniBridge.libcUnixSolarishSolarisDoorCall(d.toInt(), params.rawAddress).toCInt()
 
 public actual fun doorReturn(dataPtr: MutPtr, dataSize: SizeT, descPtr: MutPtr, numDesc: CUint): CInt =
-    UnixSolarishSolarisJniBridge.libcUnixSolarishSolarisDoorReturn(dataPtr.rawAddress, dataSize.toLong(), descPtr.rawAddress, numDesc.toInt())
+    UnixSolarishSolarisJniBridge.libcUnixSolarishSolarisDoorReturn(dataPtr.rawAddress, dataSize.toLong(), descPtr.rawAddress, numDesc.toInt()).toCInt()
 
 public actual fun doorCreate(serverProcedure: CFnPtr, cookie: MutPtr, attributes: DoorAttrT): CInt =
-    UnixSolarishSolarisJniBridge.libcUnixSolarishSolarisDoorCreate(serverProcedure.rawAddress, cookie.rawAddress, attributes.toInt())
+    UnixSolarishSolarisJniBridge.libcUnixSolarishSolarisDoorCreate(serverProcedure.rawAddress, cookie.rawAddress, attributes.toInt()).toCInt()
 
 public actual fun fattach(fildes: CInt, path: ConstPtr): CInt =
-    UnixSolarishSolarisJniBridge.libcUnixSolarishSolarisFattach(fildes, path.rawAddress)
+    UnixSolarishSolarisJniBridge.libcUnixSolarishSolarisFattach(fildes.toInt(), path.rawAddress).toCInt()
 
 public actual fun pthreadGetattrNp(thread: PthreadT, attr: MutPtr): CInt =
-    UnixSolarishSolarisJniBridge.libcUnixSolarishSolarisPthreadGetattrNp(thread.toInt(), attr.rawAddress)
+    UnixSolarishSolarisJniBridge.libcUnixSolarishSolarisPthreadGetattrNp(thread.toInt(), attr.rawAddress).toCInt()
 
 public actual fun euidaccess(path: ConstPtr, amode: CInt): CInt =
-    UnixSolarishSolarisJniBridge.libcUnixSolarishSolarisEuidaccess(path.rawAddress, amode)
+    UnixSolarishSolarisJniBridge.libcUnixSolarishSolarisEuidaccess(path.rawAddress, amode.toInt()).toCInt()
 
 public actual fun openpty(amain: MutPtr, asubord: MutPtr, name: MutPtr, termp: MutPtr, winp: MutPtr): CInt =
-    UnixSolarishSolarisJniBridge.libcUnixSolarishSolarisOpenpty(amain.rawAddress, asubord.rawAddress, name.rawAddress, termp.rawAddress, winp.rawAddress)
+    UnixSolarishSolarisJniBridge.libcUnixSolarishSolarisOpenpty(amain.rawAddress, asubord.rawAddress, name.rawAddress, termp.rawAddress, winp.rawAddress).toCInt()
 
 public actual fun forkpty(amain: MutPtr, name: MutPtr, termp: MutPtr, winp: MutPtr): PidT =
     UnixSolarishSolarisJniBridge.libcUnixSolarishSolarisForkpty(amain.rawAddress, name.rawAddress, termp.rawAddress, winp.rawAddress)

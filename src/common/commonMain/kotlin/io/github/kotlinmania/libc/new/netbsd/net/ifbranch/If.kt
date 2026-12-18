@@ -1,9 +1,8 @@
 // port-lint: source new/netbsd/net/if_.rs
-@file:OptIn(ExperimentalUnsignedTypes::class)
-
 package io.github.kotlinmania.libc.new.netbsd.net.ifbranch
 
 import io.github.kotlinmania.libc.*
+import io.github.kotlinmania.libc.CChar
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CShort
 import io.github.kotlinmania.libc.CUchar
@@ -12,6 +11,7 @@ import io.github.kotlinmania.libc.CUshort
 import io.github.kotlinmania.libc.new.qurt.Timespec
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.SockaddrStorage
 import io.github.kotlinmania.libc.unix.newlib.aarch64.Sockaddr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.mem.FieldSpec
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.ReprKind
@@ -47,9 +47,9 @@ public open class IfData(
     public var ifiNoproto: ULong,
     public var ifiLastchange: Timespec,
 ) {
-    public open fun clone(): IfData = IfData(ifiType, ifiAddrlen, ifiHdrlen, ifiLinkState, ifiMtu, ifiMetric, ifiBaudrate, ifiIpackets, ifiIerrors, ifiOpackets, ifiOerrors, ifiCollisions, ifiIbytes, ifiObytes, ifiImcasts, ifiOmcasts, ifiIqdrops, ifiNoproto, ifiLastchange)
+    public open fun clone(): IfData = IfData(ifiType, ifiAddrlen, ifiHdrlen, ifiLinkState, ifiMtu, ifiMetric, ifiBaudrate, ifiIpackets, ifiIerrors, ifiOpackets, ifiOerrors, ifiCollisions, ifiIbytes, ifiObytes, ifiImcasts, ifiOmcasts, ifiIqdrops, ifiNoproto, ifiLastchange.clone())
 
-    override fun toString(): String = "IfData(ifiType=$ifiType, ifiAddrlen=$ifiAddrlen, ifiHdrlen=$ifiHdrlen, ifiLinkState=$ifiLinkState, ifiMtu=$ifiMtu, ifiMetric=$ifiMetric, ifiBaudrate=$ifiBaudrate, ifiIpackets=$ifiIpackets, ifiIerrors=$ifiIerrors, ifiOpackets=$ifiOpackets, ifiOerrors=$ifiOerrors, ifiCollisions=$ifiCollisions, ifiIbytes=$ifiIbytes, ifiObytes=$ifiObytes, ifiImcasts=$ifiImcasts, ifiOmcasts=$ifiOmcasts, ifiIqdrops=$ifiIqdrops, ifiNoproto=$ifiNoproto, ifiLastchange=$ifiLastchange)"
+    override fun toString(): String = "if_data { ifi_type: $ifiType, ifi_addrlen: $ifiAddrlen, ifi_hdrlen: $ifiHdrlen, ifi_link_state: $ifiLinkState, ifi_mtu: $ifiMtu, ifi_metric: $ifiMetric, ifi_baudrate: $ifiBaudrate, ifi_ipackets: $ifiIpackets, ifi_ierrors: $ifiIerrors, ifi_opackets: $ifiOpackets, ifi_oerrors: $ifiOerrors, ifi_collisions: $ifiCollisions, ifi_ibytes: $ifiIbytes, ifi_obytes: $ifiObytes, ifi_imcasts: $ifiImcasts, ifi_omcasts: $ifiOmcasts, ifi_iqdrops: $ifiIqdrops, ifi_noproto: $ifiNoproto, ifi_lastchange: $ifiLastchange }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<IfData> =
@@ -82,10 +82,10 @@ public open class IfData(
                 ),
                 { addr ->
                     IfData(
-                        (PrimitiveLayouts.U8).readNative(addr),
-                        (PrimitiveLayouts.U8).readNative(addr + 1L),
-                        (PrimitiveLayouts.U8).readNative(addr + 2L),
-                        (PrimitiveLayouts.I32).readNative(addr + 4L),
+                        (PrimitiveLayouts.C_UCHAR).readNative(addr),
+                        (PrimitiveLayouts.C_UCHAR).readNative(addr + 1L),
+                        (PrimitiveLayouts.C_UCHAR).readNative(addr + 2L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 4L),
                         (PrimitiveLayouts.U64).readNative(addr + 8L),
                         (PrimitiveLayouts.U64).readNative(addr + 16L),
                         (PrimitiveLayouts.U64).readNative(addr + 24L),
@@ -104,10 +104,10 @@ public open class IfData(
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.U8).writeNative(addr, value.ifiType)
-                    (PrimitiveLayouts.U8).writeNative(addr + 1L, value.ifiAddrlen)
-                    (PrimitiveLayouts.U8).writeNative(addr + 2L, value.ifiHdrlen)
-                    (PrimitiveLayouts.I32).writeNative(addr + 4L, value.ifiLinkState)
+                    (PrimitiveLayouts.C_UCHAR).writeNative(addr, value.ifiType)
+                    (PrimitiveLayouts.C_UCHAR).writeNative(addr + 1L, value.ifiAddrlen)
+                    (PrimitiveLayouts.C_UCHAR).writeNative(addr + 2L, value.ifiHdrlen)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 4L, value.ifiLinkState)
                     (PrimitiveLayouts.U64).writeNative(addr + 8L, value.ifiMtu)
                     (PrimitiveLayouts.U64).writeNative(addr + 16L, value.ifiMetric)
                     (PrimitiveLayouts.U64).writeNative(addr + 24L, value.ifiBaudrate)
@@ -130,58 +130,58 @@ public open class IfData(
     }
 }
 
-public val LINK_STATE_UNKNOWN: CInt = 0
+public val LINK_STATE_UNKNOWN: CInt = 0.toCInt()
 
 // link invalid/unknown
-public val LINK_STATE_DOWN: CInt = 1
+public val LINK_STATE_DOWN: CInt = 1.toCInt()
 
 // link is down
-public val LINK_STATE_UP: CInt = 2
+public val LINK_STATE_UP: CInt = 2.toCInt()
 
 // link is up
-public val IFF_UP: CInt = 0x0001
+public val IFF_UP: CInt = 0x0001.toCInt()
 
 // interface is up
-public val IFF_BROADCAST: CInt = 0x0002
+public val IFF_BROADCAST: CInt = 0x0002.toCInt()
 
 // broadcast address valid
-public val IFF_DEBUG: CInt = 0x0004
+public val IFF_DEBUG: CInt = 0x0004.toCInt()
 
 // turn on debugging
-public val IFF_LOOPBACK: CInt = 0x0008
+public val IFF_LOOPBACK: CInt = 0x0008.toCInt()
 
 // is a loopback net
-public val IFF_POINTOPOINT: CInt = 0x0010
+public val IFF_POINTOPOINT: CInt = 0x0010.toCInt()
 
 // interface is point-to-point link
-public val IFF_RUNNING: CInt = 0x0040
+public val IFF_RUNNING: CInt = 0x0040.toCInt()
 
 // resources allocated
-public val IFF_NOARP: CInt = 0x0080
+public val IFF_NOARP: CInt = 0x0080.toCInt()
 
 // no address resolution protocol
-public val IFF_PROMISC: CInt = 0x0100
+public val IFF_PROMISC: CInt = 0x0100.toCInt()
 
 // receive all packets
-public val IFF_ALLMULTI: CInt = 0x0200
+public val IFF_ALLMULTI: CInt = 0x0200.toCInt()
 
 // receive all multicast packets
-public val IFF_OACTIVE: CInt = 0x0400
+public val IFF_OACTIVE: CInt = 0x0400.toCInt()
 
 // transmission in progress
-public val IFF_SIMPLEX: CInt = 0x0800
+public val IFF_SIMPLEX: CInt = 0x0800.toCInt()
 
 // can't hear own transmissions
-public val IFF_LINK0: CInt = 0x1000
+public val IFF_LINK0: CInt = 0x1000.toCInt()
 
 // per link layer defined bit
-public val IFF_LINK1: CInt = 0x2000
+public val IFF_LINK1: CInt = 0x2000.toCInt()
 
 // per link layer defined bit
-public val IFF_LINK2: CInt = 0x4000
+public val IFF_LINK2: CInt = 0x4000.toCInt()
 
 // per link layer defined bit
-public val IFF_MULTICAST: CInt = 0x8000
+public val IFF_MULTICAST: CInt = 0x8000.toCInt()
 
 public open class IfMsghdr(
     public var ifmMsglen: CUshort,
@@ -192,9 +192,9 @@ public open class IfMsghdr(
     public var ifmIndex: CUshort,
     public var ifmData: IfData,
 ) {
-    public open fun clone(): IfMsghdr = IfMsghdr(ifmMsglen, ifmVersion, ifmType, ifmAddrs, ifmFlags, ifmIndex, ifmData)
+    public open fun clone(): IfMsghdr = IfMsghdr(ifmMsglen, ifmVersion, ifmType, ifmAddrs, ifmFlags, ifmIndex, ifmData.clone())
 
-    override fun toString(): String = "IfMsghdr(ifmMsglen=$ifmMsglen, ifmVersion=$ifmVersion, ifmType=$ifmType, ifmAddrs=$ifmAddrs, ifmFlags=$ifmFlags, ifmIndex=$ifmIndex, ifmData=$ifmData)"
+    override fun toString(): String = "if_msghdr { ifm_msglen: $ifmMsglen, ifm_version: $ifmVersion, ifm_type: $ifmType, ifm_addrs: $ifmAddrs, ifm_flags: $ifmFlags, ifm_index: $ifmIndex, ifm_data: $ifmData }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<IfMsghdr> =
@@ -216,22 +216,22 @@ public open class IfMsghdr(
                 ),
                 { addr ->
                     IfMsghdr(
-                        (PrimitiveLayouts.U16).readNative(addr),
-                        (PrimitiveLayouts.U8).readNative(addr + 2L),
-                        (PrimitiveLayouts.U8).readNative(addr + 3L),
-                        (PrimitiveLayouts.I32).readNative(addr + 4L),
-                        (PrimitiveLayouts.I32).readNative(addr + 8L),
-                        (PrimitiveLayouts.U16).readNative(addr + 12L),
+                        (PrimitiveLayouts.C_USHORT).readNative(addr),
+                        (PrimitiveLayouts.C_UCHAR).readNative(addr + 2L),
+                        (PrimitiveLayouts.C_UCHAR).readNative(addr + 3L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 4L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 8L),
+                        (PrimitiveLayouts.C_USHORT).readNative(addr + 12L),
                         (IfData.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ifmData")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.U16).writeNative(addr, value.ifmMsglen)
-                    (PrimitiveLayouts.U8).writeNative(addr + 2L, value.ifmVersion)
-                    (PrimitiveLayouts.U8).writeNative(addr + 3L, value.ifmType)
-                    (PrimitiveLayouts.I32).writeNative(addr + 4L, value.ifmAddrs)
-                    (PrimitiveLayouts.I32).writeNative(addr + 8L, value.ifmFlags)
-                    (PrimitiveLayouts.U16).writeNative(addr + 12L, value.ifmIndex)
+                    (PrimitiveLayouts.C_USHORT).writeNative(addr, value.ifmMsglen)
+                    (PrimitiveLayouts.C_UCHAR).writeNative(addr + 2L, value.ifmVersion)
+                    (PrimitiveLayouts.C_UCHAR).writeNative(addr + 3L, value.ifmType)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 4L, value.ifmAddrs)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 8L, value.ifmFlags)
+                    (PrimitiveLayouts.C_USHORT).writeNative(addr + 12L, value.ifmIndex)
                     (IfData.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("ifmData"), value.ifmData)
                 },
             )
@@ -241,12 +241,12 @@ public open class IfMsghdr(
 }
 
 public open class Ifreq(
-    public var ifrName: UByteArray,
+    public var ifrName: MutableList<CChar>,
     public var ifrIfru: CAnonymousIfrIfru,
 ) {
-    public open fun clone(): Ifreq = Ifreq(ifrName, ifrIfru)
+    public open fun clone(): Ifreq = Ifreq(ifrName.toMutableList(), ifrIfru)
 
-    override fun toString(): String = "Ifreq(ifrName=$ifrName, ifrIfru=$ifrIfru)"
+    override fun toString(): String = "ifreq { ifr_name: $ifrName, ifr_ifru: $ifrIfru }"
 
     public companion object
 }
@@ -316,21 +316,21 @@ public class CAnonymousIfrIfru internal constructor(
 
         public fun typeLayout(): TypeLayout<CAnonymousIfrIfru> =
             object : TypeLayout<CAnonymousIfrIfru> {
-                override val alignBytes: Long = listOf((Sockaddr.typeLayout()).alignBytes, (Sockaddr.typeLayout()).alignBytes, (Sockaddr.typeLayout()).alignBytes, (SockaddrStorage.typeLayout()).alignBytes, (PrimitiveLayouts.I16).alignBytes, (PrimitiveLayouts.I32).alignBytes, (PrimitiveLayouts.I32).alignBytes, (PrimitiveLayouts.I32).alignBytes, (PrimitiveLayouts.I32).alignBytes, (PrimitiveLayouts.U32).alignBytes, (PrimitiveLayouts.mutPtrLayout(64)).alignBytes, (CAnonymousIfrIfruIfruB.typeLayout()).alignBytes).max()
-                override val sizeBytes: Long = alignUpBytes(listOf((Sockaddr.typeLayout()).sizeBytes, (Sockaddr.typeLayout()).sizeBytes, (Sockaddr.typeLayout()).sizeBytes, (SockaddrStorage.typeLayout()).sizeBytes, (PrimitiveLayouts.I16).sizeBytes, (PrimitiveLayouts.I32).sizeBytes, (PrimitiveLayouts.I32).sizeBytes, (PrimitiveLayouts.I32).sizeBytes, (PrimitiveLayouts.I32).sizeBytes, (PrimitiveLayouts.U32).sizeBytes, (PrimitiveLayouts.mutPtrLayout(64)).sizeBytes, (CAnonymousIfrIfruIfruB.typeLayout()).sizeBytes).max(), alignBytes)
+                override val alignBytes: Long = listOf((Sockaddr.typeLayout()).alignBytes, (Sockaddr.typeLayout()).alignBytes, (Sockaddr.typeLayout()).alignBytes, (SockaddrStorage.typeLayout()).alignBytes, (PrimitiveLayouts.C_SHORT).alignBytes, (PrimitiveLayouts.C_INT).alignBytes, (PrimitiveLayouts.C_INT).alignBytes, (PrimitiveLayouts.C_INT).alignBytes, (PrimitiveLayouts.C_INT).alignBytes, (PrimitiveLayouts.C_UINT).alignBytes, (PrimitiveLayouts.mutPtrLayout(64)).alignBytes, (CAnonymousIfrIfruIfruB.typeLayout()).alignBytes).max()
+                override val sizeBytes: Long = alignUpBytes(listOf((Sockaddr.typeLayout()).sizeBytes, (Sockaddr.typeLayout()).sizeBytes, (Sockaddr.typeLayout()).sizeBytes, (SockaddrStorage.typeLayout()).sizeBytes, (PrimitiveLayouts.C_SHORT).sizeBytes, (PrimitiveLayouts.C_INT).sizeBytes, (PrimitiveLayouts.C_INT).sizeBytes, (PrimitiveLayouts.C_INT).sizeBytes, (PrimitiveLayouts.C_INT).sizeBytes, (PrimitiveLayouts.C_UINT).sizeBytes, (PrimitiveLayouts.mutPtrLayout(64)).sizeBytes, (CAnonymousIfrIfruIfruB.typeLayout()).sizeBytes).max(), alignBytes)
                 override fun readNative(addr: Long): CAnonymousIfrIfru =
-                    CAnonymousIfrIfru((Sockaddr.typeLayout()).readNative(addr), (Sockaddr.typeLayout()).readNative(addr), (Sockaddr.typeLayout()).readNative(addr), (SockaddrStorage.typeLayout()).readNative(addr), (PrimitiveLayouts.I16).readNative(addr), (PrimitiveLayouts.I32).readNative(addr), (PrimitiveLayouts.I32).readNative(addr), (PrimitiveLayouts.I32).readNative(addr), (PrimitiveLayouts.I32).readNative(addr), (PrimitiveLayouts.U32).readNative(addr), (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr), (CAnonymousIfrIfruIfruB.typeLayout()).readNative(addr))
+                    CAnonymousIfrIfru((Sockaddr.typeLayout()).readNative(addr), (Sockaddr.typeLayout()).readNative(addr), (Sockaddr.typeLayout()).readNative(addr), (SockaddrStorage.typeLayout()).readNative(addr), (PrimitiveLayouts.C_SHORT).readNative(addr), (PrimitiveLayouts.C_INT).readNative(addr), (PrimitiveLayouts.C_INT).readNative(addr), (PrimitiveLayouts.C_INT).readNative(addr), (PrimitiveLayouts.C_INT).readNative(addr), (PrimitiveLayouts.C_UINT).readNative(addr), (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr), (CAnonymousIfrIfruIfruB.typeLayout()).readNative(addr))
                 override fun writeNative(addr: Long, value: CAnonymousIfrIfru) {
                     value.ifruAddr?.let { (Sockaddr.typeLayout()).writeNative(addr, it) }
                     value.ifruDstaddr?.let { (Sockaddr.typeLayout()).writeNative(addr, it) }
                     value.ifruBroadaddr?.let { (Sockaddr.typeLayout()).writeNative(addr, it) }
                     value.space?.let { (SockaddrStorage.typeLayout()).writeNative(addr, it) }
-                    value.ifruFlags?.let { (PrimitiveLayouts.I16).writeNative(addr, it) }
-                    value.ifruAddrflags?.let { (PrimitiveLayouts.I32).writeNative(addr, it) }
-                    value.ifruMetrics?.let { (PrimitiveLayouts.I32).writeNative(addr, it) }
-                    value.ifruMtu?.let { (PrimitiveLayouts.I32).writeNative(addr, it) }
-                    value.ifruDlt?.let { (PrimitiveLayouts.I32).writeNative(addr, it) }
-                    value.ifruValue?.let { (PrimitiveLayouts.U32).writeNative(addr, it) }
+                    value.ifruFlags?.let { (PrimitiveLayouts.C_SHORT).writeNative(addr, it) }
+                    value.ifruAddrflags?.let { (PrimitiveLayouts.C_INT).writeNative(addr, it) }
+                    value.ifruMetrics?.let { (PrimitiveLayouts.C_INT).writeNative(addr, it) }
+                    value.ifruMtu?.let { (PrimitiveLayouts.C_INT).writeNative(addr, it) }
+                    value.ifruDlt?.let { (PrimitiveLayouts.C_INT).writeNative(addr, it) }
+                    value.ifruValue?.let { (PrimitiveLayouts.C_UINT).writeNative(addr, it) }
                     value.ifruData?.let { (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr, it) }
                     value.ifruB?.let { (CAnonymousIfrIfruIfruB.typeLayout()).writeNative(addr, it) }
                 }
@@ -347,7 +347,7 @@ public open class CAnonymousIfrIfruIfruB internal constructor(
 
     public open fun clone(): CAnonymousIfrIfruIfruB = CAnonymousIfrIfruIfruB(bBuflen, bBuf)
 
-    override fun toString(): String = "CAnonymousIfrIfruIfruB(bBuflen=$bBuflen, bBuf=$bBuf)"
+    override fun toString(): String = "__c_anonymous_ifr_ifru_ifru_b { b_buflen: $bBuflen, b_buf: $bBuf }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<CAnonymousIfrIfruIfruB> =
@@ -392,7 +392,7 @@ public open class Ifconf(
 ) {
     public open fun clone(): Ifconf = Ifconf(ifcLen, ifcIfcu)
 
-    override fun toString(): String = "Ifconf(ifcLen=$ifcLen, ifcIfcu=$ifcIfcu)"
+    override fun toString(): String = "ifconf { ifc_len: $ifcLen, ifc_ifcu: $ifcIfcu }"
 
     public companion object
 }

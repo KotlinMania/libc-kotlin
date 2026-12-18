@@ -141,46 +141,50 @@ import io.github.kotlinmania.libc.unix.linuxlike.linux.cinterop.libcUnixLinuxlik
 import io.github.kotlinmania.libc.unix.linuxlike.linux.cinterop.libcUnixLinuxlikeLinuxVmsplice
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.OffT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
 public actual fun getspnamR(name: ConstPtr, spbuf: MutPtr, buf: MutPtr, buflen: SizeT, spbufp: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxGetspnamR(name.rawAddress.toCPointer<ByteVar>(), spbuf.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), buflen, spbufp.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxGetspnamR(name.rawAddress.toCPointer<ByteVar>(), spbuf.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), buflen.toULong(), spbufp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun mqOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MqdT =
-    libcUnixLinuxlikeLinuxMqOpen(name.rawAddress.toCPointer<ByteVar>(), oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcUnixLinuxlikeLinuxMqOpen(name.rawAddress.toCPointer<ByteVar>(), oflag.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun mqClose(mqd: MqdT): CInt =
-    libcUnixLinuxlikeLinuxMqClose(mqd)
+    libcUnixLinuxlikeLinuxMqClose(mqd.toInt()).toCInt()
 
 public actual fun mqUnlink(name: ConstPtr): CInt =
-    libcUnixLinuxlikeLinuxMqUnlink(name.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxMqUnlink(name.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun mqReceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr): SsizeT =
-    libcUnixLinuxlikeLinuxMqReceive(mqd, msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxMqReceive(mqd.toInt(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen.toULong(), msgPrio.rawAddress.toCPointer<ByteVar>()).toIsize()
 
 public actual fun mqTimedreceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr, absTimeout: ConstPtr): SsizeT =
-    libcUnixLinuxlikeLinuxMqTimedreceive(mqd, msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio.rawAddress.toCPointer<ByteVar>(), absTimeout.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxMqTimedreceive(mqd.toInt(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen.toULong(), msgPrio.rawAddress.toCPointer<ByteVar>(), absTimeout.rawAddress.toCPointer<ByteVar>()).toIsize()
 
 public actual fun mqSend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint): CInt =
-    libcUnixLinuxlikeLinuxMqSend(mqd, msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio)
+    libcUnixLinuxlikeLinuxMqSend(mqd.toInt(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen.toULong(), msgPrio.toUInt()).toCInt()
 
 public actual fun mqTimedsend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint, absTimeout: ConstPtr): CInt =
-    libcUnixLinuxlikeLinuxMqTimedsend(mqd, msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen, msgPrio, absTimeout.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxMqTimedsend(mqd.toInt(), msgPtr.rawAddress.toCPointer<ByteVar>(), msgLen.toULong(), msgPrio.toUInt(), absTimeout.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun mqGetattr(mqd: MqdT, attr: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxMqGetattr(mqd, attr.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxMqGetattr(mqd.toInt(), attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun mqSetattr(mqd: MqdT, newattr: ConstPtr, oldattr: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxMqSetattr(mqd, newattr.rawAddress.toCPointer<ByteVar>(), oldattr.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxMqSetattr(mqd.toInt(), newattr.rawAddress.toCPointer<ByteVar>(), oldattr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun mrand48(): CLong =
-    libcUnixLinuxlikeLinuxMrand48()
+    libcUnixLinuxlikeLinuxMrand48().toCLong()
 
 public actual fun seed48(xseed: MutPtr): MutPtr =
     MutPtr(libcUnixLinuxlikeLinuxSeed48(xseed.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
@@ -190,338 +194,338 @@ public actual fun lcong48(p: MutPtr) {
 }
 
 public actual fun lutimes(file: ConstPtr, times: ConstPtr): CInt =
-    libcUnixLinuxlikeLinuxLutimes(file.rawAddress.toCPointer<ByteVar>(), times.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxLutimes(file.rawAddress.toCPointer<ByteVar>(), times.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun shmOpen(name: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    libcUnixLinuxlikeLinuxShmOpen(name.rawAddress.toCPointer<ByteVar>(), oflag, mode)
+    libcUnixLinuxlikeLinuxShmOpen(name.rawAddress.toCPointer<ByteVar>(), oflag.toInt(), mode).toCInt()
 
 public actual fun shmUnlink(name: ConstPtr): CInt =
-    libcUnixLinuxlikeLinuxShmUnlink(name.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxShmUnlink(name.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun ftok(pathname: ConstPtr, projId: CInt): KeyT =
-    libcUnixLinuxlikeLinuxFtok(pathname.rawAddress.toCPointer<ByteVar>(), projId)
+    libcUnixLinuxlikeLinuxFtok(pathname.rawAddress.toCPointer<ByteVar>(), projId.toInt()).toCInt()
 
 public actual fun semget(key: KeyT, nsems: CInt, semflag: CInt): CInt =
-    libcUnixLinuxlikeLinuxSemget(key, nsems, semflag)
+    libcUnixLinuxlikeLinuxSemget(key.toInt(), nsems.toInt(), semflag.toInt()).toCInt()
 
 public actual fun semop(semid: CInt, sops: MutPtr, nsops: SizeT): CInt =
-    libcUnixLinuxlikeLinuxSemop(semid, sops.rawAddress.toCPointer<ByteVar>(), nsops)
+    libcUnixLinuxlikeLinuxSemop(semid.toInt(), sops.rawAddress.toCPointer<ByteVar>(), nsops.toULong()).toCInt()
 
 public actual fun semctl(semid: CInt, semnum: CInt, cmd: CInt, vararg variadicArgs: Long): CInt =
-    libcUnixLinuxlikeLinuxSemctl(semid, semnum, cmd, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcUnixLinuxlikeLinuxSemctl(semid.toInt(), semnum.toInt(), cmd.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun msgctl(msqid: CInt, cmd: CInt, buf: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxMsgctl(msqid, cmd, buf.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxMsgctl(msqid.toInt(), cmd.toInt(), buf.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun msgget(key: KeyT, msgflg: CInt): CInt =
-    libcUnixLinuxlikeLinuxMsgget(key, msgflg)
+    libcUnixLinuxlikeLinuxMsgget(key.toInt(), msgflg.toInt()).toCInt()
 
 public actual fun msgrcv(msqid: CInt, msgp: MutPtr, msgsz: SizeT, msgtyp: CLong, msgflg: CInt): SsizeT =
-    libcUnixLinuxlikeLinuxMsgrcv(msqid, msgp.rawAddress.toCPointer<ByteVar>(), msgsz, msgtyp, msgflg)
+    libcUnixLinuxlikeLinuxMsgrcv(msqid.toInt(), msgp.rawAddress.toCPointer<ByteVar>(), msgsz.toULong(), msgtyp.toLong(), msgflg.toInt()).toIsize()
 
 public actual fun msgsnd(msqid: CInt, msgp: ConstPtr, msgsz: SizeT, msgflg: CInt): CInt =
-    libcUnixLinuxlikeLinuxMsgsnd(msqid, msgp.rawAddress.toCPointer<ByteVar>(), msgsz, msgflg)
+    libcUnixLinuxlikeLinuxMsgsnd(msqid.toInt(), msgp.rawAddress.toCPointer<ByteVar>(), msgsz.toULong(), msgflg.toInt()).toCInt()
 
 public actual fun fallocate(fd: CInt, mode: CInt, offset: OffT, len: OffT): CInt =
-    libcUnixLinuxlikeLinuxFallocate(fd, mode, offset, len)
+    libcUnixLinuxlikeLinuxFallocate(fd.toInt(), mode.toInt(), offset, len).toCInt()
 
 public actual fun posixFallocate(fd: CInt, offset: OffT, len: OffT): CInt =
-    libcUnixLinuxlikeLinuxPosixFallocate(fd, offset, len)
+    libcUnixLinuxlikeLinuxPosixFallocate(fd.toInt(), offset, len).toCInt()
 
 public actual fun readahead(fd: CInt, offset: Off64T, count: SizeT): SsizeT =
-    libcUnixLinuxlikeLinuxReadahead(fd, offset, count)
+    libcUnixLinuxlikeLinuxReadahead(fd.toInt(), offset, count.toULong()).toIsize()
 
 public actual fun getxattr(path: ConstPtr, name: ConstPtr, value: MutPtr, size: SizeT): SsizeT =
-    libcUnixLinuxlikeLinuxGetxattr(path.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>(), size)
+    libcUnixLinuxlikeLinuxGetxattr(path.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>(), size.toULong()).toIsize()
 
 public actual fun lgetxattr(path: ConstPtr, name: ConstPtr, value: MutPtr, size: SizeT): SsizeT =
-    libcUnixLinuxlikeLinuxLgetxattr(path.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>(), size)
+    libcUnixLinuxlikeLinuxLgetxattr(path.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>(), size.toULong()).toIsize()
 
 public actual fun fgetxattr(filedes: CInt, name: ConstPtr, value: MutPtr, size: SizeT): SsizeT =
-    libcUnixLinuxlikeLinuxFgetxattr(filedes, name.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>(), size)
+    libcUnixLinuxlikeLinuxFgetxattr(filedes.toInt(), name.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>(), size.toULong()).toIsize()
 
 public actual fun setxattr(path: ConstPtr, name: ConstPtr, value: ConstPtr, size: SizeT, flags: CInt): CInt =
-    libcUnixLinuxlikeLinuxSetxattr(path.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>(), size, flags)
+    libcUnixLinuxlikeLinuxSetxattr(path.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>(), size.toULong(), flags.toInt()).toCInt()
 
 public actual fun lsetxattr(path: ConstPtr, name: ConstPtr, value: ConstPtr, size: SizeT, flags: CInt): CInt =
-    libcUnixLinuxlikeLinuxLsetxattr(path.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>(), size, flags)
+    libcUnixLinuxlikeLinuxLsetxattr(path.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>(), size.toULong(), flags.toInt()).toCInt()
 
 public actual fun fsetxattr(filedes: CInt, name: ConstPtr, value: ConstPtr, size: SizeT, flags: CInt): CInt =
-    libcUnixLinuxlikeLinuxFsetxattr(filedes, name.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>(), size, flags)
+    libcUnixLinuxlikeLinuxFsetxattr(filedes.toInt(), name.rawAddress.toCPointer<ByteVar>(), value.rawAddress.toCPointer<ByteVar>(), size.toULong(), flags.toInt()).toCInt()
 
 public actual fun listxattr(path: ConstPtr, list: MutPtr, size: SizeT): SsizeT =
-    libcUnixLinuxlikeLinuxListxattr(path.rawAddress.toCPointer<ByteVar>(), list.rawAddress.toCPointer<ByteVar>(), size)
+    libcUnixLinuxlikeLinuxListxattr(path.rawAddress.toCPointer<ByteVar>(), list.rawAddress.toCPointer<ByteVar>(), size.toULong()).toIsize()
 
 public actual fun llistxattr(path: ConstPtr, list: MutPtr, size: SizeT): SsizeT =
-    libcUnixLinuxlikeLinuxLlistxattr(path.rawAddress.toCPointer<ByteVar>(), list.rawAddress.toCPointer<ByteVar>(), size)
+    libcUnixLinuxlikeLinuxLlistxattr(path.rawAddress.toCPointer<ByteVar>(), list.rawAddress.toCPointer<ByteVar>(), size.toULong()).toIsize()
 
 public actual fun flistxattr(filedes: CInt, list: MutPtr, size: SizeT): SsizeT =
-    libcUnixLinuxlikeLinuxFlistxattr(filedes, list.rawAddress.toCPointer<ByteVar>(), size)
+    libcUnixLinuxlikeLinuxFlistxattr(filedes.toInt(), list.rawAddress.toCPointer<ByteVar>(), size.toULong()).toIsize()
 
 public actual fun removexattr(path: ConstPtr, name: ConstPtr): CInt =
-    libcUnixLinuxlikeLinuxRemovexattr(path.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxRemovexattr(path.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun lremovexattr(path: ConstPtr, name: ConstPtr): CInt =
-    libcUnixLinuxlikeLinuxLremovexattr(path.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxLremovexattr(path.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fremovexattr(filedes: CInt, name: ConstPtr): CInt =
-    libcUnixLinuxlikeLinuxFremovexattr(filedes, name.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxFremovexattr(filedes.toInt(), name.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun signalfd(fd: CInt, mask: ConstPtr, flags: CInt): CInt =
-    libcUnixLinuxlikeLinuxSignalfd(fd, mask.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixLinuxlikeLinuxSignalfd(fd.toInt(), mask.rawAddress.toCPointer<ByteVar>(), flags.toInt()).toCInt()
 
 public actual fun timerfdCreate(clockid: ClockidT, flags: CInt): CInt =
-    libcUnixLinuxlikeLinuxTimerfdCreate(clockid, flags)
+    libcUnixLinuxlikeLinuxTimerfdCreate(clockid.toInt(), flags.toInt()).toCInt()
 
 public actual fun timerfdGettime(fd: CInt, currValue: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxTimerfdGettime(fd, currValue.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxTimerfdGettime(fd.toInt(), currValue.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun timerfdSettime(fd: CInt, flags: CInt, newValue: ConstPtr, oldValue: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxTimerfdSettime(fd, flags, newValue.rawAddress.toCPointer<ByteVar>(), oldValue.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxTimerfdSettime(fd.toInt(), flags.toInt(), newValue.rawAddress.toCPointer<ByteVar>(), oldValue.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun quotactl(cmd: CInt, special: ConstPtr, id: CInt, data: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxQuotactl(cmd, special.rawAddress.toCPointer<ByteVar>(), id, data.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxQuotactl(cmd.toInt(), special.rawAddress.toCPointer<ByteVar>(), id.toInt(), data.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun epollPwait(epfd: CInt, events: MutPtr, maxevents: CInt, timeout: CInt, sigmask: ConstPtr): CInt =
-    libcUnixLinuxlikeLinuxEpollPwait(epfd, events.rawAddress.toCPointer<ByteVar>(), maxevents, timeout, sigmask.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxEpollPwait(epfd.toInt(), events.rawAddress.toCPointer<ByteVar>(), maxevents.toInt(), timeout.toInt(), sigmask.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun dup3(oldfd: CInt, newfd: CInt, flags: CInt): CInt =
-    libcUnixLinuxlikeLinuxDup3(oldfd, newfd, flags)
+    libcUnixLinuxlikeLinuxDup3(oldfd.toInt(), newfd.toInt(), flags.toInt()).toCInt()
 
 public actual fun sigtimedwait(set: ConstPtr, info: MutPtr, timeout: ConstPtr): CInt =
-    libcUnixLinuxlikeLinuxSigtimedwait(set.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxSigtimedwait(set.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), timeout.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun sigwaitinfo(set: ConstPtr, info: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxSigwaitinfo(set.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxSigwaitinfo(set.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun accept4(fd: CInt, addr: MutPtr, len: MutPtr, flg: CInt): CInt =
-    libcUnixLinuxlikeLinuxAccept4(fd, addr.rawAddress.toCPointer<ByteVar>(), len.rawAddress.toCPointer<ByteVar>(), flg)
+    libcUnixLinuxlikeLinuxAccept4(fd.toInt(), addr.rawAddress.toCPointer<ByteVar>(), len.rawAddress.toCPointer<ByteVar>(), flg.toInt()).toCInt()
 
 public actual fun reboot(howTo: CInt): CInt =
-    libcUnixLinuxlikeLinuxReboot(howTo)
+    libcUnixLinuxlikeLinuxReboot(howTo.toInt()).toCInt()
 
 public actual fun setfsgid(gid: GidT): CInt =
-    libcUnixLinuxlikeLinuxSetfsgid(gid)
+    libcUnixLinuxlikeLinuxSetfsgid(gid).toCInt()
 
 public actual fun setfsuid(uid: UidT): CInt =
-    libcUnixLinuxlikeLinuxSetfsuid(uid)
+    libcUnixLinuxlikeLinuxSetfsuid(uid).toCInt()
 
 public actual fun mkfifoat(dirfd: CInt, pathname: ConstPtr, mode: ModeT): CInt =
-    libcUnixLinuxlikeLinuxMkfifoat(dirfd, pathname.rawAddress.toCPointer<ByteVar>(), mode)
+    libcUnixLinuxlikeLinuxMkfifoat(dirfd.toInt(), pathname.rawAddress.toCPointer<ByteVar>(), mode).toCInt()
 
 public actual fun syncFileRange(fd: CInt, offset: Off64T, nbytes: Off64T, flags: CUint): CInt =
-    libcUnixLinuxlikeLinuxSyncFileRange(fd, offset, nbytes, flags)
+    libcUnixLinuxlikeLinuxSyncFileRange(fd.toInt(), offset, nbytes, flags.toUInt()).toCInt()
 
 public actual fun posixMadvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    libcUnixLinuxlikeLinuxPosixMadvise(addr.rawAddress.toCPointer<ByteVar>(), len, advice)
+    libcUnixLinuxlikeLinuxPosixMadvise(addr.rawAddress.toCPointer<ByteVar>(), len.toULong(), advice.toInt()).toCInt()
 
 public actual fun remapFilePages(addr: MutPtr, size: SizeT, prot: CInt, pgoff: SizeT, flags: CInt): CInt =
-    libcUnixLinuxlikeLinuxRemapFilePages(addr.rawAddress.toCPointer<ByteVar>(), size, prot, pgoff, flags)
+    libcUnixLinuxlikeLinuxRemapFilePages(addr.rawAddress.toCPointer<ByteVar>(), size.toULong(), prot.toInt(), pgoff.toULong(), flags.toInt()).toCInt()
 
 public actual fun mkstemps(template: MutPtr, suffixlen: CInt): CInt =
-    libcUnixLinuxlikeLinuxMkstemps(template.rawAddress.toCPointer<ByteVar>(), suffixlen)
+    libcUnixLinuxlikeLinuxMkstemps(template.rawAddress.toCPointer<ByteVar>(), suffixlen.toInt()).toCInt()
 
 public actual fun vhangup(): CInt =
-    libcUnixLinuxlikeLinuxVhangup()
+    libcUnixLinuxlikeLinuxVhangup().toCInt()
 
 public actual fun sync() {
     libcUnixLinuxlikeLinuxSync()
 }
 
 public actual fun syncfs(fd: CInt): CInt =
-    libcUnixLinuxlikeLinuxSyncfs(fd)
+    libcUnixLinuxlikeLinuxSyncfs(fd.toInt()).toCInt()
 
 public actual fun syscall(num: CLong, vararg variadicArgs: Long): CLong =
-    libcUnixLinuxlikeLinuxSyscall(num, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcUnixLinuxlikeLinuxSyscall(num.toLong(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCLong()
 
 public actual fun schedSetaffinity(pid: PidT, cpusetsize: SizeT, cpuset: ConstPtr): CInt =
-    libcUnixLinuxlikeLinuxSchedSetaffinity(pid, cpusetsize, cpuset.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxSchedSetaffinity(pid, cpusetsize.toULong(), cpuset.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun epollCreate(size: CInt): CInt =
-    libcUnixLinuxlikeLinuxEpollCreate(size)
+    libcUnixLinuxlikeLinuxEpollCreate(size.toInt()).toCInt()
 
 public actual fun epollCreate1(flags: CInt): CInt =
-    libcUnixLinuxlikeLinuxEpollCreate1(flags)
+    libcUnixLinuxlikeLinuxEpollCreate1(flags.toInt()).toCInt()
 
 public actual fun epollWait(epfd: CInt, events: MutPtr, maxevents: CInt, timeout: CInt): CInt =
-    libcUnixLinuxlikeLinuxEpollWait(epfd, events.rawAddress.toCPointer<ByteVar>(), maxevents, timeout)
+    libcUnixLinuxlikeLinuxEpollWait(epfd.toInt(), events.rawAddress.toCPointer<ByteVar>(), maxevents.toInt(), timeout.toInt()).toCInt()
 
 public actual fun epollCtl(epfd: CInt, op: CInt, fd: CInt, event: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxEpollCtl(epfd, op, fd, event.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxEpollCtl(epfd.toInt(), op.toInt(), fd.toInt(), event.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun unshare(flags: CInt): CInt =
-    libcUnixLinuxlikeLinuxUnshare(flags)
+    libcUnixLinuxlikeLinuxUnshare(flags.toInt()).toCInt()
 
 public actual fun umount(target: ConstPtr): CInt =
-    libcUnixLinuxlikeLinuxUmount(target.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxUmount(target.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun tee(fdIn: CInt, fdOut: CInt, len: SizeT, flags: CUint): SsizeT =
-    libcUnixLinuxlikeLinuxTee(fdIn, fdOut, len, flags)
+    libcUnixLinuxlikeLinuxTee(fdIn.toInt(), fdOut.toInt(), len.toULong(), flags.toUInt()).toIsize()
 
 public actual fun splice(fdIn: CInt, offIn: MutPtr, fdOut: CInt, offOut: MutPtr, len: SizeT, flags: CUint): SsizeT =
-    libcUnixLinuxlikeLinuxSplice(fdIn, offIn.rawAddress.toCPointer<ByteVar>(), fdOut, offOut.rawAddress.toCPointer<ByteVar>(), len, flags)
+    libcUnixLinuxlikeLinuxSplice(fdIn.toInt(), offIn.rawAddress.toCPointer<ByteVar>(), fdOut.toInt(), offOut.rawAddress.toCPointer<ByteVar>(), len.toULong(), flags.toUInt()).toIsize()
 
 public actual fun eventfd(initval: CUint, flags: CInt): CInt =
-    libcUnixLinuxlikeLinuxEventfd(initval, flags)
+    libcUnixLinuxlikeLinuxEventfd(initval.toUInt(), flags.toInt()).toCInt()
 
 public actual fun eventfdRead(fd: CInt, value: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxEventfdRead(fd, value.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxEventfdRead(fd.toInt(), value.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun eventfdWrite(fd: CInt, value: EventfdT): CInt =
-    libcUnixLinuxlikeLinuxEventfdWrite(fd, value)
+    libcUnixLinuxlikeLinuxEventfdWrite(fd.toInt(), value).toCInt()
 
 public actual fun schedRrGetInterval(pid: PidT, tp: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxSchedRrGetInterval(pid, tp.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxSchedRrGetInterval(pid, tp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun schedSetparam(pid: PidT, param: ConstPtr): CInt =
-    libcUnixLinuxlikeLinuxSchedSetparam(pid, param.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxSchedSetparam(pid, param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun setns(fd: CInt, nstype: CInt): CInt =
-    libcUnixLinuxlikeLinuxSetns(fd, nstype)
+    libcUnixLinuxlikeLinuxSetns(fd.toInt(), nstype.toInt()).toCInt()
 
 public actual fun swapoff(path: ConstPtr): CInt =
-    libcUnixLinuxlikeLinuxSwapoff(path.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxSwapoff(path.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun vmsplice(fd: CInt, iov: ConstPtr, nrSegs: SizeT, flags: CUint): SsizeT =
-    libcUnixLinuxlikeLinuxVmsplice(fd, iov.rawAddress.toCPointer<ByteVar>(), nrSegs, flags)
+    libcUnixLinuxlikeLinuxVmsplice(fd.toInt(), iov.rawAddress.toCPointer<ByteVar>(), nrSegs.toULong(), flags.toUInt()).toIsize()
 
 public actual fun personality(persona: CUlong): CInt =
-    libcUnixLinuxlikeLinuxPersonality(persona)
+    libcUnixLinuxlikeLinuxPersonality(persona.toULong()).toCInt()
 
 public actual fun schedGetparam(pid: PidT, param: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxSchedGetparam(pid, param.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxSchedGetparam(pid, param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun clone(cb: CFnPtr, childStack: MutPtr, flags: CInt, arg: MutPtr, vararg variadicArgs: Long): CInt =
-    libcUnixLinuxlikeLinuxClone(cb.rawAddress.toCPointer<ByteVar>(), childStack.rawAddress.toCPointer<ByteVar>(), flags, arg.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcUnixLinuxlikeLinuxClone(cb.rawAddress.toCPointer<ByteVar>(), childStack.rawAddress.toCPointer<ByteVar>(), flags.toInt(), arg.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun schedGetscheduler(pid: PidT): CInt =
-    libcUnixLinuxlikeLinuxSchedGetscheduler(pid)
+    libcUnixLinuxlikeLinuxSchedGetscheduler(pid).toCInt()
 
 public actual fun clockNanosleep(clkId: ClockidT, flags: CInt, rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxClockNanosleep(clkId, flags, rqtp.rawAddress.toCPointer<ByteVar>(), rmtp.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxClockNanosleep(clkId.toInt(), flags.toInt(), rqtp.rawAddress.toCPointer<ByteVar>(), rmtp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun umount2(target: ConstPtr, flags: CInt): CInt =
-    libcUnixLinuxlikeLinuxUmount2(target.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixLinuxlikeLinuxUmount2(target.rawAddress.toCPointer<ByteVar>(), flags.toInt()).toCInt()
 
 public actual fun swapon(path: ConstPtr, swapflags: CInt): CInt =
-    libcUnixLinuxlikeLinuxSwapon(path.rawAddress.toCPointer<ByteVar>(), swapflags)
+    libcUnixLinuxlikeLinuxSwapon(path.rawAddress.toCPointer<ByteVar>(), swapflags.toInt()).toCInt()
 
 public actual fun schedSetscheduler(pid: PidT, policy: CInt, param: ConstPtr): CInt =
-    libcUnixLinuxlikeLinuxSchedSetscheduler(pid, policy, param.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxSchedSetscheduler(pid, policy.toInt(), param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun sendfile(outFd: CInt, inFd: CInt, offset: MutPtr, count: SizeT): SsizeT =
-    libcUnixLinuxlikeLinuxSendfile(outFd, inFd, offset.rawAddress.toCPointer<ByteVar>(), count)
+    libcUnixLinuxlikeLinuxSendfile(outFd.toInt(), inFd.toInt(), offset.rawAddress.toCPointer<ByteVar>(), count.toULong()).toIsize()
 
 public actual fun sigaltstack(ss: ConstPtr, oss: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxSigaltstack(ss.rawAddress.toCPointer<ByteVar>(), oss.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxSigaltstack(ss.rawAddress.toCPointer<ByteVar>(), oss.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getdtablesize(): CInt =
-    libcUnixLinuxlikeLinuxGetdtablesize()
+    libcUnixLinuxlikeLinuxGetdtablesize().toCInt()
 
 public actual fun getgrouplist(user: ConstPtr, group: GidT, groups: MutPtr, ngroups: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxGetgrouplist(user.rawAddress.toCPointer<ByteVar>(), group, groups.rawAddress.toCPointer<ByteVar>(), ngroups.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxGetgrouplist(user.rawAddress.toCPointer<ByteVar>(), group, groups.rawAddress.toCPointer<ByteVar>(), ngroups.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawn(pid: MutPtr, path: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    libcUnixLinuxlikeLinuxPosixSpawn(pid.rawAddress.toCPointer<ByteVar>(), path.rawAddress.toCPointer<ByteVar>(), fileActions.rawAddress.toCPointer<ByteVar>(), attrp.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxPosixSpawn(pid.rawAddress.toCPointer<ByteVar>(), path.rawAddress.toCPointer<ByteVar>(), fileActions.rawAddress.toCPointer<ByteVar>(), attrp.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnp(pid: MutPtr, file: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    libcUnixLinuxlikeLinuxPosixSpawnp(pid.rawAddress.toCPointer<ByteVar>(), file.rawAddress.toCPointer<ByteVar>(), fileActions.rawAddress.toCPointer<ByteVar>(), attrp.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxPosixSpawnp(pid.rawAddress.toCPointer<ByteVar>(), file.rawAddress.toCPointer<ByteVar>(), fileActions.rawAddress.toCPointer<ByteVar>(), attrp.rawAddress.toCPointer<ByteVar>(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrInit(attr: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxPosixSpawnattrInit(attr.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxPosixSpawnattrInit(attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrDestroy(attr: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxPosixSpawnattrDestroy(attr.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxPosixSpawnattrDestroy(attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrGetsigdefault(attr: ConstPtr, default: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxPosixSpawnattrGetsigdefault(attr.rawAddress.toCPointer<ByteVar>(), default.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxPosixSpawnattrGetsigdefault(attr.rawAddress.toCPointer<ByteVar>(), default.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrSetsigdefault(attr: MutPtr, default: ConstPtr): CInt =
-    libcUnixLinuxlikeLinuxPosixSpawnattrSetsigdefault(attr.rawAddress.toCPointer<ByteVar>(), default.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxPosixSpawnattrSetsigdefault(attr.rawAddress.toCPointer<ByteVar>(), default.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrGetsigmask(attr: ConstPtr, default: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxPosixSpawnattrGetsigmask(attr.rawAddress.toCPointer<ByteVar>(), default.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxPosixSpawnattrGetsigmask(attr.rawAddress.toCPointer<ByteVar>(), default.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrSetsigmask(attr: MutPtr, default: ConstPtr): CInt =
-    libcUnixLinuxlikeLinuxPosixSpawnattrSetsigmask(attr.rawAddress.toCPointer<ByteVar>(), default.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxPosixSpawnattrSetsigmask(attr.rawAddress.toCPointer<ByteVar>(), default.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrGetflags(attr: ConstPtr, flags: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxPosixSpawnattrGetflags(attr.rawAddress.toCPointer<ByteVar>(), flags.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxPosixSpawnattrGetflags(attr.rawAddress.toCPointer<ByteVar>(), flags.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrSetflags(attr: MutPtr, flags: CShort): CInt =
-    libcUnixLinuxlikeLinuxPosixSpawnattrSetflags(attr.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixLinuxlikeLinuxPosixSpawnattrSetflags(attr.rawAddress.toCPointer<ByteVar>(), flags.toShort()).toCInt()
 
 public actual fun posixSpawnattrGetpgroup(attr: ConstPtr, flags: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxPosixSpawnattrGetpgroup(attr.rawAddress.toCPointer<ByteVar>(), flags.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxPosixSpawnattrGetpgroup(attr.rawAddress.toCPointer<ByteVar>(), flags.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrSetpgroup(attr: MutPtr, flags: PidT): CInt =
-    libcUnixLinuxlikeLinuxPosixSpawnattrSetpgroup(attr.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixLinuxlikeLinuxPosixSpawnattrSetpgroup(attr.rawAddress.toCPointer<ByteVar>(), flags).toCInt()
 
 public actual fun posixSpawnattrGetschedpolicy(attr: ConstPtr, flags: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxPosixSpawnattrGetschedpolicy(attr.rawAddress.toCPointer<ByteVar>(), flags.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxPosixSpawnattrGetschedpolicy(attr.rawAddress.toCPointer<ByteVar>(), flags.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrSetschedpolicy(attr: MutPtr, flags: CInt): CInt =
-    libcUnixLinuxlikeLinuxPosixSpawnattrSetschedpolicy(attr.rawAddress.toCPointer<ByteVar>(), flags)
+    libcUnixLinuxlikeLinuxPosixSpawnattrSetschedpolicy(attr.rawAddress.toCPointer<ByteVar>(), flags.toInt()).toCInt()
 
 public actual fun posixSpawnattrGetschedparam(attr: ConstPtr, param: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxPosixSpawnattrGetschedparam(attr.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxPosixSpawnattrGetschedparam(attr.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnattrSetschedparam(attr: MutPtr, param: ConstPtr): CInt =
-    libcUnixLinuxlikeLinuxPosixSpawnattrSetschedparam(attr.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxPosixSpawnattrSetschedparam(attr.rawAddress.toCPointer<ByteVar>(), param.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnFileActionsInit(actions: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxPosixSpawnFileActionsInit(actions.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxPosixSpawnFileActionsInit(actions.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnFileActionsDestroy(actions: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxPosixSpawnFileActionsDestroy(actions.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxPosixSpawnFileActionsDestroy(actions.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun posixSpawnFileActionsAddopen(actions: MutPtr, fd: CInt, path: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    libcUnixLinuxlikeLinuxPosixSpawnFileActionsAddopen(actions.rawAddress.toCPointer<ByteVar>(), fd, path.rawAddress.toCPointer<ByteVar>(), oflag, mode)
+    libcUnixLinuxlikeLinuxPosixSpawnFileActionsAddopen(actions.rawAddress.toCPointer<ByteVar>(), fd.toInt(), path.rawAddress.toCPointer<ByteVar>(), oflag.toInt(), mode).toCInt()
 
 public actual fun posixSpawnFileActionsAddclose(actions: MutPtr, fd: CInt): CInt =
-    libcUnixLinuxlikeLinuxPosixSpawnFileActionsAddclose(actions.rawAddress.toCPointer<ByteVar>(), fd)
+    libcUnixLinuxlikeLinuxPosixSpawnFileActionsAddclose(actions.rawAddress.toCPointer<ByteVar>(), fd.toInt()).toCInt()
 
 public actual fun posixSpawnFileActionsAdddup2(actions: MutPtr, fd: CInt, newfd: CInt): CInt =
-    libcUnixLinuxlikeLinuxPosixSpawnFileActionsAdddup2(actions.rawAddress.toCPointer<ByteVar>(), fd, newfd)
+    libcUnixLinuxlikeLinuxPosixSpawnFileActionsAdddup2(actions.rawAddress.toCPointer<ByteVar>(), fd.toInt(), newfd.toInt()).toCInt()
 
 public actual fun freadUnlocked(buf: MutPtr, size: SizeT, nobj: SizeT, stream: MutPtr): SizeT =
-    libcUnixLinuxlikeLinuxFreadUnlocked(buf.rawAddress.toCPointer<ByteVar>(), size, nobj, stream.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxFreadUnlocked(buf.rawAddress.toCPointer<ByteVar>(), size.toULong(), nobj.toULong(), stream.rawAddress.toCPointer<ByteVar>()).toUsize()
 
 public actual fun inotifyRmWatch(fd: CInt, wd: CInt): CInt =
-    libcUnixLinuxlikeLinuxInotifyRmWatch(fd, wd)
+    libcUnixLinuxlikeLinuxInotifyRmWatch(fd.toInt(), wd.toInt()).toCInt()
 
 public actual fun inotifyInit(): CInt =
-    libcUnixLinuxlikeLinuxInotifyInit()
+    libcUnixLinuxlikeLinuxInotifyInit().toCInt()
 
 public actual fun inotifyInit1(flags: CInt): CInt =
-    libcUnixLinuxlikeLinuxInotifyInit1(flags)
+    libcUnixLinuxlikeLinuxInotifyInit1(flags.toInt()).toCInt()
 
 public actual fun inotifyAddWatch(fd: CInt, path: ConstPtr, mask: UInt): CInt =
-    libcUnixLinuxlikeLinuxInotifyAddWatch(fd, path.rawAddress.toCPointer<ByteVar>(), mask)
+    libcUnixLinuxlikeLinuxInotifyAddWatch(fd.toInt(), path.rawAddress.toCPointer<ByteVar>(), mask).toCInt()
 
 public actual fun fanotifyInit(flags: CUint, eventFFlags: CUint): CInt =
-    libcUnixLinuxlikeLinuxFanotifyInit(flags, eventFFlags)
+    libcUnixLinuxlikeLinuxFanotifyInit(flags.toUInt(), eventFFlags.toUInt()).toCInt()
 
 public actual fun gethostid(): CLong =
-    libcUnixLinuxlikeLinuxGethostid()
+    libcUnixLinuxlikeLinuxGethostid().toCLong()
 
 public actual fun klogctl(syslogType: CInt, bufp: MutPtr, len: CInt): CInt =
-    libcUnixLinuxlikeLinuxKlogctl(syslogType, bufp.rawAddress.toCPointer<ByteVar>(), len)
+    libcUnixLinuxlikeLinuxKlogctl(syslogType.toInt(), bufp.rawAddress.toCPointer<ByteVar>(), len.toInt()).toCInt()
 
 public actual fun fallocate64(fd: CInt, mode: CInt, offset: Off64T, len: Off64T): CInt =
-    libcUnixLinuxlikeLinuxFallocate64(fd, mode, offset, len)
+    libcUnixLinuxlikeLinuxFallocate64(fd.toInt(), mode.toInt(), offset, len).toCInt()
 
 public actual fun fgetpos64(stream: MutPtr, ptr: MutPtr): CInt =
-    libcUnixLinuxlikeLinuxFgetpos64(stream.rawAddress.toCPointer<ByteVar>(), ptr.rawAddress.toCPointer<ByteVar>())
+    libcUnixLinuxlikeLinuxFgetpos64(stream.rawAddress.toCPointer<ByteVar>(), ptr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fopen64(filename: ConstPtr, mode: ConstPtr): MutPtr =
     MutPtr(libcUnixLinuxlikeLinuxFopen64(filename.rawAddress.toCPointer<ByteVar>(), mode.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun posixFallocate64(fd: CInt, offset: Off64T, len: Off64T): CInt =
-    libcUnixLinuxlikeLinuxPosixFallocate64(fd, offset, len)
+    libcUnixLinuxlikeLinuxPosixFallocate64(fd.toInt(), offset, len).toCInt()
 
 public actual fun sendfile64(outFd: CInt, inFd: CInt, offset: MutPtr, count: SizeT): SsizeT =
-    libcUnixLinuxlikeLinuxSendfile64(outFd, inFd, offset.rawAddress.toCPointer<ByteVar>(), count)
+    libcUnixLinuxlikeLinuxSendfile64(outFd.toInt(), inFd.toInt(), offset.rawAddress.toCPointer<ByteVar>(), count.toULong()).toIsize()
 
 public actual fun tmpfile64(): MutPtr =
     MutPtr(libcUnixLinuxlikeLinuxTmpfile64()?.toLong() ?: 0L)

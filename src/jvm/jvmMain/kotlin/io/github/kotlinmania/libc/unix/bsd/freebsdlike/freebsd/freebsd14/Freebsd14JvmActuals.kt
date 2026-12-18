@@ -12,8 +12,10 @@ import io.github.kotlinmania.libc.unix.bsd.freebsdlike.IdT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.CpulevelT
 import io.github.kotlinmania.libc.unix.bsd.freebsdlike.freebsd.CpuwhichT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
 
 private object UnixBsdFreebsdlikeFreebsdFreebsd14JniBridge {
     init {
@@ -124,20 +126,20 @@ public actual fun setgrent() {
 }
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    UnixBsdFreebsdlikeFreebsdFreebsd14JniBridge.libcUnixBsdFreebsdlikeFreebsdFreebsd14Mprotect(addr.rawAddress, len.toLong(), prot)
+    UnixBsdFreebsdlikeFreebsdFreebsd14JniBridge.libcUnixBsdFreebsdlikeFreebsdFreebsd14Mprotect(addr.rawAddress, len.toLong(), prot.toInt()).toCInt()
 
 public actual fun freelocale(loc: LocaleT) {
     UnixBsdFreebsdlikeFreebsdFreebsd14JniBridge.libcUnixBsdFreebsdlikeFreebsdFreebsd14Freelocale(loc.rawAddress)
 }
 
 public actual fun msgrcv(msqid: CInt, msgp: MutPtr, msgsz: SizeT, msgtyp: CLong, msgflg: CInt): SsizeT =
-    UnixBsdFreebsdlikeFreebsdFreebsd14JniBridge.libcUnixBsdFreebsdlikeFreebsdFreebsd14Msgrcv(msqid, msgp.rawAddress, msgsz.toLong(), msgtyp, msgflg)
+    UnixBsdFreebsdlikeFreebsdFreebsd14JniBridge.libcUnixBsdFreebsdlikeFreebsdFreebsd14Msgrcv(msqid.toInt(), msgp.rawAddress, msgsz.toLong(), msgtyp.toLong(), msgflg.toInt()).toIsize()
 
 public actual fun cpusetGetdomain(level: CpulevelT, which: CpuwhichT, id: IdT, setsize: SizeT, mask: MutPtr, policy: MutPtr): CInt =
-    UnixBsdFreebsdlikeFreebsdFreebsd14JniBridge.libcUnixBsdFreebsdlikeFreebsdFreebsd14CpusetGetdomain(level, which, id, setsize.toLong(), mask.rawAddress, policy.rawAddress)
+    UnixBsdFreebsdlikeFreebsdFreebsd14JniBridge.libcUnixBsdFreebsdlikeFreebsdFreebsd14CpusetGetdomain(level.toInt(), which.toInt(), id, setsize.toLong(), mask.rawAddress, policy.rawAddress).toCInt()
 
 public actual fun cpusetSetdomain(level: CpulevelT, which: CpuwhichT, id: IdT, setsize: SizeT, mask: ConstPtr, policy: CInt): CInt =
-    UnixBsdFreebsdlikeFreebsdFreebsd14JniBridge.libcUnixBsdFreebsdlikeFreebsdFreebsd14CpusetSetdomain(level, which, id, setsize.toLong(), mask.rawAddress, policy)
+    UnixBsdFreebsdlikeFreebsdFreebsd14JniBridge.libcUnixBsdFreebsdlikeFreebsdFreebsd14CpusetSetdomain(level.toInt(), which.toInt(), id, setsize.toLong(), mask.rawAddress, policy.toInt()).toCInt()
 
 public actual fun dirname(path: MutPtr): MutPtr =
     MutPtr(UnixBsdFreebsdlikeFreebsdFreebsd14JniBridge.libcUnixBsdFreebsdlikeFreebsdFreebsd14Dirname(path.rawAddress))

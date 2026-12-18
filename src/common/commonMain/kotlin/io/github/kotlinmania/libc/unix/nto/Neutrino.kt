@@ -11,13 +11,17 @@ import io.github.kotlinmania.libc.unix.GidT
 import io.github.kotlinmania.libc.unix.PidT
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.UidT
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.mem.FieldSpec
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.ReprKind
 import io.github.kotlinmania.rustlang.core.mem.StructLayout
 import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
+import io.github.kotlinmania.rustlang.core.mem.fixedListTypeLayout
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -33,7 +37,7 @@ public open class SyspageEntryInfo(
 ) {
     public open fun clone(): SyspageEntryInfo = SyspageEntryInfo(entryOff, entrySize)
 
-    override fun toString(): String = "SyspageEntryInfo(entryOff=$entryOff, entrySize=$entrySize)"
+    override fun toString(): String = "syspage_entry_info { entry_off: $entryOff, entry_size: $entrySize }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SyspageEntryInfo> =
@@ -70,7 +74,7 @@ public open class SyspageArrayInfo(
 ) {
     public open fun clone(): SyspageArrayInfo = SyspageArrayInfo(entryOff, entrySize, elementSize)
 
-    override fun toString(): String = "SyspageArrayInfo(entryOff=$entryOff, entrySize=$entrySize, elementSize=$elementSize)"
+    override fun toString(): String = "syspage_array_info { entry_off: $entryOff, entry_size: $entrySize, element_size: $elementSize }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SyspageArrayInfo> =
@@ -108,7 +112,7 @@ public open class Intrspin(
 ) {
     public open fun clone(): Intrspin = Intrspin(value)
 
-    override fun toString(): String = "Intrspin(value=$value)"
+    override fun toString(): String = "intrspin { value: $value }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Intrspin> =
@@ -123,11 +127,11 @@ public open class Intrspin(
                 ),
                 { addr ->
                     Intrspin(
-                        (PrimitiveLayouts.U32).readNative(addr),
+                        (PrimitiveLayouts.C_UINT).readNative(addr),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.U32).writeNative(addr, value.value)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr, value.value)
                 },
             )
 
@@ -145,7 +149,7 @@ public open class IovT internal constructor(
 
     public open fun clone(): IovT = IovT(iovBase, iovLen)
 
-    override fun toString(): String = "IovT(iovBase=$iovBase, iovLen=$iovLen)"
+    override fun toString(): String = "iov_t { iov_base: $iovBase, iov_len: $iovLen }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<IovT> =
@@ -155,19 +159,19 @@ public open class IovT internal constructor(
                     fields =
                         listOf(
                             FieldSpec("iovBase", 8L, 8L),
-                            FieldSpec("iovLen", 8L, 8L),
+                            FieldSpec("iovLen", PrimitiveLayouts.USIZE.sizeBytes, PrimitiveLayouts.USIZE.alignBytes),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     IovT(
                         (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr),
-                        (PrimitiveLayouts.U64).readNative(addr + 8L),
+                        (PrimitiveLayouts.USIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("iovLen")),
                     )
                 },
                 { addr, value ->
                     (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr, value.iovBase)
-                    (PrimitiveLayouts.U64).writeNative(addr + 8L, value.iovLen)
+                    (PrimitiveLayouts.USIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("iovLen"), value.iovLen)
                 },
             )
 
@@ -190,7 +194,7 @@ public open class Itimer(
 ) {
     public open fun clone(): Itimer = Itimer(nsec, intervalNsec)
 
-    override fun toString(): String = "Itimer(nsec=$nsec, intervalNsec=$intervalNsec)"
+    override fun toString(): String = "_itimer { nsec: $nsec, interval_nsec: $intervalNsec }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Itimer> =
@@ -230,15 +234,15 @@ public open class MsgInfo64(
     public var coid: Int,
     public var priority: Short,
     public var flags: Short,
-    public var msglen: Int,
-    public var srcmsglen: Int,
-    public var dstmsglen: Int,
+    public var msglen: Isize,
+    public var srcmsglen: Isize,
+    public var dstmsglen: Isize,
     public var typeId: UInt,
     public var reserved: UInt,
 ) {
     public open fun clone(): MsgInfo64 = MsgInfo64(nd, srcnd, pid, tid, chid, scoid, coid, priority, flags, msglen, srcmsglen, dstmsglen, typeId, reserved)
 
-    override fun toString(): String = "MsgInfo64(nd=$nd, srcnd=$srcnd, pid=$pid, tid=$tid, chid=$chid, scoid=$scoid, coid=$coid, priority=$priority, flags=$flags, msglen=$msglen, srcmsglen=$srcmsglen, dstmsglen=$dstmsglen, typeId=$typeId, reserved=$reserved)"
+    override fun toString(): String = "_msg_info64 { nd: $nd, srcnd: $srcnd, pid: $pid, tid: $tid, chid: $chid, scoid: $scoid, coid: $coid, priority: $priority, flags: $flags, msglen: $msglen, srcmsglen: $srcmsglen, dstmsglen: $dstmsglen, type_id: $typeId, reserved: $reserved }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<MsgInfo64> =
@@ -256,9 +260,9 @@ public open class MsgInfo64(
                             FieldSpec("coid", 4L, 4L),
                             FieldSpec("priority", 2L, 2L),
                             FieldSpec("flags", 2L, 2L),
-                            FieldSpec("msglen", 4L, 4L),
-                            FieldSpec("srcmsglen", 4L, 4L),
-                            FieldSpec("dstmsglen", 4L, 4L),
+                            FieldSpec("msglen", PrimitiveLayouts.ISIZE.sizeBytes, PrimitiveLayouts.ISIZE.alignBytes),
+                            FieldSpec("srcmsglen", PrimitiveLayouts.ISIZE.sizeBytes, PrimitiveLayouts.ISIZE.alignBytes),
+                            FieldSpec("dstmsglen", PrimitiveLayouts.ISIZE.sizeBytes, PrimitiveLayouts.ISIZE.alignBytes),
                             FieldSpec("typeId", 4L, 4L),
                             FieldSpec("reserved", 4L, 4L),
                         ),
@@ -275,11 +279,11 @@ public open class MsgInfo64(
                         (PrimitiveLayouts.I32).readNative(addr + 24L),
                         (PrimitiveLayouts.I16).readNative(addr + 28L),
                         (PrimitiveLayouts.I16).readNative(addr + 30L),
-                        (PrimitiveLayouts.ISIZE32).readNative(addr + 32L),
-                        (PrimitiveLayouts.ISIZE32).readNative(addr + 36L),
-                        (PrimitiveLayouts.ISIZE32).readNative(addr + 40L),
-                        (PrimitiveLayouts.U32).readNative(addr + 44L),
-                        (PrimitiveLayouts.U32).readNative(addr + 48L),
+                        (PrimitiveLayouts.ISIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("msglen")),
+                        (PrimitiveLayouts.ISIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("srcmsglen")),
+                        (PrimitiveLayouts.ISIZE).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("dstmsglen")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("typeId")),
+                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("reserved")),
                     )
                 },
                 { addr, value ->
@@ -292,11 +296,11 @@ public open class MsgInfo64(
                     (PrimitiveLayouts.I32).writeNative(addr + 24L, value.coid)
                     (PrimitiveLayouts.I16).writeNative(addr + 28L, value.priority)
                     (PrimitiveLayouts.I16).writeNative(addr + 30L, value.flags)
-                    (PrimitiveLayouts.ISIZE32).writeNative(addr + 32L, value.msglen)
-                    (PrimitiveLayouts.ISIZE32).writeNative(addr + 36L, value.srcmsglen)
-                    (PrimitiveLayouts.ISIZE32).writeNative(addr + 40L, value.dstmsglen)
-                    (PrimitiveLayouts.U32).writeNative(addr + 44L, value.typeId)
-                    (PrimitiveLayouts.U32).writeNative(addr + 48L, value.reserved)
+                    (PrimitiveLayouts.ISIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("msglen"), value.msglen)
+                    (PrimitiveLayouts.ISIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("srcmsglen"), value.srcmsglen)
+                    (PrimitiveLayouts.ISIZE).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("dstmsglen"), value.dstmsglen)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("typeId"), value.typeId)
+                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("reserved"), value.reserved)
                 },
             )
 
@@ -314,9 +318,9 @@ public open class CredInfo(
     public var ngroups: UInt,
     public var grouplist: UIntArray,
 ) {
-    public open fun clone(): CredInfo = CredInfo(ruid, euid, suid, rgid, egid, sgid, ngroups, grouplist)
+    public open fun clone(): CredInfo = CredInfo(ruid, euid, suid, rgid, egid, sgid, ngroups, grouplist.copyOf())
 
-    override fun toString(): String = "CredInfo(ruid=$ruid, euid=$euid, suid=$suid, rgid=$rgid, egid=$egid, sgid=$sgid, ngroups=$ngroups, grouplist=$grouplist)"
+    override fun toString(): String = "_cred_info { ruid: $ruid, euid: $euid, suid: $suid, rgid: $rgid, egid: $egid, sgid: $sgid, ngroups: $ngroups, grouplist: ${grouplist.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<CredInfo> =
@@ -373,7 +377,7 @@ public open class ClientInfo(
 ) {
     public open fun clone(): ClientInfo = ClientInfo(nd, pid, sid, flags, cred)
 
-    override fun toString(): String = "ClientInfo(nd=$nd, pid=$pid, sid=$sid, flags=$flags, cred=$cred)"
+    override fun toString(): String = "_client_info { nd: $nd, pid: $pid, sid: $sid, flags: $flags, cred: $cred }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ClientInfo> =
@@ -420,7 +424,7 @@ public open class ClientAble(
 ) {
     public open fun clone(): ClientAble = ClientAble(ability, flags, rangeLo, rangeHi)
 
-    override fun toString(): String = "ClientAble(ability=$ability, flags=$flags, rangeLo=$rangeLo, rangeHi=$rangeHi)"
+    override fun toString(): String = "_client_able { ability: $ability, flags: $flags, range_lo: $rangeLo, range_hi: $rangeHi }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ClientAble> =
@@ -461,11 +465,11 @@ public open class NtoChannelConfig(
     public var numPulses: CUint,
     public var rearmThreshold: CUint,
     public var options: CUint,
-    public var reserved: UIntArray,
+    public var reserved: MutableList<CUint>,
 ) {
-    public open fun clone(): NtoChannelConfig = NtoChannelConfig(event, numPulses, rearmThreshold, options, reserved)
+    public open fun clone(): NtoChannelConfig = NtoChannelConfig(event, numPulses, rearmThreshold, options, reserved.toMutableList())
 
-    override fun toString(): String = "NtoChannelConfig(event=$event, numPulses=$numPulses, rearmThreshold=$rearmThreshold, options=$options, reserved=$reserved)"
+    override fun toString(): String = "nto_channel_config { event: $event, num_pulses: $numPulses, rearm_threshold: $rearmThreshold, options: $options, reserved: $reserved }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<NtoChannelConfig> =
@@ -485,18 +489,18 @@ public open class NtoChannelConfig(
                 { addr ->
                     NtoChannelConfig(
                         (Sigevent.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("event")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("numPulses")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rearmThreshold")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("options")),
-                        (PrimitiveArrayLayouts.uIntArray(3)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("reserved")),
+                        (PrimitiveLayouts.C_UINT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("numPulses")),
+                        (PrimitiveLayouts.C_UINT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rearmThreshold")),
+                        (PrimitiveLayouts.C_UINT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("options")),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_UINT, 3)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("reserved")).toMutableList(),
                     )
                 },
                 { addr, value ->
                     (Sigevent.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("event"), value.event)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("numPulses"), value.numPulses)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rearmThreshold"), value.rearmThreshold)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("options"), value.options)
-                    (PrimitiveArrayLayouts.uIntArray(3)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("reserved"), value.reserved)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("numPulses"), value.numPulses)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("rearmThreshold"), value.rearmThreshold)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("options"), value.options)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_UINT, 3)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("reserved"), value.reserved)
                 },
             )
 
@@ -556,7 +560,7 @@ public open class CAnonymousStructEv(
 ) {
     public open fun clone(): CAnonymousStructEv = CAnonymousStructEv(event, coid)
 
-    override fun toString(): String = "CAnonymousStructEv(event=$event, coid=$coid)"
+    override fun toString(): String = "__c_anonymous_struct_ev { event: $event, coid: $coid }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<CAnonymousStructEv> =
@@ -573,12 +577,12 @@ public open class CAnonymousStructEv(
                 { addr ->
                     CAnonymousStructEv(
                         (Sigevent.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("event")),
-                        (PrimitiveLayouts.I32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("coid")),
+                        (PrimitiveLayouts.C_INT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("coid")),
                     )
                 },
                 { addr, value ->
                     (Sigevent.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("event"), value.event)
-                    (PrimitiveLayouts.I32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("coid"), value.coid)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("coid"), value.coid)
                 },
             )
 
@@ -592,7 +596,7 @@ public open class ChannelConnectAttr(
 ) {
     public open fun clone(): ChannelConnectAttr = ChannelConnectAttr(ev)
 
-    override fun toString(): String = "ChannelConnectAttr(ev=$ev)"
+    override fun toString(): String = "_channel_connect_attr { ev: $ev }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<ChannelConnectAttr> =
@@ -629,7 +633,7 @@ public open class SighandlerInfo internal constructor(
 
     public open fun clone(): SighandlerInfo = SighandlerInfo(siginfo, handler, context)
 
-    override fun toString(): String = "SighandlerInfo(siginfo=$siginfo, handler=$handler, context=$context)"
+    override fun toString(): String = "_sighandler_info { siginfo: $siginfo, handler: ${handler?.let { "Some($it)" } ?: "None"}, context: $context }"
 
     public companion object {
         public operator fun invoke(
@@ -651,7 +655,7 @@ public open class CAnonymousStructTime(
 ) {
     public open fun clone(): CAnonymousStructTime = CAnonymousStructTime(length, scale)
 
-    override fun toString(): String = "CAnonymousStructTime(length=$length, scale=$scale)"
+    override fun toString(): String = "__c_anonymous_struct_time { length: $length, scale: $scale }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<CAnonymousStructTime> =
@@ -667,13 +671,13 @@ public open class CAnonymousStructTime(
                 ),
                 { addr ->
                     CAnonymousStructTime(
-                        (PrimitiveLayouts.U32).readNative(addr),
-                        (PrimitiveLayouts.U32).readNative(addr + 4L),
+                        (PrimitiveLayouts.C_UINT).readNative(addr),
+                        (PrimitiveLayouts.C_UINT).readNative(addr + 4L),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.U32).writeNative(addr, value.length)
-                    (PrimitiveLayouts.U32).writeNative(addr + 4L, value.scale)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr, value.length)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr + 4L, value.scale)
                 },
             )
 
@@ -700,7 +704,7 @@ public open class IdleHook internal constructor(
 
     public open fun clone(): IdleHook = IdleHook(hookSize, cmd, mode, latency, nextFire, currTime, todAdjust, resp, time, trigger, intrs, blockStackSize)
 
-    override fun toString(): String = "IdleHook(hookSize=$hookSize, cmd=$cmd, mode=$mode, latency=$latency, nextFire=$nextFire, currTime=$currTime, todAdjust=$todAdjust, resp=$resp, time=$time, trigger=$trigger, intrs=$intrs, blockStackSize=$blockStackSize)"
+    override fun toString(): String = "_idle_hook { hook_size: $hookSize, cmd: $cmd, mode: $mode, latency: $latency, next_fire: $nextFire, curr_time: $currTime, tod_adjust: $todAdjust, resp: $resp, time: $time, trigger: $trigger, intrs: $intrs, block_stack_size: $blockStackSize }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<IdleHook> =
@@ -726,33 +730,33 @@ public open class IdleHook internal constructor(
                 ),
                 { addr ->
                     IdleHook(
-                        (PrimitiveLayouts.U32).readNative(addr),
-                        (PrimitiveLayouts.U32).readNative(addr + 4L),
-                        (PrimitiveLayouts.U32).readNative(addr + 8L),
-                        (PrimitiveLayouts.U32).readNative(addr + 12L),
+                        (PrimitiveLayouts.C_UINT).readNative(addr),
+                        (PrimitiveLayouts.C_UINT).readNative(addr + 4L),
+                        (PrimitiveLayouts.C_UINT).readNative(addr + 8L),
+                        (PrimitiveLayouts.C_UINT).readNative(addr + 12L),
                         (PrimitiveLayouts.U64).readNative(addr + 16L),
                         (PrimitiveLayouts.U64).readNative(addr + 24L),
                         (PrimitiveLayouts.U64).readNative(addr + 32L),
-                        (PrimitiveLayouts.U32).readNative(addr + 40L),
+                        (PrimitiveLayouts.C_UINT).readNative(addr + 40L),
                         (CAnonymousStructTime.typeLayout()).readNative(addr + 44L),
                         (Sigevent.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("trigger")),
                         (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("intrs")),
-                        (PrimitiveLayouts.U32).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("blockStackSize")),
+                        (PrimitiveLayouts.C_UINT).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("blockStackSize")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.U32).writeNative(addr, value.hookSize)
-                    (PrimitiveLayouts.U32).writeNative(addr + 4L, value.cmd)
-                    (PrimitiveLayouts.U32).writeNative(addr + 8L, value.mode)
-                    (PrimitiveLayouts.U32).writeNative(addr + 12L, value.latency)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr, value.hookSize)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr + 4L, value.cmd)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr + 8L, value.mode)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr + 12L, value.latency)
                     (PrimitiveLayouts.U64).writeNative(addr + 16L, value.nextFire)
                     (PrimitiveLayouts.U64).writeNative(addr + 24L, value.currTime)
                     (PrimitiveLayouts.U64).writeNative(addr + 32L, value.todAdjust)
-                    (PrimitiveLayouts.U32).writeNative(addr + 40L, value.resp)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr + 40L, value.resp)
                     (CAnonymousStructTime.typeLayout()).writeNative(addr + 44L, value.time)
                     (Sigevent.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("trigger"), value.trigger)
                     (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("intrs"), value.intrs)
-                    (PrimitiveLayouts.U32).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("blockStackSize"), value.blockStackSize)
+                    (PrimitiveLayouts.C_UINT).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("blockStackSize"), value.blockStackSize)
                 },
             )
 
@@ -795,7 +799,7 @@ public open class Clockadjust(
 ) {
     public open fun clone(): Clockadjust = Clockadjust(tickCount, tickNsecInc)
 
-    override fun toString(): String = "Clockadjust(tickCount=$tickCount, tickNsecInc=$tickNsecInc)"
+    override fun toString(): String = "_clockadjust { tick_count: $tickCount, tick_nsec_inc: $tickNsecInc }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Clockadjust> =
@@ -848,9 +852,9 @@ public open class QtimeEntry(
     public var timerProgTime: UInt,
     public var spare: UIntArray,
 ) {
-    public open fun clone(): QtimeEntry = QtimeEntry(cyclesPerSec, nsecTodAdjust, nsec, nsecInc, bootTime, adjust, timerRate, timerScale, timerLoad, intr, epoch, flags, rrIntervalMul, timerLoadHi, nsecStable, timerLoadMax, timerProgTime, spare)
+    public open fun clone(): QtimeEntry = QtimeEntry(cyclesPerSec, nsecTodAdjust, nsec, nsecInc, bootTime, adjust, timerRate, timerScale, timerLoad, intr, epoch, flags, rrIntervalMul, timerLoadHi, nsecStable, timerLoadMax, timerProgTime, spare.copyOf())
 
-    override fun toString(): String = "QtimeEntry(cyclesPerSec=$cyclesPerSec, nsecTodAdjust=$nsecTodAdjust, nsec=$nsec, nsecInc=$nsecInc, bootTime=$bootTime, adjust=$adjust, timerRate=$timerRate, timerScale=$timerScale, timerLoad=$timerLoad, intr=$intr, epoch=$epoch, flags=$flags, rrIntervalMul=$rrIntervalMul, timerLoadHi=$timerLoadHi, nsecStable=$nsecStable, timerLoadMax=$timerLoadMax, timerProgTime=$timerProgTime, spare=$spare)"
+    override fun toString(): String = "qtime_entry { cycles_per_sec: $cyclesPerSec, nsec_tod_adjust: $nsecTodAdjust, nsec: $nsec, nsec_inc: $nsecInc, boot_time: $bootTime, adjust: $adjust, timer_rate: $timerRate, timer_scale: $timerScale, timer_load: $timerLoad, intr: $intr, epoch: $epoch, flags: $flags, rr_interval_mul: $rrIntervalMul, timer_load_hi: $timerLoadHi, nsec_stable: $nsecStable, timer_load_max: $timerLoadMax, timer_prog_time: $timerProgTime, spare: ${spare.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<QtimeEntry> =
@@ -933,11 +937,11 @@ public open class SchedInfo(
     public var priorityMax: CInt,
     public var interval: ULong,
     public var priorityPriv: CInt,
-    public var reserved: IntArray,
+    public var reserved: MutableList<CInt>,
 ) {
-    public open fun clone(): SchedInfo = SchedInfo(priorityMin, priorityMax, interval, priorityPriv, reserved)
+    public open fun clone(): SchedInfo = SchedInfo(priorityMin, priorityMax, interval, priorityPriv, reserved.toMutableList())
 
-    override fun toString(): String = "SchedInfo(priorityMin=$priorityMin, priorityMax=$priorityMax, interval=$interval, priorityPriv=$priorityPriv, reserved=$reserved)"
+    override fun toString(): String = "_sched_info { priority_min: $priorityMin, priority_max: $priorityMax, interval: $interval, priority_priv: $priorityPriv, reserved: $reserved }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SchedInfo> =
@@ -956,19 +960,19 @@ public open class SchedInfo(
                 ),
                 { addr ->
                     SchedInfo(
-                        (PrimitiveLayouts.I32).readNative(addr),
-                        (PrimitiveLayouts.I32).readNative(addr + 4L),
+                        (PrimitiveLayouts.C_INT).readNative(addr),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 4L),
                         (PrimitiveLayouts.U64).readNative(addr + 8L),
-                        (PrimitiveLayouts.I32).readNative(addr + 16L),
-                        (PrimitiveArrayLayouts.intArray(11)).readNative(addr + 20L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 16L),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_INT, 11)).readNative(addr + 20L).toMutableList(),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.I32).writeNative(addr, value.priorityMin)
-                    (PrimitiveLayouts.I32).writeNative(addr + 4L, value.priorityMax)
+                    (PrimitiveLayouts.C_INT).writeNative(addr, value.priorityMin)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 4L, value.priorityMax)
                     (PrimitiveLayouts.U64).writeNative(addr + 8L, value.interval)
-                    (PrimitiveLayouts.I32).writeNative(addr + 16L, value.priorityPriv)
-                    (PrimitiveArrayLayouts.intArray(11)).writeNative(addr + 20L, value.reserved)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 16L, value.priorityPriv)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_INT, 11)).writeNative(addr + 20L, value.reserved)
                 },
             )
 
@@ -988,7 +992,7 @@ public open class TimerInfo(
 ) {
     public open fun clone(): TimerInfo = TimerInfo(itime, otime, flags, tid, notify, clockid, overruns, event)
 
-    override fun toString(): String = "TimerInfo(itime=$itime, otime=$otime, flags=$flags, tid=$tid, notify=$notify, clockid=$clockid, overruns=$overruns, event=$event)"
+    override fun toString(): String = "_timer_info { itime: $itime, otime: $otime, flags: $flags, tid: $tid, notify: $notify, clockid: $clockid, overruns: $overruns, event: $event }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<TimerInfo> =
@@ -1015,7 +1019,7 @@ public open class TimerInfo(
                         (PrimitiveLayouts.U32).readNative(addr + 32L),
                         (PrimitiveLayouts.I32).readNative(addr + 36L),
                         (PrimitiveLayouts.I32).readNative(addr + 40L),
-                        (PrimitiveLayouts.I32).readNative(addr + 44L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 44L),
                         (PrimitiveLayouts.U32).readNative(addr + 48L),
                         (Sigevent.typeLayout()).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("event")),
                     )
@@ -1026,7 +1030,7 @@ public open class TimerInfo(
                     (PrimitiveLayouts.U32).writeNative(addr + 32L, value.flags)
                     (PrimitiveLayouts.I32).writeNative(addr + 36L, value.tid)
                     (PrimitiveLayouts.I32).writeNative(addr + 40L, value.notify)
-                    (PrimitiveLayouts.I32).writeNative(addr + 44L, value.clockid)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 44L, value.clockid)
                     (PrimitiveLayouts.U32).writeNative(addr + 48L, value.overruns)
                     (Sigevent.typeLayout()).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("event"), value.event)
                 },
@@ -1042,7 +1046,7 @@ public open class Clockperiod(
 ) {
     public open fun clone(): Clockperiod = Clockperiod(nsec, fract)
 
-    override fun toString(): String = "Clockperiod(nsec=$nsec, fract=$fract)"
+    override fun toString(): String = "_clockperiod { nsec: $nsec, fract: $fract }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Clockperiod> =
@@ -1101,9 +1105,9 @@ public open class SyspageEntry(
     public var newIntrinfo: SyspageArrayInfo,
     public var newMdriver: SyspageArrayInfo,
 ) {
-    public open fun clone(): SyspageEntry = SyspageEntry(size, totalSize, type, numCpu, systemPrivate, oldAsinfo, mangleNameToCauseCompilationErrsMeminfo, hwinfo, oldCpuinfo, oldCacheattr, qtime, callout, callin, typedStrings, strings, oldIntrinfo, smp, pminfo, oldMdriver, spare0, reserved, newAsinfo, newCpuinfo, newCacheattr, newIntrinfo, newMdriver)
+    public open fun clone(): SyspageEntry = SyspageEntry(size, totalSize, type, numCpu, systemPrivate, oldAsinfo, mangleNameToCauseCompilationErrsMeminfo, hwinfo, oldCpuinfo, oldCacheattr, qtime, callout, callin, typedStrings, strings, oldIntrinfo, smp, pminfo, oldMdriver, spare0.copyOf(), reserved.copyOf(), newAsinfo, newCpuinfo, newCacheattr, newIntrinfo, newMdriver)
 
-    override fun toString(): String = "SyspageEntry(size=$size, totalSize=$totalSize, type=$type, numCpu=$numCpu, systemPrivate=$systemPrivate, oldAsinfo=$oldAsinfo, mangleNameToCauseCompilationErrsMeminfo=$mangleNameToCauseCompilationErrsMeminfo, hwinfo=$hwinfo, oldCpuinfo=$oldCpuinfo, oldCacheattr=$oldCacheattr, qtime=$qtime, callout=$callout, callin=$callin, typedStrings=$typedStrings, strings=$strings, oldIntrinfo=$oldIntrinfo, smp=$smp, pminfo=$pminfo, oldMdriver=$oldMdriver, spare0=$spare0, reserved=$reserved, newAsinfo=$newAsinfo, newCpuinfo=$newCpuinfo, newCacheattr=$newCacheattr, newIntrinfo=$newIntrinfo, newMdriver=$newMdriver)"
+    override fun toString(): String = "syspage_entry { size: $size, total_size: $totalSize, type_: $type, num_cpu: $numCpu, system_private: $systemPrivate, old_asinfo: $oldAsinfo, __mangle_name_to_cause_compilation_errs_meminfo: $mangleNameToCauseCompilationErrsMeminfo, hwinfo: $hwinfo, old_cpuinfo: $oldCpuinfo, old_cacheattr: $oldCacheattr, qtime: $qtime, callout: $callout, callin: $callin, typed_strings: $typedStrings, strings: $strings, old_intrinfo: $oldIntrinfo, smp: $smp, pminfo: $pminfo, old_mdriver: $oldMdriver, spare0: ${spare0.asList()}, __reserved: ${reserved.asList()}, new_asinfo: $newAsinfo, new_cpuinfo: $newCpuinfo, new_cacheattr: $newCacheattr, new_intrinfo: $newIntrinfo, new_mdriver: $newMdriver }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<SyspageEntry> =
@@ -1216,71 +1220,71 @@ public val SYSMGR_COID: UInt = NTO_SIDE_CHANNEL
 
 public val SYSMGR_HANDLE: UInt = 0u
 
-public val STATE_DEAD: CInt = 0x00
+public val STATE_DEAD: CInt = 0x00.toCInt()
 
-public val STATE_RUNNING: CInt = 0x01
+public val STATE_RUNNING: CInt = 0x01.toCInt()
 
-public val STATE_READY: CInt = 0x02
+public val STATE_READY: CInt = 0x02.toCInt()
 
-public val STATE_STOPPED: CInt = 0x03
+public val STATE_STOPPED: CInt = 0x03.toCInt()
 
-public val STATE_SEND: CInt = 0x04
+public val STATE_SEND: CInt = 0x04.toCInt()
 
-public val STATE_RECEIVE: CInt = 0x05
+public val STATE_RECEIVE: CInt = 0x05.toCInt()
 
-public val STATE_REPLY: CInt = 0x06
+public val STATE_REPLY: CInt = 0x06.toCInt()
 
-public val STATE_STACK: CInt = 0x07
+public val STATE_STACK: CInt = 0x07.toCInt()
 
-public val STATE_WAITTHREAD: CInt = 0x08
+public val STATE_WAITTHREAD: CInt = 0x08.toCInt()
 
-public val STATE_WAITPAGE: CInt = 0x09
+public val STATE_WAITPAGE: CInt = 0x09.toCInt()
 
-public val STATE_SIGSUSPEND: CInt = 0x0a
+public val STATE_SIGSUSPEND: CInt = 0x0a.toCInt()
 
-public val STATE_SIGWAITINFO: CInt = 0x0b
+public val STATE_SIGWAITINFO: CInt = 0x0b.toCInt()
 
-public val STATE_NANOSLEEP: CInt = 0x0c
+public val STATE_NANOSLEEP: CInt = 0x0c.toCInt()
 
-public val STATE_MUTEX: CInt = 0x0d
+public val STATE_MUTEX: CInt = 0x0d.toCInt()
 
-public val STATE_CONDVAR: CInt = 0x0e
+public val STATE_CONDVAR: CInt = 0x0e.toCInt()
 
-public val STATE_JOIN: CInt = 0x0f
+public val STATE_JOIN: CInt = 0x0f.toCInt()
 
-public val STATE_INTR: CInt = 0x10
+public val STATE_INTR: CInt = 0x10.toCInt()
 
-public val STATE_SEM: CInt = 0x11
+public val STATE_SEM: CInt = 0x11.toCInt()
 
-public val STATE_WAITCTX: CInt = 0x12
+public val STATE_WAITCTX: CInt = 0x12.toCInt()
 
-public val STATE_NET_SEND: CInt = 0x13
+public val STATE_NET_SEND: CInt = 0x13.toCInt()
 
-public val STATE_NET_REPLY: CInt = 0x14
+public val STATE_NET_REPLY: CInt = 0x14.toCInt()
 
-public val STATE_MAX: CInt = 0x18
+public val STATE_MAX: CInt = 0x18.toCInt()
 
-public val NTO_TIMEOUT_RECEIVE: Int = 1 shl STATE_RECEIVE
+public val NTO_TIMEOUT_RECEIVE: Int = 1 shl STATE_RECEIVE.toInt()
 
-public val NTO_TIMEOUT_SEND: Int = 1 shl STATE_SEND
+public val NTO_TIMEOUT_SEND: Int = 1 shl STATE_SEND.toInt()
 
-public val NTO_TIMEOUT_REPLY: Int = 1 shl STATE_REPLY
+public val NTO_TIMEOUT_REPLY: Int = 1 shl STATE_REPLY.toInt()
 
-public val NTO_TIMEOUT_SIGSUSPEND: Int = 1 shl STATE_SIGSUSPEND
+public val NTO_TIMEOUT_SIGSUSPEND: Int = 1 shl STATE_SIGSUSPEND.toInt()
 
-public val NTO_TIMEOUT_SIGWAITINFO: Int = 1 shl STATE_SIGWAITINFO
+public val NTO_TIMEOUT_SIGWAITINFO: Int = 1 shl STATE_SIGWAITINFO.toInt()
 
-public val NTO_TIMEOUT_NANOSLEEP: Int = 1 shl STATE_NANOSLEEP
+public val NTO_TIMEOUT_NANOSLEEP: Int = 1 shl STATE_NANOSLEEP.toInt()
 
-public val NTO_TIMEOUT_MUTEX: Int = 1 shl STATE_MUTEX
+public val NTO_TIMEOUT_MUTEX: Int = 1 shl STATE_MUTEX.toInt()
 
-public val NTO_TIMEOUT_CONDVAR: Int = 1 shl STATE_CONDVAR
+public val NTO_TIMEOUT_CONDVAR: Int = 1 shl STATE_CONDVAR.toInt()
 
-public val NTO_TIMEOUT_JOIN: Int = 1 shl STATE_JOIN
+public val NTO_TIMEOUT_JOIN: Int = 1 shl STATE_JOIN.toInt()
 
-public val NTO_TIMEOUT_INTR: Int = 1 shl STATE_INTR
+public val NTO_TIMEOUT_INTR: Int = 1 shl STATE_INTR.toInt()
 
-public val NTO_TIMEOUT_SEM: Int = 1 shl STATE_SEM
+public val NTO_TIMEOUT_SEM: Int = 1 shl STATE_SEM.toInt()
 
 public val NTO_MI_ENDIAN_BIG: UInt = 1u
 
@@ -1574,11 +1578,11 @@ public val NTO_CONNECTION_SCOID: UInt = 65536u
 
 public val NTO_GLOBAL_CHANNEL: UInt = 1073741824u
 
-public val NTO_TIMEOUT_MASK: UInt = (1u shl STATE_MAX) - 1u
+public val NTO_TIMEOUT_MASK: UInt = (1u shl STATE_MAX.toInt()) - 1u
 
-public val NTO_TIMEOUT_ACTIVE: UInt = 1u shl STATE_MAX
+public val NTO_TIMEOUT_ACTIVE: UInt = 1u shl STATE_MAX.toInt()
 
-public val NTO_TIMEOUT_IMMEDIATE: UInt = 1u shl (STATE_MAX + 1)
+public val NTO_TIMEOUT_IMMEDIATE: UInt = 1u shl (STATE_MAX + 1.toCInt()).toInt()
 
 public val NTO_IC_LATENCY: UInt = 0u
 
@@ -1678,7 +1682,7 @@ public expect fun channelCreateR(flags: CUint): CInt
 
 public expect fun channelCreatePulsePool(flags: CUint, config: ConstPtr): CInt
 
-public expect fun channelCreateExt(flags: CUint, mode: ModeT, bufsize: ULong, maxnumbuf: CUint, ev: ConstPtr, cred: MutPtr): CInt
+public expect fun channelCreateExt(flags: CUint, mode: ModeT, bufsize: Usize, maxnumbuf: CUint, ev: ConstPtr, cred: MutPtr): CInt
 
 public expect fun channelDestroy(chid: CInt): CInt
 
@@ -1727,81 +1731,81 @@ public expect fun connectFlagsR(pid: PidT, coid: CInt, mask: CUint, bits: CUint)
 
 public expect fun channelConnectAttr(id: CUint, oldAttr: MutPtr, newAttr: MutPtr, flags: CUint): CInt
 
-public expect fun msgSend(coid: CInt, smsg: ConstPtr, sbytes: ULong, rmsg: MutPtr, rbytes: ULong): CLong
+public expect fun msgSend(coid: CInt, smsg: ConstPtr, sbytes: Usize, rmsg: MutPtr, rbytes: Usize): CLong
 
-public expect fun msgSendR(coid: CInt, smsg: ConstPtr, sbytes: ULong, rmsg: MutPtr, rbytes: ULong): CLong
+public expect fun msgSendR(coid: CInt, smsg: ConstPtr, sbytes: Usize, rmsg: MutPtr, rbytes: Usize): CLong
 
-public expect fun msgSendnc(coid: CInt, smsg: ConstPtr, sbytes: ULong, rmsg: MutPtr, rbytes: ULong): CLong
+public expect fun msgSendnc(coid: CInt, smsg: ConstPtr, sbytes: Usize, rmsg: MutPtr, rbytes: Usize): CLong
 
-public expect fun msgSendncR(coid: CInt, smsg: ConstPtr, sbytes: ULong, rmsg: MutPtr, rbytes: ULong): CLong
+public expect fun msgSendncR(coid: CInt, smsg: ConstPtr, sbytes: Usize, rmsg: MutPtr, rbytes: Usize): CLong
 
-public expect fun msgSendsv(coid: CInt, smsg: ConstPtr, sbytes: ULong, riov: ConstPtr, rparts: ULong): CLong
+public expect fun msgSendsv(coid: CInt, smsg: ConstPtr, sbytes: Usize, riov: ConstPtr, rparts: Usize): CLong
 
-public expect fun msgSendsvR(coid: CInt, smsg: ConstPtr, sbytes: ULong, riov: ConstPtr, rparts: ULong): CLong
+public expect fun msgSendsvR(coid: CInt, smsg: ConstPtr, sbytes: Usize, riov: ConstPtr, rparts: Usize): CLong
 
-public expect fun msgSendsvnc(coid: CInt, smsg: ConstPtr, sbytes: ULong, riov: ConstPtr, rparts: ULong): CLong
+public expect fun msgSendsvnc(coid: CInt, smsg: ConstPtr, sbytes: Usize, riov: ConstPtr, rparts: Usize): CLong
 
-public expect fun msgSendsvncR(coid: CInt, smsg: ConstPtr, sbytes: ULong, riov: ConstPtr, rparts: ULong): CLong
+public expect fun msgSendsvncR(coid: CInt, smsg: ConstPtr, sbytes: Usize, riov: ConstPtr, rparts: Usize): CLong
 
-public expect fun msgSendvs(coid: CInt, siov: ConstPtr, sparts: ULong, rmsg: MutPtr, rbytes: ULong): CLong
+public expect fun msgSendvs(coid: CInt, siov: ConstPtr, sparts: Usize, rmsg: MutPtr, rbytes: Usize): CLong
 
-public expect fun msgSendvsR(coid: CInt, siov: ConstPtr, sparts: ULong, rmsg: MutPtr, rbytes: ULong): CLong
+public expect fun msgSendvsR(coid: CInt, siov: ConstPtr, sparts: Usize, rmsg: MutPtr, rbytes: Usize): CLong
 
-public expect fun msgSendvsnc(coid: CInt, siov: ConstPtr, sparts: ULong, rmsg: MutPtr, rbytes: ULong): CLong
+public expect fun msgSendvsnc(coid: CInt, siov: ConstPtr, sparts: Usize, rmsg: MutPtr, rbytes: Usize): CLong
 
-public expect fun msgSendvsncR(coid: CInt, siov: ConstPtr, sparts: ULong, rmsg: MutPtr, rbytes: ULong): CLong
+public expect fun msgSendvsncR(coid: CInt, siov: ConstPtr, sparts: Usize, rmsg: MutPtr, rbytes: Usize): CLong
 
-public expect fun msgSendv(coid: CInt, siov: ConstPtr, sparts: ULong, riov: ConstPtr, rparts: ULong): CLong
+public expect fun msgSendv(coid: CInt, siov: ConstPtr, sparts: Usize, riov: ConstPtr, rparts: Usize): CLong
 
-public expect fun msgSendvR(coid: CInt, siov: ConstPtr, sparts: ULong, riov: ConstPtr, rparts: ULong): CLong
+public expect fun msgSendvR(coid: CInt, siov: ConstPtr, sparts: Usize, riov: ConstPtr, rparts: Usize): CLong
 
-public expect fun msgSendvnc(coid: CInt, siov: ConstPtr, sparts: ULong, riov: ConstPtr, rparts: ULong): CLong
+public expect fun msgSendvnc(coid: CInt, siov: ConstPtr, sparts: Usize, riov: ConstPtr, rparts: Usize): CLong
 
-public expect fun msgSendvncR(coid: CInt, siov: ConstPtr, sparts: ULong, riov: ConstPtr, rparts: ULong): CLong
+public expect fun msgSendvncR(coid: CInt, siov: ConstPtr, sparts: Usize, riov: ConstPtr, rparts: Usize): CLong
 
-public expect fun msgReceive(chid: CInt, msg: MutPtr, bytes: ULong, info: MutPtr): CInt
+public expect fun msgReceive(chid: CInt, msg: MutPtr, bytes: Usize, info: MutPtr): CInt
 
-public expect fun msgReceiveR(chid: CInt, msg: MutPtr, bytes: ULong, info: MutPtr): CInt
+public expect fun msgReceiveR(chid: CInt, msg: MutPtr, bytes: Usize, info: MutPtr): CInt
 
-public expect fun msgReceivev(chid: CInt, iov: ConstPtr, parts: ULong, info: MutPtr): CInt
+public expect fun msgReceivev(chid: CInt, iov: ConstPtr, parts: Usize, info: MutPtr): CInt
 
-public expect fun msgReceivevR(chid: CInt, iov: ConstPtr, parts: ULong, info: MutPtr): CInt
+public expect fun msgReceivevR(chid: CInt, iov: ConstPtr, parts: Usize, info: MutPtr): CInt
 
-public expect fun msgReceivePulse(chid: CInt, pulse: MutPtr, bytes: ULong, info: MutPtr): CInt
+public expect fun msgReceivePulse(chid: CInt, pulse: MutPtr, bytes: Usize, info: MutPtr): CInt
 
-public expect fun msgReceivePulseR(chid: CInt, pulse: MutPtr, bytes: ULong, info: MutPtr): CInt
+public expect fun msgReceivePulseR(chid: CInt, pulse: MutPtr, bytes: Usize, info: MutPtr): CInt
 
-public expect fun msgReceivePulsev(chid: CInt, iov: ConstPtr, parts: ULong, info: MutPtr): CInt
+public expect fun msgReceivePulsev(chid: CInt, iov: ConstPtr, parts: Usize, info: MutPtr): CInt
 
-public expect fun msgReceivePulsevR(chid: CInt, iov: ConstPtr, parts: ULong, info: MutPtr): CInt
+public expect fun msgReceivePulsevR(chid: CInt, iov: ConstPtr, parts: Usize, info: MutPtr): CInt
 
-public expect fun msgReply(rcvid: CInt, status: CLong, msg: ConstPtr, bytes: ULong): CInt
+public expect fun msgReply(rcvid: CInt, status: CLong, msg: ConstPtr, bytes: Usize): CInt
 
-public expect fun msgReplyR(rcvid: CInt, status: CLong, msg: ConstPtr, bytes: ULong): CInt
+public expect fun msgReplyR(rcvid: CInt, status: CLong, msg: ConstPtr, bytes: Usize): CInt
 
-public expect fun msgReplyv(rcvid: CInt, status: CLong, iov: ConstPtr, parts: ULong): CInt
+public expect fun msgReplyv(rcvid: CInt, status: CLong, iov: ConstPtr, parts: Usize): CInt
 
-public expect fun msgReplyvR(rcvid: CInt, status: CLong, iov: ConstPtr, parts: ULong): CInt
+public expect fun msgReplyvR(rcvid: CInt, status: CLong, iov: ConstPtr, parts: Usize): CInt
 
-public expect fun msgReadiov(rcvid: CInt, iov: ConstPtr, parts: ULong, offset: ULong, flags: CInt): Long
+public expect fun msgReadiov(rcvid: CInt, iov: ConstPtr, parts: Usize, offset: Usize, flags: CInt): Isize
 
-public expect fun msgReadiovR(rcvid: CInt, iov: ConstPtr, parts: ULong, offset: ULong, flags: CInt): Long
+public expect fun msgReadiovR(rcvid: CInt, iov: ConstPtr, parts: Usize, offset: Usize, flags: CInt): Isize
 
-public expect fun msgRead(rcvid: CInt, msg: MutPtr, bytes: ULong, offset: ULong): Long
+public expect fun msgRead(rcvid: CInt, msg: MutPtr, bytes: Usize, offset: Usize): Isize
 
-public expect fun msgReadR(rcvid: CInt, msg: MutPtr, bytes: ULong, offset: ULong): Long
+public expect fun msgReadR(rcvid: CInt, msg: MutPtr, bytes: Usize, offset: Usize): Isize
 
-public expect fun msgReadv(rcvid: CInt, iov: ConstPtr, parts: ULong, offset: ULong): Long
+public expect fun msgReadv(rcvid: CInt, iov: ConstPtr, parts: Usize, offset: Usize): Isize
 
-public expect fun msgReadvR(rcvid: CInt, iov: ConstPtr, parts: ULong, offset: ULong): Long
+public expect fun msgReadvR(rcvid: CInt, iov: ConstPtr, parts: Usize, offset: Usize): Isize
 
-public expect fun msgWrite(rcvid: CInt, msg: ConstPtr, bytes: ULong, offset: ULong): Long
+public expect fun msgWrite(rcvid: CInt, msg: ConstPtr, bytes: Usize, offset: Usize): Isize
 
-public expect fun msgWriteR(rcvid: CInt, msg: ConstPtr, bytes: ULong, offset: ULong): Long
+public expect fun msgWriteR(rcvid: CInt, msg: ConstPtr, bytes: Usize, offset: Usize): Isize
 
-public expect fun msgWritev(rcvid: CInt, iov: ConstPtr, parts: ULong, offset: ULong): Long
+public expect fun msgWritev(rcvid: CInt, iov: ConstPtr, parts: Usize, offset: Usize): Isize
 
-public expect fun msgWritevR(rcvid: CInt, iov: ConstPtr, parts: ULong, offset: ULong): Long
+public expect fun msgWritevR(rcvid: CInt, iov: ConstPtr, parts: Usize, offset: Usize): Isize
 
 public expect fun msgSendPulse(coid: CInt, priority: CInt, code: CInt, value: CInt): CInt
 
@@ -1843,11 +1847,11 @@ public expect fun msgCurrent(rcvid: CInt): CInt
 
 public expect fun msgCurrentR(rcvid: CInt): CInt
 
-public expect fun msgSendAsyncGbl(coid: CInt, smsg: ConstPtr, sbytes: ULong, msgPrio: CUint): CInt
+public expect fun msgSendAsyncGbl(coid: CInt, smsg: ConstPtr, sbytes: Usize, msgPrio: CUint): CInt
 
 public expect fun msgSendAsync(coid: CInt): CInt
 
-public expect fun msgReceiveAsyncGbl(chid: CInt, rmsg: MutPtr, rbytes: ULong, info: MutPtr, coid: CInt): CInt
+public expect fun msgReceiveAsyncGbl(chid: CInt, rmsg: MutPtr, rbytes: Usize, info: MutPtr, coid: CInt): CInt
 
 public expect fun msgReceiveAsync(chid: CInt, iov: ConstPtr, parts: CUint): CInt
 
@@ -1865,7 +1869,7 @@ public expect fun signalKillSigvalR(nd: UInt, pid: PidT, tid: CInt, signo: CInt,
 
 public expect fun signalReturn(info: MutPtr): CInt
 
-public expect fun signalFault(sigcode: CUint, regs: MutPtr, refaddr: ULong): CInt
+public expect fun signalFault(sigcode: CUint, regs: MutPtr, refaddr: Usize): CInt
 
 public expect fun signalAction(pid: PidT, sigstub: CFnPtr, signo: CInt, act: ConstPtr, oact: MutPtr): CInt
 
@@ -1965,9 +1969,9 @@ public expect fun schedYield(): CInt
 
 public expect fun schedYieldR(): CInt
 
-public expect fun schedCtl(cmd: CInt, data: MutPtr, length: ULong): CInt
+public expect fun schedCtl(cmd: CInt, data: MutPtr, length: Usize): CInt
 
-public expect fun schedCtlR(cmd: CInt, data: MutPtr, length: ULong): CInt
+public expect fun schedCtlR(cmd: CInt, data: MutPtr, length: Usize): CInt
 
 public expect fun schedJobCreate(job: MutPtr): CInt
 

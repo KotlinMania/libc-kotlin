@@ -124,7 +124,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_bioniclibc_sys_socket
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_new_bioniclibc_sys_socket_NewBioniclibcSysSocketJniBridge_libcNewBioniclibcSysSocketRecvfrom(JNIEnv* km_env, jclass km_clazz, jint arg0Socket, jlong buf, jlong len, jint flags, jlong addr, jlong addrlen) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int32_t, void*, void*);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, int32_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -144,7 +144,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_new_bioniclibc_sys_socke
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "recvfrom");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)arg0Socket, (void*)(uintptr_t)buf, (uint64_t)len, (int32_t)flags, (void*)(uintptr_t)addr, (void*)(uintptr_t)addrlen);
     } else {

@@ -55,7 +55,7 @@ static Napi::Value libcNewQurtSignalSignal_napi(const Napi::CallbackInfo& km_inf
     Napi::Env km_env = km_info.Env();
     int32_t sig = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     uint64_t handler = km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0;
-    typedef uint64_t (*km_fn_t)(int32_t, uint64_t);
+    typedef size_t (*km_fn_t)(int32_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -75,7 +75,7 @@ static Napi::Value libcNewQurtSignalSignal_napi(const Napi::CallbackInfo& km_inf
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "signal"));
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(sig, handler);
     } else {

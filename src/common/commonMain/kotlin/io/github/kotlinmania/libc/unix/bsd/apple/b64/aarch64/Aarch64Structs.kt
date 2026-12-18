@@ -1,21 +1,20 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
-
 package io.github.kotlinmania.libc.unix.bsd.apple.b64.aarch64
 
 import io.github.kotlinmania.libc.*
+import io.github.kotlinmania.libc.unix.UintptrT
 import io.github.kotlinmania.rustlang.core.mem.FieldSpec
-import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.ReprKind
 import io.github.kotlinmania.rustlang.core.mem.StructLayout
 import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
+import io.github.kotlinmania.rustlang.core.mem.fixedListTypeLayout
 
 public open class MallocZoneT(
-    public var private: ULongArray,
+    public var private: MutableList<UintptrT>,
 ) {
-    public open fun clone(): MallocZoneT = MallocZoneT(private)
+    public open fun clone(): MallocZoneT = MallocZoneT(private.toMutableList())
 
-    override fun toString(): String = "MallocZoneT(private=$private)"
+    override fun toString(): String = "malloc_zone_t { __private: $private }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<MallocZoneT> =
@@ -24,17 +23,17 @@ public open class MallocZoneT(
                     name = "MallocZoneT",
                     fields =
                         listOf(
-                            FieldSpec("private", 144L, 8L),
+                            FieldSpec("private", ((18).toLong() * (PrimitiveLayouts.USIZE).strideBytes), PrimitiveLayouts.USIZE.alignBytes),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     MallocZoneT(
-                        (PrimitiveArrayLayouts.uLongArray(18)).readNative(addr),
+                        (fixedListTypeLayout(PrimitiveLayouts.USIZE, 18)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("private")).toMutableList(),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveArrayLayouts.uLongArray(18)).writeNative(addr, value.private)
+                    (fixedListTypeLayout(PrimitiveLayouts.USIZE, 18)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("private"), value.private)
                 },
             )
 
@@ -47,7 +46,7 @@ public open class MaxAlignT(
 ) {
     public open fun clone(): MaxAlignT = MaxAlignT(priv)
 
-    override fun toString(): String = "MaxAlignT(priv=$priv)"
+    override fun toString(): String = "max_align_t { priv_: $priv }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<MaxAlignT> =

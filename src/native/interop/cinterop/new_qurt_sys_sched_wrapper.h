@@ -11,7 +11,7 @@ extern "C" {
 
 typedef struct km_c_SchedParam {
     void* unsupportedBranch;
-    int32_t schedPriority;
+    int schedPriority;
 } km_c_SchedParam_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_SchedParam_t) == 16, "km_c_SchedParam_t size mismatch");

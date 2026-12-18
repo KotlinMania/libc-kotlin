@@ -44,7 +44,7 @@ int32_t libcUnixNewlibEspidfPthreadCreate(void* native, void* attr, void* f, voi
 }
 
 int64_t libcUnixNewlibEspidfGetrandom(void* buf, uint64_t buflen, uint32_t flags) {
-    typedef int64_t (*km_fn_t)(void*, uint64_t, uint32_t);
+    typedef ptrdiff_t (*km_fn_t)(void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -72,7 +72,7 @@ int64_t libcUnixNewlibEspidfGetrandom(void* buf, uint64_t buflen, uint32_t flags
 }
 
 void libcUnixNewlibEspidfGethostname(char* name, int64_t namelen) {
-    typedef void (*km_fn_t)(char*, int64_t);
+    typedef void (*km_fn_t)(char*, ptrdiff_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -100,7 +100,7 @@ void libcUnixNewlibEspidfGethostname(char* name, int64_t namelen) {
 }
 
 int64_t libcUnixNewlibEspidfSendmsg(int32_t s, void* msg, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -128,7 +128,7 @@ int64_t libcUnixNewlibEspidfSendmsg(int32_t s, void* msg, int32_t flags) {
 }
 
 int64_t libcUnixNewlibEspidfRecvmsg(int32_t s, void* msg, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

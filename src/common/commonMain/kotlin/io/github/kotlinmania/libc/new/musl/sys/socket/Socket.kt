@@ -5,6 +5,7 @@ import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.unix.linuxlike.android.b64.SocklenT
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.mem.FieldSpec
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.ReprKind
@@ -38,7 +39,7 @@ public open class Msghdr internal constructor(
 
     public open fun clone(): Msghdr = Msghdr(msgName, msgNamelen, msgIov, msgIovlen, pad1, msgControl, msgControllen, pad2, msgFlags)
 
-    override fun toString(): String = "Msghdr(msgName=$msgName, msgNamelen=$msgNamelen, msgIov=$msgIov, msgIovlen=$msgIovlen, pad1=$pad1, msgControl=$msgControl, msgControllen=$msgControllen, pad2=$pad2, msgFlags=$msgFlags)"
+    override fun toString(): String = "msghdr { msg_name: $msgName, msg_namelen: $msgNamelen, msg_iov: $msgIov, msg_iovlen: $msgIovlen, __pad1: $pad1, msg_control: $msgControl, msg_controllen: $msgControllen, __pad2: $pad2, msg_flags: $msgFlags }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Msghdr> =
@@ -64,24 +65,24 @@ public open class Msghdr internal constructor(
                         (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr),
                         (PrimitiveLayouts.U32).readNative(addr + 8L),
                         (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 16L),
-                        (PrimitiveLayouts.I32).readNative(addr + 24L),
-                        (PrimitiveLayouts.I32).readNative(addr + 28L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 24L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 28L),
                         (PrimitiveLayouts.mutPtrLayout(64)).readNative(addr + 32L),
                         (PrimitiveLayouts.U32).readNative(addr + 40L),
-                        (PrimitiveLayouts.I32).readNative(addr + 44L),
-                        (PrimitiveLayouts.I32).readNative(addr + 48L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 44L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 48L),
                     )
                 },
                 { addr, value ->
                     (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr, value.msgName)
                     (PrimitiveLayouts.U32).writeNative(addr + 8L, value.msgNamelen)
                     (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 16L, value.msgIov)
-                    (PrimitiveLayouts.I32).writeNative(addr + 24L, value.msgIovlen)
-                    (PrimitiveLayouts.I32).writeNative(addr + 28L, value.pad1)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 24L, value.msgIovlen)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 28L, value.pad1)
                     (PrimitiveLayouts.mutPtrLayout(64)).writeNative(addr + 32L, value.msgControl)
                     (PrimitiveLayouts.U32).writeNative(addr + 40L, value.msgControllen)
-                    (PrimitiveLayouts.I32).writeNative(addr + 44L, value.pad2)
-                    (PrimitiveLayouts.I32).writeNative(addr + 48L, value.msgFlags)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 44L, value.pad2)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 48L, value.msgFlags)
                 },
             )
 
@@ -120,7 +121,7 @@ public open class Cmsghdr(
 ) {
     public open fun clone(): Cmsghdr = Cmsghdr(cmsgLen, pad1, cmsgLevel, cmsgType)
 
-    override fun toString(): String = "Cmsghdr(cmsgLen=$cmsgLen, pad1=$pad1, cmsgLevel=$cmsgLevel, cmsgType=$cmsgType)"
+    override fun toString(): String = "cmsghdr { cmsg_len: $cmsgLen, __pad1: $pad1, cmsg_level: $cmsgLevel, cmsg_type: $cmsgType }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Cmsghdr> =
@@ -139,16 +140,16 @@ public open class Cmsghdr(
                 { addr ->
                     Cmsghdr(
                         (PrimitiveLayouts.U32).readNative(addr),
-                        (PrimitiveLayouts.I32).readNative(addr + 4L),
-                        (PrimitiveLayouts.I32).readNative(addr + 8L),
-                        (PrimitiveLayouts.I32).readNative(addr + 12L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 4L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 8L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 12L),
                     )
                 },
                 { addr, value ->
                     (PrimitiveLayouts.U32).writeNative(addr, value.cmsgLen)
-                    (PrimitiveLayouts.I32).writeNative(addr + 4L, value.pad1)
-                    (PrimitiveLayouts.I32).writeNative(addr + 8L, value.cmsgLevel)
-                    (PrimitiveLayouts.I32).writeNative(addr + 12L, value.cmsgType)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 4L, value.pad1)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 8L, value.cmsgLevel)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 12L, value.cmsgType)
                 },
             )
 
@@ -160,6 +161,6 @@ public expect fun sendmmsg(sockfd: CInt, msgvec: MutPtr, vlen: CUint, flags: CUi
 
 public expect fun recvmmsg(sockfd: CInt, msgvec: MutPtr, vlen: CUint, flags: CUint, timeout: MutPtr): CInt
 
-public val SOCK_STREAM: CInt = 1
+public val SOCK_STREAM: CInt = 1.toCInt()
 
-public val SOCK_DGRAM: CInt = 2
+public val SOCK_DGRAM: CInt = 2.toCInt()

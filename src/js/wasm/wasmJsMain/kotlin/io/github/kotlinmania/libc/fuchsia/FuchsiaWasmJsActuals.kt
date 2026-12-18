@@ -13,13 +13,24 @@ import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
 import io.github.kotlinmania.libc.fuchsia.aarch64.WcharT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCDouble
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCFloat
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLonglong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlonglong
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
 import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
+import io.github.kotlinmania.rustlang.core.slice.set
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
-@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
+@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} try { var nested = req('@kotlinmania/libc-native-bindings/node-libc/index.js'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = nested; return nested; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
 private external fun loadFuchsiaNapiAddon(): JsAny?
 
 private val fuchsiaNapiAddon: JsAny? = loadFuchsiaNapiAddon()
@@ -1528,46 +1539,46 @@ private external fun wasmLibcFuchsiaPthreadCreate(addon: JsAny?, p0: String, p1:
 private external fun wasmLibcFuchsiaDlIteratePhdr(addon: JsAny?, p0: String, p1: String): Int
 
 public actual fun isalnum(c: CInt): CInt =
-    wasmLibcFuchsiaIsalnum(fuchsiaNapiAddon, c)
+    wasmLibcFuchsiaIsalnum(fuchsiaNapiAddon, c.toInt()).toCInt()
 
 public actual fun isalpha(c: CInt): CInt =
-    wasmLibcFuchsiaIsalpha(fuchsiaNapiAddon, c)
+    wasmLibcFuchsiaIsalpha(fuchsiaNapiAddon, c.toInt()).toCInt()
 
 public actual fun iscntrl(c: CInt): CInt =
-    wasmLibcFuchsiaIscntrl(fuchsiaNapiAddon, c)
+    wasmLibcFuchsiaIscntrl(fuchsiaNapiAddon, c.toInt()).toCInt()
 
 public actual fun isdigit(c: CInt): CInt =
-    wasmLibcFuchsiaIsdigit(fuchsiaNapiAddon, c)
+    wasmLibcFuchsiaIsdigit(fuchsiaNapiAddon, c.toInt()).toCInt()
 
 public actual fun isgraph(c: CInt): CInt =
-    wasmLibcFuchsiaIsgraph(fuchsiaNapiAddon, c)
+    wasmLibcFuchsiaIsgraph(fuchsiaNapiAddon, c.toInt()).toCInt()
 
 public actual fun islower(c: CInt): CInt =
-    wasmLibcFuchsiaIslower(fuchsiaNapiAddon, c)
+    wasmLibcFuchsiaIslower(fuchsiaNapiAddon, c.toInt()).toCInt()
 
 public actual fun isprint(c: CInt): CInt =
-    wasmLibcFuchsiaIsprint(fuchsiaNapiAddon, c)
+    wasmLibcFuchsiaIsprint(fuchsiaNapiAddon, c.toInt()).toCInt()
 
 public actual fun ispunct(c: CInt): CInt =
-    wasmLibcFuchsiaIspunct(fuchsiaNapiAddon, c)
+    wasmLibcFuchsiaIspunct(fuchsiaNapiAddon, c.toInt()).toCInt()
 
 public actual fun isspace(c: CInt): CInt =
-    wasmLibcFuchsiaIsspace(fuchsiaNapiAddon, c)
+    wasmLibcFuchsiaIsspace(fuchsiaNapiAddon, c.toInt()).toCInt()
 
 public actual fun isupper(c: CInt): CInt =
-    wasmLibcFuchsiaIsupper(fuchsiaNapiAddon, c)
+    wasmLibcFuchsiaIsupper(fuchsiaNapiAddon, c.toInt()).toCInt()
 
 public actual fun isxdigit(c: CInt): CInt =
-    wasmLibcFuchsiaIsxdigit(fuchsiaNapiAddon, c)
+    wasmLibcFuchsiaIsxdigit(fuchsiaNapiAddon, c.toInt()).toCInt()
 
 public actual fun isblank(c: CInt): CInt =
-    wasmLibcFuchsiaIsblank(fuchsiaNapiAddon, c)
+    wasmLibcFuchsiaIsblank(fuchsiaNapiAddon, c.toInt()).toCInt()
 
 public actual fun tolower(c: CInt): CInt =
-    wasmLibcFuchsiaTolower(fuchsiaNapiAddon, c)
+    wasmLibcFuchsiaTolower(fuchsiaNapiAddon, c.toInt()).toCInt()
 
 public actual fun toupper(c: CInt): CInt =
-    wasmLibcFuchsiaToupper(fuchsiaNapiAddon, c)
+    wasmLibcFuchsiaToupper(fuchsiaNapiAddon, c.toInt()).toCInt()
 
 public actual fun fopen(filename: ConstPtr, mode: ConstPtr): MutPtr =
     MutPtr(wasmLibcFuchsiaFopen(fuchsiaNapiAddon, filename.rawAddress.toString(), mode.rawAddress.toString()).toLong())
@@ -1576,112 +1587,112 @@ public actual fun freopen(filename: ConstPtr, mode: ConstPtr, file: MutPtr): Mut
     MutPtr(wasmLibcFuchsiaFreopen(fuchsiaNapiAddon, filename.rawAddress.toString(), mode.rawAddress.toString(), file.rawAddress.toString()).toLong())
 
 public actual fun fflush(file: MutPtr): CInt =
-    wasmLibcFuchsiaFflush(fuchsiaNapiAddon, file.rawAddress.toString())
+    wasmLibcFuchsiaFflush(fuchsiaNapiAddon, file.rawAddress.toString()).toCInt()
 
 public actual fun fclose(file: MutPtr): CInt =
-    wasmLibcFuchsiaFclose(fuchsiaNapiAddon, file.rawAddress.toString())
+    wasmLibcFuchsiaFclose(fuchsiaNapiAddon, file.rawAddress.toString()).toCInt()
 
 public actual fun remove(filename: ConstPtr): CInt =
-    wasmLibcFuchsiaRemove(fuchsiaNapiAddon, filename.rawAddress.toString())
+    wasmLibcFuchsiaRemove(fuchsiaNapiAddon, filename.rawAddress.toString()).toCInt()
 
 public actual fun rename(oldname: ConstPtr, newname: ConstPtr): CInt =
-    wasmLibcFuchsiaRename(fuchsiaNapiAddon, oldname.rawAddress.toString(), newname.rawAddress.toString())
+    wasmLibcFuchsiaRename(fuchsiaNapiAddon, oldname.rawAddress.toString(), newname.rawAddress.toString()).toCInt()
 
 public actual fun tmpfile(): MutPtr =
     MutPtr(wasmLibcFuchsiaTmpfile(fuchsiaNapiAddon).toLong())
 
 public actual fun setvbuf(stream: MutPtr, buffer: MutPtr, mode: CInt, size: SizeT): CInt =
-    wasmLibcFuchsiaSetvbuf(fuchsiaNapiAddon, stream.rawAddress.toString(), buffer.rawAddress.toString(), mode, size.toLong().toString())
+    wasmLibcFuchsiaSetvbuf(fuchsiaNapiAddon, stream.rawAddress.toString(), buffer.rawAddress.toString(), mode.toInt(), size.toLong().toString()).toCInt()
 
 public actual fun setbuf(stream: MutPtr, buf: MutPtr) {
     wasmLibcFuchsiaSetbuf(fuchsiaNapiAddon, stream.rawAddress.toString(), buf.rawAddress.toString())
 }
 
 public actual fun getchar(): CInt =
-    wasmLibcFuchsiaGetchar(fuchsiaNapiAddon)
+    wasmLibcFuchsiaGetchar(fuchsiaNapiAddon).toCInt()
 
 public actual fun putchar(c: CInt): CInt =
-    wasmLibcFuchsiaPutchar(fuchsiaNapiAddon, c)
+    wasmLibcFuchsiaPutchar(fuchsiaNapiAddon, c.toInt()).toCInt()
 
 public actual fun fgetc(stream: MutPtr): CInt =
-    wasmLibcFuchsiaFgetc(fuchsiaNapiAddon, stream.rawAddress.toString())
+    wasmLibcFuchsiaFgetc(fuchsiaNapiAddon, stream.rawAddress.toString()).toCInt()
 
 public actual fun fgets(buf: MutPtr, n: CInt, stream: MutPtr): MutPtr =
-    MutPtr(wasmLibcFuchsiaFgets(fuchsiaNapiAddon, buf.rawAddress.toString(), n, stream.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcFuchsiaFgets(fuchsiaNapiAddon, buf.rawAddress.toString(), n.toInt(), stream.rawAddress.toString()).toLong())
 
 public actual fun fputc(c: CInt, stream: MutPtr): CInt =
-    wasmLibcFuchsiaFputc(fuchsiaNapiAddon, c, stream.rawAddress.toString())
+    wasmLibcFuchsiaFputc(fuchsiaNapiAddon, c.toInt(), stream.rawAddress.toString()).toCInt()
 
 public actual fun fputs(s: ConstPtr, stream: MutPtr): CInt =
-    wasmLibcFuchsiaFputs(fuchsiaNapiAddon, s.rawAddress.toString(), stream.rawAddress.toString())
+    wasmLibcFuchsiaFputs(fuchsiaNapiAddon, s.rawAddress.toString(), stream.rawAddress.toString()).toCInt()
 
 public actual fun puts(s: ConstPtr): CInt =
-    wasmLibcFuchsiaPuts(fuchsiaNapiAddon, s.rawAddress.toString())
+    wasmLibcFuchsiaPuts(fuchsiaNapiAddon, s.rawAddress.toString()).toCInt()
 
 public actual fun ungetc(c: CInt, stream: MutPtr): CInt =
-    wasmLibcFuchsiaUngetc(fuchsiaNapiAddon, c, stream.rawAddress.toString())
+    wasmLibcFuchsiaUngetc(fuchsiaNapiAddon, c.toInt(), stream.rawAddress.toString()).toCInt()
 
 public actual fun fread(ptr: MutPtr, size: SizeT, nobj: SizeT, stream: MutPtr): SizeT =
-    wasmLibcFuchsiaFread(fuchsiaNapiAddon, ptr.rawAddress.toString(), size.toLong().toString(), nobj.toLong().toString(), stream.rawAddress.toString()).toULong()
+    wasmLibcFuchsiaFread(fuchsiaNapiAddon, ptr.rawAddress.toString(), size.toLong().toString(), nobj.toLong().toString(), stream.rawAddress.toString()).toULong().toUsize()
 
 public actual fun fwrite(ptr: ConstPtr, size: SizeT, nobj: SizeT, stream: MutPtr): SizeT =
-    wasmLibcFuchsiaFwrite(fuchsiaNapiAddon, ptr.rawAddress.toString(), size.toLong().toString(), nobj.toLong().toString(), stream.rawAddress.toString()).toULong()
+    wasmLibcFuchsiaFwrite(fuchsiaNapiAddon, ptr.rawAddress.toString(), size.toLong().toString(), nobj.toLong().toString(), stream.rawAddress.toString()).toULong().toUsize()
 
 public actual fun fseek(stream: MutPtr, offset: CLong, whence: CInt): CInt =
-    wasmLibcFuchsiaFseek(fuchsiaNapiAddon, stream.rawAddress.toString(), offset.toString(), whence)
+    wasmLibcFuchsiaFseek(fuchsiaNapiAddon, stream.rawAddress.toString(), offset.toLong().toString(), whence.toInt()).toCInt()
 
 public actual fun ftell(stream: MutPtr): CLong =
-    wasmLibcFuchsiaFtell(fuchsiaNapiAddon, stream.rawAddress.toString()).toLong()
+    wasmLibcFuchsiaFtell(fuchsiaNapiAddon, stream.rawAddress.toString()).toLong().toCLong()
 
 public actual fun rewind(stream: MutPtr) {
     wasmLibcFuchsiaRewind(fuchsiaNapiAddon, stream.rawAddress.toString())
 }
 
 public actual fun fgetpos(stream: MutPtr, ptr: MutPtr): CInt =
-    wasmLibcFuchsiaFgetpos(fuchsiaNapiAddon, stream.rawAddress.toString(), ptr.rawAddress.toString())
+    wasmLibcFuchsiaFgetpos(fuchsiaNapiAddon, stream.rawAddress.toString(), ptr.rawAddress.toString()).toCInt()
 
 public actual fun fsetpos(stream: MutPtr, ptr: ConstPtr): CInt =
-    wasmLibcFuchsiaFsetpos(fuchsiaNapiAddon, stream.rawAddress.toString(), ptr.rawAddress.toString())
+    wasmLibcFuchsiaFsetpos(fuchsiaNapiAddon, stream.rawAddress.toString(), ptr.rawAddress.toString()).toCInt()
 
 public actual fun feof(stream: MutPtr): CInt =
-    wasmLibcFuchsiaFeof(fuchsiaNapiAddon, stream.rawAddress.toString())
+    wasmLibcFuchsiaFeof(fuchsiaNapiAddon, stream.rawAddress.toString()).toCInt()
 
 public actual fun ferror(stream: MutPtr): CInt =
-    wasmLibcFuchsiaFerror(fuchsiaNapiAddon, stream.rawAddress.toString())
+    wasmLibcFuchsiaFerror(fuchsiaNapiAddon, stream.rawAddress.toString()).toCInt()
 
 public actual fun perror(s: ConstPtr) {
     wasmLibcFuchsiaPerror(fuchsiaNapiAddon, s.rawAddress.toString())
 }
 
 public actual fun atof(s: ConstPtr): CDouble =
-    wasmLibcFuchsiaAtof(fuchsiaNapiAddon, s.rawAddress.toString())
+    wasmLibcFuchsiaAtof(fuchsiaNapiAddon, s.rawAddress.toString()).toCDouble()
 
 public actual fun atoi(s: ConstPtr): CInt =
-    wasmLibcFuchsiaAtoi(fuchsiaNapiAddon, s.rawAddress.toString())
+    wasmLibcFuchsiaAtoi(fuchsiaNapiAddon, s.rawAddress.toString()).toCInt()
 
 public actual fun atol(s: ConstPtr): CLong =
-    wasmLibcFuchsiaAtol(fuchsiaNapiAddon, s.rawAddress.toString()).toLong()
+    wasmLibcFuchsiaAtol(fuchsiaNapiAddon, s.rawAddress.toString()).toLong().toCLong()
 
 public actual fun atoll(s: ConstPtr): CLonglong =
-    wasmLibcFuchsiaAtoll(fuchsiaNapiAddon, s.rawAddress.toString()).toLong()
+    wasmLibcFuchsiaAtoll(fuchsiaNapiAddon, s.rawAddress.toString()).toLong().toCLonglong()
 
 public actual fun strtod(s: ConstPtr, endp: MutPtr): CDouble =
-    wasmLibcFuchsiaStrtod(fuchsiaNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString())
+    wasmLibcFuchsiaStrtod(fuchsiaNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString()).toCDouble()
 
 public actual fun strtof(s: ConstPtr, endp: MutPtr): CFloat =
-    wasmLibcFuchsiaStrtof(fuchsiaNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString()).toFloat()
+    wasmLibcFuchsiaStrtof(fuchsiaNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString()).toFloat().toCFloat()
 
 public actual fun strtol(s: ConstPtr, endp: MutPtr, base: CInt): CLong =
-    wasmLibcFuchsiaStrtol(fuchsiaNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base).toLong()
+    wasmLibcFuchsiaStrtol(fuchsiaNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base.toInt()).toLong().toCLong()
 
 public actual fun strtoll(s: ConstPtr, endp: MutPtr, base: CInt): CLonglong =
-    wasmLibcFuchsiaStrtoll(fuchsiaNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base).toLong()
+    wasmLibcFuchsiaStrtoll(fuchsiaNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base.toInt()).toLong().toCLonglong()
 
 public actual fun strtoul(s: ConstPtr, endp: MutPtr, base: CInt): CUlong =
-    wasmLibcFuchsiaStrtoul(fuchsiaNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base).toULong()
+    wasmLibcFuchsiaStrtoul(fuchsiaNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base.toInt()).toULong().toCUlong()
 
 public actual fun strtoull(s: ConstPtr, endp: MutPtr, base: CInt): CUlonglong =
-    wasmLibcFuchsiaStrtoull(fuchsiaNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base).toULong()
+    wasmLibcFuchsiaStrtoull(fuchsiaNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base.toInt()).toULong().toCUlonglong()
 
 public actual fun calloc(nobj: SizeT, size: SizeT): MutPtr =
     MutPtr(wasmLibcFuchsiaCalloc(fuchsiaNapiAddon, nobj.toLong().toString(), size.toLong().toString()).toLong())
@@ -1702,15 +1713,15 @@ public actual fun abort(): Nothing {
 }
 
 public actual fun exit(status: CInt): Nothing {
-    wasmLibcFuchsiaExit(fuchsiaNapiAddon, status)
+    wasmLibcFuchsiaExit(fuchsiaNapiAddon, status.toInt())
     kmAbort()
 }
 
 public actual fun atexit(cb: CFnPtr): CInt =
-    wasmLibcFuchsiaAtexit(fuchsiaNapiAddon, cb.rawAddress.toString())
+    wasmLibcFuchsiaAtexit(fuchsiaNapiAddon, cb.rawAddress.toString()).toCInt()
 
 public actual fun system(s: ConstPtr): CInt =
-    wasmLibcFuchsiaSystem(fuchsiaNapiAddon, s.rawAddress.toString())
+    wasmLibcFuchsiaSystem(fuchsiaNapiAddon, s.rawAddress.toString()).toCInt()
 
 public actual fun getenv(s: ConstPtr): MutPtr =
     MutPtr(wasmLibcFuchsiaGetenv(fuchsiaNapiAddon, s.rawAddress.toString()).toLong())
@@ -1728,25 +1739,25 @@ public actual fun strncat(s: MutPtr, ct: ConstPtr, n: SizeT): MutPtr =
     MutPtr(wasmLibcFuchsiaStrncat(fuchsiaNapiAddon, s.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString()).toLong())
 
 public actual fun strcmp(cs: ConstPtr, ct: ConstPtr): CInt =
-    wasmLibcFuchsiaStrcmp(fuchsiaNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString())
+    wasmLibcFuchsiaStrcmp(fuchsiaNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toCInt()
 
 public actual fun strncmp(cs: ConstPtr, ct: ConstPtr, n: SizeT): CInt =
-    wasmLibcFuchsiaStrncmp(fuchsiaNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString())
+    wasmLibcFuchsiaStrncmp(fuchsiaNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString()).toCInt()
 
 public actual fun strcoll(cs: ConstPtr, ct: ConstPtr): CInt =
-    wasmLibcFuchsiaStrcoll(fuchsiaNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString())
+    wasmLibcFuchsiaStrcoll(fuchsiaNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toCInt()
 
 public actual fun strchr(cs: ConstPtr, c: CInt): MutPtr =
-    MutPtr(wasmLibcFuchsiaStrchr(fuchsiaNapiAddon, cs.rawAddress.toString(), c).toLong())
+    MutPtr(wasmLibcFuchsiaStrchr(fuchsiaNapiAddon, cs.rawAddress.toString(), c.toInt()).toLong())
 
 public actual fun strrchr(cs: ConstPtr, c: CInt): MutPtr =
-    MutPtr(wasmLibcFuchsiaStrrchr(fuchsiaNapiAddon, cs.rawAddress.toString(), c).toLong())
+    MutPtr(wasmLibcFuchsiaStrrchr(fuchsiaNapiAddon, cs.rawAddress.toString(), c.toInt()).toLong())
 
 public actual fun strspn(cs: ConstPtr, ct: ConstPtr): SizeT =
-    wasmLibcFuchsiaStrspn(fuchsiaNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toULong()
+    wasmLibcFuchsiaStrspn(fuchsiaNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toULong().toUsize()
 
 public actual fun strcspn(cs: ConstPtr, ct: ConstPtr): SizeT =
-    wasmLibcFuchsiaStrcspn(fuchsiaNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toULong()
+    wasmLibcFuchsiaStrcspn(fuchsiaNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toULong().toUsize()
 
 public actual fun strdup(cs: ConstPtr): MutPtr =
     MutPtr(wasmLibcFuchsiaStrdup(fuchsiaNapiAddon, cs.rawAddress.toString()).toLong())
@@ -1758,34 +1769,34 @@ public actual fun strstr(cs: ConstPtr, ct: ConstPtr): MutPtr =
     MutPtr(wasmLibcFuchsiaStrstr(fuchsiaNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toLong())
 
 public actual fun strlen(cs: ConstPtr): SizeT =
-    wasmLibcFuchsiaStrlen(fuchsiaNapiAddon, cs.rawAddress.toString()).toULong()
+    wasmLibcFuchsiaStrlen(fuchsiaNapiAddon, cs.rawAddress.toString()).toULong().toUsize()
 
 public actual fun strnlen(cs: ConstPtr, maxlen: SizeT): SizeT =
-    wasmLibcFuchsiaStrnlen(fuchsiaNapiAddon, cs.rawAddress.toString(), maxlen.toLong().toString()).toULong()
+    wasmLibcFuchsiaStrnlen(fuchsiaNapiAddon, cs.rawAddress.toString(), maxlen.toLong().toString()).toULong().toUsize()
 
 public actual fun strerror(n: CInt): MutPtr =
-    MutPtr(wasmLibcFuchsiaStrerror(fuchsiaNapiAddon, n).toLong())
+    MutPtr(wasmLibcFuchsiaStrerror(fuchsiaNapiAddon, n.toInt()).toLong())
 
 public actual fun strtok(s: MutPtr, t: ConstPtr): MutPtr =
     MutPtr(wasmLibcFuchsiaStrtok(fuchsiaNapiAddon, s.rawAddress.toString(), t.rawAddress.toString()).toLong())
 
 public actual fun strxfrm(s: MutPtr, ct: ConstPtr, n: SizeT): SizeT =
-    wasmLibcFuchsiaStrxfrm(fuchsiaNapiAddon, s.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString()).toULong()
+    wasmLibcFuchsiaStrxfrm(fuchsiaNapiAddon, s.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString()).toULong().toUsize()
 
 public actual fun wcslen(buf: ConstPtr): SizeT =
-    wasmLibcFuchsiaWcslen(fuchsiaNapiAddon, buf.rawAddress.toString()).toULong()
+    wasmLibcFuchsiaWcslen(fuchsiaNapiAddon, buf.rawAddress.toString()).toULong().toUsize()
 
 public actual fun wcstombs(dest: MutPtr, src: ConstPtr, n: SizeT): SizeT =
-    wasmLibcFuchsiaWcstombs(fuchsiaNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toULong()
+    wasmLibcFuchsiaWcstombs(fuchsiaNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toULong().toUsize()
 
 public actual fun memchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(wasmLibcFuchsiaMemchr(fuchsiaNapiAddon, cx.rawAddress.toString(), c, n.toLong().toString()).toLong())
+    MutPtr(wasmLibcFuchsiaMemchr(fuchsiaNapiAddon, cx.rawAddress.toString(), c.toInt(), n.toLong().toString()).toLong())
 
 public actual fun wmemchr(cx: ConstPtr, c: WcharT, n: SizeT): MutPtr =
     MutPtr(wasmLibcFuchsiaWmemchr(fuchsiaNapiAddon, cx.rawAddress.toString(), c.toInt(), n.toLong().toString()).toLong())
 
 public actual fun memcmp(cx: ConstPtr, ct: ConstPtr, n: SizeT): CInt =
-    wasmLibcFuchsiaMemcmp(fuchsiaNapiAddon, cx.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString())
+    wasmLibcFuchsiaMemcmp(fuchsiaNapiAddon, cx.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString()).toCInt()
 
 public actual fun memcpy(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
     MutPtr(wasmLibcFuchsiaMemcpy(fuchsiaNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toLong())
@@ -1794,16 +1805,16 @@ public actual fun memmove(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
     MutPtr(wasmLibcFuchsiaMemmove(fuchsiaNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toLong())
 
 public actual fun memset(dest: MutPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(wasmLibcFuchsiaMemset(fuchsiaNapiAddon, dest.rawAddress.toString(), c, n.toLong().toString()).toLong())
+    MutPtr(wasmLibcFuchsiaMemset(fuchsiaNapiAddon, dest.rawAddress.toString(), c.toInt(), n.toLong().toString()).toLong())
 
 public actual fun abs(i: CInt): CInt =
-    wasmLibcFuchsiaAbs(fuchsiaNapiAddon, i)
+    wasmLibcFuchsiaAbs(fuchsiaNapiAddon, i.toInt()).toCInt()
 
 public actual fun labs(i: CLong): CLong =
-    wasmLibcFuchsiaLabs(fuchsiaNapiAddon, i.toString()).toLong()
+    wasmLibcFuchsiaLabs(fuchsiaNapiAddon, i.toLong().toString()).toLong().toCLong()
 
 public actual fun rand(): CInt =
-    wasmLibcFuchsiaRand(fuchsiaNapiAddon)
+    wasmLibcFuchsiaRand(fuchsiaNapiAddon).toCInt()
 
 public actual fun srand(seed: CUint) {
     wasmLibcFuchsiaSrand(fuchsiaNapiAddon, seed.toInt())
@@ -1816,94 +1827,94 @@ public actual fun getpwuid(uid: UidT): MutPtr =
     MutPtr(wasmLibcFuchsiaGetpwuid(fuchsiaNapiAddon, uid.toInt()).toLong())
 
 public actual fun fprintf(stream: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcFuchsiaFprintf(fuchsiaNapiAddon, stream.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcFuchsiaFprintf(fuchsiaNapiAddon, stream.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun printf(format: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcFuchsiaPrintf(fuchsiaNapiAddon, format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcFuchsiaPrintf(fuchsiaNapiAddon, format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun snprintf(s: MutPtr, n: SizeT, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcFuchsiaSnprintf(fuchsiaNapiAddon, s.rawAddress.toString(), n.toLong().toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcFuchsiaSnprintf(fuchsiaNapiAddon, s.rawAddress.toString(), n.toLong().toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun sprintf(s: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcFuchsiaSprintf(fuchsiaNapiAddon, s.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcFuchsiaSprintf(fuchsiaNapiAddon, s.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun fscanf(stream: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcFuchsiaFscanf(fuchsiaNapiAddon, stream.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcFuchsiaFscanf(fuchsiaNapiAddon, stream.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun scanf(format: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcFuchsiaScanf(fuchsiaNapiAddon, format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcFuchsiaScanf(fuchsiaNapiAddon, format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun sscanf(s: ConstPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcFuchsiaSscanf(fuchsiaNapiAddon, s.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcFuchsiaSscanf(fuchsiaNapiAddon, s.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun getcharUnlocked(): CInt =
-    wasmLibcFuchsiaGetcharUnlocked(fuchsiaNapiAddon)
+    wasmLibcFuchsiaGetcharUnlocked(fuchsiaNapiAddon).toCInt()
 
 public actual fun putcharUnlocked(c: CInt): CInt =
-    wasmLibcFuchsiaPutcharUnlocked(fuchsiaNapiAddon, c)
+    wasmLibcFuchsiaPutcharUnlocked(fuchsiaNapiAddon, c.toInt()).toCInt()
 
 public actual fun socket(domain: CInt, ty: CInt, protocol: CInt): CInt =
-    wasmLibcFuchsiaSocket(fuchsiaNapiAddon, domain, ty, protocol)
+    wasmLibcFuchsiaSocket(fuchsiaNapiAddon, domain.toInt(), ty.toInt(), protocol.toInt()).toCInt()
 
 public actual fun connect(socket: CInt, address: ConstPtr, len: SocklenT): CInt =
-    wasmLibcFuchsiaConnect(fuchsiaNapiAddon, socket, address.rawAddress.toString(), len.toInt())
+    wasmLibcFuchsiaConnect(fuchsiaNapiAddon, socket.toInt(), address.rawAddress.toString(), len.toInt()).toCInt()
 
 public actual fun listen(socket: CInt, backlog: CInt): CInt =
-    wasmLibcFuchsiaListen(fuchsiaNapiAddon, socket, backlog)
+    wasmLibcFuchsiaListen(fuchsiaNapiAddon, socket.toInt(), backlog.toInt()).toCInt()
 
 public actual fun accept(socket: CInt, address: MutPtr, addressLen: MutPtr): CInt =
-    wasmLibcFuchsiaAccept(fuchsiaNapiAddon, socket, address.rawAddress.toString(), addressLen.rawAddress.toString())
+    wasmLibcFuchsiaAccept(fuchsiaNapiAddon, socket.toInt(), address.rawAddress.toString(), addressLen.rawAddress.toString()).toCInt()
 
 public actual fun getpeername(socket: CInt, address: MutPtr, addressLen: MutPtr): CInt =
-    wasmLibcFuchsiaGetpeername(fuchsiaNapiAddon, socket, address.rawAddress.toString(), addressLen.rawAddress.toString())
+    wasmLibcFuchsiaGetpeername(fuchsiaNapiAddon, socket.toInt(), address.rawAddress.toString(), addressLen.rawAddress.toString()).toCInt()
 
 public actual fun getsockname(socket: CInt, address: MutPtr, addressLen: MutPtr): CInt =
-    wasmLibcFuchsiaGetsockname(fuchsiaNapiAddon, socket, address.rawAddress.toString(), addressLen.rawAddress.toString())
+    wasmLibcFuchsiaGetsockname(fuchsiaNapiAddon, socket.toInt(), address.rawAddress.toString(), addressLen.rawAddress.toString()).toCInt()
 
 public actual fun setsockopt(socket: CInt, level: CInt, name: CInt, value: ConstPtr, optionLen: SocklenT): CInt =
-    wasmLibcFuchsiaSetsockopt(fuchsiaNapiAddon, socket, level, name, value.rawAddress.toString(), optionLen.toInt())
+    wasmLibcFuchsiaSetsockopt(fuchsiaNapiAddon, socket.toInt(), level.toInt(), name.toInt(), value.rawAddress.toString(), optionLen.toInt()).toCInt()
 
 public actual fun socketpair(domain: CInt, type: CInt, protocol: CInt, socketVector: MutPtr): CInt =
-    wasmLibcFuchsiaSocketpair(fuchsiaNapiAddon, domain, type, protocol, socketVector.rawAddress.toString())
+    wasmLibcFuchsiaSocketpair(fuchsiaNapiAddon, domain.toInt(), type.toInt(), protocol.toInt(), socketVector.rawAddress.toString()).toCInt()
 
 public actual fun sendto(socket: CInt, buf: ConstPtr, len: SizeT, flags: CInt, addr: ConstPtr, addrlen: SocklenT): SsizeT =
-    wasmLibcFuchsiaSendto(fuchsiaNapiAddon, socket, buf.rawAddress.toString(), len.toLong().toString(), flags, addr.rawAddress.toString(), addrlen.toInt()).toLong()
+    wasmLibcFuchsiaSendto(fuchsiaNapiAddon, socket.toInt(), buf.rawAddress.toString(), len.toLong().toString(), flags.toInt(), addr.rawAddress.toString(), addrlen.toInt()).toLong().toIsize()
 
 public actual fun shutdown(socket: CInt, how: CInt): CInt =
-    wasmLibcFuchsiaShutdown(fuchsiaNapiAddon, socket, how)
+    wasmLibcFuchsiaShutdown(fuchsiaNapiAddon, socket.toInt(), how.toInt()).toCInt()
 
 public actual fun chmod(path: ConstPtr, mode: ModeT): CInt =
-    wasmLibcFuchsiaChmod(fuchsiaNapiAddon, path.rawAddress.toString(), mode.toInt())
+    wasmLibcFuchsiaChmod(fuchsiaNapiAddon, path.rawAddress.toString(), mode.toInt()).toCInt()
 
 public actual fun fchmod(fd: CInt, mode: ModeT): CInt =
-    wasmLibcFuchsiaFchmod(fuchsiaNapiAddon, fd, mode.toInt())
+    wasmLibcFuchsiaFchmod(fuchsiaNapiAddon, fd.toInt(), mode.toInt()).toCInt()
 
 public actual fun fstat(fildes: CInt, buf: MutPtr): CInt =
-    wasmLibcFuchsiaFstat(fuchsiaNapiAddon, fildes, buf.rawAddress.toString())
+    wasmLibcFuchsiaFstat(fuchsiaNapiAddon, fildes.toInt(), buf.rawAddress.toString()).toCInt()
 
 public actual fun mkdir(path: ConstPtr, mode: ModeT): CInt =
-    wasmLibcFuchsiaMkdir(fuchsiaNapiAddon, path.rawAddress.toString(), mode.toInt())
+    wasmLibcFuchsiaMkdir(fuchsiaNapiAddon, path.rawAddress.toString(), mode.toInt()).toCInt()
 
 public actual fun stat(path: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcFuchsiaStat(fuchsiaNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString())
+    wasmLibcFuchsiaStat(fuchsiaNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString()).toCInt()
 
 public actual fun pclose(stream: MutPtr): CInt =
-    wasmLibcFuchsiaPclose(fuchsiaNapiAddon, stream.rawAddress.toString())
+    wasmLibcFuchsiaPclose(fuchsiaNapiAddon, stream.rawAddress.toString()).toCInt()
 
 public actual fun fdopen(fd: CInt, mode: ConstPtr): MutPtr =
-    MutPtr(wasmLibcFuchsiaFdopen(fuchsiaNapiAddon, fd, mode.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcFuchsiaFdopen(fuchsiaNapiAddon, fd.toInt(), mode.rawAddress.toString()).toLong())
 
 public actual fun fileno(stream: MutPtr): CInt =
-    wasmLibcFuchsiaFileno(fuchsiaNapiAddon, stream.rawAddress.toString())
+    wasmLibcFuchsiaFileno(fuchsiaNapiAddon, stream.rawAddress.toString()).toCInt()
 
 public actual fun open(path: ConstPtr, oflag: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcFuchsiaOpen(fuchsiaNapiAddon, path.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcFuchsiaOpen(fuchsiaNapiAddon, path.rawAddress.toString(), oflag.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun creat(path: ConstPtr, mode: ModeT): CInt =
-    wasmLibcFuchsiaCreat(fuchsiaNapiAddon, path.rawAddress.toString(), mode.toInt())
+    wasmLibcFuchsiaCreat(fuchsiaNapiAddon, path.rawAddress.toString(), mode.toInt()).toCInt()
 
 public actual fun fcntl(fd: CInt, cmd: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcFuchsiaFcntl(fuchsiaNapiAddon, fd, cmd, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcFuchsiaFcntl(fuchsiaNapiAddon, fd.toInt(), cmd.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun opendir(dirname: ConstPtr): MutPtr =
     MutPtr(wasmLibcFuchsiaOpendir(fuchsiaNapiAddon, dirname.rawAddress.toString()).toLong())
@@ -1912,95 +1923,95 @@ public actual fun readdir(dirp: MutPtr): MutPtr =
     MutPtr(wasmLibcFuchsiaReaddir(fuchsiaNapiAddon, dirp.rawAddress.toString()).toLong())
 
 public actual fun readdirR(dirp: MutPtr, entry: MutPtr, result: MutPtr): CInt =
-    wasmLibcFuchsiaReaddirR(fuchsiaNapiAddon, dirp.rawAddress.toString(), entry.rawAddress.toString(), result.rawAddress.toString())
+    wasmLibcFuchsiaReaddirR(fuchsiaNapiAddon, dirp.rawAddress.toString(), entry.rawAddress.toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun closedir(dirp: MutPtr): CInt =
-    wasmLibcFuchsiaClosedir(fuchsiaNapiAddon, dirp.rawAddress.toString())
+    wasmLibcFuchsiaClosedir(fuchsiaNapiAddon, dirp.rawAddress.toString()).toCInt()
 
 public actual fun rewinddir(dirp: MutPtr) {
     wasmLibcFuchsiaRewinddir(fuchsiaNapiAddon, dirp.rawAddress.toString())
 }
 
 public actual fun openat(dirfd: CInt, pathname: ConstPtr, flags: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcFuchsiaOpenat(fuchsiaNapiAddon, dirfd, pathname.rawAddress.toString(), flags, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcFuchsiaOpenat(fuchsiaNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), flags.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun fchmodat(dirfd: CInt, pathname: ConstPtr, mode: ModeT, flags: CInt): CInt =
-    wasmLibcFuchsiaFchmodat(fuchsiaNapiAddon, dirfd, pathname.rawAddress.toString(), mode.toInt(), flags)
+    wasmLibcFuchsiaFchmodat(fuchsiaNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), mode.toInt(), flags.toInt()).toCInt()
 
 public actual fun fchown(fd: CInt, owner: UidT, group: GidT): CInt =
-    wasmLibcFuchsiaFchown(fuchsiaNapiAddon, fd, owner.toInt(), group.toInt())
+    wasmLibcFuchsiaFchown(fuchsiaNapiAddon, fd.toInt(), owner.toInt(), group.toInt()).toCInt()
 
 public actual fun fchownat(dirfd: CInt, pathname: ConstPtr, owner: UidT, group: GidT, flags: CInt): CInt =
-    wasmLibcFuchsiaFchownat(fuchsiaNapiAddon, dirfd, pathname.rawAddress.toString(), owner.toInt(), group.toInt(), flags)
+    wasmLibcFuchsiaFchownat(fuchsiaNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), owner.toInt(), group.toInt(), flags.toInt()).toCInt()
 
 public actual fun fstatat(dirfd: CInt, pathname: ConstPtr, buf: MutPtr, flags: CInt): CInt =
-    wasmLibcFuchsiaFstatat(fuchsiaNapiAddon, dirfd, pathname.rawAddress.toString(), buf.rawAddress.toString(), flags)
+    wasmLibcFuchsiaFstatat(fuchsiaNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), buf.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun linkat(olddirfd: CInt, oldpath: ConstPtr, newdirfd: CInt, newpath: ConstPtr, flags: CInt): CInt =
-    wasmLibcFuchsiaLinkat(fuchsiaNapiAddon, olddirfd, oldpath.rawAddress.toString(), newdirfd, newpath.rawAddress.toString(), flags)
+    wasmLibcFuchsiaLinkat(fuchsiaNapiAddon, olddirfd.toInt(), oldpath.rawAddress.toString(), newdirfd.toInt(), newpath.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun mkdirat(dirfd: CInt, pathname: ConstPtr, mode: ModeT): CInt =
-    wasmLibcFuchsiaMkdirat(fuchsiaNapiAddon, dirfd, pathname.rawAddress.toString(), mode.toInt())
+    wasmLibcFuchsiaMkdirat(fuchsiaNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), mode.toInt()).toCInt()
 
 public actual fun readlinkat(dirfd: CInt, pathname: ConstPtr, buf: MutPtr, bufsiz: SizeT): SsizeT =
-    wasmLibcFuchsiaReadlinkat(fuchsiaNapiAddon, dirfd, pathname.rawAddress.toString(), buf.rawAddress.toString(), bufsiz.toLong().toString()).toLong()
+    wasmLibcFuchsiaReadlinkat(fuchsiaNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), buf.rawAddress.toString(), bufsiz.toLong().toString()).toLong().toIsize()
 
 public actual fun renameat(olddirfd: CInt, oldpath: ConstPtr, newdirfd: CInt, newpath: ConstPtr): CInt =
-    wasmLibcFuchsiaRenameat(fuchsiaNapiAddon, olddirfd, oldpath.rawAddress.toString(), newdirfd, newpath.rawAddress.toString())
+    wasmLibcFuchsiaRenameat(fuchsiaNapiAddon, olddirfd.toInt(), oldpath.rawAddress.toString(), newdirfd.toInt(), newpath.rawAddress.toString()).toCInt()
 
 public actual fun symlinkat(target: ConstPtr, newdirfd: CInt, linkpath: ConstPtr): CInt =
-    wasmLibcFuchsiaSymlinkat(fuchsiaNapiAddon, target.rawAddress.toString(), newdirfd, linkpath.rawAddress.toString())
+    wasmLibcFuchsiaSymlinkat(fuchsiaNapiAddon, target.rawAddress.toString(), newdirfd.toInt(), linkpath.rawAddress.toString()).toCInt()
 
 public actual fun unlinkat(dirfd: CInt, pathname: ConstPtr, flags: CInt): CInt =
-    wasmLibcFuchsiaUnlinkat(fuchsiaNapiAddon, dirfd, pathname.rawAddress.toString(), flags)
+    wasmLibcFuchsiaUnlinkat(fuchsiaNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun access(path: ConstPtr, amode: CInt): CInt =
-    wasmLibcFuchsiaAccess(fuchsiaNapiAddon, path.rawAddress.toString(), amode)
+    wasmLibcFuchsiaAccess(fuchsiaNapiAddon, path.rawAddress.toString(), amode.toInt()).toCInt()
 
 public actual fun alarm(seconds: CUint): CUint =
-    wasmLibcFuchsiaAlarm(fuchsiaNapiAddon, seconds.toInt()).toUInt()
+    wasmLibcFuchsiaAlarm(fuchsiaNapiAddon, seconds.toInt()).toCUint()
 
 public actual fun chdir(dir: ConstPtr): CInt =
-    wasmLibcFuchsiaChdir(fuchsiaNapiAddon, dir.rawAddress.toString())
+    wasmLibcFuchsiaChdir(fuchsiaNapiAddon, dir.rawAddress.toString()).toCInt()
 
 public actual fun chown(path: ConstPtr, uid: UidT, gid: GidT): CInt =
-    wasmLibcFuchsiaChown(fuchsiaNapiAddon, path.rawAddress.toString(), uid.toInt(), gid.toInt())
+    wasmLibcFuchsiaChown(fuchsiaNapiAddon, path.rawAddress.toString(), uid.toInt(), gid.toInt()).toCInt()
 
 public actual fun lchown(path: ConstPtr, uid: UidT, gid: GidT): CInt =
-    wasmLibcFuchsiaLchown(fuchsiaNapiAddon, path.rawAddress.toString(), uid.toInt(), gid.toInt())
+    wasmLibcFuchsiaLchown(fuchsiaNapiAddon, path.rawAddress.toString(), uid.toInt(), gid.toInt()).toCInt()
 
 public actual fun close(fd: CInt): CInt =
-    wasmLibcFuchsiaClose(fuchsiaNapiAddon, fd)
+    wasmLibcFuchsiaClose(fuchsiaNapiAddon, fd.toInt()).toCInt()
 
 public actual fun dup(fd: CInt): CInt =
-    wasmLibcFuchsiaDup(fuchsiaNapiAddon, fd)
+    wasmLibcFuchsiaDup(fuchsiaNapiAddon, fd.toInt()).toCInt()
 
 public actual fun dup2(src: CInt, dst: CInt): CInt =
-    wasmLibcFuchsiaDup2(fuchsiaNapiAddon, src, dst)
+    wasmLibcFuchsiaDup2(fuchsiaNapiAddon, src.toInt(), dst.toInt()).toCInt()
 
 public actual fun execl(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcFuchsiaExecl(fuchsiaNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcFuchsiaExecl(fuchsiaNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun execle(path: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcFuchsiaExecle(fuchsiaNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcFuchsiaExecle(fuchsiaNapiAddon, path.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun execlp(file: ConstPtr, arg0: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcFuchsiaExeclp(fuchsiaNapiAddon, file.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcFuchsiaExeclp(fuchsiaNapiAddon, file.rawAddress.toString(), arg0.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun execv(prog: ConstPtr, argv: ConstPtr): CInt =
-    wasmLibcFuchsiaExecv(fuchsiaNapiAddon, prog.rawAddress.toString(), argv.rawAddress.toString())
+    wasmLibcFuchsiaExecv(fuchsiaNapiAddon, prog.rawAddress.toString(), argv.rawAddress.toString()).toCInt()
 
 public actual fun execve(prog: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcFuchsiaExecve(fuchsiaNapiAddon, prog.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString())
+    wasmLibcFuchsiaExecve(fuchsiaNapiAddon, prog.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()).toCInt()
 
 public actual fun execvp(c: ConstPtr, argv: ConstPtr): CInt =
-    wasmLibcFuchsiaExecvp(fuchsiaNapiAddon, c.rawAddress.toString(), argv.rawAddress.toString())
+    wasmLibcFuchsiaExecvp(fuchsiaNapiAddon, c.rawAddress.toString(), argv.rawAddress.toString()).toCInt()
 
 public actual fun fork(): PidT =
     wasmLibcFuchsiaFork(fuchsiaNapiAddon)
 
 public actual fun fpathconf(filedes: CInt, name: CInt): CLong =
-    wasmLibcFuchsiaFpathconf(fuchsiaNapiAddon, filedes, name).toLong()
+    wasmLibcFuchsiaFpathconf(fuchsiaNapiAddon, filedes.toInt(), name.toInt()).toLong().toCLong()
 
 public actual fun getcwd(buf: MutPtr, size: SizeT): MutPtr =
     MutPtr(wasmLibcFuchsiaGetcwd(fuchsiaNapiAddon, buf.rawAddress.toString(), size.toLong().toString()).toLong())
@@ -2015,13 +2026,13 @@ public actual fun getgid(): GidT =
     wasmLibcFuchsiaGetgid(fuchsiaNapiAddon).toUInt()
 
 public actual fun getgroups(ngroupsMax: CInt, groups: MutPtr): CInt =
-    wasmLibcFuchsiaGetgroups(fuchsiaNapiAddon, ngroupsMax, groups.rawAddress.toString())
+    wasmLibcFuchsiaGetgroups(fuchsiaNapiAddon, ngroupsMax.toInt(), groups.rawAddress.toString()).toCInt()
 
 public actual fun getlogin(): MutPtr =
     MutPtr(wasmLibcFuchsiaGetlogin(fuchsiaNapiAddon).toLong())
 
 public actual fun getopt(argc: CInt, argv: ConstPtr, optstr: ConstPtr): CInt =
-    wasmLibcFuchsiaGetopt(fuchsiaNapiAddon, argc, argv.rawAddress.toString(), optstr.rawAddress.toString())
+    wasmLibcFuchsiaGetopt(fuchsiaNapiAddon, argc.toInt(), argv.rawAddress.toString(), optstr.rawAddress.toString()).toCInt()
 
 public actual fun getpgid(pid: PidT): PidT =
     wasmLibcFuchsiaGetpgid(fuchsiaNapiAddon, pid)
@@ -2039,154 +2050,154 @@ public actual fun getuid(): UidT =
     wasmLibcFuchsiaGetuid(fuchsiaNapiAddon).toUInt()
 
 public actual fun isatty(fd: CInt): CInt =
-    wasmLibcFuchsiaIsatty(fuchsiaNapiAddon, fd)
+    wasmLibcFuchsiaIsatty(fuchsiaNapiAddon, fd.toInt()).toCInt()
 
 public actual fun link(src: ConstPtr, dst: ConstPtr): CInt =
-    wasmLibcFuchsiaLink(fuchsiaNapiAddon, src.rawAddress.toString(), dst.rawAddress.toString())
+    wasmLibcFuchsiaLink(fuchsiaNapiAddon, src.rawAddress.toString(), dst.rawAddress.toString()).toCInt()
 
 public actual fun lseek(fd: CInt, offset: OffT, whence: CInt): OffT =
-    wasmLibcFuchsiaLseek(fuchsiaNapiAddon, fd, offset.toString(), whence).toLong()
+    wasmLibcFuchsiaLseek(fuchsiaNapiAddon, fd.toInt(), offset.toString(), whence.toInt()).toLong()
 
 public actual fun pathconf(path: ConstPtr, name: CInt): CLong =
-    wasmLibcFuchsiaPathconf(fuchsiaNapiAddon, path.rawAddress.toString(), name).toLong()
+    wasmLibcFuchsiaPathconf(fuchsiaNapiAddon, path.rawAddress.toString(), name.toInt()).toLong().toCLong()
 
 public actual fun pause(): CInt =
-    wasmLibcFuchsiaPause(fuchsiaNapiAddon)
+    wasmLibcFuchsiaPause(fuchsiaNapiAddon).toCInt()
 
 public actual fun pipe(fds: MutPtr): CInt =
-    wasmLibcFuchsiaPipe(fuchsiaNapiAddon, fds.rawAddress.toString())
+    wasmLibcFuchsiaPipe(fuchsiaNapiAddon, fds.rawAddress.toString()).toCInt()
 
 public actual fun posixMemalign(memptr: MutPtr, align: SizeT, size: SizeT): CInt =
-    wasmLibcFuchsiaPosixMemalign(fuchsiaNapiAddon, memptr.rawAddress.toString(), align.toLong().toString(), size.toLong().toString())
+    wasmLibcFuchsiaPosixMemalign(fuchsiaNapiAddon, memptr.rawAddress.toString(), align.toLong().toString(), size.toLong().toString()).toCInt()
 
 public actual fun read(fd: CInt, buf: MutPtr, count: SizeT): SsizeT =
-    wasmLibcFuchsiaRead(fuchsiaNapiAddon, fd, buf.rawAddress.toString(), count.toLong().toString()).toLong()
+    wasmLibcFuchsiaRead(fuchsiaNapiAddon, fd.toInt(), buf.rawAddress.toString(), count.toLong().toString()).toLong().toIsize()
 
 public actual fun rmdir(path: ConstPtr): CInt =
-    wasmLibcFuchsiaRmdir(fuchsiaNapiAddon, path.rawAddress.toString())
+    wasmLibcFuchsiaRmdir(fuchsiaNapiAddon, path.rawAddress.toString()).toCInt()
 
 public actual fun seteuid(uid: UidT): CInt =
-    wasmLibcFuchsiaSeteuid(fuchsiaNapiAddon, uid.toInt())
+    wasmLibcFuchsiaSeteuid(fuchsiaNapiAddon, uid.toInt()).toCInt()
 
 public actual fun setegid(gid: GidT): CInt =
-    wasmLibcFuchsiaSetegid(fuchsiaNapiAddon, gid.toInt())
+    wasmLibcFuchsiaSetegid(fuchsiaNapiAddon, gid.toInt()).toCInt()
 
 public actual fun setgid(gid: GidT): CInt =
-    wasmLibcFuchsiaSetgid(fuchsiaNapiAddon, gid.toInt())
+    wasmLibcFuchsiaSetgid(fuchsiaNapiAddon, gid.toInt()).toCInt()
 
 public actual fun setpgid(pid: PidT, pgid: PidT): CInt =
-    wasmLibcFuchsiaSetpgid(fuchsiaNapiAddon, pid, pgid)
+    wasmLibcFuchsiaSetpgid(fuchsiaNapiAddon, pid, pgid).toCInt()
 
 public actual fun setsid(): PidT =
     wasmLibcFuchsiaSetsid(fuchsiaNapiAddon)
 
 public actual fun setuid(uid: UidT): CInt =
-    wasmLibcFuchsiaSetuid(fuchsiaNapiAddon, uid.toInt())
+    wasmLibcFuchsiaSetuid(fuchsiaNapiAddon, uid.toInt()).toCInt()
 
 public actual fun sleep(secs: CUint): CUint =
-    wasmLibcFuchsiaSleep(fuchsiaNapiAddon, secs.toInt()).toUInt()
+    wasmLibcFuchsiaSleep(fuchsiaNapiAddon, secs.toInt()).toCUint()
 
 public actual fun nanosleep(rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    wasmLibcFuchsiaNanosleep(fuchsiaNapiAddon, rqtp.rawAddress.toString(), rmtp.rawAddress.toString())
+    wasmLibcFuchsiaNanosleep(fuchsiaNapiAddon, rqtp.rawAddress.toString(), rmtp.rawAddress.toString()).toCInt()
 
 public actual fun tcgetpgrp(fd: CInt): PidT =
-    wasmLibcFuchsiaTcgetpgrp(fuchsiaNapiAddon, fd)
+    wasmLibcFuchsiaTcgetpgrp(fuchsiaNapiAddon, fd.toInt())
 
 public actual fun tcsetpgrp(fd: CInt, pgrp: PidT): CInt =
-    wasmLibcFuchsiaTcsetpgrp(fuchsiaNapiAddon, fd, pgrp)
+    wasmLibcFuchsiaTcsetpgrp(fuchsiaNapiAddon, fd.toInt(), pgrp).toCInt()
 
 public actual fun ttyname(fd: CInt): MutPtr =
-    MutPtr(wasmLibcFuchsiaTtyname(fuchsiaNapiAddon, fd).toLong())
+    MutPtr(wasmLibcFuchsiaTtyname(fuchsiaNapiAddon, fd.toInt()).toLong())
 
 public actual fun unlink(c: ConstPtr): CInt =
-    wasmLibcFuchsiaUnlink(fuchsiaNapiAddon, c.rawAddress.toString())
+    wasmLibcFuchsiaUnlink(fuchsiaNapiAddon, c.rawAddress.toString()).toCInt()
 
 public actual fun wait(status: MutPtr): PidT =
     wasmLibcFuchsiaWait(fuchsiaNapiAddon, status.rawAddress.toString())
 
 public actual fun waitpid(pid: PidT, status: MutPtr, options: CInt): PidT =
-    wasmLibcFuchsiaWaitpid(fuchsiaNapiAddon, pid, status.rawAddress.toString(), options)
+    wasmLibcFuchsiaWaitpid(fuchsiaNapiAddon, pid, status.rawAddress.toString(), options.toInt())
 
 public actual fun write(fd: CInt, buf: ConstPtr, count: SizeT): SsizeT =
-    wasmLibcFuchsiaWrite(fuchsiaNapiAddon, fd, buf.rawAddress.toString(), count.toLong().toString()).toLong()
+    wasmLibcFuchsiaWrite(fuchsiaNapiAddon, fd.toInt(), buf.rawAddress.toString(), count.toLong().toString()).toLong().toIsize()
 
 public actual fun pread(fd: CInt, buf: MutPtr, count: SizeT, offset: OffT): SsizeT =
-    wasmLibcFuchsiaPread(fuchsiaNapiAddon, fd, buf.rawAddress.toString(), count.toLong().toString(), offset.toString()).toLong()
+    wasmLibcFuchsiaPread(fuchsiaNapiAddon, fd.toInt(), buf.rawAddress.toString(), count.toLong().toString(), offset.toString()).toLong().toIsize()
 
 public actual fun pwrite(fd: CInt, buf: ConstPtr, count: SizeT, offset: OffT): SsizeT =
-    wasmLibcFuchsiaPwrite(fuchsiaNapiAddon, fd, buf.rawAddress.toString(), count.toLong().toString(), offset.toString()).toLong()
+    wasmLibcFuchsiaPwrite(fuchsiaNapiAddon, fd.toInt(), buf.rawAddress.toString(), count.toLong().toString(), offset.toString()).toLong().toIsize()
 
 public actual fun umask(mask: ModeT): ModeT =
     wasmLibcFuchsiaUmask(fuchsiaNapiAddon, mask.toInt()).toUInt()
 
 public actual fun utime(file: ConstPtr, buf: ConstPtr): CInt =
-    wasmLibcFuchsiaUtime(fuchsiaNapiAddon, file.rawAddress.toString(), buf.rawAddress.toString())
+    wasmLibcFuchsiaUtime(fuchsiaNapiAddon, file.rawAddress.toString(), buf.rawAddress.toString()).toCInt()
 
 public actual fun kill(pid: PidT, sig: CInt): CInt =
-    wasmLibcFuchsiaKill(fuchsiaNapiAddon, pid, sig)
+    wasmLibcFuchsiaKill(fuchsiaNapiAddon, pid, sig.toInt()).toCInt()
 
 public actual fun mlock(addr: ConstPtr, len: SizeT): CInt =
-    wasmLibcFuchsiaMlock(fuchsiaNapiAddon, addr.rawAddress.toString(), len.toLong().toString())
+    wasmLibcFuchsiaMlock(fuchsiaNapiAddon, addr.rawAddress.toString(), len.toLong().toString()).toCInt()
 
 public actual fun munlock(addr: ConstPtr, len: SizeT): CInt =
-    wasmLibcFuchsiaMunlock(fuchsiaNapiAddon, addr.rawAddress.toString(), len.toLong().toString())
+    wasmLibcFuchsiaMunlock(fuchsiaNapiAddon, addr.rawAddress.toString(), len.toLong().toString()).toCInt()
 
 public actual fun mlockall(flags: CInt): CInt =
-    wasmLibcFuchsiaMlockall(fuchsiaNapiAddon, flags)
+    wasmLibcFuchsiaMlockall(fuchsiaNapiAddon, flags.toInt()).toCInt()
 
 public actual fun munlockall(): CInt =
-    wasmLibcFuchsiaMunlockall(fuchsiaNapiAddon)
+    wasmLibcFuchsiaMunlockall(fuchsiaNapiAddon).toCInt()
 
 public actual fun mmap(addr: MutPtr, len: SizeT, prot: CInt, flags: CInt, fd: CInt, offset: OffT): MutPtr =
-    MutPtr(wasmLibcFuchsiaMmap(fuchsiaNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot, flags, fd, offset.toString()).toLong())
+    MutPtr(wasmLibcFuchsiaMmap(fuchsiaNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot.toInt(), flags.toInt(), fd.toInt(), offset.toString()).toLong())
 
 public actual fun munmap(addr: MutPtr, len: SizeT): CInt =
-    wasmLibcFuchsiaMunmap(fuchsiaNapiAddon, addr.rawAddress.toString(), len.toLong().toString())
+    wasmLibcFuchsiaMunmap(fuchsiaNapiAddon, addr.rawAddress.toString(), len.toLong().toString()).toCInt()
 
 public actual fun ifNametoindex(ifname: ConstPtr): CUint =
-    wasmLibcFuchsiaIfNametoindex(fuchsiaNapiAddon, ifname.rawAddress.toString()).toUInt()
+    wasmLibcFuchsiaIfNametoindex(fuchsiaNapiAddon, ifname.rawAddress.toString()).toCUint()
 
 public actual fun ifIndextoname(ifindex: CUint, ifname: MutPtr): MutPtr =
     MutPtr(wasmLibcFuchsiaIfIndextoname(fuchsiaNapiAddon, ifindex.toInt(), ifname.rawAddress.toString()).toLong())
 
 public actual fun lstat(path: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcFuchsiaLstat(fuchsiaNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString())
+    wasmLibcFuchsiaLstat(fuchsiaNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString()).toCInt()
 
 public actual fun fsync(fd: CInt): CInt =
-    wasmLibcFuchsiaFsync(fuchsiaNapiAddon, fd)
+    wasmLibcFuchsiaFsync(fuchsiaNapiAddon, fd.toInt()).toCInt()
 
 public actual fun setenv(name: ConstPtr, value: ConstPtr, overwrite: CInt): CInt =
-    wasmLibcFuchsiaSetenv(fuchsiaNapiAddon, name.rawAddress.toString(), value.rawAddress.toString(), overwrite)
+    wasmLibcFuchsiaSetenv(fuchsiaNapiAddon, name.rawAddress.toString(), value.rawAddress.toString(), overwrite.toInt()).toCInt()
 
 public actual fun unsetenv(name: ConstPtr): CInt =
-    wasmLibcFuchsiaUnsetenv(fuchsiaNapiAddon, name.rawAddress.toString())
+    wasmLibcFuchsiaUnsetenv(fuchsiaNapiAddon, name.rawAddress.toString()).toCInt()
 
 public actual fun symlink(path1: ConstPtr, path2: ConstPtr): CInt =
-    wasmLibcFuchsiaSymlink(fuchsiaNapiAddon, path1.rawAddress.toString(), path2.rawAddress.toString())
+    wasmLibcFuchsiaSymlink(fuchsiaNapiAddon, path1.rawAddress.toString(), path2.rawAddress.toString()).toCInt()
 
 public actual fun ftruncate(fd: CInt, length: OffT): CInt =
-    wasmLibcFuchsiaFtruncate(fuchsiaNapiAddon, fd, length.toString())
+    wasmLibcFuchsiaFtruncate(fuchsiaNapiAddon, fd.toInt(), length.toString()).toCInt()
 
 public actual fun signal(signum: CInt, handler: SighandlerT): SighandlerT =
-    wasmLibcFuchsiaSignal(fuchsiaNapiAddon, signum, handler.toLong().toString()).toULong()
+    wasmLibcFuchsiaSignal(fuchsiaNapiAddon, signum.toInt(), handler.toLong().toString()).toULong().toUsize()
 
 public actual fun realpath(pathname: ConstPtr, resolved: MutPtr): MutPtr =
     MutPtr(wasmLibcFuchsiaRealpath(fuchsiaNapiAddon, pathname.rawAddress.toString(), resolved.rawAddress.toString()).toLong())
 
 public actual fun flock(fd: CInt, operation: CInt): CInt =
-    wasmLibcFuchsiaFlock(fuchsiaNapiAddon, fd, operation)
+    wasmLibcFuchsiaFlock(fuchsiaNapiAddon, fd.toInt(), operation.toInt()).toCInt()
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    wasmLibcFuchsiaGettimeofday(fuchsiaNapiAddon, tp.rawAddress.toString(), tz.rawAddress.toString())
+    wasmLibcFuchsiaGettimeofday(fuchsiaNapiAddon, tp.rawAddress.toString(), tz.rawAddress.toString()).toCInt()
 
 public actual fun times(buf: MutPtr): ClockT =
-    wasmLibcFuchsiaTimes(fuchsiaNapiAddon, buf.rawAddress.toString()).toLong()
+    wasmLibcFuchsiaTimes(fuchsiaNapiAddon, buf.rawAddress.toString()).toLong().toCLong()
 
 public actual fun pthreadSelf(): PthreadT =
-    wasmLibcFuchsiaPthreadSelf(fuchsiaNapiAddon).toULong()
+    wasmLibcFuchsiaPthreadSelf(fuchsiaNapiAddon).toULong().toCUlong()
 
 public actual fun pthreadJoin(native: PthreadT, value: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadJoin(fuchsiaNapiAddon, native.toLong().toString(), value.rawAddress.toString())
+    wasmLibcFuchsiaPthreadJoin(fuchsiaNapiAddon, native.toLong().toString(), value.rawAddress.toString()).toCInt()
 
 public actual fun pthreadExit(value: MutPtr): Nothing {
     wasmLibcFuchsiaPthreadExit(fuchsiaNapiAddon, value.rawAddress.toString())
@@ -2194,136 +2205,136 @@ public actual fun pthreadExit(value: MutPtr): Nothing {
 }
 
 public actual fun pthreadAttrInit(attr: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadAttrInit(fuchsiaNapiAddon, attr.rawAddress.toString())
+    wasmLibcFuchsiaPthreadAttrInit(fuchsiaNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrDestroy(attr: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadAttrDestroy(fuchsiaNapiAddon, attr.rawAddress.toString())
+    wasmLibcFuchsiaPthreadAttrDestroy(fuchsiaNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrGetstacksize(attr: ConstPtr, stacksize: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadAttrGetstacksize(fuchsiaNapiAddon, attr.rawAddress.toString(), stacksize.rawAddress.toString())
+    wasmLibcFuchsiaPthreadAttrGetstacksize(fuchsiaNapiAddon, attr.rawAddress.toString(), stacksize.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrSetstacksize(attr: MutPtr, stackSize: SizeT): CInt =
-    wasmLibcFuchsiaPthreadAttrSetstacksize(fuchsiaNapiAddon, attr.rawAddress.toString(), stackSize.toLong().toString())
+    wasmLibcFuchsiaPthreadAttrSetstacksize(fuchsiaNapiAddon, attr.rawAddress.toString(), stackSize.toLong().toString()).toCInt()
 
 public actual fun pthreadAttrSetdetachstate(attr: MutPtr, state: CInt): CInt =
-    wasmLibcFuchsiaPthreadAttrSetdetachstate(fuchsiaNapiAddon, attr.rawAddress.toString(), state)
+    wasmLibcFuchsiaPthreadAttrSetdetachstate(fuchsiaNapiAddon, attr.rawAddress.toString(), state.toInt()).toCInt()
 
 public actual fun pthreadDetach(thread: PthreadT): CInt =
-    wasmLibcFuchsiaPthreadDetach(fuchsiaNapiAddon, thread.toLong().toString())
+    wasmLibcFuchsiaPthreadDetach(fuchsiaNapiAddon, thread.toLong().toString()).toCInt()
 
 public actual fun schedYield(): CInt =
-    wasmLibcFuchsiaSchedYield(fuchsiaNapiAddon)
+    wasmLibcFuchsiaSchedYield(fuchsiaNapiAddon).toCInt()
 
 public actual fun pthreadKeyCreate(key: MutPtr, dtor: CFnPtr?): CInt =
-    wasmLibcFuchsiaPthreadKeyCreate(fuchsiaNapiAddon, key.rawAddress.toString(), (dtor?.rawAddress ?: 0L).toString())
+    wasmLibcFuchsiaPthreadKeyCreate(fuchsiaNapiAddon, key.rawAddress.toString(), (dtor?.rawAddress ?: 0L).toString()).toCInt()
 
 public actual fun pthreadKeyDelete(key: PthreadKeyT): CInt =
-    wasmLibcFuchsiaPthreadKeyDelete(fuchsiaNapiAddon, key.toInt())
+    wasmLibcFuchsiaPthreadKeyDelete(fuchsiaNapiAddon, key.toInt()).toCInt()
 
 public actual fun pthreadGetspecific(key: PthreadKeyT): MutPtr =
     MutPtr(wasmLibcFuchsiaPthreadGetspecific(fuchsiaNapiAddon, key.toInt()).toLong())
 
 public actual fun pthreadSetspecific(key: PthreadKeyT, value: ConstPtr): CInt =
-    wasmLibcFuchsiaPthreadSetspecific(fuchsiaNapiAddon, key.toInt(), value.rawAddress.toString())
+    wasmLibcFuchsiaPthreadSetspecific(fuchsiaNapiAddon, key.toInt(), value.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexInit(lock: MutPtr, attr: ConstPtr): CInt =
-    wasmLibcFuchsiaPthreadMutexInit(fuchsiaNapiAddon, lock.rawAddress.toString(), attr.rawAddress.toString())
+    wasmLibcFuchsiaPthreadMutexInit(fuchsiaNapiAddon, lock.rawAddress.toString(), attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexDestroy(lock: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadMutexDestroy(fuchsiaNapiAddon, lock.rawAddress.toString())
+    wasmLibcFuchsiaPthreadMutexDestroy(fuchsiaNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexLock(lock: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadMutexLock(fuchsiaNapiAddon, lock.rawAddress.toString())
+    wasmLibcFuchsiaPthreadMutexLock(fuchsiaNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexTrylock(lock: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadMutexTrylock(fuchsiaNapiAddon, lock.rawAddress.toString())
+    wasmLibcFuchsiaPthreadMutexTrylock(fuchsiaNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexUnlock(lock: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadMutexUnlock(fuchsiaNapiAddon, lock.rawAddress.toString())
+    wasmLibcFuchsiaPthreadMutexUnlock(fuchsiaNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexattrInit(attr: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadMutexattrInit(fuchsiaNapiAddon, attr.rawAddress.toString())
+    wasmLibcFuchsiaPthreadMutexattrInit(fuchsiaNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexattrDestroy(attr: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadMutexattrDestroy(fuchsiaNapiAddon, attr.rawAddress.toString())
+    wasmLibcFuchsiaPthreadMutexattrDestroy(fuchsiaNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexattrSettype(attr: MutPtr, type: CInt): CInt =
-    wasmLibcFuchsiaPthreadMutexattrSettype(fuchsiaNapiAddon, attr.rawAddress.toString(), type)
+    wasmLibcFuchsiaPthreadMutexattrSettype(fuchsiaNapiAddon, attr.rawAddress.toString(), type.toInt()).toCInt()
 
 public actual fun pthreadCondInit(cond: MutPtr, attr: ConstPtr): CInt =
-    wasmLibcFuchsiaPthreadCondInit(fuchsiaNapiAddon, cond.rawAddress.toString(), attr.rawAddress.toString())
+    wasmLibcFuchsiaPthreadCondInit(fuchsiaNapiAddon, cond.rawAddress.toString(), attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondWait(cond: MutPtr, lock: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadCondWait(fuchsiaNapiAddon, cond.rawAddress.toString(), lock.rawAddress.toString())
+    wasmLibcFuchsiaPthreadCondWait(fuchsiaNapiAddon, cond.rawAddress.toString(), lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondTimedwait(cond: MutPtr, lock: MutPtr, abstime: ConstPtr): CInt =
-    wasmLibcFuchsiaPthreadCondTimedwait(fuchsiaNapiAddon, cond.rawAddress.toString(), lock.rawAddress.toString(), abstime.rawAddress.toString())
+    wasmLibcFuchsiaPthreadCondTimedwait(fuchsiaNapiAddon, cond.rawAddress.toString(), lock.rawAddress.toString(), abstime.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondSignal(cond: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadCondSignal(fuchsiaNapiAddon, cond.rawAddress.toString())
+    wasmLibcFuchsiaPthreadCondSignal(fuchsiaNapiAddon, cond.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondBroadcast(cond: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadCondBroadcast(fuchsiaNapiAddon, cond.rawAddress.toString())
+    wasmLibcFuchsiaPthreadCondBroadcast(fuchsiaNapiAddon, cond.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondDestroy(cond: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadCondDestroy(fuchsiaNapiAddon, cond.rawAddress.toString())
+    wasmLibcFuchsiaPthreadCondDestroy(fuchsiaNapiAddon, cond.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondattrInit(attr: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadCondattrInit(fuchsiaNapiAddon, attr.rawAddress.toString())
+    wasmLibcFuchsiaPthreadCondattrInit(fuchsiaNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondattrDestroy(attr: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadCondattrDestroy(fuchsiaNapiAddon, attr.rawAddress.toString())
+    wasmLibcFuchsiaPthreadCondattrDestroy(fuchsiaNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockInit(lock: MutPtr, attr: ConstPtr): CInt =
-    wasmLibcFuchsiaPthreadRwlockInit(fuchsiaNapiAddon, lock.rawAddress.toString(), attr.rawAddress.toString())
+    wasmLibcFuchsiaPthreadRwlockInit(fuchsiaNapiAddon, lock.rawAddress.toString(), attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockDestroy(lock: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadRwlockDestroy(fuchsiaNapiAddon, lock.rawAddress.toString())
+    wasmLibcFuchsiaPthreadRwlockDestroy(fuchsiaNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockRdlock(lock: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadRwlockRdlock(fuchsiaNapiAddon, lock.rawAddress.toString())
+    wasmLibcFuchsiaPthreadRwlockRdlock(fuchsiaNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockTryrdlock(lock: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadRwlockTryrdlock(fuchsiaNapiAddon, lock.rawAddress.toString())
+    wasmLibcFuchsiaPthreadRwlockTryrdlock(fuchsiaNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockWrlock(lock: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadRwlockWrlock(fuchsiaNapiAddon, lock.rawAddress.toString())
+    wasmLibcFuchsiaPthreadRwlockWrlock(fuchsiaNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockTrywrlock(lock: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadRwlockTrywrlock(fuchsiaNapiAddon, lock.rawAddress.toString())
+    wasmLibcFuchsiaPthreadRwlockTrywrlock(fuchsiaNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockUnlock(lock: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadRwlockUnlock(fuchsiaNapiAddon, lock.rawAddress.toString())
+    wasmLibcFuchsiaPthreadRwlockUnlock(fuchsiaNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockattrInit(attr: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadRwlockattrInit(fuchsiaNapiAddon, attr.rawAddress.toString())
+    wasmLibcFuchsiaPthreadRwlockattrInit(fuchsiaNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockattrDestroy(attr: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadRwlockattrDestroy(fuchsiaNapiAddon, attr.rawAddress.toString())
+    wasmLibcFuchsiaPthreadRwlockattrDestroy(fuchsiaNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadGetnameNp(thread: PthreadT, name: MutPtr, len: SizeT): CInt =
-    wasmLibcFuchsiaPthreadGetnameNp(fuchsiaNapiAddon, thread.toLong().toString(), name.rawAddress.toString(), len.toLong().toString())
+    wasmLibcFuchsiaPthreadGetnameNp(fuchsiaNapiAddon, thread.toLong().toString(), name.rawAddress.toString(), len.toLong().toString()).toCInt()
 
 public actual fun pthreadSetnameNp(thread: PthreadT, name: ConstPtr): CInt =
-    wasmLibcFuchsiaPthreadSetnameNp(fuchsiaNapiAddon, thread.toLong().toString(), name.rawAddress.toString())
+    wasmLibcFuchsiaPthreadSetnameNp(fuchsiaNapiAddon, thread.toLong().toString(), name.rawAddress.toString()).toCInt()
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    wasmLibcFuchsiaStrerrorR(fuchsiaNapiAddon, errnum, buf.rawAddress.toString(), buflen.toLong().toString())
+    wasmLibcFuchsiaStrerrorR(fuchsiaNapiAddon, errnum.toInt(), buf.rawAddress.toString(), buflen.toLong().toString()).toCInt()
 
 public actual fun getsockopt(sockfd: CInt, level: CInt, optname: CInt, optval: MutPtr, optlen: MutPtr): CInt =
-    wasmLibcFuchsiaGetsockopt(fuchsiaNapiAddon, sockfd, level, optname, optval.rawAddress.toString(), optlen.rawAddress.toString())
+    wasmLibcFuchsiaGetsockopt(fuchsiaNapiAddon, sockfd.toInt(), level.toInt(), optname.toInt(), optval.rawAddress.toString(), optlen.rawAddress.toString()).toCInt()
 
 public actual fun raise(signum: CInt): CInt =
-    wasmLibcFuchsiaRaise(fuchsiaNapiAddon, signum)
+    wasmLibcFuchsiaRaise(fuchsiaNapiAddon, signum.toInt()).toCInt()
 
 public actual fun sigaction(signum: CInt, act: ConstPtr, oldact: MutPtr): CInt =
-    wasmLibcFuchsiaSigaction(fuchsiaNapiAddon, signum, act.rawAddress.toString(), oldact.rawAddress.toString())
+    wasmLibcFuchsiaSigaction(fuchsiaNapiAddon, signum.toInt(), act.rawAddress.toString(), oldact.rawAddress.toString()).toCInt()
 
 public actual fun utimes(filename: ConstPtr, times: ConstPtr): CInt =
-    wasmLibcFuchsiaUtimes(fuchsiaNapiAddon, filename.rawAddress.toString(), times.rawAddress.toString())
+    wasmLibcFuchsiaUtimes(fuchsiaNapiAddon, filename.rawAddress.toString(), times.rawAddress.toString()).toCInt()
 
 public actual fun dlopen(filename: ConstPtr, flag: CInt): MutPtr =
-    MutPtr(wasmLibcFuchsiaDlopen(fuchsiaNapiAddon, filename.rawAddress.toString(), flag).toLong())
+    MutPtr(wasmLibcFuchsiaDlopen(fuchsiaNapiAddon, filename.rawAddress.toString(), flag.toInt()).toLong())
 
 public actual fun dlerror(): MutPtr =
     MutPtr(wasmLibcFuchsiaDlerror(fuchsiaNapiAddon).toLong())
@@ -2332,23 +2343,23 @@ public actual fun dlsym(handle: MutPtr, symbol: ConstPtr): MutPtr =
     MutPtr(wasmLibcFuchsiaDlsym(fuchsiaNapiAddon, handle.rawAddress.toString(), symbol.rawAddress.toString()).toLong())
 
 public actual fun dlclose(handle: MutPtr): CInt =
-    wasmLibcFuchsiaDlclose(fuchsiaNapiAddon, handle.rawAddress.toString())
+    wasmLibcFuchsiaDlclose(fuchsiaNapiAddon, handle.rawAddress.toString()).toCInt()
 
 public actual fun dladdr(addr: ConstPtr, info: MutPtr): CInt =
-    wasmLibcFuchsiaDladdr(fuchsiaNapiAddon, addr.rawAddress.toString(), info.rawAddress.toString())
+    wasmLibcFuchsiaDladdr(fuchsiaNapiAddon, addr.rawAddress.toString(), info.rawAddress.toString()).toCInt()
 
 public actual fun getaddrinfo(node: ConstPtr, service: ConstPtr, hints: ConstPtr, res: MutPtr): CInt =
-    wasmLibcFuchsiaGetaddrinfo(fuchsiaNapiAddon, node.rawAddress.toString(), service.rawAddress.toString(), hints.rawAddress.toString(), res.rawAddress.toString())
+    wasmLibcFuchsiaGetaddrinfo(fuchsiaNapiAddon, node.rawAddress.toString(), service.rawAddress.toString(), hints.rawAddress.toString(), res.rawAddress.toString()).toCInt()
 
 public actual fun freeaddrinfo(res: MutPtr) {
     wasmLibcFuchsiaFreeaddrinfo(fuchsiaNapiAddon, res.rawAddress.toString())
 }
 
 public actual fun gaiStrerror(errcode: CInt): ConstPtr =
-    ConstPtr(wasmLibcFuchsiaGaiStrerror(fuchsiaNapiAddon, errcode).toLong())
+    ConstPtr(wasmLibcFuchsiaGaiStrerror(fuchsiaNapiAddon, errcode.toInt()).toLong())
 
 public actual fun resInit(): CInt =
-    wasmLibcFuchsiaResInit(fuchsiaNapiAddon)
+    wasmLibcFuchsiaResInit(fuchsiaNapiAddon).toCInt()
 
 public actual fun gmtimeR(timeP: ConstPtr, result: MutPtr): MutPtr =
     MutPtr(wasmLibcFuchsiaGmtimeR(fuchsiaNapiAddon, timeP.rawAddress.toString(), result.rawAddress.toString()).toLong())
@@ -2357,10 +2368,10 @@ public actual fun localtimeR(timeP: ConstPtr, result: MutPtr): MutPtr =
     MutPtr(wasmLibcFuchsiaLocaltimeR(fuchsiaNapiAddon, timeP.rawAddress.toString(), result.rawAddress.toString()).toLong())
 
 public actual fun mktime(tm: MutPtr): TimeT =
-    wasmLibcFuchsiaMktime(fuchsiaNapiAddon, tm.rawAddress.toString()).toLong()
+    wasmLibcFuchsiaMktime(fuchsiaNapiAddon, tm.rawAddress.toString()).toLong().toCLong()
 
 public actual fun time(time: MutPtr): TimeT =
-    wasmLibcFuchsiaTime(fuchsiaNapiAddon, time.rawAddress.toString()).toLong()
+    wasmLibcFuchsiaTime(fuchsiaNapiAddon, time.rawAddress.toString()).toLong().toCLong()
 
 public actual fun gmtime(timeP: ConstPtr): MutPtr =
     MutPtr(wasmLibcFuchsiaGmtime(fuchsiaNapiAddon, timeP.rawAddress.toString()).toLong())
@@ -2369,13 +2380,13 @@ public actual fun localtime(timeP: ConstPtr): MutPtr =
     MutPtr(wasmLibcFuchsiaLocaltime(fuchsiaNapiAddon, timeP.rawAddress.toString()).toLong())
 
 public actual fun mknod(pathname: ConstPtr, mode: ModeT, dev: DevT): CInt =
-    wasmLibcFuchsiaMknod(fuchsiaNapiAddon, pathname.rawAddress.toString(), mode.toInt(), dev.toLong().toString())
+    wasmLibcFuchsiaMknod(fuchsiaNapiAddon, pathname.rawAddress.toString(), mode.toInt(), dev.toLong().toString()).toCInt()
 
 public actual fun uname(buf: MutPtr): CInt =
-    wasmLibcFuchsiaUname(fuchsiaNapiAddon, buf.rawAddress.toString())
+    wasmLibcFuchsiaUname(fuchsiaNapiAddon, buf.rawAddress.toString()).toCInt()
 
 public actual fun gethostname(name: MutPtr, len: SizeT): CInt =
-    wasmLibcFuchsiaGethostname(fuchsiaNapiAddon, name.rawAddress.toString(), len.toLong().toString())
+    wasmLibcFuchsiaGethostname(fuchsiaNapiAddon, name.rawAddress.toString(), len.toLong().toString()).toCInt()
 
 public actual fun getservbyname(name: ConstPtr, proto: ConstPtr): MutPtr =
     MutPtr(wasmLibcFuchsiaGetservbyname(fuchsiaNapiAddon, name.rawAddress.toString(), proto.rawAddress.toString()).toLong())
@@ -2384,140 +2395,140 @@ public actual fun getprotobyname(name: ConstPtr): MutPtr =
     MutPtr(wasmLibcFuchsiaGetprotobyname(fuchsiaNapiAddon, name.rawAddress.toString()).toLong())
 
 public actual fun getprotobynumber(proto: CInt): MutPtr =
-    MutPtr(wasmLibcFuchsiaGetprotobynumber(fuchsiaNapiAddon, proto).toLong())
+    MutPtr(wasmLibcFuchsiaGetprotobynumber(fuchsiaNapiAddon, proto.toInt()).toLong())
 
 public actual fun usleep(secs: CUint): CInt =
-    wasmLibcFuchsiaUsleep(fuchsiaNapiAddon, secs.toInt())
+    wasmLibcFuchsiaUsleep(fuchsiaNapiAddon, secs.toInt()).toCInt()
 
 public actual fun send(socket: CInt, buf: ConstPtr, len: SizeT, flags: CInt): SsizeT =
-    wasmLibcFuchsiaSend(fuchsiaNapiAddon, socket, buf.rawAddress.toString(), len.toLong().toString(), flags).toLong()
+    wasmLibcFuchsiaSend(fuchsiaNapiAddon, socket.toInt(), buf.rawAddress.toString(), len.toLong().toString(), flags.toInt()).toLong().toIsize()
 
 public actual fun recv(socket: CInt, buf: MutPtr, len: SizeT, flags: CInt): SsizeT =
-    wasmLibcFuchsiaRecv(fuchsiaNapiAddon, socket, buf.rawAddress.toString(), len.toLong().toString(), flags).toLong()
+    wasmLibcFuchsiaRecv(fuchsiaNapiAddon, socket.toInt(), buf.rawAddress.toString(), len.toLong().toString(), flags.toInt()).toLong().toIsize()
 
 public actual fun putenv(string: MutPtr): CInt =
-    wasmLibcFuchsiaPutenv(fuchsiaNapiAddon, string.rawAddress.toString())
+    wasmLibcFuchsiaPutenv(fuchsiaNapiAddon, string.rawAddress.toString()).toCInt()
 
 public actual fun poll(fds: MutPtr, nfds: NfdsT, timeout: CInt): CInt =
-    wasmLibcFuchsiaPoll(fuchsiaNapiAddon, fds.rawAddress.toString(), nfds.toLong().toString(), timeout)
+    wasmLibcFuchsiaPoll(fuchsiaNapiAddon, fds.rawAddress.toString(), nfds.toLong().toString(), timeout.toInt()).toCInt()
 
 public actual fun select(nfds: CInt, readfds: MutPtr, writefds: MutPtr, errorfds: MutPtr, timeout: MutPtr): CInt =
-    wasmLibcFuchsiaSelect(fuchsiaNapiAddon, nfds, readfds.rawAddress.toString(), writefds.rawAddress.toString(), errorfds.rawAddress.toString(), timeout.rawAddress.toString())
+    wasmLibcFuchsiaSelect(fuchsiaNapiAddon, nfds.toInt(), readfds.rawAddress.toString(), writefds.rawAddress.toString(), errorfds.rawAddress.toString(), timeout.rawAddress.toString()).toCInt()
 
 public actual fun setlocale(category: CInt, locale: ConstPtr): MutPtr =
-    MutPtr(wasmLibcFuchsiaSetlocale(fuchsiaNapiAddon, category, locale.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcFuchsiaSetlocale(fuchsiaNapiAddon, category.toInt(), locale.rawAddress.toString()).toLong())
 
 public actual fun localeconv(): MutPtr =
     MutPtr(wasmLibcFuchsiaLocaleconv(fuchsiaNapiAddon).toLong())
 
 public actual fun semDestroy(sem: MutPtr): CInt =
-    wasmLibcFuchsiaSemDestroy(fuchsiaNapiAddon, sem.rawAddress.toString())
+    wasmLibcFuchsiaSemDestroy(fuchsiaNapiAddon, sem.rawAddress.toString()).toCInt()
 
 public actual fun semWait(sem: MutPtr): CInt =
-    wasmLibcFuchsiaSemWait(fuchsiaNapiAddon, sem.rawAddress.toString())
+    wasmLibcFuchsiaSemWait(fuchsiaNapiAddon, sem.rawAddress.toString()).toCInt()
 
 public actual fun semTrywait(sem: MutPtr): CInt =
-    wasmLibcFuchsiaSemTrywait(fuchsiaNapiAddon, sem.rawAddress.toString())
+    wasmLibcFuchsiaSemTrywait(fuchsiaNapiAddon, sem.rawAddress.toString()).toCInt()
 
 public actual fun semPost(sem: MutPtr): CInt =
-    wasmLibcFuchsiaSemPost(fuchsiaNapiAddon, sem.rawAddress.toString())
+    wasmLibcFuchsiaSemPost(fuchsiaNapiAddon, sem.rawAddress.toString()).toCInt()
 
 public actual fun semInit(sem: MutPtr, pshared: CInt, value: CUint): CInt =
-    wasmLibcFuchsiaSemInit(fuchsiaNapiAddon, sem.rawAddress.toString(), pshared, value.toInt())
+    wasmLibcFuchsiaSemInit(fuchsiaNapiAddon, sem.rawAddress.toString(), pshared.toInt(), value.toInt()).toCInt()
 
 public actual fun statvfs(path: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcFuchsiaStatvfs(fuchsiaNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString())
+    wasmLibcFuchsiaStatvfs(fuchsiaNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString()).toCInt()
 
 public actual fun fstatvfs(fd: CInt, buf: MutPtr): CInt =
-    wasmLibcFuchsiaFstatvfs(fuchsiaNapiAddon, fd, buf.rawAddress.toString())
+    wasmLibcFuchsiaFstatvfs(fuchsiaNapiAddon, fd.toInt(), buf.rawAddress.toString()).toCInt()
 
 public actual fun readlink(path: ConstPtr, buf: MutPtr, bufsz: SizeT): SsizeT =
-    wasmLibcFuchsiaReadlink(fuchsiaNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString(), bufsz.toLong().toString()).toLong()
+    wasmLibcFuchsiaReadlink(fuchsiaNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString(), bufsz.toLong().toString()).toLong().toIsize()
 
 public actual fun sigemptyset(set: MutPtr): CInt =
-    wasmLibcFuchsiaSigemptyset(fuchsiaNapiAddon, set.rawAddress.toString())
+    wasmLibcFuchsiaSigemptyset(fuchsiaNapiAddon, set.rawAddress.toString()).toCInt()
 
 public actual fun sigaddset(set: MutPtr, signum: CInt): CInt =
-    wasmLibcFuchsiaSigaddset(fuchsiaNapiAddon, set.rawAddress.toString(), signum)
+    wasmLibcFuchsiaSigaddset(fuchsiaNapiAddon, set.rawAddress.toString(), signum.toInt()).toCInt()
 
 public actual fun sigfillset(set: MutPtr): CInt =
-    wasmLibcFuchsiaSigfillset(fuchsiaNapiAddon, set.rawAddress.toString())
+    wasmLibcFuchsiaSigfillset(fuchsiaNapiAddon, set.rawAddress.toString()).toCInt()
 
 public actual fun sigdelset(set: MutPtr, signum: CInt): CInt =
-    wasmLibcFuchsiaSigdelset(fuchsiaNapiAddon, set.rawAddress.toString(), signum)
+    wasmLibcFuchsiaSigdelset(fuchsiaNapiAddon, set.rawAddress.toString(), signum.toInt()).toCInt()
 
 public actual fun sigismember(set: ConstPtr, signum: CInt): CInt =
-    wasmLibcFuchsiaSigismember(fuchsiaNapiAddon, set.rawAddress.toString(), signum)
+    wasmLibcFuchsiaSigismember(fuchsiaNapiAddon, set.rawAddress.toString(), signum.toInt()).toCInt()
 
 public actual fun sigprocmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    wasmLibcFuchsiaSigprocmask(fuchsiaNapiAddon, how, set.rawAddress.toString(), oldset.rawAddress.toString())
+    wasmLibcFuchsiaSigprocmask(fuchsiaNapiAddon, how.toInt(), set.rawAddress.toString(), oldset.rawAddress.toString()).toCInt()
 
 public actual fun sigpending(set: MutPtr): CInt =
-    wasmLibcFuchsiaSigpending(fuchsiaNapiAddon, set.rawAddress.toString())
+    wasmLibcFuchsiaSigpending(fuchsiaNapiAddon, set.rawAddress.toString()).toCInt()
 
 public actual fun timegm(tm: MutPtr): TimeT =
-    wasmLibcFuchsiaTimegm(fuchsiaNapiAddon, tm.rawAddress.toString()).toLong()
+    wasmLibcFuchsiaTimegm(fuchsiaNapiAddon, tm.rawAddress.toString()).toLong().toCLong()
 
 public actual fun getsid(pid: PidT): PidT =
     wasmLibcFuchsiaGetsid(fuchsiaNapiAddon, pid)
 
 public actual fun sysconf(name: CInt): CLong =
-    wasmLibcFuchsiaSysconf(fuchsiaNapiAddon, name).toLong()
+    wasmLibcFuchsiaSysconf(fuchsiaNapiAddon, name.toInt()).toLong().toCLong()
 
 public actual fun mkfifo(path: ConstPtr, mode: ModeT): CInt =
-    wasmLibcFuchsiaMkfifo(fuchsiaNapiAddon, path.rawAddress.toString(), mode.toInt())
+    wasmLibcFuchsiaMkfifo(fuchsiaNapiAddon, path.rawAddress.toString(), mode.toInt()).toCInt()
 
 public actual fun pselect(nfds: CInt, readfds: MutPtr, writefds: MutPtr, errorfds: MutPtr, timeout: ConstPtr, sigmask: ConstPtr): CInt =
-    wasmLibcFuchsiaPselect(fuchsiaNapiAddon, nfds, readfds.rawAddress.toString(), writefds.rawAddress.toString(), errorfds.rawAddress.toString(), timeout.rawAddress.toString(), sigmask.rawAddress.toString())
+    wasmLibcFuchsiaPselect(fuchsiaNapiAddon, nfds.toInt(), readfds.rawAddress.toString(), writefds.rawAddress.toString(), errorfds.rawAddress.toString(), timeout.rawAddress.toString(), sigmask.rawAddress.toString()).toCInt()
 
 public actual fun fseeko(stream: MutPtr, offset: OffT, whence: CInt): CInt =
-    wasmLibcFuchsiaFseeko(fuchsiaNapiAddon, stream.rawAddress.toString(), offset.toString(), whence)
+    wasmLibcFuchsiaFseeko(fuchsiaNapiAddon, stream.rawAddress.toString(), offset.toString(), whence.toInt()).toCInt()
 
 public actual fun ftello(stream: MutPtr): OffT =
     wasmLibcFuchsiaFtello(fuchsiaNapiAddon, stream.rawAddress.toString()).toLong()
 
 public actual fun tcdrain(fd: CInt): CInt =
-    wasmLibcFuchsiaTcdrain(fuchsiaNapiAddon, fd)
+    wasmLibcFuchsiaTcdrain(fuchsiaNapiAddon, fd.toInt()).toCInt()
 
 public actual fun cfgetispeed(termios: ConstPtr): SpeedT =
-    wasmLibcFuchsiaCfgetispeed(fuchsiaNapiAddon, termios.rawAddress.toString()).toUInt()
+    wasmLibcFuchsiaCfgetispeed(fuchsiaNapiAddon, termios.rawAddress.toString()).toCUint()
 
 public actual fun cfgetospeed(termios: ConstPtr): SpeedT =
-    wasmLibcFuchsiaCfgetospeed(fuchsiaNapiAddon, termios.rawAddress.toString()).toUInt()
+    wasmLibcFuchsiaCfgetospeed(fuchsiaNapiAddon, termios.rawAddress.toString()).toCUint()
 
 public actual fun cfmakeraw(termios: MutPtr) {
     wasmLibcFuchsiaCfmakeraw(fuchsiaNapiAddon, termios.rawAddress.toString())
 }
 
 public actual fun cfsetispeed(termios: MutPtr, speed: SpeedT): CInt =
-    wasmLibcFuchsiaCfsetispeed(fuchsiaNapiAddon, termios.rawAddress.toString(), speed.toInt())
+    wasmLibcFuchsiaCfsetispeed(fuchsiaNapiAddon, termios.rawAddress.toString(), speed.toInt()).toCInt()
 
 public actual fun cfsetospeed(termios: MutPtr, speed: SpeedT): CInt =
-    wasmLibcFuchsiaCfsetospeed(fuchsiaNapiAddon, termios.rawAddress.toString(), speed.toInt())
+    wasmLibcFuchsiaCfsetospeed(fuchsiaNapiAddon, termios.rawAddress.toString(), speed.toInt()).toCInt()
 
 public actual fun cfsetspeed(termios: MutPtr, speed: SpeedT): CInt =
-    wasmLibcFuchsiaCfsetspeed(fuchsiaNapiAddon, termios.rawAddress.toString(), speed.toInt())
+    wasmLibcFuchsiaCfsetspeed(fuchsiaNapiAddon, termios.rawAddress.toString(), speed.toInt()).toCInt()
 
 public actual fun tcgetattr(fd: CInt, termios: MutPtr): CInt =
-    wasmLibcFuchsiaTcgetattr(fuchsiaNapiAddon, fd, termios.rawAddress.toString())
+    wasmLibcFuchsiaTcgetattr(fuchsiaNapiAddon, fd.toInt(), termios.rawAddress.toString()).toCInt()
 
 public actual fun tcsetattr(fd: CInt, optionalActions: CInt, termios: ConstPtr): CInt =
-    wasmLibcFuchsiaTcsetattr(fuchsiaNapiAddon, fd, optionalActions, termios.rawAddress.toString())
+    wasmLibcFuchsiaTcsetattr(fuchsiaNapiAddon, fd.toInt(), optionalActions.toInt(), termios.rawAddress.toString()).toCInt()
 
 public actual fun tcflow(fd: CInt, action: CInt): CInt =
-    wasmLibcFuchsiaTcflow(fuchsiaNapiAddon, fd, action)
+    wasmLibcFuchsiaTcflow(fuchsiaNapiAddon, fd.toInt(), action.toInt()).toCInt()
 
 public actual fun tcflush(fd: CInt, action: CInt): CInt =
-    wasmLibcFuchsiaTcflush(fuchsiaNapiAddon, fd, action)
+    wasmLibcFuchsiaTcflush(fuchsiaNapiAddon, fd.toInt(), action.toInt()).toCInt()
 
 public actual fun tcgetsid(fd: CInt): PidT =
-    wasmLibcFuchsiaTcgetsid(fuchsiaNapiAddon, fd)
+    wasmLibcFuchsiaTcgetsid(fuchsiaNapiAddon, fd.toInt())
 
 public actual fun tcsendbreak(fd: CInt, duration: CInt): CInt =
-    wasmLibcFuchsiaTcsendbreak(fuchsiaNapiAddon, fd, duration)
+    wasmLibcFuchsiaTcsendbreak(fuchsiaNapiAddon, fd.toInt(), duration.toInt()).toCInt()
 
 public actual fun mkstemp(template: MutPtr): CInt =
-    wasmLibcFuchsiaMkstemp(fuchsiaNapiAddon, template.rawAddress.toString())
+    wasmLibcFuchsiaMkstemp(fuchsiaNapiAddon, template.rawAddress.toString()).toCInt()
 
 public actual fun mkdtemp(template: MutPtr): MutPtr =
     MutPtr(wasmLibcFuchsiaMkdtemp(fuchsiaNapiAddon, template.rawAddress.toString()).toLong())
@@ -2526,7 +2537,7 @@ public actual fun tmpnam(ptr: MutPtr): MutPtr =
     MutPtr(wasmLibcFuchsiaTmpnam(fuchsiaNapiAddon, ptr.rawAddress.toString()).toLong())
 
 public actual fun openlog(ident: ConstPtr, logopt: CInt, facility: CInt) {
-    wasmLibcFuchsiaOpenlog(fuchsiaNapiAddon, ident.rawAddress.toString(), logopt, facility)
+    wasmLibcFuchsiaOpenlog(fuchsiaNapiAddon, ident.rawAddress.toString(), logopt.toInt(), facility.toInt())
 }
 
 public actual fun closelog() {
@@ -2534,71 +2545,71 @@ public actual fun closelog() {
 }
 
 public actual fun setlogmask(maskpri: CInt): CInt =
-    wasmLibcFuchsiaSetlogmask(fuchsiaNapiAddon, maskpri)
+    wasmLibcFuchsiaSetlogmask(fuchsiaNapiAddon, maskpri.toInt()).toCInt()
 
 public actual fun syslog(priority: CInt, message: ConstPtr, vararg variadicArgs: Long) {
-    wasmLibcFuchsiaSyslog(fuchsiaNapiAddon, priority, message.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcFuchsiaSyslog(fuchsiaNapiAddon, priority.toInt(), message.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
 }
 
 public actual fun grantpt(fd: CInt): CInt =
-    wasmLibcFuchsiaGrantpt(fuchsiaNapiAddon, fd)
+    wasmLibcFuchsiaGrantpt(fuchsiaNapiAddon, fd.toInt()).toCInt()
 
 public actual fun posixOpenpt(flags: CInt): CInt =
-    wasmLibcFuchsiaPosixOpenpt(fuchsiaNapiAddon, flags)
+    wasmLibcFuchsiaPosixOpenpt(fuchsiaNapiAddon, flags.toInt()).toCInt()
 
 public actual fun ptsname(fd: CInt): MutPtr =
-    MutPtr(wasmLibcFuchsiaPtsname(fuchsiaNapiAddon, fd).toLong())
+    MutPtr(wasmLibcFuchsiaPtsname(fuchsiaNapiAddon, fd.toInt()).toLong())
 
 public actual fun unlockpt(fd: CInt): CInt =
-    wasmLibcFuchsiaUnlockpt(fuchsiaNapiAddon, fd)
+    wasmLibcFuchsiaUnlockpt(fuchsiaNapiAddon, fd.toInt()).toCInt()
 
 public actual fun fdatasync(fd: CInt): CInt =
-    wasmLibcFuchsiaFdatasync(fuchsiaNapiAddon, fd)
+    wasmLibcFuchsiaFdatasync(fuchsiaNapiAddon, fd.toInt()).toCInt()
 
 public actual fun clockGetres(clkId: ClockidT, tp: MutPtr): CInt =
-    wasmLibcFuchsiaClockGetres(fuchsiaNapiAddon, clkId, tp.rawAddress.toString())
+    wasmLibcFuchsiaClockGetres(fuchsiaNapiAddon, clkId.toInt(), tp.rawAddress.toString()).toCInt()
 
 public actual fun clockGettime(clkId: ClockidT, tp: MutPtr): CInt =
-    wasmLibcFuchsiaClockGettime(fuchsiaNapiAddon, clkId, tp.rawAddress.toString())
+    wasmLibcFuchsiaClockGettime(fuchsiaNapiAddon, clkId.toInt(), tp.rawAddress.toString()).toCInt()
 
 public actual fun clockSettime(clkId: ClockidT, tp: ConstPtr): CInt =
-    wasmLibcFuchsiaClockSettime(fuchsiaNapiAddon, clkId, tp.rawAddress.toString())
+    wasmLibcFuchsiaClockSettime(fuchsiaNapiAddon, clkId.toInt(), tp.rawAddress.toString()).toCInt()
 
 public actual fun dirfd(dirp: MutPtr): CInt =
-    wasmLibcFuchsiaDirfd(fuchsiaNapiAddon, dirp.rawAddress.toString())
+    wasmLibcFuchsiaDirfd(fuchsiaNapiAddon, dirp.rawAddress.toString()).toCInt()
 
 public actual fun pthreadGetattrNp(native: PthreadT, attr: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadGetattrNp(fuchsiaNapiAddon, native.toLong().toString(), attr.rawAddress.toString())
+    wasmLibcFuchsiaPthreadGetattrNp(fuchsiaNapiAddon, native.toLong().toString(), attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrGetstack(attr: ConstPtr, stackaddr: MutPtr, stacksize: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadAttrGetstack(fuchsiaNapiAddon, attr.rawAddress.toString(), stackaddr.rawAddress.toString(), stacksize.rawAddress.toString())
+    wasmLibcFuchsiaPthreadAttrGetstack(fuchsiaNapiAddon, attr.rawAddress.toString(), stackaddr.rawAddress.toString(), stacksize.rawAddress.toString()).toCInt()
 
 public actual fun memalign(align: SizeT, size: SizeT): MutPtr =
     MutPtr(wasmLibcFuchsiaMemalign(fuchsiaNapiAddon, align.toLong().toString(), size.toLong().toString()).toLong())
 
 public actual fun setgroups(ngroups: SizeT, ptr: ConstPtr): CInt =
-    wasmLibcFuchsiaSetgroups(fuchsiaNapiAddon, ngroups.toLong().toString(), ptr.rawAddress.toString())
+    wasmLibcFuchsiaSetgroups(fuchsiaNapiAddon, ngroups.toLong().toString(), ptr.rawAddress.toString()).toCInt()
 
 public actual fun pipe2(fds: MutPtr, flags: CInt): CInt =
-    wasmLibcFuchsiaPipe2(fuchsiaNapiAddon, fds.rawAddress.toString(), flags)
+    wasmLibcFuchsiaPipe2(fuchsiaNapiAddon, fds.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun statfs(path: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcFuchsiaStatfs(fuchsiaNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString())
+    wasmLibcFuchsiaStatfs(fuchsiaNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString()).toCInt()
 
 public actual fun fstatfs(fd: CInt, buf: MutPtr): CInt =
-    wasmLibcFuchsiaFstatfs(fuchsiaNapiAddon, fd, buf.rawAddress.toString())
+    wasmLibcFuchsiaFstatfs(fuchsiaNapiAddon, fd.toInt(), buf.rawAddress.toString()).toCInt()
 
 public actual fun memrchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(wasmLibcFuchsiaMemrchr(fuchsiaNapiAddon, cx.rawAddress.toString(), c, n.toLong().toString()).toLong())
+    MutPtr(wasmLibcFuchsiaMemrchr(fuchsiaNapiAddon, cx.rawAddress.toString(), c.toInt(), n.toLong().toString()).toLong())
 
 public actual fun posixFadvise(fd: CInt, offset: OffT, len: OffT, advise: CInt): CInt =
-    wasmLibcFuchsiaPosixFadvise(fuchsiaNapiAddon, fd, offset.toString(), len.toString(), advise)
+    wasmLibcFuchsiaPosixFadvise(fuchsiaNapiAddon, fd.toInt(), offset.toString(), len.toString(), advise.toInt()).toCInt()
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
-    wasmLibcFuchsiaFutimens(fuchsiaNapiAddon, fd, times.rawAddress.toString())
+    wasmLibcFuchsiaFutimens(fuchsiaNapiAddon, fd.toInt(), times.rawAddress.toString()).toCInt()
 
 public actual fun utimensat(dirfd: CInt, path: ConstPtr, times: ConstPtr, flag: CInt): CInt =
-    wasmLibcFuchsiaUtimensat(fuchsiaNapiAddon, dirfd, path.rawAddress.toString(), times.rawAddress.toString(), flag)
+    wasmLibcFuchsiaUtimensat(fuchsiaNapiAddon, dirfd.toInt(), path.rawAddress.toString(), times.rawAddress.toString(), flag.toInt()).toCInt()
 
 public actual fun duplocale(base: LocaleT): LocaleT =
     MutPtr(wasmLibcFuchsiaDuplocale(fuchsiaNapiAddon, base.rawAddress.toString()).toLong())
@@ -2608,73 +2619,73 @@ public actual fun freelocale(loc: LocaleT) {
 }
 
 public actual fun newlocale(mask: CInt, locale: ConstPtr, base: LocaleT): LocaleT =
-    MutPtr(wasmLibcFuchsiaNewlocale(fuchsiaNapiAddon, mask, locale.rawAddress.toString(), base.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcFuchsiaNewlocale(fuchsiaNapiAddon, mask.toInt(), locale.rawAddress.toString(), base.rawAddress.toString()).toLong())
 
 public actual fun uselocale(loc: LocaleT): LocaleT =
     MutPtr(wasmLibcFuchsiaUselocale(fuchsiaNapiAddon, loc.rawAddress.toString()).toLong())
 
 public actual fun fdopendir(fd: CInt): MutPtr =
-    MutPtr(wasmLibcFuchsiaFdopendir(fuchsiaNapiAddon, fd).toLong())
+    MutPtr(wasmLibcFuchsiaFdopendir(fuchsiaNapiAddon, fd.toInt()).toLong())
 
 public actual fun mknodat(dirfd: CInt, pathname: ConstPtr, mode: ModeT, dev: DevT): CInt =
-    wasmLibcFuchsiaMknodat(fuchsiaNapiAddon, dirfd, pathname.rawAddress.toString(), mode.toInt(), dev.toLong().toString())
+    wasmLibcFuchsiaMknodat(fuchsiaNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), mode.toInt(), dev.toLong().toString()).toCInt()
 
 public actual fun pthreadCondattrGetclock(attr: ConstPtr, clockId: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadCondattrGetclock(fuchsiaNapiAddon, attr.rawAddress.toString(), clockId.rawAddress.toString())
+    wasmLibcFuchsiaPthreadCondattrGetclock(fuchsiaNapiAddon, attr.rawAddress.toString(), clockId.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    wasmLibcFuchsiaPthreadCondattrSetclock(fuchsiaNapiAddon, attr.rawAddress.toString(), clockId)
+    wasmLibcFuchsiaPthreadCondattrSetclock(fuchsiaNapiAddon, attr.rawAddress.toString(), clockId.toInt()).toCInt()
 
 public actual fun accept4(fd: CInt, addr: MutPtr, len: MutPtr, flg: CInt): CInt =
-    wasmLibcFuchsiaAccept4(fuchsiaNapiAddon, fd, addr.rawAddress.toString(), len.rawAddress.toString(), flg)
+    wasmLibcFuchsiaAccept4(fuchsiaNapiAddon, fd.toInt(), addr.rawAddress.toString(), len.rawAddress.toString(), flg.toInt()).toCInt()
 
 public actual fun ptsnameR(fd: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    wasmLibcFuchsiaPtsnameR(fuchsiaNapiAddon, fd, buf.rawAddress.toString(), buflen.toLong().toString())
+    wasmLibcFuchsiaPtsnameR(fuchsiaNapiAddon, fd.toInt(), buf.rawAddress.toString(), buflen.toLong().toString()).toCInt()
 
 public actual fun clearenv(): CInt =
-    wasmLibcFuchsiaClearenv(fuchsiaNapiAddon)
+    wasmLibcFuchsiaClearenv(fuchsiaNapiAddon).toCInt()
 
 public actual fun waitid(idtype: IdtypeT, id: IdT, infop: MutPtr, options: CInt): CInt =
-    wasmLibcFuchsiaWaitid(fuchsiaNapiAddon, idtype.toInt(), id.toInt(), infop.rawAddress.toString(), options)
+    wasmLibcFuchsiaWaitid(fuchsiaNapiAddon, idtype.toInt(), id.toInt(), infop.rawAddress.toString(), options.toInt()).toCInt()
 
 public actual fun setreuid(ruid: UidT, euid: UidT): CInt =
-    wasmLibcFuchsiaSetreuid(fuchsiaNapiAddon, ruid.toInt(), euid.toInt())
+    wasmLibcFuchsiaSetreuid(fuchsiaNapiAddon, ruid.toInt(), euid.toInt()).toCInt()
 
 public actual fun setregid(rgid: GidT, egid: GidT): CInt =
-    wasmLibcFuchsiaSetregid(fuchsiaNapiAddon, rgid.toInt(), egid.toInt())
+    wasmLibcFuchsiaSetregid(fuchsiaNapiAddon, rgid.toInt(), egid.toInt()).toCInt()
 
 public actual fun getresuid(ruid: MutPtr, euid: MutPtr, suid: MutPtr): CInt =
-    wasmLibcFuchsiaGetresuid(fuchsiaNapiAddon, ruid.rawAddress.toString(), euid.rawAddress.toString(), suid.rawAddress.toString())
+    wasmLibcFuchsiaGetresuid(fuchsiaNapiAddon, ruid.rawAddress.toString(), euid.rawAddress.toString(), suid.rawAddress.toString()).toCInt()
 
 public actual fun getresgid(rgid: MutPtr, egid: MutPtr, sgid: MutPtr): CInt =
-    wasmLibcFuchsiaGetresgid(fuchsiaNapiAddon, rgid.rawAddress.toString(), egid.rawAddress.toString(), sgid.rawAddress.toString())
+    wasmLibcFuchsiaGetresgid(fuchsiaNapiAddon, rgid.rawAddress.toString(), egid.rawAddress.toString(), sgid.rawAddress.toString()).toCInt()
 
 public actual fun acct(filename: ConstPtr): CInt =
-    wasmLibcFuchsiaAcct(fuchsiaNapiAddon, filename.rawAddress.toString())
+    wasmLibcFuchsiaAcct(fuchsiaNapiAddon, filename.rawAddress.toString()).toCInt()
 
 public actual fun brk(addr: MutPtr): CInt =
-    wasmLibcFuchsiaBrk(fuchsiaNapiAddon, addr.rawAddress.toString())
+    wasmLibcFuchsiaBrk(fuchsiaNapiAddon, addr.rawAddress.toString()).toCInt()
 
 public actual fun setresgid(rgid: GidT, egid: GidT, sgid: GidT): CInt =
-    wasmLibcFuchsiaSetresgid(fuchsiaNapiAddon, rgid.toInt(), egid.toInt(), sgid.toInt())
+    wasmLibcFuchsiaSetresgid(fuchsiaNapiAddon, rgid.toInt(), egid.toInt(), sgid.toInt()).toCInt()
 
 public actual fun setresuid(ruid: UidT, euid: UidT, suid: UidT): CInt =
-    wasmLibcFuchsiaSetresuid(fuchsiaNapiAddon, ruid.toInt(), euid.toInt(), suid.toInt())
+    wasmLibcFuchsiaSetresuid(fuchsiaNapiAddon, ruid.toInt(), euid.toInt(), suid.toInt()).toCInt()
 
 public actual fun openpty(amaster: MutPtr, aslave: MutPtr, name: MutPtr, termp: ConstPtr, winp: ConstPtr): CInt =
-    wasmLibcFuchsiaOpenpty(fuchsiaNapiAddon, amaster.rawAddress.toString(), aslave.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString())
+    wasmLibcFuchsiaOpenpty(fuchsiaNapiAddon, amaster.rawAddress.toString(), aslave.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString()).toCInt()
 
 public actual fun execvpe(file: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcFuchsiaExecvpe(fuchsiaNapiAddon, file.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString())
+    wasmLibcFuchsiaExecvpe(fuchsiaNapiAddon, file.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()).toCInt()
 
 public actual fun fexecve(fd: CInt, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcFuchsiaFexecve(fuchsiaNapiAddon, fd, argv.rawAddress.toString(), envp.rawAddress.toString())
+    wasmLibcFuchsiaFexecve(fuchsiaNapiAddon, fd.toInt(), argv.rawAddress.toString(), envp.rawAddress.toString()).toCInt()
 
 public actual fun ioctl(fd: CInt, request: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcFuchsiaIoctl(fuchsiaNapiAddon, fd, request, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcFuchsiaIoctl(fuchsiaNapiAddon, fd.toInt(), request.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun lutimes(file: ConstPtr, times: ConstPtr): CInt =
-    wasmLibcFuchsiaLutimes(fuchsiaNapiAddon, file.rawAddress.toString(), times.rawAddress.toString())
+    wasmLibcFuchsiaLutimes(fuchsiaNapiAddon, file.rawAddress.toString(), times.rawAddress.toString()).toCInt()
 
 public actual fun setpwent() {
     wasmLibcFuchsiaSetpwent(fuchsiaNapiAddon)
@@ -2688,112 +2699,112 @@ public actual fun getpwent(): MutPtr =
     MutPtr(wasmLibcFuchsiaGetpwent(fuchsiaNapiAddon).toLong())
 
 public actual fun shmOpen(name: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    wasmLibcFuchsiaShmOpen(fuchsiaNapiAddon, name.rawAddress.toString(), oflag, mode.toInt())
+    wasmLibcFuchsiaShmOpen(fuchsiaNapiAddon, name.rawAddress.toString(), oflag.toInt(), mode.toInt()).toCInt()
 
 public actual fun shmget(key: KeyT, size: SizeT, shmflg: CInt): CInt =
-    wasmLibcFuchsiaShmget(fuchsiaNapiAddon, key, size.toLong().toString(), shmflg)
+    wasmLibcFuchsiaShmget(fuchsiaNapiAddon, key.toInt(), size.toLong().toString(), shmflg.toInt()).toCInt()
 
 public actual fun shmat(shmid: CInt, shmaddr: ConstPtr, shmflg: CInt): MutPtr =
-    MutPtr(wasmLibcFuchsiaShmat(fuchsiaNapiAddon, shmid, shmaddr.rawAddress.toString(), shmflg).toLong())
+    MutPtr(wasmLibcFuchsiaShmat(fuchsiaNapiAddon, shmid.toInt(), shmaddr.rawAddress.toString(), shmflg.toInt()).toLong())
 
 public actual fun shmdt(shmaddr: ConstPtr): CInt =
-    wasmLibcFuchsiaShmdt(fuchsiaNapiAddon, shmaddr.rawAddress.toString())
+    wasmLibcFuchsiaShmdt(fuchsiaNapiAddon, shmaddr.rawAddress.toString()).toCInt()
 
 public actual fun shmctl(shmid: CInt, cmd: CInt, buf: MutPtr): CInt =
-    wasmLibcFuchsiaShmctl(fuchsiaNapiAddon, shmid, cmd, buf.rawAddress.toString())
+    wasmLibcFuchsiaShmctl(fuchsiaNapiAddon, shmid.toInt(), cmd.toInt(), buf.rawAddress.toString()).toCInt()
 
 public actual fun ftok(pathname: ConstPtr, projId: CInt): KeyT =
-    wasmLibcFuchsiaFtok(fuchsiaNapiAddon, pathname.rawAddress.toString(), projId)
+    wasmLibcFuchsiaFtok(fuchsiaNapiAddon, pathname.rawAddress.toString(), projId.toInt()).toCInt()
 
 public actual fun semget(key: KeyT, nsems: CInt, semflag: CInt): CInt =
-    wasmLibcFuchsiaSemget(fuchsiaNapiAddon, key, nsems, semflag)
+    wasmLibcFuchsiaSemget(fuchsiaNapiAddon, key.toInt(), nsems.toInt(), semflag.toInt()).toCInt()
 
 public actual fun semop(semid: CInt, sops: MutPtr, nsops: SizeT): CInt =
-    wasmLibcFuchsiaSemop(fuchsiaNapiAddon, semid, sops.rawAddress.toString(), nsops.toLong().toString())
+    wasmLibcFuchsiaSemop(fuchsiaNapiAddon, semid.toInt(), sops.rawAddress.toString(), nsops.toLong().toString()).toCInt()
 
 public actual fun semctl(semid: CInt, semnum: CInt, cmd: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcFuchsiaSemctl(fuchsiaNapiAddon, semid, semnum, cmd, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcFuchsiaSemctl(fuchsiaNapiAddon, semid.toInt(), semnum.toInt(), cmd.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun msgctl(msqid: CInt, cmd: CInt, buf: MutPtr): CInt =
-    wasmLibcFuchsiaMsgctl(fuchsiaNapiAddon, msqid, cmd, buf.rawAddress.toString())
+    wasmLibcFuchsiaMsgctl(fuchsiaNapiAddon, msqid.toInt(), cmd.toInt(), buf.rawAddress.toString()).toCInt()
 
 public actual fun msgget(key: KeyT, msgflg: CInt): CInt =
-    wasmLibcFuchsiaMsgget(fuchsiaNapiAddon, key, msgflg)
+    wasmLibcFuchsiaMsgget(fuchsiaNapiAddon, key.toInt(), msgflg.toInt()).toCInt()
 
 public actual fun msgrcv(msqid: CInt, msgp: MutPtr, msgsz: SizeT, msgtyp: CLong, msgflg: CInt): SsizeT =
-    wasmLibcFuchsiaMsgrcv(fuchsiaNapiAddon, msqid, msgp.rawAddress.toString(), msgsz.toLong().toString(), msgtyp.toString(), msgflg).toLong()
+    wasmLibcFuchsiaMsgrcv(fuchsiaNapiAddon, msqid.toInt(), msgp.rawAddress.toString(), msgsz.toLong().toString(), msgtyp.toLong().toString(), msgflg.toInt()).toLong().toIsize()
 
 public actual fun msgsnd(msqid: CInt, msgp: ConstPtr, msgsz: SizeT, msgflg: CInt): CInt =
-    wasmLibcFuchsiaMsgsnd(fuchsiaNapiAddon, msqid, msgp.rawAddress.toString(), msgsz.toLong().toString(), msgflg)
+    wasmLibcFuchsiaMsgsnd(fuchsiaNapiAddon, msqid.toInt(), msgp.rawAddress.toString(), msgsz.toLong().toString(), msgflg.toInt()).toCInt()
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    wasmLibcFuchsiaMprotect(fuchsiaNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot)
+    wasmLibcFuchsiaMprotect(fuchsiaNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot.toInt()).toCInt()
 
 public actual fun errnoLocation(): MutPtr =
     MutPtr(wasmLibcFuchsiaErrnoLocation(fuchsiaNapiAddon).toLong())
 
 public actual fun fallocate(fd: CInt, mode: CInt, offset: OffT, len: OffT): CInt =
-    wasmLibcFuchsiaFallocate(fuchsiaNapiAddon, fd, mode, offset.toString(), len.toString())
+    wasmLibcFuchsiaFallocate(fuchsiaNapiAddon, fd.toInt(), mode.toInt(), offset.toString(), len.toString()).toCInt()
 
 public actual fun posixFallocate(fd: CInt, offset: OffT, len: OffT): CInt =
-    wasmLibcFuchsiaPosixFallocate(fuchsiaNapiAddon, fd, offset.toString(), len.toString())
+    wasmLibcFuchsiaPosixFallocate(fuchsiaNapiAddon, fd.toInt(), offset.toString(), len.toString()).toCInt()
 
 public actual fun readahead(fd: CInt, offset: Off64T, count: SizeT): SsizeT =
-    wasmLibcFuchsiaReadahead(fuchsiaNapiAddon, fd, offset.toString(), count.toLong().toString()).toLong()
+    wasmLibcFuchsiaReadahead(fuchsiaNapiAddon, fd.toInt(), offset.toString(), count.toLong().toString()).toLong().toIsize()
 
 public actual fun signalfd(fd: CInt, mask: ConstPtr, flags: CInt): CInt =
-    wasmLibcFuchsiaSignalfd(fuchsiaNapiAddon, fd, mask.rawAddress.toString(), flags)
+    wasmLibcFuchsiaSignalfd(fuchsiaNapiAddon, fd.toInt(), mask.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun timerfdCreate(clockid: CInt, flags: CInt): CInt =
-    wasmLibcFuchsiaTimerfdCreate(fuchsiaNapiAddon, clockid, flags)
+    wasmLibcFuchsiaTimerfdCreate(fuchsiaNapiAddon, clockid.toInt(), flags.toInt()).toCInt()
 
 public actual fun timerfdGettime(fd: CInt, currValue: MutPtr): CInt =
-    wasmLibcFuchsiaTimerfdGettime(fuchsiaNapiAddon, fd, currValue.rawAddress.toString())
+    wasmLibcFuchsiaTimerfdGettime(fuchsiaNapiAddon, fd.toInt(), currValue.rawAddress.toString()).toCInt()
 
 public actual fun timerfdSettime(fd: CInt, flags: CInt, newValue: ConstPtr, oldValue: MutPtr): CInt =
-    wasmLibcFuchsiaTimerfdSettime(fuchsiaNapiAddon, fd, flags, newValue.rawAddress.toString(), oldValue.rawAddress.toString())
+    wasmLibcFuchsiaTimerfdSettime(fuchsiaNapiAddon, fd.toInt(), flags.toInt(), newValue.rawAddress.toString(), oldValue.rawAddress.toString()).toCInt()
 
 public actual fun pwritev(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    wasmLibcFuchsiaPwritev(fuchsiaNapiAddon, fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong()
+    wasmLibcFuchsiaPwritev(fuchsiaNapiAddon, fd.toInt(), iov.rawAddress.toString(), iovcnt.toInt(), offset.toString()).toLong().toIsize()
 
 public actual fun preadv(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    wasmLibcFuchsiaPreadv(fuchsiaNapiAddon, fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong()
+    wasmLibcFuchsiaPreadv(fuchsiaNapiAddon, fd.toInt(), iov.rawAddress.toString(), iovcnt.toInt(), offset.toString()).toLong().toIsize()
 
 public actual fun quotactl(cmd: CInt, special: ConstPtr, id: CInt, data: MutPtr): CInt =
-    wasmLibcFuchsiaQuotactl(fuchsiaNapiAddon, cmd, special.rawAddress.toString(), id, data.rawAddress.toString())
+    wasmLibcFuchsiaQuotactl(fuchsiaNapiAddon, cmd.toInt(), special.rawAddress.toString(), id.toInt(), data.rawAddress.toString()).toCInt()
 
 public actual fun dup3(oldfd: CInt, newfd: CInt, flags: CInt): CInt =
-    wasmLibcFuchsiaDup3(fuchsiaNapiAddon, oldfd, newfd, flags)
+    wasmLibcFuchsiaDup3(fuchsiaNapiAddon, oldfd.toInt(), newfd.toInt(), flags.toInt()).toCInt()
 
 public actual fun mkostemp(template: MutPtr, flags: CInt): CInt =
-    wasmLibcFuchsiaMkostemp(fuchsiaNapiAddon, template.rawAddress.toString(), flags)
+    wasmLibcFuchsiaMkostemp(fuchsiaNapiAddon, template.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun mkostemps(template: MutPtr, suffixlen: CInt, flags: CInt): CInt =
-    wasmLibcFuchsiaMkostemps(fuchsiaNapiAddon, template.rawAddress.toString(), suffixlen, flags)
+    wasmLibcFuchsiaMkostemps(fuchsiaNapiAddon, template.rawAddress.toString(), suffixlen.toInt(), flags.toInt()).toCInt()
 
 public actual fun sigtimedwait(set: ConstPtr, info: MutPtr, timeout: ConstPtr): CInt =
-    wasmLibcFuchsiaSigtimedwait(fuchsiaNapiAddon, set.rawAddress.toString(), info.rawAddress.toString(), timeout.rawAddress.toString())
+    wasmLibcFuchsiaSigtimedwait(fuchsiaNapiAddon, set.rawAddress.toString(), info.rawAddress.toString(), timeout.rawAddress.toString()).toCInt()
 
 public actual fun sigwaitinfo(set: ConstPtr, info: MutPtr): CInt =
-    wasmLibcFuchsiaSigwaitinfo(fuchsiaNapiAddon, set.rawAddress.toString(), info.rawAddress.toString())
+    wasmLibcFuchsiaSigwaitinfo(fuchsiaNapiAddon, set.rawAddress.toString(), info.rawAddress.toString()).toCInt()
 
 public actual fun nlLanginfoL(item: NlItem, locale: LocaleT): MutPtr =
-    MutPtr(wasmLibcFuchsiaNlLanginfoL(fuchsiaNapiAddon, item, locale.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcFuchsiaNlLanginfoL(fuchsiaNapiAddon, item.toInt(), locale.rawAddress.toString()).toLong())
 
 public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostlen: SocklenT, serv: MutPtr, servlen: SocklenT, flags: CInt): CInt =
-    wasmLibcFuchsiaGetnameinfo(fuchsiaNapiAddon, sa.rawAddress.toString(), salen.toInt(), host.rawAddress.toString(), hostlen.toInt(), serv.rawAddress.toString(), servlen.toInt(), flags)
+    wasmLibcFuchsiaGetnameinfo(fuchsiaNapiAddon, sa.rawAddress.toString(), salen.toInt(), host.rawAddress.toString(), hostlen.toInt(), serv.rawAddress.toString(), servlen.toInt(), flags.toInt()).toCInt()
 
 public actual fun reboot(howTo: CInt): CInt =
-    wasmLibcFuchsiaReboot(fuchsiaNapiAddon, howTo)
+    wasmLibcFuchsiaReboot(fuchsiaNapiAddon, howTo.toInt()).toCInt()
 
 public actual fun setfsgid(gid: GidT): CInt =
-    wasmLibcFuchsiaSetfsgid(fuchsiaNapiAddon, gid.toInt())
+    wasmLibcFuchsiaSetfsgid(fuchsiaNapiAddon, gid.toInt()).toCInt()
 
 public actual fun setfsuid(uid: UidT): CInt =
-    wasmLibcFuchsiaSetfsuid(fuchsiaNapiAddon, uid.toInt())
+    wasmLibcFuchsiaSetfsuid(fuchsiaNapiAddon, uid.toInt()).toCInt()
 
 public actual fun mkfifoat(dirfd: CInt, pathname: ConstPtr, mode: ModeT): CInt =
-    wasmLibcFuchsiaMkfifoat(fuchsiaNapiAddon, dirfd, pathname.rawAddress.toString(), mode.toInt())
+    wasmLibcFuchsiaMkfifoat(fuchsiaNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), mode.toInt()).toCInt()
 
 public actual fun ifNameindex(): MutPtr =
     MutPtr(wasmLibcFuchsiaIfNameindex(fuchsiaNapiAddon).toLong())
@@ -2803,230 +2814,230 @@ public actual fun ifFreenameindex(ptr: MutPtr) {
 }
 
 public actual fun syncFileRange(fd: CInt, offset: Off64T, nbytes: Off64T, flags: CUint): CInt =
-    wasmLibcFuchsiaSyncFileRange(fuchsiaNapiAddon, fd, offset.toString(), nbytes.toString(), flags.toInt())
+    wasmLibcFuchsiaSyncFileRange(fuchsiaNapiAddon, fd.toInt(), offset.toString(), nbytes.toString(), flags.toInt()).toCInt()
 
 public actual fun getifaddrs(ifap: MutPtr): CInt =
-    wasmLibcFuchsiaGetifaddrs(fuchsiaNapiAddon, ifap.rawAddress.toString())
+    wasmLibcFuchsiaGetifaddrs(fuchsiaNapiAddon, ifap.rawAddress.toString()).toCInt()
 
 public actual fun freeifaddrs(ifa: MutPtr) {
     wasmLibcFuchsiaFreeifaddrs(fuchsiaNapiAddon, ifa.rawAddress.toString())
 }
 
 public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
-    wasmLibcFuchsiaGlob(fuchsiaNapiAddon, pattern.rawAddress.toString(), flags, (errfunc?.rawAddress ?: 0L).toString(), pglob.rawAddress.toString())
+    wasmLibcFuchsiaGlob(fuchsiaNapiAddon, pattern.rawAddress.toString(), flags.toInt(), (errfunc?.rawAddress ?: 0L).toString(), pglob.rawAddress.toString()).toCInt()
 
 public actual fun globfree(pglob: MutPtr) {
     wasmLibcFuchsiaGlobfree(fuchsiaNapiAddon, pglob.rawAddress.toString())
 }
 
 public actual fun posixMadvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    wasmLibcFuchsiaPosixMadvise(fuchsiaNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), advice)
+    wasmLibcFuchsiaPosixMadvise(fuchsiaNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), advice.toInt()).toCInt()
 
 public actual fun shmUnlink(name: ConstPtr): CInt =
-    wasmLibcFuchsiaShmUnlink(fuchsiaNapiAddon, name.rawAddress.toString())
+    wasmLibcFuchsiaShmUnlink(fuchsiaNapiAddon, name.rawAddress.toString()).toCInt()
 
 public actual fun seekdir(dirp: MutPtr, loc: CLong) {
-    wasmLibcFuchsiaSeekdir(fuchsiaNapiAddon, dirp.rawAddress.toString(), loc.toString())
+    wasmLibcFuchsiaSeekdir(fuchsiaNapiAddon, dirp.rawAddress.toString(), loc.toLong().toString())
 }
 
 public actual fun telldir(dirp: MutPtr): CLong =
-    wasmLibcFuchsiaTelldir(fuchsiaNapiAddon, dirp.rawAddress.toString()).toLong()
+    wasmLibcFuchsiaTelldir(fuchsiaNapiAddon, dirp.rawAddress.toString()).toLong().toCLong()
 
 public actual fun madvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    wasmLibcFuchsiaMadvise(fuchsiaNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), advice)
+    wasmLibcFuchsiaMadvise(fuchsiaNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), advice.toInt()).toCInt()
 
 public actual fun msync(addr: MutPtr, len: SizeT, flags: CInt): CInt =
-    wasmLibcFuchsiaMsync(fuchsiaNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), flags)
+    wasmLibcFuchsiaMsync(fuchsiaNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), flags.toInt()).toCInt()
 
 public actual fun recvfrom(socket: CInt, buf: MutPtr, len: SizeT, flags: CInt, addr: MutPtr, addrlen: MutPtr): SsizeT =
-    wasmLibcFuchsiaRecvfrom(fuchsiaNapiAddon, socket, buf.rawAddress.toString(), len.toLong().toString(), flags, addr.rawAddress.toString(), addrlen.rawAddress.toString()).toLong()
+    wasmLibcFuchsiaRecvfrom(fuchsiaNapiAddon, socket.toInt(), buf.rawAddress.toString(), len.toLong().toString(), flags.toInt(), addr.rawAddress.toString(), addrlen.rawAddress.toString()).toLong().toIsize()
 
 public actual fun mkstemps(template: MutPtr, suffixlen: CInt): CInt =
-    wasmLibcFuchsiaMkstemps(fuchsiaNapiAddon, template.rawAddress.toString(), suffixlen)
+    wasmLibcFuchsiaMkstemps(fuchsiaNapiAddon, template.rawAddress.toString(), suffixlen.toInt()).toCInt()
 
 public actual fun futimes(fd: CInt, times: ConstPtr): CInt =
-    wasmLibcFuchsiaFutimes(fuchsiaNapiAddon, fd, times.rawAddress.toString())
+    wasmLibcFuchsiaFutimes(fuchsiaNapiAddon, fd.toInt(), times.rawAddress.toString()).toCInt()
 
 public actual fun nlLanginfo(item: NlItem): MutPtr =
-    MutPtr(wasmLibcFuchsiaNlLanginfo(fuchsiaNapiAddon, item).toLong())
+    MutPtr(wasmLibcFuchsiaNlLanginfo(fuchsiaNapiAddon, item.toInt()).toLong())
 
 public actual fun bind(socket: CInt, address: ConstPtr, addressLen: SocklenT): CInt =
-    wasmLibcFuchsiaBind(fuchsiaNapiAddon, socket, address.rawAddress.toString(), addressLen.toInt())
+    wasmLibcFuchsiaBind(fuchsiaNapiAddon, socket.toInt(), address.rawAddress.toString(), addressLen.toInt()).toCInt()
 
 public actual fun writev(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    wasmLibcFuchsiaWritev(fuchsiaNapiAddon, fd, iov.rawAddress.toString(), iovcnt).toLong()
+    wasmLibcFuchsiaWritev(fuchsiaNapiAddon, fd.toInt(), iov.rawAddress.toString(), iovcnt.toInt()).toLong().toIsize()
 
 public actual fun readv(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    wasmLibcFuchsiaReadv(fuchsiaNapiAddon, fd, iov.rawAddress.toString(), iovcnt).toLong()
+    wasmLibcFuchsiaReadv(fuchsiaNapiAddon, fd.toInt(), iov.rawAddress.toString(), iovcnt.toInt()).toLong().toIsize()
 
 public actual fun sendmsg(fd: CInt, msg: ConstPtr, flags: CInt): SsizeT =
-    wasmLibcFuchsiaSendmsg(fuchsiaNapiAddon, fd, msg.rawAddress.toString(), flags).toLong()
+    wasmLibcFuchsiaSendmsg(fuchsiaNapiAddon, fd.toInt(), msg.rawAddress.toString(), flags.toInt()).toLong().toIsize()
 
 public actual fun recvmsg(fd: CInt, msg: MutPtr, flags: CInt): SsizeT =
-    wasmLibcFuchsiaRecvmsg(fuchsiaNapiAddon, fd, msg.rawAddress.toString(), flags).toLong()
+    wasmLibcFuchsiaRecvmsg(fuchsiaNapiAddon, fd.toInt(), msg.rawAddress.toString(), flags.toInt()).toLong().toIsize()
 
 public actual fun getdomainname(name: MutPtr, len: SizeT): CInt =
-    wasmLibcFuchsiaGetdomainname(fuchsiaNapiAddon, name.rawAddress.toString(), len.toLong().toString())
+    wasmLibcFuchsiaGetdomainname(fuchsiaNapiAddon, name.rawAddress.toString(), len.toLong().toString()).toCInt()
 
 public actual fun setdomainname(name: ConstPtr, len: SizeT): CInt =
-    wasmLibcFuchsiaSetdomainname(fuchsiaNapiAddon, name.rawAddress.toString(), len.toLong().toString())
+    wasmLibcFuchsiaSetdomainname(fuchsiaNapiAddon, name.rawAddress.toString(), len.toLong().toString()).toCInt()
 
 public actual fun vhangup(): CInt =
-    wasmLibcFuchsiaVhangup(fuchsiaNapiAddon)
+    wasmLibcFuchsiaVhangup(fuchsiaNapiAddon).toCInt()
 
 public actual fun sendmmsg(sockfd: CInt, msgvec: MutPtr, vlen: CUint, flags: CInt): CInt =
-    wasmLibcFuchsiaSendmmsg(fuchsiaNapiAddon, sockfd, msgvec.rawAddress.toString(), vlen.toInt(), flags)
+    wasmLibcFuchsiaSendmmsg(fuchsiaNapiAddon, sockfd.toInt(), msgvec.rawAddress.toString(), vlen.toInt(), flags.toInt()).toCInt()
 
 public actual fun recvmmsg(sockfd: CInt, msgvec: MutPtr, vlen: CUint, flags: CInt, timeout: MutPtr): CInt =
-    wasmLibcFuchsiaRecvmmsg(fuchsiaNapiAddon, sockfd, msgvec.rawAddress.toString(), vlen.toInt(), flags, timeout.rawAddress.toString())
+    wasmLibcFuchsiaRecvmmsg(fuchsiaNapiAddon, sockfd.toInt(), msgvec.rawAddress.toString(), vlen.toInt(), flags.toInt(), timeout.rawAddress.toString()).toCInt()
 
 public actual fun sync() {
     wasmLibcFuchsiaSync(fuchsiaNapiAddon)
 }
 
 public actual fun syscall(num: CLong, vararg variadicArgs: Long): CLong =
-    wasmLibcFuchsiaSyscall(fuchsiaNapiAddon, num.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()
+    wasmLibcFuchsiaSyscall(fuchsiaNapiAddon, num.toLong().toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong().toCLong()
 
 public actual fun schedGetaffinity(pid: PidT, cpusetsize: SizeT, cpuset: MutPtr): CInt =
-    wasmLibcFuchsiaSchedGetaffinity(fuchsiaNapiAddon, pid, cpusetsize.toLong().toString(), cpuset.rawAddress.toString())
+    wasmLibcFuchsiaSchedGetaffinity(fuchsiaNapiAddon, pid, cpusetsize.toLong().toString(), cpuset.rawAddress.toString()).toCInt()
 
 public actual fun schedSetaffinity(pid: PidT, cpusetsize: SizeT, cpuset: ConstPtr): CInt =
-    wasmLibcFuchsiaSchedSetaffinity(fuchsiaNapiAddon, pid, cpusetsize.toLong().toString(), cpuset.rawAddress.toString())
+    wasmLibcFuchsiaSchedSetaffinity(fuchsiaNapiAddon, pid, cpusetsize.toLong().toString(), cpuset.rawAddress.toString()).toCInt()
 
 public actual fun umount(target: ConstPtr): CInt =
-    wasmLibcFuchsiaUmount(fuchsiaNapiAddon, target.rawAddress.toString())
+    wasmLibcFuchsiaUmount(fuchsiaNapiAddon, target.rawAddress.toString()).toCInt()
 
 public actual fun schedGetPriorityMax(policy: CInt): CInt =
-    wasmLibcFuchsiaSchedGetPriorityMax(fuchsiaNapiAddon, policy)
+    wasmLibcFuchsiaSchedGetPriorityMax(fuchsiaNapiAddon, policy.toInt()).toCInt()
 
 public actual fun tee(fdIn: CInt, fdOut: CInt, len: SizeT, flags: CUint): SsizeT =
-    wasmLibcFuchsiaTee(fuchsiaNapiAddon, fdIn, fdOut, len.toLong().toString(), flags.toInt()).toLong()
+    wasmLibcFuchsiaTee(fuchsiaNapiAddon, fdIn.toInt(), fdOut.toInt(), len.toLong().toString(), flags.toInt()).toLong().toIsize()
 
 public actual fun settimeofday(tv: ConstPtr, tz: ConstPtr): CInt =
-    wasmLibcFuchsiaSettimeofday(fuchsiaNapiAddon, tv.rawAddress.toString(), tz.rawAddress.toString())
+    wasmLibcFuchsiaSettimeofday(fuchsiaNapiAddon, tv.rawAddress.toString(), tz.rawAddress.toString()).toCInt()
 
 public actual fun splice(fdIn: CInt, offIn: MutPtr, fdOut: CInt, offOut: MutPtr, len: SizeT, flags: CUint): SsizeT =
-    wasmLibcFuchsiaSplice(fuchsiaNapiAddon, fdIn, offIn.rawAddress.toString(), fdOut, offOut.rawAddress.toString(), len.toLong().toString(), flags.toInt()).toLong()
+    wasmLibcFuchsiaSplice(fuchsiaNapiAddon, fdIn.toInt(), offIn.rawAddress.toString(), fdOut.toInt(), offOut.rawAddress.toString(), len.toLong().toString(), flags.toInt()).toLong().toIsize()
 
 public actual fun eventfd(initval: CUint, flags: CInt): CInt =
-    wasmLibcFuchsiaEventfd(fuchsiaNapiAddon, initval.toInt(), flags)
+    wasmLibcFuchsiaEventfd(fuchsiaNapiAddon, initval.toInt(), flags.toInt()).toCInt()
 
 public actual fun schedRrGetInterval(pid: PidT, tp: MutPtr): CInt =
-    wasmLibcFuchsiaSchedRrGetInterval(fuchsiaNapiAddon, pid, tp.rawAddress.toString())
+    wasmLibcFuchsiaSchedRrGetInterval(fuchsiaNapiAddon, pid, tp.rawAddress.toString()).toCInt()
 
 public actual fun semTimedwait(sem: MutPtr, abstime: ConstPtr): CInt =
-    wasmLibcFuchsiaSemTimedwait(fuchsiaNapiAddon, sem.rawAddress.toString(), abstime.rawAddress.toString())
+    wasmLibcFuchsiaSemTimedwait(fuchsiaNapiAddon, sem.rawAddress.toString(), abstime.rawAddress.toString()).toCInt()
 
 public actual fun semGetvalue(sem: MutPtr, sval: MutPtr): CInt =
-    wasmLibcFuchsiaSemGetvalue(fuchsiaNapiAddon, sem.rawAddress.toString(), sval.rawAddress.toString())
+    wasmLibcFuchsiaSemGetvalue(fuchsiaNapiAddon, sem.rawAddress.toString(), sval.rawAddress.toString()).toCInt()
 
 public actual fun schedSetparam(pid: PidT, param: ConstPtr): CInt =
-    wasmLibcFuchsiaSchedSetparam(fuchsiaNapiAddon, pid, param.rawAddress.toString())
+    wasmLibcFuchsiaSchedSetparam(fuchsiaNapiAddon, pid, param.rawAddress.toString()).toCInt()
 
 public actual fun swapoff(puath: ConstPtr): CInt =
-    wasmLibcFuchsiaSwapoff(fuchsiaNapiAddon, puath.rawAddress.toString())
+    wasmLibcFuchsiaSwapoff(fuchsiaNapiAddon, puath.rawAddress.toString()).toCInt()
 
 public actual fun vmsplice(fd: CInt, iov: ConstPtr, nrSegs: SizeT, flags: CUint): SsizeT =
-    wasmLibcFuchsiaVmsplice(fuchsiaNapiAddon, fd, iov.rawAddress.toString(), nrSegs.toLong().toString(), flags.toInt()).toLong()
+    wasmLibcFuchsiaVmsplice(fuchsiaNapiAddon, fd.toInt(), iov.rawAddress.toString(), nrSegs.toLong().toString(), flags.toInt()).toLong().toIsize()
 
 public actual fun mount(src: ConstPtr, target: ConstPtr, fstype: ConstPtr, flags: CUlong, data: ConstPtr): CInt =
-    wasmLibcFuchsiaMount(fuchsiaNapiAddon, src.rawAddress.toString(), target.rawAddress.toString(), fstype.rawAddress.toString(), flags.toLong().toString(), data.rawAddress.toString())
+    wasmLibcFuchsiaMount(fuchsiaNapiAddon, src.rawAddress.toString(), target.rawAddress.toString(), fstype.rawAddress.toString(), flags.toLong().toString(), data.rawAddress.toString()).toCInt()
 
 public actual fun personality(persona: CUlong): CInt =
-    wasmLibcFuchsiaPersonality(fuchsiaNapiAddon, persona.toLong().toString())
+    wasmLibcFuchsiaPersonality(fuchsiaNapiAddon, persona.toLong().toString()).toCInt()
 
 public actual fun schedGetparam(pid: PidT, param: MutPtr): CInt =
-    wasmLibcFuchsiaSchedGetparam(fuchsiaNapiAddon, pid, param.rawAddress.toString())
+    wasmLibcFuchsiaSchedGetparam(fuchsiaNapiAddon, pid, param.rawAddress.toString()).toCInt()
 
 public actual fun ppoll(fds: MutPtr, nfds: NfdsT, timeout: ConstPtr, sigmask: ConstPtr): CInt =
-    wasmLibcFuchsiaPpoll(fuchsiaNapiAddon, fds.rawAddress.toString(), nfds.toLong().toString(), timeout.rawAddress.toString(), sigmask.rawAddress.toString())
+    wasmLibcFuchsiaPpoll(fuchsiaNapiAddon, fds.rawAddress.toString(), nfds.toLong().toString(), timeout.rawAddress.toString(), sigmask.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexTimedlock(lock: MutPtr, abstime: ConstPtr): CInt =
-    wasmLibcFuchsiaPthreadMutexTimedlock(fuchsiaNapiAddon, lock.rawAddress.toString(), abstime.rawAddress.toString())
+    wasmLibcFuchsiaPthreadMutexTimedlock(fuchsiaNapiAddon, lock.rawAddress.toString(), abstime.rawAddress.toString()).toCInt()
 
 public actual fun clone(cb: CFnPtr, childStack: MutPtr, flags: CInt, arg: MutPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcFuchsiaClone(fuchsiaNapiAddon, cb.rawAddress.toString(), childStack.rawAddress.toString(), flags, arg.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcFuchsiaClone(fuchsiaNapiAddon, cb.rawAddress.toString(), childStack.rawAddress.toString(), flags.toInt(), arg.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun schedGetscheduler(pid: PidT): CInt =
-    wasmLibcFuchsiaSchedGetscheduler(fuchsiaNapiAddon, pid)
+    wasmLibcFuchsiaSchedGetscheduler(fuchsiaNapiAddon, pid).toCInt()
 
 public actual fun clockNanosleep(clkId: ClockidT, flags: CInt, rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    wasmLibcFuchsiaClockNanosleep(fuchsiaNapiAddon, clkId, flags, rqtp.rawAddress.toString(), rmtp.rawAddress.toString())
+    wasmLibcFuchsiaClockNanosleep(fuchsiaNapiAddon, clkId.toInt(), flags.toInt(), rqtp.rawAddress.toString(), rmtp.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrGetguardsize(attr: ConstPtr, guardsize: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadAttrGetguardsize(fuchsiaNapiAddon, attr.rawAddress.toString(), guardsize.rawAddress.toString())
+    wasmLibcFuchsiaPthreadAttrGetguardsize(fuchsiaNapiAddon, attr.rawAddress.toString(), guardsize.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrSetguardsize(attr: MutPtr, guardsize: SizeT): CInt =
-    wasmLibcFuchsiaPthreadAttrSetguardsize(fuchsiaNapiAddon, attr.rawAddress.toString(), guardsize.toLong().toString())
+    wasmLibcFuchsiaPthreadAttrSetguardsize(fuchsiaNapiAddon, attr.rawAddress.toString(), guardsize.toLong().toString()).toCInt()
 
 public actual fun sethostname(name: ConstPtr, len: SizeT): CInt =
-    wasmLibcFuchsiaSethostname(fuchsiaNapiAddon, name.rawAddress.toString(), len.toLong().toString())
+    wasmLibcFuchsiaSethostname(fuchsiaNapiAddon, name.rawAddress.toString(), len.toLong().toString()).toCInt()
 
 public actual fun schedGetPriorityMin(policy: CInt): CInt =
-    wasmLibcFuchsiaSchedGetPriorityMin(fuchsiaNapiAddon, policy)
+    wasmLibcFuchsiaSchedGetPriorityMin(fuchsiaNapiAddon, policy.toInt()).toCInt()
 
 public actual fun umount2(target: ConstPtr, flags: CInt): CInt =
-    wasmLibcFuchsiaUmount2(fuchsiaNapiAddon, target.rawAddress.toString(), flags)
+    wasmLibcFuchsiaUmount2(fuchsiaNapiAddon, target.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun swapon(path: ConstPtr, swapflags: CInt): CInt =
-    wasmLibcFuchsiaSwapon(fuchsiaNapiAddon, path.rawAddress.toString(), swapflags)
+    wasmLibcFuchsiaSwapon(fuchsiaNapiAddon, path.rawAddress.toString(), swapflags.toInt()).toCInt()
 
 public actual fun schedSetscheduler(pid: PidT, policy: CInt, param: ConstPtr): CInt =
-    wasmLibcFuchsiaSchedSetscheduler(fuchsiaNapiAddon, pid, policy, param.rawAddress.toString())
+    wasmLibcFuchsiaSchedSetscheduler(fuchsiaNapiAddon, pid, policy.toInt(), param.rawAddress.toString()).toCInt()
 
 public actual fun sigsuspend(mask: ConstPtr): CInt =
-    wasmLibcFuchsiaSigsuspend(fuchsiaNapiAddon, mask.rawAddress.toString())
+    wasmLibcFuchsiaSigsuspend(fuchsiaNapiAddon, mask.rawAddress.toString()).toCInt()
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcFuchsiaGetgrgidR(fuchsiaNapiAddon, gid.toInt(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    wasmLibcFuchsiaGetgrgidR(fuchsiaNapiAddon, gid.toInt(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun sigaltstack(ss: ConstPtr, oss: MutPtr): CInt =
-    wasmLibcFuchsiaSigaltstack(fuchsiaNapiAddon, ss.rawAddress.toString(), oss.rawAddress.toString())
+    wasmLibcFuchsiaSigaltstack(fuchsiaNapiAddon, ss.rawAddress.toString(), oss.rawAddress.toString()).toCInt()
 
 public actual fun semClose(sem: MutPtr): CInt =
-    wasmLibcFuchsiaSemClose(fuchsiaNapiAddon, sem.rawAddress.toString())
+    wasmLibcFuchsiaSemClose(fuchsiaNapiAddon, sem.rawAddress.toString()).toCInt()
 
 public actual fun getdtablesize(): CInt =
-    wasmLibcFuchsiaGetdtablesize(fuchsiaNapiAddon)
+    wasmLibcFuchsiaGetdtablesize(fuchsiaNapiAddon).toCInt()
 
 public actual fun getgrnamR(name: ConstPtr, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcFuchsiaGetgrnamR(fuchsiaNapiAddon, name.rawAddress.toString(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    wasmLibcFuchsiaGetgrnamR(fuchsiaNapiAddon, name.rawAddress.toString(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun initgroups(user: ConstPtr, group: GidT): CInt =
-    wasmLibcFuchsiaInitgroups(fuchsiaNapiAddon, user.rawAddress.toString(), group.toInt())
+    wasmLibcFuchsiaInitgroups(fuchsiaNapiAddon, user.rawAddress.toString(), group.toInt()).toCInt()
 
 public actual fun pthreadSigmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadSigmask(fuchsiaNapiAddon, how, set.rawAddress.toString(), oldset.rawAddress.toString())
+    wasmLibcFuchsiaPthreadSigmask(fuchsiaNapiAddon, how.toInt(), set.rawAddress.toString(), oldset.rawAddress.toString()).toCInt()
 
 public actual fun semOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MutPtr =
-    MutPtr(wasmLibcFuchsiaSemOpen(fuchsiaNapiAddon, name.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong())
+    MutPtr(wasmLibcFuchsiaSemOpen(fuchsiaNapiAddon, name.rawAddress.toString(), oflag.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong())
 
 public actual fun getgrnam(name: ConstPtr): MutPtr =
     MutPtr(wasmLibcFuchsiaGetgrnam(fuchsiaNapiAddon, name.rawAddress.toString()).toLong())
 
 public actual fun pthreadCancel(thread: PthreadT): CInt =
-    wasmLibcFuchsiaPthreadCancel(fuchsiaNapiAddon, thread.toLong().toString())
+    wasmLibcFuchsiaPthreadCancel(fuchsiaNapiAddon, thread.toLong().toString()).toCInt()
 
 public actual fun pthreadKill(thread: PthreadT, sig: CInt): CInt =
-    wasmLibcFuchsiaPthreadKill(fuchsiaNapiAddon, thread.toLong().toString(), sig)
+    wasmLibcFuchsiaPthreadKill(fuchsiaNapiAddon, thread.toLong().toString(), sig.toInt()).toCInt()
 
 public actual fun semUnlink(name: ConstPtr): CInt =
-    wasmLibcFuchsiaSemUnlink(fuchsiaNapiAddon, name.rawAddress.toString())
+    wasmLibcFuchsiaSemUnlink(fuchsiaNapiAddon, name.rawAddress.toString()).toCInt()
 
 public actual fun daemon(nochdir: CInt, noclose: CInt): CInt =
-    wasmLibcFuchsiaDaemon(fuchsiaNapiAddon, nochdir, noclose)
+    wasmLibcFuchsiaDaemon(fuchsiaNapiAddon, nochdir.toInt(), noclose.toInt()).toCInt()
 
 public actual fun getpwnamR(name: ConstPtr, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcFuchsiaGetpwnamR(fuchsiaNapiAddon, name.rawAddress.toString(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    wasmLibcFuchsiaGetpwnamR(fuchsiaNapiAddon, name.rawAddress.toString(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcFuchsiaGetpwuidR(fuchsiaNapiAddon, uid.toInt(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    wasmLibcFuchsiaGetpwuidR(fuchsiaNapiAddon, uid.toInt(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
-    wasmLibcFuchsiaSigwait(fuchsiaNapiAddon, set.rawAddress.toString(), sig.rawAddress.toString())
+    wasmLibcFuchsiaSigwait(fuchsiaNapiAddon, set.rawAddress.toString(), sig.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    wasmLibcFuchsiaPthreadAtfork(fuchsiaNapiAddon, (prepare?.rawAddress ?: 0L).toString(), (parent?.rawAddress ?: 0L).toString(), (child?.rawAddress ?: 0L).toString())
+    wasmLibcFuchsiaPthreadAtfork(fuchsiaNapiAddon, (prepare?.rawAddress ?: 0L).toString(), (parent?.rawAddress ?: 0L).toString(), (child?.rawAddress ?: 0L).toString()).toCInt()
 
 public actual fun getgrgid(gid: GidT): MutPtr =
     MutPtr(wasmLibcFuchsiaGetgrgid(fuchsiaNapiAddon, gid.toInt()).toLong())
@@ -3043,16 +3054,16 @@ public actual fun getgrent(): MutPtr =
     MutPtr(wasmLibcFuchsiaGetgrent(fuchsiaNapiAddon).toLong())
 
 public actual fun getgrouplist(user: ConstPtr, group: GidT, groups: MutPtr, ngroups: MutPtr): CInt =
-    wasmLibcFuchsiaGetgrouplist(fuchsiaNapiAddon, user.rawAddress.toString(), group.toInt(), groups.rawAddress.toString(), ngroups.rawAddress.toString())
+    wasmLibcFuchsiaGetgrouplist(fuchsiaNapiAddon, user.rawAddress.toString(), group.toInt(), groups.rawAddress.toString(), ngroups.rawAddress.toString()).toCInt()
 
 public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
     MutPtr(wasmLibcFuchsiaPopen(fuchsiaNapiAddon, command.rawAddress.toString(), mode.rawAddress.toString()).toLong())
 
 public actual fun faccessat(dirfd: CInt, pathname: ConstPtr, mode: CInt, flags: CInt): CInt =
-    wasmLibcFuchsiaFaccessat(fuchsiaNapiAddon, dirfd, pathname.rawAddress.toString(), mode, flags)
+    wasmLibcFuchsiaFaccessat(fuchsiaNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), mode.toInt(), flags.toInt()).toCInt()
 
 public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    wasmLibcFuchsiaPthreadCreate(fuchsiaNapiAddon, native.rawAddress.toString(), attr.rawAddress.toString(), f.rawAddress.toString(), value.rawAddress.toString())
+    wasmLibcFuchsiaPthreadCreate(fuchsiaNapiAddon, native.rawAddress.toString(), attr.rawAddress.toString(), f.rawAddress.toString(), value.rawAddress.toString()).toCInt()
 
 public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
-    wasmLibcFuchsiaDlIteratePhdr(fuchsiaNapiAddon, (callback?.rawAddress ?: 0L).toString(), data.rawAddress.toString())
+    wasmLibcFuchsiaDlIteratePhdr(fuchsiaNapiAddon, (callback?.rawAddress ?: 0L).toString(), data.rawAddress.toString()).toCInt()

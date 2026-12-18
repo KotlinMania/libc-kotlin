@@ -3,13 +3,15 @@
 package io.github.kotlinmania.libc.psp
 
 import io.github.kotlinmania.libc.*
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAlloc
 import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toUsize
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
+// The C wrapper is import module libc, over this module's linear memory.
 @kotlin.wasm.WasmImport("libc", "libcPspSceAudioChReserve")
 private external fun wasiLibcPspSceAudioChReserve(p0: Int, p1: Int, p2: Int): Int
 
@@ -177,7 +179,7 @@ public actual fun sceAtracGetAtracID(uiCodecType: UInt): Int =
 @kotlin.wasm.WasmImport("libc", "libcPspSceAtracSetDataAndGetID")
 private external fun wasiLibcPspSceAtracSetDataAndGetID(p0: Int, p1: Long): Int
 
-public actual fun sceAtracSetDataAndGetID(buf: MutPtr, bufsize: ULong): Int =
+public actual fun sceAtracSetDataAndGetID(buf: MutPtr, bufsize: Usize): Int =
     wasiLibcPspSceAtracSetDataAndGetID(buf.rawAddress.toInt(), bufsize.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcPspSceAtracDecodeData")
@@ -381,7 +383,7 @@ public actual fun sceCtrlGetIdleCancelThreshold(idlereset: MutPtr, idleback: Mut
 @kotlin.wasm.WasmImport("libc", "libcPspSceDisplaySetMode")
 private external fun wasiLibcPspSceDisplaySetMode(p0: Int, p1: Long, p2: Long): Int
 
-public actual fun sceDisplaySetMode(mode: DisplayMode, width: ULong, height: ULong): UInt =
+public actual fun sceDisplaySetMode(mode: DisplayMode, width: Usize, height: Usize): UInt =
     wasiLibcPspSceDisplaySetMode(mode.toInt(), width.toLong(), height.toLong()).toUInt()
 
 @kotlin.wasm.WasmImport("libc", "libcPspSceDisplayGetMode")
@@ -393,7 +395,7 @@ public actual fun sceDisplayGetMode(pmode: MutPtr, pwidth: MutPtr, pheight: MutP
 @kotlin.wasm.WasmImport("libc", "libcPspSceDisplaySetFrameBuf")
 private external fun wasiLibcPspSceDisplaySetFrameBuf(p0: Int, p1: Long, p2: Int, p3: Int): Int
 
-public actual fun sceDisplaySetFrameBuf(topAddr: ConstPtr, bufferWidth: ULong, pixelFormat: DisplayPixelFormat, sync: DisplaySetBufSync): UInt =
+public actual fun sceDisplaySetFrameBuf(topAddr: ConstPtr, bufferWidth: Usize, pixelFormat: DisplayPixelFormat, sync: DisplaySetBufSync): UInt =
     wasiLibcPspSceDisplaySetFrameBuf(topAddr.rawAddress.toInt(), bufferWidth.toLong(), pixelFormat.toInt(), sync.toInt()).toUInt()
 
 @kotlin.wasm.WasmImport("libc", "libcPspSceDisplayGetFrameBuf")
@@ -610,14 +612,14 @@ public actual fun sceKernelFreePartitionMemory(blockid: SceUid): Int =
 @kotlin.wasm.WasmImport("libc", "libcPspSceKernelTotalFreeMemSize")
 private external fun wasiLibcPspSceKernelTotalFreeMemSize(): Long
 
-public actual fun sceKernelTotalFreeMemSize(): ULong =
-    wasiLibcPspSceKernelTotalFreeMemSize().toULong()
+public actual fun sceKernelTotalFreeMemSize(): Usize =
+    wasiLibcPspSceKernelTotalFreeMemSize().toULong().toUsize()
 
 @kotlin.wasm.WasmImport("libc", "libcPspSceKernelMaxFreeMemSize")
 private external fun wasiLibcPspSceKernelMaxFreeMemSize(): Long
 
-public actual fun sceKernelMaxFreeMemSize(): ULong =
-    wasiLibcPspSceKernelMaxFreeMemSize().toULong()
+public actual fun sceKernelMaxFreeMemSize(): Usize =
+    wasiLibcPspSceKernelMaxFreeMemSize().toULong().toUsize()
 
 @kotlin.wasm.WasmImport("libc", "libcPspSceKernelDevkitVersion")
 private external fun wasiLibcPspSceKernelDevkitVersion(): Int
@@ -847,19 +849,19 @@ public actual fun sceKernelLoadModuleByID(fid: SceUid, flags: Int, option: MutPt
 @kotlin.wasm.WasmImport("libc", "libcPspSceKernelLoadModuleBufferUsbWlan")
 private external fun wasiLibcPspSceKernelLoadModuleBufferUsbWlan(p0: Long, p1: Int, p2: Int, p3: Int): Int
 
-public actual fun sceKernelLoadModuleBufferUsbWlan(bufSize: ULong, buf: MutPtr, flags: Int, option: MutPtr): SceUid =
+public actual fun sceKernelLoadModuleBufferUsbWlan(bufSize: Usize, buf: MutPtr, flags: Int, option: MutPtr): SceUid =
     SceUid(wasiLibcPspSceKernelLoadModuleBufferUsbWlan(bufSize.toLong(), buf.rawAddress.toInt(), flags, option.rawAddress.toInt()))
 
 @kotlin.wasm.WasmImport("libc", "libcPspSceKernelStartModule")
 private external fun wasiLibcPspSceKernelStartModule(p0: Int, p1: Long, p2: Int, p3: Int, p4: Int): Int
 
-public actual fun sceKernelStartModule(modId: SceUid, argSize: ULong, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
+public actual fun sceKernelStartModule(modId: SceUid, argSize: Usize, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
     wasiLibcPspSceKernelStartModule(modId.value, argSize.toLong(), argp.rawAddress.toInt(), status.rawAddress.toInt(), option.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcPspSceKernelStopModule")
 private external fun wasiLibcPspSceKernelStopModule(p0: Int, p1: Long, p2: Int, p3: Int, p4: Int): Int
 
-public actual fun sceKernelStopModule(modId: SceUid, argSize: ULong, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
+public actual fun sceKernelStopModule(modId: SceUid, argSize: Usize, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
     wasiLibcPspSceKernelStopModule(modId.value, argSize.toLong(), argp.rawAddress.toInt(), status.rawAddress.toInt(), option.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcPspSceKernelUnloadModule")
@@ -871,13 +873,13 @@ public actual fun sceKernelUnloadModule(modId: SceUid): Int =
 @kotlin.wasm.WasmImport("libc", "libcPspSceKernelSelfStopUnloadModule")
 private external fun wasiLibcPspSceKernelSelfStopUnloadModule(p0: Int, p1: Long, p2: Int): Int
 
-public actual fun sceKernelSelfStopUnloadModule(unknown: Int, argSize: ULong, argp: MutPtr): Int =
+public actual fun sceKernelSelfStopUnloadModule(unknown: Int, argSize: Usize, argp: MutPtr): Int =
     wasiLibcPspSceKernelSelfStopUnloadModule(unknown, argSize.toLong(), argp.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcPspSceKernelStopUnloadSelfModule")
 private external fun wasiLibcPspSceKernelStopUnloadSelfModule(p0: Long, p1: Int, p2: Int, p3: Int): Int
 
-public actual fun sceKernelStopUnloadSelfModule(argSize: ULong, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
+public actual fun sceKernelStopUnloadSelfModule(argSize: Usize, argp: MutPtr, status: MutPtr, option: MutPtr): Int =
     wasiLibcPspSceKernelStopUnloadSelfModule(argSize.toLong(), argp.rawAddress.toInt(), status.rawAddress.toInt(), option.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcPspSceKernelQueryModuleInfo")
@@ -949,7 +951,7 @@ public actual fun sceKernelDeleteThread(thid: SceUid): Int =
 @kotlin.wasm.WasmImport("libc", "libcPspSceKernelStartThread")
 private external fun wasiLibcPspSceKernelStartThread(p0: Int, p1: Long, p2: Int): Int
 
-public actual fun sceKernelStartThread(id: SceUid, argLen: ULong, argP: MutPtr): Int =
+public actual fun sceKernelStartThread(id: SceUid, argLen: Usize, argP: MutPtr): Int =
     wasiLibcPspSceKernelStartThread(id.value, argLen.toLong(), argP.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcPspSceKernelExitThread")
@@ -1705,13 +1707,13 @@ public actual fun sceUsbCamSetupStillEx(param: MutPtr): Int =
 @kotlin.wasm.WasmImport("libc", "libcPspSceUsbCamStillInputBlocking")
 private external fun wasiLibcPspSceUsbCamStillInputBlocking(p0: Int, p1: Long): Int
 
-public actual fun sceUsbCamStillInputBlocking(buf: MutPtr, size: ULong): Int =
+public actual fun sceUsbCamStillInputBlocking(buf: MutPtr, size: Usize): Int =
     wasiLibcPspSceUsbCamStillInputBlocking(buf.rawAddress.toInt(), size.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcPspSceUsbCamStillInput")
 private external fun wasiLibcPspSceUsbCamStillInput(p0: Int, p1: Long): Int
 
-public actual fun sceUsbCamStillInput(buf: MutPtr, size: ULong): Int =
+public actual fun sceUsbCamStillInput(buf: MutPtr, size: Usize): Int =
     wasiLibcPspSceUsbCamStillInput(buf.rawAddress.toInt(), size.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcPspSceUsbCamStillWaitInputEnd")
@@ -1765,13 +1767,13 @@ public actual fun sceUsbCamStopVideo(): Int =
 @kotlin.wasm.WasmImport("libc", "libcPspSceUsbCamReadVideoFrameBlocking")
 private external fun wasiLibcPspSceUsbCamReadVideoFrameBlocking(p0: Int, p1: Long): Int
 
-public actual fun sceUsbCamReadVideoFrameBlocking(buf: MutPtr, size: ULong): Int =
+public actual fun sceUsbCamReadVideoFrameBlocking(buf: MutPtr, size: Usize): Int =
     wasiLibcPspSceUsbCamReadVideoFrameBlocking(buf.rawAddress.toInt(), size.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcPspSceUsbCamReadVideoFrame")
 private external fun wasiLibcPspSceUsbCamReadVideoFrame(p0: Int, p1: Long): Int
 
-public actual fun sceUsbCamReadVideoFrame(buf: MutPtr, size: ULong): Int =
+public actual fun sceUsbCamReadVideoFrame(buf: MutPtr, size: Usize): Int =
     wasiLibcPspSceUsbCamReadVideoFrame(buf.rawAddress.toInt(), size.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcPspSceUsbCamWaitReadVideoFrameEnd")
@@ -2383,7 +2385,7 @@ public actual fun sceIoReadAsync(fd: SceUid, data: MutPtr, size: UInt): Int =
 @kotlin.wasm.WasmImport("libc", "libcPspSceIoWrite")
 private external fun wasiLibcPspSceIoWrite(p0: Int, p1: Int, p2: Long): Int
 
-public actual fun sceIoWrite(fd: SceUid, data: ConstPtr, size: ULong): Int =
+public actual fun sceIoWrite(fd: SceUid, data: ConstPtr, size: Usize): Int =
     wasiLibcPspSceIoWrite(fd.value, data.rawAddress.toInt(), size.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcPspSceIoWriteAsync")
@@ -2587,7 +2589,7 @@ public actual fun sceJpegDeleteMJpeg(): Int =
 @kotlin.wasm.WasmImport("libc", "libcPspSceJpegDecodeMJpeg")
 private external fun wasiLibcPspSceJpegDecodeMJpeg(p0: Int, p1: Long, p2: Int, p3: Int): Int
 
-public actual fun sceJpegDecodeMJpeg(jpegBuf: MutPtr, size: ULong, rgba: MutPtr, unk: UInt): Int =
+public actual fun sceJpegDecodeMJpeg(jpegBuf: MutPtr, size: Usize, rgba: MutPtr, unk: UInt): Int =
     wasiLibcPspSceJpegDecodeMJpeg(jpegBuf.rawAddress.toInt(), size.toLong(), rgba.rawAddress.toInt(), unk.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcPspSceUmdCheckMedium")
@@ -3999,19 +4001,19 @@ public actual fun sceRegGetKeyInfoByName(dirHandle: RegHandle, name: ConstPtr, t
 @kotlin.wasm.WasmImport("libc", "libcPspSceRegGetKeyValue")
 private external fun wasiLibcPspSceRegGetKeyValue(p0: Int, p1: Int, p2: Int, p3: Long): Int
 
-public actual fun sceRegGetKeyValue(dirHandle: RegHandle, keyHandle: RegHandle, buf: MutPtr, size: ULong): Int =
+public actual fun sceRegGetKeyValue(dirHandle: RegHandle, keyHandle: RegHandle, buf: MutPtr, size: Usize): Int =
     wasiLibcPspSceRegGetKeyValue(dirHandle.value.toInt(), keyHandle.value.toInt(), buf.rawAddress.toInt(), size.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcPspSceRegGetKeyValueByName")
 private external fun wasiLibcPspSceRegGetKeyValueByName(p0: Int, p1: Int, p2: Int, p3: Long): Int
 
-public actual fun sceRegGetKeyValueByName(dirHandle: RegHandle, name: ConstPtr, buf: MutPtr, size: ULong): Int =
+public actual fun sceRegGetKeyValueByName(dirHandle: RegHandle, name: ConstPtr, buf: MutPtr, size: Usize): Int =
     wasiLibcPspSceRegGetKeyValueByName(dirHandle.value.toInt(), name.rawAddress.toInt(), buf.rawAddress.toInt(), size.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcPspSceRegSetKeyValue")
 private external fun wasiLibcPspSceRegSetKeyValue(p0: Int, p1: Int, p2: Int, p3: Long): Int
 
-public actual fun sceRegSetKeyValue(dirHandle: RegHandle, name: ConstPtr, buf: ConstPtr, size: ULong): Int =
+public actual fun sceRegSetKeyValue(dirHandle: RegHandle, name: ConstPtr, buf: ConstPtr, size: Usize): Int =
     wasiLibcPspSceRegSetKeyValue(dirHandle.value.toInt(), name.rawAddress.toInt(), buf.rawAddress.toInt(), size.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcPspSceRegGetKeysNum")
@@ -4029,7 +4031,7 @@ public actual fun sceRegGetKeys(dirHandle: RegHandle, buf: MutPtr, num: Int): In
 @kotlin.wasm.WasmImport("libc", "libcPspSceRegCreateKey")
 private external fun wasiLibcPspSceRegCreateKey(p0: Int, p1: Int, p2: Int, p3: Long): Int
 
-public actual fun sceRegCreateKey(dirHandle: RegHandle, name: ConstPtr, type: Int, size: ULong): Int =
+public actual fun sceRegCreateKey(dirHandle: RegHandle, name: ConstPtr, type: Int, size: Usize): Int =
     wasiLibcPspSceRegCreateKey(dirHandle.value.toInt(), name.rawAddress.toInt(), type, size.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcPspSceRegRemoveRegistry")
@@ -4804,26 +4806,26 @@ public actual fun sceNetInetListen(s: Int, backlog: Int): Int =
 @kotlin.wasm.WasmImport("libc", "libcPspSceNetInetRecv")
 private external fun wasiLibcPspSceNetInetRecv(p0: Int, p1: Int, p2: Long, p3: Int): Long
 
-public actual fun sceNetInetRecv(s: Int, buf: MutPtr, len: ULong, flags: Int): ULong =
-    wasiLibcPspSceNetInetRecv(s, buf.rawAddress.toInt(), len.toLong(), flags).toULong()
+public actual fun sceNetInetRecv(s: Int, buf: MutPtr, len: Usize, flags: Int): Usize =
+    wasiLibcPspSceNetInetRecv(s, buf.rawAddress.toInt(), len.toLong(), flags).toULong().toUsize()
 
 @kotlin.wasm.WasmImport("libc", "libcPspSceNetInetRecvfrom")
 private external fun wasiLibcPspSceNetInetRecvfrom(p0: Int, p1: Int, p2: Long, p3: Int, p4: Int, p5: Int): Long
 
-public actual fun sceNetInetRecvfrom(s: Int, buf: MutPtr, flags: ULong, arg1: Int, from: MutPtr, fromLen: MutPtr): ULong =
-    wasiLibcPspSceNetInetRecvfrom(s, buf.rawAddress.toInt(), flags.toLong(), arg1, from.rawAddress.toInt(), fromLen.rawAddress.toInt()).toULong()
+public actual fun sceNetInetRecvfrom(s: Int, buf: MutPtr, flags: Usize, arg1: Int, from: MutPtr, fromLen: MutPtr): Usize =
+    wasiLibcPspSceNetInetRecvfrom(s, buf.rawAddress.toInt(), flags.toLong(), arg1, from.rawAddress.toInt(), fromLen.rawAddress.toInt()).toULong().toUsize()
 
 @kotlin.wasm.WasmImport("libc", "libcPspSceNetInetSend")
 private external fun wasiLibcPspSceNetInetSend(p0: Int, p1: Int, p2: Long, p3: Int): Long
 
-public actual fun sceNetInetSend(s: Int, buf: ConstPtr, len: ULong, flags: Int): ULong =
-    wasiLibcPspSceNetInetSend(s, buf.rawAddress.toInt(), len.toLong(), flags).toULong()
+public actual fun sceNetInetSend(s: Int, buf: ConstPtr, len: Usize, flags: Int): Usize =
+    wasiLibcPspSceNetInetSend(s, buf.rawAddress.toInt(), len.toLong(), flags).toULong().toUsize()
 
 @kotlin.wasm.WasmImport("libc", "libcPspSceNetInetSendto")
 private external fun wasiLibcPspSceNetInetSendto(p0: Int, p1: Int, p2: Long, p3: Int, p4: Int, p5: Int): Long
 
-public actual fun sceNetInetSendto(s: Int, buf: ConstPtr, len: ULong, flags: Int, to: ConstPtr, toLen: SocklenT): ULong =
-    wasiLibcPspSceNetInetSendto(s, buf.rawAddress.toInt(), len.toLong(), flags, to.rawAddress.toInt(), toLen.toInt()).toULong()
+public actual fun sceNetInetSendto(s: Int, buf: ConstPtr, len: Usize, flags: Int, to: ConstPtr, toLen: SocklenT): Usize =
+    wasiLibcPspSceNetInetSendto(s, buf.rawAddress.toInt(), len.toLong(), flags, to.rawAddress.toInt(), toLen.toInt()).toULong().toUsize()
 
 @kotlin.wasm.WasmImport("libc", "libcPspSceNetInetSetsockopt")
 private external fun wasiLibcPspSceNetInetSetsockopt(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int): Int
@@ -5122,13 +5124,13 @@ public actual fun sceHttpGetNetworkErrno(request: Int, errNum: MutPtr): Int =
 @kotlin.wasm.WasmImport("libc", "libcPspSceHttpGetProxy")
 private external fun wasiLibcPspSceHttpGetProxy(p0: Int, p1: Int, p2: Int, p3: Int, p4: Long, p5: Int): Int
 
-public actual fun sceHttpGetProxy(id: Int, activateFlag: MutPtr, mode: MutPtr, proxyHost: MutPtr, len: ULong, proxyPort: MutPtr): Int =
+public actual fun sceHttpGetProxy(id: Int, activateFlag: MutPtr, mode: MutPtr, proxyHost: MutPtr, len: Usize, proxyPort: MutPtr): Int =
     wasiLibcPspSceHttpGetProxy(id, activateFlag.rawAddress.toInt(), mode.rawAddress.toInt(), proxyHost.rawAddress.toInt(), len.toLong(), proxyPort.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcPspSceHttpInitCache")
 private external fun wasiLibcPspSceHttpInitCache(p0: Long): Int
 
-public actual fun sceHttpInitCache(maxSize: ULong): Int =
+public actual fun sceHttpInitCache(maxSize: Usize): Int =
     wasiLibcPspSceHttpInitCache(maxSize.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcPspSceHttpSetAuthInfoCB")

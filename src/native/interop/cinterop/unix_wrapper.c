@@ -144,7 +144,7 @@ int32_t libcUnixToupper(int32_t c) {
 }
 
 void libcUnixQsort(void* base, uint64_t num, uint64_t size, void* compar) {
-    typedef void (*km_fn_t)(void*, uint64_t, uint64_t, void*);
+    typedef void (*km_fn_t)(void*, size_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -172,7 +172,7 @@ void libcUnixQsort(void* base, uint64_t num, uint64_t size, void* compar) {
 }
 
 void* libcUnixBsearch(void* key, void* base, uint64_t num, uint64_t size, void* compar) {
-    typedef void* (*km_fn_t)(void*, void*, uint64_t, uint64_t, void*);
+    typedef void* (*km_fn_t)(void*, void*, size_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -579,7 +579,7 @@ int32_t libcUnixStrcasecmp(const char* s1, const char* s2) {
 }
 
 int32_t libcUnixStrncasecmp(const char* s1, const char* s2, uint64_t n) {
-    typedef int32_t (*km_fn_t)(const char*, const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -683,7 +683,7 @@ char* libcUnixStrsignal(int32_t sig) {
 }
 
 uint64_t libcUnixWcslen(void* buf) {
-    typedef uint64_t (*km_fn_t)(void*);
+    typedef size_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -711,7 +711,7 @@ uint64_t libcUnixWcslen(void* buf) {
 }
 
 uint64_t libcUnixWcstombs(char* dest, void* src, uint64_t n) {
-    typedef uint64_t (*km_fn_t)(char*, void*, uint64_t);
+    typedef size_t (*km_fn_t)(char*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -743,7 +743,7 @@ void* libcUnixMemchr(void* cx, int32_t c, uint64_t n) {
 }
 
 void* libcUnixWmemchr(void* cx, uint32_t c, uint64_t n) {
-    typedef void* (*km_fn_t)(void*, uint32_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, uint32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -787,7 +787,7 @@ void* libcUnixMemset(void* dest, int32_t c, uint64_t n) {
 }
 
 void* libcUnixMemccpy(void* dest, void* src, int32_t c, uint64_t n) {
-    typedef void* (*km_fn_t)(void*, void*, int32_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, void*, int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -939,7 +939,7 @@ int32_t libcUnixPrintf(const char* format, int32_t km_vac, int64_t km_va0, int64
 }
 
 int32_t libcUnixSnprintf(char* s, uint64_t n, const char* format, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef int32_t (*km_fn_t)(char*, uint64_t, const char*, ...);
+    typedef int32_t (*km_fn_t)(char*, size_t, const char*, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2005,7 +2005,7 @@ int32_t libcUnixFork(void) {
 }
 
 int64_t libcUnixFpathconf(int32_t filedes, int32_t name) {
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2264,7 +2264,7 @@ int64_t libcUnixLseek(int32_t fd, int64_t offset, int32_t whence) {
 }
 
 int64_t libcUnixPathconf(const char* path, int32_t name) {
-    typedef int64_t (*km_fn_t)(const char*, int32_t);
+    typedef long (*km_fn_t)(const char*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2302,7 +2302,7 @@ int32_t libcUnixPipe(void* fds) {
 }
 
 int32_t libcUnixPosixMemalign(void* memptr, uint64_t align, uint64_t size) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2330,7 +2330,7 @@ int32_t libcUnixPosixMemalign(void* memptr, uint64_t align, uint64_t size) {
 }
 
 void* libcUnixAlignedAlloc(uint64_t alignment, uint64_t size) {
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2712,7 +2712,7 @@ char* libcUnixTtyname(int32_t fd) {
 }
 
 int32_t libcUnixTtynameR(int32_t fd, char* buf, uint64_t buflen) {
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2770,7 +2770,7 @@ int64_t libcUnixWrite(int32_t fd, void* buf, uint64_t count) {
 }
 
 int64_t libcUnixPread(int32_t fd, void* buf, uint64_t count, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2798,7 +2798,7 @@ int64_t libcUnixPread(int32_t fd, void* buf, uint64_t count, int64_t offset) {
 }
 
 int64_t libcUnixPwrite(int32_t fd, void* buf, uint64_t count, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3133,7 +3133,7 @@ int32_t libcUnixFtruncate(int32_t fd, int64_t length) {
 }
 
 uint64_t libcUnixSignal(int32_t signum, uint64_t handler) {
-    typedef uint64_t (*km_fn_t)(int32_t, uint64_t);
+    typedef size_t (*km_fn_t)(int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3441,7 +3441,7 @@ int32_t libcUnixPthreadAttrGetstacksize(void* attr, void* stacksize) {
 }
 
 int32_t libcUnixPthreadAttrSetstacksize(void* attr, uint64_t stackSize) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4698,7 +4698,7 @@ int32_t libcUnixMknod(const char* pathname, uint32_t mode, int32_t dev) {
 }
 
 int32_t libcUnixGethostname(char* name, uint64_t len) {
-    typedef int32_t (*km_fn_t)(char*, uint64_t);
+    typedef int32_t (*km_fn_t)(char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6135,7 +6135,7 @@ char* libcUnixStrcasestr(const char* cs, const char* ct) {
 }
 
 int64_t libcUnixGetline(void* lineptr, void* n, void* stream) {
-    typedef int64_t (*km_fn_t)(void*, void*, void*);
+    typedef ptrdiff_t (*km_fn_t)(void*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6219,7 +6219,7 @@ int32_t libcUnixAdjtime(void* delta, void* olddelta) {
 }
 
 char* libcUnixStpncpy(char* dst, const char* src, uint64_t n) {
-    typedef char* (*km_fn_t)(char*, const char*, uint64_t);
+    typedef char* (*km_fn_t)(char*, const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6275,7 +6275,7 @@ int32_t libcUnixSigqueue(int32_t pid, int32_t sig, void* value) {
 }
 
 uint64_t libcUnixConfstr(int32_t name, char* buf, uint64_t len) {
-    typedef uint64_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef size_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6561,7 +6561,7 @@ int32_t libcUnixReaddirR(void* dirp, void* entry, void* result) {
 }
 
 int64_t libcUnixReadlinkat(int32_t dirfd, const char* pathname, char* buf, uint64_t bufsiz) {
-    typedef int64_t (*km_fn_t)(int32_t, const char*, char*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, const char*, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6589,7 +6589,7 @@ int64_t libcUnixReadlinkat(int32_t dirfd, const char* pathname, char* buf, uint6
 }
 
 void* libcUnixFmemopen(void* buf, uint64_t size, const char* mode) {
-    typedef void* (*km_fn_t)(void*, uint64_t, const char*);
+    typedef void* (*km_fn_t)(void*, size_t, const char*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

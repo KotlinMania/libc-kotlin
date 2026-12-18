@@ -8,19 +8,20 @@ import io.github.kotlinmania.libc.new.qurt.ClockT
 import io.github.kotlinmania.libc.new.qurt.ClockidT
 import io.github.kotlinmania.libc.new.qurt.SizeT
 import io.github.kotlinmania.libc.new.qurt.TimeT
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 // Header: `time.h`
 
 // Clock types
-public val CLOCK_REALTIME: ClockidT = 0
+public val CLOCK_REALTIME: ClockidT = 0.toCInt()
 
-public val CLOCK_MONOTONIC: ClockidT = 1
+public val CLOCK_MONOTONIC: ClockidT = 1.toCInt()
 
-public val CLOCK_THREAD_CPUTIME_ID: ClockidT = 2
+public val CLOCK_THREAD_CPUTIME_ID: ClockidT = 2.toCInt()
 
-public val CLOCK_PROCESS_CPUTIME_ID: ClockidT = 3
+public val CLOCK_PROCESS_CPUTIME_ID: ClockidT = 3.toCInt()
 
 public expect fun time(tloc: MutPtr): TimeT
 

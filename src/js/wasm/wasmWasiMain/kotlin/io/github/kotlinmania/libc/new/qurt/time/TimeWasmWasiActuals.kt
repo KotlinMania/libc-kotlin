@@ -9,33 +9,37 @@ import io.github.kotlinmania.libc.new.qurt.ClockT
 import io.github.kotlinmania.libc.new.qurt.ClockidT
 import io.github.kotlinmania.libc.new.qurt.SizeT
 import io.github.kotlinmania.libc.new.qurt.TimeT
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCDouble
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toUsize
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
+// The C wrapper is import module libc, over this module's linear memory.
 @kotlin.wasm.WasmImport("libc", "libcNewQurtTimeTime")
 private external fun wasiLibcNewQurtTimeTime(p0: Int): Long
 
 public actual fun time(tloc: MutPtr): TimeT =
-    wasiLibcNewQurtTimeTime(tloc.rawAddress.toInt())
+    wasiLibcNewQurtTimeTime(tloc.rawAddress.toInt()).toCLong()
 
 @kotlin.wasm.WasmImport("libc", "libcNewQurtTimeClock")
 private external fun wasiLibcNewQurtTimeClock(): Long
 
 public actual fun clock(): ClockT =
-    wasiLibcNewQurtTimeClock()
+    wasiLibcNewQurtTimeClock().toCLong()
 
 @kotlin.wasm.WasmImport("libc", "libcNewQurtTimeDifftime")
 private external fun wasiLibcNewQurtTimeDifftime(p0: Long, p1: Long): Double
 
 public actual fun difftime(time1: TimeT, time0: TimeT): CDouble =
-    wasiLibcNewQurtTimeDifftime(time1, time0)
+    wasiLibcNewQurtTimeDifftime(time1.toLong(), time0.toLong()).toCDouble()
 
 @kotlin.wasm.WasmImport("libc", "libcNewQurtTimeMktime")
 private external fun wasiLibcNewQurtTimeMktime(p0: Int): Long
 
 public actual fun mktime(tm: MutPtr): TimeT =
-    wasiLibcNewQurtTimeMktime(tm.rawAddress.toInt())
+    wasiLibcNewQurtTimeMktime(tm.rawAddress.toInt()).toCLong()
 
 @kotlin.wasm.WasmImport("libc", "libcNewQurtTimeGmtime")
 private external fun wasiLibcNewQurtTimeGmtime(p0: Int): Int
@@ -89,7 +93,7 @@ public actual fun ctimeR(timep: ConstPtr, buf: MutPtr): MutPtr =
 private external fun wasiLibcNewQurtTimeStrftime(p0: Int, p1: Long, p2: Int, p3: Int): Long
 
 public actual fun strftime(s: MutPtr, maxsize: SizeT, format: ConstPtr, timeptr: ConstPtr): SizeT =
-    wasiLibcNewQurtTimeStrftime(s.rawAddress.toInt(), maxsize.toLong(), format.rawAddress.toInt(), timeptr.rawAddress.toInt()).toULong()
+    wasiLibcNewQurtTimeStrftime(s.rawAddress.toInt(), maxsize.toLong(), format.rawAddress.toInt(), timeptr.rawAddress.toInt()).toULong().toUsize()
 
 @kotlin.wasm.WasmImport("libc", "libcNewQurtTimeStrptime")
 private external fun wasiLibcNewQurtTimeStrptime(p0: Int, p1: Int, p2: Int): Int
@@ -101,10 +105,10 @@ public actual fun strptime(s: ConstPtr, format: ConstPtr, tm: MutPtr): MutPtr =
 private external fun wasiLibcNewQurtTimeClockGettime(p0: Int, p1: Int): Int
 
 public actual fun clockGettime(clkId: ClockidT, tp: MutPtr): CInt =
-    wasiLibcNewQurtTimeClockGettime(clkId, tp.rawAddress.toInt())
+    wasiLibcNewQurtTimeClockGettime(clkId.toInt(), tp.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcNewQurtTimeNanosleep")
 private external fun wasiLibcNewQurtTimeNanosleep(p0: Int, p1: Int): Int
 
 public actual fun nanosleep(req: ConstPtr, rem: MutPtr): CInt =
-    wasiLibcNewQurtTimeNanosleep(req.rawAddress.toInt(), rem.rawAddress.toInt())
+    wasiLibcNewQurtTimeNanosleep(req.rawAddress.toInt(), rem.rawAddress.toInt()).toCInt()

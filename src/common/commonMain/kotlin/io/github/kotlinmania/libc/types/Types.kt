@@ -11,6 +11,7 @@ import io.github.kotlinmania.rustlang.core.mem.allocateNativeCell
 import io.github.kotlinmania.rustlang.core.mem.maybeuninit.MaybeUninit
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.result.Result
+import io.github.kotlinmania.rustlang.core.toUsize
 
 // Platform-agnostic support types.
 
@@ -48,9 +49,9 @@ public open class Padding<T> internal constructor(
         // Taken frmo `MaybeUninit`s debug implementation
         // NB: there is no `.padFmt` so we can't use a simpler `formatArgs("Padding<(..)>").
         val fullName = "Padding"
-        val prefixLen = (fullName.indexOf("Padding").takeIf { it >= 0 })!!
+        val prefixLen = (fullName.indexOf("Padding").takeIf { it >= 0 }?.toUsize())!!
         return run {
-            f.append(fullName.substring(prefixLen))
+            f.append(fullName.substring(prefixLen.toIndex()))
             Result.Ok<Unit, Error>(Unit)
         }
     }
@@ -68,6 +69,15 @@ public open class Padding<T> internal constructor(
     /**
      * Mark that `Padding` implements `Eq` so that it can be used in types that implement it.
      */
+
+    override fun toString(): String = StringBuilder().also { this.fmt(it) }.toString()
+
+    @Suppress("UNCHECKED_CAST")
+    override fun equals(other: Any?): Boolean =
+        when (other) {
+            is Padding<*> -> this.eq(other as Padding<T>)
+            else -> false
+        }
 
     public companion object {
         public operator fun <T> invoke(value: MaybeUninit<T>, fieldLayout: TypeLayout<MaybeUninit<T>> = NativeHandleTypeLayout()): Padding<T> = Padding<T>(value, fieldLayout)

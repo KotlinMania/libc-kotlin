@@ -9,15 +9,20 @@ import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCDouble
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
+// The C wrapper is import module libc, over this module's linear memory.
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeCreateArea")
 private external fun wasiLibcUnixHaikuNativeCreateArea(p0: Int, p1: Int, p2: Int, p3: Long, p4: Int, p5: Int): Int
 
-public actual fun createArea(name: ConstPtr, startAddress: MutPtr, addressSpec: UInt, size: ULong, lock: UInt, protection: UInt): AreaId =
+public actual fun createArea(name: ConstPtr, startAddress: MutPtr, addressSpec: UInt, size: Usize, lock: UInt, protection: UInt): AreaId =
     wasiLibcUnixHaikuNativeCreateArea(name.rawAddress.toInt(), startAddress.rawAddress.toInt(), addressSpec.toInt(), size.toLong(), lock.toInt(), protection.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeCloneArea")
@@ -47,7 +52,7 @@ public actual fun deleteArea(id: AreaId): StatusT =
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeResizeArea")
 private external fun wasiLibcUnixHaikuNativeResizeArea(p0: Int, p1: Long): Int
 
-public actual fun resizeArea(id: AreaId, newSize: ULong): StatusT =
+public actual fun resizeArea(id: AreaId, newSize: Usize): StatusT =
     wasiLibcUnixHaikuNativeResizeArea(id, newSize.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeSetAreaProtection")
@@ -59,13 +64,13 @@ public actual fun setAreaProtection(id: AreaId, newProtection: UInt): StatusT =
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeExternGetAreaInfo")
 private external fun wasiLibcUnixHaikuNativeExternGetAreaInfo(p0: Int, p1: Int, p2: Long): Int
 
-public actual fun externGetAreaInfo(id: AreaId, areaInfo: MutPtr, size: ULong): StatusT =
+public actual fun externGetAreaInfo(id: AreaId, areaInfo: MutPtr, size: Usize): StatusT =
     wasiLibcUnixHaikuNativeExternGetAreaInfo(id, areaInfo.rawAddress.toInt(), size.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeExternGetNextAreaInfo")
 private external fun wasiLibcUnixHaikuNativeExternGetNextAreaInfo(p0: Int, p1: Int, p2: Int, p3: Long): Int
 
-public actual fun externGetNextAreaInfo(team: TeamId, cookie: MutPtr, areaInfo: MutPtr, size: ULong): StatusT =
+public actual fun externGetNextAreaInfo(team: TeamId, cookie: MutPtr, areaInfo: MutPtr, size: Usize): StatusT =
     wasiLibcUnixHaikuNativeExternGetNextAreaInfo(team, cookie.rawAddress.toInt(), areaInfo.rawAddress.toInt(), size.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeCreatePort")
@@ -84,13 +89,13 @@ public actual fun findPort(name: ConstPtr): PortId =
 private external fun wasiLibcUnixHaikuNativeReadPort(p0: Int, p1: Int, p2: Int, p3: Long): Long
 
 public actual fun readPort(port: PortId, code: MutPtr, buffer: MutPtr, bufferSize: SizeT): SsizeT =
-    wasiLibcUnixHaikuNativeReadPort(port, code.rawAddress.toInt(), buffer.rawAddress.toInt(), bufferSize.toLong())
+    wasiLibcUnixHaikuNativeReadPort(port, code.rawAddress.toInt(), buffer.rawAddress.toInt(), bufferSize.toLong()).toIsize()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeReadPortEtc")
 private external fun wasiLibcUnixHaikuNativeReadPortEtc(p0: Int, p1: Int, p2: Int, p3: Long, p4: Int, p5: Long): Long
 
 public actual fun readPortEtc(port: PortId, code: MutPtr, buffer: MutPtr, bufferSize: SizeT, flags: UInt, timeout: BigtimeT): SsizeT =
-    wasiLibcUnixHaikuNativeReadPortEtc(port, code.rawAddress.toInt(), buffer.rawAddress.toInt(), bufferSize.toLong(), flags.toInt(), timeout)
+    wasiLibcUnixHaikuNativeReadPortEtc(port, code.rawAddress.toInt(), buffer.rawAddress.toInt(), bufferSize.toLong(), flags.toInt(), timeout).toIsize()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeWritePort")
 private external fun wasiLibcUnixHaikuNativeWritePort(p0: Int, p1: Int, p2: Int, p3: Long): Int
@@ -120,19 +125,19 @@ public actual fun deletePort(port: PortId): StatusT =
 private external fun wasiLibcUnixHaikuNativePortBufferSize(p0: Int): Long
 
 public actual fun portBufferSize(port: PortId): SsizeT =
-    wasiLibcUnixHaikuNativePortBufferSize(port)
+    wasiLibcUnixHaikuNativePortBufferSize(port).toIsize()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativePortBufferSizeEtc")
 private external fun wasiLibcUnixHaikuNativePortBufferSizeEtc(p0: Int, p1: Int, p2: Long): Long
 
 public actual fun portBufferSizeEtc(port: PortId, flags: UInt, timeout: BigtimeT): SsizeT =
-    wasiLibcUnixHaikuNativePortBufferSizeEtc(port, flags.toInt(), timeout)
+    wasiLibcUnixHaikuNativePortBufferSizeEtc(port, flags.toInt(), timeout).toIsize()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativePortCount")
 private external fun wasiLibcUnixHaikuNativePortCount(p0: Int): Long
 
 public actual fun portCount(port: PortId): SsizeT =
-    wasiLibcUnixHaikuNativePortCount(port)
+    wasiLibcUnixHaikuNativePortCount(port).toIsize()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeSetPortOwner")
 private external fun wasiLibcUnixHaikuNativeSetPortOwner(p0: Int, p1: Int): Int
@@ -361,13 +366,13 @@ public actual fun snooze(amount: BigtimeT): StatusT =
 private external fun wasiLibcUnixHaikuNativeSnoozeEtc(p0: Long, p1: Int, p2: Int): Int
 
 public actual fun snoozeEtc(amount: BigtimeT, timeBase: CInt, flags: UInt): StatusT =
-    wasiLibcUnixHaikuNativeSnoozeEtc(amount, timeBase, flags.toInt())
+    wasiLibcUnixHaikuNativeSnoozeEtc(amount, timeBase.toInt(), flags.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeSnoozeUntil")
 private external fun wasiLibcUnixHaikuNativeSnoozeUntil(p0: Long, p1: Int): Int
 
 public actual fun snoozeUntil(time: BigtimeT, timeBase: CInt): StatusT =
-    wasiLibcUnixHaikuNativeSnoozeUntil(time, timeBase)
+    wasiLibcUnixHaikuNativeSnoozeUntil(time, timeBase.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeExternGetThreadInfo")
 private external fun wasiLibcUnixHaikuNativeExternGetThreadInfo(p0: Int, p1: Int, p2: Long): Int
@@ -397,7 +402,7 @@ public actual fun externGetTeamUsageInfo(team: TeamId, who: Int, info: MutPtr, s
 private external fun wasiLibcUnixHaikuNativeRealTimeClock(): Long
 
 public actual fun realTimeClock(): CUlong =
-    wasiLibcUnixHaikuNativeRealTimeClock().toULong()
+    wasiLibcUnixHaikuNativeRealTimeClock().toULong().toCUlong()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeSetRealTimeClock")
 private external fun wasiLibcUnixHaikuNativeSetRealTimeClock(p0: Long)
@@ -441,7 +446,7 @@ public actual fun debugger(message: ConstPtr) {
 private external fun wasiLibcUnixHaikuNativeDisableDebugger(p0: Int): Int
 
 public actual fun disableDebugger(state: CInt): CInt =
-    wasiLibcUnixHaikuNativeDisableDebugger(state)
+    wasiLibcUnixHaikuNativeDisableDebugger(state.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeGetSystemInfo")
 private external fun wasiLibcUnixHaikuNativeGetSystemInfo(p0: Int): Int
@@ -471,13 +476,13 @@ public actual fun isComputerOn(): Int =
 private external fun wasiLibcUnixHaikuNativeIsComputerOnFire(): Double
 
 public actual fun isComputerOnFire(): CDouble =
-    wasiLibcUnixHaikuNativeIsComputerOnFire()
+    wasiLibcUnixHaikuNativeIsComputerOnFire().toCDouble()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeSendSignal")
 private external fun wasiLibcUnixHaikuNativeSendSignal(p0: Int, p1: Int): Int
 
 public actual fun sendSignal(threadID: ThreadId, signal: CUint): CInt =
-    wasiLibcUnixHaikuNativeSendSignal(threadID, signal.toInt())
+    wasiLibcUnixHaikuNativeSendSignal(threadID, signal.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeSetSignalStack")
 private external fun wasiLibcUnixHaikuNativeSetSignalStack(p0: Int, p1: Long)
@@ -490,55 +495,55 @@ public actual fun setSignalStack(base: MutPtr, size: SizeT) {
 private external fun wasiLibcUnixHaikuNativeWaitForObjects(p0: Int, p1: Int): Long
 
 public actual fun waitForObjects(infos: MutPtr, numInfos: CInt): SsizeT =
-    wasiLibcUnixHaikuNativeWaitForObjects(infos.rawAddress.toInt(), numInfos)
+    wasiLibcUnixHaikuNativeWaitForObjects(infos.rawAddress.toInt(), numInfos.toInt()).toIsize()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeWaitForObjectsEtc")
 private external fun wasiLibcUnixHaikuNativeWaitForObjectsEtc(p0: Int, p1: Int, p2: Int, p3: Long): Long
 
 public actual fun waitForObjectsEtc(infos: MutPtr, numInfos: CInt, flags: UInt, timeout: BigtimeT): SsizeT =
-    wasiLibcUnixHaikuNativeWaitForObjectsEtc(infos.rawAddress.toInt(), numInfos, flags.toInt(), timeout)
+    wasiLibcUnixHaikuNativeWaitForObjectsEtc(infos.rawAddress.toInt(), numInfos.toInt(), flags.toInt(), timeout).toIsize()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeFsReadAttr")
 private external fun wasiLibcUnixHaikuNativeFsReadAttr(p0: Int, p1: Int, p2: Int, p3: Long, p4: Int, p5: Long): Long
 
 public actual fun fsReadAttr(fd: CInt, attribute: ConstPtr, type: UInt, pos: OffT, buffer: MutPtr, readBytes: SizeT): SsizeT =
-    wasiLibcUnixHaikuNativeFsReadAttr(fd, attribute.rawAddress.toInt(), type.toInt(), pos, buffer.rawAddress.toInt(), readBytes.toLong())
+    wasiLibcUnixHaikuNativeFsReadAttr(fd.toInt(), attribute.rawAddress.toInt(), type.toInt(), pos, buffer.rawAddress.toInt(), readBytes.toLong()).toIsize()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeFsWriteAttr")
 private external fun wasiLibcUnixHaikuNativeFsWriteAttr(p0: Int, p1: Int, p2: Int, p3: Long, p4: Int, p5: Long): Long
 
 public actual fun fsWriteAttr(fd: CInt, attribute: ConstPtr, type: UInt, pos: OffT, buffer: ConstPtr, writeBytes: SizeT): SsizeT =
-    wasiLibcUnixHaikuNativeFsWriteAttr(fd, attribute.rawAddress.toInt(), type.toInt(), pos, buffer.rawAddress.toInt(), writeBytes.toLong())
+    wasiLibcUnixHaikuNativeFsWriteAttr(fd.toInt(), attribute.rawAddress.toInt(), type.toInt(), pos, buffer.rawAddress.toInt(), writeBytes.toLong()).toIsize()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeFsRemoveAttr")
 private external fun wasiLibcUnixHaikuNativeFsRemoveAttr(p0: Int, p1: Int): Int
 
 public actual fun fsRemoveAttr(fd: CInt, attribute: ConstPtr): CInt =
-    wasiLibcUnixHaikuNativeFsRemoveAttr(fd, attribute.rawAddress.toInt())
+    wasiLibcUnixHaikuNativeFsRemoveAttr(fd.toInt(), attribute.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeFsStatAttr")
 private external fun wasiLibcUnixHaikuNativeFsStatAttr(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun fsStatAttr(fd: CInt, attribute: ConstPtr, attrInfo: MutPtr): CInt =
-    wasiLibcUnixHaikuNativeFsStatAttr(fd, attribute.rawAddress.toInt(), attrInfo.rawAddress.toInt())
+    wasiLibcUnixHaikuNativeFsStatAttr(fd.toInt(), attribute.rawAddress.toInt(), attrInfo.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeFsOpenAttr")
 private external fun wasiLibcUnixHaikuNativeFsOpenAttr(p0: Int, p1: Int, p2: Int, p3: Int): Int
 
 public actual fun fsOpenAttr(path: ConstPtr, attribute: ConstPtr, type: UInt, openMode: CInt): CInt =
-    wasiLibcUnixHaikuNativeFsOpenAttr(path.rawAddress.toInt(), attribute.rawAddress.toInt(), type.toInt(), openMode)
+    wasiLibcUnixHaikuNativeFsOpenAttr(path.rawAddress.toInt(), attribute.rawAddress.toInt(), type.toInt(), openMode.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeFsFopenAttr")
 private external fun wasiLibcUnixHaikuNativeFsFopenAttr(p0: Int, p1: Int, p2: Int, p3: Int): Int
 
 public actual fun fsFopenAttr(fd: CInt, attribute: ConstPtr, type: UInt, openMode: CInt): CInt =
-    wasiLibcUnixHaikuNativeFsFopenAttr(fd, attribute.rawAddress.toInt(), type.toInt(), openMode)
+    wasiLibcUnixHaikuNativeFsFopenAttr(fd.toInt(), attribute.rawAddress.toInt(), type.toInt(), openMode.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeFsCloseAttr")
 private external fun wasiLibcUnixHaikuNativeFsCloseAttr(p0: Int): Int
 
 public actual fun fsCloseAttr(fd: CInt): CInt =
-    wasiLibcUnixHaikuNativeFsCloseAttr(fd)
+    wasiLibcUnixHaikuNativeFsCloseAttr(fd.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeFsOpenAttrDir")
 private external fun wasiLibcUnixHaikuNativeFsOpenAttrDir(p0: Int): Int
@@ -556,13 +561,13 @@ public actual fun fsLopenAttrDir(path: ConstPtr): MutPtr =
 private external fun wasiLibcUnixHaikuNativeFsFopenAttrDir(p0: Int): Int
 
 public actual fun fsFopenAttrDir(fd: CInt): MutPtr =
-    MutPtr(wasiLibcUnixHaikuNativeFsFopenAttrDir(fd).toUInt().toLong())
+    MutPtr(wasiLibcUnixHaikuNativeFsFopenAttrDir(fd.toInt()).toUInt().toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeFsCloseAttrDir")
 private external fun wasiLibcUnixHaikuNativeFsCloseAttrDir(p0: Int): Int
 
 public actual fun fsCloseAttrDir(dir: MutPtr): CInt =
-    wasiLibcUnixHaikuNativeFsCloseAttrDir(dir.rawAddress.toInt())
+    wasiLibcUnixHaikuNativeFsCloseAttrDir(dir.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeFsReadAttrDir")
 private external fun wasiLibcUnixHaikuNativeFsReadAttrDir(p0: Int): Int
@@ -581,19 +586,19 @@ public actual fun fsRewindAttrDir(dir: MutPtr) {
 private external fun wasiLibcUnixHaikuNativeFsCreateIndex(p0: Int, p1: Int, p2: Int, p3: Int): Int
 
 public actual fun fsCreateIndex(device: DevT, name: ConstPtr, type: UInt, flags: UInt): CInt =
-    wasiLibcUnixHaikuNativeFsCreateIndex(device, name.rawAddress.toInt(), type.toInt(), flags.toInt())
+    wasiLibcUnixHaikuNativeFsCreateIndex(device, name.rawAddress.toInt(), type.toInt(), flags.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeFsRemoveIndex")
 private external fun wasiLibcUnixHaikuNativeFsRemoveIndex(p0: Int, p1: Int): Int
 
 public actual fun fsRemoveIndex(device: DevT, name: ConstPtr): CInt =
-    wasiLibcUnixHaikuNativeFsRemoveIndex(device, name.rawAddress.toInt())
+    wasiLibcUnixHaikuNativeFsRemoveIndex(device, name.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeFsStatIndex")
 private external fun wasiLibcUnixHaikuNativeFsStatIndex(p0: Int, p1: Int, p2: Int): Int
 
 public actual fun fsStatIndex(device: DevT, name: ConstPtr, indexInfo: MutPtr): CInt =
-    wasiLibcUnixHaikuNativeFsStatIndex(device, name.rawAddress.toInt(), indexInfo.rawAddress.toInt())
+    wasiLibcUnixHaikuNativeFsStatIndex(device, name.rawAddress.toInt(), indexInfo.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeFsOpenIndexDir")
 private external fun wasiLibcUnixHaikuNativeFsOpenIndexDir(p0: Int): Int
@@ -605,7 +610,7 @@ public actual fun fsOpenIndexDir(device: DevT): MutPtr =
 private external fun wasiLibcUnixHaikuNativeFsCloseIndexDir(p0: Int): Int
 
 public actual fun fsCloseIndexDir(indexDirectory: MutPtr): CInt =
-    wasiLibcUnixHaikuNativeFsCloseIndexDir(indexDirectory.rawAddress.toInt())
+    wasiLibcUnixHaikuNativeFsCloseIndexDir(indexDirectory.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeFsReadIndexDir")
 private external fun wasiLibcUnixHaikuNativeFsReadIndexDir(p0: Int): Int
@@ -636,7 +641,7 @@ public actual fun nextDev(pos: MutPtr): DevT =
 private external fun wasiLibcUnixHaikuNativeFsStatDev(p0: Int, p1: Int): Int
 
 public actual fun fsStatDev(dev: DevT, info: MutPtr): CInt =
-    wasiLibcUnixHaikuNativeFsStatDev(dev, info.rawAddress.toInt())
+    wasiLibcUnixHaikuNativeFsStatDev(dev, info.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeFsOpenQuery")
 private external fun wasiLibcUnixHaikuNativeFsOpenQuery(p0: Int, p1: Int, p2: Int): Int
@@ -654,7 +659,7 @@ public actual fun fsOpenLiveQuery(device: DevT, query: ConstPtr, flags: UInt, po
 private external fun wasiLibcUnixHaikuNativeFsCloseQuery(p0: Int): Int
 
 public actual fun fsCloseQuery(d: MutPtr): CInt =
-    wasiLibcUnixHaikuNativeFsCloseQuery(d.rawAddress.toInt())
+    wasiLibcUnixHaikuNativeFsCloseQuery(d.rawAddress.toInt()).toCInt()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeFsReadQuery")
 private external fun wasiLibcUnixHaikuNativeFsReadQuery(p0: Int): Int
@@ -732,44 +737,44 @@ public actual fun externGetNextImageInfo(team: TeamId, cookie: MutPtr, info: Mut
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeFindPath")
 private external fun wasiLibcUnixHaikuNativeFindPath(p0: Int, p1: Int, p2: Int, p3: Int, p4: Long): Int
 
-public actual fun findPath(codePointer: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, pathBuffer: MutPtr, bufferSize: ULong): StatusT =
-    wasiLibcUnixHaikuNativeFindPath(codePointer.rawAddress.toInt(), baseDirectory, subPath.rawAddress.toInt(), pathBuffer.rawAddress.toInt(), bufferSize.toLong())
+public actual fun findPath(codePointer: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, pathBuffer: MutPtr, bufferSize: Usize): StatusT =
+    wasiLibcUnixHaikuNativeFindPath(codePointer.rawAddress.toInt(), baseDirectory.toInt(), subPath.rawAddress.toInt(), pathBuffer.rawAddress.toInt(), bufferSize.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeFindPathEtc")
 private external fun wasiLibcUnixHaikuNativeFindPathEtc(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Long): Int
 
 public actual fun findPathEtc(codePointer: ConstPtr, dependency: ConstPtr, architecture: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, flags: UInt, pathBuffer: MutPtr, bufferSize: SizeT): StatusT =
-    wasiLibcUnixHaikuNativeFindPathEtc(codePointer.rawAddress.toInt(), dependency.rawAddress.toInt(), architecture.rawAddress.toInt(), baseDirectory, subPath.rawAddress.toInt(), flags.toInt(), pathBuffer.rawAddress.toInt(), bufferSize.toLong())
+    wasiLibcUnixHaikuNativeFindPathEtc(codePointer.rawAddress.toInt(), dependency.rawAddress.toInt(), architecture.rawAddress.toInt(), baseDirectory.toInt(), subPath.rawAddress.toInt(), flags.toInt(), pathBuffer.rawAddress.toInt(), bufferSize.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeFindPathForPath")
 private external fun wasiLibcUnixHaikuNativeFindPathForPath(p0: Int, p1: Int, p2: Int, p3: Int, p4: Long): Int
 
 public actual fun findPathForPath(path: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, pathBuffer: MutPtr, bufferSize: SizeT): StatusT =
-    wasiLibcUnixHaikuNativeFindPathForPath(path.rawAddress.toInt(), baseDirectory, subPath.rawAddress.toInt(), pathBuffer.rawAddress.toInt(), bufferSize.toLong())
+    wasiLibcUnixHaikuNativeFindPathForPath(path.rawAddress.toInt(), baseDirectory.toInt(), subPath.rawAddress.toInt(), pathBuffer.rawAddress.toInt(), bufferSize.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeFindPathForPathEtc")
 private external fun wasiLibcUnixHaikuNativeFindPathForPathEtc(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Long): Int
 
 public actual fun findPathForPathEtc(path: ConstPtr, dependency: ConstPtr, architecture: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, flags: UInt, pathBuffer: MutPtr, bufferSize: SizeT): StatusT =
-    wasiLibcUnixHaikuNativeFindPathForPathEtc(path.rawAddress.toInt(), dependency.rawAddress.toInt(), architecture.rawAddress.toInt(), baseDirectory, subPath.rawAddress.toInt(), flags.toInt(), pathBuffer.rawAddress.toInt(), bufferSize.toLong())
+    wasiLibcUnixHaikuNativeFindPathForPathEtc(path.rawAddress.toInt(), dependency.rawAddress.toInt(), architecture.rawAddress.toInt(), baseDirectory.toInt(), subPath.rawAddress.toInt(), flags.toInt(), pathBuffer.rawAddress.toInt(), bufferSize.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeFindPaths")
 private external fun wasiLibcUnixHaikuNativeFindPaths(p0: Int, p1: Int, p2: Int, p3: Int): Int
 
 public actual fun findPaths(baseDirectory: PathBaseDirectory, subPath: ConstPtr, paths: MutPtr, pathCount: MutPtr): StatusT =
-    wasiLibcUnixHaikuNativeFindPaths(baseDirectory, subPath.rawAddress.toInt(), paths.rawAddress.toInt(), pathCount.rawAddress.toInt())
+    wasiLibcUnixHaikuNativeFindPaths(baseDirectory.toInt(), subPath.rawAddress.toInt(), paths.rawAddress.toInt(), pathCount.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeFindPathsEtc")
 private external fun wasiLibcUnixHaikuNativeFindPathsEtc(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int): Int
 
 public actual fun findPathsEtc(architecture: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, flags: UInt, paths: MutPtr, pathCount: MutPtr): StatusT =
-    wasiLibcUnixHaikuNativeFindPathsEtc(architecture.rawAddress.toInt(), baseDirectory, subPath.rawAddress.toInt(), flags.toInt(), paths.rawAddress.toInt(), pathCount.rawAddress.toInt())
+    wasiLibcUnixHaikuNativeFindPathsEtc(architecture.rawAddress.toInt(), baseDirectory.toInt(), subPath.rawAddress.toInt(), flags.toInt(), paths.rawAddress.toInt(), pathCount.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeFindDirectory")
 private external fun wasiLibcUnixHaikuNativeFindDirectory(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int): Int
 
 public actual fun findDirectory(which: DirectoryWhich, volume: DevT, createIt: Boolean, pathString: MutPtr, length: Int): StatusT =
-    wasiLibcUnixHaikuNativeFindDirectory(which, volume, if (createIt) 1 else 0, pathString.rawAddress.toInt(), length)
+    wasiLibcUnixHaikuNativeFindDirectory(which.toInt(), volume, if (createIt) 1 else 0, pathString.rawAddress.toInt(), length)
 
 @kotlin.wasm.WasmImport("libc", "libcUnixHaikuNativeGetCpuid")
 private external fun wasiLibcUnixHaikuNativeGetCpuid(p0: Int, p1: Int, p2: Int): Int

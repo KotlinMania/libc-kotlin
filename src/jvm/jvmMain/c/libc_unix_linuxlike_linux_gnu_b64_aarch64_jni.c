@@ -58,7 +58,7 @@ struct JNINativeInterface_ {
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_linuxlike_linux_gnu_b64_aarch64_UnixLinuxlikeLinuxGnuB64Aarch64JniBridge_libcUnixLinuxlikeLinuxGnuB64Aarch64Sysctl(JNIEnv* km_env, jclass km_clazz, jlong name, jint namelen, jlong oldp, jlong oldlenp, jlong newp, jlong newlen) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, int32_t, void*, void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, int32_t, void*, void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

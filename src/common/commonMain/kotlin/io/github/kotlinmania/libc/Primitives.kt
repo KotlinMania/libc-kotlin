@@ -12,31 +12,31 @@ import io.github.kotlinmania.rustlang.core.U128
 //
 // The fixed-width integer aliases are deprecated: use the Rust types instead.
 
-public typealias CSchar = Byte
+public typealias CSchar = io.github.kotlinmania.rustlang.core.ffi.primitives.CSchar
 
-public typealias CUchar = UByte
+public typealias CUchar = io.github.kotlinmania.rustlang.core.ffi.primitives.CUchar
 
-public typealias CShort = Short
+public typealias CShort = io.github.kotlinmania.rustlang.core.ffi.primitives.CShort
 
-public typealias CUshort = UShort
+public typealias CUshort = io.github.kotlinmania.rustlang.core.ffi.primitives.CUshort
 
-public typealias CLonglong = Long
+public typealias CLonglong = io.github.kotlinmania.rustlang.core.ffi.primitives.CLonglong
 
-public typealias CUlonglong = ULong
+public typealias CUlonglong = io.github.kotlinmania.rustlang.core.ffi.primitives.CUlonglong
 
-public typealias CFloat = Float
+public typealias CFloat = io.github.kotlinmania.rustlang.core.ffi.primitives.CFloat
 
-public typealias CDouble = Double
+public typealias CDouble = io.github.kotlinmania.rustlang.core.ffi.primitives.CDouble
 
-public typealias CChar = UByte
+public typealias CChar = io.github.kotlinmania.rustlang.core.ffi.primitives.CChar
 
-public typealias CInt = Int
+public typealias CInt = io.github.kotlinmania.rustlang.core.ffi.primitives.CInt
 
-public typealias CUint = UInt
+public typealias CUint = io.github.kotlinmania.rustlang.core.ffi.primitives.CUint
 
-public typealias CLong = Long
+public typealias CLong = io.github.kotlinmania.rustlang.core.ffi.primitives.CLong
 
-public typealias CUlong = ULong
+public typealias CUlong = io.github.kotlinmania.rustlang.core.ffi.primitives.CUlong
 
 public typealias Int8T = Byte
 

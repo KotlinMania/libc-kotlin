@@ -135,16 +135,21 @@ import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeWaitFor
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeWaitForThread
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeWritePort
 import io.github.kotlinmania.libc.unix.haiku.cinterop.libcUnixHaikuNativeWritePortEtc
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCDouble
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
-public actual fun createArea(name: ConstPtr, startAddress: MutPtr, addressSpec: UInt, size: ULong, lock: UInt, protection: UInt): AreaId =
-    libcUnixHaikuNativeCreateArea(name.rawAddress.toCPointer<ByteVar>(), startAddress.rawAddress.toCPointer<ByteVar>(), addressSpec, size, lock, protection)
+public actual fun createArea(name: ConstPtr, startAddress: MutPtr, addressSpec: UInt, size: Usize, lock: UInt, protection: UInt): AreaId =
+    libcUnixHaikuNativeCreateArea(name.rawAddress.toCPointer<ByteVar>(), startAddress.rawAddress.toCPointer<ByteVar>(), addressSpec, size.toULong(), lock, protection)
 
 public actual fun cloneArea(name: ConstPtr, destAddress: MutPtr, addressSpec: UInt, protection: UInt, source: AreaId): AreaId =
     libcUnixHaikuNativeCloneArea(name.rawAddress.toCPointer<ByteVar>(), destAddress.rawAddress.toCPointer<ByteVar>(), addressSpec, protection, source)
@@ -158,17 +163,17 @@ public actual fun areaFor(address: MutPtr): AreaId =
 public actual fun deleteArea(id: AreaId): StatusT =
     libcUnixHaikuNativeDeleteArea(id)
 
-public actual fun resizeArea(id: AreaId, newSize: ULong): StatusT =
-    libcUnixHaikuNativeResizeArea(id, newSize)
+public actual fun resizeArea(id: AreaId, newSize: Usize): StatusT =
+    libcUnixHaikuNativeResizeArea(id, newSize.toULong())
 
 public actual fun setAreaProtection(id: AreaId, newProtection: UInt): StatusT =
     libcUnixHaikuNativeSetAreaProtection(id, newProtection)
 
-public actual fun externGetAreaInfo(id: AreaId, areaInfo: MutPtr, size: ULong): StatusT =
-    libcUnixHaikuNativeExternGetAreaInfo(id, areaInfo.rawAddress.toCPointer<ByteVar>(), size)
+public actual fun externGetAreaInfo(id: AreaId, areaInfo: MutPtr, size: Usize): StatusT =
+    libcUnixHaikuNativeExternGetAreaInfo(id, areaInfo.rawAddress.toCPointer<ByteVar>(), size.toULong())
 
-public actual fun externGetNextAreaInfo(team: TeamId, cookie: MutPtr, areaInfo: MutPtr, size: ULong): StatusT =
-    libcUnixHaikuNativeExternGetNextAreaInfo(team, cookie.rawAddress.toCPointer<ByteVar>(), areaInfo.rawAddress.toCPointer<ByteVar>(), size)
+public actual fun externGetNextAreaInfo(team: TeamId, cookie: MutPtr, areaInfo: MutPtr, size: Usize): StatusT =
+    libcUnixHaikuNativeExternGetNextAreaInfo(team, cookie.rawAddress.toCPointer<ByteVar>(), areaInfo.rawAddress.toCPointer<ByteVar>(), size.toULong())
 
 public actual fun createPort(capacity: Int, name: ConstPtr): PortId =
     libcUnixHaikuNativeCreatePort(capacity, name.rawAddress.toCPointer<ByteVar>())
@@ -177,16 +182,16 @@ public actual fun findPort(name: ConstPtr): PortId =
     libcUnixHaikuNativeFindPort(name.rawAddress.toCPointer<ByteVar>())
 
 public actual fun readPort(port: PortId, code: MutPtr, buffer: MutPtr, bufferSize: SizeT): SsizeT =
-    libcUnixHaikuNativeReadPort(port, code.rawAddress.toCPointer<ByteVar>(), buffer.rawAddress.toCPointer<ByteVar>(), bufferSize)
+    libcUnixHaikuNativeReadPort(port, code.rawAddress.toCPointer<ByteVar>(), buffer.rawAddress.toCPointer<ByteVar>(), bufferSize.toULong()).toIsize()
 
 public actual fun readPortEtc(port: PortId, code: MutPtr, buffer: MutPtr, bufferSize: SizeT, flags: UInt, timeout: BigtimeT): SsizeT =
-    libcUnixHaikuNativeReadPortEtc(port, code.rawAddress.toCPointer<ByteVar>(), buffer.rawAddress.toCPointer<ByteVar>(), bufferSize, flags, timeout)
+    libcUnixHaikuNativeReadPortEtc(port, code.rawAddress.toCPointer<ByteVar>(), buffer.rawAddress.toCPointer<ByteVar>(), bufferSize.toULong(), flags, timeout).toIsize()
 
 public actual fun writePort(port: PortId, code: Int, buffer: ConstPtr, bufferSize: SizeT): StatusT =
-    libcUnixHaikuNativeWritePort(port, code, buffer.rawAddress.toCPointer<ByteVar>(), bufferSize)
+    libcUnixHaikuNativeWritePort(port, code, buffer.rawAddress.toCPointer<ByteVar>(), bufferSize.toULong())
 
 public actual fun writePortEtc(port: PortId, code: Int, buffer: ConstPtr, bufferSize: SizeT, flags: UInt, timeout: BigtimeT): StatusT =
-    libcUnixHaikuNativeWritePortEtc(port, code, buffer.rawAddress.toCPointer<ByteVar>(), bufferSize, flags, timeout)
+    libcUnixHaikuNativeWritePortEtc(port, code, buffer.rawAddress.toCPointer<ByteVar>(), bufferSize.toULong(), flags, timeout)
 
 public actual fun closePort(port: PortId): StatusT =
     libcUnixHaikuNativeClosePort(port)
@@ -195,25 +200,25 @@ public actual fun deletePort(port: PortId): StatusT =
     libcUnixHaikuNativeDeletePort(port)
 
 public actual fun portBufferSize(port: PortId): SsizeT =
-    libcUnixHaikuNativePortBufferSize(port)
+    libcUnixHaikuNativePortBufferSize(port).toIsize()
 
 public actual fun portBufferSizeEtc(port: PortId, flags: UInt, timeout: BigtimeT): SsizeT =
-    libcUnixHaikuNativePortBufferSizeEtc(port, flags, timeout)
+    libcUnixHaikuNativePortBufferSizeEtc(port, flags, timeout).toIsize()
 
 public actual fun portCount(port: PortId): SsizeT =
-    libcUnixHaikuNativePortCount(port)
+    libcUnixHaikuNativePortCount(port).toIsize()
 
 public actual fun setPortOwner(port: PortId, team: TeamId): StatusT =
     libcUnixHaikuNativeSetPortOwner(port, team)
 
 public actual fun externGetPortInfo(port: PortId, buf: MutPtr, portInfoSize: SizeT): StatusT =
-    libcUnixHaikuNativeExternGetPortInfo(port, buf.rawAddress.toCPointer<ByteVar>(), portInfoSize)
+    libcUnixHaikuNativeExternGetPortInfo(port, buf.rawAddress.toCPointer<ByteVar>(), portInfoSize.toULong())
 
 public actual fun externGetNextPortInfo(port: PortId, cookie: MutPtr, portInfo: MutPtr, portInfoSize: SizeT): StatusT =
-    libcUnixHaikuNativeExternGetNextPortInfo(port, cookie.rawAddress.toCPointer<ByteVar>(), portInfo.rawAddress.toCPointer<ByteVar>(), portInfoSize)
+    libcUnixHaikuNativeExternGetNextPortInfo(port, cookie.rawAddress.toCPointer<ByteVar>(), portInfo.rawAddress.toCPointer<ByteVar>(), portInfoSize.toULong())
 
 public actual fun externGetPortMessageInfoEtc(port: PortId, info: MutPtr, infoSize: SizeT, flags: UInt, timeout: BigtimeT): StatusT =
-    libcUnixHaikuNativeExternGetPortMessageInfoEtc(port, info.rawAddress.toCPointer<ByteVar>(), infoSize, flags, timeout)
+    libcUnixHaikuNativeExternGetPortMessageInfoEtc(port, info.rawAddress.toCPointer<ByteVar>(), infoSize.toULong(), flags, timeout)
 
 public actual fun createSem(count: Int, name: ConstPtr): SemId =
     libcUnixHaikuNativeCreateSem(count, name.rawAddress.toCPointer<ByteVar>())
@@ -246,19 +251,19 @@ public actual fun setSemOwner(id: SemId, team: TeamId): StatusT =
     libcUnixHaikuNativeSetSemOwner(id, team)
 
 public actual fun externGetSemInfo(id: SemId, info: MutPtr, infoSize: SizeT): StatusT =
-    libcUnixHaikuNativeExternGetSemInfo(id, info.rawAddress.toCPointer<ByteVar>(), infoSize)
+    libcUnixHaikuNativeExternGetSemInfo(id, info.rawAddress.toCPointer<ByteVar>(), infoSize.toULong())
 
 public actual fun externGetNextSemInfo(team: TeamId, cookie: MutPtr, info: MutPtr, infoSize: SizeT): StatusT =
-    libcUnixHaikuNativeExternGetNextSemInfo(team, cookie.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), infoSize)
+    libcUnixHaikuNativeExternGetNextSemInfo(team, cookie.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), infoSize.toULong())
 
 public actual fun killTeam(team: TeamId): StatusT =
     libcUnixHaikuNativeKillTeam(team)
 
 public actual fun externGetTeamInfo(team: TeamId, info: MutPtr, size: SizeT): StatusT =
-    libcUnixHaikuNativeExternGetTeamInfo(team, info.rawAddress.toCPointer<ByteVar>(), size)
+    libcUnixHaikuNativeExternGetTeamInfo(team, info.rawAddress.toCPointer<ByteVar>(), size.toULong())
 
 public actual fun externGetNextTeamInfo(cookie: MutPtr, info: MutPtr, size: SizeT): StatusT =
-    libcUnixHaikuNativeExternGetNextTeamInfo(cookie.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), size)
+    libcUnixHaikuNativeExternGetNextTeamInfo(cookie.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), size.toULong())
 
 public actual fun spawnThread(func: CFnPtr, name: ConstPtr, priority: Int, data: MutPtr): ThreadId =
     libcUnixHaikuNativeSpawnThread(func.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), priority, data.rawAddress.toCPointer<ByteVar>())
@@ -304,10 +309,10 @@ public actual fun setSchedulerMode(mode: Int): StatusT =
     libcUnixHaikuNativeSetSchedulerMode(mode)
 
 public actual fun sendData(thread: ThreadId, code: Int, buffer: ConstPtr, bufferSize: SizeT): StatusT =
-    libcUnixHaikuNativeSendData(thread, code, buffer.rawAddress.toCPointer<ByteVar>(), bufferSize)
+    libcUnixHaikuNativeSendData(thread, code, buffer.rawAddress.toCPointer<ByteVar>(), bufferSize.toULong())
 
 public actual fun receiveData(sender: MutPtr, buffer: MutPtr, bufferSize: SizeT): Int =
-    libcUnixHaikuNativeReceiveData(sender.rawAddress.toCPointer<ByteVar>(), buffer.rawAddress.toCPointer<ByteVar>(), bufferSize)
+    libcUnixHaikuNativeReceiveData(sender.rawAddress.toCPointer<ByteVar>(), buffer.rawAddress.toCPointer<ByteVar>(), bufferSize.toULong())
 
 public actual fun hasData(thread: ThreadId): Boolean =
     libcUnixHaikuNativeHasData(thread)
@@ -316,28 +321,28 @@ public actual fun snooze(amount: BigtimeT): StatusT =
     libcUnixHaikuNativeSnooze(amount)
 
 public actual fun snoozeEtc(amount: BigtimeT, timeBase: CInt, flags: UInt): StatusT =
-    libcUnixHaikuNativeSnoozeEtc(amount, timeBase, flags)
+    libcUnixHaikuNativeSnoozeEtc(amount, timeBase.toInt(), flags)
 
 public actual fun snoozeUntil(time: BigtimeT, timeBase: CInt): StatusT =
-    libcUnixHaikuNativeSnoozeUntil(time, timeBase)
+    libcUnixHaikuNativeSnoozeUntil(time, timeBase.toInt())
 
 public actual fun externGetThreadInfo(id: ThreadId, info: MutPtr, size: SizeT): StatusT =
-    libcUnixHaikuNativeExternGetThreadInfo(id, info.rawAddress.toCPointer<ByteVar>(), size)
+    libcUnixHaikuNativeExternGetThreadInfo(id, info.rawAddress.toCPointer<ByteVar>(), size.toULong())
 
 public actual fun externGetNextThreadInfo(team: TeamId, cookie: MutPtr, info: MutPtr, size: SizeT): StatusT =
-    libcUnixHaikuNativeExternGetNextThreadInfo(team, cookie.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), size)
+    libcUnixHaikuNativeExternGetNextThreadInfo(team, cookie.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), size.toULong())
 
 public actual fun getPthreadThreadId(thread: PthreadT): ThreadId =
-    libcUnixHaikuNativeGetPthreadThreadId(thread)
+    libcUnixHaikuNativeGetPthreadThreadId(thread.toULong())
 
 public actual fun externGetTeamUsageInfo(team: TeamId, who: Int, info: MutPtr, size: SizeT): StatusT =
-    libcUnixHaikuNativeExternGetTeamUsageInfo(team, who, info.rawAddress.toCPointer<ByteVar>(), size)
+    libcUnixHaikuNativeExternGetTeamUsageInfo(team, who, info.rawAddress.toCPointer<ByteVar>(), size.toULong())
 
 public actual fun realTimeClock(): CUlong =
-    libcUnixHaikuNativeRealTimeClock()
+    libcUnixHaikuNativeRealTimeClock().toCUlong()
 
 public actual fun setRealTimeClock(secsSinceJan1st1970: CUlong) {
-    libcUnixHaikuNativeSetRealTimeClock(secsSinceJan1st1970)
+    libcUnixHaikuNativeSetRealTimeClock(secsSinceJan1st1970.toULong())
 }
 
 public actual fun realTimeClockUsecs(): BigtimeT =
@@ -357,13 +362,13 @@ public actual fun debugger(message: ConstPtr) {
 }
 
 public actual fun disableDebugger(state: CInt): CInt =
-    libcUnixHaikuNativeDisableDebugger(state)
+    libcUnixHaikuNativeDisableDebugger(state.toInt()).toCInt()
 
 public actual fun getSystemInfo(info: MutPtr): StatusT =
     libcUnixHaikuNativeGetSystemInfo(info.rawAddress.toCPointer<ByteVar>())
 
 public actual fun getCpuInfoEtc(firstCPU: UInt, cpuCount: UInt, info: MutPtr, size: SizeT): StatusT =
-    libcUnixHaikuNativeGetCpuInfoEtc(firstCPU, cpuCount, info.rawAddress.toCPointer<ByteVar>(), size)
+    libcUnixHaikuNativeGetCpuInfoEtc(firstCPU, cpuCount, info.rawAddress.toCPointer<ByteVar>(), size.toULong())
 
 public actual fun getCpuTopologyInfo(topologyInfos: MutPtr, topologyInfoCount: MutPtr): StatusT =
     libcUnixHaikuNativeGetCpuTopologyInfo(topologyInfos.rawAddress.toCPointer<ByteVar>(), topologyInfoCount.rawAddress.toCPointer<ByteVar>())
@@ -372,41 +377,41 @@ public actual fun isComputerOn(): Int =
     libcUnixHaikuNativeIsComputerOn()
 
 public actual fun isComputerOnFire(): CDouble =
-    libcUnixHaikuNativeIsComputerOnFire()
+    libcUnixHaikuNativeIsComputerOnFire().toCDouble()
 
 public actual fun sendSignal(threadID: ThreadId, signal: CUint): CInt =
-    libcUnixHaikuNativeSendSignal(threadID, signal)
+    libcUnixHaikuNativeSendSignal(threadID, signal.toUInt()).toCInt()
 
 public actual fun setSignalStack(base: MutPtr, size: SizeT) {
-    libcUnixHaikuNativeSetSignalStack(base.rawAddress.toCPointer<ByteVar>(), size)
+    libcUnixHaikuNativeSetSignalStack(base.rawAddress.toCPointer<ByteVar>(), size.toULong())
 }
 
 public actual fun waitForObjects(infos: MutPtr, numInfos: CInt): SsizeT =
-    libcUnixHaikuNativeWaitForObjects(infos.rawAddress.toCPointer<ByteVar>(), numInfos)
+    libcUnixHaikuNativeWaitForObjects(infos.rawAddress.toCPointer<ByteVar>(), numInfos.toInt()).toIsize()
 
 public actual fun waitForObjectsEtc(infos: MutPtr, numInfos: CInt, flags: UInt, timeout: BigtimeT): SsizeT =
-    libcUnixHaikuNativeWaitForObjectsEtc(infos.rawAddress.toCPointer<ByteVar>(), numInfos, flags, timeout)
+    libcUnixHaikuNativeWaitForObjectsEtc(infos.rawAddress.toCPointer<ByteVar>(), numInfos.toInt(), flags, timeout).toIsize()
 
 public actual fun fsReadAttr(fd: CInt, attribute: ConstPtr, type: UInt, pos: OffT, buffer: MutPtr, readBytes: SizeT): SsizeT =
-    libcUnixHaikuNativeFsReadAttr(fd, attribute.rawAddress.toCPointer<ByteVar>(), type, pos, buffer.rawAddress.toCPointer<ByteVar>(), readBytes)
+    libcUnixHaikuNativeFsReadAttr(fd.toInt(), attribute.rawAddress.toCPointer<ByteVar>(), type, pos, buffer.rawAddress.toCPointer<ByteVar>(), readBytes.toULong()).toIsize()
 
 public actual fun fsWriteAttr(fd: CInt, attribute: ConstPtr, type: UInt, pos: OffT, buffer: ConstPtr, writeBytes: SizeT): SsizeT =
-    libcUnixHaikuNativeFsWriteAttr(fd, attribute.rawAddress.toCPointer<ByteVar>(), type, pos, buffer.rawAddress.toCPointer<ByteVar>(), writeBytes)
+    libcUnixHaikuNativeFsWriteAttr(fd.toInt(), attribute.rawAddress.toCPointer<ByteVar>(), type, pos, buffer.rawAddress.toCPointer<ByteVar>(), writeBytes.toULong()).toIsize()
 
 public actual fun fsRemoveAttr(fd: CInt, attribute: ConstPtr): CInt =
-    libcUnixHaikuNativeFsRemoveAttr(fd, attribute.rawAddress.toCPointer<ByteVar>())
+    libcUnixHaikuNativeFsRemoveAttr(fd.toInt(), attribute.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fsStatAttr(fd: CInt, attribute: ConstPtr, attrInfo: MutPtr): CInt =
-    libcUnixHaikuNativeFsStatAttr(fd, attribute.rawAddress.toCPointer<ByteVar>(), attrInfo.rawAddress.toCPointer<ByteVar>())
+    libcUnixHaikuNativeFsStatAttr(fd.toInt(), attribute.rawAddress.toCPointer<ByteVar>(), attrInfo.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fsOpenAttr(path: ConstPtr, attribute: ConstPtr, type: UInt, openMode: CInt): CInt =
-    libcUnixHaikuNativeFsOpenAttr(path.rawAddress.toCPointer<ByteVar>(), attribute.rawAddress.toCPointer<ByteVar>(), type, openMode)
+    libcUnixHaikuNativeFsOpenAttr(path.rawAddress.toCPointer<ByteVar>(), attribute.rawAddress.toCPointer<ByteVar>(), type, openMode.toInt()).toCInt()
 
 public actual fun fsFopenAttr(fd: CInt, attribute: ConstPtr, type: UInt, openMode: CInt): CInt =
-    libcUnixHaikuNativeFsFopenAttr(fd, attribute.rawAddress.toCPointer<ByteVar>(), type, openMode)
+    libcUnixHaikuNativeFsFopenAttr(fd.toInt(), attribute.rawAddress.toCPointer<ByteVar>(), type, openMode.toInt()).toCInt()
 
 public actual fun fsCloseAttr(fd: CInt): CInt =
-    libcUnixHaikuNativeFsCloseAttr(fd)
+    libcUnixHaikuNativeFsCloseAttr(fd.toInt()).toCInt()
 
 public actual fun fsOpenAttrDir(path: ConstPtr): MutPtr =
     MutPtr(libcUnixHaikuNativeFsOpenAttrDir(path.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
@@ -415,10 +420,10 @@ public actual fun fsLopenAttrDir(path: ConstPtr): MutPtr =
     MutPtr(libcUnixHaikuNativeFsLopenAttrDir(path.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun fsFopenAttrDir(fd: CInt): MutPtr =
-    MutPtr(libcUnixHaikuNativeFsFopenAttrDir(fd)?.toLong() ?: 0L)
+    MutPtr(libcUnixHaikuNativeFsFopenAttrDir(fd.toInt())?.toLong() ?: 0L)
 
 public actual fun fsCloseAttrDir(dir: MutPtr): CInt =
-    libcUnixHaikuNativeFsCloseAttrDir(dir.rawAddress.toCPointer<ByteVar>())
+    libcUnixHaikuNativeFsCloseAttrDir(dir.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fsReadAttrDir(dir: MutPtr): MutPtr =
     MutPtr(libcUnixHaikuNativeFsReadAttrDir(dir.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
@@ -428,19 +433,19 @@ public actual fun fsRewindAttrDir(dir: MutPtr) {
 }
 
 public actual fun fsCreateIndex(device: DevT, name: ConstPtr, type: UInt, flags: UInt): CInt =
-    libcUnixHaikuNativeFsCreateIndex(device, name.rawAddress.toCPointer<ByteVar>(), type, flags)
+    libcUnixHaikuNativeFsCreateIndex(device, name.rawAddress.toCPointer<ByteVar>(), type, flags).toCInt()
 
 public actual fun fsRemoveIndex(device: DevT, name: ConstPtr): CInt =
-    libcUnixHaikuNativeFsRemoveIndex(device, name.rawAddress.toCPointer<ByteVar>())
+    libcUnixHaikuNativeFsRemoveIndex(device, name.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fsStatIndex(device: DevT, name: ConstPtr, indexInfo: MutPtr): CInt =
-    libcUnixHaikuNativeFsStatIndex(device, name.rawAddress.toCPointer<ByteVar>(), indexInfo.rawAddress.toCPointer<ByteVar>())
+    libcUnixHaikuNativeFsStatIndex(device, name.rawAddress.toCPointer<ByteVar>(), indexInfo.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fsOpenIndexDir(device: DevT): MutPtr =
     MutPtr(libcUnixHaikuNativeFsOpenIndexDir(device)?.toLong() ?: 0L)
 
 public actual fun fsCloseIndexDir(indexDirectory: MutPtr): CInt =
-    libcUnixHaikuNativeFsCloseIndexDir(indexDirectory.rawAddress.toCPointer<ByteVar>())
+    libcUnixHaikuNativeFsCloseIndexDir(indexDirectory.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fsReadIndexDir(indexDirectory: MutPtr): MutPtr =
     MutPtr(libcUnixHaikuNativeFsReadIndexDir(indexDirectory.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
@@ -456,7 +461,7 @@ public actual fun nextDev(pos: MutPtr): DevT =
     libcUnixHaikuNativeNextDev(pos.rawAddress.toCPointer<ByteVar>())
 
 public actual fun fsStatDev(dev: DevT, info: MutPtr): CInt =
-    libcUnixHaikuNativeFsStatDev(dev, info.rawAddress.toCPointer<ByteVar>())
+    libcUnixHaikuNativeFsStatDev(dev, info.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fsOpenQuery(device: DevT, query: ConstPtr, flags: UInt): MutPtr =
     MutPtr(libcUnixHaikuNativeFsOpenQuery(device, query.rawAddress.toCPointer<ByteVar>(), flags)?.toLong() ?: 0L)
@@ -465,13 +470,13 @@ public actual fun fsOpenLiveQuery(device: DevT, query: ConstPtr, flags: UInt, po
     MutPtr(libcUnixHaikuNativeFsOpenLiveQuery(device, query.rawAddress.toCPointer<ByteVar>(), flags, port, token)?.toLong() ?: 0L)
 
 public actual fun fsCloseQuery(d: MutPtr): CInt =
-    libcUnixHaikuNativeFsCloseQuery(d.rawAddress.toCPointer<ByteVar>())
+    libcUnixHaikuNativeFsCloseQuery(d.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fsReadQuery(d: MutPtr): MutPtr =
     MutPtr(libcUnixHaikuNativeFsReadQuery(d.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun getPathForDirent(dent: MutPtr, buf: MutPtr, len: SizeT): StatusT =
-    libcUnixHaikuNativeGetPathForDirent(dent.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), len)
+    libcUnixHaikuNativeGetPathForDirent(dent.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>(), len.toULong())
 
 public actual fun fsMountVolume(where: ConstPtr, device: ConstPtr, filesystem: ConstPtr, flags: UInt, parameters: ConstPtr): DevT =
     libcUnixHaikuNativeFsMountVolume(where.rawAddress.toCPointer<ByteVar>(), device.rawAddress.toCPointer<ByteVar>(), filesystem.rawAddress.toCPointer<ByteVar>(), flags, parameters.rawAddress.toCPointer<ByteVar>())
@@ -495,35 +500,35 @@ public actual fun getNthImageSymbol(image: ImageId, n: Int, nameBuffer: MutPtr, 
     libcUnixHaikuNativeGetNthImageSymbol(image, n, nameBuffer.rawAddress.toCPointer<ByteVar>(), nameLength.rawAddress.toCPointer<ByteVar>(), symbolType.rawAddress.toCPointer<ByteVar>(), symbolLocation.rawAddress.toCPointer<ByteVar>())
 
 public actual fun clearCaches(address: MutPtr, length: SizeT, flags: UInt) {
-    libcUnixHaikuNativeClearCaches(address.rawAddress.toCPointer<ByteVar>(), length, flags)
+    libcUnixHaikuNativeClearCaches(address.rawAddress.toCPointer<ByteVar>(), length.toULong(), flags)
 }
 
 public actual fun externGetImageInfo(image: ImageId, info: MutPtr, size: SizeT): StatusT =
-    libcUnixHaikuNativeExternGetImageInfo(image, info.rawAddress.toCPointer<ByteVar>(), size)
+    libcUnixHaikuNativeExternGetImageInfo(image, info.rawAddress.toCPointer<ByteVar>(), size.toULong())
 
 public actual fun externGetNextImageInfo(team: TeamId, cookie: MutPtr, info: MutPtr, size: SizeT): StatusT =
-    libcUnixHaikuNativeExternGetNextImageInfo(team, cookie.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), size)
+    libcUnixHaikuNativeExternGetNextImageInfo(team, cookie.rawAddress.toCPointer<ByteVar>(), info.rawAddress.toCPointer<ByteVar>(), size.toULong())
 
-public actual fun findPath(codePointer: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, pathBuffer: MutPtr, bufferSize: ULong): StatusT =
-    libcUnixHaikuNativeFindPath(codePointer.rawAddress.toCPointer<ByteVar>(), baseDirectory, subPath.rawAddress.toCPointer<ByteVar>(), pathBuffer.rawAddress.toCPointer<ByteVar>(), bufferSize)
+public actual fun findPath(codePointer: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, pathBuffer: MutPtr, bufferSize: Usize): StatusT =
+    libcUnixHaikuNativeFindPath(codePointer.rawAddress.toCPointer<ByteVar>(), baseDirectory.toInt(), subPath.rawAddress.toCPointer<ByteVar>(), pathBuffer.rawAddress.toCPointer<ByteVar>(), bufferSize.toULong())
 
 public actual fun findPathEtc(codePointer: ConstPtr, dependency: ConstPtr, architecture: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, flags: UInt, pathBuffer: MutPtr, bufferSize: SizeT): StatusT =
-    libcUnixHaikuNativeFindPathEtc(codePointer.rawAddress.toCPointer<ByteVar>(), dependency.rawAddress.toCPointer<ByteVar>(), architecture.rawAddress.toCPointer<ByteVar>(), baseDirectory, subPath.rawAddress.toCPointer<ByteVar>(), flags, pathBuffer.rawAddress.toCPointer<ByteVar>(), bufferSize)
+    libcUnixHaikuNativeFindPathEtc(codePointer.rawAddress.toCPointer<ByteVar>(), dependency.rawAddress.toCPointer<ByteVar>(), architecture.rawAddress.toCPointer<ByteVar>(), baseDirectory.toInt(), subPath.rawAddress.toCPointer<ByteVar>(), flags, pathBuffer.rawAddress.toCPointer<ByteVar>(), bufferSize.toULong())
 
 public actual fun findPathForPath(path: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, pathBuffer: MutPtr, bufferSize: SizeT): StatusT =
-    libcUnixHaikuNativeFindPathForPath(path.rawAddress.toCPointer<ByteVar>(), baseDirectory, subPath.rawAddress.toCPointer<ByteVar>(), pathBuffer.rawAddress.toCPointer<ByteVar>(), bufferSize)
+    libcUnixHaikuNativeFindPathForPath(path.rawAddress.toCPointer<ByteVar>(), baseDirectory.toInt(), subPath.rawAddress.toCPointer<ByteVar>(), pathBuffer.rawAddress.toCPointer<ByteVar>(), bufferSize.toULong())
 
 public actual fun findPathForPathEtc(path: ConstPtr, dependency: ConstPtr, architecture: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, flags: UInt, pathBuffer: MutPtr, bufferSize: SizeT): StatusT =
-    libcUnixHaikuNativeFindPathForPathEtc(path.rawAddress.toCPointer<ByteVar>(), dependency.rawAddress.toCPointer<ByteVar>(), architecture.rawAddress.toCPointer<ByteVar>(), baseDirectory, subPath.rawAddress.toCPointer<ByteVar>(), flags, pathBuffer.rawAddress.toCPointer<ByteVar>(), bufferSize)
+    libcUnixHaikuNativeFindPathForPathEtc(path.rawAddress.toCPointer<ByteVar>(), dependency.rawAddress.toCPointer<ByteVar>(), architecture.rawAddress.toCPointer<ByteVar>(), baseDirectory.toInt(), subPath.rawAddress.toCPointer<ByteVar>(), flags, pathBuffer.rawAddress.toCPointer<ByteVar>(), bufferSize.toULong())
 
 public actual fun findPaths(baseDirectory: PathBaseDirectory, subPath: ConstPtr, paths: MutPtr, pathCount: MutPtr): StatusT =
-    libcUnixHaikuNativeFindPaths(baseDirectory, subPath.rawAddress.toCPointer<ByteVar>(), paths.rawAddress.toCPointer<ByteVar>(), pathCount.rawAddress.toCPointer<ByteVar>())
+    libcUnixHaikuNativeFindPaths(baseDirectory.toInt(), subPath.rawAddress.toCPointer<ByteVar>(), paths.rawAddress.toCPointer<ByteVar>(), pathCount.rawAddress.toCPointer<ByteVar>())
 
 public actual fun findPathsEtc(architecture: ConstPtr, baseDirectory: PathBaseDirectory, subPath: ConstPtr, flags: UInt, paths: MutPtr, pathCount: MutPtr): StatusT =
-    libcUnixHaikuNativeFindPathsEtc(architecture.rawAddress.toCPointer<ByteVar>(), baseDirectory, subPath.rawAddress.toCPointer<ByteVar>(), flags, paths.rawAddress.toCPointer<ByteVar>(), pathCount.rawAddress.toCPointer<ByteVar>())
+    libcUnixHaikuNativeFindPathsEtc(architecture.rawAddress.toCPointer<ByteVar>(), baseDirectory.toInt(), subPath.rawAddress.toCPointer<ByteVar>(), flags, paths.rawAddress.toCPointer<ByteVar>(), pathCount.rawAddress.toCPointer<ByteVar>())
 
 public actual fun findDirectory(which: DirectoryWhich, volume: DevT, createIt: Boolean, pathString: MutPtr, length: Int): StatusT =
-    libcUnixHaikuNativeFindDirectory(which, volume, createIt, pathString.rawAddress.toCPointer<ByteVar>(), length)
+    libcUnixHaikuNativeFindDirectory(which.toInt(), volume, createIt, pathString.rawAddress.toCPointer<ByteVar>(), length)
 
 public actual fun getCpuid(info: MutPtr, eaxRegister: UInt, cpuNum: UInt): StatusT =
     libcUnixHaikuNativeGetCpuid(info.rawAddress.toCPointer<ByteVar>(), eaxRegister, cpuNum)

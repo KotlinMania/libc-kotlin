@@ -7,18 +7,20 @@ import io.github.kotlinmania.libc.CLong
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.new.qurt.SizeT
 import io.github.kotlinmania.libc.new.qurt.VaList
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 // Header: `stdio.h`
 
 // Buffer size
-public val BUFSIZ: CUint = 1024u
+public val BUFSIZ: CUint = 1024u.toCUint()
 
-public val FILENAME_MAX: CUint = 260u
+public val FILENAME_MAX: CUint = 260u.toCUint()
 
 // End of file
-public val EOF: CInt = -1
+public val EOF: CInt = -1.toCInt()
 
 // File operations
 public expect fun fopen(filename: ConstPtr, mode: ConstPtr): MutPtr

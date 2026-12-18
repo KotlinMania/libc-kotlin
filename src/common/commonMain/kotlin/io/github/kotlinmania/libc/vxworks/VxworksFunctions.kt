@@ -10,40 +10,45 @@ import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
 import io.github.kotlinmania.libc.vxworks.aarch64.WcharT
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.ptr.mutptr.isNull
 import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
 // Dummy functions, these don't really exist in VxWorks.
 // wait.h macros
-public fun cmsgAlign(len: Int): Int = len + sizeOf<Int>(typeLayoutT = PrimitiveLayouts.USIZE32) - 1 and (sizeOf<Int>(typeLayoutT = PrimitiveLayouts.USIZE32) - 1).inv()
+public fun cmsgAlign(len: Usize): Usize = len + sizeOf<Usize>(typeLayoutT = PrimitiveLayouts.USIZE) - 1u and (sizeOf<Usize>(typeLayoutT = PrimitiveLayouts.USIZE) - 1u).inv()
 
 public fun cmsgNxthdr(mhdr: ConstPtr, cmsg: ConstPtr): MutPtr {
-    val next = cmsg.rawAddress.toInt() + cmsgAlign(((Cmsghdr.typeLayout()).readNative((cmsg).rawAddress).cmsgLen).toInt()) + cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout()))
-    val max = ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControl).rawAddress.toInt() + ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControllen).toInt()
+    val next = cmsg.rawAddress.toUsize() + cmsgAlign(((Cmsghdr.typeLayout()).readNative((cmsg).rawAddress).cmsgLen).toUsize()) + cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout()))
+    val max = ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControl).rawAddress.toUsize() + ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControllen).toUsize()
     return if (next <= max) {
-        MutPtr((cmsg.rawAddress.toInt() + cmsgAlign(((Cmsghdr.typeLayout()).readNative((cmsg).rawAddress).cmsgLen).toInt())).toLong())
+        MutPtr((cmsg.rawAddress.toUsize() + cmsgAlign(((Cmsghdr.typeLayout()).readNative((cmsg).rawAddress).cmsgLen).toUsize())).toLong())
     } else {
         MutPtr(0L)
     }
 }
 
 public fun cmsgFirsthdr(mhdr: ConstPtr): MutPtr =
-    if (((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControllen).toInt() > 0) {
+    if (((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControllen).toUsize() > 0u) {
         ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControl).let { ptrSrc -> MutPtr(ptrSrc.rawAddress, ptrSrc.rawMeta) }
     } else {
         MutPtr(0L)
     }
 
-public fun cmsgData(cmsg: ConstPtr): MutPtr = (MutPtr(cmsg.rawAddress, cmsg.rawMeta)).offset(cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())), PrimitiveLayouts.U8)
+public fun cmsgData(cmsg: ConstPtr): MutPtr = (MutPtr(cmsg.rawAddress, cmsg.rawMeta)).offset(cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())).toIsize(), PrimitiveLayouts.C_UCHAR)
 
-public fun cmsgSpace(length: CUint): CUint = (cmsgAlign(length.toInt()) + cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout()))).toUInt()
+public fun cmsgSpace(length: CUint): CUint = (cmsgAlign(length.toUsize()) + cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout()))).toCUint()
 
-public fun cmsgLen(length: CUint): CUint = cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())).toUInt() + length
+public fun cmsgLen(length: CUint): CUint = cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())).toCUint() + length
 
 public expect fun isalnum(c: CInt): CInt
 
@@ -919,29 +924,29 @@ public expect fun vxCpuEnabledGet(): CpusetT
 // Get set of running CPU's in the system
 public expect fun vxCpuConfiguredGet(): CpusetT
 
-public fun wifexited(status: CInt): Boolean = (status and 0xFF00) == 0
+public fun wifexited(status: CInt): Boolean = (status and 0xFF00.toCInt()) == 0.toCInt()
 
-public fun wifsignaled(status: CInt): Boolean = (status and 0xFF00) != 0
+public fun wifsignaled(status: CInt): Boolean = (status and 0xFF00.toCInt()) != 0.toCInt()
 
-public fun wifstopped(status: CInt): Boolean = (status and 0xFF0000) != 0
+public fun wifstopped(status: CInt): Boolean = (status and 0xFF0000.toCInt()) != 0.toCInt()
 
-public fun wexitstatus(status: CInt): CInt = status and 0xFF
+public fun wexitstatus(status: CInt): CInt = status and 0xFF.toCInt()
 
-public fun wifcontinued(status: CInt): CInt = (status shr 24) and 0xFF
+public fun wifcontinued(status: CInt): CInt = (status shr 24) and 0xFF.toCInt()
 
-public fun wtermsig(status: CInt): CInt = (status shr 8) and 0xFF
+public fun wtermsig(status: CInt): CInt = (status shr 8) and 0xFF.toCInt()
 
-public fun wstopsig(status: CInt): CInt = (status shr 16) and 0xFF
+public fun wstopsig(status: CInt): CInt = (status shr 16) and 0xFF.toCInt()
 
-public fun pread(fd: CInt, buf: MutPtr, count: SizeT, offset: Off64T): SsizeT = -1L
+public fun pread(fd: CInt, buf: MutPtr, count: SizeT, offset: Off64T): SsizeT = -1.toIsize()
 
-public fun pwrite(fd: CInt, buf: ConstPtr, count: SizeT, offset: Off64T): SsizeT = -1L
+public fun pwrite(fd: CInt, buf: ConstPtr, count: SizeT, offset: Off64T): SsizeT = -1.toIsize()
 
 public fun posixMemalign(memptr: MutPtr, align: SizeT, size: SizeT): CInt {
     val memptr1 = memptr
     // check to see if align is a power of 2 and if align is a multiple
     // of sizeof(void *)
-    if ((align and align - 1uL != 0uL) || (align.toInt() % sizeOf<SizeT>(typeLayoutT = PrimitiveLayouts.U64) != 0)) {
+    if ((align and align - 1u != 0u.toUsize()) || (align % sizeOf<SizeT>(typeLayoutT = PrimitiveLayouts.USIZE) != 0u.toUsize())) {
         return EINVAL
     }
     return run {
@@ -952,8 +957,8 @@ public fun posixMemalign(memptr: MutPtr, align: SizeT, size: SizeT): CInt {
         if (temp.isNull()) {
             ENOMEM
         } else {
-            (PrimitiveLayouts.mutPtrLayout(64L)).writeNative((memptr1).rawAddress, temp)
-            0
+            (PrimitiveLayouts.MUT_PTR).writeNative((memptr1).rawAddress, temp)
+            0.toCInt()
         }
     }
 }

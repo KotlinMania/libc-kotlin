@@ -772,7 +772,7 @@ int32_t libcPspSceAtracGetAtracID(uint32_t uiCodecType) {
 }
 
 int32_t libcPspSceAtracSetDataAndGetID(void* buf, uint64_t bufsize) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1724,7 +1724,7 @@ int32_t libcPspSceCtrlGetIdleCancelThreshold(void* idlereset, void* idleback) {
 }
 
 uint32_t libcPspSceDisplaySetMode(uint32_t mode, uint64_t width, uint64_t height) {
-    typedef uint32_t (*km_fn_t)(uint32_t, uint64_t, uint64_t);
+    typedef uint32_t (*km_fn_t)(uint32_t, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1780,7 +1780,7 @@ int32_t libcPspSceDisplayGetMode(void* pmode, void* pwidth, void* pheight) {
 }
 
 uint32_t libcPspSceDisplaySetFrameBuf(void* topAddr, uint64_t bufferWidth, uint32_t pixelFormat, uint32_t sync) {
-    typedef uint32_t (*km_fn_t)(void*, uint64_t, uint32_t, uint32_t);
+    typedef uint32_t (*km_fn_t)(void*, size_t, uint32_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2788,7 +2788,7 @@ int32_t libcPspSceKernelFreePartitionMemory(int32_t blockid) {
 }
 
 uint64_t libcPspSceKernelTotalFreeMemSize(void) {
-    typedef uint64_t (*km_fn_t)(void);
+    typedef size_t (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2816,7 +2816,7 @@ uint64_t libcPspSceKernelTotalFreeMemSize(void) {
 }
 
 uint64_t libcPspSceKernelMaxFreeMemSize(void) {
-    typedef uint64_t (*km_fn_t)(void);
+    typedef size_t (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3852,7 +3852,7 @@ int32_t libcPspSceKernelLoadModuleByID(int32_t fid, int32_t flags, void* option)
 }
 
 int32_t libcPspSceKernelLoadModuleBufferUsbWlan(uint64_t bufSize, void* buf, int32_t flags, void* option) {
-    typedef int32_t (*km_fn_t)(uint64_t, void*, int32_t, void*);
+    typedef int32_t (*km_fn_t)(size_t, void*, int32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3880,7 +3880,7 @@ int32_t libcPspSceKernelLoadModuleBufferUsbWlan(uint64_t bufSize, void* buf, int
 }
 
 int32_t libcPspSceKernelStartModule(int32_t modId, uint64_t argSize, void* argp, void* status, void* option) {
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, void*, void*, void*);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, void*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3908,7 +3908,7 @@ int32_t libcPspSceKernelStartModule(int32_t modId, uint64_t argSize, void* argp,
 }
 
 int32_t libcPspSceKernelStopModule(int32_t modId, uint64_t argSize, void* argp, void* status, void* option) {
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, void*, void*, void*);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, void*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3964,7 +3964,7 @@ int32_t libcPspSceKernelUnloadModule(int32_t modId) {
 }
 
 int32_t libcPspSceKernelSelfStopUnloadModule(int32_t unknown, uint64_t argSize, void* argp) {
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3992,7 +3992,7 @@ int32_t libcPspSceKernelSelfStopUnloadModule(int32_t unknown, uint64_t argSize, 
 }
 
 int32_t libcPspSceKernelStopUnloadSelfModule(uint64_t argSize, void* argp, void* status, void* option) {
-    typedef int32_t (*km_fn_t)(uint64_t, void*, void*, void*);
+    typedef int32_t (*km_fn_t)(size_t, void*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4328,7 +4328,7 @@ int32_t libcPspSceKernelDeleteThread(int32_t thid) {
 }
 
 int32_t libcPspSceKernelStartThread(int32_t id, uint64_t argLen, void* argP) {
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7856,7 +7856,7 @@ int32_t libcPspSceUsbCamSetupStillEx(void* param) {
 }
 
 int32_t libcPspSceUsbCamStillInputBlocking(void* buf, uint64_t size) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7884,7 +7884,7 @@ int32_t libcPspSceUsbCamStillInputBlocking(void* buf, uint64_t size) {
 }
 
 int32_t libcPspSceUsbCamStillInput(void* buf, uint64_t size) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8136,7 +8136,7 @@ int32_t libcPspSceUsbCamStopVideo(void) {
 }
 
 int32_t libcPspSceUsbCamReadVideoFrameBlocking(void* buf, uint64_t size) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8164,7 +8164,7 @@ int32_t libcPspSceUsbCamReadVideoFrameBlocking(void* buf, uint64_t size) {
 }
 
 int32_t libcPspSceUsbCamReadVideoFrame(void* buf, uint64_t size) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -11020,7 +11020,7 @@ int32_t libcPspSceIoReadAsync(int32_t fd, void* data, uint32_t size) {
 }
 
 int32_t libcPspSceIoWrite(int32_t fd, void* data, uint64_t size) {
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -11972,7 +11972,7 @@ int32_t libcPspSceJpegDeleteMJpeg(void) {
 }
 
 int32_t libcPspSceJpegDecodeMJpeg(void* jpegBuf, uint64_t size, void* rgba, uint32_t unk) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, void*, uint32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, void*, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -17348,7 +17348,7 @@ int32_t libcPspSceRegGetKeyInfoByName(uint32_t dirHandle, void* name, void* type
 }
 
 int32_t libcPspSceRegGetKeyValue(uint32_t dirHandle, uint32_t keyHandle, void* buf, uint64_t size) {
-    typedef int32_t (*km_fn_t)(uint32_t, uint32_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(uint32_t, uint32_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -17376,7 +17376,7 @@ int32_t libcPspSceRegGetKeyValue(uint32_t dirHandle, uint32_t keyHandle, void* b
 }
 
 int32_t libcPspSceRegGetKeyValueByName(uint32_t dirHandle, void* name, void* buf, uint64_t size) {
-    typedef int32_t (*km_fn_t)(uint32_t, void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -17404,7 +17404,7 @@ int32_t libcPspSceRegGetKeyValueByName(uint32_t dirHandle, void* name, void* buf
 }
 
 int32_t libcPspSceRegSetKeyValue(uint32_t dirHandle, void* name, void* buf, uint64_t size) {
-    typedef int32_t (*km_fn_t)(uint32_t, void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -17488,7 +17488,7 @@ int32_t libcPspSceRegGetKeys(uint32_t dirHandle, void* buf, int32_t num) {
 }
 
 int32_t libcPspSceRegCreateKey(uint32_t dirHandle, void* name, int32_t type, uint64_t size) {
-    typedef int32_t (*km_fn_t)(uint32_t, void*, int32_t, uint64_t);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -21072,7 +21072,7 @@ int32_t libcPspSceNetInetListen(int32_t s, int32_t backlog) {
 }
 
 uint64_t libcPspSceNetInetRecv(int32_t s, void* buf, uint64_t len, int32_t flags) {
-    typedef uint64_t (*km_fn_t)(int32_t, void*, uint64_t, int32_t);
+    typedef size_t (*km_fn_t)(int32_t, void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -21100,7 +21100,7 @@ uint64_t libcPspSceNetInetRecv(int32_t s, void* buf, uint64_t len, int32_t flags
 }
 
 uint64_t libcPspSceNetInetRecvfrom(int32_t s, void* buf, uint64_t flags, int32_t arg1, void* from, void* fromLen) {
-    typedef uint64_t (*km_fn_t)(int32_t, void*, uint64_t, int32_t, void*, void*);
+    typedef size_t (*km_fn_t)(int32_t, void*, size_t, int32_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -21128,7 +21128,7 @@ uint64_t libcPspSceNetInetRecvfrom(int32_t s, void* buf, uint64_t flags, int32_t
 }
 
 uint64_t libcPspSceNetInetSend(int32_t s, void* buf, uint64_t len, int32_t flags) {
-    typedef uint64_t (*km_fn_t)(int32_t, void*, uint64_t, int32_t);
+    typedef size_t (*km_fn_t)(int32_t, void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -21156,7 +21156,7 @@ uint64_t libcPspSceNetInetSend(int32_t s, void* buf, uint64_t len, int32_t flags
 }
 
 uint64_t libcPspSceNetInetSendto(int32_t s, void* buf, uint64_t len, int32_t flags, void* to, uint32_t toLen) {
-    typedef uint64_t (*km_fn_t)(int32_t, void*, uint64_t, int32_t, void*, uint32_t);
+    typedef size_t (*km_fn_t)(int32_t, void*, size_t, int32_t, void*, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -22556,7 +22556,7 @@ int32_t libcPspSceHttpGetNetworkErrno(int32_t request, void* errNum) {
 }
 
 int32_t libcPspSceHttpGetProxy(int32_t id, void* activateFlag, void* mode, void* proxyHost, uint64_t len, void* proxyPort) {
-    typedef int32_t (*km_fn_t)(int32_t, void*, void*, void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, void*, void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -22584,7 +22584,7 @@ int32_t libcPspSceHttpGetProxy(int32_t id, void* activateFlag, void* mode, void*
 }
 
 int32_t libcPspSceHttpInitCache(uint64_t maxSize) {
-    typedef int32_t (*km_fn_t)(uint64_t);
+    typedef int32_t (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

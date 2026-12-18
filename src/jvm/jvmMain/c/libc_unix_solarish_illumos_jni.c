@@ -256,7 +256,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_illumos_Uni
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_illumos_UnixSolarishIllumosJniBridge_libcUnixSolarishIllumosMincore(JNIEnv* km_env, jclass km_clazz, jlong addr, jlong len, jlong vec) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(char*, uint64_t, char*);
+    typedef int32_t (*km_fn_t)(char*, size_t, char*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -421,7 +421,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_illumos_Uni
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_illumos_UnixSolarishIllumosJniBridge_libcUnixSolarishIllumosPthreadAttrSetstack(JNIEnv* km_env, jclass km_clazz, jlong attr, jlong stackaddr, jlong stacksize) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -520,7 +520,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_illumos_Uni
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_illumos_UnixSolarishIllumosJniBridge_libcUnixSolarishIllumosPreadv(JNIEnv* km_env, jclass km_clazz, jint fd, jlong iov, jint iovcnt, jlong offset) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -540,7 +540,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_illumos_Un
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "preadv");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)fd, (void*)(uintptr_t)iov, (int32_t)iovcnt, (int64_t)offset);
     } else {
@@ -553,7 +553,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_illumos_Un
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_illumos_UnixSolarishIllumosJniBridge_libcUnixSolarishIllumosPwritev(JNIEnv* km_env, jclass km_clazz, jint fd, jlong iov, jint iovcnt, jlong offset) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -573,7 +573,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_illumos_Un
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "pwritev");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)fd, (void*)(uintptr_t)iov, (int32_t)iovcnt, (int64_t)offset);
     } else {
@@ -652,7 +652,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_illumos_Uni
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_illumos_UnixSolarishIllumosJniBridge_libcUnixSolarishIllumosPtsnameR(JNIEnv* km_env, jclass km_clazz, jint fildes, jlong name, jlong namelen) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -751,7 +751,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_illumos_Uni
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_illumos_UnixSolarishIllumosJniBridge_libcUnixSolarishIllumosStrncasecmpL(JNIEnv* km_env, jclass km_clazz, jlong s1, jlong s2, jlong n, jlong loc) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(const char*, const char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, const char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

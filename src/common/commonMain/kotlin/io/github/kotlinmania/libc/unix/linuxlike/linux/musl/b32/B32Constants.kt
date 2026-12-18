@@ -1,9 +1,11 @@
 package io.github.kotlinmania.libc.unix.linuxlike.linux.musl.b32
 
 import io.github.kotlinmania.libc.*
+import io.github.kotlinmania.rustlang.core.Usize
+import io.github.kotlinmania.rustlang.core.toUsize
 
-public val SIZEOF_PTHREAD_RWLOCK_T: Int = 32
+public val SIZEOF_PTHREAD_RWLOCK_T: Usize = 32u.toUsize()
 
-public val SIZEOF_PTHREAD_MUTEX_T: Int = 24
+public val SIZEOF_PTHREAD_MUTEX_T: Usize = 24u.toUsize()
 
-public val SIZEOF_PTHREAD_BARRIER_T: Int = 20
+public val SIZEOF_PTHREAD_BARRIER_T: Usize = 20u.toUsize()

@@ -159,7 +159,7 @@ static Napi::Value libcUnixNtoNeutrinoChannelCreateExt_napi(const Napi::Callback
     uint32_t maxnumbuf = static_cast<uint32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
     void* ev = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0));
     void* cred = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 5 ? km_napi_arg_u64(km_info[5]) : 0));
-    typedef int32_t (*km_fn_t)(uint32_t, uint32_t, uint64_t, uint32_t, void*, void*);
+    typedef int32_t (*km_fn_t)(uint32_t, uint32_t, size_t, uint32_t, void*, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -831,7 +831,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSend_napi(const Napi::CallbackInfo& km_
     uint64_t sbytes = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* rmsg = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t rbytes = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -851,7 +851,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSend_napi(const Napi::CallbackInfo& km_
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "MsgSend"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(coid, smsg, sbytes, rmsg, rbytes);
     } else {
@@ -868,7 +868,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendR_napi(const Napi::CallbackInfo& km
     uint64_t sbytes = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* rmsg = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t rbytes = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -888,7 +888,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendR_napi(const Napi::CallbackInfo& km
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "MsgSend_r"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(coid, smsg, sbytes, rmsg, rbytes);
     } else {
@@ -905,7 +905,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendnc_napi(const Napi::CallbackInfo& k
     uint64_t sbytes = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* rmsg = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t rbytes = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -925,7 +925,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendnc_napi(const Napi::CallbackInfo& k
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "MsgSendnc"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(coid, smsg, sbytes, rmsg, rbytes);
     } else {
@@ -942,7 +942,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendncR_napi(const Napi::CallbackInfo& 
     uint64_t sbytes = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* rmsg = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t rbytes = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -962,7 +962,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendncR_napi(const Napi::CallbackInfo& 
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "MsgSendnc_r"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(coid, smsg, sbytes, rmsg, rbytes);
     } else {
@@ -979,7 +979,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendsv_napi(const Napi::CallbackInfo& k
     uint64_t sbytes = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* riov = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t rparts = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -999,7 +999,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendsv_napi(const Napi::CallbackInfo& k
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "MsgSendsv"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(coid, smsg, sbytes, riov, rparts);
     } else {
@@ -1016,7 +1016,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendsvR_napi(const Napi::CallbackInfo& 
     uint64_t sbytes = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* riov = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t rparts = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1036,7 +1036,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendsvR_napi(const Napi::CallbackInfo& 
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "MsgSendsv_r"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(coid, smsg, sbytes, riov, rparts);
     } else {
@@ -1053,7 +1053,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendsvnc_napi(const Napi::CallbackInfo&
     uint64_t sbytes = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* riov = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t rparts = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1073,7 +1073,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendsvnc_napi(const Napi::CallbackInfo&
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "MsgSendsvnc"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(coid, smsg, sbytes, riov, rparts);
     } else {
@@ -1090,7 +1090,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendsvncR_napi(const Napi::CallbackInfo
     uint64_t sbytes = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* riov = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t rparts = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1110,7 +1110,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendsvncR_napi(const Napi::CallbackInfo
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "MsgSendsvnc_r"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(coid, smsg, sbytes, riov, rparts);
     } else {
@@ -1127,7 +1127,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendvs_napi(const Napi::CallbackInfo& k
     uint64_t sparts = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* rmsg = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t rbytes = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1147,7 +1147,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendvs_napi(const Napi::CallbackInfo& k
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "MsgSendvs"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(coid, siov, sparts, rmsg, rbytes);
     } else {
@@ -1164,7 +1164,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendvsR_napi(const Napi::CallbackInfo& 
     uint64_t sparts = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* rmsg = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t rbytes = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1184,7 +1184,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendvsR_napi(const Napi::CallbackInfo& 
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "MsgSendvs_r"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(coid, siov, sparts, rmsg, rbytes);
     } else {
@@ -1201,7 +1201,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendvsnc_napi(const Napi::CallbackInfo&
     uint64_t sparts = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* rmsg = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t rbytes = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1221,7 +1221,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendvsnc_napi(const Napi::CallbackInfo&
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "MsgSendvsnc"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(coid, siov, sparts, rmsg, rbytes);
     } else {
@@ -1238,7 +1238,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendvsncR_napi(const Napi::CallbackInfo
     uint64_t sparts = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* rmsg = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t rbytes = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1258,7 +1258,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendvsncR_napi(const Napi::CallbackInfo
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "MsgSendvsnc_r"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(coid, siov, sparts, rmsg, rbytes);
     } else {
@@ -1275,7 +1275,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendv_napi(const Napi::CallbackInfo& km
     uint64_t sparts = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* riov = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t rparts = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1295,7 +1295,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendv_napi(const Napi::CallbackInfo& km
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "MsgSendv"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(coid, siov, sparts, riov, rparts);
     } else {
@@ -1312,7 +1312,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendvR_napi(const Napi::CallbackInfo& k
     uint64_t sparts = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* riov = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t rparts = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1332,7 +1332,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendvR_napi(const Napi::CallbackInfo& k
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "MsgSendv_r"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(coid, siov, sparts, riov, rparts);
     } else {
@@ -1349,7 +1349,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendvnc_napi(const Napi::CallbackInfo& 
     uint64_t sparts = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* riov = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t rparts = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1369,7 +1369,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendvnc_napi(const Napi::CallbackInfo& 
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "MsgSendvnc"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(coid, siov, sparts, riov, rparts);
     } else {
@@ -1386,7 +1386,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendvncR_napi(const Napi::CallbackInfo&
     uint64_t sparts = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* riov = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     uint64_t rparts = km_info.Length() > 4 ? km_napi_arg_u64(km_info[4]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, void*, uint64_t);
+    typedef long (*km_fn_t)(int32_t, void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1406,7 +1406,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendvncR_napi(const Napi::CallbackInfo&
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "MsgSendvnc_r"));
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(coid, siov, sparts, riov, rparts);
     } else {
@@ -1422,7 +1422,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgReceive_napi(const Napi::CallbackInfo& 
     void* msg = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t bytes = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* info = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1458,7 +1458,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgReceiveR_napi(const Napi::CallbackInfo&
     void* msg = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t bytes = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* info = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1494,7 +1494,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgReceivev_napi(const Napi::CallbackInfo&
     void* iov = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t parts = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* info = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1530,7 +1530,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgReceivevR_napi(const Napi::CallbackInfo
     void* iov = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t parts = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* info = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1566,7 +1566,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgReceivePulse_napi(const Napi::CallbackI
     void* pulse = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t bytes = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* info = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1602,7 +1602,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgReceivePulseR_napi(const Napi::Callback
     void* pulse = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t bytes = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* info = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1638,7 +1638,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgReceivePulsev_napi(const Napi::Callback
     void* iov = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t parts = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* info = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1674,7 +1674,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgReceivePulsevR_napi(const Napi::Callbac
     void* iov = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t parts = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* info = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1710,7 +1710,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgReply_napi(const Napi::CallbackInfo& km
     int64_t status = km_info.Length() > 1 ? km_napi_arg_i64(km_info[1]) : 0;
     void* msg = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t bytes = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, int64_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, long, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1746,7 +1746,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgReplyR_napi(const Napi::CallbackInfo& k
     int64_t status = km_info.Length() > 1 ? km_napi_arg_i64(km_info[1]) : 0;
     void* msg = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t bytes = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, int64_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, long, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1782,7 +1782,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgReplyv_napi(const Napi::CallbackInfo& k
     int64_t status = km_info.Length() > 1 ? km_napi_arg_i64(km_info[1]) : 0;
     void* iov = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t parts = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, int64_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, long, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1818,7 +1818,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgReplyvR_napi(const Napi::CallbackInfo& 
     int64_t status = km_info.Length() > 1 ? km_napi_arg_i64(km_info[1]) : 0;
     void* iov = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0));
     uint64_t parts = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, int64_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, long, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1855,7 +1855,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgReadiov_napi(const Napi::CallbackInfo& 
     uint64_t parts = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     uint64_t offset = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
     int32_t flags = static_cast<int32_t>(km_info.Length() > 4 ? km_info[4].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1875,7 +1875,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgReadiov_napi(const Napi::CallbackInfo& 
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "MsgReadiov"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(rcvid, iov, parts, offset, flags);
     } else {
@@ -1892,7 +1892,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgReadiovR_napi(const Napi::CallbackInfo&
     uint64_t parts = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     uint64_t offset = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
     int32_t flags = static_cast<int32_t>(km_info.Length() > 4 ? km_info[4].ToNumber().Int32Value() : 0);
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1912,7 +1912,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgReadiovR_napi(const Napi::CallbackInfo&
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "MsgReadiov_r"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(rcvid, iov, parts, offset, flags);
     } else {
@@ -1928,7 +1928,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgRead_napi(const Napi::CallbackInfo& km_
     void* msg = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t bytes = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     uint64_t offset = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1948,7 +1948,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgRead_napi(const Napi::CallbackInfo& km_
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "MsgRead"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(rcvid, msg, bytes, offset);
     } else {
@@ -1964,7 +1964,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgReadR_napi(const Napi::CallbackInfo& km
     void* msg = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t bytes = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     uint64_t offset = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -1984,7 +1984,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgReadR_napi(const Napi::CallbackInfo& km
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "MsgRead_r"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(rcvid, msg, bytes, offset);
     } else {
@@ -2000,7 +2000,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgReadv_napi(const Napi::CallbackInfo& km
     void* iov = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t parts = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     uint64_t offset = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2020,7 +2020,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgReadv_napi(const Napi::CallbackInfo& km
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "MsgReadv"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(rcvid, iov, parts, offset);
     } else {
@@ -2036,7 +2036,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgReadvR_napi(const Napi::CallbackInfo& k
     void* iov = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t parts = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     uint64_t offset = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2056,7 +2056,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgReadvR_napi(const Napi::CallbackInfo& k
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "MsgReadv_r"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(rcvid, iov, parts, offset);
     } else {
@@ -2072,7 +2072,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgWrite_napi(const Napi::CallbackInfo& km
     void* msg = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t bytes = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     uint64_t offset = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2092,7 +2092,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgWrite_napi(const Napi::CallbackInfo& km
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "MsgWrite"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(rcvid, msg, bytes, offset);
     } else {
@@ -2108,7 +2108,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgWriteR_napi(const Napi::CallbackInfo& k
     void* msg = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t bytes = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     uint64_t offset = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2128,7 +2128,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgWriteR_napi(const Napi::CallbackInfo& k
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "MsgWrite_r"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(rcvid, msg, bytes, offset);
     } else {
@@ -2144,7 +2144,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgWritev_napi(const Napi::CallbackInfo& k
     void* iov = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t parts = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     uint64_t offset = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2164,7 +2164,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgWritev_napi(const Napi::CallbackInfo& k
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "MsgWritev"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(rcvid, iov, parts, offset);
     } else {
@@ -2180,7 +2180,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgWritevR_napi(const Napi::CallbackInfo& 
     void* iov = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t parts = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     uint64_t offset = km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2200,7 +2200,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgWritevR_napi(const Napi::CallbackInfo& 
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "MsgWritev_r"));
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(rcvid, iov, parts, offset);
     } else {
@@ -2908,7 +2908,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgSendAsyncGbl_napi(const Napi::CallbackI
     void* smsg = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t sbytes = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     uint32_t msgPrio = static_cast<uint32_t>(km_info.Length() > 3 ? km_info[3].ToNumber().Int32Value() : 0);
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, uint32_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -2978,7 +2978,7 @@ static Napi::Value libcUnixNtoNeutrinoMsgReceiveAsyncGbl_napi(const Napi::Callba
     uint64_t rbytes = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
     void* info = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 3 ? km_napi_arg_u64(km_info[3]) : 0));
     int32_t coid = static_cast<int32_t>(km_info.Length() > 4 ? km_info[4].ToNumber().Int32Value() : 0);
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, void*, int32_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, void*, int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -3301,7 +3301,7 @@ static Napi::Value libcUnixNtoNeutrinoSignalFault_napi(const Napi::CallbackInfo&
     uint32_t sigcode = static_cast<uint32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* regs = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t refaddr = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(uint32_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -5040,7 +5040,7 @@ static Napi::Value libcUnixNtoNeutrinoSchedCtl_napi(const Napi::CallbackInfo& km
     int32_t cmd = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* data = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t length = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -5075,7 +5075,7 @@ static Napi::Value libcUnixNtoNeutrinoSchedCtlR_napi(const Napi::CallbackInfo& k
     int32_t cmd = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
     void* data = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
     uint64_t length = km_info.Length() > 2 ? km_napi_arg_u64(km_info[2]) : 0;
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {

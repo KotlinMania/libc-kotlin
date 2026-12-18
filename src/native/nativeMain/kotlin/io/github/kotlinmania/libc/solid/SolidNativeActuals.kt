@@ -313,11 +313,18 @@ import io.github.kotlinmania.libc.solid.cinterop.libcSolidWctomb
 import io.github.kotlinmania.libc.solid.cinterop.libcSolidWctombL
 import io.github.kotlinmania.libc.solid.cinterop.libcSolidWrite
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLonglong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlonglong
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
 import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toUsize
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
@@ -330,27 +337,27 @@ public actual var OPTARG: MutPtr
     }
 
 public actual var OPTERR: CInt
-    get() = libcSolidGetOPTERR()
+    get() = libcSolidGetOPTERR().toCInt()
     set(value) {
-        libcSolidSetOPTERR(value)
+        libcSolidSetOPTERR(value.toInt())
     }
 
 public actual var OPTIND: CInt
-    get() = libcSolidGetOPTIND()
+    get() = libcSolidGetOPTIND().toCInt()
     set(value) {
-        libcSolidSetOPTIND(value)
+        libcSolidSetOPTIND(value.toInt())
     }
 
 public actual var OPTOPT: CInt
-    get() = libcSolidGetOPTOPT()
+    get() = libcSolidGetOPTOPT().toCInt()
     set(value) {
-        libcSolidSetOPTOPT(value)
+        libcSolidSetOPTOPT(value.toInt())
     }
 
 public actual var OPTRESET: CInt
-    get() = libcSolidGetOPTRESET()
+    get() = libcSolidGetOPTRESET().toCInt()
     set(value) {
-        libcSolidSetOPTRESET(value)
+        libcSolidSetOPTRESET(value.toInt())
     }
 
 public actual var SUBOPTARG: MutPtr
@@ -360,277 +367,277 @@ public actual var SUBOPTARG: MutPtr
     }
 
 public actual fun isalnum(c: CInt): CInt =
-    libcSolidIsalnum(c)
+    libcSolidIsalnum(c.toInt()).toCInt()
 
 public actual fun isalpha(c: CInt): CInt =
-    libcSolidIsalpha(c)
+    libcSolidIsalpha(c.toInt()).toCInt()
 
 public actual fun iscntrl(c: CInt): CInt =
-    libcSolidIscntrl(c)
+    libcSolidIscntrl(c.toInt()).toCInt()
 
 public actual fun isdigit(c: CInt): CInt =
-    libcSolidIsdigit(c)
+    libcSolidIsdigit(c.toInt()).toCInt()
 
 public actual fun isgraph(c: CInt): CInt =
-    libcSolidIsgraph(c)
+    libcSolidIsgraph(c.toInt()).toCInt()
 
 public actual fun islower(c: CInt): CInt =
-    libcSolidIslower(c)
+    libcSolidIslower(c.toInt()).toCInt()
 
 public actual fun isprint(c: CInt): CInt =
-    libcSolidIsprint(c)
+    libcSolidIsprint(c.toInt()).toCInt()
 
 public actual fun ispunct(c: CInt): CInt =
-    libcSolidIspunct(c)
+    libcSolidIspunct(c.toInt()).toCInt()
 
 public actual fun isspace(c: CInt): CInt =
-    libcSolidIsspace(c)
+    libcSolidIsspace(c.toInt()).toCInt()
 
 public actual fun isupper(c: CInt): CInt =
-    libcSolidIsupper(c)
+    libcSolidIsupper(c.toInt()).toCInt()
 
 public actual fun isxdigit(c: CInt): CInt =
-    libcSolidIsxdigit(c)
+    libcSolidIsxdigit(c.toInt()).toCInt()
 
 public actual fun isblank(c: CInt): CInt =
-    libcSolidIsblank(c)
+    libcSolidIsblank(c.toInt()).toCInt()
 
 public actual fun tolower(c: CInt): CInt =
-    libcSolidTolower(c)
+    libcSolidTolower(c.toInt()).toCInt()
 
 public actual fun toupper(c: CInt): CInt =
-    libcSolidToupper(c)
+    libcSolidToupper(c.toInt()).toCInt()
 
 public actual fun getStdioFile(fileno: CInt): MutPtr =
-    MutPtr(libcSolidGetStdioFile(fileno)?.toLong() ?: 0L)
+    MutPtr(libcSolidGetStdioFile(fileno.toInt())?.toLong() ?: 0L)
 
 public actual fun clearerr(arg1: MutPtr) {
     libcSolidClearerr(arg1.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun fclose(arg1: MutPtr): CInt =
-    libcSolidFclose(arg1.rawAddress.toCPointer<ByteVar>())
+    libcSolidFclose(arg1.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun feof(arg1: MutPtr): CInt =
-    libcSolidFeof(arg1.rawAddress.toCPointer<ByteVar>())
+    libcSolidFeof(arg1.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun ferror(arg1: MutPtr): CInt =
-    libcSolidFerror(arg1.rawAddress.toCPointer<ByteVar>())
+    libcSolidFerror(arg1.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fflush(arg1: MutPtr): CInt =
-    libcSolidFflush(arg1.rawAddress.toCPointer<ByteVar>())
+    libcSolidFflush(arg1.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fgetc(arg1: MutPtr): CInt =
-    libcSolidFgetc(arg1.rawAddress.toCPointer<ByteVar>())
+    libcSolidFgetc(arg1.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fgets(arg1: MutPtr, arg2: CInt, arg3: MutPtr): MutPtr =
-    MutPtr(libcSolidFgets(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
+    MutPtr(libcSolidFgets(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toInt(), arg3.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun fopen(arg1: ConstPtr, arg2: ConstPtr): MutPtr =
     MutPtr(libcSolidFopen(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun fprintf(arg1: MutPtr, arg2: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcSolidFprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcSolidFprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun fputc(arg1: CInt, arg2: MutPtr): CInt =
-    libcSolidFputc(arg1, arg2.rawAddress.toCPointer<ByteVar>())
+    libcSolidFputc(arg1.toInt(), arg2.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fputs(arg1: ConstPtr, arg2: MutPtr): CInt =
-    libcSolidFputs(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())
+    libcSolidFputs(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fread(arg1: MutPtr, arg2: SizeT, arg3: SizeT, arg4: MutPtr): SizeT =
-    libcSolidFread(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3, arg4.rawAddress.toCPointer<ByteVar>())
+    libcSolidFread(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toULong(), arg3.toULong(), arg4.rawAddress.toCPointer<ByteVar>()).toUsize()
 
 public actual fun freopen(arg1: ConstPtr, arg2: ConstPtr, arg3: MutPtr): MutPtr =
     MutPtr(libcSolidFreopen(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun fscanf(arg1: MutPtr, arg2: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcSolidFscanf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcSolidFscanf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun fseek(arg1: MutPtr, arg2: CLong, arg3: CInt): CInt =
-    libcSolidFseek(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3)
+    libcSolidFseek(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toLong(), arg3.toInt()).toCInt()
 
 public actual fun ftell(arg1: MutPtr): CLong =
-    libcSolidFtell(arg1.rawAddress.toCPointer<ByteVar>())
+    libcSolidFtell(arg1.rawAddress.toCPointer<ByteVar>()).toCLong()
 
 public actual fun fwrite(arg1: ConstPtr, arg2: SizeT, arg3: SizeT, arg4: MutPtr): SizeT =
-    libcSolidFwrite(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3, arg4.rawAddress.toCPointer<ByteVar>())
+    libcSolidFwrite(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toULong(), arg3.toULong(), arg4.rawAddress.toCPointer<ByteVar>()).toUsize()
 
 public actual fun getc(arg1: MutPtr): CInt =
-    libcSolidGetc(arg1.rawAddress.toCPointer<ByteVar>())
+    libcSolidGetc(arg1.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getchar(): CInt =
-    libcSolidGetchar()
+    libcSolidGetchar().toCInt()
 
 public actual fun perror(arg1: ConstPtr) {
     libcSolidPerror(arg1.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun printf(arg1: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcSolidPrintf(arg1.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcSolidPrintf(arg1.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun putc(arg1: CInt, arg2: MutPtr): CInt =
-    libcSolidPutc(arg1, arg2.rawAddress.toCPointer<ByteVar>())
+    libcSolidPutc(arg1.toInt(), arg2.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun putchar(arg1: CInt): CInt =
-    libcSolidPutchar(arg1)
+    libcSolidPutchar(arg1.toInt()).toCInt()
 
 public actual fun puts(arg1: ConstPtr): CInt =
-    libcSolidPuts(arg1.rawAddress.toCPointer<ByteVar>())
+    libcSolidPuts(arg1.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun remove(arg1: ConstPtr): CInt =
-    libcSolidRemove(arg1.rawAddress.toCPointer<ByteVar>())
+    libcSolidRemove(arg1.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun rewind(arg1: MutPtr) {
     libcSolidRewind(arg1.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun scanf(arg1: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcSolidScanf(arg1.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcSolidScanf(arg1.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun setbuf(arg1: MutPtr, arg2: MutPtr) {
     libcSolidSetbuf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun setvbuf(arg1: MutPtr, arg2: MutPtr, arg3: CInt, arg4: SizeT): CInt =
-    libcSolidSetvbuf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4)
+    libcSolidSetvbuf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toInt(), arg4.toULong()).toCInt()
 
 public actual fun sscanf(arg1: ConstPtr, arg2: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcSolidSscanf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcSolidSscanf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun tmpfile(): MutPtr =
     MutPtr(libcSolidTmpfile()?.toLong() ?: 0L)
 
 public actual fun ungetc(arg1: CInt, arg2: MutPtr): CInt =
-    libcSolidUngetc(arg1, arg2.rawAddress.toCPointer<ByteVar>())
+    libcSolidUngetc(arg1.toInt(), arg2.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun vfprintf(arg1: MutPtr, arg2: ConstPtr, arg3: VaList): CInt =
-    libcSolidVfprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.rawAddress.toCPointer<ByteVar>())
+    libcSolidVfprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun vprintf(arg1: ConstPtr, arg2: VaList): CInt =
-    libcSolidVprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())
+    libcSolidVprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun gets(arg1: MutPtr): MutPtr =
     MutPtr(libcSolidGets(arg1.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun sprintf(arg1: MutPtr, arg2: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcSolidSprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcSolidSprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun tmpnam(arg1: ConstPtr): MutPtr =
     MutPtr(libcSolidTmpnam(arg1.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun vsprintf(arg1: MutPtr, arg2: ConstPtr, arg3: VaList): CInt =
-    libcSolidVsprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.rawAddress.toCPointer<ByteVar>())
+    libcSolidVsprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun rename(arg1: ConstPtr, arg2: ConstPtr): CInt =
-    libcSolidRename(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())
+    libcSolidRename(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun asiprintf(arg1: MutPtr, arg2: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcSolidAsiprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcSolidAsiprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun fiprintf(arg1: MutPtr, arg2: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcSolidFiprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcSolidFiprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun fiscanf(arg1: MutPtr, arg2: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcSolidFiscanf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcSolidFiscanf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun iprintf(arg1: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcSolidIprintf(arg1.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcSolidIprintf(arg1.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun iscanf(arg1: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcSolidIscanf(arg1.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcSolidIscanf(arg1.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun siprintf(arg1: MutPtr, arg2: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcSolidSiprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcSolidSiprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun siscanf(arg1: MutPtr, arg2: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcSolidSiscanf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcSolidSiscanf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun sniprintf(arg1: MutPtr, arg2: SizeT, arg3: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcSolidSniprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcSolidSniprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toULong(), arg3.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun vasiprintf(arg1: MutPtr, arg2: ConstPtr, arg3: VaList): CInt =
-    libcSolidVasiprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.rawAddress.toCPointer<ByteVar>())
+    libcSolidVasiprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun vfiprintf(arg1: MutPtr, arg2: ConstPtr, arg3: VaList): CInt =
-    libcSolidVfiprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.rawAddress.toCPointer<ByteVar>())
+    libcSolidVfiprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun vfiscanf(arg1: MutPtr, arg2: ConstPtr, arg3: VaList): CInt =
-    libcSolidVfiscanf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.rawAddress.toCPointer<ByteVar>())
+    libcSolidVfiscanf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun viprintf(arg1: ConstPtr, arg2: VaList): CInt =
-    libcSolidViprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())
+    libcSolidViprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun viscanf(arg1: ConstPtr, arg2: VaList): CInt =
-    libcSolidViscanf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())
+    libcSolidViscanf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun vsiprintf(arg1: MutPtr, arg2: ConstPtr, arg3: VaList): CInt =
-    libcSolidVsiprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.rawAddress.toCPointer<ByteVar>())
+    libcSolidVsiprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun vsiscanf(arg1: ConstPtr, arg2: ConstPtr, arg3: VaList): CInt =
-    libcSolidVsiscanf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.rawAddress.toCPointer<ByteVar>())
+    libcSolidVsiscanf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun vsniprintf(arg1: MutPtr, arg2: SizeT, arg3: ConstPtr, arg4: VaList): CInt =
-    libcSolidVsniprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3.rawAddress.toCPointer<ByteVar>(), arg4.rawAddress.toCPointer<ByteVar>())
+    libcSolidVsniprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toULong(), arg3.rawAddress.toCPointer<ByteVar>(), arg4.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun vdiprintf(arg1: CInt, arg2: ConstPtr, arg3: VaList): CInt =
-    libcSolidVdiprintf(arg1, arg2.rawAddress.toCPointer<ByteVar>(), arg3.rawAddress.toCPointer<ByteVar>())
+    libcSolidVdiprintf(arg1.toInt(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun diprintf(arg1: CInt, arg2: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcSolidDiprintf(arg1, arg2.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcSolidDiprintf(arg1.toInt(), arg2.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun fgetpos(arg1: MutPtr, arg2: MutPtr): CInt =
-    libcSolidFgetpos(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())
+    libcSolidFgetpos(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fsetpos(arg1: MutPtr, arg2: ConstPtr): CInt =
-    libcSolidFsetpos(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())
+    libcSolidFsetpos(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fdopen(arg1: CInt, arg2: ConstPtr): MutPtr =
-    MutPtr(libcSolidFdopen(arg1, arg2.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
+    MutPtr(libcSolidFdopen(arg1.toInt(), arg2.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun fileno(arg1: MutPtr): CInt =
-    libcSolidFileno(arg1.rawAddress.toCPointer<ByteVar>())
+    libcSolidFileno(arg1.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun flockfile(arg1: MutPtr) {
     libcSolidFlockfile(arg1.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun ftrylockfile(arg1: MutPtr): CInt =
-    libcSolidFtrylockfile(arg1.rawAddress.toCPointer<ByteVar>())
+    libcSolidFtrylockfile(arg1.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun funlockfile(arg1: MutPtr) {
     libcSolidFunlockfile(arg1.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun getcUnlocked(arg1: MutPtr): CInt =
-    libcSolidGetcUnlocked(arg1.rawAddress.toCPointer<ByteVar>())
+    libcSolidGetcUnlocked(arg1.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getcharUnlocked(): CInt =
-    libcSolidGetcharUnlocked()
+    libcSolidGetcharUnlocked().toCInt()
 
 public actual fun putcUnlocked(arg1: CInt, arg2: MutPtr): CInt =
-    libcSolidPutcUnlocked(arg1, arg2.rawAddress.toCPointer<ByteVar>())
+    libcSolidPutcUnlocked(arg1.toInt(), arg2.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun putcharUnlocked(arg1: CInt): CInt =
-    libcSolidPutcharUnlocked(arg1)
+    libcSolidPutcharUnlocked(arg1.toInt()).toCInt()
 
 public actual fun snprintf(arg1: MutPtr, arg2: SizeT, arg3: ConstPtr, vararg variadicArgs: Long): CInt =
-    libcSolidSnprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcSolidSnprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toULong(), arg3.rawAddress.toCPointer<ByteVar>(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun vsnprintf(arg1: MutPtr, arg2: SizeT, arg3: ConstPtr, arg4: VaList): CInt =
-    libcSolidVsnprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3.rawAddress.toCPointer<ByteVar>(), arg4.rawAddress.toCPointer<ByteVar>())
+    libcSolidVsnprintf(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toULong(), arg3.rawAddress.toCPointer<ByteVar>(), arg4.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getw(arg1: MutPtr): CInt =
-    libcSolidGetw(arg1.rawAddress.toCPointer<ByteVar>())
+    libcSolidGetw(arg1.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun putw(arg1: CInt, arg2: MutPtr): CInt =
-    libcSolidPutw(arg1, arg2.rawAddress.toCPointer<ByteVar>())
+    libcSolidPutw(arg1.toInt(), arg2.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun tempnam(arg1: ConstPtr, arg2: ConstPtr): MutPtr =
     MutPtr(libcSolidTempnam(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun fseeko(stream: MutPtr, offset: OffT, whence: CInt): CInt =
-    libcSolidFseeko(stream.rawAddress.toCPointer<ByteVar>(), offset, whence)
+    libcSolidFseeko(stream.rawAddress.toCPointer<ByteVar>(), offset, whence.toInt()).toCInt()
 
 public actual fun ftello(stream: MutPtr): OffT =
     libcSolidFtello(stream.rawAddress.toCPointer<ByteVar>())
@@ -654,16 +661,16 @@ public actual fun strtold(arg1: ConstPtr, arg2: MutPtr): Double =
     libcSolidStrtold(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())
 
 public actual fun strtodL(arg1: ConstPtr, arg2: MutPtr, arg3: LocaleT): Double =
-    libcSolidStrtodL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidStrtodL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong())
 
 public actual fun strtofL(arg1: ConstPtr, arg2: MutPtr, arg3: LocaleT): Float =
-    libcSolidStrtofL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidStrtofL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong())
 
 public actual fun strtoldL(arg1: ConstPtr, arg2: MutPtr, arg3: LocaleT): Double =
-    libcSolidStrtoldL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidStrtoldL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong())
 
 public actual fun exit(arg1: CInt): Nothing {
-    libcSolidExit(arg1)
+    libcSolidExit(arg1.toInt())
     kmAbort()
 }
 
@@ -673,31 +680,31 @@ public actual fun abort(): Nothing {
 }
 
 public actual fun abs(arg1: CInt): CInt =
-    libcSolidAbs(arg1)
+    libcSolidAbs(arg1.toInt()).toCInt()
 
 public actual fun atexit(arg1: CFnPtr?): CInt =
-    libcSolidAtexit((arg1?.rawAddress ?: 0L).toCPointer<ByteVar>())
+    libcSolidAtexit((arg1?.rawAddress ?: 0L).toCPointer<ByteVar>()).toCInt()
 
 public actual fun atoi(arg1: ConstPtr): CInt =
-    libcSolidAtoi(arg1.rawAddress.toCPointer<ByteVar>())
+    libcSolidAtoi(arg1.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun atol(arg1: ConstPtr): CLong =
-    libcSolidAtol(arg1.rawAddress.toCPointer<ByteVar>())
+    libcSolidAtol(arg1.rawAddress.toCPointer<ByteVar>()).toCLong()
 
 public actual fun itoa(arg1: CInt, arg2: MutPtr, arg3: CInt): MutPtr =
-    MutPtr(libcSolidItoa(arg1, arg2.rawAddress.toCPointer<ByteVar>(), arg3)?.toLong() ?: 0L)
+    MutPtr(libcSolidItoa(arg1.toInt(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toInt())?.toLong() ?: 0L)
 
 public actual fun ltoa(arg1: CLong, arg2: MutPtr, arg3: CInt): MutPtr =
-    MutPtr(libcSolidLtoa(arg1, arg2.rawAddress.toCPointer<ByteVar>(), arg3)?.toLong() ?: 0L)
+    MutPtr(libcSolidLtoa(arg1.toLong(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toInt())?.toLong() ?: 0L)
 
 public actual fun ultoa(arg1: CUlong, arg2: MutPtr, arg3: CInt): MutPtr =
-    MutPtr(libcSolidUltoa(arg1, arg2.rawAddress.toCPointer<ByteVar>(), arg3)?.toLong() ?: 0L)
+    MutPtr(libcSolidUltoa(arg1.toULong(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toInt())?.toLong() ?: 0L)
 
 public actual fun bsearch(arg1: ConstPtr, arg2: ConstPtr, arg3: SizeT, arg4: SizeT, arg5: CFnPtr?): MutPtr =
-    MutPtr(libcSolidBsearch(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4, (arg5?.rawAddress ?: 0L).toCPointer<ByteVar>())?.toLong() ?: 0L)
+    MutPtr(libcSolidBsearch(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong(), arg4.toULong(), (arg5?.rawAddress ?: 0L).toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun calloc(arg1: SizeT, arg2: SizeT): MutPtr =
-    MutPtr(libcSolidCalloc(arg1, arg2)?.toLong() ?: 0L)
+    MutPtr(libcSolidCalloc(arg1.toULong(), arg2.toULong())?.toLong() ?: 0L)
 
 public actual fun div(arg1: CInt, arg2: CInt): DivT {
     val kmRetLayout = DivT.TYPE_LAYOUT
@@ -706,7 +713,7 @@ public actual fun div(arg1: CInt, arg2: CInt): DivT {
     var kmRetAddr = 0L
     try {
         kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        libcSolidDiv(arg1, arg2, kmRetAddr.toCPointer<ByteVar>())
+        libcSolidDiv(arg1.toInt(), arg2.toInt(), kmRetAddr.toCPointer<ByteVar>())
         return kmRetLayout.readNative(kmRetAddr)
     } finally {
         if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
@@ -721,7 +728,7 @@ public actual fun getenv(arg1: ConstPtr): MutPtr =
     MutPtr(libcSolidGetenv(arg1.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun labs(arg1: CLong): CLong =
-    libcSolidLabs(arg1)
+    libcSolidLabs(arg1.toLong()).toCLong()
 
 public actual fun ldiv(arg1: CLong, arg2: CLong): LdivT {
     val kmRetLayout = LdivT.TYPE_LAYOUT
@@ -730,7 +737,7 @@ public actual fun ldiv(arg1: CLong, arg2: CLong): LdivT {
     var kmRetAddr = 0L
     try {
         kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        libcSolidLdiv(arg1, arg2, kmRetAddr.toCPointer<ByteVar>())
+        libcSolidLdiv(arg1.toLong(), arg2.toLong(), kmRetAddr.toCPointer<ByteVar>())
         return kmRetLayout.readNative(kmRetAddr)
     } finally {
         if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
@@ -738,111 +745,111 @@ public actual fun ldiv(arg1: CLong, arg2: CLong): LdivT {
 }
 
 public actual fun malloc(arg1: SizeT): MutPtr =
-    MutPtr(libcSolidMalloc(arg1)?.toLong() ?: 0L)
+    MutPtr(libcSolidMalloc(arg1.toULong())?.toLong() ?: 0L)
 
 public actual fun qsort(arg1: MutPtr, arg2: SizeT, arg3: SizeT, arg4: CFnPtr?) {
-    libcSolidQsort(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3, (arg4?.rawAddress ?: 0L).toCPointer<ByteVar>())
+    libcSolidQsort(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toULong(), arg3.toULong(), (arg4?.rawAddress ?: 0L).toCPointer<ByteVar>())
 }
 
 public actual fun rand(): CInt =
-    libcSolidRand()
+    libcSolidRand().toCInt()
 
 public actual fun realloc(arg1: MutPtr, arg2: SizeT): MutPtr =
-    MutPtr(libcSolidRealloc(arg1.rawAddress.toCPointer<ByteVar>(), arg2)?.toLong() ?: 0L)
+    MutPtr(libcSolidRealloc(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toULong())?.toLong() ?: 0L)
 
 public actual fun srand(arg1: CUint) {
-    libcSolidSrand(arg1)
+    libcSolidSrand(arg1.toUInt())
 }
 
 public actual fun strtol(arg1: ConstPtr, arg2: MutPtr, arg3: CInt): CLong =
-    libcSolidStrtol(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidStrtol(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toInt()).toCLong()
 
 public actual fun strtoul(arg1: ConstPtr, arg2: MutPtr, arg3: CInt): CUlong =
-    libcSolidStrtoul(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidStrtoul(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toInt()).toCUlong()
 
 public actual fun mblen(arg1: ConstPtr, arg2: SizeT): CInt =
-    libcSolidMblen(arg1.rawAddress.toCPointer<ByteVar>(), arg2)
+    libcSolidMblen(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toULong()).toCInt()
 
 public actual fun mbstowcs(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT): SizeT =
-    libcSolidMbstowcs(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidMbstowcs(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong()).toUsize()
 
 public actual fun wctomb(arg1: MutPtr, arg2: WcharT): CInt =
-    libcSolidWctomb(arg1.rawAddress.toCPointer<ByteVar>(), arg2)
+    libcSolidWctomb(arg1.rawAddress.toCPointer<ByteVar>(), arg2).toCInt()
 
 public actual fun mbtowc(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT): CInt =
-    libcSolidMbtowc(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidMbtowc(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong()).toCInt()
 
 public actual fun wcstombs(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT): SizeT =
-    libcSolidWcstombs(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidWcstombs(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong()).toUsize()
 
 public actual fun randR(arg1: MutPtr): CInt =
-    libcSolidRandR(arg1.rawAddress.toCPointer<ByteVar>())
+    libcSolidRandR(arg1.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun jrand48(arg1: MutPtr): CLong =
-    libcSolidJrand48(arg1.rawAddress.toCPointer<ByteVar>())
+    libcSolidJrand48(arg1.rawAddress.toCPointer<ByteVar>()).toCLong()
 
 public actual fun lcong48(arg1: MutPtr) {
     libcSolidLcong48(arg1.rawAddress.toCPointer<ByteVar>())
 }
 
 public actual fun lrand48(): CLong =
-    libcSolidLrand48()
+    libcSolidLrand48().toCLong()
 
 public actual fun mrand48(): CLong =
-    libcSolidMrand48()
+    libcSolidMrand48().toCLong()
 
 public actual fun nrand48(arg1: MutPtr): CLong =
-    libcSolidNrand48(arg1.rawAddress.toCPointer<ByteVar>())
+    libcSolidNrand48(arg1.rawAddress.toCPointer<ByteVar>()).toCLong()
 
 public actual fun seed48(arg1: MutPtr): MutPtr =
     MutPtr(libcSolidSeed48(arg1.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun srand48(arg1: CLong) {
-    libcSolidSrand48(arg1)
+    libcSolidSrand48(arg1.toLong())
 }
 
 public actual fun putenv(arg1: MutPtr): CInt =
-    libcSolidPutenv(arg1.rawAddress.toCPointer<ByteVar>())
+    libcSolidPutenv(arg1.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun a64l(arg1: ConstPtr): CLong =
-    libcSolidA64l(arg1.rawAddress.toCPointer<ByteVar>())
+    libcSolidA64l(arg1.rawAddress.toCPointer<ByteVar>()).toCLong()
 
 public actual fun l64a(arg1: CLong): MutPtr =
-    MutPtr(libcSolidL64a(arg1)?.toLong() ?: 0L)
+    MutPtr(libcSolidL64a(arg1.toLong())?.toLong() ?: 0L)
 
 public actual fun random(): CLong =
-    libcSolidRandom()
+    libcSolidRandom().toCLong()
 
 public actual fun setstate(arg1: MutPtr): MutPtr =
     MutPtr(libcSolidSetstate(arg1.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun initstate(arg1: CUint, arg2: MutPtr, arg3: SizeT): MutPtr =
-    MutPtr(libcSolidInitstate(arg1, arg2.rawAddress.toCPointer<ByteVar>(), arg3)?.toLong() ?: 0L)
+    MutPtr(libcSolidInitstate(arg1.toUInt(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong())?.toLong() ?: 0L)
 
 public actual fun srandom(arg1: CUint) {
-    libcSolidSrandom(arg1)
+    libcSolidSrandom(arg1.toUInt())
 }
 
 public actual fun mkostemp(arg1: MutPtr, arg2: CInt): CInt =
-    libcSolidMkostemp(arg1.rawAddress.toCPointer<ByteVar>(), arg2)
+    libcSolidMkostemp(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toInt()).toCInt()
 
 public actual fun mkostemps(arg1: MutPtr, arg2: CInt, arg3: CInt): CInt =
-    libcSolidMkostemps(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3)
+    libcSolidMkostemps(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toInt(), arg3.toInt()).toCInt()
 
 public actual fun mkdtemp(arg1: MutPtr): MutPtr =
     MutPtr(libcSolidMkdtemp(arg1.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun mkstemp(arg1: MutPtr): CInt =
-    libcSolidMkstemp(arg1.rawAddress.toCPointer<ByteVar>())
+    libcSolidMkstemp(arg1.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun mktemp(arg1: MutPtr): MutPtr =
     MutPtr(libcSolidMktemp(arg1.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun atoll(arg1: ConstPtr): CLonglong =
-    libcSolidAtoll(arg1.rawAddress.toCPointer<ByteVar>())
+    libcSolidAtoll(arg1.rawAddress.toCPointer<ByteVar>()).toCLonglong()
 
 public actual fun llabs(arg1: CLonglong): CLonglong =
-    libcSolidLlabs(arg1)
+    libcSolidLlabs(arg1.toLong()).toCLonglong()
 
 public actual fun lldiv(arg1: CLonglong, arg2: CLonglong): LldivT {
     val kmRetLayout = LldivT.TYPE_LAYOUT
@@ -851,7 +858,7 @@ public actual fun lldiv(arg1: CLonglong, arg2: CLonglong): LldivT {
     var kmRetAddr = 0L
     try {
         kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        libcSolidLldiv(arg1, arg2, kmRetAddr.toCPointer<ByteVar>())
+        libcSolidLldiv(arg1.toLong(), arg2.toLong(), kmRetAddr.toCPointer<ByteVar>())
         return kmRetLayout.readNative(kmRetAddr)
     } finally {
         if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
@@ -859,47 +866,47 @@ public actual fun lldiv(arg1: CLonglong, arg2: CLonglong): LldivT {
 }
 
 public actual fun strtoll(arg1: ConstPtr, arg2: MutPtr, arg3: CInt): CLonglong =
-    libcSolidStrtoll(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidStrtoll(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toInt()).toCLonglong()
 
 public actual fun strtoull(arg1: ConstPtr, arg2: MutPtr, arg3: CInt): CUlonglong =
-    libcSolidStrtoull(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidStrtoull(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toInt()).toCUlonglong()
 
 public actual fun alignedAlloc(arg1: SizeT, arg2: SizeT): MutPtr =
-    MutPtr(libcSolidAlignedAlloc(arg1, arg2)?.toLong() ?: 0L)
+    MutPtr(libcSolidAlignedAlloc(arg1.toULong(), arg2.toULong())?.toLong() ?: 0L)
 
 public actual fun atQuickExit(arg1: CFnPtr?): CInt =
-    libcSolidAtQuickExit((arg1?.rawAddress ?: 0L).toCPointer<ByteVar>())
+    libcSolidAtQuickExit((arg1?.rawAddress ?: 0L).toCPointer<ByteVar>()).toCInt()
 
 public actual fun quickExit(arg1: CInt) {
-    libcSolidQuickExit(arg1)
+    libcSolidQuickExit(arg1.toInt())
 }
 
 public actual fun setenv(arg1: ConstPtr, arg2: ConstPtr, arg3: CInt): CInt =
-    libcSolidSetenv(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidSetenv(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toInt()).toCInt()
 
 public actual fun unsetenv(arg1: ConstPtr): CInt =
-    libcSolidUnsetenv(arg1.rawAddress.toCPointer<ByteVar>())
+    libcSolidUnsetenv(arg1.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun humanizeNumber(arg1: MutPtr, arg2: SizeT, arg3: Long, arg4: ConstPtr, arg5: CInt, arg6: CInt): CInt =
-    libcSolidHumanizeNumber(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3, arg4.rawAddress.toCPointer<ByteVar>(), arg5, arg6)
+    libcSolidHumanizeNumber(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toULong(), arg3, arg4.rawAddress.toCPointer<ByteVar>(), arg5.toInt(), arg6.toInt()).toCInt()
 
 public actual fun dehumanizeNumber(arg1: ConstPtr, arg2: MutPtr): CInt =
-    libcSolidDehumanizeNumber(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())
+    libcSolidDehumanizeNumber(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getenvR(arg1: ConstPtr, arg2: MutPtr, arg3: SizeT): CInt =
-    libcSolidGetenvR(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidGetenvR(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong()).toCInt()
 
 public actual fun heapsort(arg1: MutPtr, arg2: SizeT, arg3: SizeT, arg4: CFnPtr?): CInt =
-    libcSolidHeapsort(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3, (arg4?.rawAddress ?: 0L).toCPointer<ByteVar>())
+    libcSolidHeapsort(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toULong(), arg3.toULong(), (arg4?.rawAddress ?: 0L).toCPointer<ByteVar>()).toCInt()
 
 public actual fun mergesort(arg1: MutPtr, arg2: SizeT, arg3: SizeT, arg4: CFnPtr?): CInt =
-    libcSolidMergesort(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3, (arg4?.rawAddress ?: 0L).toCPointer<ByteVar>())
+    libcSolidMergesort(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toULong(), arg3.toULong(), (arg4?.rawAddress ?: 0L).toCPointer<ByteVar>()).toCInt()
 
 public actual fun radixsort(arg1: MutPtr, arg2: CInt, arg3: ConstPtr, arg4: CUint): CInt =
-    libcSolidRadixsort(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3.rawAddress.toCPointer<ByteVar>(), arg4)
+    libcSolidRadixsort(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toInt(), arg3.rawAddress.toCPointer<ByteVar>(), arg4.toUInt()).toCInt()
 
 public actual fun sradixsort(arg1: MutPtr, arg2: CInt, arg3: ConstPtr, arg4: CUint): CInt =
-    libcSolidSradixsort(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3.rawAddress.toCPointer<ByteVar>(), arg4)
+    libcSolidSradixsort(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toInt(), arg3.rawAddress.toCPointer<ByteVar>(), arg4.toUInt()).toCInt()
 
 public actual fun getprogname(): ConstPtr =
     ConstPtr(libcSolidGetprogname()?.toLong() ?: 0L)
@@ -912,19 +919,19 @@ public actual fun qabs(arg1: QuadT): QuadT =
     libcSolidQabs(arg1)
 
 public actual fun strtoq(arg1: ConstPtr, arg2: MutPtr, arg3: CInt): QuadT =
-    libcSolidStrtoq(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidStrtoq(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toInt())
 
 public actual fun strtouq(arg1: ConstPtr, arg2: MutPtr, arg3: CInt): UQuadT =
-    libcSolidStrtouq(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidStrtouq(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toInt())
 
 public actual fun strsuftoll(arg1: ConstPtr, arg2: ConstPtr, arg3: CLonglong, arg4: CLonglong): CLonglong =
-    libcSolidStrsuftoll(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4)
+    libcSolidStrsuftoll(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toLong(), arg4.toLong()).toCLonglong()
 
 public actual fun strsuftollx(arg1: ConstPtr, arg2: ConstPtr, arg3: CLonglong, arg4: CLonglong, arg5: MutPtr, arg6: SizeT): CLonglong =
-    libcSolidStrsuftollx(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4, arg5.rawAddress.toCPointer<ByteVar>(), arg6)
+    libcSolidStrsuftollx(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toLong(), arg4.toLong(), arg5.rawAddress.toCPointer<ByteVar>(), arg6.toULong()).toCLonglong()
 
 public actual fun l64aR(arg1: CLong, arg2: MutPtr, arg3: CInt): CInt =
-    libcSolidL64aR(arg1, arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidL64aR(arg1.toLong(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toInt()).toCInt()
 
 public actual fun qdiv(arg1: QuadT, arg2: QuadT): QdivT {
     val kmRetLayout = QdivT.TYPE_LAYOUT
@@ -941,97 +948,97 @@ public actual fun qdiv(arg1: QuadT, arg2: QuadT): QdivT {
 }
 
 public actual fun strtolL(arg1: ConstPtr, arg2: MutPtr, arg3: CInt, arg4: LocaleT): CLong =
-    libcSolidStrtolL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4)
+    libcSolidStrtolL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toInt(), arg4.toULong()).toCLong()
 
 public actual fun strtoulL(arg1: ConstPtr, arg2: MutPtr, arg3: CInt, arg4: LocaleT): CUlong =
-    libcSolidStrtoulL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4)
+    libcSolidStrtoulL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toInt(), arg4.toULong()).toCUlong()
 
 public actual fun strtollL(arg1: ConstPtr, arg2: MutPtr, arg3: CInt, arg4: LocaleT): CLonglong =
-    libcSolidStrtollL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4)
+    libcSolidStrtollL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toInt(), arg4.toULong()).toCLonglong()
 
 public actual fun strtoullL(arg1: ConstPtr, arg2: MutPtr, arg3: CInt, arg4: LocaleT): CUlonglong =
-    libcSolidStrtoullL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4)
+    libcSolidStrtoullL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toInt(), arg4.toULong()).toCUlonglong()
 
 public actual fun strtoqL(arg1: ConstPtr, arg2: MutPtr, arg3: CInt, arg4: LocaleT): QuadT =
-    libcSolidStrtoqL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4)
+    libcSolidStrtoqL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toInt(), arg4.toULong())
 
 public actual fun strtouqL(arg1: ConstPtr, arg2: MutPtr, arg3: CInt, arg4: LocaleT): UQuadT =
-    libcSolidStrtouqL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4)
+    libcSolidStrtouqL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toInt(), arg4.toULong())
 
 public actual fun mbCurMaxL(arg1: LocaleT): SizeT =
-    libcSolidMbCurMaxL(arg1)
+    libcSolidMbCurMaxL(arg1.toULong()).toUsize()
 
 public actual fun mblenL(arg1: ConstPtr, arg2: SizeT, arg3: LocaleT): CInt =
-    libcSolidMblenL(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3)
+    libcSolidMblenL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toULong(), arg3.toULong()).toCInt()
 
 public actual fun mbstowcsL(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT, arg4: LocaleT): SizeT =
-    libcSolidMbstowcsL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4)
+    libcSolidMbstowcsL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong(), arg4.toULong()).toUsize()
 
 public actual fun wctombL(arg1: MutPtr, arg2: WcharT, arg3: LocaleT): CInt =
-    libcSolidWctombL(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3)
+    libcSolidWctombL(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3.toULong()).toCInt()
 
 public actual fun mbtowcL(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT, arg4: LocaleT): CInt =
-    libcSolidMbtowcL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4)
+    libcSolidMbtowcL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong(), arg4.toULong()).toCInt()
 
 public actual fun wcstombsL(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT, arg4: LocaleT): SizeT =
-    libcSolidWcstombsL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4)
+    libcSolidWcstombsL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong(), arg4.toULong()).toUsize()
 
 public actual fun memchr(arg1: ConstPtr, arg2: CInt, arg3: SizeT): MutPtr =
-    MutPtr(libcSolidMemchr(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3)?.toLong() ?: 0L)
+    MutPtr(libcSolidMemchr(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toInt(), arg3.toULong())?.toLong() ?: 0L)
 
 public actual fun memcmp(arg1: ConstPtr, arg2: ConstPtr, arg3: SizeT): CInt =
-    libcSolidMemcmp(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidMemcmp(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong()).toCInt()
 
 public actual fun memcpy(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT): MutPtr =
-    MutPtr(libcSolidMemcpy(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)?.toLong() ?: 0L)
+    MutPtr(libcSolidMemcpy(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong())?.toLong() ?: 0L)
 
 public actual fun memmove(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT): MutPtr =
-    MutPtr(libcSolidMemmove(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)?.toLong() ?: 0L)
+    MutPtr(libcSolidMemmove(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong())?.toLong() ?: 0L)
 
 public actual fun memset(arg1: MutPtr, arg2: CInt, arg3: SizeT): MutPtr =
-    MutPtr(libcSolidMemset(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3)?.toLong() ?: 0L)
+    MutPtr(libcSolidMemset(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toInt(), arg3.toULong())?.toLong() ?: 0L)
 
 public actual fun strcat(arg1: MutPtr, arg2: ConstPtr): MutPtr =
     MutPtr(libcSolidStrcat(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun strchr(arg1: ConstPtr, arg2: CInt): MutPtr =
-    MutPtr(libcSolidStrchr(arg1.rawAddress.toCPointer<ByteVar>(), arg2)?.toLong() ?: 0L)
+    MutPtr(libcSolidStrchr(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toInt())?.toLong() ?: 0L)
 
 public actual fun strcmp(arg1: ConstPtr, arg2: ConstPtr): CInt =
-    libcSolidStrcmp(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())
+    libcSolidStrcmp(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun strcoll(arg1: ConstPtr, arg2: ConstPtr): CInt =
-    libcSolidStrcoll(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())
+    libcSolidStrcoll(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun strcpy(arg1: MutPtr, arg2: ConstPtr): MutPtr =
     MutPtr(libcSolidStrcpy(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun strcspn(arg1: ConstPtr, arg2: ConstPtr): SizeT =
-    libcSolidStrcspn(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())
+    libcSolidStrcspn(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>()).toUsize()
 
 public actual fun strerror(arg1: CInt): MutPtr =
-    MutPtr(libcSolidStrerror(arg1)?.toLong() ?: 0L)
+    MutPtr(libcSolidStrerror(arg1.toInt())?.toLong() ?: 0L)
 
 public actual fun strlen(arg1: ConstPtr): SizeT =
-    libcSolidStrlen(arg1.rawAddress.toCPointer<ByteVar>())
+    libcSolidStrlen(arg1.rawAddress.toCPointer<ByteVar>()).toUsize()
 
 public actual fun strncat(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT): MutPtr =
-    MutPtr(libcSolidStrncat(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)?.toLong() ?: 0L)
+    MutPtr(libcSolidStrncat(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong())?.toLong() ?: 0L)
 
 public actual fun strncmp(arg1: ConstPtr, arg2: ConstPtr, arg3: SizeT): CInt =
-    libcSolidStrncmp(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidStrncmp(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong()).toCInt()
 
 public actual fun strncpy(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT): MutPtr =
-    MutPtr(libcSolidStrncpy(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)?.toLong() ?: 0L)
+    MutPtr(libcSolidStrncpy(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong())?.toLong() ?: 0L)
 
 public actual fun strpbrk(arg1: ConstPtr, arg2: ConstPtr): MutPtr =
     MutPtr(libcSolidStrpbrk(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun strrchr(arg1: ConstPtr, arg2: CInt): MutPtr =
-    MutPtr(libcSolidStrrchr(arg1.rawAddress.toCPointer<ByteVar>(), arg2)?.toLong() ?: 0L)
+    MutPtr(libcSolidStrrchr(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toInt())?.toLong() ?: 0L)
 
 public actual fun strspn(arg1: ConstPtr, arg2: ConstPtr): SizeT =
-    libcSolidStrspn(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())
+    libcSolidStrspn(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>()).toUsize()
 
 public actual fun strstr(arg1: ConstPtr, arg2: ConstPtr): MutPtr =
     MutPtr(libcSolidStrstr(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
@@ -1043,13 +1050,13 @@ public actual fun strtokR(arg1: MutPtr, arg2: ConstPtr, arg3: MutPtr): MutPtr =
     MutPtr(libcSolidStrtokR(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun strerrorR(arg1: CInt, arg2: MutPtr, arg3: SizeT): CInt =
-    libcSolidStrerrorR(arg1, arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidStrerrorR(arg1.toInt(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong()).toCInt()
 
 public actual fun strxfrm(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT): SizeT =
-    libcSolidStrxfrm(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidStrxfrm(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong()).toUsize()
 
 public actual fun memccpy(arg1: MutPtr, arg2: ConstPtr, arg3: CInt, arg4: SizeT): MutPtr =
-    MutPtr(libcSolidMemccpy(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4)?.toLong() ?: 0L)
+    MutPtr(libcSolidMemccpy(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toInt(), arg4.toULong())?.toLong() ?: 0L)
 
 public actual fun strdup(arg1: ConstPtr): MutPtr =
     MutPtr(libcSolidStrdup(arg1.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
@@ -1058,99 +1065,99 @@ public actual fun stpcpy(arg1: MutPtr, arg2: ConstPtr): MutPtr =
     MutPtr(libcSolidStpcpy(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun stpncpy(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT): MutPtr =
-    MutPtr(libcSolidStpncpy(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)?.toLong() ?: 0L)
+    MutPtr(libcSolidStpncpy(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong())?.toLong() ?: 0L)
 
 public actual fun strnlen(arg1: ConstPtr, arg2: SizeT): SizeT =
-    libcSolidStrnlen(arg1.rawAddress.toCPointer<ByteVar>(), arg2)
+    libcSolidStrnlen(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toULong()).toUsize()
 
 public actual fun memmem(arg1: ConstPtr, arg2: SizeT, arg3: ConstPtr, arg4: SizeT): MutPtr =
-    MutPtr(libcSolidMemmem(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3.rawAddress.toCPointer<ByteVar>(), arg4)?.toLong() ?: 0L)
+    MutPtr(libcSolidMemmem(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toULong(), arg3.rawAddress.toCPointer<ByteVar>(), arg4.toULong())?.toLong() ?: 0L)
 
 public actual fun strcasestr(arg1: ConstPtr, arg2: ConstPtr): MutPtr =
     MutPtr(libcSolidStrcasestr(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun strlcat(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT): SizeT =
-    libcSolidStrlcat(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidStrlcat(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong()).toUsize()
 
 public actual fun strlcpy(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT): SizeT =
-    libcSolidStrlcpy(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidStrlcpy(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong()).toUsize()
 
 public actual fun strsep(arg1: MutPtr, arg2: ConstPtr): MutPtr =
     MutPtr(libcSolidStrsep(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun stresep(arg1: MutPtr, arg2: ConstPtr, arg3: CInt): MutPtr =
-    MutPtr(libcSolidStresep(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)?.toLong() ?: 0L)
+    MutPtr(libcSolidStresep(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toInt())?.toLong() ?: 0L)
 
 public actual fun strndup(arg1: ConstPtr, arg2: SizeT): MutPtr =
-    MutPtr(libcSolidStrndup(arg1.rawAddress.toCPointer<ByteVar>(), arg2)?.toLong() ?: 0L)
+    MutPtr(libcSolidStrndup(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toULong())?.toLong() ?: 0L)
 
 public actual fun memrchr(arg1: ConstPtr, arg2: CInt, arg3: SizeT): MutPtr =
-    MutPtr(libcSolidMemrchr(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3)?.toLong() ?: 0L)
+    MutPtr(libcSolidMemrchr(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toInt(), arg3.toULong())?.toLong() ?: 0L)
 
 public actual fun explicitMemset(arg1: MutPtr, arg2: CInt, arg3: SizeT): MutPtr =
-    MutPtr(libcSolidExplicitMemset(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3)?.toLong() ?: 0L)
+    MutPtr(libcSolidExplicitMemset(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toInt(), arg3.toULong())?.toLong() ?: 0L)
 
 public actual fun consttimeMemequal(arg1: ConstPtr, arg2: ConstPtr, arg3: SizeT): CInt =
-    libcSolidConsttimeMemequal(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidConsttimeMemequal(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong()).toCInt()
 
 public actual fun strcollL(arg1: ConstPtr, arg2: ConstPtr, arg3: LocaleT): CInt =
-    libcSolidStrcollL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidStrcollL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong()).toCInt()
 
 public actual fun strxfrmL(arg1: MutPtr, arg2: ConstPtr, arg3: SizeT, arg4: LocaleT): SizeT =
-    libcSolidStrxfrmL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3, arg4)
+    libcSolidStrxfrmL(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong(), arg4.toULong()).toUsize()
 
 public actual fun strerrorL(arg1: CInt, arg2: LocaleT): MutPtr =
-    MutPtr(libcSolidStrerrorL(arg1, arg2)?.toLong() ?: 0L)
+    MutPtr(libcSolidStrerrorL(arg1.toInt(), arg2.toULong())?.toLong() ?: 0L)
 
 public actual fun bcmp(arg1: ConstPtr, arg2: ConstPtr, arg3: SizeT): CInt =
-    libcSolidBcmp(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidBcmp(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong()).toCInt()
 
 public actual fun bcopy(arg1: ConstPtr, arg2: MutPtr, arg3: SizeT) {
-    libcSolidBcopy(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidBcopy(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong())
 }
 
 public actual fun bzero(arg1: MutPtr, arg2: SizeT) {
-    libcSolidBzero(arg1.rawAddress.toCPointer<ByteVar>(), arg2)
+    libcSolidBzero(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toULong())
 }
 
 public actual fun ffs(arg1: CInt): CInt =
-    libcSolidFfs(arg1)
+    libcSolidFfs(arg1.toInt()).toCInt()
 
 public actual fun popcount(arg1: CUint): CUint =
-    libcSolidPopcount(arg1)
+    libcSolidPopcount(arg1.toUInt()).toCUint()
 
 public actual fun popcountl(arg1: CUlong): CUint =
-    libcSolidPopcountl(arg1)
+    libcSolidPopcountl(arg1.toULong()).toCUint()
 
 public actual fun popcountll(arg1: CUlonglong): CUint =
-    libcSolidPopcountll(arg1)
+    libcSolidPopcountll(arg1.toULong()).toCUint()
 
 public actual fun popcount32(arg1: kotlin.UInt): CUint =
-    libcSolidPopcount32(arg1)
+    libcSolidPopcount32(arg1).toCUint()
 
 public actual fun popcount64(arg1: kotlin.ULong): CUint =
-    libcSolidPopcount64(arg1)
+    libcSolidPopcount64(arg1).toCUint()
 
 public actual fun rindex(arg1: ConstPtr, arg2: CInt): MutPtr =
-    MutPtr(libcSolidRindex(arg1.rawAddress.toCPointer<ByteVar>(), arg2)?.toLong() ?: 0L)
+    MutPtr(libcSolidRindex(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toInt())?.toLong() ?: 0L)
 
 public actual fun strcasecmp(arg1: ConstPtr, arg2: ConstPtr): CInt =
-    libcSolidStrcasecmp(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())
+    libcSolidStrcasecmp(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun strncasecmp(arg1: ConstPtr, arg2: ConstPtr, arg3: SizeT): CInt =
-    libcSolidStrncasecmp(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidStrncasecmp(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong()).toCInt()
 
 public actual fun signal(arg1: CInt, arg2: SighandlerT): SighandlerT =
-    libcSolidSignal(arg1, arg2)
+    libcSolidSignal(arg1.toInt(), arg2.toULong()).toUsize()
 
 public actual fun raise(arg1: CInt): CInt =
-    libcSolidRaise(arg1)
+    libcSolidRaise(arg1.toInt()).toCInt()
 
 public actual fun asctime(arg1: ConstPtr): MutPtr =
     MutPtr(libcSolidAsctime(arg1.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun clock(): ClockT =
-    libcSolidClock()
+    libcSolidClock().toCUint()
 
 public actual fun ctime(arg1: ConstPtr): MutPtr =
     MutPtr(libcSolidCtime(arg1.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
@@ -1171,10 +1178,10 @@ public actual fun mktime(arg1: MutPtr): TimeT =
     libcSolidMktime(arg1.rawAddress.toCPointer<ByteVar>())
 
 public actual fun strftime(arg1: MutPtr, arg2: SizeT, arg3: ConstPtr, arg4: ConstPtr): SizeT =
-    libcSolidStrftime(arg1.rawAddress.toCPointer<ByteVar>(), arg2, arg3.rawAddress.toCPointer<ByteVar>(), arg4.rawAddress.toCPointer<ByteVar>())
+    libcSolidStrftime(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toULong(), arg3.rawAddress.toCPointer<ByteVar>(), arg4.rawAddress.toCPointer<ByteVar>()).toUsize()
 
 public actual fun utime(arg1: ConstPtr, arg2: MutPtr): CInt =
-    libcSolidUtime(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())
+    libcSolidUtime(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun asctimeR(arg1: ConstPtr, arg2: MutPtr): MutPtr =
     MutPtr(libcSolidAsctimeR(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
@@ -1189,107 +1196,107 @@ public actual fun localtimeR(arg1: ConstPtr, arg2: MutPtr): MutPtr =
     MutPtr(libcSolidLocaltimeR(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun stat(arg1: ConstPtr, arg2: MutPtr): CInt =
-    libcSolidStat(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())
+    libcSolidStat(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun lstat(arg1: ConstPtr, arg2: MutPtr): CInt =
-    libcSolidLstat(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>())
+    libcSolidLstat(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fstat(arg1: CInt, arg2: MutPtr): CInt =
-    libcSolidFstat(arg1, arg2.rawAddress.toCPointer<ByteVar>())
+    libcSolidFstat(arg1.toInt(), arg2.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun chmod(arg1: ConstPtr, arg2: ModeT): CInt =
-    libcSolidChmod(arg1.rawAddress.toCPointer<ByteVar>(), arg2)
+    libcSolidChmod(arg1.rawAddress.toCPointer<ByteVar>(), arg2).toCInt()
 
 public actual fun mkdir(arg1: ConstPtr, arg2: ModeT): CInt =
-    libcSolidMkdir(arg1.rawAddress.toCPointer<ByteVar>(), arg2)
+    libcSolidMkdir(arg1.rawAddress.toCPointer<ByteVar>(), arg2).toCInt()
 
 public actual fun open(arg1: ConstPtr, arg2: CInt, vararg variadicArgs: Long): CInt =
-    libcSolidOpen(arg1.rawAddress.toCPointer<ByteVar>(), arg2, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcSolidOpen(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun creat(arg1: ConstPtr, arg2: CInt): CInt =
-    libcSolidCreat(arg1.rawAddress.toCPointer<ByteVar>(), arg2)
+    libcSolidCreat(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toInt()).toCInt()
 
 public actual fun close(arg1: CInt): CInt =
-    libcSolidClose(arg1)
+    libcSolidClose(arg1.toInt()).toCInt()
 
 public actual fun read(arg1: CInt, arg2: MutPtr, arg3: CInt): CInt =
-    libcSolidRead(arg1, arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidRead(arg1.toInt(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toInt()).toCInt()
 
 public actual fun write(arg1: CInt, arg2: ConstPtr, arg3: CInt): CInt =
-    libcSolidWrite(arg1, arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidWrite(arg1.toInt(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toInt()).toCInt()
 
 public actual fun unlink(arg1: ConstPtr): CInt =
-    libcSolidUnlink(arg1.rawAddress.toCPointer<ByteVar>())
+    libcSolidUnlink(arg1.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun tell(arg1: CInt): CLong =
-    libcSolidTell(arg1)
+    libcSolidTell(arg1.toInt()).toCLong()
 
 public actual fun dup(arg1: CInt): CInt =
-    libcSolidDup(arg1)
+    libcSolidDup(arg1.toInt()).toCInt()
 
 public actual fun dup2(arg1: CInt, arg2: CInt): CInt =
-    libcSolidDup2(arg1, arg2)
+    libcSolidDup2(arg1.toInt(), arg2.toInt()).toCInt()
 
 public actual fun access(arg1: ConstPtr, arg2: CInt): CInt =
-    libcSolidAccess(arg1.rawAddress.toCPointer<ByteVar>(), arg2)
+    libcSolidAccess(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toInt()).toCInt()
 
 public actual fun rmdir(arg1: ConstPtr): CInt =
-    libcSolidRmdir(arg1.rawAddress.toCPointer<ByteVar>())
+    libcSolidRmdir(arg1.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun chdir(arg1: ConstPtr): CInt =
-    libcSolidChdir(arg1.rawAddress.toCPointer<ByteVar>())
+    libcSolidChdir(arg1.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getwd(arg1: MutPtr): MutPtr =
     MutPtr(libcSolidGetwd(arg1.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun getcwd(arg1: MutPtr, arg2: SizeT): MutPtr =
-    MutPtr(libcSolidGetcwd(arg1.rawAddress.toCPointer<ByteVar>(), arg2)?.toLong() ?: 0L)
+    MutPtr(libcSolidGetcwd(arg1.rawAddress.toCPointer<ByteVar>(), arg2.toULong())?.toLong() ?: 0L)
 
 public actual fun getopt(arg1: CInt, arg2: MutPtr, arg3: ConstPtr): CInt =
-    libcSolidGetopt(arg1, arg2.rawAddress.toCPointer<ByteVar>(), arg3.rawAddress.toCPointer<ByteVar>())
+    libcSolidGetopt(arg1.toInt(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getsubopt(arg1: MutPtr, arg2: ConstPtr, arg3: MutPtr): CInt =
-    libcSolidGetsubopt(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.rawAddress.toCPointer<ByteVar>())
+    libcSolidGetsubopt(arg1.rawAddress.toCPointer<ByteVar>(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun fcntl(arg1: CInt, arg2: CInt, vararg variadicArgs: Long): CInt =
-    libcSolidFcntl(arg1, arg2, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    libcSolidFcntl(arg1.toInt(), arg2.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun getpid(): PidT =
     libcSolidGetpid()
 
 public actual fun sleep(arg1: CUint): CUint =
-    libcSolidSleep(arg1)
+    libcSolidSleep(arg1.toUInt()).toCUint()
 
 public actual fun usleep(arg1: UsecondsT): CInt =
-    libcSolidUsleep(arg1)
+    libcSolidUsleep(arg1.toUInt()).toCInt()
 
 public actual fun localeconv(): MutPtr =
     MutPtr(libcSolidLocaleconv()?.toLong() ?: 0L)
 
 public actual fun setlocale(arg1: CInt, arg2: ConstPtr): MutPtr =
-    MutPtr(libcSolidSetlocale(arg1, arg2.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
+    MutPtr(libcSolidSetlocale(arg1.toInt(), arg2.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun duplocale(arg1: LocaleT): LocaleT =
-    libcSolidDuplocale(arg1)
+    libcSolidDuplocale(arg1.toULong()).toUsize()
 
 public actual fun freelocale(arg1: LocaleT) {
-    libcSolidFreelocale(arg1)
+    libcSolidFreelocale(arg1.toULong())
 }
 
 public actual fun localeconvL(arg1: LocaleT): MutPtr =
-    MutPtr(libcSolidLocaleconvL(arg1)?.toLong() ?: 0L)
+    MutPtr(libcSolidLocaleconvL(arg1.toULong())?.toLong() ?: 0L)
 
 public actual fun newlocale(arg1: CInt, arg2: ConstPtr, arg3: LocaleT): LocaleT =
-    libcSolidNewlocale(arg1, arg2.rawAddress.toCPointer<ByteVar>(), arg3)
+    libcSolidNewlocale(arg1.toInt(), arg2.rawAddress.toCPointer<ByteVar>(), arg3.toULong()).toUsize()
 
 public actual fun nlLanginfo(item: NlItem): MutPtr =
-    MutPtr(libcSolidNlLanginfo(item)?.toLong() ?: 0L)
+    MutPtr(libcSolidNlLanginfo(item.toLong())?.toLong() ?: 0L)
 
 public actual fun nlLanginfoL(item: NlItem, locale: LocaleT): MutPtr =
-    MutPtr(libcSolidNlLanginfoL(item, locale)?.toLong() ?: 0L)
+    MutPtr(libcSolidNlLanginfoL(item.toLong(), locale.toULong())?.toLong() ?: 0L)
 
 public actual fun memalign(align: SizeT, size: SizeT): MutPtr =
-    MutPtr(libcSolidMemalign(align, size)?.toLong() ?: 0L)
+    MutPtr(libcSolidMemalign(align.toULong(), size.toULong())?.toLong() ?: 0L)
 
 public actual fun lseek(arg1: CInt, arg2: OffT, arg3: CInt): OffT =
-    libcSolidLseek(arg1, arg2, arg3)
+    libcSolidLseek(arg1.toInt(), arg2, arg3.toInt())

@@ -8,10 +8,14 @@ import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUshort
 import io.github.kotlinmania.libc.unix.PidT
 import io.github.kotlinmania.libc.unix.UidT
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.TransparentTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.TypeLayout
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
 public typealias FflagsT = kotlin.UInt
 
@@ -19,7 +23,7 @@ public typealias VmProtT = UChar
 
 public typealias KvaddrT = kotlin.ULong
 
-public typealias SegszT = Long
+public typealias SegszT = Isize
 
 public typealias FixptT = kotlin.UInt
 
@@ -109,6 +113,18 @@ public sealed class DevstatSupportFlags(
 
     public fun toULong(): kotlin.ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
+    final override fun toString(): String =
+        when (this) {
+            DevstatAllSupported -> "DEVSTAT_ALL_SUPPORTED"
+            DevstatNoBlocksize -> "DEVSTAT_NO_BLOCKSIZE"
+            DevstatNoOrderedTags -> "DEVSTAT_NO_ORDERED_TAGS"
+            DevstatBsUnavailable -> "DEVSTAT_BS_UNAVAILABLE"
+        }
+
     public open fun clone(): DevstatSupportFlags = this
 
     public companion object {
@@ -149,6 +165,18 @@ public sealed class DevstatTransFlags(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): kotlin.ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
+    final override fun toString(): String =
+        when (this) {
+            DevstatNoData -> "DEVSTAT_NO_DATA"
+            DevstatRead -> "DEVSTAT_READ"
+            DevstatWrite -> "DEVSTAT_WRITE"
+            DevstatFree -> "DEVSTAT_FREE"
+        }
 
     public open fun clone(): DevstatTransFlags = this
 
@@ -191,6 +219,18 @@ public sealed class DevstatTagType(
 
     public fun toULong(): kotlin.ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
+    final override fun toString(): String =
+        when (this) {
+            DevstatTagSimple -> "DEVSTAT_TAG_SIMPLE"
+            DevstatTagHead -> "DEVSTAT_TAG_HEAD"
+            DevstatTagOrdered -> "DEVSTAT_TAG_ORDERED"
+            DevstatTagNone -> "DEVSTAT_TAG_NONE"
+        }
+
     public open fun clone(): DevstatTagType = this
 
     public companion object {
@@ -231,6 +271,18 @@ public sealed class DevstatMatchFlags(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): kotlin.ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
+    final override fun toString(): String =
+        when (this) {
+            DevstatMatchNone -> "DEVSTAT_MATCH_NONE"
+            DevstatMatchType -> "DEVSTAT_MATCH_TYPE"
+            DevstatMatchIf -> "DEVSTAT_MATCH_IF"
+            DevstatMatchPass -> "DEVSTAT_MATCH_PASS"
+        }
 
     public open fun clone(): DevstatMatchFlags = this
 
@@ -278,6 +330,24 @@ public sealed class DevstatPriority(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): kotlin.ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
+    final override fun toString(): String =
+        when (this) {
+            DevstatPriorityMin -> "DEVSTAT_PRIORITY_MIN"
+            DevstatPriorityOther -> "DEVSTAT_PRIORITY_OTHER"
+            DevstatPriorityPass -> "DEVSTAT_PRIORITY_PASS"
+            DevstatPriorityFd -> "DEVSTAT_PRIORITY_FD"
+            DevstatPriorityWfd -> "DEVSTAT_PRIORITY_WFD"
+            DevstatPriorityTape -> "DEVSTAT_PRIORITY_TAPE"
+            DevstatPriorityCd -> "DEVSTAT_PRIORITY_CD"
+            DevstatPriorityDisk -> "DEVSTAT_PRIORITY_DISK"
+            DevstatPriorityArray -> "DEVSTAT_PRIORITY_ARRAY"
+            DevstatPriorityMax -> "DEVSTAT_PRIORITY_MAX"
+        }
 
     public open fun clone(): DevstatPriority = this
 
@@ -342,6 +412,35 @@ public sealed class DevstatTypeFlags(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): kotlin.ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
+    final override fun toString(): String =
+        when (this) {
+            DevstatTypeDirect -> "DEVSTAT_TYPE_DIRECT"
+            DevstatTypeSequential -> "DEVSTAT_TYPE_SEQUENTIAL"
+            DevstatTypePrinter -> "DEVSTAT_TYPE_PRINTER"
+            DevstatTypeProcessor -> "DEVSTAT_TYPE_PROCESSOR"
+            DevstatTypeWorm -> "DEVSTAT_TYPE_WORM"
+            DevstatTypeCdrom -> "DEVSTAT_TYPE_CDROM"
+            DevstatTypeScanner -> "DEVSTAT_TYPE_SCANNER"
+            DevstatTypeOptical -> "DEVSTAT_TYPE_OPTICAL"
+            DevstatTypeChanger -> "DEVSTAT_TYPE_CHANGER"
+            DevstatTypeComm -> "DEVSTAT_TYPE_COMM"
+            DevstatTypeAsc0 -> "DEVSTAT_TYPE_ASC0"
+            DevstatTypeAsc1 -> "DEVSTAT_TYPE_ASC1"
+            DevstatTypeStorarray -> "DEVSTAT_TYPE_STORARRAY"
+            DevstatTypeEnclosure -> "DEVSTAT_TYPE_ENCLOSURE"
+            DevstatTypeFloppy -> "DEVSTAT_TYPE_FLOPPY"
+            DevstatTypeMask -> "DEVSTAT_TYPE_MASK"
+            DevstatTypeIfScsi -> "DEVSTAT_TYPE_IF_SCSI"
+            DevstatTypeIfIde -> "DEVSTAT_TYPE_IF_IDE"
+            DevstatTypeIfOther -> "DEVSTAT_TYPE_IF_OTHER"
+            DevstatTypeIfMask -> "DEVSTAT_TYPE_IF_MASK"
+            DevstatTypePass -> "DEVSTAT_TYPE_PASS"
+        }
 
     public open fun clone(): DevstatTypeFlags = this
 
@@ -443,6 +542,60 @@ public sealed class DevstatMetric(
 
     public fun toULong(): kotlin.ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
+    final override fun toString(): String =
+        when (this) {
+            DsmNone -> "DSM_NONE"
+            DsmTotalBytes -> "DSM_TOTAL_BYTES"
+            DsmTotalBytesRead -> "DSM_TOTAL_BYTES_READ"
+            DsmTotalBytesWrite -> "DSM_TOTAL_BYTES_WRITE"
+            DsmTotalTransfers -> "DSM_TOTAL_TRANSFERS"
+            DsmTotalTransfersRead -> "DSM_TOTAL_TRANSFERS_READ"
+            DsmTotalTransfersWrite -> "DSM_TOTAL_TRANSFERS_WRITE"
+            DsmTotalTransfersOther -> "DSM_TOTAL_TRANSFERS_OTHER"
+            DsmTotalBlocks -> "DSM_TOTAL_BLOCKS"
+            DsmTotalBlocksRead -> "DSM_TOTAL_BLOCKS_READ"
+            DsmTotalBlocksWrite -> "DSM_TOTAL_BLOCKS_WRITE"
+            DsmKbPerTransfer -> "DSM_KB_PER_TRANSFER"
+            DsmKbPerTransferRead -> "DSM_KB_PER_TRANSFER_READ"
+            DsmKbPerTransferWrite -> "DSM_KB_PER_TRANSFER_WRITE"
+            DsmTransfersPerSecond -> "DSM_TRANSFERS_PER_SECOND"
+            DsmTransfersPerSecondRead -> "DSM_TRANSFERS_PER_SECOND_READ"
+            DsmTransfersPerSecondWrite -> "DSM_TRANSFERS_PER_SECOND_WRITE"
+            DsmTransfersPerSecondOther -> "DSM_TRANSFERS_PER_SECOND_OTHER"
+            DsmMbPerSecond -> "DSM_MB_PER_SECOND"
+            DsmMbPerSecondRead -> "DSM_MB_PER_SECOND_READ"
+            DsmMbPerSecondWrite -> "DSM_MB_PER_SECOND_WRITE"
+            DsmBlocksPerSecond -> "DSM_BLOCKS_PER_SECOND"
+            DsmBlocksPerSecondRead -> "DSM_BLOCKS_PER_SECOND_READ"
+            DsmBlocksPerSecondWrite -> "DSM_BLOCKS_PER_SECOND_WRITE"
+            DsmMsPerTransaction -> "DSM_MS_PER_TRANSACTION"
+            DsmMsPerTransactionRead -> "DSM_MS_PER_TRANSACTION_READ"
+            DsmMsPerTransactionWrite -> "DSM_MS_PER_TRANSACTION_WRITE"
+            DsmSkip -> "DSM_SKIP"
+            DsmTotalBytesFree -> "DSM_TOTAL_BYTES_FREE"
+            DsmTotalTransfersFree -> "DSM_TOTAL_TRANSFERS_FREE"
+            DsmTotalBlocksFree -> "DSM_TOTAL_BLOCKS_FREE"
+            DsmKbPerTransferFree -> "DSM_KB_PER_TRANSFER_FREE"
+            DsmMbPerSecondFree -> "DSM_MB_PER_SECOND_FREE"
+            DsmTransfersPerSecondFree -> "DSM_TRANSFERS_PER_SECOND_FREE"
+            DsmBlocksPerSecondFree -> "DSM_BLOCKS_PER_SECOND_FREE"
+            DsmMsPerTransactionOther -> "DSM_MS_PER_TRANSACTION_OTHER"
+            DsmMsPerTransactionFree -> "DSM_MS_PER_TRANSACTION_FREE"
+            DsmBusyPct -> "DSM_BUSY_PCT"
+            DsmQueueLength -> "DSM_QUEUE_LENGTH"
+            DsmTotalDuration -> "DSM_TOTAL_DURATION"
+            DsmTotalDurationRead -> "DSM_TOTAL_DURATION_READ"
+            DsmTotalDurationWrite -> "DSM_TOTAL_DURATION_WRITE"
+            DsmTotalDurationFree -> "DSM_TOTAL_DURATION_FREE"
+            DsmTotalDurationOther -> "DSM_TOTAL_DURATION_OTHER"
+            DsmTotalBusyTime -> "DSM_TOTAL_BUSY_TIME"
+            DsmMax -> "DSM_MAX"
+        }
+
     public open fun clone(): DevstatMetric = this
 
     public companion object {
@@ -526,6 +679,18 @@ public sealed class DevstatSelectMode(
 
     public fun toULong(): kotlin.ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
+    final override fun toString(): String =
+        when (this) {
+            DsSelectAdd -> "DS_SELECT_ADD"
+            DsSelectOnly -> "DS_SELECT_ONLY"
+            DsSelectRemove -> "DS_SELECT_REMOVE"
+            DsSelectAddonly -> "DS_SELECT_ADDONLY"
+        }
+
     public open fun clone(): DevstatSelectMode = this
 
     public companion object {
@@ -568,6 +733,20 @@ public sealed class Dot3Vendors(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): kotlin.ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
+    final override fun toString(): String =
+        when (this) {
+            Dot3VendorAmd -> "dot3VendorAMD"
+            Dot3VendorIntel -> "dot3VendorIntel"
+            Dot3VendorNational -> "dot3VendorNational"
+            Dot3VendorFujitsu -> "dot3VendorFujitsu"
+            Dot3VendorDigital -> "dot3VendorDigital"
+            Dot3VendorWesternDigital -> "dot3VendorWesternDigital"
+        }
 
     public open fun clone(): Dot3Vendors = this
 

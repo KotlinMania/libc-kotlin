@@ -2,6 +2,7 @@
 package io.github.kotlinmania.libc.new.nto.net.bpf
 
 import io.github.kotlinmania.libc.unix.nto.BpfInsn
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUchar
 
 public val BPF_LD: UShort = 0x00u.toUShort()
 
@@ -93,6 +94,6 @@ public fun bpfRval(code: UInt): UInt = code and 0x18u
 
 public fun bpfMiscop(code: UInt): UInt = code and 0xf8u
 
-public fun bpfStmt(code: UShort, k: UInt): BpfInsn = BpfInsn(code = code, jt = 0u.toUByte(), jf = 0u.toUByte(), k = k)
+public fun bpfStmt(code: UShort, k: UInt): BpfInsn = BpfInsn(code = code, jt = 0u.toCUchar(), jf = 0u.toCUchar(), k = k)
 
-public fun bpfJump(code: UShort, k: UInt, jt: UByte, jf: UByte): BpfInsn = BpfInsn(code = code, jt = jt, jf = jf, k = k)
+public fun bpfJump(code: UShort, k: UInt, jt: UByte, jf: UByte): BpfInsn = BpfInsn(code = code, jt = jt.toCUchar(), jf = jf.toCUchar(), k = k)

@@ -4,12 +4,13 @@ package io.github.kotlinmania.libc.unix.bsd.netbsdlike.openbsd.riscv64
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CLong
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.mem.FieldSpec
-import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.ReprKind
 import io.github.kotlinmania.rustlang.core.mem.StructLayout
 import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
+import io.github.kotlinmania.rustlang.core.mem.fixedListTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
 
 public typealias UcontextT = Sigcontext
@@ -21,17 +22,17 @@ public open class Sigcontext(
     public var scSp: CLong,
     public var scGp: CLong,
     public var scTp: CLong,
-    public var scT: LongArray,
-    public var scS: LongArray,
-    public var scA: LongArray,
+    public var scT: MutableList<CLong>,
+    public var scS: MutableList<CLong>,
+    public var scA: MutableList<CLong>,
     public var scSepc: CLong,
-    public var scF: LongArray,
+    public var scF: MutableList<CLong>,
     public var scFcsr: CLong,
     public var scCookie: CLong,
 ) {
-    public open fun clone(): Sigcontext = Sigcontext(scUnused, scMask, scRa, scSp, scGp, scTp, scT, scS, scA, scSepc, scF, scFcsr, scCookie)
+    public open fun clone(): Sigcontext = Sigcontext(scUnused, scMask, scRa, scSp, scGp, scTp, scT.toMutableList(), scS.toMutableList(), scA.toMutableList(), scSepc, scF.toMutableList(), scFcsr, scCookie)
 
-    override fun toString(): String = "Sigcontext(scUnused=$scUnused, scMask=$scMask, scRa=$scRa, scSp=$scSp, scGp=$scGp, scTp=$scTp, scT=$scT, scS=$scS, scA=$scA, scSepc=$scSepc, scF=$scF, scFcsr=$scFcsr, scCookie=$scCookie)"
+    override fun toString(): String = "sigcontext { __sc_unused: $scUnused, sc_mask: $scMask, sc_ra: $scRa, sc_sp: $scSp, sc_gp: $scGp, sc_tp: $scTp, sc_t: $scT, sc_s: $scS, sc_a: $scA, sc_sepc: $scSepc, sc_f: $scF, sc_fcsr: $scFcsr, sc_cookie: $scCookie }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Sigcontext> =
@@ -42,51 +43,51 @@ public open class Sigcontext(
                         listOf(
                             FieldSpec("scUnused", 4L, 4L),
                             FieldSpec("scMask", 4L, 4L),
-                            FieldSpec("scRa", 8L, 8L),
-                            FieldSpec("scSp", 8L, 8L),
-                            FieldSpec("scGp", 8L, 8L),
-                            FieldSpec("scTp", 8L, 8L),
-                            FieldSpec("scT", 56L, 8L),
-                            FieldSpec("scS", 96L, 8L),
-                            FieldSpec("scA", 64L, 8L),
-                            FieldSpec("scSepc", 8L, 8L),
-                            FieldSpec("scF", 256L, 8L),
-                            FieldSpec("scFcsr", 8L, 8L),
-                            FieldSpec("scCookie", 8L, 8L),
+                            FieldSpec("scRa", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("scSp", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("scGp", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("scTp", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("scT", ((7).toLong() * (PrimitiveLayouts.C_LONG).strideBytes), PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("scS", ((12).toLong() * (PrimitiveLayouts.C_LONG).strideBytes), PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("scA", ((8).toLong() * (PrimitiveLayouts.C_LONG).strideBytes), PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("scSepc", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("scF", ((32).toLong() * (PrimitiveLayouts.C_LONG).strideBytes), PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("scFcsr", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
+                            FieldSpec("scCookie", PrimitiveLayouts.C_LONG.sizeBytes, PrimitiveLayouts.C_LONG.alignBytes),
                         ),
                     repr = ReprKind.C,
                 ),
                 { addr ->
                     Sigcontext(
-                        (PrimitiveLayouts.I32).readNative(addr),
-                        (PrimitiveLayouts.I32).readNative(addr + 4L),
-                        (PrimitiveLayouts.I64).readNative(addr + 8L),
-                        (PrimitiveLayouts.I64).readNative(addr + 16L),
-                        (PrimitiveLayouts.I64).readNative(addr + 24L),
-                        (PrimitiveLayouts.I64).readNative(addr + 32L),
-                        (PrimitiveArrayLayouts.longArray(7)).readNative(addr + 40L),
-                        (PrimitiveArrayLayouts.longArray(12)).readNative(addr + 96L),
-                        (PrimitiveArrayLayouts.longArray(8)).readNative(addr + 192L),
-                        (PrimitiveLayouts.I64).readNative(addr + 256L),
-                        (PrimitiveArrayLayouts.longArray(32)).readNative(addr + 264L),
-                        (PrimitiveLayouts.I64).readNative(addr + 520L),
-                        (PrimitiveLayouts.I64).readNative(addr + 528L),
+                        (PrimitiveLayouts.C_INT).readNative(addr),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 4L),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("scRa")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("scSp")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("scGp")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("scTp")),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_LONG, 7)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("scT")).toMutableList(),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_LONG, 12)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("scS")).toMutableList(),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_LONG, 8)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("scA")).toMutableList(),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("scSepc")),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_LONG, 32)).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("scF")).toMutableList(),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("scFcsr")),
+                        (PrimitiveLayouts.C_LONG).readNative(addr + TYPE_LAYOUT.structLayout.offsetOf("scCookie")),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.I32).writeNative(addr, value.scUnused)
-                    (PrimitiveLayouts.I32).writeNative(addr + 4L, value.scMask)
-                    (PrimitiveLayouts.I64).writeNative(addr + 8L, value.scRa)
-                    (PrimitiveLayouts.I64).writeNative(addr + 16L, value.scSp)
-                    (PrimitiveLayouts.I64).writeNative(addr + 24L, value.scGp)
-                    (PrimitiveLayouts.I64).writeNative(addr + 32L, value.scTp)
-                    (PrimitiveArrayLayouts.longArray(7)).writeNative(addr + 40L, value.scT)
-                    (PrimitiveArrayLayouts.longArray(12)).writeNative(addr + 96L, value.scS)
-                    (PrimitiveArrayLayouts.longArray(8)).writeNative(addr + 192L, value.scA)
-                    (PrimitiveLayouts.I64).writeNative(addr + 256L, value.scSepc)
-                    (PrimitiveArrayLayouts.longArray(32)).writeNative(addr + 264L, value.scF)
-                    (PrimitiveLayouts.I64).writeNative(addr + 520L, value.scFcsr)
-                    (PrimitiveLayouts.I64).writeNative(addr + 528L, value.scCookie)
+                    (PrimitiveLayouts.C_INT).writeNative(addr, value.scUnused)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 4L, value.scMask)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("scRa"), value.scRa)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("scSp"), value.scSp)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("scGp"), value.scGp)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("scTp"), value.scTp)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_LONG, 7)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("scT"), value.scT)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_LONG, 12)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("scS"), value.scS)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_LONG, 8)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("scA"), value.scA)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("scSepc"), value.scSepc)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_LONG, 32)).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("scF"), value.scF)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("scFcsr"), value.scFcsr)
+                    (PrimitiveLayouts.C_LONG).writeNative(addr + TYPE_LAYOUT.structLayout.offsetOf("scCookie"), value.scCookie)
                 },
             )
 
@@ -96,4 +97,4 @@ public open class Sigcontext(
 
 public val MAX_PAGE_SHIFT: UInt = 12u
 
-public val ALIGNBYTES: Int = sizeOf<CLong>(typeLayoutT = PrimitiveLayouts.I64) - 1
+public val ALIGNBYTES: Usize = sizeOf<CLong>(typeLayoutT = PrimitiveLayouts.C_LONG) - 1u

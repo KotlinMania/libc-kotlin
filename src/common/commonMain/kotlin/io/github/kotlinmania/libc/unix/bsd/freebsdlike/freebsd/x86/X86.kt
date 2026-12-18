@@ -6,13 +6,17 @@ import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CLong
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.unix.SizeT
+import io.github.kotlinmania.rustlang.core.Usize
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
 import io.github.kotlinmania.rustlang.core.mem.FieldSpec
-import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.ReprKind
 import io.github.kotlinmania.rustlang.core.mem.StructLayout
 import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
+import io.github.kotlinmania.rustlang.core.mem.fixedListTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
+import io.github.kotlinmania.rustlang.core.toUsize
 
 public typealias ClockT = CUlong
 
@@ -49,16 +53,16 @@ public open class McontextT(
     public var mcFpformat: CInt,
     public var mcOwnedfp: CInt,
     public var mcFlags: RegisterT,
-    public var mcFpstate: IntArray,
+    public var mcFpstate: MutableList<CInt>,
     public var mcFsbase: RegisterT,
     public var mcGsbase: RegisterT,
     public var mcXfpustate: RegisterT,
     public var mcXfpustateLen: RegisterT,
-    public var mcSpare2: IntArray,
+    public var mcSpare2: MutableList<CInt>,
 ) {
-    public open fun clone(): McontextT = McontextT(mcOnstack, mcGs, mcFs, mcEs, mcDs, mcEdi, mcEsi, mcEbp, mcIsp, mcEbx, mcEdx, mcEcx, mcEax, mcTrapno, mcErr, mcEip, mcCs, mcEflags, mcEsp, mcSs, mcLen, mcFpformat, mcOwnedfp, mcFlags, mcFpstate, mcFsbase, mcGsbase, mcXfpustate, mcXfpustateLen, mcSpare2)
+    public open fun clone(): McontextT = McontextT(mcOnstack, mcGs, mcFs, mcEs, mcDs, mcEdi, mcEsi, mcEbp, mcIsp, mcEbx, mcEdx, mcEcx, mcEax, mcTrapno, mcErr, mcEip, mcCs, mcEflags, mcEsp, mcSs, mcLen, mcFpformat, mcOwnedfp, mcFlags, mcFpstate.toMutableList(), mcFsbase, mcGsbase, mcXfpustate, mcXfpustateLen, mcSpare2.toMutableList())
 
-    override fun toString(): String = "McontextT(mcOnstack=$mcOnstack, mcGs=$mcGs, mcFs=$mcFs, mcEs=$mcEs, mcDs=$mcDs, mcEdi=$mcEdi, mcEsi=$mcEsi, mcEbp=$mcEbp, mcIsp=$mcIsp, mcEbx=$mcEbx, mcEdx=$mcEdx, mcEcx=$mcEcx, mcEax=$mcEax, mcTrapno=$mcTrapno, mcErr=$mcErr, mcEip=$mcEip, mcCs=$mcCs, mcEflags=$mcEflags, mcEsp=$mcEsp, mcSs=$mcSs, mcLen=$mcLen, mcFpformat=$mcFpformat, mcOwnedfp=$mcOwnedfp, mcFlags=$mcFlags, mcFpstate=$mcFpstate, mcFsbase=$mcFsbase, mcGsbase=$mcGsbase, mcXfpustate=$mcXfpustate, mcXfpustateLen=$mcXfpustateLen, mcSpare2=$mcSpare2)"
+    override fun toString(): String = "mcontext_t { mc_onstack: $mcOnstack, mc_gs: $mcGs, mc_fs: $mcFs, mc_es: $mcEs, mc_ds: $mcDs, mc_edi: $mcEdi, mc_esi: $mcEsi, mc_ebp: $mcEbp, mc_isp: $mcIsp, mc_ebx: $mcEbx, mc_edx: $mcEdx, mc_ecx: $mcEcx, mc_eax: $mcEax, mc_trapno: $mcTrapno, mc_err: $mcErr, mc_eip: $mcEip, mc_cs: $mcCs, mc_eflags: $mcEflags, mc_esp: $mcEsp, mc_ss: $mcSs, mc_len: $mcLen, mc_fpformat: $mcFpformat, mc_ownedfp: $mcOwnedfp, mc_flags: $mcFlags, mc_fpstate: $mcFpstate, mc_fsbase: $mcFsbase, mc_gsbase: $mcGsbase, mc_xfpustate: $mcXfpustate, mc_xfpustate_len: $mcXfpustateLen, mc_spare2: $mcSpare2 }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<McontextT> =
@@ -123,16 +127,16 @@ public open class McontextT(
                         (PrimitiveLayouts.I32).readNative(addr + 68L),
                         (PrimitiveLayouts.I32).readNative(addr + 72L),
                         (PrimitiveLayouts.I32).readNative(addr + 76L),
-                        (PrimitiveLayouts.I32).readNative(addr + 80L),
-                        (PrimitiveLayouts.I32).readNative(addr + 84L),
-                        (PrimitiveLayouts.I32).readNative(addr + 88L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 80L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 84L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 88L),
                         (PrimitiveLayouts.I32).readNative(addr + 92L),
-                        (PrimitiveArrayLayouts.intArray(128)).readNative(addr + 96L),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_INT, 128)).readNative(addr + 96L).toMutableList(),
                         (PrimitiveLayouts.I32).readNative(addr + 608L),
                         (PrimitiveLayouts.I32).readNative(addr + 612L),
                         (PrimitiveLayouts.I32).readNative(addr + 616L),
                         (PrimitiveLayouts.I32).readNative(addr + 620L),
-                        (PrimitiveArrayLayouts.intArray(4)).readNative(addr + 624L),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_INT, 4)).readNative(addr + 624L).toMutableList(),
                     )
                 },
                 { addr, value ->
@@ -156,16 +160,16 @@ public open class McontextT(
                     (PrimitiveLayouts.I32).writeNative(addr + 68L, value.mcEflags)
                     (PrimitiveLayouts.I32).writeNative(addr + 72L, value.mcEsp)
                     (PrimitiveLayouts.I32).writeNative(addr + 76L, value.mcSs)
-                    (PrimitiveLayouts.I32).writeNative(addr + 80L, value.mcLen)
-                    (PrimitiveLayouts.I32).writeNative(addr + 84L, value.mcFpformat)
-                    (PrimitiveLayouts.I32).writeNative(addr + 88L, value.mcOwnedfp)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 80L, value.mcLen)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 84L, value.mcFpformat)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 88L, value.mcOwnedfp)
                     (PrimitiveLayouts.I32).writeNative(addr + 92L, value.mcFlags)
-                    (PrimitiveArrayLayouts.intArray(128)).writeNative(addr + 96L, value.mcFpstate)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_INT, 128)).writeNative(addr + 96L, value.mcFpstate)
                     (PrimitiveLayouts.I32).writeNative(addr + 608L, value.mcFsbase)
                     (PrimitiveLayouts.I32).writeNative(addr + 612L, value.mcGsbase)
                     (PrimitiveLayouts.I32).writeNative(addr + 616L, value.mcXfpustate)
                     (PrimitiveLayouts.I32).writeNative(addr + 620L, value.mcXfpustateLen)
-                    (PrimitiveArrayLayouts.intArray(4)).writeNative(addr + 624L, value.mcSpare2)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_INT, 4)).writeNative(addr + 624L, value.mcSpare2)
                 },
             )
 
@@ -173,15 +177,15 @@ public open class McontextT(
     }
 }
 
-public val MINSIGSTKSZ: SizeT = 2048uL
+public val MINSIGSTKSZ: SizeT = 2048u.toUsize()
 
 // 512 * 4
-public val BIOCSRTIMEOUT: CUlong = 0x8008426duL
+public val BIOCSRTIMEOUT: CUlong = 0x8008426du.toCUlong()
 
-public val BIOCGRTIMEOUT: CUlong = 0x4008426euL
+public val BIOCGRTIMEOUT: CUlong = 0x4008426eu.toCUlong()
 
-public val KINFO_FILE_SIZE: CInt = 1392
+public val KINFO_FILE_SIZE: CInt = 1392.toCInt()
 
-public val TIOCTIMESTAMP: CUlong = 0x40087459uL
+public val TIOCTIMESTAMP: CUlong = 0x40087459u.toCUlong()
 
-public val ALIGNBYTES: Int = sizeOf<CLong>(typeLayoutT = PrimitiveLayouts.I64) - 1
+public val ALIGNBYTES: Usize = sizeOf<CLong>(typeLayoutT = PrimitiveLayouts.C_LONG) - 1u

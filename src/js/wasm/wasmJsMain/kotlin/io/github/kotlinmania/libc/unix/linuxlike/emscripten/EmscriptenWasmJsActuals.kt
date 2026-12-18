@@ -12,12 +12,14 @@ import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.linuxlike.IdT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
 import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
+import io.github.kotlinmania.rustlang.core.toIsize
 
-@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
+@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} try { var nested = req('@kotlinmania/libc-native-bindings/node-libc/index.js'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = nested; return nested; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
 private external fun loadUnixLinuxlikeEmscriptenNapiAddon(): JsAny?
 
 private val unixLinuxlikeEmscriptenNapiAddon: JsAny? = loadUnixLinuxlikeEmscriptenNapiAddon()
@@ -161,29 +163,29 @@ private external fun wasmLibcUnixLinuxlikeEmscriptenGetgrnamR(addon: JsAny?, p0:
 private external fun wasmLibcUnixLinuxlikeEmscriptenGetgrgidR(addon: JsAny?, p0: Int, p1: String, p2: String, p3: String, p4: String): Int
 
 public actual fun getrlimit(resource: CInt, rlim: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenGetrlimit(unixLinuxlikeEmscriptenNapiAddon, resource, rlim.rawAddress.toString())
+    wasmLibcUnixLinuxlikeEmscriptenGetrlimit(unixLinuxlikeEmscriptenNapiAddon, resource.toInt(), rlim.rawAddress.toString()).toCInt()
 
 public actual fun setrlimit(resource: CInt, rlim: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenSetrlimit(unixLinuxlikeEmscriptenNapiAddon, resource, rlim.rawAddress.toString())
+    wasmLibcUnixLinuxlikeEmscriptenSetrlimit(unixLinuxlikeEmscriptenNapiAddon, resource.toInt(), rlim.rawAddress.toString()).toCInt()
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenStrerrorR(unixLinuxlikeEmscriptenNapiAddon, errnum, buf.rawAddress.toString(), buflen.toLong().toString())
+    wasmLibcUnixLinuxlikeEmscriptenStrerrorR(unixLinuxlikeEmscriptenNapiAddon, errnum.toInt(), buf.rawAddress.toString(), buflen.toLong().toString()).toCInt()
 
 public actual fun abs(i: CInt): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenAbs(unixLinuxlikeEmscriptenNapiAddon, i)
+    wasmLibcUnixLinuxlikeEmscriptenAbs(unixLinuxlikeEmscriptenNapiAddon, i.toInt()).toCInt()
 
 public actual fun labs(i: CLong): CLong =
-    wasmLibcUnixLinuxlikeEmscriptenLabs(unixLinuxlikeEmscriptenNapiAddon, i.toString()).toLong()
+    wasmLibcUnixLinuxlikeEmscriptenLabs(unixLinuxlikeEmscriptenNapiAddon, i.toLong().toString()).toLong().toCLong()
 
 public actual fun rand(): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenRand(unixLinuxlikeEmscriptenNapiAddon)
+    wasmLibcUnixLinuxlikeEmscriptenRand(unixLinuxlikeEmscriptenNapiAddon).toCInt()
 
 public actual fun srand(seed: CUint) {
     wasmLibcUnixLinuxlikeEmscriptenSrand(unixLinuxlikeEmscriptenNapiAddon, seed.toInt())
 }
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenGettimeofday(unixLinuxlikeEmscriptenNapiAddon, tp.rawAddress.toString(), tz.rawAddress.toString())
+    wasmLibcUnixLinuxlikeEmscriptenGettimeofday(unixLinuxlikeEmscriptenNapiAddon, tp.rawAddress.toString(), tz.rawAddress.toString()).toCInt()
 
 public actual fun setpwent() {
     wasmLibcUnixLinuxlikeEmscriptenSetpwent(unixLinuxlikeEmscriptenNapiAddon)
@@ -197,100 +199,100 @@ public actual fun getpwent(): MutPtr =
     MutPtr(wasmLibcUnixLinuxlikeEmscriptenGetpwent(unixLinuxlikeEmscriptenNapiAddon).toLong())
 
 public actual fun shmOpen(name: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenShmOpen(unixLinuxlikeEmscriptenNapiAddon, name.rawAddress.toString(), oflag, mode.toInt())
+    wasmLibcUnixLinuxlikeEmscriptenShmOpen(unixLinuxlikeEmscriptenNapiAddon, name.rawAddress.toString(), oflag.toInt(), mode.toInt()).toCInt()
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenMprotect(unixLinuxlikeEmscriptenNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot)
+    wasmLibcUnixLinuxlikeEmscriptenMprotect(unixLinuxlikeEmscriptenNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot.toInt()).toCInt()
 
 public actual fun errnoLocation(): MutPtr =
     MutPtr(wasmLibcUnixLinuxlikeEmscriptenErrnoLocation(unixLinuxlikeEmscriptenNapiAddon).toLong())
 
 public actual fun posixFallocate(fd: CInt, offset: OffT, len: OffT): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenPosixFallocate(unixLinuxlikeEmscriptenNapiAddon, fd, offset.toString(), len.toString())
+    wasmLibcUnixLinuxlikeEmscriptenPosixFallocate(unixLinuxlikeEmscriptenNapiAddon, fd.toInt(), offset.toString(), len.toString()).toCInt()
 
 public actual fun pwritev(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    wasmLibcUnixLinuxlikeEmscriptenPwritev(unixLinuxlikeEmscriptenNapiAddon, fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong()
+    wasmLibcUnixLinuxlikeEmscriptenPwritev(unixLinuxlikeEmscriptenNapiAddon, fd.toInt(), iov.rawAddress.toString(), iovcnt.toInt(), offset.toString()).toLong().toIsize()
 
 public actual fun preadv(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    wasmLibcUnixLinuxlikeEmscriptenPreadv(unixLinuxlikeEmscriptenNapiAddon, fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong()
+    wasmLibcUnixLinuxlikeEmscriptenPreadv(unixLinuxlikeEmscriptenNapiAddon, fd.toInt(), iov.rawAddress.toString(), iovcnt.toInt(), offset.toString()).toLong().toIsize()
 
 public actual fun dup3(oldfd: CInt, newfd: CInt, flags: CInt): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenDup3(unixLinuxlikeEmscriptenNapiAddon, oldfd, newfd, flags)
+    wasmLibcUnixLinuxlikeEmscriptenDup3(unixLinuxlikeEmscriptenNapiAddon, oldfd.toInt(), newfd.toInt(), flags.toInt()).toCInt()
 
 public actual fun nlLanginfoL(item: NlItem, locale: LocaleT): MutPtr =
-    MutPtr(wasmLibcUnixLinuxlikeEmscriptenNlLanginfoL(unixLinuxlikeEmscriptenNapiAddon, item, locale.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcUnixLinuxlikeEmscriptenNlLanginfoL(unixLinuxlikeEmscriptenNapiAddon, item.toInt(), locale.rawAddress.toString()).toLong())
 
 public actual fun accept4(fd: CInt, addr: MutPtr, len: MutPtr, flg: CInt): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenAccept4(unixLinuxlikeEmscriptenNapiAddon, fd, addr.rawAddress.toString(), len.rawAddress.toString(), flg)
+    wasmLibcUnixLinuxlikeEmscriptenAccept4(unixLinuxlikeEmscriptenNapiAddon, fd.toInt(), addr.rawAddress.toString(), len.rawAddress.toString(), flg.toInt()).toCInt()
 
 public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostlen: SocklenT, serv: MutPtr, servlen: SocklenT, flags: CInt): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenGetnameinfo(unixLinuxlikeEmscriptenNapiAddon, sa.rawAddress.toString(), salen.toInt(), host.rawAddress.toString(), hostlen.toInt(), serv.rawAddress.toString(), servlen.toInt(), flags)
+    wasmLibcUnixLinuxlikeEmscriptenGetnameinfo(unixLinuxlikeEmscriptenNapiAddon, sa.rawAddress.toString(), salen.toInt(), host.rawAddress.toString(), hostlen.toInt(), serv.rawAddress.toString(), servlen.toInt(), flags.toInt()).toCInt()
 
 public actual fun getloadavg(loadavg: MutPtr, nelem: CInt): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenGetloadavg(unixLinuxlikeEmscriptenNapiAddon, loadavg.rawAddress.toString(), nelem)
+    wasmLibcUnixLinuxlikeEmscriptenGetloadavg(unixLinuxlikeEmscriptenNapiAddon, loadavg.rawAddress.toString(), nelem.toInt()).toCInt()
 
 public actual fun mkfifoat(dirfd: CInt, pathname: ConstPtr, mode: ModeT): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenMkfifoat(unixLinuxlikeEmscriptenNapiAddon, dirfd, pathname.rawAddress.toString(), mode.toInt())
+    wasmLibcUnixLinuxlikeEmscriptenMkfifoat(unixLinuxlikeEmscriptenNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), mode.toInt()).toCInt()
 
 public actual fun mremap(addr: MutPtr, len: SizeT, newLen: SizeT, flags: CInt, vararg variadicArgs: Long): MutPtr =
-    MutPtr(wasmLibcUnixLinuxlikeEmscriptenMremap(unixLinuxlikeEmscriptenNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), newLen.toLong().toString(), flags, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong())
+    MutPtr(wasmLibcUnixLinuxlikeEmscriptenMremap(unixLinuxlikeEmscriptenNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), newLen.toLong().toString(), flags.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong())
 
 public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenGlob(unixLinuxlikeEmscriptenNapiAddon, pattern.rawAddress.toString(), flags, (errfunc?.rawAddress ?: 0L).toString(), pglob.rawAddress.toString())
+    wasmLibcUnixLinuxlikeEmscriptenGlob(unixLinuxlikeEmscriptenNapiAddon, pattern.rawAddress.toString(), flags.toInt(), (errfunc?.rawAddress ?: 0L).toString(), pglob.rawAddress.toString()).toCInt()
 
 public actual fun globfree(pglob: MutPtr) {
     wasmLibcUnixLinuxlikeEmscriptenGlobfree(unixLinuxlikeEmscriptenNapiAddon, pglob.rawAddress.toString())
 }
 
 public actual fun posixMadvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenPosixMadvise(unixLinuxlikeEmscriptenNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), advice)
+    wasmLibcUnixLinuxlikeEmscriptenPosixMadvise(unixLinuxlikeEmscriptenNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), advice.toInt()).toCInt()
 
 public actual fun shmUnlink(name: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenShmUnlink(unixLinuxlikeEmscriptenNapiAddon, name.rawAddress.toString())
+    wasmLibcUnixLinuxlikeEmscriptenShmUnlink(unixLinuxlikeEmscriptenNapiAddon, name.rawAddress.toString()).toCInt()
 
 public actual fun seekdir(dirp: MutPtr, loc: CLong) {
-    wasmLibcUnixLinuxlikeEmscriptenSeekdir(unixLinuxlikeEmscriptenNapiAddon, dirp.rawAddress.toString(), loc.toString())
+    wasmLibcUnixLinuxlikeEmscriptenSeekdir(unixLinuxlikeEmscriptenNapiAddon, dirp.rawAddress.toString(), loc.toLong().toString())
 }
 
 public actual fun telldir(dirp: MutPtr): CLong =
-    wasmLibcUnixLinuxlikeEmscriptenTelldir(unixLinuxlikeEmscriptenNapiAddon, dirp.rawAddress.toString()).toLong()
+    wasmLibcUnixLinuxlikeEmscriptenTelldir(unixLinuxlikeEmscriptenNapiAddon, dirp.rawAddress.toString()).toLong().toCLong()
 
 public actual fun madvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenMadvise(unixLinuxlikeEmscriptenNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), advice)
+    wasmLibcUnixLinuxlikeEmscriptenMadvise(unixLinuxlikeEmscriptenNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), advice.toInt()).toCInt()
 
 public actual fun msync(addr: MutPtr, len: SizeT, flags: CInt): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenMsync(unixLinuxlikeEmscriptenNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), flags)
+    wasmLibcUnixLinuxlikeEmscriptenMsync(unixLinuxlikeEmscriptenNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), flags.toInt()).toCInt()
 
 public actual fun recvfrom(socket: CInt, buf: MutPtr, len: SizeT, flags: CInt, addr: MutPtr, addrlen: MutPtr): SsizeT =
-    wasmLibcUnixLinuxlikeEmscriptenRecvfrom(unixLinuxlikeEmscriptenNapiAddon, socket, buf.rawAddress.toString(), len.toLong().toString(), flags, addr.rawAddress.toString(), addrlen.rawAddress.toString()).toLong()
+    wasmLibcUnixLinuxlikeEmscriptenRecvfrom(unixLinuxlikeEmscriptenNapiAddon, socket.toInt(), buf.rawAddress.toString(), len.toLong().toString(), flags.toInt(), addr.rawAddress.toString(), addrlen.rawAddress.toString()).toLong().toIsize()
 
 public actual fun mkstemps(template: MutPtr, suffixlen: CInt): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenMkstemps(unixLinuxlikeEmscriptenNapiAddon, template.rawAddress.toString(), suffixlen)
+    wasmLibcUnixLinuxlikeEmscriptenMkstemps(unixLinuxlikeEmscriptenNapiAddon, template.rawAddress.toString(), suffixlen.toInt()).toCInt()
 
 public actual fun nlLanginfo(item: NlItem): MutPtr =
-    MutPtr(wasmLibcUnixLinuxlikeEmscriptenNlLanginfo(unixLinuxlikeEmscriptenNapiAddon, item).toLong())
+    MutPtr(wasmLibcUnixLinuxlikeEmscriptenNlLanginfo(unixLinuxlikeEmscriptenNapiAddon, item.toInt()).toLong())
 
 public actual fun sendmmsg(sockfd: CInt, msgvec: MutPtr, vlen: CUint, flags: CUint): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenSendmmsg(unixLinuxlikeEmscriptenNapiAddon, sockfd, msgvec.rawAddress.toString(), vlen.toInt(), flags.toInt())
+    wasmLibcUnixLinuxlikeEmscriptenSendmmsg(unixLinuxlikeEmscriptenNapiAddon, sockfd.toInt(), msgvec.rawAddress.toString(), vlen.toInt(), flags.toInt()).toCInt()
 
 public actual fun recvmmsg(sockfd: CInt, msgvec: MutPtr, vlen: CUint, flags: CUint, timeout: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenRecvmmsg(unixLinuxlikeEmscriptenNapiAddon, sockfd, msgvec.rawAddress.toString(), vlen.toInt(), flags.toInt(), timeout.rawAddress.toString())
+    wasmLibcUnixLinuxlikeEmscriptenRecvmmsg(unixLinuxlikeEmscriptenNapiAddon, sockfd.toInt(), msgvec.rawAddress.toString(), vlen.toInt(), flags.toInt(), timeout.rawAddress.toString()).toCInt()
 
 public actual fun sync() {
     wasmLibcUnixLinuxlikeEmscriptenSync(unixLinuxlikeEmscriptenNapiAddon)
 }
 
 public actual fun ioctl(fd: CInt, request: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenIoctl(unixLinuxlikeEmscriptenNapiAddon, fd, request, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcUnixLinuxlikeEmscriptenIoctl(unixLinuxlikeEmscriptenNapiAddon, fd.toInt(), request.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun getpriority(which: CInt, who: IdT): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenGetpriority(unixLinuxlikeEmscriptenNapiAddon, which, who.toInt())
+    wasmLibcUnixLinuxlikeEmscriptenGetpriority(unixLinuxlikeEmscriptenNapiAddon, which.toInt(), who.toInt()).toCInt()
 
 public actual fun setpriority(which: CInt, who: IdT, prio: CInt): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenSetpriority(unixLinuxlikeEmscriptenNapiAddon, which, who.toInt(), prio)
+    wasmLibcUnixLinuxlikeEmscriptenSetpriority(unixLinuxlikeEmscriptenNapiAddon, which.toInt(), who.toInt(), prio.toInt()).toCInt()
 
 public actual fun getentropy(buf: MutPtr, buflen: SizeT): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenGetentropy(unixLinuxlikeEmscriptenNapiAddon, buf.rawAddress.toString(), buflen.toLong().toString())
+    wasmLibcUnixLinuxlikeEmscriptenGetentropy(unixLinuxlikeEmscriptenNapiAddon, buf.rawAddress.toString(), buflen.toLong().toString()).toCInt()
 
 public actual fun getgrgid(gid: GidT): MutPtr =
     MutPtr(wasmLibcUnixLinuxlikeEmscriptenGetgrgid(unixLinuxlikeEmscriptenNapiAddon, gid.toInt()).toLong())
@@ -299,7 +301,7 @@ public actual fun getgrnam(name: ConstPtr): MutPtr =
     MutPtr(wasmLibcUnixLinuxlikeEmscriptenGetgrnam(unixLinuxlikeEmscriptenNapiAddon, name.rawAddress.toString()).toLong())
 
 public actual fun getgrnamR(name: ConstPtr, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenGetgrnamR(unixLinuxlikeEmscriptenNapiAddon, name.rawAddress.toString(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    wasmLibcUnixLinuxlikeEmscriptenGetgrnamR(unixLinuxlikeEmscriptenNapiAddon, name.rawAddress.toString(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeEmscriptenGetgrgidR(unixLinuxlikeEmscriptenNapiAddon, gid.toInt(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    wasmLibcUnixLinuxlikeEmscriptenGetgrgidR(unixLinuxlikeEmscriptenNapiAddon, gid.toInt(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()).toCInt()

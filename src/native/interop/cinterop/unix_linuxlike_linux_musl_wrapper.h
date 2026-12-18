@@ -9,30 +9,14 @@
 extern "C" {
 #endif
 
-typedef struct km_c_SifieldsSigchld {
-    int32_t siPid;
-    uint32_t siUid;
-    int32_t siStatus;
-    int64_t siUtime;
-    int64_t siStime;
-} km_c_SifieldsSigchld_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_SifieldsSigchld_t) == 32, "km_c_SifieldsSigchld_t size mismatch");
-_Static_assert(offsetof(km_c_SifieldsSigchld_t, siPid) == 0, "km_c_SifieldsSigchld_t.siPid offset mismatch");
-_Static_assert(offsetof(km_c_SifieldsSigchld_t, siUid) == 4, "km_c_SifieldsSigchld_t.siUid offset mismatch");
-_Static_assert(offsetof(km_c_SifieldsSigchld_t, siStatus) == 8, "km_c_SifieldsSigchld_t.siStatus offset mismatch");
-_Static_assert(offsetof(km_c_SifieldsSigchld_t, siUtime) == 16, "km_c_SifieldsSigchld_t.siUtime offset mismatch");
-_Static_assert(offsetof(km_c_SifieldsSigchld_t, siStime) == 24, "km_c_SifieldsSigchld_t.siStime offset mismatch");
-#endif
-
 typedef struct __attribute__((aligned(8))) km_c_FanotifyEventMetadata {
-    uint32_t eventLen;
-    uint8_t vers;
-    uint8_t reserved;
-    uint16_t metadataLen;
-    uint64_t mask;
-    int32_t fd;
-    int32_t pid;
+    unsigned int eventLen;
+    unsigned char vers;
+    unsigned char reserved;
+    unsigned short metadataLen;
+    unsigned long long mask;
+    int fd;
+    int pid;
 } km_c_FanotifyEventMetadata_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_FanotifyEventMetadata_t) == 24, "km_c_FanotifyEventMetadata_t size mismatch");
@@ -46,8 +30,8 @@ _Static_assert(offsetof(km_c_FanotifyEventMetadata_t, pid) == 20, "km_c_Fanotify
 #endif
 
 typedef struct km_c_Flock {
-    int16_t lType;
-    int16_t lWhence;
+    short lType;
+    short lWhence;
     int64_t lStart;
     int64_t lLen;
     int32_t lPid;
@@ -62,8 +46,8 @@ _Static_assert(offsetof(km_c_Flock_t, lPid) == 24, "km_c_Flock_t.lPid offset mis
 #endif
 
 typedef struct km_c_Flock64 {
-    int16_t lType;
-    int16_t lWhence;
+    short lType;
+    short lWhence;
     int64_t lStart;
     int64_t lLen;
     int32_t lPid;
@@ -78,8 +62,8 @@ _Static_assert(offsetof(km_c_Flock64_t, lPid) == 24, "km_c_Flock64_t.lPid offset
 #endif
 
 typedef struct km_c_ExitStatus {
-    int16_t eTermination;
-    int16_t eExit;
+    short eTermination;
+    short eExit;
 } km_c_ExitStatus_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_ExitStatus_t) == 4, "km_c_ExitStatus_t size mismatch");

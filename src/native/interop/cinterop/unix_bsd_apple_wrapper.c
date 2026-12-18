@@ -324,7 +324,7 @@ int32_t libcUnixBsdAppleAioError(void* aiocbp) {
 }
 
 int64_t libcUnixBsdAppleAioReturn(void* aiocbp) {
-    typedef int64_t (*km_fn_t)(void*);
+    typedef ptrdiff_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -976,7 +976,7 @@ int32_t libcUnixBsdAppleGetnameinfo(void* sa, uint32_t salen, char* host, uint32
 }
 
 int32_t libcUnixBsdAppleMincore(void* addr, uint64_t len, char* vec) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, char*);
+    typedef int32_t (*km_fn_t)(void*, size_t, char*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1106,7 +1106,7 @@ int32_t libcUnixBsdAppleSemctl(int32_t semid, int32_t semnum, int32_t cmd, int32
 }
 
 int32_t libcUnixBsdAppleSemop(int32_t semid, void* sops, uint64_t nsops) {
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1280,7 +1280,7 @@ int32_t libcUnixBsdAppleShmctl(int32_t shmid, int32_t cmd, void* buf) {
 }
 
 int32_t libcUnixBsdAppleShmget(int32_t key, uint64_t size, int32_t shmflg) {
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1308,7 +1308,7 @@ int32_t libcUnixBsdAppleShmget(int32_t key, uint64_t size, int32_t shmflg) {
 }
 
 int32_t libcUnixBsdAppleSysctl(void* name, uint32_t namelen, void* oldp, void* oldlenp, void* newp, uint64_t newlen) {
-    typedef int32_t (*km_fn_t)(void*, uint32_t, void*, void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, uint32_t, void*, void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1336,7 +1336,7 @@ int32_t libcUnixBsdAppleSysctl(void* name, uint32_t namelen, void* oldp, void* o
 }
 
 int32_t libcUnixBsdAppleSysctlbyname(const char* name, void* oldp, void* oldlenp, void* newp, uint64_t newlen) {
-    typedef int32_t (*km_fn_t)(const char*, void*, void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, void*, void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1672,7 +1672,7 @@ int32_t libcUnixBsdApplePthreadSetnameNp(const char* name) {
 }
 
 int32_t libcUnixBsdApplePthreadGetnameNp(uint64_t thread, char* name, uint64_t len) {
-    typedef int32_t (*km_fn_t)(uint64_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(uint64_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1784,7 +1784,7 @@ void* libcUnixBsdApplePthreadGetStackaddrNp(uint64_t thread) {
 }
 
 uint64_t libcUnixBsdApplePthreadGetStacksizeNp(uint64_t thread) {
-    typedef uint64_t (*km_fn_t)(uint64_t);
+    typedef size_t (*km_fn_t)(uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2008,7 +2008,7 @@ int32_t libcUnixBsdApplePthreadCpuNumberNp(void* cpuNumberOut) {
 }
 
 int32_t libcUnixBsdAppleOsSyncWaitOnAddress(void* addr, uint64_t value, uint64_t size, uint32_t flags) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, uint64_t, uint32_t);
+    typedef int32_t (*km_fn_t)(void*, uint64_t, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2036,7 +2036,7 @@ int32_t libcUnixBsdAppleOsSyncWaitOnAddress(void* addr, uint64_t value, uint64_t
 }
 
 int32_t libcUnixBsdAppleOsSyncWaitOnAddressWithDeadline(void* addr, uint64_t value, uint64_t size, uint32_t flags, uint32_t clockid, uint64_t deadline) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, uint64_t, uint32_t, uint32_t, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, uint64_t, size_t, uint32_t, uint32_t, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2064,7 +2064,7 @@ int32_t libcUnixBsdAppleOsSyncWaitOnAddressWithDeadline(void* addr, uint64_t val
 }
 
 int32_t libcUnixBsdAppleOsSyncWaitOnAddressWithTimeout(void* addr, uint64_t value, uint64_t size, uint32_t flags, uint32_t clockid, uint64_t timeoutNs) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, uint64_t, uint32_t, uint32_t, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, uint64_t, size_t, uint32_t, uint32_t, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2092,7 +2092,7 @@ int32_t libcUnixBsdAppleOsSyncWaitOnAddressWithTimeout(void* addr, uint64_t valu
 }
 
 int32_t libcUnixBsdAppleOsSyncWakeByAddressAny(void* addr, uint64_t size, uint32_t flags) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, uint32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2120,7 +2120,7 @@ int32_t libcUnixBsdAppleOsSyncWakeByAddressAny(void* addr, uint64_t size, uint32
 }
 
 int32_t libcUnixBsdAppleOsSyncWakeByAddressAll(void* addr, uint64_t size, uint32_t flags) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, uint32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2678,7 +2678,7 @@ void libcUnixBsdAppleBacktraceImageOffsets(void* array, void* imageOffsets, int3
 }
 
 uint64_t libcUnixBsdAppleBacktraceAsync(void* array, uint64_t length, void* taskId) {
-    typedef uint64_t (*km_fn_t)(void*, uint64_t, void*);
+    typedef size_t (*km_fn_t)(void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3398,7 +3398,7 @@ int32_t libcUnixBsdAppleSetdomainname(const char* name, int32_t len) {
 }
 
 int64_t libcUnixBsdApplePreadv(int32_t fd, void* iov, int32_t iovcnt, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3426,7 +3426,7 @@ int64_t libcUnixBsdApplePreadv(int32_t fd, void* iov, int32_t iovcnt, int64_t of
 }
 
 int64_t libcUnixBsdApplePwritev(int32_t fd, void* iov, int32_t iovcnt, int64_t offset) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3454,7 +3454,7 @@ int64_t libcUnixBsdApplePwritev(int32_t fd, void* iov, int32_t iovcnt, int64_t o
 }
 
 int64_t libcUnixBsdAppleGetxattr(const char* path, const char* name, void* value, uint64_t size, uint32_t position, int32_t flags) {
-    typedef int64_t (*km_fn_t)(const char*, const char*, void*, uint64_t, uint32_t, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(const char*, const char*, void*, size_t, uint32_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3482,7 +3482,7 @@ int64_t libcUnixBsdAppleGetxattr(const char* path, const char* name, void* value
 }
 
 int64_t libcUnixBsdAppleFgetxattr(int32_t filedes, const char* name, void* value, uint64_t size, uint32_t position, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, const char*, void*, uint64_t, uint32_t, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, const char*, void*, size_t, uint32_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3510,7 +3510,7 @@ int64_t libcUnixBsdAppleFgetxattr(int32_t filedes, const char* name, void* value
 }
 
 int32_t libcUnixBsdAppleSetxattr(const char* path, const char* name, void* value, uint64_t size, uint32_t position, int32_t flags) {
-    typedef int32_t (*km_fn_t)(const char*, const char*, void*, uint64_t, uint32_t, int32_t);
+    typedef int32_t (*km_fn_t)(const char*, const char*, void*, size_t, uint32_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3538,7 +3538,7 @@ int32_t libcUnixBsdAppleSetxattr(const char* path, const char* name, void* value
 }
 
 int32_t libcUnixBsdAppleFsetxattr(int32_t filedes, const char* name, void* value, uint64_t size, uint32_t position, int32_t flags) {
-    typedef int32_t (*km_fn_t)(int32_t, const char*, void*, uint64_t, uint32_t, int32_t);
+    typedef int32_t (*km_fn_t)(int32_t, const char*, void*, size_t, uint32_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3566,7 +3566,7 @@ int32_t libcUnixBsdAppleFsetxattr(int32_t filedes, const char* name, void* value
 }
 
 int64_t libcUnixBsdAppleListxattr(const char* path, char* list, uint64_t size, int32_t flags) {
-    typedef int64_t (*km_fn_t)(const char*, char*, uint64_t, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(const char*, char*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3594,7 +3594,7 @@ int64_t libcUnixBsdAppleListxattr(const char* path, char* list, uint64_t size, i
 }
 
 int64_t libcUnixBsdAppleFlistxattr(int32_t filedes, char* list, uint64_t size, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, char*, uint64_t, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, char*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3954,7 +3954,7 @@ void* libcUnixBsdAppleDyldGetImageHeader(uint32_t imageIndex) {
 }
 
 int64_t libcUnixBsdAppleDyldGetImageVmaddrSlide(uint32_t imageIndex) {
-    typedef int64_t (*km_fn_t)(uint32_t);
+    typedef ptrdiff_t (*km_fn_t)(uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4342,7 +4342,7 @@ int32_t libcUnixBsdApplePosixSpawnattrSetpgroup(void* attr, int32_t flags) {
 }
 
 int32_t libcUnixBsdApplePosixSpawnattrSetarchprefNp(void* attr, uint64_t count, void* pref, void* subpref, void* ocount) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, void*, void*, void*);
+    typedef int32_t (*km_fn_t)(void*, size_t, void*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4370,7 +4370,7 @@ int32_t libcUnixBsdApplePosixSpawnattrSetarchprefNp(void* attr, uint64_t count, 
 }
 
 int32_t libcUnixBsdApplePosixSpawnattrGetarchprefNp(void* attr, uint64_t count, void* pref, void* subpref, void* ocount) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, void*, void*, void*);
+    typedef int32_t (*km_fn_t)(void*, size_t, void*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4398,7 +4398,7 @@ int32_t libcUnixBsdApplePosixSpawnattrGetarchprefNp(void* attr, uint64_t count, 
 }
 
 int32_t libcUnixBsdApplePosixSpawnattrGetbinprefNp(void* attr, uint64_t count, void* pref, void* ocount) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, void*, void*);
+    typedef int32_t (*km_fn_t)(void*, size_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4426,7 +4426,7 @@ int32_t libcUnixBsdApplePosixSpawnattrGetbinprefNp(void* attr, uint64_t count, v
 }
 
 int32_t libcUnixBsdApplePosixSpawnattrSetbinprefNp(void* attr, uint64_t count, void* pref, void* ocount) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, void*, void*);
+    typedef int32_t (*km_fn_t)(void*, size_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5070,7 +5070,7 @@ char* libcUnixBsdAppleMachErrorString(int32_t errorValue) {
 }
 
 int32_t libcUnixBsdAppleMemsetS(void* s, uint64_t smax, int32_t c, uint64_t n) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5098,7 +5098,7 @@ int32_t libcUnixBsdAppleMemsetS(void* s, uint64_t smax, int32_t c, uint64_t n) {
 }
 
 void libcUnixBsdAppleMemsetPattern4(void* b, void* pattern4, uint64_t len) {
-    typedef void (*km_fn_t)(void*, void*, uint64_t);
+    typedef void (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5126,7 +5126,7 @@ void libcUnixBsdAppleMemsetPattern4(void* b, void* pattern4, uint64_t len) {
 }
 
 void libcUnixBsdAppleMemsetPattern8(void* b, void* pattern8, uint64_t len) {
-    typedef void (*km_fn_t)(void*, void*, uint64_t);
+    typedef void (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5154,7 +5154,7 @@ void libcUnixBsdAppleMemsetPattern8(void* b, void* pattern8, uint64_t len) {
 }
 
 void libcUnixBsdAppleMemsetPattern16(void* b, void* pattern16, uint64_t len) {
-    typedef void (*km_fn_t)(void*, void*, uint64_t);
+    typedef void (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5468,7 +5468,7 @@ void* libcUnixBsdAppleMallocZoneFromPtr(void* ptr) {
 }
 
 void* libcUnixBsdAppleMallocZoneMalloc(void* zone, uint64_t size) {
-    typedef void* (*km_fn_t)(void*, uint64_t);
+    typedef void* (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5496,7 +5496,7 @@ void* libcUnixBsdAppleMallocZoneMalloc(void* zone, uint64_t size) {
 }
 
 void* libcUnixBsdAppleMallocZoneValloc(void* zone, uint64_t size) {
-    typedef void* (*km_fn_t)(void*, uint64_t);
+    typedef void* (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5524,7 +5524,7 @@ void* libcUnixBsdAppleMallocZoneValloc(void* zone, uint64_t size) {
 }
 
 void* libcUnixBsdAppleMallocZoneCalloc(void* zone, uint64_t numItems, uint64_t size) {
-    typedef void* (*km_fn_t)(void*, uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5552,7 +5552,7 @@ void* libcUnixBsdAppleMallocZoneCalloc(void* zone, uint64_t numItems, uint64_t s
 }
 
 void* libcUnixBsdAppleMallocZoneRealloc(void* zone, void* ptr, uint64_t size) {
-    typedef void* (*km_fn_t)(void*, void*, uint64_t);
+    typedef void* (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6112,7 +6112,7 @@ int32_t libcUnixBsdAppleGethostuuid(void* id, void* timeout) {
 }
 
 int64_t libcUnixBsdAppleGethostid(void) {
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6140,7 +6140,7 @@ int64_t libcUnixBsdAppleGethostid(void) {
 }
 
 void libcUnixBsdAppleSethostid(int64_t hostid) {
-    typedef void (*km_fn_t)(int64_t);
+    typedef void (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6168,7 +6168,7 @@ void libcUnixBsdAppleSethostid(int64_t hostid) {
 }
 
 int32_t libcUnixBsdAppleCCRandomGenerateBytes(void* bytes, uint64_t size) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6196,7 +6196,7 @@ int32_t libcUnixBsdAppleCCRandomGenerateBytes(void* bytes, uint64_t size) {
 }
 
 int32_t libcUnixBsdAppleGetentropy(void* buf, uint64_t buflen) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6382,7 +6382,7 @@ int32_t libcUnixBsdAppleMachVmMap(uint32_t targetTask, void* address, uint64_t s
 }
 
 int32_t libcUnixBsdAppleVmAllocate(uint32_t targetTask, void* address, uint64_t size, int32_t flags) {
-    typedef int32_t (*km_fn_t)(uint32_t, void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6410,7 +6410,7 @@ int32_t libcUnixBsdAppleVmAllocate(uint32_t targetTask, void* address, uint64_t 
 }
 
 int32_t libcUnixBsdAppleVmDeallocate(uint32_t targetTask, uint64_t address, uint64_t size) {
-    typedef int32_t (*km_fn_t)(uint32_t, uint64_t, uint64_t);
+    typedef int32_t (*km_fn_t)(uint32_t, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6723,7 +6723,7 @@ uint32_t libcUnixBsdAppleSysdirGetNextSearchPathEnumeration(uint32_t state, char
 }
 
 int32_t libcUnixBsdAppleGetattrlist(const char* path, void* attrList, void* attrBuf, uint64_t attrBufSize, uint32_t options) {
-    typedef int32_t (*km_fn_t)(const char*, void*, void*, uint64_t, uint32_t);
+    typedef int32_t (*km_fn_t)(const char*, void*, void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6751,7 +6751,7 @@ int32_t libcUnixBsdAppleGetattrlist(const char* path, void* attrList, void* attr
 }
 
 int32_t libcUnixBsdAppleFgetattrlist(int32_t fd, void* attrList, void* attrBuf, uint64_t attrBufSize, uint32_t options) {
-    typedef int32_t (*km_fn_t)(int32_t, void*, void*, uint64_t, uint32_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6779,7 +6779,7 @@ int32_t libcUnixBsdAppleFgetattrlist(int32_t fd, void* attrList, void* attrBuf, 
 }
 
 int32_t libcUnixBsdAppleGetattrlistat(int32_t fd, const char* path, void* attrList, void* attrBuf, uint64_t attrBufSize, uint64_t options) {
-    typedef int32_t (*km_fn_t)(int32_t, const char*, void*, void*, uint64_t, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, const char*, void*, void*, size_t, unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6807,7 +6807,7 @@ int32_t libcUnixBsdAppleGetattrlistat(int32_t fd, const char* path, void* attrLi
 }
 
 int32_t libcUnixBsdAppleSetattrlist(const char* path, void* attrList, void* attrBuf, uint64_t attrBufSize, uint32_t options) {
-    typedef int32_t (*km_fn_t)(const char*, void*, void*, uint64_t, uint32_t);
+    typedef int32_t (*km_fn_t)(const char*, void*, void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6835,7 +6835,7 @@ int32_t libcUnixBsdAppleSetattrlist(const char* path, void* attrList, void* attr
 }
 
 int32_t libcUnixBsdAppleFsetattrlist(int32_t fd, void* attrList, void* attrBuf, uint64_t attrBufSize, uint32_t options) {
-    typedef int32_t (*km_fn_t)(int32_t, void*, void*, uint64_t, uint32_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6863,7 +6863,7 @@ int32_t libcUnixBsdAppleFsetattrlist(int32_t fd, void* attrList, void* attrBuf, 
 }
 
 int32_t libcUnixBsdAppleSetattrlistat(int32_t dirFd, const char* path, void* attrList, void* attrBuf, uint64_t attrBufSize, uint32_t options) {
-    typedef int32_t (*km_fn_t)(int32_t, const char*, void*, void*, uint64_t, uint32_t);
+    typedef int32_t (*km_fn_t)(int32_t, const char*, void*, void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6891,7 +6891,7 @@ int32_t libcUnixBsdAppleSetattrlistat(int32_t dirFd, const char* path, void* att
 }
 
 int32_t libcUnixBsdAppleGetattrlistbulk(int32_t dirfd, void* attrList, void* attrBuf, uint64_t attrBufSize, uint64_t options) {
-    typedef int32_t (*km_fn_t)(int32_t, void*, void*, uint64_t, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, void*, size_t, uint64_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6919,7 +6919,7 @@ int32_t libcUnixBsdAppleGetattrlistbulk(int32_t dirfd, void* attrList, void* att
 }
 
 uint64_t libcUnixBsdAppleMallocSize(void* ptr) {
-    typedef uint64_t (*km_fn_t)(void*);
+    typedef size_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6947,7 +6947,7 @@ uint64_t libcUnixBsdAppleMallocSize(void* ptr) {
 }
 
 uint64_t libcUnixBsdAppleMallocGoodSize(uint64_t size) {
-    typedef uint64_t (*km_fn_t)(uint64_t);
+    typedef size_t (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7087,7 +7087,7 @@ int32_t libcUnixBsdAppleMknodat(int32_t dirfd, const char* pathname, uint16_t mo
 }
 
 int32_t libcUnixBsdAppleFreadlink(int32_t fd, char* buf, uint64_t size) {
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7143,7 +7143,7 @@ int32_t libcUnixBsdAppleExecvP(const char* file, const char* searchPath, void* a
 }
 
 void libcUnixBsdAppleQsortR(void* base, uint64_t num, uint64_t size, void* arg, void* compar) {
-    typedef void (*km_fn_t)(void*, uint64_t, uint64_t, void*, void*);
+    typedef void (*km_fn_t)(void*, size_t, size_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7199,7 +7199,7 @@ int32_t libcUnixBsdAppleClockSettime(uint32_t clockId, void* tp) {
 }
 
 void* libcUnixBsdAppleMemmem(void* haystack, uint64_t haystacklen, void* needle, uint64_t needlelen) {
-    typedef void* (*km_fn_t)(void*, uint64_t, void*, uint64_t);
+    typedef void* (*km_fn_t)(void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7310,7 +7310,7 @@ void* libcUnixBsdAppleIconvOpen(const char* tocode, const char* fromcode) {
 }
 
 uint64_t libcUnixBsdAppleIconv(void* cd, void* inbuf, void* inbytesleft, void* outbuf, void* outbytesleft) {
-    typedef uint64_t (*km_fn_t)(void*, void*, void*, void*, void*);
+    typedef size_t (*km_fn_t)(void*, void*, void*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

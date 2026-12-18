@@ -87,7 +87,7 @@ void libcUnixBsdFreebsdlikeFreebsdFreebsd15Freelocale(void* loc) {
 }
 
 int64_t libcUnixBsdFreebsdlikeFreebsdFreebsd15Msgrcv(int32_t msqid, void* msgp, uint64_t msgsz, int64_t msgtyp, int32_t msgflg) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int64_t, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, long, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -115,7 +115,7 @@ int64_t libcUnixBsdFreebsdlikeFreebsdFreebsd15Msgrcv(int32_t msqid, void* msgp, 
 }
 
 int32_t libcUnixBsdFreebsdlikeFreebsdFreebsd15CpusetGetdomain(int32_t level, int32_t which, int64_t id, uint64_t setsize, void* mask, void* policy) {
-    typedef int32_t (*km_fn_t)(int32_t, int32_t, int64_t, uint64_t, void*, void*);
+    typedef int32_t (*km_fn_t)(int32_t, int32_t, int64_t, size_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -143,7 +143,7 @@ int32_t libcUnixBsdFreebsdlikeFreebsdFreebsd15CpusetGetdomain(int32_t level, int
 }
 
 int32_t libcUnixBsdFreebsdlikeFreebsdFreebsd15CpusetSetdomain(int32_t level, int32_t which, int64_t id, uint64_t setsize, void* mask, int32_t policy) {
-    typedef int32_t (*km_fn_t)(int32_t, int32_t, int64_t, uint64_t, void*, int32_t);
+    typedef int32_t (*km_fn_t)(int32_t, int32_t, int64_t, size_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -227,7 +227,7 @@ char* libcUnixBsdFreebsdlikeFreebsdFreebsd15Basename(char* path) {
 }
 
 void libcUnixBsdFreebsdlikeFreebsdFreebsd15QsortR(void* base, uint64_t num, uint64_t size, void* compar, void* arg) {
-    typedef void (*km_fn_t)(void*, uint64_t, uint64_t, void*, void*);
+    typedef void (*km_fn_t)(void*, size_t, size_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

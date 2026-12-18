@@ -128,7 +128,7 @@ int32_t libcUnixLinuxlikeLinuxMuslGettimeofday(void* tp, void* tz) {
 }
 
 int64_t libcUnixLinuxlikeLinuxMuslPtrace(int32_t request, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef int64_t (*km_fn_t)(int32_t, ...);
+    typedef long (*km_fn_t)(int32_t, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -246,7 +246,7 @@ int32_t libcUnixLinuxlikeLinuxMuslFanotifyMark(int32_t fd, uint32_t flags, uint6
 }
 
 int64_t libcUnixLinuxlikeLinuxMuslPreadv2(int32_t fd, void* iov, int32_t iovcnt, int64_t offset, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -274,7 +274,7 @@ int64_t libcUnixLinuxlikeLinuxMuslPreadv2(int32_t fd, void* iov, int32_t iovcnt,
 }
 
 int64_t libcUnixLinuxlikeLinuxMuslPwritev2(int32_t fd, void* iov, int32_t iovcnt, int64_t offset, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -302,7 +302,7 @@ int64_t libcUnixLinuxlikeLinuxMuslPwritev2(int32_t fd, void* iov, int32_t iovcnt
 }
 
 uint64_t libcUnixLinuxlikeLinuxMuslGetauxval(uint64_t type) {
-    typedef uint64_t (*km_fn_t)(uint64_t);
+    typedef unsigned long (*km_fn_t)(unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -330,7 +330,7 @@ uint64_t libcUnixLinuxlikeLinuxMuslGetauxval(uint64_t type) {
 }
 
 void libcUnixLinuxlikeLinuxMuslExplicitBzero(void* s, uint64_t len) {
-    typedef void (*km_fn_t)(void*, uint64_t);
+    typedef void (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -358,7 +358,7 @@ void libcUnixLinuxlikeLinuxMuslExplicitBzero(void* s, uint64_t len) {
 }
 
 void* libcUnixLinuxlikeLinuxMuslReallocarray(void* ptr, uint64_t nmemb, uint64_t size) {
-    typedef void* (*km_fn_t)(void*, uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -498,7 +498,7 @@ int32_t libcUnixLinuxlikeLinuxMuslMemfdCreate(const char* name, uint32_t flags) 
 }
 
 int32_t libcUnixLinuxlikeLinuxMuslMlock2(void* addr, uint64_t len, uint32_t flags) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, uint32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -526,7 +526,7 @@ int32_t libcUnixLinuxlikeLinuxMuslMlock2(void* addr, uint64_t len, uint32_t flag
 }
 
 uint64_t libcUnixLinuxlikeLinuxMuslMallocUsableSize(void* ptr) {
-    typedef uint64_t (*km_fn_t)(void*);
+    typedef size_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -694,7 +694,7 @@ char* libcUnixLinuxlikeLinuxMuslBasename(char* path) {
 }
 
 int64_t libcUnixLinuxlikeLinuxMuslGetrandom(void* buf, uint64_t buflen, uint32_t flags) {
-    typedef int64_t (*km_fn_t)(void*, uint64_t, uint32_t);
+    typedef ptrdiff_t (*km_fn_t)(void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

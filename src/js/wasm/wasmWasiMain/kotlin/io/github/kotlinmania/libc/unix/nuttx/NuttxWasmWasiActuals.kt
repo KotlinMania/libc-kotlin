@@ -3,11 +3,14 @@
 package io.github.kotlinmania.libc.unix.nuttx
 
 import io.github.kotlinmania.libc.*
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
 
-// The host provides the C wrapper as import module libc, over this module's linear memory.
+// The C wrapper is import module libc, over this module's linear memory.
 @kotlin.wasm.WasmImport("libc", "libcUnixNuttxErrno")
 private external fun wasiLibcUnixNuttxErrno(): Int
 
@@ -35,7 +38,7 @@ public actual fun dirfd(dirp: MutPtr): Int =
 @kotlin.wasm.WasmImport("libc", "libcUnixNuttxRecvfrom")
 private external fun wasiLibcUnixNuttxRecvfrom(p0: Int, p1: Int, p2: Long, p3: Int, p4: Int, p5: Int): Int
 
-public actual fun recvfrom(sockfd: Int, buf: MutPtr, len: ULong, flags: Int, srcAddr: MutPtr, addrlen: MutPtr): Int =
+public actual fun recvfrom(sockfd: Int, buf: MutPtr, len: Usize, flags: Int, srcAddr: MutPtr, addrlen: MutPtr): Int =
     wasiLibcUnixNuttxRecvfrom(sockfd, buf.rawAddress.toInt(), len.toLong(), flags, srcAddr.rawAddress.toInt(), addrlen.rawAddress.toInt())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixNuttxPthreadCreate")
@@ -71,14 +74,14 @@ public actual fun pthreadSetnameNp(thread: PthreadT, name: ConstPtr): Int =
 @kotlin.wasm.WasmImport("libc", "libcUnixNuttxPthreadGetnameNp")
 private external fun wasiLibcUnixNuttxPthreadGetnameNp(p0: Int, p1: Int, p2: Long): Int
 
-public actual fun pthreadGetnameNp(thread: PthreadT, name: MutPtr, len: ULong): Int =
+public actual fun pthreadGetnameNp(thread: PthreadT, name: MutPtr, len: Usize): Int =
     wasiLibcUnixNuttxPthreadGetnameNp(thread, name.rawAddress.toInt(), len.toLong())
 
 @kotlin.wasm.WasmImport("libc", "libcUnixNuttxGetrandom")
 private external fun wasiLibcUnixNuttxGetrandom(p0: Int, p1: Long, p2: Int): Long
 
-public actual fun getrandom(buf: MutPtr, buflen: ULong, flags: UInt): Long =
-    wasiLibcUnixNuttxGetrandom(buf.rawAddress.toInt(), buflen.toLong(), flags.toInt())
+public actual fun getrandom(buf: MutPtr, buflen: Usize, flags: UInt): Isize =
+    wasiLibcUnixNuttxGetrandom(buf.rawAddress.toInt(), buflen.toLong(), flags.toInt()).toIsize()
 
 @kotlin.wasm.WasmImport("libc", "libcUnixNuttxArc4random")
 private external fun wasiLibcUnixNuttxArc4random(): Int
@@ -89,6 +92,6 @@ public actual fun arc4random(): UInt =
 @kotlin.wasm.WasmImport("libc", "libcUnixNuttxArc4randomBuf")
 private external fun wasiLibcUnixNuttxArc4randomBuf(p0: Int, p1: Long)
 
-public actual fun arc4randomBuf(bytes: MutPtr, nbytes: ULong) {
+public actual fun arc4randomBuf(bytes: MutPtr, nbytes: Usize) {
     wasiLibcUnixNuttxArc4randomBuf(bytes.rawAddress.toInt(), nbytes.toLong())
 }

@@ -9,7 +9,11 @@ import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
 import io.github.kotlinmania.libc.CUshort
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
 // Dummy functions, these don't really exist in VxWorks.
 // wait.h macros
@@ -23,11 +27,11 @@ public typealias IntmaxT = Long
 
 public typealias UintmaxT = ULong
 
-public typealias UintptrT = ULong
+public typealias UintptrT = Usize
 
-public typealias IntptrT = Long
+public typealias IntptrT = Isize
 
-public typealias PtrdiffT = Long
+public typealias PtrdiffT = Isize
 
 public typealias SizeT = UintptrT
 
@@ -134,9 +138,9 @@ public typealias CondvarId = ObjHandle
 public typealias Status = ObjHandle
 
 // From vxTypes.h
-public typealias VxUsrArgT = Long
+public typealias VxUsrArgT = Isize
 
-public typealias VxExitCodeT = Long
+public typealias VxExitCodeT = Isize
 
 public typealias VxTicksT = CUint
 
@@ -180,6 +184,10 @@ public sealed class Nfsstat(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
 }
 
 public open class FILE(

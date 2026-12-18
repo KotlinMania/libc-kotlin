@@ -3,9 +3,13 @@
 package io.github.kotlinmania.libc.hermit
 
 import io.github.kotlinmania.libc.*
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
 private object HermitJniBridge {
     init {
@@ -219,16 +223,16 @@ private object HermitJniBridge {
     external fun libcHermitPoll(fds: Long, nfds: Long, timeout: Int): Int
 }
 
-public actual fun alloc(size: ULong, align: ULong): MutPtr =
+public actual fun alloc(size: Usize, align: Usize): MutPtr =
     MutPtr(HermitJniBridge.libcHermitAlloc(size.toLong(), align.toLong()))
 
-public actual fun allocZeroed(size: ULong, align: ULong): MutPtr =
+public actual fun allocZeroed(size: Usize, align: Usize): MutPtr =
     MutPtr(HermitJniBridge.libcHermitAllocZeroed(size.toLong(), align.toLong()))
 
-public actual fun realloc(ptr: MutPtr, size: ULong, align: ULong, newSize: ULong): MutPtr =
+public actual fun realloc(ptr: MutPtr, size: Usize, align: Usize, newSize: Usize): MutPtr =
     MutPtr(HermitJniBridge.libcHermitRealloc(ptr.rawAddress, size.toLong(), align.toLong(), newSize.toLong()))
 
-public actual fun dealloc(ptr: MutPtr, size: ULong, align: ULong) {
+public actual fun dealloc(ptr: MutPtr, size: Usize, align: Usize) {
     HermitJniBridge.libcHermitDealloc(ptr.rawAddress, size.toLong(), align.toLong())
 }
 
@@ -251,8 +255,8 @@ public actual fun clockGettime(clockid: ClockidT, tp: MutPtr): Int =
 public actual fun nanosleep(req: ConstPtr): Int =
     HermitJniBridge.libcHermitNanosleep(req.rawAddress)
 
-public actual fun availableParallelism(): ULong =
-    HermitJniBridge.libcHermitAvailableParallelism().toULong()
+public actual fun availableParallelism(): Usize =
+    HermitJniBridge.libcHermitAvailableParallelism().toUsize()
 
 public actual fun futexWait(address: MutPtr, expected: UInt, timeout: ConstPtr, flags: UInt): Int =
     HermitJniBridge.libcHermitFutexWait(address.rawAddress, expected.toInt(), timeout.rawAddress, flags.toInt())
@@ -281,17 +285,17 @@ public actual fun mkdir(path: ConstPtr, mode: ModeT): Int =
 public actual fun rmdir(path: ConstPtr): Int =
     HermitJniBridge.libcHermitRmdir(path.rawAddress)
 
-public actual fun read(fd: Int, buf: MutPtr, len: ULong): Long =
-    HermitJniBridge.libcHermitRead(fd, buf.rawAddress, len.toLong())
+public actual fun read(fd: Int, buf: MutPtr, len: Usize): Isize =
+    HermitJniBridge.libcHermitRead(fd, buf.rawAddress, len.toLong()).toIsize()
 
-public actual fun write(fd: Int, buf: ConstPtr, len: ULong): Long =
-    HermitJniBridge.libcHermitWrite(fd, buf.rawAddress, len.toLong())
+public actual fun write(fd: Int, buf: ConstPtr, len: Usize): Isize =
+    HermitJniBridge.libcHermitWrite(fd, buf.rawAddress, len.toLong()).toIsize()
 
-public actual fun readv(fd: Int, iov: ConstPtr, iovcnt: ULong): Long =
-    HermitJniBridge.libcHermitReadv(fd, iov.rawAddress, iovcnt.toLong())
+public actual fun readv(fd: Int, iov: ConstPtr, iovcnt: Usize): Isize =
+    HermitJniBridge.libcHermitReadv(fd, iov.rawAddress, iovcnt.toLong()).toIsize()
 
-public actual fun writev(fd: Int, iov: ConstPtr, iovcnt: ULong): Long =
-    HermitJniBridge.libcHermitWritev(fd, iov.rawAddress, iovcnt.toLong())
+public actual fun writev(fd: Int, iov: ConstPtr, iovcnt: Usize): Isize =
+    HermitJniBridge.libcHermitWritev(fd, iov.rawAddress, iovcnt.toLong()).toIsize()
 
 public actual fun close(fd: Int): Int =
     HermitJniBridge.libcHermitClose(fd)
@@ -302,8 +306,8 @@ public actual fun dup(fd: Int): Int =
 public actual fun fcntl(fd: Int, cmd: Int, arg: Int): Int =
     HermitJniBridge.libcHermitFcntl(fd, cmd, arg)
 
-public actual fun getdents64(fd: Int, dirp: MutPtr, count: ULong): Long =
-    HermitJniBridge.libcHermitGetdents64(fd, dirp.rawAddress, count.toLong())
+public actual fun getdents64(fd: Int, dirp: MutPtr, count: Usize): Isize =
+    HermitJniBridge.libcHermitGetdents64(fd, dirp.rawAddress, count.toLong()).toIsize()
 
 public actual fun getaddrinfo(nodename: ConstPtr, servname: ConstPtr, hints: ConstPtr, res: MutPtr): Int =
     HermitJniBridge.libcHermitGetaddrinfo(nodename.rawAddress, servname.rawAddress, hints.rawAddress, res.rawAddress)
@@ -327,17 +331,17 @@ public actual fun accept(sockfd: Int, addr: MutPtr, addrlen: MutPtr): Int =
 public actual fun connect(sockfd: Int, addr: ConstPtr, addrlen: SocklenT): Int =
     HermitJniBridge.libcHermitConnect(sockfd, addr.rawAddress, addrlen.toInt())
 
-public actual fun recv(sockfd: Int, buf: MutPtr, len: ULong, flags: Int): Long =
-    HermitJniBridge.libcHermitRecv(sockfd, buf.rawAddress, len.toLong(), flags)
+public actual fun recv(sockfd: Int, buf: MutPtr, len: Usize, flags: Int): Isize =
+    HermitJniBridge.libcHermitRecv(sockfd, buf.rawAddress, len.toLong(), flags).toIsize()
 
-public actual fun recvfrom(sockfd: Int, buf: MutPtr, len: ULong, flags: Int, addr: MutPtr, addrlen: MutPtr): Long =
-    HermitJniBridge.libcHermitRecvfrom(sockfd, buf.rawAddress, len.toLong(), flags, addr.rawAddress, addrlen.rawAddress)
+public actual fun recvfrom(sockfd: Int, buf: MutPtr, len: Usize, flags: Int, addr: MutPtr, addrlen: MutPtr): Isize =
+    HermitJniBridge.libcHermitRecvfrom(sockfd, buf.rawAddress, len.toLong(), flags, addr.rawAddress, addrlen.rawAddress).toIsize()
 
-public actual fun send(sockfd: Int, buf: ConstPtr, len: ULong, flags: Int): Long =
-    HermitJniBridge.libcHermitSend(sockfd, buf.rawAddress, len.toLong(), flags)
+public actual fun send(sockfd: Int, buf: ConstPtr, len: Usize, flags: Int): Isize =
+    HermitJniBridge.libcHermitSend(sockfd, buf.rawAddress, len.toLong(), flags).toIsize()
 
-public actual fun sendto(sockfd: Int, buf: ConstPtr, len: ULong, flags: Int, to: ConstPtr, tolen: SocklenT): Long =
-    HermitJniBridge.libcHermitSendto(sockfd, buf.rawAddress, len.toLong(), flags, to.rawAddress, tolen.toInt())
+public actual fun sendto(sockfd: Int, buf: ConstPtr, len: Usize, flags: Int, to: ConstPtr, tolen: SocklenT): Isize =
+    HermitJniBridge.libcHermitSendto(sockfd, buf.rawAddress, len.toLong(), flags, to.rawAddress, tolen.toInt()).toIsize()
 
 public actual fun getpeername(sockfd: Int, addr: MutPtr, addrlen: MutPtr): Int =
     HermitJniBridge.libcHermitGetpeername(sockfd, addr.rawAddress, addrlen.rawAddress)

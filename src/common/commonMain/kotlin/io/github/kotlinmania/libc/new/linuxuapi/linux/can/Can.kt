@@ -6,6 +6,8 @@ package io.github.kotlinmania.libc.new.linuxuapi.linux.can
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.unix.bsd.SaFamilyT
+import io.github.kotlinmania.rustlang.core.Usize
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.mem.FieldSpec
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
@@ -15,6 +17,7 @@ import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.TypeLayout
 import io.github.kotlinmania.rustlang.core.mem.alignUpBytes
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
+import io.github.kotlinmania.rustlang.core.toUsize
 
 // Header: `uapi / linux / can.h`
 
@@ -34,31 +37,31 @@ public val CANXL_PRIO_MASK: CanidT = CAN_SFF_MASK
 
 public typealias CanidT = UInt
 
-public val CAN_SFF_ID_BITS: CInt = 11
+public val CAN_SFF_ID_BITS: CInt = 11.toCInt()
 
-public val CAN_EFF_ID_BITS: CInt = 29
+public val CAN_EFF_ID_BITS: CInt = 29.toCInt()
 
 public val CANXL_PRIO_BITS: CInt = CAN_SFF_ID_BITS
 
 public typealias CanErrMaskT = UInt
 
-public val CAN_MAX_DLC: CInt = 8
+public val CAN_MAX_DLC: CInt = 8.toCInt()
 
-public val CAN_MAX_DLEN: Int = 8
+public val CAN_MAX_DLEN: Usize = 8u.toUsize()
 
-public val CANFD_MAX_DLC: CInt = 15
+public val CANFD_MAX_DLC: CInt = 15.toCInt()
 
-public val CANFD_MAX_DLEN: Int = 64
+public val CANFD_MAX_DLEN: Usize = 64u.toUsize()
 
-public val CANXL_MIN_DLC: CInt = 0
+public val CANXL_MIN_DLC: CInt = 0.toCInt()
 
-public val CANXL_MAX_DLC: CInt = 2047
+public val CANXL_MAX_DLC: CInt = 2047.toCInt()
 
-public val CANXL_MAX_DLC_MASK: CInt = 0x07FF
+public val CANXL_MAX_DLC_MASK: CInt = 0x07FF.toCInt()
 
-public val CANXL_MIN_DLEN: Int = 1
+public val CANXL_MIN_DLEN: Usize = 1u.toUsize()
 
-public val CANXL_MAX_DLEN: Int = 2048
+public val CANXL_MAX_DLEN: Usize = 2048u.toUsize()
 
 public open class CanFrame(
     public var canId: CanidT,
@@ -69,9 +72,9 @@ public open class CanFrame(
     public var len8Dlc: UByte,
     public var data: UByteArray,
 ) {
-    public open fun clone(): CanFrame = CanFrame(canId, canDlc, pad, res0, len8Dlc, data)
+    public open fun clone(): CanFrame = CanFrame(canId, canDlc, pad, res0, len8Dlc, data.copyOf())
 
-    override fun toString(): String = "CanFrame(canId=$canId, canDlc=$canDlc, pad=$pad, res0=$res0, len8Dlc=$len8Dlc, data=$data)"
+    override fun toString(): String = "can_frame { can_id: $canId, can_dlc: $canDlc, __pad: $pad, __res0: $res0, len8_dlc: $len8Dlc, data: ${data.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<CanFrame> =
@@ -97,7 +100,7 @@ public open class CanFrame(
                         (PrimitiveLayouts.U8).readNative(addr + 5L),
                         (PrimitiveLayouts.U8).readNative(addr + 6L),
                         (PrimitiveLayouts.U8).readNative(addr + 7L),
-                        (PrimitiveArrayLayouts.uByteArray(CAN_MAX_DLEN)).readNative(addr + 8L),
+                        (PrimitiveArrayLayouts.uByteArray(CAN_MAX_DLEN.toIndex())).readNative(addr + 8L),
                     )
                 },
                 { addr, value ->
@@ -106,7 +109,7 @@ public open class CanFrame(
                     (PrimitiveLayouts.U8).writeNative(addr + 5L, value.pad)
                     (PrimitiveLayouts.U8).writeNative(addr + 6L, value.res0)
                     (PrimitiveLayouts.U8).writeNative(addr + 7L, value.len8Dlc)
-                    (PrimitiveArrayLayouts.uByteArray(CAN_MAX_DLEN)).writeNative(addr + 8L, value.data)
+                    (PrimitiveArrayLayouts.uByteArray(CAN_MAX_DLEN.toIndex())).writeNative(addr + 8L, value.data)
                 },
             )
 
@@ -114,11 +117,11 @@ public open class CanFrame(
     }
 }
 
-public val CANFD_BRS: CInt = 0x01
+public val CANFD_BRS: CInt = 0x01.toCInt()
 
-public val CANFD_ESI: CInt = 0x02
+public val CANFD_ESI: CInt = 0x02.toCInt()
 
-public val CANFD_FDF: CInt = 0x04
+public val CANFD_FDF: CInt = 0x04.toCInt()
 
 public open class CanfdFrame(
     public var canId: CanidT,
@@ -128,9 +131,9 @@ public open class CanfdFrame(
     public var res1: UByte,
     public var data: UByteArray,
 ) {
-    public open fun clone(): CanfdFrame = CanfdFrame(canId, len, flags, res0, res1, data)
+    public open fun clone(): CanfdFrame = CanfdFrame(canId, len, flags, res0, res1, data.copyOf())
 
-    override fun toString(): String = "CanfdFrame(canId=$canId, len=$len, flags=$flags, res0=$res0, res1=$res1, data=$data)"
+    override fun toString(): String = "canfd_frame { can_id: $canId, len: $len, flags: $flags, __res0: $res0, __res1: $res1, data: ${data.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<CanfdFrame> =
@@ -156,7 +159,7 @@ public open class CanfdFrame(
                         (PrimitiveLayouts.U8).readNative(addr + 5L),
                         (PrimitiveLayouts.U8).readNative(addr + 6L),
                         (PrimitiveLayouts.U8).readNative(addr + 7L),
-                        (PrimitiveArrayLayouts.uByteArray(CANFD_MAX_DLEN)).readNative(addr + 8L),
+                        (PrimitiveArrayLayouts.uByteArray(CANFD_MAX_DLEN.toIndex())).readNative(addr + 8L),
                     )
                 },
                 { addr, value ->
@@ -165,7 +168,7 @@ public open class CanfdFrame(
                     (PrimitiveLayouts.U8).writeNative(addr + 5L, value.flags)
                     (PrimitiveLayouts.U8).writeNative(addr + 6L, value.res0)
                     (PrimitiveLayouts.U8).writeNative(addr + 7L, value.res1)
-                    (PrimitiveArrayLayouts.uByteArray(CANFD_MAX_DLEN)).writeNative(addr + 8L, value.data)
+                    (PrimitiveArrayLayouts.uByteArray(CANFD_MAX_DLEN.toIndex())).writeNative(addr + 8L, value.data)
                 },
             )
 
@@ -173,9 +176,9 @@ public open class CanfdFrame(
     }
 }
 
-public val CANXL_XLF: CInt = 0x80
+public val CANXL_XLF: CInt = 0x80.toCInt()
 
-public val CANXL_SEC: CInt = 0x01
+public val CANXL_SEC: CInt = 0x01.toCInt()
 
 public open class CanxlFrame(
     public var prio: CanidT,
@@ -185,9 +188,9 @@ public open class CanxlFrame(
     public var af: UInt,
     public var data: UByteArray,
 ) {
-    public open fun clone(): CanxlFrame = CanxlFrame(prio, flags, sdt, len, af, data)
+    public open fun clone(): CanxlFrame = CanxlFrame(prio, flags, sdt, len, af, data.copyOf())
 
-    override fun toString(): String = "CanxlFrame(prio=$prio, flags=$flags, sdt=$sdt, len=$len, af=$af, data=$data)"
+    override fun toString(): String = "canxl_frame { prio: $prio, flags: $flags, sdt: $sdt, len: $len, af: $af, data: ${data.asList()} }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<CanxlFrame> =
@@ -212,7 +215,7 @@ public open class CanxlFrame(
                         (PrimitiveLayouts.U8).readNative(addr + 5L),
                         (PrimitiveLayouts.U16).readNative(addr + 6L),
                         (PrimitiveLayouts.U32).readNative(addr + 8L),
-                        (PrimitiveArrayLayouts.uByteArray(CANXL_MAX_DLEN)).readNative(addr + 12L),
+                        (PrimitiveArrayLayouts.uByteArray(CANXL_MAX_DLEN.toIndex())).readNative(addr + 12L),
                     )
                 },
                 { addr, value ->
@@ -221,7 +224,7 @@ public open class CanxlFrame(
                     (PrimitiveLayouts.U8).writeNative(addr + 5L, value.sdt)
                     (PrimitiveLayouts.U16).writeNative(addr + 6L, value.len)
                     (PrimitiveLayouts.U32).writeNative(addr + 8L, value.af)
-                    (PrimitiveArrayLayouts.uByteArray(CANXL_MAX_DLEN)).writeNative(addr + 12L, value.data)
+                    (PrimitiveArrayLayouts.uByteArray(CANXL_MAX_DLEN.toIndex())).writeNative(addr + 12L, value.data)
                 },
             )
 
@@ -231,36 +234,36 @@ public open class CanxlFrame(
 
 // Note(offsetOf): use `core.mem.offsetOf` once that is available
 // https://github.com/rust-lang/rfcs/pull/3308
-// pub const CANXL_HDR_SIZE: Int = core.mem.offsetOf(canxlFrame, data);
-public val CANXL_HDR_SIZE: Int = 12
+// pub const CANXL_HDR_SIZE: Usize = core.mem.offsetOf(canxlFrame, data);
+public val CANXL_HDR_SIZE: Usize = 12u.toUsize()
 
-public val CANXL_MIN_MTU: Int = CANXL_HDR_SIZE + 64
+public val CANXL_MIN_MTU: Usize = CANXL_HDR_SIZE + 64u
 
-public val CANXL_MTU: Int = sizeOf<CanxlFrame>(typeLayoutT = CanxlFrame.typeLayout())
+public val CANXL_MTU: Usize = sizeOf<CanxlFrame>(typeLayoutT = CanxlFrame.typeLayout())
 
-public val CANXL_MAX_MTU: Int = CANXL_MTU
+public val CANXL_MAX_MTU: Usize = CANXL_MTU
 
-public val CAN_RAW: CInt = 1
+public val CAN_RAW: CInt = 1.toCInt()
 
-public val CAN_BCM: CInt = 2
+public val CAN_BCM: CInt = 2.toCInt()
 
-public val CAN_TP16: CInt = 3
+public val CAN_TP16: CInt = 3.toCInt()
 
-public val CAN_TP20: CInt = 4
+public val CAN_TP20: CInt = 4.toCInt()
 
-public val CAN_MCNET: CInt = 5
+public val CAN_MCNET: CInt = 5.toCInt()
 
-public val CAN_ISOTP: CInt = 6
+public val CAN_ISOTP: CInt = 6.toCInt()
 
-public val CAN_J1939: CInt = 7
+public val CAN_J1939: CInt = 7.toCInt()
 
-public val CAN_NPROTO: CInt = 8
+public val CAN_NPROTO: CInt = 8.toCInt()
 
-public val SOL_CAN_BASE: CInt = 100
+public val SOL_CAN_BASE: CInt = 100.toCInt()
 
 public val CAN_INV_FILTER: CanidT = 0x20000000u
 
-public val CAN_MTU: Int = sizeOf<CanFrame>(typeLayoutT = CanFrame.typeLayout())
+public val CAN_MTU: Usize = sizeOf<CanFrame>(typeLayoutT = CanFrame.typeLayout())
 
 public open class SockaddrCan(
     public var canFamily: SaFamilyT,
@@ -269,7 +272,7 @@ public open class SockaddrCan(
 ) {
     public open fun clone(): SockaddrCan = SockaddrCan(canFamily, canIfindex, canAddr)
 
-    override fun toString(): String = "SockaddrCan(canFamily=$canFamily, canIfindex=$canIfindex, canAddr=$canAddr)"
+    override fun toString(): String = "sockaddr_can { can_family: $canFamily, can_ifindex: $canIfindex, can_addr: $canAddr }"
 
     public companion object
 }
@@ -299,7 +302,7 @@ public open class CAnonymousSockaddrCanTp(
 ) {
     public open fun clone(): CAnonymousSockaddrCanTp = CAnonymousSockaddrCanTp(rxId, txId)
 
-    override fun toString(): String = "CAnonymousSockaddrCanTp(rxId=$rxId, txId=$txId)"
+    override fun toString(): String = "__c_anonymous_sockaddr_can_tp { rx_id: $rxId, tx_id: $txId }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<CAnonymousSockaddrCanTp> =
@@ -336,7 +339,7 @@ public open class CAnonymousSockaddrCanJ1939(
 ) {
     public open fun clone(): CAnonymousSockaddrCanJ1939 = CAnonymousSockaddrCanJ1939(name, pgn, addr)
 
-    override fun toString(): String = "CAnonymousSockaddrCanJ1939(name=$name, pgn=$pgn, addr=$addr)"
+    override fun toString(): String = "__c_anonymous_sockaddr_can_j1939 { name: $name, pgn: $pgn, addr: $addr }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<CAnonymousSockaddrCanJ1939> =
@@ -375,7 +378,7 @@ public open class CanFilter(
 ) {
     public open fun clone(): CanFilter = CanFilter(canId, canMask)
 
-    override fun toString(): String = "CanFilter(canId=$canId, canMask=$canMask)"
+    override fun toString(): String = "can_filter { can_id: $canId, can_mask: $canMask }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<CanFilter> =
@@ -405,4 +408,4 @@ public open class CanFilter(
     }
 }
 
-public val CANFD_MTU: Int = sizeOf<CanfdFrame>(typeLayoutT = CanfdFrame.typeLayout())
+public val CANFD_MTU: Usize = sizeOf<CanfdFrame>(typeLayoutT = CanfdFrame.typeLayout())

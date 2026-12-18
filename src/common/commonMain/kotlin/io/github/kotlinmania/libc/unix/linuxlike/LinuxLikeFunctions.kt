@@ -19,6 +19,10 @@ import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.Cmsghdr
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.Ioctl
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.Msghdr
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.OffT
+import io.github.kotlinmania.rustlang.core.Usize
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
 import io.github.kotlinmania.rustlang.core.mem.NativeHandleTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.TypeLayout
@@ -29,6 +33,10 @@ import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
 import io.github.kotlinmania.rustlang.core.ptr.mutptr.cast
+import io.github.kotlinmania.rustlang.core.slice.get
+import io.github.kotlinmania.rustlang.core.slice.set
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
 // intentionally not public, only used for fdSet
 // https://github.com/search?q=repo%3Atorvalds%2Flinux+%22%23define+_IOC_NONE%22&type=code
@@ -42,18 +50,18 @@ import io.github.kotlinmania.rustlang.core.ptr.mutptr.cast
 /**
  * Build an ioctl number, analogous to the C macro of the same name.
  */
-internal fun ioc(dir: UInt, ty: UInt, nr: UInt, size: Int): Ioctl {
+internal fun ioc(dir: UInt, ty: UInt, nr: UInt, size: Usize): Ioctl {
     check(dir <= IOC_DIRMASK)
     check(ty <= IOC_TYPEMASK)
     check(nr <= IOC_NRMASK)
-    check(size <= (IOC_SIZEMASK.toInt()))
-    return ((dir shl IOC_DIRSHIFT.toInt()) or (ty shl IOC_TYPESHIFT.toInt()) or (nr shl IOC_NRSHIFT.toInt()) or ((size.toUInt()) shl IOC_SIZESHIFT.toInt())).toULong()
+    check(size <= (IOC_SIZEMASK.toUsize()))
+    return ((dir shl IOC_DIRSHIFT.toInt()) or (ty shl IOC_TYPESHIFT.toInt()) or (nr shl IOC_NRSHIFT.toInt()) or ((size.toUInt()) shl IOC_SIZESHIFT.toInt())).toCUlong()
 }
 
 /**
  * Build an ioctl number for an argumentless ioctl.
  */
-public fun io(ty: UInt, nr: UInt): Ioctl = ioc(IOC_NONE, ty, nr, 0)
+public fun io(ty: UInt, nr: UInt): Ioctl = ioc(IOC_NONE, ty, nr, 0u.toUsize())
 
 /**
  * Build an ioctl number for an read-only ioctl.
@@ -72,46 +80,46 @@ public fun <T> iowr(ty: UInt, nr: UInt, typeLayoutT: TypeLayout<T> = NativeHandl
 
 public expect fun ioctl(fd: CInt, request: Ioctl, vararg variadicArgs: Long): CInt
 
-internal fun cmsgAlign(len: Int): Int = (len + sizeOf<Int>(typeLayoutT = PrimitiveLayouts.USIZE32) - 1) and (sizeOf<Int>(typeLayoutT = PrimitiveLayouts.USIZE32) - 1).inv()
+internal fun cmsgAlign(len: Usize): Usize = (len + sizeOf<Usize>(typeLayoutT = PrimitiveLayouts.USIZE) - 1u) and (sizeOf<Usize>(typeLayoutT = PrimitiveLayouts.USIZE) - 1u).inv()
 
 public fun cmsgFirsthdr(mhdr: ConstPtr): MutPtr =
-    if ((rustDerefPtr<Msghdr>(mhdr).msgControllen).toInt() >= sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())) {
+    if (rustDerefPtr<Msghdr>(mhdr).msgControllen >= sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())) {
         (rustDerefPtr<Msghdr>(mhdr).msgControl).cast()
     } else {
         MutPtr(0L)
     }
 
-public fun cmsgData(cmsg: ConstPtr): MutPtr = (cmsg.offset(1, NativeHandleTypeLayout<Cmsghdr>())).let { ptrSrc -> MutPtr(ptrSrc.rawAddress, ptrSrc.rawMeta) }
+public fun cmsgData(cmsg: ConstPtr): MutPtr = (cmsg.offset(1.toIsize(), NativeHandleTypeLayout<Cmsghdr>())).let { ptrSrc -> MutPtr(ptrSrc.rawAddress, ptrSrc.rawMeta) }
 
-public fun cmsgSpace(length: CUint): CUint = (cmsgAlign(length.toInt()) + cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>()))).toUInt()
+public fun cmsgSpace(length: CUint): CUint = (cmsgAlign(length.toUsize()) + cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>()))).toCUint()
 
-public fun cmsgLen(length: CUint): CUint = cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())).toUInt() + length
+public fun cmsgLen(length: CUint): CUint = cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())).toCUint() + length
 
 public fun fdClr(fd: CInt, set: MutPtr) {
-    val fd1 = fd
-    val size = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8
+    val fd1 = fd.toUsize()
+    val size = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8u
     (set).let { targetPtr ->
         val targetLayout = FdSet.typeLayout()
         val currentValue = targetLayout.readNative(targetPtr.rawAddress)
-        currentValue.fdsBits[fd1 / size] = currentValue.fdsBits[fd1 / size] and ((1uL shl (fd1 % size)).inv())
+        currentValue.fdsBits[(fd1 / size).toIndex()] = currentValue.fdsBits[(fd1 / size).toIndex()] and ((1u.toCUlong() shl (fd1 % size).toInt()).inv())
         targetLayout.writeNative(targetPtr.rawAddress, currentValue)
     }
     return
 }
 
 public fun fdIsset(fd: CInt, set: ConstPtr): Boolean {
-    val fd1 = fd
-    val size = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8
-    return ((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[fd1 / size] and (1uL shl (fd1 % size))) != 0uL
+    val fd1 = fd.toUsize()
+    val size = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8u
+    return ((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[fd1 / size] and (1u.toCUlong() shl (fd1 % size).toInt())) != 0u.toCUlong()
 }
 
 public fun fdSet(fd: CInt, set: MutPtr) {
-    val fd1 = fd
-    val size = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8
+    val fd1 = fd.toUsize()
+    val size = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8u
     (set).let { targetPtr ->
         val targetLayout = FdSet.typeLayout()
         val currentValue = targetLayout.readNative(targetPtr.rawAddress)
-        currentValue.fdsBits[fd1 / size] = currentValue.fdsBits[fd1 / size] or (1uL shl (fd1 % size))
+        currentValue.fdsBits[(fd1 / size).toIndex()] = currentValue.fdsBits[(fd1 / size).toIndex()] or (1u.toCUlong() shl (fd1 % size).toInt())
         targetLayout.writeNative(targetPtr.rawAddress, currentValue)
     }
     return
@@ -119,7 +127,7 @@ public fun fdSet(fd: CInt, set: MutPtr) {
 
 public fun fdZero(set: MutPtr) {
     for (idx in ((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits).indices) {
-        ((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits)[idx] = 0uL
+        ((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits)[idx] = 0u.toCUlong()
     }
 }
 
@@ -127,27 +135,27 @@ public fun sigrtmax(): CInt = libcCurrentSigrtmax()
 
 public fun sigrtmin(): CInt = libcCurrentSigrtmin()
 
-public fun wifstopped(status: CInt): Boolean = (status and 0xff) == 0x7f
+public fun wifstopped(status: CInt): Boolean = (status and 0xff.toCInt()) == 0x7f.toCInt()
 
-public fun wstopsig(status: CInt): CInt = (status shr 8) and 0xff
+public fun wstopsig(status: CInt): CInt = (status shr 8) and 0xff.toCInt()
 
-public fun wifcontinued(status: CInt): Boolean = status == 0xffff
+public fun wifcontinued(status: CInt): Boolean = status == 0xffff.toCInt()
 
-public fun wifsignaled(status: CInt): Boolean = ((status and 0x7f) + 1).toByte() >= 2.toByte()
+public fun wifsignaled(status: CInt): Boolean = ((status and 0x7f.toCInt()) + 1.toCInt()).toByte() >= 2.toByte()
 
-public fun wtermsig(status: CInt): CInt = status and 0x7f
+public fun wtermsig(status: CInt): CInt = status and 0x7f.toCInt()
 
-public fun wifexited(status: CInt): Boolean = (status and 0x7f) == 0
+public fun wifexited(status: CInt): Boolean = (status and 0x7f.toCInt()) == 0.toCInt()
 
-public fun wexitstatus(status: CInt): CInt = (status shr 8) and 0xff
+public fun wexitstatus(status: CInt): CInt = (status shr 8) and 0xff.toCInt()
 
-public fun wcoredump(status: CInt): Boolean = (status and 0x80) != 0
+public fun wcoredump(status: CInt): Boolean = (status and 0x80.toCInt()) != 0.toCInt()
 
 public fun wExitcode(ret: CInt, sig: CInt): CInt = (ret shl 8) or sig
 
-public fun wStopcode(sig: CInt): CInt = (sig shl 8) or 0x7f
+public fun wStopcode(sig: CInt): CInt = (sig shl 8) or 0x7f.toCInt()
 
-public fun qcmd(cmd: CInt, type: CInt): CInt = (cmd shl 8) or (type and 0x00ff)
+public fun qcmd(cmd: CInt, type: CInt): CInt = (cmd shl 8) or (type and 0x00ff.toCInt())
 
 public fun ipoptCopied(o: UByte): UByte = o and IPOPT_COPY
 

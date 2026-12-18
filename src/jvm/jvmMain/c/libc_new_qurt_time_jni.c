@@ -454,7 +454,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_new_qurt_time_NewQurtTim
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_new_qurt_time_NewQurtTimeJniBridge_libcNewQurtTimeStrftime(JNIEnv* km_env, jclass km_clazz, jlong s, jlong maxsize, jlong format, jlong timeptr) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(char*, uint64_t, const char*, void*);
+    typedef size_t (*km_fn_t)(char*, size_t, const char*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -474,7 +474,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_new_qurt_time_NewQurtTim
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "strftime");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((char*)(uintptr_t)s, (uint64_t)maxsize, (const char*)(uintptr_t)format, (void*)(uintptr_t)timeptr);
     } else {

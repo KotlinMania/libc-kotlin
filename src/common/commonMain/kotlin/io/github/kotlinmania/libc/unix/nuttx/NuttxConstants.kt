@@ -2,7 +2,10 @@ package io.github.kotlinmania.libc.unix.nuttx
 
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
+import io.github.kotlinmania.rustlang.core.Usize
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toUsize
 
 // Reserved two pointer size for reserved area for some structures.
 // This ensures that the size of these structures is large enough
@@ -18,33 +21,33 @@ import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 // char    *pwDir    Initial working directory.
 // char    *pwShell  Program to use as shell.
 // Other fields can be different depending on the implementation.
-public val DEFAULT_RESERVED_SIZE: Int = 2
+public val DEFAULT_RESERVED_SIZE: Usize = 2u.toUsize()
 
-public val SOCKADDR_STORAGE_SIZE: Int = 36
+public val SOCKADDR_STORAGE_SIZE: Usize = 36u.toUsize()
 
-public val PTHREAD_ATTR_SIZE: Int = 5
+public val PTHREAD_ATTR_SIZE: Usize = 5u.toUsize()
 
-public val PTHREAD_MUTEX_SIZE: Int = 9
+public val PTHREAD_MUTEX_SIZE: Usize = 9u.toUsize()
 
-public val PTHREAD_COND_SIZE: Int = 7
+public val PTHREAD_COND_SIZE: Usize = 7u.toUsize()
 
-public val PTHREAD_CONDATTR_SIZE: Int = 5
+public val PTHREAD_CONDATTR_SIZE: Usize = 5u.toUsize()
 
-public val PTHREAD_RWLOCK_SIZE: Int = 17
+public val PTHREAD_RWLOCK_SIZE: Usize = 17u.toUsize()
 
-public val SEM_SIZE: Int = 6
+public val SEM_SIZE: Usize = 6u.toUsize()
 
-public val NAME_MAX: Int = 64
+public val NAME_MAX: Usize = 64u.toUsize()
 
-public val FDSET_SIZE: Int = 10
+public val FDSET_SIZE: Usize = 10u.toUsize()
 
-public val SIGSET_SIZE: Int = 8
+public val SIGSET_SIZE: Usize = 8u.toUsize()
 
 public val PTHREAD_COND_INITIALIZER: PthreadCondT
-    get() = PthreadCondT(value = IntArray(PTHREAD_COND_SIZE) { 0 })
+    get() = PthreadCondT(value = MutableList(PTHREAD_COND_SIZE.toIndex()) { 0u.toUsize() })
 
 public val PTHREAD_MUTEX_INITIALIZER: PthreadMutexT
-    get() = PthreadMutexT(value = IntArray(PTHREAD_MUTEX_SIZE) { 0 })
+    get() = PthreadMutexT(value = MutableList(PTHREAD_MUTEX_SIZE.toIndex()) { 0u.toUsize() })
 
 // stdlib.h
 public val EXIT_SUCCESS: Int = 0
@@ -488,69 +491,69 @@ public val SC_THREAD_STACK_MIN: Int = 0x58
 public val SC_GETPW_R_SIZE_MAX: Int = 0x25
 
 // signal.h
-public val SIGHUP: CInt = 1
+public val SIGHUP: CInt = 1.toCInt()
 
-public val SIGINT: CInt = 2
+public val SIGINT: CInt = 2.toCInt()
 
-public val SIGQUIT: CInt = 3
+public val SIGQUIT: CInt = 3.toCInt()
 
-public val SIGILL: CInt = 4
+public val SIGILL: CInt = 4.toCInt()
 
-public val SIGTRAP: CInt = 5
+public val SIGTRAP: CInt = 5.toCInt()
 
-public val SIGABRT: CInt = 6
+public val SIGABRT: CInt = 6.toCInt()
 
-public val SIGBUS: CInt = 7
+public val SIGBUS: CInt = 7.toCInt()
 
-public val SIGFPE: CInt = 8
+public val SIGFPE: CInt = 8.toCInt()
 
-public val SIGKILL: CInt = 9
+public val SIGKILL: CInt = 9.toCInt()
 
-public val SIGUSR1: CInt = 10
+public val SIGUSR1: CInt = 10.toCInt()
 
-public val SIGSEGV: CInt = 11
+public val SIGSEGV: CInt = 11.toCInt()
 
-public val SIGUSR2: CInt = 12
+public val SIGUSR2: CInt = 12.toCInt()
 
-public val SIGPIPE: CInt = 13
+public val SIGPIPE: CInt = 13.toCInt()
 
-public val SIGALRM: CInt = 14
+public val SIGALRM: CInt = 14.toCInt()
 
-public val SIGTERM: CInt = 15
+public val SIGTERM: CInt = 15.toCInt()
 
-public val SIGSTKFLT: CInt = 16
+public val SIGSTKFLT: CInt = 16.toCInt()
 
-public val SIGCHLD: CInt = 17
+public val SIGCHLD: CInt = 17.toCInt()
 
-public val SIGCONT: CInt = 18
+public val SIGCONT: CInt = 18.toCInt()
 
-public val SIGSTOP: CInt = 19
+public val SIGSTOP: CInt = 19.toCInt()
 
-public val SIGTSTP: CInt = 20
+public val SIGTSTP: CInt = 20.toCInt()
 
-public val SIGTTIN: CInt = 21
+public val SIGTTIN: CInt = 21.toCInt()
 
-public val SIGTTOU: CInt = 22
+public val SIGTTOU: CInt = 22.toCInt()
 
-public val SIGURG: CInt = 23
+public val SIGURG: CInt = 23.toCInt()
 
-public val SIGXCPU: CInt = 24
+public val SIGXCPU: CInt = 24.toCInt()
 
-public val SIGXFSZ: CInt = 25
+public val SIGXFSZ: CInt = 25.toCInt()
 
-public val SIGVTALRM: CInt = 26
+public val SIGVTALRM: CInt = 26.toCInt()
 
-public val SIGPROF: CInt = 27
+public val SIGPROF: CInt = 27.toCInt()
 
-public val SIGWINCH: CInt = 28
+public val SIGWINCH: CInt = 28.toCInt()
 
-public val SIGIO: CInt = 29
+public val SIGIO: CInt = 29.toCInt()
 
 public val SIGPOLL: CInt = SIGIO
 
-public val SIGPWR: CInt = 30
+public val SIGPWR: CInt = 30.toCInt()
 
-public val SIGSYS: CInt = 31
+public val SIGSYS: CInt = 31.toCInt()
 
 // pthread.h
 public val PTHREAD_MUTEX_NORMAL: Int = 0

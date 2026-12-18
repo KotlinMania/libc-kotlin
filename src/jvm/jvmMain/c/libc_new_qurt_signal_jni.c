@@ -58,7 +58,7 @@ struct JNINativeInterface_ {
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_new_qurt_signal_NewQurtSignalJniBridge_libcNewQurtSignalSignal(JNIEnv* km_env, jclass km_clazz, jint sig, jlong handler) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(int32_t, uint64_t);
+    typedef size_t (*km_fn_t)(int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -78,7 +78,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_new_qurt_signal_NewQurtS
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "signal");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)sig, (uint64_t)handler);
     } else {

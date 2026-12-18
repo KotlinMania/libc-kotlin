@@ -24,24 +24,28 @@ import io.github.kotlinmania.libc.new.qurt.time.cinterop.libcNewQurtTimeNanoslee
 import io.github.kotlinmania.libc.new.qurt.time.cinterop.libcNewQurtTimeStrftime
 import io.github.kotlinmania.libc.new.qurt.time.cinterop.libcNewQurtTimeStrptime
 import io.github.kotlinmania.libc.new.qurt.time.cinterop.libcNewQurtTimeTime
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCDouble
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toUsize
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
 public actual fun time(tloc: MutPtr): TimeT =
-    libcNewQurtTimeTime(tloc.rawAddress.toCPointer<ByteVar>())
+    libcNewQurtTimeTime(tloc.rawAddress.toCPointer<ByteVar>()).toCLong()
 
 public actual fun clock(): ClockT =
-    libcNewQurtTimeClock()
+    libcNewQurtTimeClock().toCLong()
 
 public actual fun difftime(time1: TimeT, time0: TimeT): CDouble =
-    libcNewQurtTimeDifftime(time1, time0)
+    libcNewQurtTimeDifftime(time1.toLong(), time0.toLong()).toCDouble()
 
 public actual fun mktime(tm: MutPtr): TimeT =
-    libcNewQurtTimeMktime(tm.rawAddress.toCPointer<ByteVar>())
+    libcNewQurtTimeMktime(tm.rawAddress.toCPointer<ByteVar>()).toCLong()
 
 public actual fun gmtime(timep: ConstPtr): MutPtr =
     MutPtr(libcNewQurtTimeGmtime(timep.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
@@ -68,13 +72,13 @@ public actual fun ctimeR(timep: ConstPtr, buf: MutPtr): MutPtr =
     MutPtr(libcNewQurtTimeCtimeR(timep.rawAddress.toCPointer<ByteVar>(), buf.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun strftime(s: MutPtr, maxsize: SizeT, format: ConstPtr, timeptr: ConstPtr): SizeT =
-    libcNewQurtTimeStrftime(s.rawAddress.toCPointer<ByteVar>(), maxsize, format.rawAddress.toCPointer<ByteVar>(), timeptr.rawAddress.toCPointer<ByteVar>())
+    libcNewQurtTimeStrftime(s.rawAddress.toCPointer<ByteVar>(), maxsize.toULong(), format.rawAddress.toCPointer<ByteVar>(), timeptr.rawAddress.toCPointer<ByteVar>()).toUsize()
 
 public actual fun strptime(s: ConstPtr, format: ConstPtr, tm: MutPtr): MutPtr =
     MutPtr(libcNewQurtTimeStrptime(s.rawAddress.toCPointer<ByteVar>(), format.rawAddress.toCPointer<ByteVar>(), tm.rawAddress.toCPointer<ByteVar>())?.toLong() ?: 0L)
 
 public actual fun clockGettime(clkId: ClockidT, tp: MutPtr): CInt =
-    libcNewQurtTimeClockGettime(clkId, tp.rawAddress.toCPointer<ByteVar>())
+    libcNewQurtTimeClockGettime(clkId.toInt(), tp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun nanosleep(req: ConstPtr, rem: MutPtr): CInt =
-    libcNewQurtTimeNanosleep(req.rawAddress.toCPointer<ByteVar>(), rem.rawAddress.toCPointer<ByteVar>())
+    libcNewQurtTimeNanosleep(req.rawAddress.toCPointer<ByteVar>(), rem.rawAddress.toCPointer<ByteVar>()).toCInt()

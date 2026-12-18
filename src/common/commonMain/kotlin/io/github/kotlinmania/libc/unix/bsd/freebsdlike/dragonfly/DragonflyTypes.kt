@@ -6,10 +6,14 @@ import io.github.kotlinmania.libc.CLong
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.unix.UintptrT
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.TransparentTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.TypeLayout
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
 public typealias DevT = UInt
 
@@ -59,7 +63,7 @@ public typealias PthreadBarrierT = UintptrT
 
 public typealias PthreadSpinlockT = UintptrT
 
-public typealias SegszT = ULong
+public typealias SegszT = Usize
 
 public typealias VmProtT = UByte
 
@@ -106,6 +110,17 @@ public sealed class Lwpstat(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
+    final override fun toString(): String =
+        when (this) {
+            Lsrun -> "LSRUN"
+            Lsstop -> "LSSTOP"
+            Lssleep -> "LSSLEEP"
+        }
+
     public companion object {
         public fun fromValue(value: UInt): Lwpstat =
             when (value) {
@@ -144,6 +159,19 @@ public sealed class Procstat(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
+    final override fun toString(): String =
+        when (this) {
+            Sidl -> "SIDL"
+            Sactive -> "SACTIVE"
+            Sstop -> "SSTOP"
+            Szomb -> "SZOMB"
+            Score -> "SCORE"
+        }
 
     public companion object {
         public fun fromValue(value: UInt): Procstat =

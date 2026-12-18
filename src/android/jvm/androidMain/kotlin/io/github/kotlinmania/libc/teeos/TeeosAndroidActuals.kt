@@ -11,11 +11,19 @@ import io.github.kotlinmania.libc.CLonglong
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCDouble
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCFloat
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLonglong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
 import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toUsize
 
 private object TeeosJniBridge {
     init {
@@ -472,16 +480,16 @@ public actual fun free(p: MutPtr) {
 }
 
 public actual fun posixMemalign(memptr: MutPtr, align: SizeT, size: SizeT): CInt =
-    TeeosJniBridge.libcTeeosPosixMemalign(memptr.rawAddress, align.toLong(), size.toLong())
+    TeeosJniBridge.libcTeeosPosixMemalign(memptr.rawAddress, align.toLong(), size.toLong()).toCInt()
 
 public actual fun memchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(TeeosJniBridge.libcTeeosMemchr(cx.rawAddress, c, n.toLong()))
+    MutPtr(TeeosJniBridge.libcTeeosMemchr(cx.rawAddress, c.toInt(), n.toLong()))
 
 public actual fun wmemchr(cx: ConstPtr, c: WcharT, n: SizeT): MutPtr =
     MutPtr(TeeosJniBridge.libcTeeosWmemchr(cx.rawAddress, c.toInt(), n.toLong()))
 
 public actual fun memcmp(cx: ConstPtr, ct: ConstPtr, n: SizeT): CInt =
-    TeeosJniBridge.libcTeeosMemcmp(cx.rawAddress, ct.rawAddress, n.toLong())
+    TeeosJniBridge.libcTeeosMemcmp(cx.rawAddress, ct.rawAddress, n.toLong()).toCInt()
 
 public actual fun memcpy(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
     MutPtr(TeeosJniBridge.libcTeeosMemcpy(dest.rawAddress, src.rawAddress, n.toLong()))
@@ -490,13 +498,13 @@ public actual fun memmove(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
     MutPtr(TeeosJniBridge.libcTeeosMemmove(dest.rawAddress, src.rawAddress, n.toLong()))
 
 public actual fun memset(dest: MutPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(TeeosJniBridge.libcTeeosMemset(dest.rawAddress, c, n.toLong()))
+    MutPtr(TeeosJniBridge.libcTeeosMemset(dest.rawAddress, c.toInt(), n.toLong()))
 
 public actual fun pthreadSelf(): PthreadT =
-    TeeosJniBridge.libcTeeosPthreadSelf().toULong()
+    TeeosJniBridge.libcTeeosPthreadSelf().toCUlong()
 
 public actual fun pthreadJoin(native: PthreadT, value: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosPthreadJoin(native.toLong(), value.rawAddress)
+    TeeosJniBridge.libcTeeosPthreadJoin(native.toLong(), value.rawAddress).toCInt()
 
 public actual fun pthreadExit(value: MutPtr): Nothing {
     TeeosJniBridge.libcTeeosPthreadExit(value.rawAddress)
@@ -504,142 +512,142 @@ public actual fun pthreadExit(value: MutPtr): Nothing {
 }
 
 public actual fun pthreadAttrInit(attr: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosPthreadAttrInit(attr.rawAddress)
+    TeeosJniBridge.libcTeeosPthreadAttrInit(attr.rawAddress).toCInt()
 
 public actual fun pthreadAttrDestroy(attr: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosPthreadAttrDestroy(attr.rawAddress)
+    TeeosJniBridge.libcTeeosPthreadAttrDestroy(attr.rawAddress).toCInt()
 
 public actual fun pthreadAttrGetstack(attr: ConstPtr, stackaddr: MutPtr, stacksize: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosPthreadAttrGetstack(attr.rawAddress, stackaddr.rawAddress, stacksize.rawAddress)
+    TeeosJniBridge.libcTeeosPthreadAttrGetstack(attr.rawAddress, stackaddr.rawAddress, stacksize.rawAddress).toCInt()
 
 public actual fun pthreadAttrSetstacksize(attr: MutPtr, stackSize: SizeT): CInt =
-    TeeosJniBridge.libcTeeosPthreadAttrSetstacksize(attr.rawAddress, stackSize.toLong())
+    TeeosJniBridge.libcTeeosPthreadAttrSetstacksize(attr.rawAddress, stackSize.toLong()).toCInt()
 
 public actual fun pthreadAttrGetstacksize(attr: ConstPtr, size: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosPthreadAttrGetstacksize(attr.rawAddress, size.rawAddress)
+    TeeosJniBridge.libcTeeosPthreadAttrGetstacksize(attr.rawAddress, size.rawAddress).toCInt()
 
 public actual fun pthreadAttrSettee(attr: MutPtr, ca: CInt, taskId: CInt, shadow: CInt): CInt =
-    TeeosJniBridge.libcTeeosPthreadAttrSettee(attr.rawAddress, ca, taskId, shadow)
+    TeeosJniBridge.libcTeeosPthreadAttrSettee(attr.rawAddress, ca.toInt(), taskId.toInt(), shadow.toInt()).toCInt()
 
 public actual fun schedYield(): CInt =
-    TeeosJniBridge.libcTeeosSchedYield()
+    TeeosJniBridge.libcTeeosSchedYield().toCInt()
 
 public actual fun pthreadKeyCreate(key: MutPtr, dtor: CFnPtr?): CInt =
-    TeeosJniBridge.libcTeeosPthreadKeyCreate(key.rawAddress, (dtor?.rawAddress ?: 0L))
+    TeeosJniBridge.libcTeeosPthreadKeyCreate(key.rawAddress, (dtor?.rawAddress ?: 0L)).toCInt()
 
 public actual fun pthreadKeyDelete(key: PthreadKeyT): CInt =
-    TeeosJniBridge.libcTeeosPthreadKeyDelete(key.toInt())
+    TeeosJniBridge.libcTeeosPthreadKeyDelete(key.toInt()).toCInt()
 
 public actual fun pthreadGetspecific(key: PthreadKeyT): MutPtr =
     MutPtr(TeeosJniBridge.libcTeeosPthreadGetspecific(key.toInt()))
 
 public actual fun pthreadSetspecific(key: PthreadKeyT, value: ConstPtr): CInt =
-    TeeosJniBridge.libcTeeosPthreadSetspecific(key.toInt(), value.rawAddress)
+    TeeosJniBridge.libcTeeosPthreadSetspecific(key.toInt(), value.rawAddress).toCInt()
 
 public actual fun pthreadMutexDestroy(lock: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosPthreadMutexDestroy(lock.rawAddress)
+    TeeosJniBridge.libcTeeosPthreadMutexDestroy(lock.rawAddress).toCInt()
 
 public actual fun pthreadMutexInit(lock: MutPtr, attr: ConstPtr): CInt =
-    TeeosJniBridge.libcTeeosPthreadMutexInit(lock.rawAddress, attr.rawAddress)
+    TeeosJniBridge.libcTeeosPthreadMutexInit(lock.rawAddress, attr.rawAddress).toCInt()
 
 public actual fun pthreadMutexLock(lock: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosPthreadMutexLock(lock.rawAddress)
+    TeeosJniBridge.libcTeeosPthreadMutexLock(lock.rawAddress).toCInt()
 
 public actual fun pthreadMutexTrylock(lock: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosPthreadMutexTrylock(lock.rawAddress)
+    TeeosJniBridge.libcTeeosPthreadMutexTrylock(lock.rawAddress).toCInt()
 
 public actual fun pthreadMutexUnlock(lock: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosPthreadMutexUnlock(lock.rawAddress)
+    TeeosJniBridge.libcTeeosPthreadMutexUnlock(lock.rawAddress).toCInt()
 
 public actual fun pthreadMutexattrDestroy(attr: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosPthreadMutexattrDestroy(attr.rawAddress)
+    TeeosJniBridge.libcTeeosPthreadMutexattrDestroy(attr.rawAddress).toCInt()
 
 public actual fun pthreadMutexattrInit(attr: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosPthreadMutexattrInit(attr.rawAddress)
+    TeeosJniBridge.libcTeeosPthreadMutexattrInit(attr.rawAddress).toCInt()
 
 public actual fun pthreadMutexattrSettype(attr: MutPtr, type: CInt): CInt =
-    TeeosJniBridge.libcTeeosPthreadMutexattrSettype(attr.rawAddress, type)
+    TeeosJniBridge.libcTeeosPthreadMutexattrSettype(attr.rawAddress, type.toInt()).toCInt()
 
 public actual fun pthreadMutexattrSetpshared(attr: MutPtr, pshared: CInt): CInt =
-    TeeosJniBridge.libcTeeosPthreadMutexattrSetpshared(attr.rawAddress, pshared)
+    TeeosJniBridge.libcTeeosPthreadMutexattrSetpshared(attr.rawAddress, pshared.toInt()).toCInt()
 
 public actual fun pthreadCondBroadcast(cond: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosPthreadCondBroadcast(cond.rawAddress)
+    TeeosJniBridge.libcTeeosPthreadCondBroadcast(cond.rawAddress).toCInt()
 
 public actual fun pthreadCondDestroy(cond: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosPthreadCondDestroy(cond.rawAddress)
+    TeeosJniBridge.libcTeeosPthreadCondDestroy(cond.rawAddress).toCInt()
 
 public actual fun pthreadCondInit(cond: MutPtr, attr: ConstPtr): CInt =
-    TeeosJniBridge.libcTeeosPthreadCondInit(cond.rawAddress, attr.rawAddress)
+    TeeosJniBridge.libcTeeosPthreadCondInit(cond.rawAddress, attr.rawAddress).toCInt()
 
 public actual fun pthreadCondSignal(cond: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosPthreadCondSignal(cond.rawAddress)
+    TeeosJniBridge.libcTeeosPthreadCondSignal(cond.rawAddress).toCInt()
 
 public actual fun pthreadCondWait(cond: MutPtr, lock: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosPthreadCondWait(cond.rawAddress, lock.rawAddress)
+    TeeosJniBridge.libcTeeosPthreadCondWait(cond.rawAddress, lock.rawAddress).toCInt()
 
 public actual fun pthreadCondTimedwait(cond: MutPtr, lock: MutPtr, abstime: ConstPtr): CInt =
-    TeeosJniBridge.libcTeeosPthreadCondTimedwait(cond.rawAddress, lock.rawAddress, abstime.rawAddress)
+    TeeosJniBridge.libcTeeosPthreadCondTimedwait(cond.rawAddress, lock.rawAddress, abstime.rawAddress).toCInt()
 
 public actual fun pthreadMutexattrSetrobust(attr: MutPtr, robustness: CInt): CInt =
-    TeeosJniBridge.libcTeeosPthreadMutexattrSetrobust(attr.rawAddress, robustness)
+    TeeosJniBridge.libcTeeosPthreadMutexattrSetrobust(attr.rawAddress, robustness.toInt()).toCInt()
 
 public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosPthreadCreate(native.rawAddress, attr.rawAddress, f.rawAddress, value.rawAddress)
+    TeeosJniBridge.libcTeeosPthreadCreate(native.rawAddress, attr.rawAddress, f.rawAddress, value.rawAddress).toCInt()
 
 public actual fun pthreadSpinInit(lock: MutPtr, pshared: CInt): CInt =
-    TeeosJniBridge.libcTeeosPthreadSpinInit(lock.rawAddress, pshared)
+    TeeosJniBridge.libcTeeosPthreadSpinInit(lock.rawAddress, pshared.toInt()).toCInt()
 
 public actual fun pthreadSpinDestroy(lock: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosPthreadSpinDestroy(lock.rawAddress)
+    TeeosJniBridge.libcTeeosPthreadSpinDestroy(lock.rawAddress).toCInt()
 
 public actual fun pthreadSpinLock(lock: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosPthreadSpinLock(lock.rawAddress)
+    TeeosJniBridge.libcTeeosPthreadSpinLock(lock.rawAddress).toCInt()
 
 public actual fun pthreadSpinTrylock(lock: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosPthreadSpinTrylock(lock.rawAddress)
+    TeeosJniBridge.libcTeeosPthreadSpinTrylock(lock.rawAddress).toCInt()
 
 public actual fun pthreadSpinUnlock(lock: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosPthreadSpinUnlock(lock.rawAddress)
+    TeeosJniBridge.libcTeeosPthreadSpinUnlock(lock.rawAddress).toCInt()
 
 public actual fun pthreadSetschedprio(native: PthreadT, priority: CInt): CInt =
-    TeeosJniBridge.libcTeeosPthreadSetschedprio(native.toLong(), priority)
+    TeeosJniBridge.libcTeeosPthreadSetschedprio(native.toLong(), priority.toInt()).toCInt()
 
 public actual fun pthreadOnce(pot: MutPtr, f: CFnPtr?): CInt =
-    TeeosJniBridge.libcTeeosPthreadOnce(pot.rawAddress, (f?.rawAddress ?: 0L))
+    TeeosJniBridge.libcTeeosPthreadOnce(pot.rawAddress, (f?.rawAddress ?: 0L)).toCInt()
 
 public actual fun pthreadEqual(p1: PthreadT, p2: PthreadT): CInt =
-    TeeosJniBridge.libcTeeosPthreadEqual(p1.toLong(), p2.toLong())
+    TeeosJniBridge.libcTeeosPthreadEqual(p1.toLong(), p2.toLong()).toCInt()
 
 public actual fun pthreadMutexattrSetprotocol(a: MutPtr, protocol: CInt): CInt =
-    TeeosJniBridge.libcTeeosPthreadMutexattrSetprotocol(a.rawAddress, protocol)
+    TeeosJniBridge.libcTeeosPthreadMutexattrSetprotocol(a.rawAddress, protocol.toInt()).toCInt()
 
 public actual fun pthreadAttrSetstack(attr: MutPtr, stack: MutPtr, size: SizeT): CInt =
-    TeeosJniBridge.libcTeeosPthreadAttrSetstack(attr.rawAddress, stack.rawAddress, size.toLong())
+    TeeosJniBridge.libcTeeosPthreadAttrSetstack(attr.rawAddress, stack.rawAddress, size.toLong()).toCInt()
 
 public actual fun pthreadSetaffinityNp(td: PthreadT, size: SizeT, set: ConstPtr): CInt =
-    TeeosJniBridge.libcTeeosPthreadSetaffinityNp(td.toLong(), size.toLong(), set.rawAddress)
+    TeeosJniBridge.libcTeeosPthreadSetaffinityNp(td.toLong(), size.toLong(), set.rawAddress).toCInt()
 
 public actual fun pthreadGetaffinityNp(td: PthreadT, size: SizeT, set: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosPthreadGetaffinityNp(td.toLong(), size.toLong(), set.rawAddress)
+    TeeosJniBridge.libcTeeosPthreadGetaffinityNp(td.toLong(), size.toLong(), set.rawAddress).toCInt()
 
 public actual fun printf(fmt: ConstPtr, vararg variadicArgs: Long): CInt =
-    TeeosJniBridge.libcTeeosPrintf(fmt.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    TeeosJniBridge.libcTeeosPrintf(fmt.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun scanf(fmt: ConstPtr, vararg variadicArgs: Long): CInt =
-    TeeosJniBridge.libcTeeosScanf(fmt.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    TeeosJniBridge.libcTeeosScanf(fmt.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun snprintf(s: MutPtr, n: SizeT, fmt: ConstPtr, vararg variadicArgs: Long): CInt =
-    TeeosJniBridge.libcTeeosSnprintf(s.rawAddress, n.toLong(), fmt.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    TeeosJniBridge.libcTeeosSnprintf(s.rawAddress, n.toLong(), fmt.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun sprintf(s: MutPtr, fmt: ConstPtr, vararg variadicArgs: Long): CInt =
-    TeeosJniBridge.libcTeeosSprintf(s.rawAddress, fmt.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    TeeosJniBridge.libcTeeosSprintf(s.rawAddress, fmt.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun vsnprintf(s: MutPtr, n: SizeT, fmt: ConstPtr, ap: VaList): CInt =
-    TeeosJniBridge.libcTeeosVsnprintf(s.rawAddress, n.toLong(), fmt.rawAddress, ap.rawAddress)
+    TeeosJniBridge.libcTeeosVsnprintf(s.rawAddress, n.toLong(), fmt.rawAddress, ap.rawAddress).toCInt()
 
 public actual fun vsprintf(s: MutPtr, fmt: ConstPtr, ap: VaList): CInt =
-    TeeosJniBridge.libcTeeosVsprintf(s.rawAddress, fmt.rawAddress, ap.rawAddress)
+    TeeosJniBridge.libcTeeosVsprintf(s.rawAddress, fmt.rawAddress, ap.rawAddress).toCInt()
 
 public actual fun abort(): Nothing {
     TeeosJniBridge.libcTeeosAbort()
@@ -647,85 +655,85 @@ public actual fun abort(): Nothing {
 }
 
 public actual fun schedGetaffinity(pid: PidT, cpusetsize: SizeT, cpuset: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosSchedGetaffinity(pid, cpusetsize.toLong(), cpuset.rawAddress)
+    TeeosJniBridge.libcTeeosSchedGetaffinity(pid.toInt(), cpusetsize.toLong(), cpuset.rawAddress).toCInt()
 
 public actual fun schedSetaffinity(pid: PidT, cpusetsize: SizeT, cpuset: ConstPtr): CInt =
-    TeeosJniBridge.libcTeeosSchedSetaffinity(pid, cpusetsize.toLong(), cpuset.rawAddress)
+    TeeosJniBridge.libcTeeosSchedSetaffinity(pid.toInt(), cpusetsize.toLong(), cpuset.rawAddress).toCInt()
 
 public actual fun sysconf(name: CInt): CLong =
-    TeeosJniBridge.libcTeeosSysconf(name)
+    TeeosJniBridge.libcTeeosSysconf(name.toInt()).toCLong()
 
 public actual fun mmap(addr: MutPtr, len: SizeT, prot: CInt, flags: CInt, fd: CInt, offset: OffT): MutPtr =
-    MutPtr(TeeosJniBridge.libcTeeosMmap(addr.rawAddress, len.toLong(), prot, flags, fd, offset))
+    MutPtr(TeeosJniBridge.libcTeeosMmap(addr.rawAddress, len.toLong(), prot.toInt(), flags.toInt(), fd.toInt(), offset))
 
 public actual fun munmap(addr: MutPtr, len: SizeT): CInt =
-    TeeosJniBridge.libcTeeosMunmap(addr.rawAddress, len.toLong())
+    TeeosJniBridge.libcTeeosMunmap(addr.rawAddress, len.toLong()).toCInt()
 
 public actual fun errnoLocation(): MutPtr =
     MutPtr(TeeosJniBridge.libcTeeosErrnoLocation())
 
 public actual fun strerror(e: CInt): MutPtr =
-    MutPtr(TeeosJniBridge.libcTeeosStrerror(e))
+    MutPtr(TeeosJniBridge.libcTeeosStrerror(e.toInt()))
 
 public actual fun clockGettime(clockId: ClockidT, tp: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosClockGettime(clockId, tp.rawAddress)
+    TeeosJniBridge.libcTeeosClockGettime(clockId.toInt(), tp.rawAddress).toCInt()
 
 public actual fun getpid(): PidT =
-    TeeosJniBridge.libcTeeosGetpid()
+    TeeosJniBridge.libcTeeosGetpid().toCInt()
 
 public actual fun gettimeofday(tv: MutPtr, tz: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosGettimeofday(tv.rawAddress, tz.rawAddress)
+    TeeosJniBridge.libcTeeosGettimeofday(tv.rawAddress, tz.rawAddress).toCInt()
 
 public actual fun strftime(restrict: MutPtr, sz: SizeT, restrict1: ConstPtr, restrict2: ConstPtr): SizeT =
-    TeeosJniBridge.libcTeeosStrftime(restrict.rawAddress, sz.toLong(), restrict1.rawAddress, restrict2.rawAddress).toULong()
+    TeeosJniBridge.libcTeeosStrftime(restrict.rawAddress, sz.toLong(), restrict1.rawAddress, restrict2.rawAddress).toUsize()
 
 public actual fun time(t: MutPtr): TimeT =
-    TeeosJniBridge.libcTeeosTime(t.rawAddress)
+    TeeosJniBridge.libcTeeosTime(t.rawAddress).toCLong()
 
 public actual fun semClose(sem: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosSemClose(sem.rawAddress)
+    TeeosJniBridge.libcTeeosSemClose(sem.rawAddress).toCInt()
 
 public actual fun semDestroy(sem: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosSemDestroy(sem.rawAddress)
+    TeeosJniBridge.libcTeeosSemDestroy(sem.rawAddress).toCInt()
 
 public actual fun semGetvalue(sem: MutPtr, valp: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosSemGetvalue(sem.rawAddress, valp.rawAddress)
+    TeeosJniBridge.libcTeeosSemGetvalue(sem.rawAddress, valp.rawAddress).toCInt()
 
 public actual fun semInit(sem: MutPtr, pshared: CInt, value: CUint): CInt =
-    TeeosJniBridge.libcTeeosSemInit(sem.rawAddress, pshared, value.toInt())
+    TeeosJniBridge.libcTeeosSemInit(sem.rawAddress, pshared.toInt(), value.toInt()).toCInt()
 
 public actual fun semOpen(name: ConstPtr, flags: CInt, vararg variadicArgs: Long): MutPtr =
-    MutPtr(TeeosJniBridge.libcTeeosSemOpen(name.rawAddress, flags, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L))
+    MutPtr(TeeosJniBridge.libcTeeosSemOpen(name.rawAddress, flags.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L))
 
 public actual fun semPost(sem: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosSemPost(sem.rawAddress)
+    TeeosJniBridge.libcTeeosSemPost(sem.rawAddress).toCInt()
 
 public actual fun semUnlink(name: ConstPtr): CInt =
-    TeeosJniBridge.libcTeeosSemUnlink(name.rawAddress)
+    TeeosJniBridge.libcTeeosSemUnlink(name.rawAddress).toCInt()
 
 public actual fun semWait(sem: MutPtr): CInt =
-    TeeosJniBridge.libcTeeosSemWait(sem.rawAddress)
+    TeeosJniBridge.libcTeeosSemWait(sem.rawAddress).toCInt()
 
 public actual fun setlocale(cat: CInt, name: ConstPtr): MutPtr =
-    MutPtr(TeeosJniBridge.libcTeeosSetlocale(cat, name.rawAddress))
+    MutPtr(TeeosJniBridge.libcTeeosSetlocale(cat.toInt(), name.rawAddress))
 
 public actual fun strcoll(l: ConstPtr, r: ConstPtr): CInt =
-    TeeosJniBridge.libcTeeosStrcoll(l.rawAddress, r.rawAddress)
+    TeeosJniBridge.libcTeeosStrcoll(l.rawAddress, r.rawAddress).toCInt()
 
 public actual fun strxfrm(dest: MutPtr, src: ConstPtr, n: SizeT): SizeT =
-    TeeosJniBridge.libcTeeosStrxfrm(dest.rawAddress, src.rawAddress, n.toLong()).toULong()
+    TeeosJniBridge.libcTeeosStrxfrm(dest.rawAddress, src.rawAddress, n.toLong()).toUsize()
 
 public actual fun strtod(s: ConstPtr, p: MutPtr): CDouble =
-    TeeosJniBridge.libcTeeosStrtod(s.rawAddress, p.rawAddress)
+    TeeosJniBridge.libcTeeosStrtod(s.rawAddress, p.rawAddress).toCDouble()
 
 public actual fun mbrtowc(wc: MutPtr, src: ConstPtr, n: SizeT, st: MutPtr): SizeT =
-    TeeosJniBridge.libcTeeosMbrtowc(wc.rawAddress, src.rawAddress, n.toLong(), st.rawAddress).toULong()
+    TeeosJniBridge.libcTeeosMbrtowc(wc.rawAddress, src.rawAddress, n.toLong(), st.rawAddress).toUsize()
 
 public actual fun wcrtomb(s: MutPtr, wc: WcharT, st: MutPtr): SizeT =
-    TeeosJniBridge.libcTeeosWcrtomb(s.rawAddress, wc.toInt(), st.rawAddress).toULong()
+    TeeosJniBridge.libcTeeosWcrtomb(s.rawAddress, wc.toInt(), st.rawAddress).toUsize()
 
 public actual fun wctob(c: WintT): CInt =
-    TeeosJniBridge.libcTeeosWctob(c.toInt())
+    TeeosJniBridge.libcTeeosWctob(c.toInt()).toCInt()
 
 public actual fun srandom(seed: CUint) {
     TeeosJniBridge.libcTeeosSrandom(seed.toInt())
@@ -738,31 +746,31 @@ public actual fun setstate(state: MutPtr): MutPtr =
     MutPtr(TeeosJniBridge.libcTeeosSetstate(state.rawAddress))
 
 public actual fun random(): CLong =
-    TeeosJniBridge.libcTeeosRandom()
+    TeeosJniBridge.libcTeeosRandom().toCLong()
 
 public actual fun strchr(s: ConstPtr, c: CInt): MutPtr =
-    MutPtr(TeeosJniBridge.libcTeeosStrchr(s.rawAddress, c))
+    MutPtr(TeeosJniBridge.libcTeeosStrchr(s.rawAddress, c.toInt()))
 
 public actual fun strlen(cs: ConstPtr): SizeT =
-    TeeosJniBridge.libcTeeosStrlen(cs.rawAddress).toULong()
+    TeeosJniBridge.libcTeeosStrlen(cs.rawAddress).toUsize()
 
 public actual fun strcmp(l: ConstPtr, r: ConstPtr): CInt =
-    TeeosJniBridge.libcTeeosStrcmp(l.rawAddress, r.rawAddress)
+    TeeosJniBridge.libcTeeosStrcmp(l.rawAddress, r.rawAddress).toCInt()
 
 public actual fun strcpy(dest: MutPtr, src: ConstPtr): MutPtr =
     MutPtr(TeeosJniBridge.libcTeeosStrcpy(dest.rawAddress, src.rawAddress))
 
 public actual fun strncmp(l: ConstPtr, r: ConstPtr, n: SizeT): CInt =
-    TeeosJniBridge.libcTeeosStrncmp(l.rawAddress, r.rawAddress, n.toLong())
+    TeeosJniBridge.libcTeeosStrncmp(l.rawAddress, r.rawAddress, n.toLong()).toCInt()
 
 public actual fun strncpy(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
     MutPtr(TeeosJniBridge.libcTeeosStrncpy(dest.rawAddress, src.rawAddress, n.toLong()))
 
 public actual fun strnlen(cs: ConstPtr, n: SizeT): SizeT =
-    TeeosJniBridge.libcTeeosStrnlen(cs.rawAddress, n.toLong()).toULong()
+    TeeosJniBridge.libcTeeosStrnlen(cs.rawAddress, n.toLong()).toUsize()
 
 public actual fun strrchr(s: ConstPtr, c: CInt): MutPtr =
-    MutPtr(TeeosJniBridge.libcTeeosStrrchr(s.rawAddress, c))
+    MutPtr(TeeosJniBridge.libcTeeosStrrchr(s.rawAddress, c.toInt()))
 
 public actual fun strstr(h: ConstPtr, n: ConstPtr): MutPtr =
     MutPtr(TeeosJniBridge.libcTeeosStrstr(h.rawAddress, n.rawAddress))
@@ -771,100 +779,100 @@ public actual fun wcschr(s: ConstPtr, c: WcharT): MutPtr =
     MutPtr(TeeosJniBridge.libcTeeosWcschr(s.rawAddress, c.toInt()))
 
 public actual fun wcslen(s: ConstPtr): SizeT =
-    TeeosJniBridge.libcTeeosWcslen(s.rawAddress).toULong()
+    TeeosJniBridge.libcTeeosWcslen(s.rawAddress).toUsize()
 
 public actual fun isalpha(c: CInt): CInt =
-    TeeosJniBridge.libcTeeosIsalpha(c)
+    TeeosJniBridge.libcTeeosIsalpha(c.toInt()).toCInt()
 
 public actual fun isascii(c: CInt): CInt =
-    TeeosJniBridge.libcTeeosIsascii(c)
+    TeeosJniBridge.libcTeeosIsascii(c.toInt()).toCInt()
 
 public actual fun isdigit(c: CInt): CInt =
-    TeeosJniBridge.libcTeeosIsdigit(c)
+    TeeosJniBridge.libcTeeosIsdigit(c.toInt()).toCInt()
 
 public actual fun islower(c: CInt): CInt =
-    TeeosJniBridge.libcTeeosIslower(c)
+    TeeosJniBridge.libcTeeosIslower(c.toInt()).toCInt()
 
 public actual fun isprint(c: CInt): CInt =
-    TeeosJniBridge.libcTeeosIsprint(c)
+    TeeosJniBridge.libcTeeosIsprint(c.toInt()).toCInt()
 
 public actual fun isspace(c: CInt): CInt =
-    TeeosJniBridge.libcTeeosIsspace(c)
+    TeeosJniBridge.libcTeeosIsspace(c.toInt()).toCInt()
 
 public actual fun iswctype(wc: WintT, ttype: WctypeT): CInt =
-    TeeosJniBridge.libcTeeosIswctype(wc.toInt(), ttype.toLong())
+    TeeosJniBridge.libcTeeosIswctype(wc.toInt(), ttype.toLong()).toCInt()
 
 public actual fun iswdigit(wc: WintT): CInt =
-    TeeosJniBridge.libcTeeosIswdigit(wc.toInt())
+    TeeosJniBridge.libcTeeosIswdigit(wc.toInt()).toCInt()
 
 public actual fun iswlower(wc: WintT): CInt =
-    TeeosJniBridge.libcTeeosIswlower(wc.toInt())
+    TeeosJniBridge.libcTeeosIswlower(wc.toInt()).toCInt()
 
 public actual fun iswspace(wc: WintT): CInt =
-    TeeosJniBridge.libcTeeosIswspace(wc.toInt())
+    TeeosJniBridge.libcTeeosIswspace(wc.toInt()).toCInt()
 
 public actual fun iswupper(wc: WintT): CInt =
-    TeeosJniBridge.libcTeeosIswupper(wc.toInt())
+    TeeosJniBridge.libcTeeosIswupper(wc.toInt()).toCInt()
 
 public actual fun towupper(wc: WintT): WintT =
-    TeeosJniBridge.libcTeeosTowupper(wc.toInt()).toUInt()
+    TeeosJniBridge.libcTeeosTowupper(wc.toInt()).toCUint()
 
 public actual fun towlower(wc: WintT): WintT =
-    TeeosJniBridge.libcTeeosTowlower(wc.toInt()).toUInt()
+    TeeosJniBridge.libcTeeosTowlower(wc.toInt()).toCUint()
 
 public actual fun atan(x: CDouble): CDouble =
-    TeeosJniBridge.libcTeeosAtan(x)
+    TeeosJniBridge.libcTeeosAtan(x.toDouble()).toCDouble()
 
 public actual fun ceil(x: CDouble): CDouble =
-    TeeosJniBridge.libcTeeosCeil(x)
+    TeeosJniBridge.libcTeeosCeil(x.toDouble()).toCDouble()
 
 public actual fun ceilf(x: CFloat): CFloat =
-    TeeosJniBridge.libcTeeosCeilf(x)
+    TeeosJniBridge.libcTeeosCeilf(x.toFloat()).toCFloat()
 
 public actual fun exp(x: CDouble): CDouble =
-    TeeosJniBridge.libcTeeosExp(x)
+    TeeosJniBridge.libcTeeosExp(x.toDouble()).toCDouble()
 
 public actual fun fabs(x: CDouble): CDouble =
-    TeeosJniBridge.libcTeeosFabs(x)
+    TeeosJniBridge.libcTeeosFabs(x.toDouble()).toCDouble()
 
 public actual fun floor(x: CDouble): CDouble =
-    TeeosJniBridge.libcTeeosFloor(x)
+    TeeosJniBridge.libcTeeosFloor(x.toDouble()).toCDouble()
 
 public actual fun frexp(x: CDouble, e: MutPtr): CDouble =
-    TeeosJniBridge.libcTeeosFrexp(x, e.rawAddress)
+    TeeosJniBridge.libcTeeosFrexp(x.toDouble(), e.rawAddress).toCDouble()
 
 public actual fun log(x: CDouble): CDouble =
-    TeeosJniBridge.libcTeeosLog(x)
+    TeeosJniBridge.libcTeeosLog(x.toDouble()).toCDouble()
 
 public actual fun log2(x: CDouble): CDouble =
-    TeeosJniBridge.libcTeeosLog2(x)
+    TeeosJniBridge.libcTeeosLog2(x.toDouble()).toCDouble()
 
 public actual fun pow(x: CDouble, y: CDouble): CDouble =
-    TeeosJniBridge.libcTeeosPow(x, y)
+    TeeosJniBridge.libcTeeosPow(x.toDouble(), y.toDouble()).toCDouble()
 
 public actual fun roundf(x: CFloat): CFloat =
-    TeeosJniBridge.libcTeeosRoundf(x)
+    TeeosJniBridge.libcTeeosRoundf(x.toFloat()).toCFloat()
 
 public actual fun scalbn(x: CDouble, n: CInt): CDouble =
-    TeeosJniBridge.libcTeeosScalbn(x, n)
+    TeeosJniBridge.libcTeeosScalbn(x.toDouble(), n.toInt()).toCDouble()
 
 public actual fun sqrt(x: CDouble): CDouble =
-    TeeosJniBridge.libcTeeosSqrt(x)
+    TeeosJniBridge.libcTeeosSqrt(x.toDouble()).toCDouble()
 
 public actual fun abs(x: CInt): CInt =
-    TeeosJniBridge.libcTeeosAbs(x)
+    TeeosJniBridge.libcTeeosAbs(x.toInt()).toCInt()
 
 public actual fun atof(s: ConstPtr): CDouble =
-    TeeosJniBridge.libcTeeosAtof(s.rawAddress)
+    TeeosJniBridge.libcTeeosAtof(s.rawAddress).toCDouble()
 
 public actual fun atoi(s: ConstPtr): CInt =
-    TeeosJniBridge.libcTeeosAtoi(s.rawAddress)
+    TeeosJniBridge.libcTeeosAtoi(s.rawAddress).toCInt()
 
 public actual fun atol(s: ConstPtr): CLong =
-    TeeosJniBridge.libcTeeosAtol(s.rawAddress)
+    TeeosJniBridge.libcTeeosAtol(s.rawAddress).toCLong()
 
 public actual fun atoll(s: ConstPtr): CLonglong =
-    TeeosJniBridge.libcTeeosAtoll(s.rawAddress)
+    TeeosJniBridge.libcTeeosAtoll(s.rawAddress).toCLonglong()
 
 public actual fun bsearch(key: ConstPtr, base: ConstPtr, nel: SizeT, width: SizeT, cmp: CFnPtr): MutPtr =
     MutPtr(TeeosJniBridge.libcTeeosBsearch(key.rawAddress, base.rawAddress, nel.toLong(), width.toLong(), cmp.rawAddress))
@@ -876,7 +884,7 @@ public actual fun div(num: CInt, den: CInt): DivT {
     var kmRetAddr = 0L
     try {
         kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        TeeosJniBridge.libcTeeosDiv(num, den, kmRetAddr)
+        TeeosJniBridge.libcTeeosDiv(num.toInt(), den.toInt(), kmRetAddr)
         return kmRetLayout.readNative(kmRetAddr)
     } finally {
         if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
@@ -884,23 +892,23 @@ public actual fun div(num: CInt, den: CInt): DivT {
 }
 
 public actual fun ecvt(x: CDouble, n: CInt, dp: MutPtr, sign: MutPtr): MutPtr =
-    MutPtr(TeeosJniBridge.libcTeeosEcvt(x, n, dp.rawAddress, sign.rawAddress))
+    MutPtr(TeeosJniBridge.libcTeeosEcvt(x.toDouble(), n.toInt(), dp.rawAddress, sign.rawAddress))
 
 public actual fun imaxabs(a: IntmaxT): IntmaxT =
     TeeosJniBridge.libcTeeosImaxabs(a)
 
 public actual fun llabs(a: CLonglong): CLonglong =
-    TeeosJniBridge.libcTeeosLlabs(a)
+    TeeosJniBridge.libcTeeosLlabs(a.toLong()).toCLonglong()
 
 public actual fun qsort(base: MutPtr, nel: SizeT, width: SizeT, cmp: CFnPtr) {
     TeeosJniBridge.libcTeeosQsort(base.rawAddress, nel.toLong(), width.toLong(), cmp.rawAddress)
 }
 
 public actual fun strtoul(s: ConstPtr, p: MutPtr, base: CInt): CUlong =
-    TeeosJniBridge.libcTeeosStrtoul(s.rawAddress, p.rawAddress, base).toULong()
+    TeeosJniBridge.libcTeeosStrtoul(s.rawAddress, p.rawAddress, base.toInt()).toCUlong()
 
 public actual fun strtol(s: ConstPtr, p: MutPtr, base: CInt): CLong =
-    TeeosJniBridge.libcTeeosStrtol(s.rawAddress, p.rawAddress, base)
+    TeeosJniBridge.libcTeeosStrtol(s.rawAddress, p.rawAddress, base.toInt()).toCLong()
 
 public actual fun wcstod(s: ConstPtr, p: MutPtr): CDouble =
-    TeeosJniBridge.libcTeeosWcstod(s.rawAddress, p.rawAddress)
+    TeeosJniBridge.libcTeeosWcstod(s.rawAddress, p.rawAddress).toCDouble()

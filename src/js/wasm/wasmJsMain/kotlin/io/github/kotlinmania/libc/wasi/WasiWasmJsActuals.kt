@@ -11,12 +11,24 @@ import io.github.kotlinmania.libc.CLonglong
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCDouble
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCFloat
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLonglong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlonglong
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
-@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
+@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} try { var nested = req('@kotlinmania/libc-native-bindings/node-libc/index.js'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = nested; return nested; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
 private external fun loadWasiNapiAddon(): JsAny?
 
 private val wasiNapiAddon: JsAny? = loadWasiNapiAddon()
@@ -904,7 +916,7 @@ public actual val CLOCK_REALTIME1: UByte
     get() = wasmLibcWasiGetCLOCKREALTIME1(wasiNapiAddon).toUByte()
 
 public actual fun exit(code: CInt): Nothing {
-    wasmLibcWasiExit(wasiNapiAddon, code)
+    wasmLibcWasiExit(wasiNapiAddon, code.toInt())
     kmAbort()
 }
 
@@ -930,31 +942,31 @@ public actual fun malloc(amt: SizeT): MutPtr =
     MutPtr(wasmLibcWasiMalloc(wasiNapiAddon, amt.toLong().toString()).toLong())
 
 public actual fun mallocUsableSize(ptr: MutPtr): SizeT =
-    wasmLibcWasiMallocUsableSize(wasiNapiAddon, ptr.rawAddress.toString()).toULong()
+    wasmLibcWasiMallocUsableSize(wasiNapiAddon, ptr.rawAddress.toString()).toULong().toUsize()
 
 public actual fun sbrk(increment: IntptrT): MutPtr =
-    MutPtr(wasmLibcWasiSbrk(wasiNapiAddon, increment.toString()).toLong())
+    MutPtr(wasmLibcWasiSbrk(wasiNapiAddon, increment.toLong().toString()).toLong())
 
 public actual fun rand(): CInt =
-    wasmLibcWasiRand(wasiNapiAddon)
+    wasmLibcWasiRand(wasiNapiAddon).toCInt()
 
 public actual fun read(fd: CInt, ptr: MutPtr, size: SizeT): SsizeT =
-    wasmLibcWasiRead(wasiNapiAddon, fd, ptr.rawAddress.toString(), size.toLong().toString()).toLong()
+    wasmLibcWasiRead(wasiNapiAddon, fd.toInt(), ptr.rawAddress.toString(), size.toLong().toString()).toLong().toIsize()
 
 public actual fun realloc(ptr: MutPtr, amt: SizeT): MutPtr =
     MutPtr(wasmLibcWasiRealloc(wasiNapiAddon, ptr.rawAddress.toString(), amt.toLong().toString()).toLong())
 
 public actual fun setenv(k: ConstPtr, v: ConstPtr, a: CInt): CInt =
-    wasmLibcWasiSetenv(wasiNapiAddon, k.rawAddress.toString(), v.rawAddress.toString(), a)
+    wasmLibcWasiSetenv(wasiNapiAddon, k.rawAddress.toString(), v.rawAddress.toString(), a.toInt()).toCInt()
 
 public actual fun unsetenv(k: ConstPtr): CInt =
-    wasmLibcWasiUnsetenv(wasiNapiAddon, k.rawAddress.toString())
+    wasmLibcWasiUnsetenv(wasiNapiAddon, k.rawAddress.toString()).toCInt()
 
 public actual fun clearenv(): CInt =
-    wasmLibcWasiClearenv(wasiNapiAddon)
+    wasmLibcWasiClearenv(wasiNapiAddon).toCInt()
 
 public actual fun write(fd: CInt, ptr: ConstPtr, size: SizeT): SsizeT =
-    wasmLibcWasiWrite(wasiNapiAddon, fd, ptr.rawAddress.toString(), size.toLong().toString()).toLong()
+    wasmLibcWasiWrite(wasiNapiAddon, fd.toInt(), ptr.rawAddress.toString(), size.toLong().toString()).toLong().toIsize()
 
 public actual fun fopen(a: ConstPtr, b: ConstPtr): MutPtr =
     MutPtr(wasmLibcWasiFopen(wasiNapiAddon, a.rawAddress.toString(), b.rawAddress.toString()).toLong())
@@ -963,75 +975,75 @@ public actual fun freopen(a: ConstPtr, b: ConstPtr, f: MutPtr): MutPtr =
     MutPtr(wasmLibcWasiFreopen(wasiNapiAddon, a.rawAddress.toString(), b.rawAddress.toString(), f.rawAddress.toString()).toLong())
 
 public actual fun fclose(f: MutPtr): CInt =
-    wasmLibcWasiFclose(wasiNapiAddon, f.rawAddress.toString())
+    wasmLibcWasiFclose(wasiNapiAddon, f.rawAddress.toString()).toCInt()
 
 public actual fun remove(a: ConstPtr): CInt =
-    wasmLibcWasiRemove(wasiNapiAddon, a.rawAddress.toString())
+    wasmLibcWasiRemove(wasiNapiAddon, a.rawAddress.toString()).toCInt()
 
 public actual fun rename(a: ConstPtr, b: ConstPtr): CInt =
-    wasmLibcWasiRename(wasiNapiAddon, a.rawAddress.toString(), b.rawAddress.toString())
+    wasmLibcWasiRename(wasiNapiAddon, a.rawAddress.toString(), b.rawAddress.toString()).toCInt()
 
 public actual fun feof(f: MutPtr): CInt =
-    wasmLibcWasiFeof(wasiNapiAddon, f.rawAddress.toString())
+    wasmLibcWasiFeof(wasiNapiAddon, f.rawAddress.toString()).toCInt()
 
 public actual fun ferror(f: MutPtr): CInt =
-    wasmLibcWasiFerror(wasiNapiAddon, f.rawAddress.toString())
+    wasmLibcWasiFerror(wasiNapiAddon, f.rawAddress.toString()).toCInt()
 
 public actual fun fflush(f: MutPtr): CInt =
-    wasmLibcWasiFflush(wasiNapiAddon, f.rawAddress.toString())
+    wasmLibcWasiFflush(wasiNapiAddon, f.rawAddress.toString()).toCInt()
 
 public actual fun clearerr(f: MutPtr) {
     wasmLibcWasiClearerr(wasiNapiAddon, f.rawAddress.toString())
 }
 
 public actual fun fseek(f: MutPtr, b: CLong, c: CInt): CInt =
-    wasmLibcWasiFseek(wasiNapiAddon, f.rawAddress.toString(), b.toString(), c)
+    wasmLibcWasiFseek(wasiNapiAddon, f.rawAddress.toString(), b.toLong().toString(), c.toInt()).toCInt()
 
 public actual fun ftell(f: MutPtr): CLong =
-    wasmLibcWasiFtell(wasiNapiAddon, f.rawAddress.toString()).toLong()
+    wasmLibcWasiFtell(wasiNapiAddon, f.rawAddress.toString()).toLong().toCLong()
 
 public actual fun rewind(f: MutPtr) {
     wasmLibcWasiRewind(wasiNapiAddon, f.rawAddress.toString())
 }
 
 public actual fun fgetpos(f: MutPtr, pos: MutPtr): CInt =
-    wasmLibcWasiFgetpos(wasiNapiAddon, f.rawAddress.toString(), pos.rawAddress.toString())
+    wasmLibcWasiFgetpos(wasiNapiAddon, f.rawAddress.toString(), pos.rawAddress.toString()).toCInt()
 
 public actual fun fsetpos(f: MutPtr, pos: ConstPtr): CInt =
-    wasmLibcWasiFsetpos(wasiNapiAddon, f.rawAddress.toString(), pos.rawAddress.toString())
+    wasmLibcWasiFsetpos(wasiNapiAddon, f.rawAddress.toString(), pos.rawAddress.toString()).toCInt()
 
 public actual fun fread(buf: MutPtr, a: SizeT, b: SizeT, f: MutPtr): SizeT =
-    wasmLibcWasiFread(wasiNapiAddon, buf.rawAddress.toString(), a.toLong().toString(), b.toLong().toString(), f.rawAddress.toString()).toULong()
+    wasmLibcWasiFread(wasiNapiAddon, buf.rawAddress.toString(), a.toLong().toString(), b.toLong().toString(), f.rawAddress.toString()).toULong().toUsize()
 
 public actual fun fwrite(buf: ConstPtr, a: SizeT, b: SizeT, f: MutPtr): SizeT =
-    wasmLibcWasiFwrite(wasiNapiAddon, buf.rawAddress.toString(), a.toLong().toString(), b.toLong().toString(), f.rawAddress.toString()).toULong()
+    wasmLibcWasiFwrite(wasiNapiAddon, buf.rawAddress.toString(), a.toLong().toString(), b.toLong().toString(), f.rawAddress.toString()).toULong().toUsize()
 
 public actual fun fgetc(f: MutPtr): CInt =
-    wasmLibcWasiFgetc(wasiNapiAddon, f.rawAddress.toString())
+    wasmLibcWasiFgetc(wasiNapiAddon, f.rawAddress.toString()).toCInt()
 
 public actual fun getc(f: MutPtr): CInt =
-    wasmLibcWasiGetc(wasiNapiAddon, f.rawAddress.toString())
+    wasmLibcWasiGetc(wasiNapiAddon, f.rawAddress.toString()).toCInt()
 
 public actual fun getchar(): CInt =
-    wasmLibcWasiGetchar(wasiNapiAddon)
+    wasmLibcWasiGetchar(wasiNapiAddon).toCInt()
 
 public actual fun ungetc(a: CInt, f: MutPtr): CInt =
-    wasmLibcWasiUngetc(wasiNapiAddon, a, f.rawAddress.toString())
+    wasmLibcWasiUngetc(wasiNapiAddon, a.toInt(), f.rawAddress.toString()).toCInt()
 
 public actual fun fputc(a: CInt, f: MutPtr): CInt =
-    wasmLibcWasiFputc(wasiNapiAddon, a, f.rawAddress.toString())
+    wasmLibcWasiFputc(wasiNapiAddon, a.toInt(), f.rawAddress.toString()).toCInt()
 
 public actual fun putc(a: CInt, f: MutPtr): CInt =
-    wasmLibcWasiPutc(wasiNapiAddon, a, f.rawAddress.toString())
+    wasmLibcWasiPutc(wasiNapiAddon, a.toInt(), f.rawAddress.toString()).toCInt()
 
 public actual fun putchar(a: CInt): CInt =
-    wasmLibcWasiPutchar(wasiNapiAddon, a)
+    wasmLibcWasiPutchar(wasiNapiAddon, a.toInt()).toCInt()
 
 public actual fun fputs(a: ConstPtr, f: MutPtr): CInt =
-    wasmLibcWasiFputs(wasiNapiAddon, a.rawAddress.toString(), f.rawAddress.toString())
+    wasmLibcWasiFputs(wasiNapiAddon, a.rawAddress.toString(), f.rawAddress.toString()).toCInt()
 
 public actual fun puts(a: ConstPtr): CInt =
-    wasmLibcWasiPuts(wasiNapiAddon, a.rawAddress.toString())
+    wasmLibcWasiPuts(wasiNapiAddon, a.rawAddress.toString()).toCInt()
 
 public actual fun perror(a: ConstPtr) {
     wasmLibcWasiPerror(wasiNapiAddon, a.rawAddress.toString())
@@ -1042,46 +1054,46 @@ public actual fun srand(a: CUint) {
 }
 
 public actual fun atexit(a: CFnPtr): CInt =
-    wasmLibcWasiAtexit(wasiNapiAddon, a.rawAddress.toString())
+    wasmLibcWasiAtexit(wasiNapiAddon, a.rawAddress.toString()).toCInt()
 
 public actual fun atQuickExit(a: CFnPtr): CInt =
-    wasmLibcWasiAtQuickExit(wasiNapiAddon, a.rawAddress.toString())
+    wasmLibcWasiAtQuickExit(wasiNapiAddon, a.rawAddress.toString()).toCInt()
 
 public actual fun quickExit(a: CInt): Nothing {
-    wasmLibcWasiQuickExit(wasiNapiAddon, a)
+    wasmLibcWasiQuickExit(wasiNapiAddon, a.toInt())
     kmAbort()
 }
 
 public actual fun posixMemalign(a: MutPtr, b: SizeT, c: SizeT): CInt =
-    wasmLibcWasiPosixMemalign(wasiNapiAddon, a.rawAddress.toString(), b.toLong().toString(), c.toLong().toString())
+    wasmLibcWasiPosixMemalign(wasiNapiAddon, a.rawAddress.toString(), b.toLong().toString(), c.toLong().toString()).toCInt()
 
 public actual fun randR(a: MutPtr): CInt =
-    wasmLibcWasiRandR(wasiNapiAddon, a.rawAddress.toString())
+    wasmLibcWasiRandR(wasiNapiAddon, a.rawAddress.toString()).toCInt()
 
 public actual fun random(): CLong =
-    wasmLibcWasiRandom(wasiNapiAddon).toLong()
+    wasmLibcWasiRandom(wasiNapiAddon).toLong().toCLong()
 
 public actual fun srandom(a: CUint) {
     wasmLibcWasiSrandom(wasiNapiAddon, a.toInt())
 }
 
 public actual fun putenv(a: MutPtr): CInt =
-    wasmLibcWasiPutenv(wasiNapiAddon, a.rawAddress.toString())
+    wasmLibcWasiPutenv(wasiNapiAddon, a.rawAddress.toString()).toCInt()
 
 public actual fun clock(): ClockT =
-    wasmLibcWasiClock(wasiNapiAddon).toLong()
+    wasmLibcWasiClock(wasiNapiAddon).toLong().toCLonglong()
 
 public actual fun time(a: MutPtr): TimeT =
-    wasmLibcWasiTime(wasiNapiAddon, a.rawAddress.toString()).toLong()
+    wasmLibcWasiTime(wasiNapiAddon, a.rawAddress.toString()).toLong().toCLonglong()
 
 public actual fun difftime(a: TimeT, b: TimeT): CDouble =
-    wasmLibcWasiDifftime(wasiNapiAddon, a.toString(), b.toString())
+    wasmLibcWasiDifftime(wasiNapiAddon, a.toLong().toString(), b.toLong().toString()).toCDouble()
 
 public actual fun mktime(a: MutPtr): TimeT =
-    wasmLibcWasiMktime(wasiNapiAddon, a.rawAddress.toString()).toLong()
+    wasmLibcWasiMktime(wasiNapiAddon, a.rawAddress.toString()).toLong().toCLonglong()
 
 public actual fun strftime(a: MutPtr, b: SizeT, c: ConstPtr, d: ConstPtr): SizeT =
-    wasmLibcWasiStrftime(wasiNapiAddon, a.rawAddress.toString(), b.toLong().toString(), c.rawAddress.toString(), d.rawAddress.toString()).toULong()
+    wasmLibcWasiStrftime(wasiNapiAddon, a.rawAddress.toString(), b.toLong().toString(), c.rawAddress.toString(), d.rawAddress.toString()).toULong().toUsize()
 
 public actual fun gmtime(a: ConstPtr): MutPtr =
     MutPtr(wasmLibcWasiGmtime(wasiNapiAddon, a.rawAddress.toString()).toLong())
@@ -1102,98 +1114,98 @@ public actual fun ctimeR(a: ConstPtr, b: MutPtr): MutPtr =
     MutPtr(wasmLibcWasiCtimeR(wasiNapiAddon, a.rawAddress.toString(), b.rawAddress.toString()).toLong())
 
 public actual fun nanosleep(a: ConstPtr, b: MutPtr): CInt =
-    wasmLibcWasiNanosleep(wasiNapiAddon, a.rawAddress.toString(), b.rawAddress.toString())
+    wasmLibcWasiNanosleep(wasiNapiAddon, a.rawAddress.toString(), b.rawAddress.toString()).toCInt()
 
 public actual fun clockGetres(a: ClockidT, b: MutPtr): CInt =
-    wasmLibcWasiClockGetres(wasiNapiAddon, a.value.rawAddress.toString(), b.rawAddress.toString())
+    wasmLibcWasiClockGetres(wasiNapiAddon, a.value.rawAddress.toString(), b.rawAddress.toString()).toCInt()
 
 public actual fun clockGettime(a: ClockidT, b: MutPtr): CInt =
-    wasmLibcWasiClockGettime(wasiNapiAddon, a.value.rawAddress.toString(), b.rawAddress.toString())
+    wasmLibcWasiClockGettime(wasiNapiAddon, a.value.rawAddress.toString(), b.rawAddress.toString()).toCInt()
 
 public actual fun clockNanosleep(a: ClockidT, a2: CInt, b: ConstPtr, c: MutPtr): CInt =
-    wasmLibcWasiClockNanosleep(wasiNapiAddon, a.value.rawAddress.toString(), a2, b.rawAddress.toString(), c.rawAddress.toString())
+    wasmLibcWasiClockNanosleep(wasiNapiAddon, a.value.rawAddress.toString(), a2.toInt(), b.rawAddress.toString(), c.rawAddress.toString()).toCInt()
 
 public actual fun isalnum(c: CInt): CInt =
-    wasmLibcWasiIsalnum(wasiNapiAddon, c)
+    wasmLibcWasiIsalnum(wasiNapiAddon, c.toInt()).toCInt()
 
 public actual fun isalpha(c: CInt): CInt =
-    wasmLibcWasiIsalpha(wasiNapiAddon, c)
+    wasmLibcWasiIsalpha(wasiNapiAddon, c.toInt()).toCInt()
 
 public actual fun iscntrl(c: CInt): CInt =
-    wasmLibcWasiIscntrl(wasiNapiAddon, c)
+    wasmLibcWasiIscntrl(wasiNapiAddon, c.toInt()).toCInt()
 
 public actual fun isdigit(c: CInt): CInt =
-    wasmLibcWasiIsdigit(wasiNapiAddon, c)
+    wasmLibcWasiIsdigit(wasiNapiAddon, c.toInt()).toCInt()
 
 public actual fun isgraph(c: CInt): CInt =
-    wasmLibcWasiIsgraph(wasiNapiAddon, c)
+    wasmLibcWasiIsgraph(wasiNapiAddon, c.toInt()).toCInt()
 
 public actual fun islower(c: CInt): CInt =
-    wasmLibcWasiIslower(wasiNapiAddon, c)
+    wasmLibcWasiIslower(wasiNapiAddon, c.toInt()).toCInt()
 
 public actual fun isprint(c: CInt): CInt =
-    wasmLibcWasiIsprint(wasiNapiAddon, c)
+    wasmLibcWasiIsprint(wasiNapiAddon, c.toInt()).toCInt()
 
 public actual fun ispunct(c: CInt): CInt =
-    wasmLibcWasiIspunct(wasiNapiAddon, c)
+    wasmLibcWasiIspunct(wasiNapiAddon, c.toInt()).toCInt()
 
 public actual fun isspace(c: CInt): CInt =
-    wasmLibcWasiIsspace(wasiNapiAddon, c)
+    wasmLibcWasiIsspace(wasiNapiAddon, c.toInt()).toCInt()
 
 public actual fun isupper(c: CInt): CInt =
-    wasmLibcWasiIsupper(wasiNapiAddon, c)
+    wasmLibcWasiIsupper(wasiNapiAddon, c.toInt()).toCInt()
 
 public actual fun isxdigit(c: CInt): CInt =
-    wasmLibcWasiIsxdigit(wasiNapiAddon, c)
+    wasmLibcWasiIsxdigit(wasiNapiAddon, c.toInt()).toCInt()
 
 public actual fun isblank(c: CInt): CInt =
-    wasmLibcWasiIsblank(wasiNapiAddon, c)
+    wasmLibcWasiIsblank(wasiNapiAddon, c.toInt()).toCInt()
 
 public actual fun tolower(c: CInt): CInt =
-    wasmLibcWasiTolower(wasiNapiAddon, c)
+    wasmLibcWasiTolower(wasiNapiAddon, c.toInt()).toCInt()
 
 public actual fun toupper(c: CInt): CInt =
-    wasmLibcWasiToupper(wasiNapiAddon, c)
+    wasmLibcWasiToupper(wasiNapiAddon, c.toInt()).toCInt()
 
 public actual fun setvbuf(stream: MutPtr, buffer: MutPtr, mode: CInt, size: SizeT): CInt =
-    wasmLibcWasiSetvbuf(wasiNapiAddon, stream.rawAddress.toString(), buffer.rawAddress.toString(), mode, size.toLong().toString())
+    wasmLibcWasiSetvbuf(wasiNapiAddon, stream.rawAddress.toString(), buffer.rawAddress.toString(), mode.toInt(), size.toLong().toString()).toCInt()
 
 public actual fun setbuf(stream: MutPtr, buf: MutPtr) {
     wasmLibcWasiSetbuf(wasiNapiAddon, stream.rawAddress.toString(), buf.rawAddress.toString())
 }
 
 public actual fun fgets(buf: MutPtr, n: CInt, stream: MutPtr): MutPtr =
-    MutPtr(wasmLibcWasiFgets(wasiNapiAddon, buf.rawAddress.toString(), n, stream.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcWasiFgets(wasiNapiAddon, buf.rawAddress.toString(), n.toInt(), stream.rawAddress.toString()).toLong())
 
 public actual fun atof(s: ConstPtr): CDouble =
-    wasmLibcWasiAtof(wasiNapiAddon, s.rawAddress.toString())
+    wasmLibcWasiAtof(wasiNapiAddon, s.rawAddress.toString()).toCDouble()
 
 public actual fun atoi(s: ConstPtr): CInt =
-    wasmLibcWasiAtoi(wasiNapiAddon, s.rawAddress.toString())
+    wasmLibcWasiAtoi(wasiNapiAddon, s.rawAddress.toString()).toCInt()
 
 public actual fun atol(s: ConstPtr): CLong =
-    wasmLibcWasiAtol(wasiNapiAddon, s.rawAddress.toString()).toLong()
+    wasmLibcWasiAtol(wasiNapiAddon, s.rawAddress.toString()).toLong().toCLong()
 
 public actual fun atoll(s: ConstPtr): CLonglong =
-    wasmLibcWasiAtoll(wasiNapiAddon, s.rawAddress.toString()).toLong()
+    wasmLibcWasiAtoll(wasiNapiAddon, s.rawAddress.toString()).toLong().toCLonglong()
 
 public actual fun strtod(s: ConstPtr, endp: MutPtr): CDouble =
-    wasmLibcWasiStrtod(wasiNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString())
+    wasmLibcWasiStrtod(wasiNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString()).toCDouble()
 
 public actual fun strtof(s: ConstPtr, endp: MutPtr): CFloat =
-    wasmLibcWasiStrtof(wasiNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString()).toFloat()
+    wasmLibcWasiStrtof(wasiNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString()).toFloat().toCFloat()
 
 public actual fun strtol(s: ConstPtr, endp: MutPtr, base: CInt): CLong =
-    wasmLibcWasiStrtol(wasiNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base).toLong()
+    wasmLibcWasiStrtol(wasiNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base.toInt()).toLong().toCLong()
 
 public actual fun strtoll(s: ConstPtr, endp: MutPtr, base: CInt): CLonglong =
-    wasmLibcWasiStrtoll(wasiNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base).toLong()
+    wasmLibcWasiStrtoll(wasiNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base.toInt()).toLong().toCLonglong()
 
 public actual fun strtoul(s: ConstPtr, endp: MutPtr, base: CInt): CUlong =
-    wasmLibcWasiStrtoul(wasiNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base).toULong()
+    wasmLibcWasiStrtoul(wasiNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base.toInt()).toULong().toCUlong()
 
 public actual fun strtoull(s: ConstPtr, endp: MutPtr, base: CInt): CUlonglong =
-    wasmLibcWasiStrtoull(wasiNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base).toULong()
+    wasmLibcWasiStrtoull(wasiNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base.toInt()).toULong().toCUlonglong()
 
 public actual fun strcpy(dst: MutPtr, src: ConstPtr): MutPtr =
     MutPtr(wasmLibcWasiStrcpy(wasiNapiAddon, dst.rawAddress.toString(), src.rawAddress.toString()).toLong())
@@ -1208,25 +1220,25 @@ public actual fun strncat(s: MutPtr, ct: ConstPtr, n: SizeT): MutPtr =
     MutPtr(wasmLibcWasiStrncat(wasiNapiAddon, s.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString()).toLong())
 
 public actual fun strcmp(cs: ConstPtr, ct: ConstPtr): CInt =
-    wasmLibcWasiStrcmp(wasiNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString())
+    wasmLibcWasiStrcmp(wasiNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toCInt()
 
 public actual fun strncmp(cs: ConstPtr, ct: ConstPtr, n: SizeT): CInt =
-    wasmLibcWasiStrncmp(wasiNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString())
+    wasmLibcWasiStrncmp(wasiNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString()).toCInt()
 
 public actual fun strcoll(cs: ConstPtr, ct: ConstPtr): CInt =
-    wasmLibcWasiStrcoll(wasiNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString())
+    wasmLibcWasiStrcoll(wasiNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toCInt()
 
 public actual fun strchr(cs: ConstPtr, c: CInt): MutPtr =
-    MutPtr(wasmLibcWasiStrchr(wasiNapiAddon, cs.rawAddress.toString(), c).toLong())
+    MutPtr(wasmLibcWasiStrchr(wasiNapiAddon, cs.rawAddress.toString(), c.toInt()).toLong())
 
 public actual fun strrchr(cs: ConstPtr, c: CInt): MutPtr =
-    MutPtr(wasmLibcWasiStrrchr(wasiNapiAddon, cs.rawAddress.toString(), c).toLong())
+    MutPtr(wasmLibcWasiStrrchr(wasiNapiAddon, cs.rawAddress.toString(), c.toInt()).toLong())
 
 public actual fun strspn(cs: ConstPtr, ct: ConstPtr): SizeT =
-    wasmLibcWasiStrspn(wasiNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toULong()
+    wasmLibcWasiStrspn(wasiNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toULong().toUsize()
 
 public actual fun strcspn(cs: ConstPtr, ct: ConstPtr): SizeT =
-    wasmLibcWasiStrcspn(wasiNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toULong()
+    wasmLibcWasiStrcspn(wasiNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toULong().toUsize()
 
 public actual fun strdup(cs: ConstPtr): MutPtr =
     MutPtr(wasmLibcWasiStrdup(wasiNapiAddon, cs.rawAddress.toString()).toLong())
@@ -1241,31 +1253,31 @@ public actual fun strstr(cs: ConstPtr, ct: ConstPtr): MutPtr =
     MutPtr(wasmLibcWasiStrstr(wasiNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toLong())
 
 public actual fun strcasecmp(s1: ConstPtr, s2: ConstPtr): CInt =
-    wasmLibcWasiStrcasecmp(wasiNapiAddon, s1.rawAddress.toString(), s2.rawAddress.toString())
+    wasmLibcWasiStrcasecmp(wasiNapiAddon, s1.rawAddress.toString(), s2.rawAddress.toString()).toCInt()
 
 public actual fun strncasecmp(s1: ConstPtr, s2: ConstPtr, n: SizeT): CInt =
-    wasmLibcWasiStrncasecmp(wasiNapiAddon, s1.rawAddress.toString(), s2.rawAddress.toString(), n.toLong().toString())
+    wasmLibcWasiStrncasecmp(wasiNapiAddon, s1.rawAddress.toString(), s2.rawAddress.toString(), n.toLong().toString()).toCInt()
 
 public actual fun strlen(cs: ConstPtr): SizeT =
-    wasmLibcWasiStrlen(wasiNapiAddon, cs.rawAddress.toString()).toULong()
+    wasmLibcWasiStrlen(wasiNapiAddon, cs.rawAddress.toString()).toULong().toUsize()
 
 public actual fun strnlen(cs: ConstPtr, maxlen: SizeT): SizeT =
-    wasmLibcWasiStrnlen(wasiNapiAddon, cs.rawAddress.toString(), maxlen.toLong().toString()).toULong()
+    wasmLibcWasiStrnlen(wasiNapiAddon, cs.rawAddress.toString(), maxlen.toLong().toString()).toULong().toUsize()
 
 public actual fun strerror(n: CInt): MutPtr =
-    MutPtr(wasmLibcWasiStrerror(wasiNapiAddon, n).toLong())
+    MutPtr(wasmLibcWasiStrerror(wasiNapiAddon, n.toInt()).toLong())
 
 public actual fun strtok(s: MutPtr, t: ConstPtr): MutPtr =
     MutPtr(wasmLibcWasiStrtok(wasiNapiAddon, s.rawAddress.toString(), t.rawAddress.toString()).toLong())
 
 public actual fun strxfrm(s: MutPtr, ct: ConstPtr, n: SizeT): SizeT =
-    wasmLibcWasiStrxfrm(wasiNapiAddon, s.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString()).toULong()
+    wasmLibcWasiStrxfrm(wasiNapiAddon, s.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString()).toULong().toUsize()
 
 public actual fun memchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(wasmLibcWasiMemchr(wasiNapiAddon, cx.rawAddress.toString(), c, n.toLong().toString()).toLong())
+    MutPtr(wasmLibcWasiMemchr(wasiNapiAddon, cx.rawAddress.toString(), c.toInt(), n.toLong().toString()).toLong())
 
 public actual fun memcmp(cx: ConstPtr, ct: ConstPtr, n: SizeT): CInt =
-    wasmLibcWasiMemcmp(wasiNapiAddon, cx.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString())
+    wasmLibcWasiMemcmp(wasiNapiAddon, cx.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString()).toCInt()
 
 public actual fun memcpy(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
     MutPtr(wasmLibcWasiMemcpy(wasiNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toLong())
@@ -1274,261 +1286,261 @@ public actual fun memmove(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
     MutPtr(wasmLibcWasiMemmove(wasiNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toLong())
 
 public actual fun memset(dest: MutPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(wasmLibcWasiMemset(wasiNapiAddon, dest.rawAddress.toString(), c, n.toLong().toString()).toLong())
+    MutPtr(wasmLibcWasiMemset(wasiNapiAddon, dest.rawAddress.toString(), c.toInt(), n.toLong().toString()).toLong())
 
 public actual fun fprintf(stream: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcWasiFprintf(wasiNapiAddon, stream.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcWasiFprintf(wasiNapiAddon, stream.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun printf(format: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcWasiPrintf(wasiNapiAddon, format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcWasiPrintf(wasiNapiAddon, format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun snprintf(s: MutPtr, n: SizeT, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcWasiSnprintf(wasiNapiAddon, s.rawAddress.toString(), n.toLong().toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcWasiSnprintf(wasiNapiAddon, s.rawAddress.toString(), n.toLong().toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun sprintf(s: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcWasiSprintf(wasiNapiAddon, s.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcWasiSprintf(wasiNapiAddon, s.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun fscanf(stream: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcWasiFscanf(wasiNapiAddon, stream.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcWasiFscanf(wasiNapiAddon, stream.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun scanf(format: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcWasiScanf(wasiNapiAddon, format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcWasiScanf(wasiNapiAddon, format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun sscanf(s: ConstPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcWasiSscanf(wasiNapiAddon, s.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcWasiSscanf(wasiNapiAddon, s.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun getcharUnlocked(): CInt =
-    wasmLibcWasiGetcharUnlocked(wasiNapiAddon)
+    wasmLibcWasiGetcharUnlocked(wasiNapiAddon).toCInt()
 
 public actual fun putcharUnlocked(c: CInt): CInt =
-    wasmLibcWasiPutcharUnlocked(wasiNapiAddon, c)
+    wasmLibcWasiPutcharUnlocked(wasiNapiAddon, c.toInt()).toCInt()
 
 public actual fun shutdown(socket: CInt, how: CInt): CInt =
-    wasmLibcWasiShutdown(wasiNapiAddon, socket, how)
+    wasmLibcWasiShutdown(wasiNapiAddon, socket.toInt(), how.toInt()).toCInt()
 
 public actual fun fstat(fildes: CInt, buf: MutPtr): CInt =
-    wasmLibcWasiFstat(wasiNapiAddon, fildes, buf.rawAddress.toString())
+    wasmLibcWasiFstat(wasiNapiAddon, fildes.toInt(), buf.rawAddress.toString()).toCInt()
 
 public actual fun mkdir(path: ConstPtr, mode: ModeT): CInt =
-    wasmLibcWasiMkdir(wasiNapiAddon, path.rawAddress.toString(), mode.toInt())
+    wasmLibcWasiMkdir(wasiNapiAddon, path.rawAddress.toString(), mode.toInt()).toCInt()
 
 public actual fun stat(path: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcWasiStat(wasiNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString())
+    wasmLibcWasiStat(wasiNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString()).toCInt()
 
 public actual fun fdopen(fd: CInt, mode: ConstPtr): MutPtr =
-    MutPtr(wasmLibcWasiFdopen(wasiNapiAddon, fd, mode.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcWasiFdopen(wasiNapiAddon, fd.toInt(), mode.rawAddress.toString()).toLong())
 
 public actual fun fileno(stream: MutPtr): CInt =
-    wasmLibcWasiFileno(wasiNapiAddon, stream.rawAddress.toString())
+    wasmLibcWasiFileno(wasiNapiAddon, stream.rawAddress.toString()).toCInt()
 
 public actual fun open(path: ConstPtr, oflag: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcWasiOpen(wasiNapiAddon, path.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcWasiOpen(wasiNapiAddon, path.rawAddress.toString(), oflag.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun creat(path: ConstPtr, mode: ModeT): CInt =
-    wasmLibcWasiCreat(wasiNapiAddon, path.rawAddress.toString(), mode.toInt())
+    wasmLibcWasiCreat(wasiNapiAddon, path.rawAddress.toString(), mode.toInt()).toCInt()
 
 public actual fun fcntl(fd: CInt, cmd: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcWasiFcntl(wasiNapiAddon, fd, cmd, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcWasiFcntl(wasiNapiAddon, fd.toInt(), cmd.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun opendir(dirname: ConstPtr): MutPtr =
     MutPtr(wasmLibcWasiOpendir(wasiNapiAddon, dirname.rawAddress.toString()).toLong())
 
 public actual fun fdopendir(fd: CInt): MutPtr =
-    MutPtr(wasmLibcWasiFdopendir(wasiNapiAddon, fd).toLong())
+    MutPtr(wasmLibcWasiFdopendir(wasiNapiAddon, fd.toInt()).toLong())
 
 public actual fun readdir(dirp: MutPtr): MutPtr =
     MutPtr(wasmLibcWasiReaddir(wasiNapiAddon, dirp.rawAddress.toString()).toLong())
 
 public actual fun closedir(dirp: MutPtr): CInt =
-    wasmLibcWasiClosedir(wasiNapiAddon, dirp.rawAddress.toString())
+    wasmLibcWasiClosedir(wasiNapiAddon, dirp.rawAddress.toString()).toCInt()
 
 public actual fun rewinddir(dirp: MutPtr) {
     wasmLibcWasiRewinddir(wasiNapiAddon, dirp.rawAddress.toString())
 }
 
 public actual fun dirfd(dirp: MutPtr): CInt =
-    wasmLibcWasiDirfd(wasiNapiAddon, dirp.rawAddress.toString())
+    wasmLibcWasiDirfd(wasiNapiAddon, dirp.rawAddress.toString()).toCInt()
 
 public actual fun seekdir(dirp: MutPtr, loc: CLong) {
-    wasmLibcWasiSeekdir(wasiNapiAddon, dirp.rawAddress.toString(), loc.toString())
+    wasmLibcWasiSeekdir(wasiNapiAddon, dirp.rawAddress.toString(), loc.toLong().toString())
 }
 
 public actual fun telldir(dirp: MutPtr): CLong =
-    wasmLibcWasiTelldir(wasiNapiAddon, dirp.rawAddress.toString()).toLong()
+    wasmLibcWasiTelldir(wasiNapiAddon, dirp.rawAddress.toString()).toLong().toCLong()
 
 public actual fun openat(dirfd: CInt, pathname: ConstPtr, flags: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcWasiOpenat(wasiNapiAddon, dirfd, pathname.rawAddress.toString(), flags, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcWasiOpenat(wasiNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), flags.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun fstatat(dirfd: CInt, pathname: ConstPtr, buf: MutPtr, flags: CInt): CInt =
-    wasmLibcWasiFstatat(wasiNapiAddon, dirfd, pathname.rawAddress.toString(), buf.rawAddress.toString(), flags)
+    wasmLibcWasiFstatat(wasiNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), buf.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun linkat(olddirfd: CInt, oldpath: ConstPtr, newdirfd: CInt, newpath: ConstPtr, flags: CInt): CInt =
-    wasmLibcWasiLinkat(wasiNapiAddon, olddirfd, oldpath.rawAddress.toString(), newdirfd, newpath.rawAddress.toString(), flags)
+    wasmLibcWasiLinkat(wasiNapiAddon, olddirfd.toInt(), oldpath.rawAddress.toString(), newdirfd.toInt(), newpath.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun mkdirat(dirfd: CInt, pathname: ConstPtr, mode: ModeT): CInt =
-    wasmLibcWasiMkdirat(wasiNapiAddon, dirfd, pathname.rawAddress.toString(), mode.toInt())
+    wasmLibcWasiMkdirat(wasiNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), mode.toInt()).toCInt()
 
 public actual fun readlinkat(dirfd: CInt, pathname: ConstPtr, buf: MutPtr, bufsiz: SizeT): SsizeT =
-    wasmLibcWasiReadlinkat(wasiNapiAddon, dirfd, pathname.rawAddress.toString(), buf.rawAddress.toString(), bufsiz.toLong().toString()).toLong()
+    wasmLibcWasiReadlinkat(wasiNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), buf.rawAddress.toString(), bufsiz.toLong().toString()).toLong().toIsize()
 
 public actual fun renameat(olddirfd: CInt, oldpath: ConstPtr, newdirfd: CInt, newpath: ConstPtr): CInt =
-    wasmLibcWasiRenameat(wasiNapiAddon, olddirfd, oldpath.rawAddress.toString(), newdirfd, newpath.rawAddress.toString())
+    wasmLibcWasiRenameat(wasiNapiAddon, olddirfd.toInt(), oldpath.rawAddress.toString(), newdirfd.toInt(), newpath.rawAddress.toString()).toCInt()
 
 public actual fun symlinkat(target: ConstPtr, newdirfd: CInt, linkpath: ConstPtr): CInt =
-    wasmLibcWasiSymlinkat(wasiNapiAddon, target.rawAddress.toString(), newdirfd, linkpath.rawAddress.toString())
+    wasmLibcWasiSymlinkat(wasiNapiAddon, target.rawAddress.toString(), newdirfd.toInt(), linkpath.rawAddress.toString()).toCInt()
 
 public actual fun unlinkat(dirfd: CInt, pathname: ConstPtr, flags: CInt): CInt =
-    wasmLibcWasiUnlinkat(wasiNapiAddon, dirfd, pathname.rawAddress.toString(), flags)
+    wasmLibcWasiUnlinkat(wasiNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun access(path: ConstPtr, amode: CInt): CInt =
-    wasmLibcWasiAccess(wasiNapiAddon, path.rawAddress.toString(), amode)
+    wasmLibcWasiAccess(wasiNapiAddon, path.rawAddress.toString(), amode.toInt()).toCInt()
 
 public actual fun close(fd: CInt): CInt =
-    wasmLibcWasiClose(wasiNapiAddon, fd)
+    wasmLibcWasiClose(wasiNapiAddon, fd.toInt()).toCInt()
 
 public actual fun fpathconf(filedes: CInt, name: CInt): CLong =
-    wasmLibcWasiFpathconf(wasiNapiAddon, filedes, name).toLong()
+    wasmLibcWasiFpathconf(wasiNapiAddon, filedes.toInt(), name.toInt()).toLong().toCLong()
 
 public actual fun getopt(argc: CInt, argv: ConstPtr, optstr: ConstPtr): CInt =
-    wasmLibcWasiGetopt(wasiNapiAddon, argc, argv.rawAddress.toString(), optstr.rawAddress.toString())
+    wasmLibcWasiGetopt(wasiNapiAddon, argc.toInt(), argv.rawAddress.toString(), optstr.rawAddress.toString()).toCInt()
 
 public actual fun isatty(fd: CInt): CInt =
-    wasmLibcWasiIsatty(wasiNapiAddon, fd)
+    wasmLibcWasiIsatty(wasiNapiAddon, fd.toInt()).toCInt()
 
 public actual fun link(src: ConstPtr, dst: ConstPtr): CInt =
-    wasmLibcWasiLink(wasiNapiAddon, src.rawAddress.toString(), dst.rawAddress.toString())
+    wasmLibcWasiLink(wasiNapiAddon, src.rawAddress.toString(), dst.rawAddress.toString()).toCInt()
 
 public actual fun lseek(fd: CInt, offset: OffT, whence: CInt): OffT =
-    wasmLibcWasiLseek(wasiNapiAddon, fd, offset.toString(), whence).toLong()
+    wasmLibcWasiLseek(wasiNapiAddon, fd.toInt(), offset.toString(), whence.toInt()).toLong()
 
 public actual fun pathconf(path: ConstPtr, name: CInt): CLong =
-    wasmLibcWasiPathconf(wasiNapiAddon, path.rawAddress.toString(), name).toLong()
+    wasmLibcWasiPathconf(wasiNapiAddon, path.rawAddress.toString(), name.toInt()).toLong().toCLong()
 
 public actual fun rmdir(path: ConstPtr): CInt =
-    wasmLibcWasiRmdir(wasiNapiAddon, path.rawAddress.toString())
+    wasmLibcWasiRmdir(wasiNapiAddon, path.rawAddress.toString()).toCInt()
 
 public actual fun sleep(secs: CUint): CUint =
-    wasmLibcWasiSleep(wasiNapiAddon, secs.toInt()).toUInt()
+    wasmLibcWasiSleep(wasiNapiAddon, secs.toInt()).toCUint()
 
 public actual fun unlink(c: ConstPtr): CInt =
-    wasmLibcWasiUnlink(wasiNapiAddon, c.rawAddress.toString())
+    wasmLibcWasiUnlink(wasiNapiAddon, c.rawAddress.toString()).toCInt()
 
 public actual fun pread(fd: CInt, buf: MutPtr, count: SizeT, offset: OffT): SsizeT =
-    wasmLibcWasiPread(wasiNapiAddon, fd, buf.rawAddress.toString(), count.toLong().toString(), offset.toString()).toLong()
+    wasmLibcWasiPread(wasiNapiAddon, fd.toInt(), buf.rawAddress.toString(), count.toLong().toString(), offset.toString()).toLong().toIsize()
 
 public actual fun pwrite(fd: CInt, buf: ConstPtr, count: SizeT, offset: OffT): SsizeT =
-    wasmLibcWasiPwrite(wasiNapiAddon, fd, buf.rawAddress.toString(), count.toLong().toString(), offset.toString()).toLong()
+    wasmLibcWasiPwrite(wasiNapiAddon, fd.toInt(), buf.rawAddress.toString(), count.toLong().toString(), offset.toString()).toLong().toIsize()
 
 public actual fun lstat(path: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcWasiLstat(wasiNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString())
+    wasmLibcWasiLstat(wasiNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString()).toCInt()
 
 public actual fun fsync(fd: CInt): CInt =
-    wasmLibcWasiFsync(wasiNapiAddon, fd)
+    wasmLibcWasiFsync(wasiNapiAddon, fd.toInt()).toCInt()
 
 public actual fun fdatasync(fd: CInt): CInt =
-    wasmLibcWasiFdatasync(wasiNapiAddon, fd)
+    wasmLibcWasiFdatasync(wasiNapiAddon, fd.toInt()).toCInt()
 
 public actual fun symlink(path1: ConstPtr, path2: ConstPtr): CInt =
-    wasmLibcWasiSymlink(wasiNapiAddon, path1.rawAddress.toString(), path2.rawAddress.toString())
+    wasmLibcWasiSymlink(wasiNapiAddon, path1.rawAddress.toString(), path2.rawAddress.toString()).toCInt()
 
 public actual fun truncate(path: ConstPtr, length: OffT): CInt =
-    wasmLibcWasiTruncate(wasiNapiAddon, path.rawAddress.toString(), length.toString())
+    wasmLibcWasiTruncate(wasiNapiAddon, path.rawAddress.toString(), length.toString()).toCInt()
 
 public actual fun ftruncate(fd: CInt, length: OffT): CInt =
-    wasmLibcWasiFtruncate(wasiNapiAddon, fd, length.toString())
+    wasmLibcWasiFtruncate(wasiNapiAddon, fd.toInt(), length.toString()).toCInt()
 
 public actual fun getrusage(resource: CInt, usage: MutPtr): CInt =
-    wasmLibcWasiGetrusage(wasiNapiAddon, resource, usage.rawAddress.toString())
+    wasmLibcWasiGetrusage(wasiNapiAddon, resource.toInt(), usage.rawAddress.toString()).toCInt()
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    wasmLibcWasiGettimeofday(wasiNapiAddon, tp.rawAddress.toString(), tz.rawAddress.toString())
+    wasmLibcWasiGettimeofday(wasiNapiAddon, tp.rawAddress.toString(), tz.rawAddress.toString()).toCInt()
 
 public actual fun times(buf: MutPtr): ClockT =
-    wasmLibcWasiTimes(wasiNapiAddon, buf.rawAddress.toString()).toLong()
+    wasmLibcWasiTimes(wasiNapiAddon, buf.rawAddress.toString()).toLong().toCLonglong()
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    wasmLibcWasiStrerrorR(wasiNapiAddon, errnum, buf.rawAddress.toString(), buflen.toLong().toString())
+    wasmLibcWasiStrerrorR(wasiNapiAddon, errnum.toInt(), buf.rawAddress.toString(), buflen.toLong().toString()).toCInt()
 
 public actual fun usleep(secs: CUint): CInt =
-    wasmLibcWasiUsleep(wasiNapiAddon, secs.toInt())
+    wasmLibcWasiUsleep(wasiNapiAddon, secs.toInt()).toCInt()
 
 public actual fun send(socket: CInt, buf: ConstPtr, len: SizeT, flags: CInt): SsizeT =
-    wasmLibcWasiSend(wasiNapiAddon, socket, buf.rawAddress.toString(), len.toLong().toString(), flags).toLong()
+    wasmLibcWasiSend(wasiNapiAddon, socket.toInt(), buf.rawAddress.toString(), len.toLong().toString(), flags.toInt()).toLong().toIsize()
 
 public actual fun recv(socket: CInt, buf: MutPtr, len: SizeT, flags: CInt): SsizeT =
-    wasmLibcWasiRecv(wasiNapiAddon, socket, buf.rawAddress.toString(), len.toLong().toString(), flags).toLong()
+    wasmLibcWasiRecv(wasiNapiAddon, socket.toInt(), buf.rawAddress.toString(), len.toLong().toString(), flags.toInt()).toLong().toIsize()
 
 public actual fun poll(fds: MutPtr, nfds: NfdsT, timeout: CInt): CInt =
-    wasmLibcWasiPoll(wasiNapiAddon, fds.rawAddress.toString(), nfds.toLong().toString(), timeout)
+    wasmLibcWasiPoll(wasiNapiAddon, fds.rawAddress.toString(), nfds.toLong().toString(), timeout.toInt()).toCInt()
 
 public actual fun setlocale(category: CInt, locale: ConstPtr): MutPtr =
-    MutPtr(wasmLibcWasiSetlocale(wasiNapiAddon, category, locale.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcWasiSetlocale(wasiNapiAddon, category.toInt(), locale.rawAddress.toString()).toLong())
 
 public actual fun localeconv(): MutPtr =
     MutPtr(wasmLibcWasiLocaleconv(wasiNapiAddon).toLong())
 
 public actual fun readlink(path: ConstPtr, buf: MutPtr, bufsz: SizeT): SsizeT =
-    wasmLibcWasiReadlink(wasiNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString(), bufsz.toLong().toString()).toLong()
+    wasmLibcWasiReadlink(wasiNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString(), bufsz.toLong().toString()).toLong().toIsize()
 
 public actual fun timegm(tm: MutPtr): TimeT =
-    wasmLibcWasiTimegm(wasiNapiAddon, tm.rawAddress.toString()).toLong()
+    wasmLibcWasiTimegm(wasiNapiAddon, tm.rawAddress.toString()).toLong().toCLonglong()
 
 public actual fun sysconf(name: CInt): CLong =
-    wasmLibcWasiSysconf(wasiNapiAddon, name).toLong()
+    wasmLibcWasiSysconf(wasiNapiAddon, name.toInt()).toLong().toCLong()
 
 public actual fun ioctl(fd: CInt, request: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcWasiIoctl(wasiNapiAddon, fd, request, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcWasiIoctl(wasiNapiAddon, fd.toInt(), request.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun fseeko(stream: MutPtr, offset: OffT, whence: CInt): CInt =
-    wasmLibcWasiFseeko(wasiNapiAddon, stream.rawAddress.toString(), offset.toString(), whence)
+    wasmLibcWasiFseeko(wasiNapiAddon, stream.rawAddress.toString(), offset.toString(), whence.toInt()).toCInt()
 
 public actual fun ftello(stream: MutPtr): OffT =
     wasmLibcWasiFtello(wasiNapiAddon, stream.rawAddress.toString()).toLong()
 
 public actual fun posixFallocate(fd: CInt, offset: OffT, len: OffT): CInt =
-    wasmLibcWasiPosixFallocate(wasiNapiAddon, fd, offset.toString(), len.toString())
+    wasmLibcWasiPosixFallocate(wasiNapiAddon, fd.toInt(), offset.toString(), len.toString()).toCInt()
 
 public actual fun strcasestr(cs: ConstPtr, ct: ConstPtr): MutPtr =
     MutPtr(wasmLibcWasiStrcasestr(wasiNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toLong())
 
 public actual fun getline(lineptr: MutPtr, n: MutPtr, stream: MutPtr): SsizeT =
-    wasmLibcWasiGetline(wasiNapiAddon, lineptr.rawAddress.toString(), n.rawAddress.toString(), stream.rawAddress.toString()).toLong()
+    wasmLibcWasiGetline(wasiNapiAddon, lineptr.rawAddress.toString(), n.rawAddress.toString(), stream.rawAddress.toString()).toLong().toIsize()
 
 public actual fun faccessat(dirfd: CInt, pathname: ConstPtr, mode: CInt, flags: CInt): CInt =
-    wasmLibcWasiFaccessat(wasiNapiAddon, dirfd, pathname.rawAddress.toString(), mode, flags)
+    wasmLibcWasiFaccessat(wasiNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), mode.toInt(), flags.toInt()).toCInt()
 
 public actual fun writev(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    wasmLibcWasiWritev(wasiNapiAddon, fd, iov.rawAddress.toString(), iovcnt).toLong()
+    wasmLibcWasiWritev(wasiNapiAddon, fd.toInt(), iov.rawAddress.toString(), iovcnt.toInt()).toLong().toIsize()
 
 public actual fun readv(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    wasmLibcWasiReadv(wasiNapiAddon, fd, iov.rawAddress.toString(), iovcnt).toLong()
+    wasmLibcWasiReadv(wasiNapiAddon, fd.toInt(), iov.rawAddress.toString(), iovcnt.toInt()).toLong().toIsize()
 
 public actual fun pwritev(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    wasmLibcWasiPwritev(wasiNapiAddon, fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong()
+    wasmLibcWasiPwritev(wasiNapiAddon, fd.toInt(), iov.rawAddress.toString(), iovcnt.toInt(), offset.toString()).toLong().toIsize()
 
 public actual fun preadv(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    wasmLibcWasiPreadv(wasiNapiAddon, fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong()
+    wasmLibcWasiPreadv(wasiNapiAddon, fd.toInt(), iov.rawAddress.toString(), iovcnt.toInt(), offset.toString()).toLong().toIsize()
 
 public actual fun posixFadvise(fd: CInt, offset: OffT, len: OffT, advise: CInt): CInt =
-    wasmLibcWasiPosixFadvise(wasiNapiAddon, fd, offset.toString(), len.toString(), advise)
+    wasmLibcWasiPosixFadvise(wasiNapiAddon, fd.toInt(), offset.toString(), len.toString(), advise.toInt()).toCInt()
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
-    wasmLibcWasiFutimens(wasiNapiAddon, fd, times.rawAddress.toString())
+    wasmLibcWasiFutimens(wasiNapiAddon, fd.toInt(), times.rawAddress.toString()).toCInt()
 
 public actual fun utimensat(dirfd: CInt, path: ConstPtr, times: ConstPtr, flag: CInt): CInt =
-    wasmLibcWasiUtimensat(wasiNapiAddon, dirfd, path.rawAddress.toString(), times.rawAddress.toString(), flag)
+    wasmLibcWasiUtimensat(wasiNapiAddon, dirfd.toInt(), path.rawAddress.toString(), times.rawAddress.toString(), flag.toInt()).toCInt()
 
 public actual fun getentropy(buf: MutPtr, buflen: SizeT): CInt =
-    wasmLibcWasiGetentropy(wasiNapiAddon, buf.rawAddress.toString(), buflen.toLong().toString())
+    wasmLibcWasiGetentropy(wasiNapiAddon, buf.rawAddress.toString(), buflen.toLong().toString()).toCInt()
 
 public actual fun memrchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(wasmLibcWasiMemrchr(wasiNapiAddon, cx.rawAddress.toString(), c, n.toLong().toString()).toLong())
+    MutPtr(wasmLibcWasiMemrchr(wasiNapiAddon, cx.rawAddress.toString(), c.toInt(), n.toLong().toString()).toLong())
 
 public actual fun abs(i: CInt): CInt =
-    wasmLibcWasiAbs(wasiNapiAddon, i)
+    wasmLibcWasiAbs(wasiNapiAddon, i.toInt()).toCInt()
 
 public actual fun labs(i: CLong): CLong =
-    wasmLibcWasiLabs(wasiNapiAddon, i.toString()).toLong()
+    wasmLibcWasiLabs(wasiNapiAddon, i.toLong().toString()).toLong().toCLong()
 
 public actual fun duplocale(base: LocaleT): LocaleT =
     MutPtr(wasmLibcWasiDuplocale(wasiNapiAddon, base.rawAddress.toString()).toLong())
@@ -1538,106 +1550,106 @@ public actual fun freelocale(loc: LocaleT) {
 }
 
 public actual fun newlocale(mask: CInt, locale: ConstPtr, base: LocaleT): LocaleT =
-    MutPtr(wasmLibcWasiNewlocale(wasiNapiAddon, mask, locale.rawAddress.toString(), base.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcWasiNewlocale(wasiNapiAddon, mask.toInt(), locale.rawAddress.toString(), base.rawAddress.toString()).toLong())
 
 public actual fun uselocale(loc: LocaleT): LocaleT =
     MutPtr(wasmLibcWasiUselocale(wasiNapiAddon, loc.rawAddress.toString()).toLong())
 
 public actual fun schedYield(): CInt =
-    wasmLibcWasiSchedYield(wasiNapiAddon)
+    wasmLibcWasiSchedYield(wasiNapiAddon).toCInt()
 
 public actual fun getcwd(buf: MutPtr, size: SizeT): MutPtr =
     MutPtr(wasmLibcWasiGetcwd(wasiNapiAddon, buf.rawAddress.toString(), size.toLong().toString()).toLong())
 
 public actual fun chdir(dir: ConstPtr): CInt =
-    wasmLibcWasiChdir(wasiNapiAddon, dir.rawAddress.toString())
+    wasmLibcWasiChdir(wasiNapiAddon, dir.rawAddress.toString()).toCInt()
 
 public actual fun nlLanginfo(item: NlItem): MutPtr =
-    MutPtr(wasmLibcWasiNlLanginfo(wasiNapiAddon, item).toLong())
+    MutPtr(wasmLibcWasiNlLanginfo(wasiNapiAddon, item.toInt()).toLong())
 
 public actual fun nlLanginfoL(item: NlItem, loc: LocaleT): MutPtr =
-    MutPtr(wasmLibcWasiNlLanginfoL(wasiNapiAddon, item, loc.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcWasiNlLanginfoL(wasiNapiAddon, item.toInt(), loc.rawAddress.toString()).toLong())
 
 public actual fun select(nfds: CInt, readfds: MutPtr, writefds: MutPtr, errorfds: MutPtr, timeout: ConstPtr): CInt =
-    wasmLibcWasiSelect(wasiNapiAddon, nfds, readfds.rawAddress.toString(), writefds.rawAddress.toString(), errorfds.rawAddress.toString(), timeout.rawAddress.toString())
+    wasmLibcWasiSelect(wasiNapiAddon, nfds.toInt(), readfds.rawAddress.toString(), writefds.rawAddress.toString(), errorfds.rawAddress.toString(), timeout.rawAddress.toString()).toCInt()
 
 public actual fun wasilibcRegisterPreopenedFd(fd: CInt, path: ConstPtr): CInt =
-    wasmLibcWasiWasilibcRegisterPreopenedFd(wasiNapiAddon, fd, path.rawAddress.toString())
+    wasmLibcWasiWasilibcRegisterPreopenedFd(wasiNapiAddon, fd.toInt(), path.rawAddress.toString()).toCInt()
 
 public actual fun wasilibcFdRenumber(fd: CInt, newfd: CInt): CInt =
-    wasmLibcWasiWasilibcFdRenumber(wasiNapiAddon, fd, newfd)
+    wasmLibcWasiWasilibcFdRenumber(wasiNapiAddon, fd.toInt(), newfd.toInt()).toCInt()
 
 public actual fun wasilibcUnlinkat(fd: CInt, path: ConstPtr): CInt =
-    wasmLibcWasiWasilibcUnlinkat(wasiNapiAddon, fd, path.rawAddress.toString())
+    wasmLibcWasiWasilibcUnlinkat(wasiNapiAddon, fd.toInt(), path.rawAddress.toString()).toCInt()
 
 public actual fun wasilibcRmdirat(fd: CInt, path: ConstPtr): CInt =
-    wasmLibcWasiWasilibcRmdirat(wasiNapiAddon, fd, path.rawAddress.toString())
+    wasmLibcWasiWasilibcRmdirat(wasiNapiAddon, fd.toInt(), path.rawAddress.toString()).toCInt()
 
-public actual fun wasilibcFindRelpath(path: ConstPtr, absPrefix: MutPtr, relativePath: MutPtr, relativePathLen: ULong): CInt =
-    wasmLibcWasiWasilibcFindRelpath(wasiNapiAddon, path.rawAddress.toString(), absPrefix.rawAddress.toString(), relativePath.rawAddress.toString(), relativePathLen.toLong().toString())
+public actual fun wasilibcFindRelpath(path: ConstPtr, absPrefix: MutPtr, relativePath: MutPtr, relativePathLen: Usize): CInt =
+    wasmLibcWasiWasilibcFindRelpath(wasiNapiAddon, path.rawAddress.toString(), absPrefix.rawAddress.toString(), relativePath.rawAddress.toString(), relativePathLen.toLong().toString()).toCInt()
 
 public actual fun wasilibcTell(fd: CInt): OffT =
-    wasmLibcWasiWasilibcTell(wasiNapiAddon, fd).toLong()
+    wasmLibcWasiWasilibcTell(wasiNapiAddon, fd.toInt()).toLong()
 
 public actual fun wasilibcNocwdWasilibcUnlinkat(dirfd: CInt, path: ConstPtr): CInt =
-    wasmLibcWasiWasilibcNocwdWasilibcUnlinkat(wasiNapiAddon, dirfd, path.rawAddress.toString())
+    wasmLibcWasiWasilibcNocwdWasilibcUnlinkat(wasiNapiAddon, dirfd.toInt(), path.rawAddress.toString()).toCInt()
 
 public actual fun wasilibcNocwdWasilibcRmdirat(dirfd: CInt, path: ConstPtr): CInt =
-    wasmLibcWasiWasilibcNocwdWasilibcRmdirat(wasiNapiAddon, dirfd, path.rawAddress.toString())
+    wasmLibcWasiWasilibcNocwdWasilibcRmdirat(wasiNapiAddon, dirfd.toInt(), path.rawAddress.toString()).toCInt()
 
 public actual fun wasilibcNocwdLinkat(olddirfd: CInt, oldpath: ConstPtr, newdirfd: CInt, newpath: ConstPtr, flags: CInt): CInt =
-    wasmLibcWasiWasilibcNocwdLinkat(wasiNapiAddon, olddirfd, oldpath.rawAddress.toString(), newdirfd, newpath.rawAddress.toString(), flags)
+    wasmLibcWasiWasilibcNocwdLinkat(wasiNapiAddon, olddirfd.toInt(), oldpath.rawAddress.toString(), newdirfd.toInt(), newpath.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun wasilibcNocwdSymlinkat(target: ConstPtr, dirfd: CInt, path: ConstPtr): CInt =
-    wasmLibcWasiWasilibcNocwdSymlinkat(wasiNapiAddon, target.rawAddress.toString(), dirfd, path.rawAddress.toString())
+    wasmLibcWasiWasilibcNocwdSymlinkat(wasiNapiAddon, target.rawAddress.toString(), dirfd.toInt(), path.rawAddress.toString()).toCInt()
 
-public actual fun wasilibcNocwdReadlinkat(dirfd: CInt, path: ConstPtr, buf: MutPtr, bufsize: ULong): Long =
-    wasmLibcWasiWasilibcNocwdReadlinkat(wasiNapiAddon, dirfd, path.rawAddress.toString(), buf.rawAddress.toString(), bufsize.toLong().toString()).toLong()
+public actual fun wasilibcNocwdReadlinkat(dirfd: CInt, path: ConstPtr, buf: MutPtr, bufsize: Usize): Isize =
+    wasmLibcWasiWasilibcNocwdReadlinkat(wasiNapiAddon, dirfd.toInt(), path.rawAddress.toString(), buf.rawAddress.toString(), bufsize.toLong().toString()).toLong().toIsize()
 
 public actual fun wasilibcNocwdFaccessat(dirfd: CInt, path: ConstPtr, mode: CInt, flags: CInt): CInt =
-    wasmLibcWasiWasilibcNocwdFaccessat(wasiNapiAddon, dirfd, path.rawAddress.toString(), mode, flags)
+    wasmLibcWasiWasilibcNocwdFaccessat(wasiNapiAddon, dirfd.toInt(), path.rawAddress.toString(), mode.toInt(), flags.toInt()).toCInt()
 
 public actual fun wasilibcNocwdRenameat(olddirfd: CInt, oldpath: ConstPtr, newdirfd: CInt, newpath: ConstPtr): CInt =
-    wasmLibcWasiWasilibcNocwdRenameat(wasiNapiAddon, olddirfd, oldpath.rawAddress.toString(), newdirfd, newpath.rawAddress.toString())
+    wasmLibcWasiWasilibcNocwdRenameat(wasiNapiAddon, olddirfd.toInt(), oldpath.rawAddress.toString(), newdirfd.toInt(), newpath.rawAddress.toString()).toCInt()
 
 public actual fun wasilibcNocwdOpenatNomode(dirfd: CInt, path: ConstPtr, flags: CInt): CInt =
-    wasmLibcWasiWasilibcNocwdOpenatNomode(wasiNapiAddon, dirfd, path.rawAddress.toString(), flags)
+    wasmLibcWasiWasilibcNocwdOpenatNomode(wasiNapiAddon, dirfd.toInt(), path.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun wasilibcNocwdFstatat(dirfd: CInt, path: ConstPtr, buf: MutPtr, flags: CInt): CInt =
-    wasmLibcWasiWasilibcNocwdFstatat(wasiNapiAddon, dirfd, path.rawAddress.toString(), buf.rawAddress.toString(), flags)
+    wasmLibcWasiWasilibcNocwdFstatat(wasiNapiAddon, dirfd.toInt(), path.rawAddress.toString(), buf.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun wasilibcNocwdMkdiratNomode(dirfd: CInt, path: ConstPtr): CInt =
-    wasmLibcWasiWasilibcNocwdMkdiratNomode(wasiNapiAddon, dirfd, path.rawAddress.toString())
+    wasmLibcWasiWasilibcNocwdMkdiratNomode(wasiNapiAddon, dirfd.toInt(), path.rawAddress.toString()).toCInt()
 
 public actual fun wasilibcNocwdUtimensat(dirfd: CInt, path: ConstPtr, times: ConstPtr, flags: CInt): CInt =
-    wasmLibcWasiWasilibcNocwdUtimensat(wasiNapiAddon, dirfd, path.rawAddress.toString(), times.rawAddress.toString(), flags)
+    wasmLibcWasiWasilibcNocwdUtimensat(wasiNapiAddon, dirfd.toInt(), path.rawAddress.toString(), times.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun wasilibcNocwdOpendirat(dirfd: CInt, path: ConstPtr): MutPtr =
-    MutPtr(wasmLibcWasiWasilibcNocwdOpendirat(wasiNapiAddon, dirfd, path.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcWasiWasilibcNocwdOpendirat(wasiNapiAddon, dirfd.toInt(), path.rawAddress.toString()).toLong())
 
 public actual fun wasilibcAccess(pathname: ConstPtr, mode: CInt, flags: CInt): CInt =
-    wasmLibcWasiWasilibcAccess(wasiNapiAddon, pathname.rawAddress.toString(), mode, flags)
+    wasmLibcWasiWasilibcAccess(wasiNapiAddon, pathname.rawAddress.toString(), mode.toInt(), flags.toInt()).toCInt()
 
 public actual fun wasilibcStat(pathname: ConstPtr, buf: MutPtr, flags: CInt): CInt =
-    wasmLibcWasiWasilibcStat(wasiNapiAddon, pathname.rawAddress.toString(), buf.rawAddress.toString(), flags)
+    wasmLibcWasiWasilibcStat(wasiNapiAddon, pathname.rawAddress.toString(), buf.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun wasilibcUtimens(pathname: ConstPtr, times: ConstPtr, flags: CInt): CInt =
-    wasmLibcWasiWasilibcUtimens(wasiNapiAddon, pathname.rawAddress.toString(), times.rawAddress.toString(), flags)
+    wasmLibcWasiWasilibcUtimens(wasiNapiAddon, pathname.rawAddress.toString(), times.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun wasilibcLink(oldpath: ConstPtr, newpath: ConstPtr, flags: CInt): CInt =
-    wasmLibcWasiWasilibcLink(wasiNapiAddon, oldpath.rawAddress.toString(), newpath.rawAddress.toString(), flags)
+    wasmLibcWasiWasilibcLink(wasiNapiAddon, oldpath.rawAddress.toString(), newpath.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun wasilibcLinkOldat(olddirfd: CInt, oldpath: ConstPtr, newpath: ConstPtr, flags: CInt): CInt =
-    wasmLibcWasiWasilibcLinkOldat(wasiNapiAddon, olddirfd, oldpath.rawAddress.toString(), newpath.rawAddress.toString(), flags)
+    wasmLibcWasiWasilibcLinkOldat(wasiNapiAddon, olddirfd.toInt(), oldpath.rawAddress.toString(), newpath.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun wasilibcLinkNewat(oldpath: ConstPtr, newdirfd: CInt, newpath: ConstPtr, flags: CInt): CInt =
-    wasmLibcWasiWasilibcLinkNewat(wasiNapiAddon, oldpath.rawAddress.toString(), newdirfd, newpath.rawAddress.toString(), flags)
+    wasmLibcWasiWasilibcLinkNewat(wasiNapiAddon, oldpath.rawAddress.toString(), newdirfd.toInt(), newpath.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun wasilibcRenameOldat(olddirfd: CInt, oldpath: ConstPtr, newpath: ConstPtr): CInt =
-    wasmLibcWasiWasilibcRenameOldat(wasiNapiAddon, olddirfd, oldpath.rawAddress.toString(), newpath.rawAddress.toString())
+    wasmLibcWasiWasilibcRenameOldat(wasiNapiAddon, olddirfd.toInt(), oldpath.rawAddress.toString(), newpath.rawAddress.toString()).toCInt()
 
 public actual fun wasilibcRenameNewat(oldpath: ConstPtr, newdirfd: CInt, newpath: ConstPtr): CInt =
-    wasmLibcWasiWasilibcRenameNewat(wasiNapiAddon, oldpath.rawAddress.toString(), newdirfd, newpath.rawAddress.toString())
+    wasmLibcWasiWasilibcRenameNewat(wasiNapiAddon, oldpath.rawAddress.toString(), newdirfd.toInt(), newpath.rawAddress.toString()).toCInt()
 
 public actual fun arc4random(): UInt =
     wasmLibcWasiArc4random(wasiNapiAddon).toUInt()
@@ -1653,10 +1665,10 @@ public actual fun errnoLocation(): MutPtr =
     MutPtr(wasmLibcWasiErrnoLocation(wasiNapiAddon).toLong())
 
 public actual fun chmod(path: ConstPtr, mode: ModeT): CInt =
-    wasmLibcWasiChmod(wasiNapiAddon, path.rawAddress.toString(), mode.toInt())
+    wasmLibcWasiChmod(wasiNapiAddon, path.rawAddress.toString(), mode.toInt()).toCInt()
 
 public actual fun fchmod(fd: CInt, mode: ModeT): CInt =
-    wasmLibcWasiFchmod(wasiNapiAddon, fd, mode.toInt())
+    wasmLibcWasiFchmod(wasiNapiAddon, fd.toInt(), mode.toInt()).toCInt()
 
 public actual fun realpath(pathname: ConstPtr, resolved: MutPtr): MutPtr =
     MutPtr(wasmLibcWasiRealpath(wasiNapiAddon, pathname.rawAddress.toString(), resolved.rawAddress.toString()).toLong())
@@ -1665,115 +1677,115 @@ public actual fun pthreadSelf(): PthreadT =
     MutPtr(wasmLibcWasiPthreadSelf(wasiNapiAddon).toLong())
 
 public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    wasmLibcWasiPthreadCreate(wasiNapiAddon, native.rawAddress.toString(), attr.rawAddress.toString(), f.rawAddress.toString(), value.rawAddress.toString())
+    wasmLibcWasiPthreadCreate(wasiNapiAddon, native.rawAddress.toString(), attr.rawAddress.toString(), f.rawAddress.toString(), value.rawAddress.toString()).toCInt()
 
 public actual fun pthreadEqual(t1: PthreadT, t2: PthreadT): CInt =
-    wasmLibcWasiPthreadEqual(wasiNapiAddon, t1.rawAddress.toString(), t2.rawAddress.toString())
+    wasmLibcWasiPthreadEqual(wasiNapiAddon, t1.rawAddress.toString(), t2.rawAddress.toString()).toCInt()
 
 public actual fun pthreadJoin(native: PthreadT, value: MutPtr): CInt =
-    wasmLibcWasiPthreadJoin(wasiNapiAddon, native.rawAddress.toString(), value.rawAddress.toString())
+    wasmLibcWasiPthreadJoin(wasiNapiAddon, native.rawAddress.toString(), value.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrInit(attr: MutPtr): CInt =
-    wasmLibcWasiPthreadAttrInit(wasiNapiAddon, attr.rawAddress.toString())
+    wasmLibcWasiPthreadAttrInit(wasiNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrDestroy(attr: MutPtr): CInt =
-    wasmLibcWasiPthreadAttrDestroy(wasiNapiAddon, attr.rawAddress.toString())
+    wasmLibcWasiPthreadAttrDestroy(wasiNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrGetstacksize(attr: ConstPtr, stacksize: MutPtr): CInt =
-    wasmLibcWasiPthreadAttrGetstacksize(wasiNapiAddon, attr.rawAddress.toString(), stacksize.rawAddress.toString())
+    wasmLibcWasiPthreadAttrGetstacksize(wasiNapiAddon, attr.rawAddress.toString(), stacksize.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrSetstacksize(attr: MutPtr, stackSize: SizeT): CInt =
-    wasmLibcWasiPthreadAttrSetstacksize(wasiNapiAddon, attr.rawAddress.toString(), stackSize.toLong().toString())
+    wasmLibcWasiPthreadAttrSetstacksize(wasiNapiAddon, attr.rawAddress.toString(), stackSize.toLong().toString()).toCInt()
 
 public actual fun pthreadAttrSetdetachstate(attr: MutPtr, state: CInt): CInt =
-    wasmLibcWasiPthreadAttrSetdetachstate(wasiNapiAddon, attr.rawAddress.toString(), state)
+    wasmLibcWasiPthreadAttrSetdetachstate(wasiNapiAddon, attr.rawAddress.toString(), state.toInt()).toCInt()
 
 public actual fun pthreadDetach(thread: PthreadT): CInt =
-    wasmLibcWasiPthreadDetach(wasiNapiAddon, thread.rawAddress.toString())
+    wasmLibcWasiPthreadDetach(wasiNapiAddon, thread.rawAddress.toString()).toCInt()
 
 public actual fun pthreadKeyCreate(key: MutPtr, dtor: CFnPtr?): CInt =
-    wasmLibcWasiPthreadKeyCreate(wasiNapiAddon, key.rawAddress.toString(), (dtor?.rawAddress ?: 0L).toString())
+    wasmLibcWasiPthreadKeyCreate(wasiNapiAddon, key.rawAddress.toString(), (dtor?.rawAddress ?: 0L).toString()).toCInt()
 
 public actual fun pthreadKeyDelete(key: PthreadKeyT): CInt =
-    wasmLibcWasiPthreadKeyDelete(wasiNapiAddon, key.toInt())
+    wasmLibcWasiPthreadKeyDelete(wasiNapiAddon, key.toInt()).toCInt()
 
 public actual fun pthreadGetspecific(key: PthreadKeyT): MutPtr =
     MutPtr(wasmLibcWasiPthreadGetspecific(wasiNapiAddon, key.toInt()).toLong())
 
 public actual fun pthreadSetspecific(key: PthreadKeyT, value: ConstPtr): CInt =
-    wasmLibcWasiPthreadSetspecific(wasiNapiAddon, key.toInt(), value.rawAddress.toString())
+    wasmLibcWasiPthreadSetspecific(wasiNapiAddon, key.toInt(), value.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexInit(lock: MutPtr, attr: ConstPtr): CInt =
-    wasmLibcWasiPthreadMutexInit(wasiNapiAddon, lock.rawAddress.toString(), attr.rawAddress.toString())
+    wasmLibcWasiPthreadMutexInit(wasiNapiAddon, lock.rawAddress.toString(), attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexDestroy(lock: MutPtr): CInt =
-    wasmLibcWasiPthreadMutexDestroy(wasiNapiAddon, lock.rawAddress.toString())
+    wasmLibcWasiPthreadMutexDestroy(wasiNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexLock(lock: MutPtr): CInt =
-    wasmLibcWasiPthreadMutexLock(wasiNapiAddon, lock.rawAddress.toString())
+    wasmLibcWasiPthreadMutexLock(wasiNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexTrylock(lock: MutPtr): CInt =
-    wasmLibcWasiPthreadMutexTrylock(wasiNapiAddon, lock.rawAddress.toString())
+    wasmLibcWasiPthreadMutexTrylock(wasiNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexUnlock(lock: MutPtr): CInt =
-    wasmLibcWasiPthreadMutexUnlock(wasiNapiAddon, lock.rawAddress.toString())
+    wasmLibcWasiPthreadMutexUnlock(wasiNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexattrInit(attr: MutPtr): CInt =
-    wasmLibcWasiPthreadMutexattrInit(wasiNapiAddon, attr.rawAddress.toString())
+    wasmLibcWasiPthreadMutexattrInit(wasiNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexattrDestroy(attr: MutPtr): CInt =
-    wasmLibcWasiPthreadMutexattrDestroy(wasiNapiAddon, attr.rawAddress.toString())
+    wasmLibcWasiPthreadMutexattrDestroy(wasiNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexattrSettype(attr: MutPtr, type: CInt): CInt =
-    wasmLibcWasiPthreadMutexattrSettype(wasiNapiAddon, attr.rawAddress.toString(), type)
+    wasmLibcWasiPthreadMutexattrSettype(wasiNapiAddon, attr.rawAddress.toString(), type.toInt()).toCInt()
 
 public actual fun pthreadCondInit(cond: MutPtr, attr: ConstPtr): CInt =
-    wasmLibcWasiPthreadCondInit(wasiNapiAddon, cond.rawAddress.toString(), attr.rawAddress.toString())
+    wasmLibcWasiPthreadCondInit(wasiNapiAddon, cond.rawAddress.toString(), attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondWait(cond: MutPtr, lock: MutPtr): CInt =
-    wasmLibcWasiPthreadCondWait(wasiNapiAddon, cond.rawAddress.toString(), lock.rawAddress.toString())
+    wasmLibcWasiPthreadCondWait(wasiNapiAddon, cond.rawAddress.toString(), lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondTimedwait(cond: MutPtr, lock: MutPtr, abstime: ConstPtr): CInt =
-    wasmLibcWasiPthreadCondTimedwait(wasiNapiAddon, cond.rawAddress.toString(), lock.rawAddress.toString(), abstime.rawAddress.toString())
+    wasmLibcWasiPthreadCondTimedwait(wasiNapiAddon, cond.rawAddress.toString(), lock.rawAddress.toString(), abstime.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondSignal(cond: MutPtr): CInt =
-    wasmLibcWasiPthreadCondSignal(wasiNapiAddon, cond.rawAddress.toString())
+    wasmLibcWasiPthreadCondSignal(wasiNapiAddon, cond.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondBroadcast(cond: MutPtr): CInt =
-    wasmLibcWasiPthreadCondBroadcast(wasiNapiAddon, cond.rawAddress.toString())
+    wasmLibcWasiPthreadCondBroadcast(wasiNapiAddon, cond.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondDestroy(cond: MutPtr): CInt =
-    wasmLibcWasiPthreadCondDestroy(wasiNapiAddon, cond.rawAddress.toString())
+    wasmLibcWasiPthreadCondDestroy(wasiNapiAddon, cond.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondattrInit(attr: MutPtr): CInt =
-    wasmLibcWasiPthreadCondattrInit(wasiNapiAddon, attr.rawAddress.toString())
+    wasmLibcWasiPthreadCondattrInit(wasiNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondattrDestroy(attr: MutPtr): CInt =
-    wasmLibcWasiPthreadCondattrDestroy(wasiNapiAddon, attr.rawAddress.toString())
+    wasmLibcWasiPthreadCondattrDestroy(wasiNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockInit(lock: MutPtr, attr: ConstPtr): CInt =
-    wasmLibcWasiPthreadRwlockInit(wasiNapiAddon, lock.rawAddress.toString(), attr.rawAddress.toString())
+    wasmLibcWasiPthreadRwlockInit(wasiNapiAddon, lock.rawAddress.toString(), attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockDestroy(lock: MutPtr): CInt =
-    wasmLibcWasiPthreadRwlockDestroy(wasiNapiAddon, lock.rawAddress.toString())
+    wasmLibcWasiPthreadRwlockDestroy(wasiNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockRdlock(lock: MutPtr): CInt =
-    wasmLibcWasiPthreadRwlockRdlock(wasiNapiAddon, lock.rawAddress.toString())
+    wasmLibcWasiPthreadRwlockRdlock(wasiNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockTryrdlock(lock: MutPtr): CInt =
-    wasmLibcWasiPthreadRwlockTryrdlock(wasiNapiAddon, lock.rawAddress.toString())
+    wasmLibcWasiPthreadRwlockTryrdlock(wasiNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockWrlock(lock: MutPtr): CInt =
-    wasmLibcWasiPthreadRwlockWrlock(wasiNapiAddon, lock.rawAddress.toString())
+    wasmLibcWasiPthreadRwlockWrlock(wasiNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockTrywrlock(lock: MutPtr): CInt =
-    wasmLibcWasiPthreadRwlockTrywrlock(wasiNapiAddon, lock.rawAddress.toString())
+    wasmLibcWasiPthreadRwlockTrywrlock(wasiNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockUnlock(lock: MutPtr): CInt =
-    wasmLibcWasiPthreadRwlockUnlock(wasiNapiAddon, lock.rawAddress.toString())
+    wasmLibcWasiPthreadRwlockUnlock(wasiNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockattrInit(attr: MutPtr): CInt =
-    wasmLibcWasiPthreadRwlockattrInit(wasiNapiAddon, attr.rawAddress.toString())
+    wasmLibcWasiPthreadRwlockattrInit(wasiNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockattrDestroy(attr: MutPtr): CInt =
-    wasmLibcWasiPthreadRwlockattrDestroy(wasiNapiAddon, attr.rawAddress.toString())
+    wasmLibcWasiPthreadRwlockattrDestroy(wasiNapiAddon, attr.rawAddress.toString()).toCInt()

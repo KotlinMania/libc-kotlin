@@ -2,22 +2,24 @@ package io.github.kotlinmania.libc.windows
 
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
 
 public typealias IntmaxT = Long
 
 public typealias UintmaxT = ULong
 
-public typealias SizeT = ULong
+public typealias SizeT = Usize
 
-public typealias PtrdiffT = Long
+public typealias PtrdiffT = Isize
 
-public typealias IntptrT = Long
+public typealias IntptrT = Isize
 
-public typealias UintptrT = ULong
+public typealias UintptrT = Usize
 
-public typealias SsizeT = Long
+public typealias SsizeT = Isize
 
-public typealias SighandlerT = ULong
+public typealias SighandlerT = Usize
 
 public typealias WcharT = UShort
 

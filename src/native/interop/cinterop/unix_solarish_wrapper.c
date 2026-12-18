@@ -82,7 +82,7 @@ int32_t libcUnixSolarishSetrlimit(int32_t resource, void* rlim) {
 }
 
 int32_t libcUnixSolarishStrerrorR(int32_t errnum, char* buf, uint64_t buflen) {
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -226,7 +226,7 @@ int32_t libcUnixSolarishDirfd(void* dirp) {
 }
 
 int64_t libcUnixSolarishLabs(int64_t i) {
-    typedef int64_t (*km_fn_t)(int64_t);
+    typedef long (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -262,7 +262,7 @@ void libcUnixSolarishSrand(uint32_t seed) {
 }
 
 int32_t libcUnixSolarishGetentropy(void* buf, uint64_t buflen) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -290,7 +290,7 @@ int32_t libcUnixSolarishGetentropy(void* buf, uint64_t buflen) {
 }
 
 int64_t libcUnixSolarishGetrandom(void* bbuf, uint64_t buflen, uint32_t flags) {
-    typedef int64_t (*km_fn_t)(void*, uint64_t, uint32_t);
+    typedef ptrdiff_t (*km_fn_t)(void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1146,7 +1146,7 @@ int32_t libcUnixSolarishSetpriority(int32_t which, int32_t who, int32_t prio) {
 }
 
 int32_t libcUnixSolarishMknodat(int32_t dirfd, const char* pathname, uint32_t mode, uint64_t dev) {
-    typedef int32_t (*km_fn_t)(int32_t, const char*, uint32_t, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, const char*, uint32_t, unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1482,7 +1482,7 @@ int32_t libcUnixSolarishPthreadMutexTimedlock(void* lock, void* abstime) {
 }
 
 int32_t libcUnixSolarishPthreadGetnameNp(uint32_t tid, char* name, uint64_t len) {
-    typedef int32_t (*km_fn_t)(uint32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(uint32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1622,7 +1622,7 @@ void libcUnixSolarishGlobfree(void* pglob) {
 }
 
 int32_t libcUnixSolarishPosixFallocate(int32_t fd, int64_t offset, int64_t len) {
-    typedef int32_t (*km_fn_t)(int32_t, int64_t, int64_t);
+    typedef int32_t (*km_fn_t)(int32_t, long, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1650,7 +1650,7 @@ int32_t libcUnixSolarishPosixFallocate(int32_t fd, int64_t offset, int64_t len) 
 }
 
 int32_t libcUnixSolarishPosixMadvise(void* addr, uint64_t len, int32_t advice) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2518,7 +2518,7 @@ int32_t libcUnixSolarishShmdt(void* shmaddr) {
 }
 
 int32_t libcUnixSolarishShmget(int32_t key, uint64_t size, int32_t shmflg) {
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2602,7 +2602,7 @@ int32_t libcUnixSolarishShmUnlink(const char* name) {
 }
 
 void libcUnixSolarishSeekdir(void* dirp, int64_t loc) {
-    typedef void (*km_fn_t)(void*, int64_t);
+    typedef void (*km_fn_t)(void*, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2630,7 +2630,7 @@ void libcUnixSolarishSeekdir(void* dirp, int64_t loc) {
 }
 
 int64_t libcUnixSolarishTelldir(void* dirp) {
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2658,7 +2658,7 @@ int64_t libcUnixSolarishTelldir(void* dirp) {
 }
 
 int32_t libcUnixSolarishMadvise(void* addr, uint64_t len, int32_t advice) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2698,7 +2698,7 @@ int32_t libcUnixSolarishMsync(void* addr, uint64_t len, int32_t flags) {
 }
 
 void* libcUnixSolarishMemalign(uint64_t align, uint64_t size) {
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2896,7 +2896,7 @@ int32_t libcUnixSolarishBind(int32_t arg0Socket, void* address, uint32_t address
 }
 
 int64_t libcUnixSolarishWritev(int32_t fd, void* iov, int32_t iovcnt) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2924,7 +2924,7 @@ int64_t libcUnixSolarishWritev(int32_t fd, void* iov, int32_t iovcnt) {
 }
 
 int64_t libcUnixSolarishReadv(int32_t fd, void* iov, int32_t iovcnt) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2952,7 +2952,7 @@ int64_t libcUnixSolarishReadv(int32_t fd, void* iov, int32_t iovcnt) {
 }
 
 int64_t libcUnixSolarishSendmsg(int32_t fd, void* msg, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2978,7 +2978,7 @@ int64_t libcUnixSolarishSendmsg(int32_t fd, void* msg, int32_t flags) {
 }
 
 int64_t libcUnixSolarishRecvmsg(int32_t fd, void* msg, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3122,7 +3122,7 @@ int32_t libcUnixSolarishMqUnlink(const char* name) {
 }
 
 int64_t libcUnixSolarishMqReceive(void* mqd, char* msgPtr, uint64_t msgLen, void* msgPrio) {
-    typedef int64_t (*km_fn_t)(void*, char*, uint64_t, void*);
+    typedef ptrdiff_t (*km_fn_t)(void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3150,7 +3150,7 @@ int64_t libcUnixSolarishMqReceive(void* mqd, char* msgPtr, uint64_t msgLen, void
 }
 
 int64_t libcUnixSolarishMqTimedreceive(void* mqd, char* msgPtr, uint64_t msgLen, void* msgPrio, void* absTimeout) {
-    typedef int64_t (*km_fn_t)(void*, char*, uint64_t, void*, void*);
+    typedef ptrdiff_t (*km_fn_t)(void*, char*, size_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3178,7 +3178,7 @@ int64_t libcUnixSolarishMqTimedreceive(void* mqd, char* msgPtr, uint64_t msgLen,
 }
 
 int32_t libcUnixSolarishMqSend(void* mqd, const char* msgPtr, uint64_t msgLen, uint32_t msgPrio) {
-    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t, uint32_t);
+    typedef int32_t (*km_fn_t)(void*, const char*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3206,7 +3206,7 @@ int32_t libcUnixSolarishMqSend(void* mqd, const char* msgPtr, uint64_t msgLen, u
 }
 
 int32_t libcUnixSolarishMqTimedsend(void* mqd, const char* msgPtr, uint64_t msgLen, uint32_t msgPrio, void* absTimeout) {
-    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t, uint32_t, void*);
+    typedef int32_t (*km_fn_t)(void*, const char*, size_t, uint32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3318,7 +3318,7 @@ int32_t libcUnixSolarishPortCreate(void) {
 }
 
 int32_t libcUnixSolarishPortAssociate(int32_t port, int32_t source, uint64_t object, int32_t events, void* user) {
-    typedef int32_t (*km_fn_t)(int32_t, int32_t, uint64_t, int32_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, int32_t, size_t, int32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3346,7 +3346,7 @@ int32_t libcUnixSolarishPortAssociate(int32_t port, int32_t source, uint64_t obj
 }
 
 int32_t libcUnixSolarishPortDissociate(int32_t port, int32_t source, uint64_t object) {
-    typedef int32_t (*km_fn_t)(int32_t, int32_t, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3486,7 +3486,7 @@ int32_t libcUnixSolarishPortSendn(void* portList, void* errorList, uint32_t nent
 }
 
 int32_t libcUnixSolarishGetgrgidR(uint32_t gid, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3626,7 +3626,7 @@ int32_t libcUnixSolarishGetdtablesize(void) {
 }
 
 int32_t libcUnixSolarishGetgrnamR(const char* name, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4024,7 +4024,7 @@ int32_t libcUnixSolarishDaemon(int32_t nochdir, int32_t noclose) {
 }
 
 int32_t libcUnixSolarishGetpwnamR(const char* name, void* pwd, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4052,7 +4052,7 @@ int32_t libcUnixSolarishGetpwnamR(const char* name, void* pwd, char* buf, uint64
 }
 
 int32_t libcUnixSolarishGetpwuidR(uint32_t uid, void* pwd, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5564,7 +5564,7 @@ uint32_t libcUnixSolarishUcredGetpflags(void* ucred, uint32_t flags) {
 }
 
 uint64_t libcUnixSolarishUcredSize(void) {
-    typedef uint64_t (*km_fn_t)(void);
+    typedef size_t (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5928,7 +5928,7 @@ const char* libcUnixSolarishGetexecname(void) {
 }
 
 int64_t libcUnixSolarishGethostid(void) {
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6012,7 +6012,7 @@ int32_t libcUnixSolarishSetpflags(uint32_t flags, uint32_t value) {
 }
 
 int32_t libcUnixSolarishSysinfo(int32_t command, char* buf, int64_t count) {
-    typedef int32_t (*km_fn_t)(int32_t, char*, int64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6516,7 +6516,7 @@ int32_t libcUnixSolarishAioRead(void* aiocbp) {
 }
 
 int64_t libcUnixSolarishAioReturn(void* aiocbp) {
-    typedef int64_t (*km_fn_t)(void*);
+    typedef ptrdiff_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6656,7 +6656,7 @@ int32_t libcUnixSolarishLioListio(int32_t mode, void* aiocbList, int32_t nitems,
 }
 
 uint32_t libcUnixSolarishExternMajor(int32_t version, uint64_t devnum) {
-    typedef uint32_t (*km_fn_t)(int32_t, uint64_t);
+    typedef uint32_t (*km_fn_t)(int32_t, unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6682,7 +6682,7 @@ uint32_t libcUnixSolarishExternMajor(int32_t version, uint64_t devnum) {
 }
 
 uint32_t libcUnixSolarishExternMinor(int32_t version, uint64_t devnum) {
-    typedef uint32_t (*km_fn_t)(int32_t, uint64_t);
+    typedef uint32_t (*km_fn_t)(int32_t, unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6708,7 +6708,7 @@ uint32_t libcUnixSolarishExternMinor(int32_t version, uint64_t devnum) {
 }
 
 uint64_t libcUnixSolarishExternMakedev(int32_t version, uint32_t majdev, uint32_t mindev) {
-    typedef uint64_t (*km_fn_t)(int32_t, uint32_t, uint32_t);
+    typedef unsigned long (*km_fn_t)(int32_t, uint32_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6762,7 +6762,7 @@ uint32_t libcUnixSolarishArc4random(void) {
 }
 
 void libcUnixSolarishArc4randomBuf(void* buf, uint64_t nbytes) {
-    typedef void (*km_fn_t)(void*, uint64_t);
+    typedef void (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6850,7 +6850,7 @@ uint64_t libcUnixSolarishStrftime(char* s, uint64_t maxsize, const char* format,
 }
 
 uint64_t libcUnixSolarishStrftimeL(char* s, uint64_t maxsize, const char* format, void* timeptr, void* loc) {
-    typedef uint64_t (*km_fn_t)(char*, uint64_t, const char*, void*, void*);
+    typedef size_t (*km_fn_t)(char*, size_t, const char*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6878,7 +6878,7 @@ uint64_t libcUnixSolarishStrftimeL(char* s, uint64_t maxsize, const char* format
 }
 
 int64_t libcUnixSolarishSendfile(int32_t outFd, int32_t inFd, void* off, uint64_t len) {
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6933,7 +6933,7 @@ int64_t libcUnixSolarishSendfile(int32_t outFd, int32_t inFd, void* off, uint64_
 }
 
 int64_t libcUnixSolarishSendfilev(int32_t fildes, void* vec, int32_t sfvcnt, void* xferred) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, void*);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6988,7 +6988,7 @@ int64_t libcUnixSolarishSendfilev(int32_t fildes, void* vec, int32_t sfvcnt, voi
 }
 
 uint64_t libcUnixSolarishLgrpInit(uint32_t view) {
-    typedef uint64_t (*km_fn_t)(uint32_t);
+    typedef size_t (*km_fn_t)(uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7043,7 +7043,7 @@ uint64_t libcUnixSolarishLgrpInit(uint32_t view) {
 }
 
 int32_t libcUnixSolarishLgrpFini(uint64_t cookie) {
-    typedef int32_t (*km_fn_t)(uint64_t);
+    typedef int32_t (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7208,7 +7208,7 @@ int32_t libcUnixSolarishLgrpAffinitySet(uint32_t idtype, int32_t id, int32_t lgr
 }
 
 int32_t libcUnixSolarishLgrpCpus(uint64_t cookie, int32_t lgrp, void* cpuids, uint32_t count, uint32_t content) {
-    typedef int32_t (*km_fn_t)(uint64_t, int32_t, void*, uint32_t, uint32_t);
+    typedef int32_t (*km_fn_t)(size_t, int32_t, void*, uint32_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7263,7 +7263,7 @@ int32_t libcUnixSolarishLgrpCpus(uint64_t cookie, int32_t lgrp, void* cpuids, ui
 }
 
 int64_t libcUnixSolarishLgrpMemSize(uint64_t cookie, int32_t lgrp, uint32_t tpe, uint32_t content) {
-    typedef int64_t (*km_fn_t)(uint64_t, int32_t, uint32_t, uint32_t);
+    typedef int64_t (*km_fn_t)(size_t, int32_t, uint32_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7318,7 +7318,7 @@ int64_t libcUnixSolarishLgrpMemSize(uint64_t cookie, int32_t lgrp, uint32_t tpe,
 }
 
 int32_t libcUnixSolarishLgrpNlgrps(uint64_t cookie) {
-    typedef int32_t (*km_fn_t)(uint64_t);
+    typedef int32_t (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7373,7 +7373,7 @@ int32_t libcUnixSolarishLgrpNlgrps(uint64_t cookie) {
 }
 
 uint32_t libcUnixSolarishLgrpView(uint64_t cookie) {
-    typedef uint32_t (*km_fn_t)(uint64_t);
+    typedef uint32_t (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7538,7 +7538,7 @@ int32_t libcUnixSolarishLgrpVersion(int32_t version) {
 }
 
 int32_t libcUnixSolarishLgrpResources(uint64_t cookie, int32_t lgrp, void* lgrps, uint32_t count, int32_t tpe) {
-    typedef int32_t (*km_fn_t)(uint64_t, int32_t, void*, uint32_t, int32_t);
+    typedef int32_t (*km_fn_t)(size_t, int32_t, void*, uint32_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7593,7 +7593,7 @@ int32_t libcUnixSolarishLgrpResources(uint64_t cookie, int32_t lgrp, void* lgrps
 }
 
 int32_t libcUnixSolarishLgrpRoot(uint64_t cookie) {
-    typedef int32_t (*km_fn_t)(uint64_t);
+    typedef int32_t (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

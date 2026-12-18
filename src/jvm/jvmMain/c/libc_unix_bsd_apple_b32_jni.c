@@ -58,7 +58,7 @@ struct JNINativeInterface_ {
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_bsd_apple_b32_UnixBsdAppleB32JniBridge_libcUnixBsdAppleB32Exchangedata(JNIEnv* km_env, jclass km_clazz, jlong path1, jlong path2, jlong options) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(const char*, const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, const char*, unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

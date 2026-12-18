@@ -5,6 +5,7 @@ package io.github.kotlinmania.libc.new.netbsd.utmpx
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.new.qurt.UidT
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -139,13 +140,13 @@ public actual fun pututxline(ut: ConstPtr): MutPtr =
     MutPtr(NewNetbsdUtmpxJniBridge.libcNewNetbsdUtmpxPututxline(ut.rawAddress))
 
 public actual fun updwtmpx(file: ConstPtr, ut: ConstPtr): CInt =
-    NewNetbsdUtmpxJniBridge.libcNewNetbsdUtmpxUpdwtmpx(file.rawAddress, ut.rawAddress)
+    NewNetbsdUtmpxJniBridge.libcNewNetbsdUtmpxUpdwtmpx(file.rawAddress, ut.rawAddress).toCInt()
 
 public actual fun getlastlogx(fname: ConstPtr, uid: UidT, ll: MutPtr): MutPtr =
     MutPtr(NewNetbsdUtmpxJniBridge.libcNewNetbsdUtmpxGetlastlogx(fname.rawAddress, uid.toInt(), ll.rawAddress))
 
 public actual fun updlastlogx(fname: ConstPtr, uid: UidT, ll: MutPtr): CInt =
-    NewNetbsdUtmpxJniBridge.libcNewNetbsdUtmpxUpdlastlogx(fname.rawAddress, uid.toInt(), ll.rawAddress)
+    NewNetbsdUtmpxJniBridge.libcNewNetbsdUtmpxUpdlastlogx(fname.rawAddress, uid.toInt(), ll.rawAddress).toCInt()
 
 public actual fun getutmp(ux: ConstPtr, u: MutPtr) {
     NewNetbsdUtmpxJniBridge.libcNewNetbsdUtmpxGetutmp(ux.rawAddress, u.rawAddress)
@@ -156,4 +157,4 @@ public actual fun getutmpx(u: ConstPtr, ux: MutPtr) {
 }
 
 public actual fun utmpxname(file: ConstPtr): CInt =
-    NewNetbsdUtmpxJniBridge.libcNewNetbsdUtmpxUtmpxname(file.rawAddress)
+    NewNetbsdUtmpxJniBridge.libcNewNetbsdUtmpxUtmpxname(file.rawAddress).toCInt()

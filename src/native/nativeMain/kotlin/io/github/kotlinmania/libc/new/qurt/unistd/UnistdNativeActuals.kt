@@ -21,6 +21,9 @@ import io.github.kotlinmania.libc.new.qurt.unistd.cinterop.libcNewQurtUnistdSlee
 import io.github.kotlinmania.libc.new.qurt.unistd.cinterop.libcNewQurtUnistdSysconf
 import io.github.kotlinmania.libc.new.qurt.unistd.cinterop.libcNewQurtUnistdUnlink
 import io.github.kotlinmania.libc.new.qurt.unistd.cinterop.libcNewQurtUnistdWrite
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
@@ -29,37 +32,37 @@ import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toLong
 
 public actual fun access(pathname: ConstPtr, mode: CInt): CInt =
-    libcNewQurtUnistdAccess(pathname.rawAddress.toCPointer<ByteVar>(), mode)
+    libcNewQurtUnistdAccess(pathname.rawAddress.toCPointer<ByteVar>(), mode.toInt()).toCInt()
 
 public actual fun close(fd: CInt): CInt =
-    libcNewQurtUnistdClose(fd)
+    libcNewQurtUnistdClose(fd.toInt()).toCInt()
 
 public actual fun lseek(fd: CInt, offset: OffT, whence: CInt): OffT =
-    libcNewQurtUnistdLseek(fd, offset, whence)
+    libcNewQurtUnistdLseek(fd.toInt(), offset.toLong(), whence.toInt()).toCLong()
 
 public actual fun read(fd: CInt, buf: MutPtr, count: SizeT): SsizeT =
-    libcNewQurtUnistdRead(fd, buf.rawAddress.toCPointer<ByteVar>(), count)
+    libcNewQurtUnistdRead(fd.toInt(), buf.rawAddress.toCPointer<ByteVar>(), count.toULong()).toCInt()
 
 public actual fun write(fd: CInt, buf: ConstPtr, count: SizeT): SsizeT =
-    libcNewQurtUnistdWrite(fd, buf.rawAddress.toCPointer<ByteVar>(), count)
+    libcNewQurtUnistdWrite(fd.toInt(), buf.rawAddress.toCPointer<ByteVar>(), count.toULong()).toCInt()
 
 public actual fun ftruncate(fd: CInt, length: OffT): CInt =
-    libcNewQurtUnistdFtruncate(fd, length)
+    libcNewQurtUnistdFtruncate(fd.toInt(), length.toLong()).toCInt()
 
 public actual fun unlink(pathname: ConstPtr): CInt =
-    libcNewQurtUnistdUnlink(pathname.rawAddress.toCPointer<ByteVar>())
+    libcNewQurtUnistdUnlink(pathname.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getcwd(buf: MutPtr, size: SizeT): MutPtr =
-    MutPtr(libcNewQurtUnistdGetcwd(buf.rawAddress.toCPointer<ByteVar>(), size)?.toLong() ?: 0L)
+    MutPtr(libcNewQurtUnistdGetcwd(buf.rawAddress.toCPointer<ByteVar>(), size.toULong())?.toLong() ?: 0L)
 
 public actual fun rmdir(pathname: ConstPtr): CInt =
-    libcNewQurtUnistdRmdir(pathname.rawAddress.toCPointer<ByteVar>())
+    libcNewQurtUnistdRmdir(pathname.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun getpid(): PidT =
-    libcNewQurtUnistdGetpid()
+    libcNewQurtUnistdGetpid().toCInt()
 
 public actual fun sleep(seconds: CUint): CUint =
-    libcNewQurtUnistdSleep(seconds)
+    libcNewQurtUnistdSleep(seconds.toUInt()).toCUint()
 
 public actual fun sysconf(name: CInt): CLong =
-    libcNewQurtUnistdSysconf(name)
+    libcNewQurtUnistdSysconf(name.toInt()).toCLong()

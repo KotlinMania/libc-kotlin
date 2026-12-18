@@ -16,6 +16,13 @@ import io.github.kotlinmania.libc.new.qurt.LdivT
 import io.github.kotlinmania.libc.new.qurt.LldivT
 import io.github.kotlinmania.libc.new.qurt.SizeT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCDouble
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCFloat
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLonglong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlonglong
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
 import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
@@ -134,51 +141,51 @@ public actual fun abort(): Nothing {
 }
 
 public actual fun exit(status: CInt): Nothing {
-    NewQurtStdlibJniBridge.libcNewQurtStdlibExit(status)
+    NewQurtStdlibJniBridge.libcNewQurtStdlibExit(status.toInt())
     kmAbort()
 }
 
 public actual fun atexit(function: CFnPtr): CInt =
-    NewQurtStdlibJniBridge.libcNewQurtStdlibAtexit(function.rawAddress)
+    NewQurtStdlibJniBridge.libcNewQurtStdlibAtexit(function.rawAddress).toCInt()
 
 public actual fun getenv(name: ConstPtr): MutPtr =
     MutPtr(NewQurtStdlibJniBridge.libcNewQurtStdlibGetenv(name.rawAddress))
 
 public actual fun setenv(name: ConstPtr, value: ConstPtr, overwrite: CInt): CInt =
-    NewQurtStdlibJniBridge.libcNewQurtStdlibSetenv(name.rawAddress, value.rawAddress, overwrite)
+    NewQurtStdlibJniBridge.libcNewQurtStdlibSetenv(name.rawAddress, value.rawAddress, overwrite.toInt()).toCInt()
 
 public actual fun unsetenv(name: ConstPtr): CInt =
-    NewQurtStdlibJniBridge.libcNewQurtStdlibUnsetenv(name.rawAddress)
+    NewQurtStdlibJniBridge.libcNewQurtStdlibUnsetenv(name.rawAddress).toCInt()
 
 public actual fun atoi(nptr: ConstPtr): CInt =
-    NewQurtStdlibJniBridge.libcNewQurtStdlibAtoi(nptr.rawAddress)
+    NewQurtStdlibJniBridge.libcNewQurtStdlibAtoi(nptr.rawAddress).toCInt()
 
 public actual fun atol(nptr: ConstPtr): CLong =
-    NewQurtStdlibJniBridge.libcNewQurtStdlibAtol(nptr.rawAddress)
+    NewQurtStdlibJniBridge.libcNewQurtStdlibAtol(nptr.rawAddress).toCLong()
 
 public actual fun atoll(nptr: ConstPtr): CLonglong =
-    NewQurtStdlibJniBridge.libcNewQurtStdlibAtoll(nptr.rawAddress)
+    NewQurtStdlibJniBridge.libcNewQurtStdlibAtoll(nptr.rawAddress).toCLonglong()
 
 public actual fun strtol(nptr: ConstPtr, endptr: MutPtr, base: CInt): CLong =
-    NewQurtStdlibJniBridge.libcNewQurtStdlibStrtol(nptr.rawAddress, endptr.rawAddress, base)
+    NewQurtStdlibJniBridge.libcNewQurtStdlibStrtol(nptr.rawAddress, endptr.rawAddress, base.toInt()).toCLong()
 
 public actual fun strtoul(nptr: ConstPtr, endptr: MutPtr, base: CInt): CUlong =
-    NewQurtStdlibJniBridge.libcNewQurtStdlibStrtoul(nptr.rawAddress, endptr.rawAddress, base).toULong()
+    NewQurtStdlibJniBridge.libcNewQurtStdlibStrtoul(nptr.rawAddress, endptr.rawAddress, base.toInt()).toCUlong()
 
 public actual fun strtoll(nptr: ConstPtr, endptr: MutPtr, base: CInt): CLonglong =
-    NewQurtStdlibJniBridge.libcNewQurtStdlibStrtoll(nptr.rawAddress, endptr.rawAddress, base)
+    NewQurtStdlibJniBridge.libcNewQurtStdlibStrtoll(nptr.rawAddress, endptr.rawAddress, base.toInt()).toCLonglong()
 
 public actual fun strtoull(nptr: ConstPtr, endptr: MutPtr, base: CInt): CUlonglong =
-    NewQurtStdlibJniBridge.libcNewQurtStdlibStrtoull(nptr.rawAddress, endptr.rawAddress, base).toULong()
+    NewQurtStdlibJniBridge.libcNewQurtStdlibStrtoull(nptr.rawAddress, endptr.rawAddress, base.toInt()).toCUlonglong()
 
 public actual fun strtod(nptr: ConstPtr, endptr: MutPtr): CDouble =
-    NewQurtStdlibJniBridge.libcNewQurtStdlibStrtod(nptr.rawAddress, endptr.rawAddress)
+    NewQurtStdlibJniBridge.libcNewQurtStdlibStrtod(nptr.rawAddress, endptr.rawAddress).toCDouble()
 
 public actual fun strtof(nptr: ConstPtr, endptr: MutPtr): CFloat =
-    NewQurtStdlibJniBridge.libcNewQurtStdlibStrtof(nptr.rawAddress, endptr.rawAddress)
+    NewQurtStdlibJniBridge.libcNewQurtStdlibStrtof(nptr.rawAddress, endptr.rawAddress).toCFloat()
 
 public actual fun rand(): CInt =
-    NewQurtStdlibJniBridge.libcNewQurtStdlibRand()
+    NewQurtStdlibJniBridge.libcNewQurtStdlibRand().toCInt()
 
 public actual fun srand(seed: CUint) {
     NewQurtStdlibJniBridge.libcNewQurtStdlibSrand(seed.toInt())
@@ -192,13 +199,13 @@ public actual fun bsearch(key: ConstPtr, base: ConstPtr, nmemb: SizeT, size: Siz
     MutPtr(NewQurtStdlibJniBridge.libcNewQurtStdlibBsearch(key.rawAddress, base.rawAddress, nmemb.toLong(), size.toLong(), compar.rawAddress))
 
 public actual fun abs(j: CInt): CInt =
-    NewQurtStdlibJniBridge.libcNewQurtStdlibAbs(j)
+    NewQurtStdlibJniBridge.libcNewQurtStdlibAbs(j.toInt()).toCInt()
 
 public actual fun labs(j: CLong): CLong =
-    NewQurtStdlibJniBridge.libcNewQurtStdlibLabs(j)
+    NewQurtStdlibJniBridge.libcNewQurtStdlibLabs(j.toLong()).toCLong()
 
 public actual fun llabs(j: CLonglong): CLonglong =
-    NewQurtStdlibJniBridge.libcNewQurtStdlibLlabs(j)
+    NewQurtStdlibJniBridge.libcNewQurtStdlibLlabs(j.toLong()).toCLonglong()
 
 public actual fun div(numer: CInt, denom: CInt): DivT {
     val kmRetLayout = DivT.typeLayout()
@@ -207,7 +214,7 @@ public actual fun div(numer: CInt, denom: CInt): DivT {
     var kmRetAddr = 0L
     try {
         kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        NewQurtStdlibJniBridge.libcNewQurtStdlibDiv(numer, denom, kmRetAddr)
+        NewQurtStdlibJniBridge.libcNewQurtStdlibDiv(numer.toInt(), denom.toInt(), kmRetAddr)
         return kmRetLayout.readNative(kmRetAddr)
     } finally {
         if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
@@ -221,7 +228,7 @@ public actual fun ldiv(numer: CLong, denom: CLong): LdivT {
     var kmRetAddr = 0L
     try {
         kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        NewQurtStdlibJniBridge.libcNewQurtStdlibLdiv(numer, denom, kmRetAddr)
+        NewQurtStdlibJniBridge.libcNewQurtStdlibLdiv(numer.toLong(), denom.toLong(), kmRetAddr)
         return kmRetLayout.readNative(kmRetAddr)
     } finally {
         if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)
@@ -235,7 +242,7 @@ public actual fun lldiv(numer: CLonglong, denom: CLonglong): LldivT {
     var kmRetAddr = 0L
     try {
         kmRetAddr = kmAllocZeroed(kmRetSize, kmRetAlign)
-        NewQurtStdlibJniBridge.libcNewQurtStdlibLldiv(numer, denom, kmRetAddr)
+        NewQurtStdlibJniBridge.libcNewQurtStdlibLldiv(numer.toLong(), denom.toLong(), kmRetAddr)
         return kmRetLayout.readNative(kmRetAddr)
     } finally {
         if (kmRetAddr != 0L) kmDealloc(kmRetAddr, kmRetSize, kmRetAlign)

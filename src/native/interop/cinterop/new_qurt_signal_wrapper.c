@@ -17,7 +17,7 @@
 #endif
 
 uint64_t libcNewQurtSignalSignal(int32_t sig, uint64_t handler) {
-    typedef uint64_t (*km_fn_t)(int32_t, uint64_t);
+    typedef size_t (*km_fn_t)(int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

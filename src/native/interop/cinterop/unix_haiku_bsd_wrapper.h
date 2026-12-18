@@ -9,18 +9,6 @@
 extern "C" {
 #endif
 
-typedef struct km_c_Stringlist {
-    void* slStr;
-    uint64_t slMax;
-    uint64_t slCur;
-} km_c_Stringlist_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Stringlist_t) == 24, "km_c_Stringlist_t size mismatch");
-_Static_assert(offsetof(km_c_Stringlist_t, slStr) == 0, "km_c_Stringlist_t.slStr offset mismatch");
-_Static_assert(offsetof(km_c_Stringlist_t, slMax) == 8, "km_c_Stringlist_t.slMax offset mismatch");
-_Static_assert(offsetof(km_c_Stringlist_t, slCur) == 16, "km_c_Stringlist_t.slCur offset mismatch");
-#endif
-
 typedef struct km_c_DlPhdrInfo {
     uint64_t dlpiAddr;
     void* dlpiName;

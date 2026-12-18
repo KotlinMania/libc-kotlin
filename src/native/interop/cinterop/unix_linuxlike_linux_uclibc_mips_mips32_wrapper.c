@@ -16,7 +16,7 @@
 #endif
 
 int32_t libcUnixLinuxlikeLinuxUclibcMipsMips32Sysctl(void* name, int32_t namelen, void* oldp, void* oldlenp, void* newp, uint64_t newlen) {
-    typedef int32_t (*km_fn_t)(void*, int32_t, void*, void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, int32_t, void*, void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -191,7 +191,7 @@ void libcUnixLinuxlikeLinuxUclibcMipsMips32Globfree64(void* pglob) {
 }
 
 int32_t libcUnixLinuxlikeLinuxUclibcMipsMips32PthreadAttrGetaffinityNp(void* attr, uint64_t cpusetsize, void* cpuset) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -246,7 +246,7 @@ int32_t libcUnixLinuxlikeLinuxUclibcMipsMips32PthreadAttrGetaffinityNp(void* att
 }
 
 int32_t libcUnixLinuxlikeLinuxUclibcMipsMips32PthreadAttrSetaffinityNp(void* attr, uint64_t cpusetsize, void* cpuset) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

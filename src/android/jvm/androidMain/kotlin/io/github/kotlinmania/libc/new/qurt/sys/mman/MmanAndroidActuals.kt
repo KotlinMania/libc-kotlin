@@ -6,6 +6,7 @@ import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.new.qurt.OffT
 import io.github.kotlinmania.libc.new.qurt.SizeT
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -40,25 +41,25 @@ private object NewQurtSysMmanJniBridge {
 }
 
 public actual fun mmap(addr: MutPtr, len: SizeT, prot: CInt, flags: CInt, fd: CInt, offset: OffT): MutPtr =
-    MutPtr(NewQurtSysMmanJniBridge.libcNewQurtSysMmanMmap(addr.rawAddress, len.toLong(), prot, flags, fd, offset))
+    MutPtr(NewQurtSysMmanJniBridge.libcNewQurtSysMmanMmap(addr.rawAddress, len.toLong(), prot.toInt(), flags.toInt(), fd.toInt(), offset.toLong()))
 
 public actual fun munmap(addr: MutPtr, len: SizeT): CInt =
-    NewQurtSysMmanJniBridge.libcNewQurtSysMmanMunmap(addr.rawAddress, len.toLong())
+    NewQurtSysMmanJniBridge.libcNewQurtSysMmanMunmap(addr.rawAddress, len.toLong()).toCInt()
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    NewQurtSysMmanJniBridge.libcNewQurtSysMmanMprotect(addr.rawAddress, len.toLong(), prot)
+    NewQurtSysMmanJniBridge.libcNewQurtSysMmanMprotect(addr.rawAddress, len.toLong(), prot.toInt()).toCInt()
 
 public actual fun mlock(addr: ConstPtr, len: SizeT): CInt =
-    NewQurtSysMmanJniBridge.libcNewQurtSysMmanMlock(addr.rawAddress, len.toLong())
+    NewQurtSysMmanJniBridge.libcNewQurtSysMmanMlock(addr.rawAddress, len.toLong()).toCInt()
 
 public actual fun munlock(addr: ConstPtr, len: SizeT): CInt =
-    NewQurtSysMmanJniBridge.libcNewQurtSysMmanMunlock(addr.rawAddress, len.toLong())
+    NewQurtSysMmanJniBridge.libcNewQurtSysMmanMunlock(addr.rawAddress, len.toLong()).toCInt()
 
 public actual fun mlockall(flags: CInt): CInt =
-    NewQurtSysMmanJniBridge.libcNewQurtSysMmanMlockall(flags)
+    NewQurtSysMmanJniBridge.libcNewQurtSysMmanMlockall(flags.toInt()).toCInt()
 
 public actual fun munlockall(): CInt =
-    NewQurtSysMmanJniBridge.libcNewQurtSysMmanMunlockall()
+    NewQurtSysMmanJniBridge.libcNewQurtSysMmanMunlockall().toCInt()
 
 public actual fun msync(addr: MutPtr, len: SizeT, flags: CInt): CInt =
-    NewQurtSysMmanJniBridge.libcNewQurtSysMmanMsync(addr.rawAddress, len.toLong(), flags)
+    NewQurtSysMmanJniBridge.libcNewQurtSysMmanMsync(addr.rawAddress, len.toLong(), flags.toInt()).toCInt()

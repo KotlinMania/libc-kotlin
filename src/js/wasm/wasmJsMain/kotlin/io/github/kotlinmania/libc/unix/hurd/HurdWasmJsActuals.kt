@@ -11,13 +11,18 @@ import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCDouble
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
 import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
+import io.github.kotlinmania.rustlang.core.slice.set
+import io.github.kotlinmania.rustlang.core.toUsize
 
-@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
+@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} try { var nested = req('@kotlinmania/libc-native-bindings/node-libc/index.js'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = nested; return nested; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
 private external fun loadUnixHurdNapiAddon(): JsAny?
 
 private val unixHurdNapiAddon: JsAny? = loadUnixHurdNapiAddon()
@@ -1073,190 +1078,190 @@ private external fun wasmLibcUnixHurdGnuGetLibcRelease(addon: JsAny?): String
 private external fun wasmLibcUnixHurdGnuGetLibcVersion(addon: JsAny?): String
 
 public actual fun lutimes(file: ConstPtr, times: ConstPtr): CInt =
-    wasmLibcUnixHurdLutimes(unixHurdNapiAddon, file.rawAddress.toString(), times.rawAddress.toString())
+    wasmLibcUnixHurdLutimes(unixHurdNapiAddon, file.rawAddress.toString(), times.rawAddress.toString()).toCInt()
 
 public actual fun futimes(fd: CInt, times: ConstPtr): CInt =
-    wasmLibcUnixHurdFutimes(unixHurdNapiAddon, fd, times.rawAddress.toString())
+    wasmLibcUnixHurdFutimes(unixHurdNapiAddon, fd.toInt(), times.rawAddress.toString()).toCInt()
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
-    wasmLibcUnixHurdFutimens(unixHurdNapiAddon, fd, times.rawAddress.toString())
+    wasmLibcUnixHurdFutimens(unixHurdNapiAddon, fd.toInt(), times.rawAddress.toString()).toCInt()
 
 public actual fun utimensat(dirfd: CInt, path: ConstPtr, times: ConstPtr, flag: CInt): CInt =
-    wasmLibcUnixHurdUtimensat(unixHurdNapiAddon, dirfd, path.rawAddress.toString(), times.rawAddress.toString(), flag)
+    wasmLibcUnixHurdUtimensat(unixHurdNapiAddon, dirfd.toInt(), path.rawAddress.toString(), times.rawAddress.toString(), flag.toInt()).toCInt()
 
 public actual fun mkfifoat(fd: CInt, path: ConstPtr, mode: ModeT): CInt =
-    wasmLibcUnixHurdMkfifoat(unixHurdNapiAddon, fd, path.rawAddress.toString(), mode.toInt())
+    wasmLibcUnixHurdMkfifoat(unixHurdNapiAddon, fd.toInt(), path.rawAddress.toString(), mode.toInt()).toCInt()
 
 public actual fun mknodat(dirfd: CInt, pathname: ConstPtr, mode: ModeT, dev: DevT): CInt =
-    wasmLibcUnixHurdMknodat(unixHurdNapiAddon, dirfd, pathname.rawAddress.toString(), mode.toInt(), dev.toLong().toString())
+    wasmLibcUnixHurdMknodat(unixHurdNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), mode.toInt(), dev.toLong().toString()).toCInt()
 
 public actual fun libcCurrentSigrtmin(): CInt =
-    wasmLibcUnixHurdLibcCurrentSigrtmin(unixHurdNapiAddon)
+    wasmLibcUnixHurdLibcCurrentSigrtmin(unixHurdNapiAddon).toCInt()
 
 public actual fun libcCurrentSigrtmax(): CInt =
-    wasmLibcUnixHurdLibcCurrentSigrtmax(unixHurdNapiAddon)
+    wasmLibcUnixHurdLibcCurrentSigrtmax(unixHurdNapiAddon).toCInt()
 
 public actual fun wait4(pid: PidT, status: MutPtr, options: CInt, rusage: MutPtr): PidT =
-    wasmLibcUnixHurdWait4(unixHurdNapiAddon, pid, status.rawAddress.toString(), options, rusage.rawAddress.toString())
+    wasmLibcUnixHurdWait4(unixHurdNapiAddon, pid.toInt(), status.rawAddress.toString(), options.toInt(), rusage.rawAddress.toString()).toCInt()
 
 public actual fun waitid(idtype: IdtypeT, id: IdT, infop: MutPtr, options: CInt): CInt =
-    wasmLibcUnixHurdWaitid(unixHurdNapiAddon, idtype.toInt(), id.toInt(), infop.rawAddress.toString(), options)
+    wasmLibcUnixHurdWaitid(unixHurdNapiAddon, idtype.toInt(), id.toInt(), infop.rawAddress.toString(), options.toInt()).toCInt()
 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
-    wasmLibcUnixHurdSigwait(unixHurdNapiAddon, set.rawAddress.toString(), sig.rawAddress.toString())
+    wasmLibcUnixHurdSigwait(unixHurdNapiAddon, set.rawAddress.toString(), sig.rawAddress.toString()).toCInt()
 
 public actual fun sigsuspend(mask: ConstPtr): CInt =
-    wasmLibcUnixHurdSigsuspend(unixHurdNapiAddon, mask.rawAddress.toString())
+    wasmLibcUnixHurdSigsuspend(unixHurdNapiAddon, mask.rawAddress.toString()).toCInt()
 
 public actual fun sigtimedwait(set: ConstPtr, info: MutPtr, timeout: ConstPtr): CInt =
-    wasmLibcUnixHurdSigtimedwait(unixHurdNapiAddon, set.rawAddress.toString(), info.rawAddress.toString(), timeout.rawAddress.toString())
+    wasmLibcUnixHurdSigtimedwait(unixHurdNapiAddon, set.rawAddress.toString(), info.rawAddress.toString(), timeout.rawAddress.toString()).toCInt()
 
 public actual fun sigwaitinfo(set: ConstPtr, info: MutPtr): CInt =
-    wasmLibcUnixHurdSigwaitinfo(unixHurdNapiAddon, set.rawAddress.toString(), info.rawAddress.toString())
+    wasmLibcUnixHurdSigwaitinfo(unixHurdNapiAddon, set.rawAddress.toString(), info.rawAddress.toString()).toCInt()
 
 public actual fun sigaltstack(ss: ConstPtr, oss: MutPtr): CInt =
-    wasmLibcUnixHurdSigaltstack(unixHurdNapiAddon, ss.rawAddress.toString(), oss.rawAddress.toString())
+    wasmLibcUnixHurdSigaltstack(unixHurdNapiAddon, ss.rawAddress.toString(), oss.rawAddress.toString()).toCInt()
 
 public actual fun ioctl(fd: CInt, request: CUlong, vararg variadicArgs: Long): CInt =
-    wasmLibcUnixHurdIoctl(unixHurdNapiAddon, fd, request.toLong().toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcUnixHurdIoctl(unixHurdNapiAddon, fd.toInt(), request.toLong().toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun pipe2(fds: MutPtr, flags: CInt): CInt =
-    wasmLibcUnixHurdPipe2(unixHurdNapiAddon, fds.rawAddress.toString(), flags)
+    wasmLibcUnixHurdPipe2(unixHurdNapiAddon, fds.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun dup3(oldfd: CInt, newfd: CInt, flags: CInt): CInt =
-    wasmLibcUnixHurdDup3(unixHurdNapiAddon, oldfd, newfd, flags)
+    wasmLibcUnixHurdDup3(unixHurdNapiAddon, oldfd.toInt(), newfd.toInt(), flags.toInt()).toCInt()
 
 public actual fun pread64(fd: CInt, buf: MutPtr, count: SizeT, offset: Off64T): SsizeT =
-    wasmLibcUnixHurdPread64(unixHurdNapiAddon, fd, buf.rawAddress.toString(), count.toLong().toString(), offset.toString()).toLong()
+    wasmLibcUnixHurdPread64(unixHurdNapiAddon, fd.toInt(), buf.rawAddress.toString(), count.toLong().toString(), offset.toLong().toString()).toLong().toCLong()
 
 public actual fun pwrite64(fd: CInt, buf: ConstPtr, count: SizeT, offset: Off64T): SsizeT =
-    wasmLibcUnixHurdPwrite64(unixHurdNapiAddon, fd, buf.rawAddress.toString(), count.toLong().toString(), offset.toString()).toLong()
+    wasmLibcUnixHurdPwrite64(unixHurdNapiAddon, fd.toInt(), buf.rawAddress.toString(), count.toLong().toString(), offset.toLong().toString()).toLong().toCLong()
 
 public actual fun readv(fd: CInt, iovec: ConstPtr, count: CInt): SsizeT =
-    wasmLibcUnixHurdReadv(unixHurdNapiAddon, fd, iovec.rawAddress.toString(), count).toLong()
+    wasmLibcUnixHurdReadv(unixHurdNapiAddon, fd.toInt(), iovec.rawAddress.toString(), count.toInt()).toLong().toCLong()
 
 public actual fun writev(fd: CInt, iovec: ConstPtr, count: CInt): SsizeT =
-    wasmLibcUnixHurdWritev(unixHurdNapiAddon, fd, iovec.rawAddress.toString(), count).toLong()
+    wasmLibcUnixHurdWritev(unixHurdNapiAddon, fd.toInt(), iovec.rawAddress.toString(), count.toInt()).toLong().toCLong()
 
 public actual fun preadv(fd: CInt, iovec: ConstPtr, count: CInt, offset: OffT): SsizeT =
-    wasmLibcUnixHurdPreadv(unixHurdNapiAddon, fd, iovec.rawAddress.toString(), count, offset.toString()).toLong()
+    wasmLibcUnixHurdPreadv(unixHurdNapiAddon, fd.toInt(), iovec.rawAddress.toString(), count.toInt(), offset.toLong().toString()).toLong().toCLong()
 
 public actual fun pwritev(fd: CInt, iovec: ConstPtr, count: CInt, offset: OffT): SsizeT =
-    wasmLibcUnixHurdPwritev(unixHurdNapiAddon, fd, iovec.rawAddress.toString(), count, offset.toString()).toLong()
+    wasmLibcUnixHurdPwritev(unixHurdNapiAddon, fd.toInt(), iovec.rawAddress.toString(), count.toInt(), offset.toLong().toString()).toLong().toCLong()
 
 public actual fun preadv64(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: Off64T): SsizeT =
-    wasmLibcUnixHurdPreadv64(unixHurdNapiAddon, fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong()
+    wasmLibcUnixHurdPreadv64(unixHurdNapiAddon, fd.toInt(), iov.rawAddress.toString(), iovcnt.toInt(), offset.toLong().toString()).toLong().toCLong()
 
 public actual fun pwritev64(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: Off64T): SsizeT =
-    wasmLibcUnixHurdPwritev64(unixHurdNapiAddon, fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong()
+    wasmLibcUnixHurdPwritev64(unixHurdNapiAddon, fd.toInt(), iov.rawAddress.toString(), iovcnt.toInt(), offset.toLong().toString()).toLong().toCLong()
 
 public actual fun freadUnlocked(buf: MutPtr, size: SizeT, nobj: SizeT, stream: MutPtr): SizeT =
-    wasmLibcUnixHurdFreadUnlocked(unixHurdNapiAddon, buf.rawAddress.toString(), size.toLong().toString(), nobj.toLong().toString(), stream.rawAddress.toString()).toULong()
+    wasmLibcUnixHurdFreadUnlocked(unixHurdNapiAddon, buf.rawAddress.toString(), size.toLong().toString(), nobj.toLong().toString(), stream.rawAddress.toString()).toULong().toUsize()
 
 public actual fun aioRead(aiocbp: MutPtr): CInt =
-    wasmLibcUnixHurdAioRead(unixHurdNapiAddon, aiocbp.rawAddress.toString())
+    wasmLibcUnixHurdAioRead(unixHurdNapiAddon, aiocbp.rawAddress.toString()).toCInt()
 
 public actual fun aioWrite(aiocbp: MutPtr): CInt =
-    wasmLibcUnixHurdAioWrite(unixHurdNapiAddon, aiocbp.rawAddress.toString())
+    wasmLibcUnixHurdAioWrite(unixHurdNapiAddon, aiocbp.rawAddress.toString()).toCInt()
 
 public actual fun aioFsync(op: CInt, aiocbp: MutPtr): CInt =
-    wasmLibcUnixHurdAioFsync(unixHurdNapiAddon, op, aiocbp.rawAddress.toString())
+    wasmLibcUnixHurdAioFsync(unixHurdNapiAddon, op.toInt(), aiocbp.rawAddress.toString()).toCInt()
 
 public actual fun aioError(aiocbp: ConstPtr): CInt =
-    wasmLibcUnixHurdAioError(unixHurdNapiAddon, aiocbp.rawAddress.toString())
+    wasmLibcUnixHurdAioError(unixHurdNapiAddon, aiocbp.rawAddress.toString()).toCInt()
 
 public actual fun aioReturn(aiocbp: MutPtr): SsizeT =
-    wasmLibcUnixHurdAioReturn(unixHurdNapiAddon, aiocbp.rawAddress.toString()).toLong()
+    wasmLibcUnixHurdAioReturn(unixHurdNapiAddon, aiocbp.rawAddress.toString()).toLong().toCLong()
 
 public actual fun aioSuspend(aiocbList: ConstPtr, nitems: CInt, timeout: ConstPtr): CInt =
-    wasmLibcUnixHurdAioSuspend(unixHurdNapiAddon, aiocbList.rawAddress.toString(), nitems, timeout.rawAddress.toString())
+    wasmLibcUnixHurdAioSuspend(unixHurdNapiAddon, aiocbList.rawAddress.toString(), nitems.toInt(), timeout.rawAddress.toString()).toCInt()
 
 public actual fun aioCancel(fd: CInt, aiocbp: MutPtr): CInt =
-    wasmLibcUnixHurdAioCancel(unixHurdNapiAddon, fd, aiocbp.rawAddress.toString())
+    wasmLibcUnixHurdAioCancel(unixHurdNapiAddon, fd.toInt(), aiocbp.rawAddress.toString()).toCInt()
 
 public actual fun lioListio(mode: CInt, aiocbList: ConstPtr, nitems: CInt, sevp: MutPtr): CInt =
-    wasmLibcUnixHurdLioListio(unixHurdNapiAddon, mode, aiocbList.rawAddress.toString(), nitems, sevp.rawAddress.toString())
+    wasmLibcUnixHurdLioListio(unixHurdNapiAddon, mode.toInt(), aiocbList.rawAddress.toString(), nitems.toInt(), sevp.rawAddress.toString()).toCInt()
 
 public actual fun mqOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MqdT =
-    wasmLibcUnixHurdMqOpen(unixHurdNapiAddon, name.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcUnixHurdMqOpen(unixHurdNapiAddon, name.rawAddress.toString(), oflag.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun mqClose(mqd: MqdT): CInt =
-    wasmLibcUnixHurdMqClose(unixHurdNapiAddon, mqd)
+    wasmLibcUnixHurdMqClose(unixHurdNapiAddon, mqd.toInt()).toCInt()
 
 public actual fun mqUnlink(name: ConstPtr): CInt =
-    wasmLibcUnixHurdMqUnlink(unixHurdNapiAddon, name.rawAddress.toString())
+    wasmLibcUnixHurdMqUnlink(unixHurdNapiAddon, name.rawAddress.toString()).toCInt()
 
 public actual fun mqReceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr): SsizeT =
-    wasmLibcUnixHurdMqReceive(unixHurdNapiAddon, mqd, msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.rawAddress.toString()).toLong()
+    wasmLibcUnixHurdMqReceive(unixHurdNapiAddon, mqd.toInt(), msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.rawAddress.toString()).toLong().toCLong()
 
 public actual fun mqTimedreceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr, absTimeout: ConstPtr): SsizeT =
-    wasmLibcUnixHurdMqTimedreceive(unixHurdNapiAddon, mqd, msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.rawAddress.toString(), absTimeout.rawAddress.toString()).toLong()
+    wasmLibcUnixHurdMqTimedreceive(unixHurdNapiAddon, mqd.toInt(), msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.rawAddress.toString(), absTimeout.rawAddress.toString()).toLong().toCLong()
 
 public actual fun mqSend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint): CInt =
-    wasmLibcUnixHurdMqSend(unixHurdNapiAddon, mqd, msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.toInt())
+    wasmLibcUnixHurdMqSend(unixHurdNapiAddon, mqd.toInt(), msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.toInt()).toCInt()
 
 public actual fun mqTimedsend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint, absTimeout: ConstPtr): CInt =
-    wasmLibcUnixHurdMqTimedsend(unixHurdNapiAddon, mqd, msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.toInt(), absTimeout.rawAddress.toString())
+    wasmLibcUnixHurdMqTimedsend(unixHurdNapiAddon, mqd.toInt(), msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.toInt(), absTimeout.rawAddress.toString()).toCInt()
 
 public actual fun mqGetattr(mqd: MqdT, attr: MutPtr): CInt =
-    wasmLibcUnixHurdMqGetattr(unixHurdNapiAddon, mqd, attr.rawAddress.toString())
+    wasmLibcUnixHurdMqGetattr(unixHurdNapiAddon, mqd.toInt(), attr.rawAddress.toString()).toCInt()
 
 public actual fun mqSetattr(mqd: MqdT, newattr: ConstPtr, oldattr: MutPtr): CInt =
-    wasmLibcUnixHurdMqSetattr(unixHurdNapiAddon, mqd, newattr.rawAddress.toString(), oldattr.rawAddress.toString())
+    wasmLibcUnixHurdMqSetattr(unixHurdNapiAddon, mqd.toInt(), newattr.rawAddress.toString(), oldattr.rawAddress.toString()).toCInt()
 
 public actual fun lseek64(fd: CInt, offset: Off64T, whence: CInt): Off64T =
-    wasmLibcUnixHurdLseek64(unixHurdNapiAddon, fd, offset.toString(), whence).toLong()
+    wasmLibcUnixHurdLseek64(unixHurdNapiAddon, fd.toInt(), offset.toLong().toString(), whence.toInt()).toLong().toCLong()
 
 public actual fun lseek(fd: CInt, offset: OffT, whence: CInt): OffT =
-    wasmLibcUnixHurdLseek(unixHurdNapiAddon, fd, offset.toString(), whence).toLong()
+    wasmLibcUnixHurdLseek(unixHurdNapiAddon, fd.toInt(), offset.toLong().toString(), whence.toInt()).toLong().toCLong()
 
 public actual fun fgetpos64(stream: MutPtr, ptr: MutPtr): CInt =
-    wasmLibcUnixHurdFgetpos64(unixHurdNapiAddon, stream.rawAddress.toString(), ptr.rawAddress.toString())
+    wasmLibcUnixHurdFgetpos64(unixHurdNapiAddon, stream.rawAddress.toString(), ptr.rawAddress.toString()).toCInt()
 
 public actual fun fseeko64(stream: MutPtr, offset: Off64T, whence: CInt): CInt =
-    wasmLibcUnixHurdFseeko64(unixHurdNapiAddon, stream.rawAddress.toString(), offset.toString(), whence)
+    wasmLibcUnixHurdFseeko64(unixHurdNapiAddon, stream.rawAddress.toString(), offset.toLong().toString(), whence.toInt()).toCInt()
 
 public actual fun fsetpos64(stream: MutPtr, ptr: ConstPtr): CInt =
-    wasmLibcUnixHurdFsetpos64(unixHurdNapiAddon, stream.rawAddress.toString(), ptr.rawAddress.toString())
+    wasmLibcUnixHurdFsetpos64(unixHurdNapiAddon, stream.rawAddress.toString(), ptr.rawAddress.toString()).toCInt()
 
 public actual fun ftello64(stream: MutPtr): Off64T =
-    wasmLibcUnixHurdFtello64(unixHurdNapiAddon, stream.rawAddress.toString()).toLong()
+    wasmLibcUnixHurdFtello64(unixHurdNapiAddon, stream.rawAddress.toString()).toLong().toCLong()
 
 public actual fun bind(fd: CInt, addr: ConstPtr, len: SocklenT): CInt =
-    wasmLibcUnixHurdBind(unixHurdNapiAddon, fd, addr.rawAddress.toString(), len.toInt())
+    wasmLibcUnixHurdBind(unixHurdNapiAddon, fd.toInt(), addr.rawAddress.toString(), len.toInt()).toCInt()
 
 public actual fun accept4(fd: CInt, addr: MutPtr, len: MutPtr, flg: CInt): CInt =
-    wasmLibcUnixHurdAccept4(unixHurdNapiAddon, fd, addr.rawAddress.toString(), len.rawAddress.toString(), flg)
+    wasmLibcUnixHurdAccept4(unixHurdNapiAddon, fd.toInt(), addr.rawAddress.toString(), len.rawAddress.toString(), flg.toInt()).toCInt()
 
 public actual fun ppoll(fds: MutPtr, nfds: NfdsT, timeout: ConstPtr, sigmask: ConstPtr): CInt =
-    wasmLibcUnixHurdPpoll(unixHurdNapiAddon, fds.rawAddress.toString(), nfds.toLong().toString(), timeout.rawAddress.toString(), sigmask.rawAddress.toString())
+    wasmLibcUnixHurdPpoll(unixHurdNapiAddon, fds.rawAddress.toString(), nfds.toLong().toString(), timeout.rawAddress.toString(), sigmask.rawAddress.toString()).toCInt()
 
 public actual fun recvmsg(fd: CInt, message: MutPtr, flags: CInt): SsizeT =
-    wasmLibcUnixHurdRecvmsg(unixHurdNapiAddon, fd, message.rawAddress.toString(), flags).toLong()
+    wasmLibcUnixHurdRecvmsg(unixHurdNapiAddon, fd.toInt(), message.rawAddress.toString(), flags.toInt()).toLong().toCLong()
 
 public actual fun sendmsg(fd: CInt, message: ConstPtr, flags: CInt): SsizeT =
-    wasmLibcUnixHurdSendmsg(unixHurdNapiAddon, fd, message.rawAddress.toString(), flags).toLong()
+    wasmLibcUnixHurdSendmsg(unixHurdNapiAddon, fd.toInt(), message.rawAddress.toString(), flags.toInt()).toLong().toCLong()
 
 public actual fun recvfrom(socket: CInt, buf: MutPtr, len: SizeT, flags: CInt, addr: MutPtr, addrlen: MutPtr): SsizeT =
-    wasmLibcUnixHurdRecvfrom(unixHurdNapiAddon, socket, buf.rawAddress.toString(), len.toLong().toString(), flags, addr.rawAddress.toString(), addrlen.rawAddress.toString()).toLong()
+    wasmLibcUnixHurdRecvfrom(unixHurdNapiAddon, socket.toInt(), buf.rawAddress.toString(), len.toLong().toString(), flags.toInt(), addr.rawAddress.toString(), addrlen.rawAddress.toString()).toLong().toCLong()
 
 public actual fun sendfile(outFd: CInt, inFd: CInt, offset: MutPtr, count: SizeT): SsizeT =
-    wasmLibcUnixHurdSendfile(unixHurdNapiAddon, outFd, inFd, offset.rawAddress.toString(), count.toLong().toString()).toLong()
+    wasmLibcUnixHurdSendfile(unixHurdNapiAddon, outFd.toInt(), inFd.toInt(), offset.rawAddress.toString(), count.toLong().toString()).toLong().toCLong()
 
 public actual fun sendfile64(outFd: CInt, inFd: CInt, offset: MutPtr, count: SizeT): SsizeT =
-    wasmLibcUnixHurdSendfile64(unixHurdNapiAddon, outFd, inFd, offset.rawAddress.toString(), count.toLong().toString()).toLong()
+    wasmLibcUnixHurdSendfile64(unixHurdNapiAddon, outFd.toInt(), inFd.toInt(), offset.rawAddress.toString(), count.toLong().toString()).toLong().toCLong()
 
 public actual fun shutdown(fd: CInt, how: CInt): CInt =
-    wasmLibcUnixHurdShutdown(unixHurdNapiAddon, fd, how)
+    wasmLibcUnixHurdShutdown(unixHurdNapiAddon, fd.toInt(), how.toInt()).toCInt()
 
 public actual fun sethostname(name: ConstPtr, len: SizeT): CInt =
-    wasmLibcUnixHurdSethostname(unixHurdNapiAddon, name.rawAddress.toString(), len.toLong().toString())
+    wasmLibcUnixHurdSethostname(unixHurdNapiAddon, name.rawAddress.toString(), len.toLong().toString()).toCInt()
 
 public actual fun getdomainname(name: MutPtr, len: SizeT): CInt =
-    wasmLibcUnixHurdGetdomainname(unixHurdNapiAddon, name.rawAddress.toString(), len.toLong().toString())
+    wasmLibcUnixHurdGetdomainname(unixHurdNapiAddon, name.rawAddress.toString(), len.toLong().toString()).toCInt()
 
 public actual fun setdomainname(name: ConstPtr, len: SizeT): CInt =
-    wasmLibcUnixHurdSetdomainname(unixHurdNapiAddon, name.rawAddress.toString(), len.toLong().toString())
+    wasmLibcUnixHurdSetdomainname(unixHurdNapiAddon, name.rawAddress.toString(), len.toLong().toString()).toCInt()
 
 public actual fun ifNameindex(): MutPtr =
     MutPtr(wasmLibcUnixHurdIfNameindex(unixHurdNapiAddon).toLong())
@@ -1266,23 +1271,23 @@ public actual fun ifFreenameindex(ptr: MutPtr) {
 }
 
 public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostlen: SocklenT, serv: MutPtr, servlen: SocklenT, flags: CInt): CInt =
-    wasmLibcUnixHurdGetnameinfo(unixHurdNapiAddon, sa.rawAddress.toString(), salen.toInt(), host.rawAddress.toString(), hostlen.toInt(), serv.rawAddress.toString(), servlen.toInt(), flags)
+    wasmLibcUnixHurdGetnameinfo(unixHurdNapiAddon, sa.rawAddress.toString(), salen.toInt(), host.rawAddress.toString(), hostlen.toInt(), serv.rawAddress.toString(), servlen.toInt(), flags.toInt()).toCInt()
 
 public actual fun getifaddrs(ifap: MutPtr): CInt =
-    wasmLibcUnixHurdGetifaddrs(unixHurdNapiAddon, ifap.rawAddress.toString())
+    wasmLibcUnixHurdGetifaddrs(unixHurdNapiAddon, ifap.rawAddress.toString()).toCInt()
 
 public actual fun freeifaddrs(ifa: MutPtr) {
     wasmLibcUnixHurdFreeifaddrs(unixHurdNapiAddon, ifa.rawAddress.toString())
 }
 
 public actual fun uname(buf: MutPtr): CInt =
-    wasmLibcUnixHurdUname(unixHurdNapiAddon, buf.rawAddress.toString())
+    wasmLibcUnixHurdUname(unixHurdNapiAddon, buf.rawAddress.toString()).toCInt()
 
 public actual fun gethostid(): CLong =
-    wasmLibcUnixHurdGethostid(unixHurdNapiAddon).toLong()
+    wasmLibcUnixHurdGethostid(unixHurdNapiAddon).toLong().toCLong()
 
 public actual fun sethostid(hostid: CLong): CInt =
-    wasmLibcUnixHurdSethostid(unixHurdNapiAddon, hostid.toString())
+    wasmLibcUnixHurdSethostid(unixHurdNapiAddon, hostid.toLong().toString()).toCInt()
 
 public actual fun setpwent() {
     wasmLibcUnixHurdSetpwent(unixHurdNapiAddon)
@@ -1321,49 +1326,49 @@ public actual fun getspnam(name: ConstPtr): MutPtr =
     MutPtr(wasmLibcUnixHurdGetspnam(unixHurdNapiAddon, name.rawAddress.toString()).toLong())
 
 public actual fun getpwentR(pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixHurdGetpwentR(unixHurdNapiAddon, pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    wasmLibcUnixHurdGetpwentR(unixHurdNapiAddon, pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun getgrentR(grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixHurdGetgrentR(unixHurdNapiAddon, grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    wasmLibcUnixHurdGetgrentR(unixHurdNapiAddon, grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun fgetpwentR(stream: MutPtr, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixHurdFgetpwentR(unixHurdNapiAddon, stream.rawAddress.toString(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    wasmLibcUnixHurdFgetpwentR(unixHurdNapiAddon, stream.rawAddress.toString(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun fgetgrentR(stream: MutPtr, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixHurdFgetgrentR(unixHurdNapiAddon, stream.rawAddress.toString(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    wasmLibcUnixHurdFgetgrentR(unixHurdNapiAddon, stream.rawAddress.toString(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun putpwent(p: ConstPtr, stream: MutPtr): CInt =
-    wasmLibcUnixHurdPutpwent(unixHurdNapiAddon, p.rawAddress.toString(), stream.rawAddress.toString())
+    wasmLibcUnixHurdPutpwent(unixHurdNapiAddon, p.rawAddress.toString(), stream.rawAddress.toString()).toCInt()
 
 public actual fun putgrent(grp: ConstPtr, stream: MutPtr): CInt =
-    wasmLibcUnixHurdPutgrent(unixHurdNapiAddon, grp.rawAddress.toString(), stream.rawAddress.toString())
+    wasmLibcUnixHurdPutgrent(unixHurdNapiAddon, grp.rawAddress.toString(), stream.rawAddress.toString()).toCInt()
 
 public actual fun getpwnamR(name: ConstPtr, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixHurdGetpwnamR(unixHurdNapiAddon, name.rawAddress.toString(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    wasmLibcUnixHurdGetpwnamR(unixHurdNapiAddon, name.rawAddress.toString(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixHurdGetpwuidR(unixHurdNapiAddon, uid.toInt(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    wasmLibcUnixHurdGetpwuidR(unixHurdNapiAddon, uid.toInt(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun fgetspentR(fp: MutPtr, spbuf: MutPtr, buf: MutPtr, buflen: SizeT, spbufp: MutPtr): CInt =
-    wasmLibcUnixHurdFgetspentR(unixHurdNapiAddon, fp.rawAddress.toString(), spbuf.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), spbufp.rawAddress.toString())
+    wasmLibcUnixHurdFgetspentR(unixHurdNapiAddon, fp.rawAddress.toString(), spbuf.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), spbufp.rawAddress.toString()).toCInt()
 
 public actual fun sgetspentR(s: ConstPtr, spbuf: MutPtr, buf: MutPtr, buflen: SizeT, spbufp: MutPtr): CInt =
-    wasmLibcUnixHurdSgetspentR(unixHurdNapiAddon, s.rawAddress.toString(), spbuf.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), spbufp.rawAddress.toString())
+    wasmLibcUnixHurdSgetspentR(unixHurdNapiAddon, s.rawAddress.toString(), spbuf.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), spbufp.rawAddress.toString()).toCInt()
 
 public actual fun getspentR(spbuf: MutPtr, buf: MutPtr, buflen: SizeT, spbufp: MutPtr): CInt =
-    wasmLibcUnixHurdGetspentR(unixHurdNapiAddon, spbuf.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), spbufp.rawAddress.toString())
+    wasmLibcUnixHurdGetspentR(unixHurdNapiAddon, spbuf.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), spbufp.rawAddress.toString()).toCInt()
 
 public actual fun getspnamR(name: ConstPtr, spbuf: MutPtr, buf: MutPtr, buflen: SizeT, spbufp: MutPtr): CInt =
-    wasmLibcUnixHurdGetspnamR(unixHurdNapiAddon, name.rawAddress.toString(), spbuf.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), spbufp.rawAddress.toString())
+    wasmLibcUnixHurdGetspnamR(unixHurdNapiAddon, name.rawAddress.toString(), spbuf.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), spbufp.rawAddress.toString()).toCInt()
 
 public actual fun getmntentR(stream: MutPtr, mntbuf: MutPtr, buf: MutPtr, buflen: CInt): MutPtr =
-    MutPtr(wasmLibcUnixHurdGetmntentR(unixHurdNapiAddon, stream.rawAddress.toString(), mntbuf.rawAddress.toString(), buf.rawAddress.toString(), buflen).toLong())
+    MutPtr(wasmLibcUnixHurdGetmntentR(unixHurdNapiAddon, stream.rawAddress.toString(), mntbuf.rawAddress.toString(), buf.rawAddress.toString(), buflen.toInt()).toLong())
 
 public actual fun utmpname(file: ConstPtr): CInt =
-    wasmLibcUnixHurdUtmpname(unixHurdNapiAddon, file.rawAddress.toString())
+    wasmLibcUnixHurdUtmpname(unixHurdNapiAddon, file.rawAddress.toString()).toCInt()
 
 public actual fun utmpxname(file: ConstPtr): CInt =
-    wasmLibcUnixHurdUtmpxname(unixHurdNapiAddon, file.rawAddress.toString())
+    wasmLibcUnixHurdUtmpxname(unixHurdNapiAddon, file.rawAddress.toString()).toCInt()
 
 public actual fun getutxent(): MutPtr =
     MutPtr(wasmLibcUnixHurdGetutxent(unixHurdNapiAddon).toLong())
@@ -1386,40 +1391,40 @@ public actual fun endutxent() {
 }
 
 public actual fun getresuid(ruid: MutPtr, euid: MutPtr, suid: MutPtr): CInt =
-    wasmLibcUnixHurdGetresuid(unixHurdNapiAddon, ruid.rawAddress.toString(), euid.rawAddress.toString(), suid.rawAddress.toString())
+    wasmLibcUnixHurdGetresuid(unixHurdNapiAddon, ruid.rawAddress.toString(), euid.rawAddress.toString(), suid.rawAddress.toString()).toCInt()
 
 public actual fun getresgid(rgid: MutPtr, egid: MutPtr, sgid: MutPtr): CInt =
-    wasmLibcUnixHurdGetresgid(unixHurdNapiAddon, rgid.rawAddress.toString(), egid.rawAddress.toString(), sgid.rawAddress.toString())
+    wasmLibcUnixHurdGetresgid(unixHurdNapiAddon, rgid.rawAddress.toString(), egid.rawAddress.toString(), sgid.rawAddress.toString()).toCInt()
 
 public actual fun setresuid(ruid: UidT, euid: UidT, suid: UidT): CInt =
-    wasmLibcUnixHurdSetresuid(unixHurdNapiAddon, ruid.toInt(), euid.toInt(), suid.toInt())
+    wasmLibcUnixHurdSetresuid(unixHurdNapiAddon, ruid.toInt(), euid.toInt(), suid.toInt()).toCInt()
 
 public actual fun setresgid(rgid: GidT, egid: GidT, sgid: GidT): CInt =
-    wasmLibcUnixHurdSetresgid(unixHurdNapiAddon, rgid.toInt(), egid.toInt(), sgid.toInt())
+    wasmLibcUnixHurdSetresgid(unixHurdNapiAddon, rgid.toInt(), egid.toInt(), sgid.toInt()).toCInt()
 
 public actual fun initgroups(user: ConstPtr, group: GidT): CInt =
-    wasmLibcUnixHurdInitgroups(unixHurdNapiAddon, user.rawAddress.toString(), group.toInt())
+    wasmLibcUnixHurdInitgroups(unixHurdNapiAddon, user.rawAddress.toString(), group.toInt()).toCInt()
 
 public actual fun getgrgid(gid: GidT): MutPtr =
     MutPtr(wasmLibcUnixHurdGetgrgid(unixHurdNapiAddon, gid.toInt()).toLong())
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixHurdGetgrgidR(unixHurdNapiAddon, gid.toInt(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    wasmLibcUnixHurdGetgrgidR(unixHurdNapiAddon, gid.toInt(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun getgrnam(name: ConstPtr): MutPtr =
     MutPtr(wasmLibcUnixHurdGetgrnam(unixHurdNapiAddon, name.rawAddress.toString()).toLong())
 
 public actual fun getgrnamR(name: ConstPtr, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixHurdGetgrnamR(unixHurdNapiAddon, name.rawAddress.toString(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    wasmLibcUnixHurdGetgrnamR(unixHurdNapiAddon, name.rawAddress.toString(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun getgrouplist(user: ConstPtr, group: GidT, groups: MutPtr, ngroups: MutPtr): CInt =
-    wasmLibcUnixHurdGetgrouplist(unixHurdNapiAddon, user.rawAddress.toString(), group.toInt(), groups.rawAddress.toString(), ngroups.rawAddress.toString())
+    wasmLibcUnixHurdGetgrouplist(unixHurdNapiAddon, user.rawAddress.toString(), group.toInt(), groups.rawAddress.toString(), ngroups.rawAddress.toString()).toCInt()
 
 public actual fun setgroups(ngroups: SizeT, ptr: ConstPtr): CInt =
-    wasmLibcUnixHurdSetgroups(unixHurdNapiAddon, ngroups.toLong().toString(), ptr.rawAddress.toString())
+    wasmLibcUnixHurdSetgroups(unixHurdNapiAddon, ngroups.toLong().toString(), ptr.rawAddress.toString()).toCInt()
 
 public actual fun acct(filename: ConstPtr): CInt =
-    wasmLibcUnixHurdAcct(unixHurdNapiAddon, filename.rawAddress.toString())
+    wasmLibcUnixHurdAcct(unixHurdNapiAddon, filename.rawAddress.toString()).toCInt()
 
 public actual fun setmntent(filename: ConstPtr, ty: ConstPtr): MutPtr =
     MutPtr(wasmLibcUnixHurdSetmntent(unixHurdNapiAddon, filename.rawAddress.toString(), ty.rawAddress.toString()).toLong())
@@ -1428,163 +1433,163 @@ public actual fun getmntent(stream: MutPtr): MutPtr =
     MutPtr(wasmLibcUnixHurdGetmntent(unixHurdNapiAddon, stream.rawAddress.toString()).toLong())
 
 public actual fun addmntent(stream: MutPtr, mnt: ConstPtr): CInt =
-    wasmLibcUnixHurdAddmntent(unixHurdNapiAddon, stream.rawAddress.toString(), mnt.rawAddress.toString())
+    wasmLibcUnixHurdAddmntent(unixHurdNapiAddon, stream.rawAddress.toString(), mnt.rawAddress.toString()).toCInt()
 
 public actual fun endmntent(streamp: MutPtr): CInt =
-    wasmLibcUnixHurdEndmntent(unixHurdNapiAddon, streamp.rawAddress.toString())
+    wasmLibcUnixHurdEndmntent(unixHurdNapiAddon, streamp.rawAddress.toString()).toCInt()
 
 public actual fun hasmntopt(mnt: ConstPtr, opt: ConstPtr): MutPtr =
     MutPtr(wasmLibcUnixHurdHasmntopt(unixHurdNapiAddon, mnt.rawAddress.toString(), opt.rawAddress.toString()).toLong())
 
 public actual fun pthreadCreate(native: MutPtr, attr: ConstPtr, f: CFnPtr, value: MutPtr): CInt =
-    wasmLibcUnixHurdPthreadCreate(unixHurdNapiAddon, native.rawAddress.toString(), attr.rawAddress.toString(), f.rawAddress.toString(), value.rawAddress.toString())
+    wasmLibcUnixHurdPthreadCreate(unixHurdNapiAddon, native.rawAddress.toString(), attr.rawAddress.toString(), f.rawAddress.toString(), value.rawAddress.toString()).toCInt()
 
 public actual fun pthreadKill(threadid: PthreadT, signo: CInt): CInt =
-    wasmLibcUnixHurdPthreadKill(unixHurdNapiAddon, threadid.toString(), signo)
+    wasmLibcUnixHurdPthreadKill(unixHurdNapiAddon, threadid.toLong().toString(), signo.toInt()).toCInt()
 
 public actual fun pthreadCancel(thread: PthreadT): CInt =
-    wasmLibcUnixHurdPthreadCancel(unixHurdNapiAddon, thread.toString())
+    wasmLibcUnixHurdPthreadCancel(unixHurdNapiAddon, thread.toLong().toString()).toCInt()
 
 public actual fun pthreadEqual(t1: PthreadT, t2: PthreadT): CInt =
-    wasmLibcUnixHurdPthreadEqual(unixHurdNapiAddon, t1.toString(), t2.toString())
+    wasmLibcUnixHurdPthreadEqual(unixHurdNapiAddon, t1.toLong().toString(), t2.toLong().toString()).toCInt()
 
 public actual fun pthreadGetattrNp(thr: PthreadT, attr: MutPtr): CInt =
-    wasmLibcUnixHurdPthreadGetattrNp(unixHurdNapiAddon, thr.toString(), attr.rawAddress.toString())
+    wasmLibcUnixHurdPthreadGetattrNp(unixHurdNapiAddon, thr.toLong().toString(), attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrGetguardsize(attr: ConstPtr, guardsize: MutPtr): CInt =
-    wasmLibcUnixHurdPthreadAttrGetguardsize(unixHurdNapiAddon, attr.rawAddress.toString(), guardsize.rawAddress.toString())
+    wasmLibcUnixHurdPthreadAttrGetguardsize(unixHurdNapiAddon, attr.rawAddress.toString(), guardsize.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrSetguardsize(attr: MutPtr, guardsize: SizeT): CInt =
-    wasmLibcUnixHurdPthreadAttrSetguardsize(unixHurdNapiAddon, attr.rawAddress.toString(), guardsize.toLong().toString())
+    wasmLibcUnixHurdPthreadAttrSetguardsize(unixHurdNapiAddon, attr.rawAddress.toString(), guardsize.toLong().toString()).toCInt()
 
 public actual fun pthreadAttrGetstack(attr: ConstPtr, stackaddr: MutPtr, stacksize: MutPtr): CInt =
-    wasmLibcUnixHurdPthreadAttrGetstack(unixHurdNapiAddon, attr.rawAddress.toString(), stackaddr.rawAddress.toString(), stacksize.rawAddress.toString())
+    wasmLibcUnixHurdPthreadAttrGetstack(unixHurdNapiAddon, attr.rawAddress.toString(), stackaddr.rawAddress.toString(), stacksize.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexattrGetpshared(attr: ConstPtr, pshared: MutPtr): CInt =
-    wasmLibcUnixHurdPthreadMutexattrGetpshared(unixHurdNapiAddon, attr.rawAddress.toString(), pshared.rawAddress.toString())
+    wasmLibcUnixHurdPthreadMutexattrGetpshared(unixHurdNapiAddon, attr.rawAddress.toString(), pshared.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexattrSetpshared(attr: MutPtr, pshared: CInt): CInt =
-    wasmLibcUnixHurdPthreadMutexattrSetpshared(unixHurdNapiAddon, attr.rawAddress.toString(), pshared)
+    wasmLibcUnixHurdPthreadMutexattrSetpshared(unixHurdNapiAddon, attr.rawAddress.toString(), pshared.toInt()).toCInt()
 
 public actual fun pthreadMutexTimedlock(lock: MutPtr, abstime: ConstPtr): CInt =
-    wasmLibcUnixHurdPthreadMutexTimedlock(unixHurdNapiAddon, lock.rawAddress.toString(), abstime.rawAddress.toString())
+    wasmLibcUnixHurdPthreadMutexTimedlock(unixHurdNapiAddon, lock.rawAddress.toString(), abstime.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockattrGetpshared(attr: ConstPtr, value: MutPtr): CInt =
-    wasmLibcUnixHurdPthreadRwlockattrGetpshared(unixHurdNapiAddon, attr.rawAddress.toString(), value.rawAddress.toString())
+    wasmLibcUnixHurdPthreadRwlockattrGetpshared(unixHurdNapiAddon, attr.rawAddress.toString(), value.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockattrSetpshared(attr: MutPtr, value: CInt): CInt =
-    wasmLibcUnixHurdPthreadRwlockattrSetpshared(unixHurdNapiAddon, attr.rawAddress.toString(), value)
+    wasmLibcUnixHurdPthreadRwlockattrSetpshared(unixHurdNapiAddon, attr.rawAddress.toString(), value.toInt()).toCInt()
 
 public actual fun pthreadCondattrGetclock(attr: ConstPtr, clockId: MutPtr): CInt =
-    wasmLibcUnixHurdPthreadCondattrGetclock(unixHurdNapiAddon, attr.rawAddress.toString(), clockId.rawAddress.toString())
+    wasmLibcUnixHurdPthreadCondattrGetclock(unixHurdNapiAddon, attr.rawAddress.toString(), clockId.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    wasmLibcUnixHurdPthreadCondattrSetclock(unixHurdNapiAddon, attr.rawAddress.toString(), clockId)
+    wasmLibcUnixHurdPthreadCondattrSetclock(unixHurdNapiAddon, attr.rawAddress.toString(), clockId.toInt()).toCInt()
 
 public actual fun pthreadCondattrGetpshared(attr: ConstPtr, pshared: MutPtr): CInt =
-    wasmLibcUnixHurdPthreadCondattrGetpshared(unixHurdNapiAddon, attr.rawAddress.toString(), pshared.rawAddress.toString())
+    wasmLibcUnixHurdPthreadCondattrGetpshared(unixHurdNapiAddon, attr.rawAddress.toString(), pshared.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondattrSetpshared(attr: MutPtr, pshared: CInt): CInt =
-    wasmLibcUnixHurdPthreadCondattrSetpshared(unixHurdNapiAddon, attr.rawAddress.toString(), pshared)
+    wasmLibcUnixHurdPthreadCondattrSetpshared(unixHurdNapiAddon, attr.rawAddress.toString(), pshared.toInt()).toCInt()
 
 public actual fun pthreadOnce(control: MutPtr, routine: CFnPtr): CInt =
-    wasmLibcUnixHurdPthreadOnce(unixHurdNapiAddon, control.rawAddress.toString(), routine.rawAddress.toString())
+    wasmLibcUnixHurdPthreadOnce(unixHurdNapiAddon, control.rawAddress.toString(), routine.rawAddress.toString()).toCInt()
 
 public actual fun pthreadBarrierattrInit(attr: MutPtr): CInt =
-    wasmLibcUnixHurdPthreadBarrierattrInit(unixHurdNapiAddon, attr.rawAddress.toString())
+    wasmLibcUnixHurdPthreadBarrierattrInit(unixHurdNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadBarrierattrDestroy(attr: MutPtr): CInt =
-    wasmLibcUnixHurdPthreadBarrierattrDestroy(unixHurdNapiAddon, attr.rawAddress.toString())
+    wasmLibcUnixHurdPthreadBarrierattrDestroy(unixHurdNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadBarrierattrGetpshared(attr: ConstPtr, shared: MutPtr): CInt =
-    wasmLibcUnixHurdPthreadBarrierattrGetpshared(unixHurdNapiAddon, attr.rawAddress.toString(), shared.rawAddress.toString())
+    wasmLibcUnixHurdPthreadBarrierattrGetpshared(unixHurdNapiAddon, attr.rawAddress.toString(), shared.rawAddress.toString()).toCInt()
 
 public actual fun pthreadBarrierattrSetpshared(attr: MutPtr, shared: CInt): CInt =
-    wasmLibcUnixHurdPthreadBarrierattrSetpshared(unixHurdNapiAddon, attr.rawAddress.toString(), shared)
+    wasmLibcUnixHurdPthreadBarrierattrSetpshared(unixHurdNapiAddon, attr.rawAddress.toString(), shared.toInt()).toCInt()
 
 public actual fun pthreadBarrierInit(barrier: MutPtr, attr: ConstPtr, count: CUint): CInt =
-    wasmLibcUnixHurdPthreadBarrierInit(unixHurdNapiAddon, barrier.rawAddress.toString(), attr.rawAddress.toString(), count.toInt())
+    wasmLibcUnixHurdPthreadBarrierInit(unixHurdNapiAddon, barrier.rawAddress.toString(), attr.rawAddress.toString(), count.toInt()).toCInt()
 
 public actual fun pthreadBarrierDestroy(barrier: MutPtr): CInt =
-    wasmLibcUnixHurdPthreadBarrierDestroy(unixHurdNapiAddon, barrier.rawAddress.toString())
+    wasmLibcUnixHurdPthreadBarrierDestroy(unixHurdNapiAddon, barrier.rawAddress.toString()).toCInt()
 
 public actual fun pthreadBarrierWait(barrier: MutPtr): CInt =
-    wasmLibcUnixHurdPthreadBarrierWait(unixHurdNapiAddon, barrier.rawAddress.toString())
+    wasmLibcUnixHurdPthreadBarrierWait(unixHurdNapiAddon, barrier.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSpinInit(lock: MutPtr, pshared: CInt): CInt =
-    wasmLibcUnixHurdPthreadSpinInit(unixHurdNapiAddon, lock.rawAddress.toString(), pshared)
+    wasmLibcUnixHurdPthreadSpinInit(unixHurdNapiAddon, lock.rawAddress.toString(), pshared.toInt()).toCInt()
 
 public actual fun pthreadSpinDestroy(lock: MutPtr): CInt =
-    wasmLibcUnixHurdPthreadSpinDestroy(unixHurdNapiAddon, lock.rawAddress.toString())
+    wasmLibcUnixHurdPthreadSpinDestroy(unixHurdNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSpinLock(lock: MutPtr): CInt =
-    wasmLibcUnixHurdPthreadSpinLock(unixHurdNapiAddon, lock.rawAddress.toString())
+    wasmLibcUnixHurdPthreadSpinLock(unixHurdNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSpinTrylock(lock: MutPtr): CInt =
-    wasmLibcUnixHurdPthreadSpinTrylock(unixHurdNapiAddon, lock.rawAddress.toString())
+    wasmLibcUnixHurdPthreadSpinTrylock(unixHurdNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSpinUnlock(lock: MutPtr): CInt =
-    wasmLibcUnixHurdPthreadSpinUnlock(unixHurdNapiAddon, lock.rawAddress.toString())
+    wasmLibcUnixHurdPthreadSpinUnlock(unixHurdNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    wasmLibcUnixHurdPthreadAtfork(unixHurdNapiAddon, (prepare?.rawAddress ?: 0L).toString(), (parent?.rawAddress ?: 0L).toString(), (child?.rawAddress ?: 0L).toString())
+    wasmLibcUnixHurdPthreadAtfork(unixHurdNapiAddon, (prepare?.rawAddress ?: 0L).toString(), (parent?.rawAddress ?: 0L).toString(), (child?.rawAddress ?: 0L).toString()).toCInt()
 
 public actual fun pthreadSigmask(how: CInt, newmask: ConstPtr, oldmask: MutPtr): CInt =
-    wasmLibcUnixHurdPthreadSigmask(unixHurdNapiAddon, how, newmask.rawAddress.toString(), oldmask.rawAddress.toString())
+    wasmLibcUnixHurdPthreadSigmask(unixHurdNapiAddon, how.toInt(), newmask.rawAddress.toString(), oldmask.rawAddress.toString()).toCInt()
 
 public actual fun schedGetparam(pid: PidT, param: MutPtr): CInt =
-    wasmLibcUnixHurdSchedGetparam(unixHurdNapiAddon, pid, param.rawAddress.toString())
+    wasmLibcUnixHurdSchedGetparam(unixHurdNapiAddon, pid.toInt(), param.rawAddress.toString()).toCInt()
 
 public actual fun schedSetparam(pid: PidT, param: ConstPtr): CInt =
-    wasmLibcUnixHurdSchedSetparam(unixHurdNapiAddon, pid, param.rawAddress.toString())
+    wasmLibcUnixHurdSchedSetparam(unixHurdNapiAddon, pid.toInt(), param.rawAddress.toString()).toCInt()
 
 public actual fun schedGetscheduler(pid: PidT): CInt =
-    wasmLibcUnixHurdSchedGetscheduler(unixHurdNapiAddon, pid)
+    wasmLibcUnixHurdSchedGetscheduler(unixHurdNapiAddon, pid.toInt()).toCInt()
 
 public actual fun schedSetscheduler(pid: PidT, policy: CInt, param: ConstPtr): CInt =
-    wasmLibcUnixHurdSchedSetscheduler(unixHurdNapiAddon, pid, policy, param.rawAddress.toString())
+    wasmLibcUnixHurdSchedSetscheduler(unixHurdNapiAddon, pid.toInt(), policy.toInt(), param.rawAddress.toString()).toCInt()
 
 public actual fun pthreadGetschedparam(native: PthreadT, policy: MutPtr, param: MutPtr): CInt =
-    wasmLibcUnixHurdPthreadGetschedparam(unixHurdNapiAddon, native.toString(), policy.rawAddress.toString(), param.rawAddress.toString())
+    wasmLibcUnixHurdPthreadGetschedparam(unixHurdNapiAddon, native.toLong().toString(), policy.rawAddress.toString(), param.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSetschedparam(native: PthreadT, policy: CInt, param: ConstPtr): CInt =
-    wasmLibcUnixHurdPthreadSetschedparam(unixHurdNapiAddon, native.toString(), policy, param.rawAddress.toString())
+    wasmLibcUnixHurdPthreadSetschedparam(unixHurdNapiAddon, native.toLong().toString(), policy.toInt(), param.rawAddress.toString()).toCInt()
 
 public actual fun pthreadGetcpuclockid(thread: PthreadT, clkId: MutPtr): CInt =
-    wasmLibcUnixHurdPthreadGetcpuclockid(unixHurdNapiAddon, thread.toString(), clkId.rawAddress.toString())
+    wasmLibcUnixHurdPthreadGetcpuclockid(unixHurdNapiAddon, thread.toLong().toString(), clkId.rawAddress.toString()).toCInt()
 
 public actual fun semInit(sem: MutPtr, pshared: CInt, value: CUint): CInt =
-    wasmLibcUnixHurdSemInit(unixHurdNapiAddon, sem.rawAddress.toString(), pshared, value.toInt())
+    wasmLibcUnixHurdSemInit(unixHurdNapiAddon, sem.rawAddress.toString(), pshared.toInt(), value.toInt()).toCInt()
 
 public actual fun semDestroy(sem: MutPtr): CInt =
-    wasmLibcUnixHurdSemDestroy(unixHurdNapiAddon, sem.rawAddress.toString())
+    wasmLibcUnixHurdSemDestroy(unixHurdNapiAddon, sem.rawAddress.toString()).toCInt()
 
 public actual fun semTimedwait(sem: MutPtr, abstime: ConstPtr): CInt =
-    wasmLibcUnixHurdSemTimedwait(unixHurdNapiAddon, sem.rawAddress.toString(), abstime.rawAddress.toString())
+    wasmLibcUnixHurdSemTimedwait(unixHurdNapiAddon, sem.rawAddress.toString(), abstime.rawAddress.toString()).toCInt()
 
 public actual fun semGetvalue(sem: MutPtr, sval: MutPtr): CInt =
-    wasmLibcUnixHurdSemGetvalue(unixHurdNapiAddon, sem.rawAddress.toString(), sval.rawAddress.toString())
+    wasmLibcUnixHurdSemGetvalue(unixHurdNapiAddon, sem.rawAddress.toString(), sval.rawAddress.toString()).toCInt()
 
 public actual fun clockGetres(clockId: ClockidT, res: MutPtr): CInt =
-    wasmLibcUnixHurdClockGetres(unixHurdNapiAddon, clockId, res.rawAddress.toString())
+    wasmLibcUnixHurdClockGetres(unixHurdNapiAddon, clockId.toInt(), res.rawAddress.toString()).toCInt()
 
 public actual fun clockGettime(clockId: ClockidT, tp: MutPtr): CInt =
-    wasmLibcUnixHurdClockGettime(unixHurdNapiAddon, clockId, tp.rawAddress.toString())
+    wasmLibcUnixHurdClockGettime(unixHurdNapiAddon, clockId.toInt(), tp.rawAddress.toString()).toCInt()
 
 public actual fun clockSettime(clockId: ClockidT, tp: ConstPtr): CInt =
-    wasmLibcUnixHurdClockSettime(unixHurdNapiAddon, clockId, tp.rawAddress.toString())
+    wasmLibcUnixHurdClockSettime(unixHurdNapiAddon, clockId.toInt(), tp.rawAddress.toString()).toCInt()
 
 public actual fun clockGetcpuclockid(pid: PidT, clkId: MutPtr): CInt =
-    wasmLibcUnixHurdClockGetcpuclockid(unixHurdNapiAddon, pid, clkId.rawAddress.toString())
+    wasmLibcUnixHurdClockGetcpuclockid(unixHurdNapiAddon, pid.toInt(), clkId.rawAddress.toString()).toCInt()
 
 public actual fun clockNanosleep(clkId: ClockidT, flags: CInt, rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    wasmLibcUnixHurdClockNanosleep(unixHurdNapiAddon, clkId, flags, rqtp.rawAddress.toString(), rmtp.rawAddress.toString())
+    wasmLibcUnixHurdClockNanosleep(unixHurdNapiAddon, clkId.toInt(), flags.toInt(), rqtp.rawAddress.toString(), rmtp.rawAddress.toString()).toCInt()
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    wasmLibcUnixHurdGettimeofday(unixHurdNapiAddon, tp.rawAddress.toString(), tz.rawAddress.toString())
+    wasmLibcUnixHurdGettimeofday(unixHurdNapiAddon, tp.rawAddress.toString(), tz.rawAddress.toString()).toCInt()
 
 public actual fun settimeofday(tv: ConstPtr, tz: ConstPtr): CInt =
-    wasmLibcUnixHurdSettimeofday(unixHurdNapiAddon, tv.rawAddress.toString(), tz.rawAddress.toString())
+    wasmLibcUnixHurdSettimeofday(unixHurdNapiAddon, tv.rawAddress.toString(), tz.rawAddress.toString()).toCInt()
 
 public actual fun asctimeR(tm: ConstPtr, buf: MutPtr): MutPtr =
     MutPtr(wasmLibcUnixHurdAsctimeR(unixHurdNapiAddon, tm.rawAddress.toString(), buf.rawAddress.toString()).toLong())
@@ -1593,91 +1598,91 @@ public actual fun ctimeR(timep: ConstPtr, buf: MutPtr): MutPtr =
     MutPtr(wasmLibcUnixHurdCtimeR(unixHurdNapiAddon, timep.rawAddress.toString(), buf.rawAddress.toString()).toLong())
 
 public actual fun strftime(s: MutPtr, max: SizeT, format: ConstPtr, tm: ConstPtr): SizeT =
-    wasmLibcUnixHurdStrftime(unixHurdNapiAddon, s.rawAddress.toString(), max.toLong().toString(), format.rawAddress.toString(), tm.rawAddress.toString()).toULong()
+    wasmLibcUnixHurdStrftime(unixHurdNapiAddon, s.rawAddress.toString(), max.toLong().toString(), format.rawAddress.toString(), tm.rawAddress.toString()).toULong().toUsize()
 
 public actual fun strptime(s: ConstPtr, format: ConstPtr, tm: MutPtr): MutPtr =
     MutPtr(wasmLibcUnixHurdStrptime(unixHurdNapiAddon, s.rawAddress.toString(), format.rawAddress.toString(), tm.rawAddress.toString()).toLong())
 
 public actual fun timerCreate(clockid: ClockidT, sevp: MutPtr, timerid: MutPtr): CInt =
-    wasmLibcUnixHurdTimerCreate(unixHurdNapiAddon, clockid, sevp.rawAddress.toString(), timerid.rawAddress.toString())
+    wasmLibcUnixHurdTimerCreate(unixHurdNapiAddon, clockid.toInt(), sevp.rawAddress.toString(), timerid.rawAddress.toString()).toCInt()
 
 public actual fun timerDelete(timerid: TimerT): CInt =
-    wasmLibcUnixHurdTimerDelete(unixHurdNapiAddon, timerid.toLong().toString())
+    wasmLibcUnixHurdTimerDelete(unixHurdNapiAddon, timerid.toLong().toString()).toCInt()
 
 public actual fun timerGetoverrun(timerid: TimerT): CInt =
-    wasmLibcUnixHurdTimerGetoverrun(unixHurdNapiAddon, timerid.toLong().toString())
+    wasmLibcUnixHurdTimerGetoverrun(unixHurdNapiAddon, timerid.toLong().toString()).toCInt()
 
 public actual fun timerGettime(timerid: TimerT, currValue: MutPtr): CInt =
-    wasmLibcUnixHurdTimerGettime(unixHurdNapiAddon, timerid.toLong().toString(), currValue.rawAddress.toString())
+    wasmLibcUnixHurdTimerGettime(unixHurdNapiAddon, timerid.toLong().toString(), currValue.rawAddress.toString()).toCInt()
 
 public actual fun timerSettime(timerid: TimerT, flags: CInt, newValue: ConstPtr, oldValue: MutPtr): CInt =
-    wasmLibcUnixHurdTimerSettime(unixHurdNapiAddon, timerid.toLong().toString(), flags, newValue.rawAddress.toString(), oldValue.rawAddress.toString())
+    wasmLibcUnixHurdTimerSettime(unixHurdNapiAddon, timerid.toLong().toString(), flags.toInt(), newValue.rawAddress.toString(), oldValue.rawAddress.toString()).toCInt()
 
 public actual fun fstat(fd: CInt, buf: MutPtr): CInt =
-    wasmLibcUnixHurdFstat(unixHurdNapiAddon, fd, buf.rawAddress.toString())
+    wasmLibcUnixHurdFstat(unixHurdNapiAddon, fd.toInt(), buf.rawAddress.toString()).toCInt()
 
 public actual fun fstat64(fd: CInt, buf: MutPtr): CInt =
-    wasmLibcUnixHurdFstat64(unixHurdNapiAddon, fd, buf.rawAddress.toString())
+    wasmLibcUnixHurdFstat64(unixHurdNapiAddon, fd.toInt(), buf.rawAddress.toString()).toCInt()
 
 public actual fun fstatat(fd: CInt, file: ConstPtr, buf: MutPtr, flag: CInt): CInt =
-    wasmLibcUnixHurdFstatat(unixHurdNapiAddon, fd, file.rawAddress.toString(), buf.rawAddress.toString(), flag)
+    wasmLibcUnixHurdFstatat(unixHurdNapiAddon, fd.toInt(), file.rawAddress.toString(), buf.rawAddress.toString(), flag.toInt()).toCInt()
 
 public actual fun fstatat64(fd: CInt, file: ConstPtr, buf: MutPtr, flag: CInt): CInt =
-    wasmLibcUnixHurdFstatat64(unixHurdNapiAddon, fd, file.rawAddress.toString(), buf.rawAddress.toString(), flag)
+    wasmLibcUnixHurdFstatat64(unixHurdNapiAddon, fd.toInt(), file.rawAddress.toString(), buf.rawAddress.toString(), flag.toInt()).toCInt()
 
 public actual fun statx(dirfd: CInt, pathname: ConstPtr, flags: CInt, mask: CUint, statxbuf: MutPtr): CInt =
-    wasmLibcUnixHurdStatx(unixHurdNapiAddon, dirfd, pathname.rawAddress.toString(), flags, mask.toInt(), statxbuf.rawAddress.toString())
+    wasmLibcUnixHurdStatx(unixHurdNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), flags.toInt(), mask.toInt(), statxbuf.rawAddress.toString()).toCInt()
 
 public actual fun ftruncate(fd: CInt, length: OffT): CInt =
-    wasmLibcUnixHurdFtruncate(unixHurdNapiAddon, fd, length.toString())
+    wasmLibcUnixHurdFtruncate(unixHurdNapiAddon, fd.toInt(), length.toLong().toString()).toCInt()
 
 public actual fun ftruncate64(fd: CInt, length: Off64T): CInt =
-    wasmLibcUnixHurdFtruncate64(unixHurdNapiAddon, fd, length.toString())
+    wasmLibcUnixHurdFtruncate64(unixHurdNapiAddon, fd.toInt(), length.toLong().toString()).toCInt()
 
 public actual fun truncate64(file: ConstPtr, length: Off64T): CInt =
-    wasmLibcUnixHurdTruncate64(unixHurdNapiAddon, file.rawAddress.toString(), length.toString())
+    wasmLibcUnixHurdTruncate64(unixHurdNapiAddon, file.rawAddress.toString(), length.toLong().toString()).toCInt()
 
 public actual fun lstat(file: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcUnixHurdLstat(unixHurdNapiAddon, file.rawAddress.toString(), buf.rawAddress.toString())
+    wasmLibcUnixHurdLstat(unixHurdNapiAddon, file.rawAddress.toString(), buf.rawAddress.toString()).toCInt()
 
 public actual fun lstat64(file: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcUnixHurdLstat64(unixHurdNapiAddon, file.rawAddress.toString(), buf.rawAddress.toString())
+    wasmLibcUnixHurdLstat64(unixHurdNapiAddon, file.rawAddress.toString(), buf.rawAddress.toString()).toCInt()
 
 public actual fun statfs(path: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcUnixHurdStatfs(unixHurdNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString())
+    wasmLibcUnixHurdStatfs(unixHurdNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString()).toCInt()
 
 public actual fun statfs64(file: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcUnixHurdStatfs64(unixHurdNapiAddon, file.rawAddress.toString(), buf.rawAddress.toString())
+    wasmLibcUnixHurdStatfs64(unixHurdNapiAddon, file.rawAddress.toString(), buf.rawAddress.toString()).toCInt()
 
 public actual fun fstatfs(fd: CInt, buf: MutPtr): CInt =
-    wasmLibcUnixHurdFstatfs(unixHurdNapiAddon, fd, buf.rawAddress.toString())
+    wasmLibcUnixHurdFstatfs(unixHurdNapiAddon, fd.toInt(), buf.rawAddress.toString()).toCInt()
 
 public actual fun fstatfs64(fildes: CInt, buf: MutPtr): CInt =
-    wasmLibcUnixHurdFstatfs64(unixHurdNapiAddon, fildes, buf.rawAddress.toString())
+    wasmLibcUnixHurdFstatfs64(unixHurdNapiAddon, fildes.toInt(), buf.rawAddress.toString()).toCInt()
 
 public actual fun statvfs(file: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcUnixHurdStatvfs(unixHurdNapiAddon, file.rawAddress.toString(), buf.rawAddress.toString())
+    wasmLibcUnixHurdStatvfs(unixHurdNapiAddon, file.rawAddress.toString(), buf.rawAddress.toString()).toCInt()
 
 public actual fun statvfs64(file: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcUnixHurdStatvfs64(unixHurdNapiAddon, file.rawAddress.toString(), buf.rawAddress.toString())
+    wasmLibcUnixHurdStatvfs64(unixHurdNapiAddon, file.rawAddress.toString(), buf.rawAddress.toString()).toCInt()
 
 public actual fun fstatvfs(fildes: CInt, buf: MutPtr): CInt =
-    wasmLibcUnixHurdFstatvfs(unixHurdNapiAddon, fildes, buf.rawAddress.toString())
+    wasmLibcUnixHurdFstatvfs(unixHurdNapiAddon, fildes.toInt(), buf.rawAddress.toString()).toCInt()
 
 public actual fun fstatvfs64(fildes: CInt, buf: MutPtr): CInt =
-    wasmLibcUnixHurdFstatvfs64(unixHurdNapiAddon, fildes, buf.rawAddress.toString())
+    wasmLibcUnixHurdFstatvfs64(unixHurdNapiAddon, fildes.toInt(), buf.rawAddress.toString()).toCInt()
 
 public actual fun open(file: ConstPtr, oflag: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcUnixHurdOpen(unixHurdNapiAddon, file.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcUnixHurdOpen(unixHurdNapiAddon, file.rawAddress.toString(), oflag.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun open64(file: ConstPtr, oflag: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcUnixHurdOpen64(unixHurdNapiAddon, file.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcUnixHurdOpen64(unixHurdNapiAddon, file.rawAddress.toString(), oflag.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun openat(fd: CInt, file: ConstPtr, oflag: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcUnixHurdOpenat(unixHurdNapiAddon, fd, file.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcUnixHurdOpenat(unixHurdNapiAddon, fd.toInt(), file.rawAddress.toString(), oflag.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun openat64(fd: CInt, file: ConstPtr, oflag: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcUnixHurdOpenat64(unixHurdNapiAddon, fd, file.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcUnixHurdOpenat64(unixHurdNapiAddon, fd.toInt(), file.rawAddress.toString(), oflag.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun fopen64(filename: ConstPtr, mode: ConstPtr): MutPtr =
     MutPtr(wasmLibcUnixHurdFopen64(unixHurdNapiAddon, filename.rawAddress.toString(), mode.rawAddress.toString()).toLong())
@@ -1686,16 +1691,16 @@ public actual fun freopen64(filename: ConstPtr, mode: ConstPtr, file: MutPtr): M
     MutPtr(wasmLibcUnixHurdFreopen64(unixHurdNapiAddon, filename.rawAddress.toString(), mode.rawAddress.toString(), file.rawAddress.toString()).toLong())
 
 public actual fun creat64(path: ConstPtr, mode: ModeT): CInt =
-    wasmLibcUnixHurdCreat64(unixHurdNapiAddon, path.rawAddress.toString(), mode.toInt())
+    wasmLibcUnixHurdCreat64(unixHurdNapiAddon, path.rawAddress.toString(), mode.toInt()).toCInt()
 
 public actual fun mkostemp(template: MutPtr, flags: CInt): CInt =
-    wasmLibcUnixHurdMkostemp(unixHurdNapiAddon, template.rawAddress.toString(), flags)
+    wasmLibcUnixHurdMkostemp(unixHurdNapiAddon, template.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun mkostemps(template: MutPtr, suffixlen: CInt, flags: CInt): CInt =
-    wasmLibcUnixHurdMkostemps(unixHurdNapiAddon, template.rawAddress.toString(), suffixlen, flags)
+    wasmLibcUnixHurdMkostemps(unixHurdNapiAddon, template.rawAddress.toString(), suffixlen.toInt(), flags.toInt()).toCInt()
 
 public actual fun mkstemps(template: MutPtr, suffixlen: CInt): CInt =
-    wasmLibcUnixHurdMkstemps(unixHurdNapiAddon, template.rawAddress.toString(), suffixlen)
+    wasmLibcUnixHurdMkstemps(unixHurdNapiAddon, template.rawAddress.toString(), suffixlen.toInt()).toCInt()
 
 public actual fun tmpfile64(): MutPtr =
     MutPtr(wasmLibcUnixHurdTmpfile64(unixHurdNapiAddon).toLong())
@@ -1704,139 +1709,139 @@ public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
     MutPtr(wasmLibcUnixHurdPopen(unixHurdNapiAddon, command.rawAddress.toString(), mode.rawAddress.toString()).toLong())
 
 public actual fun getdtablesize(): CInt =
-    wasmLibcUnixHurdGetdtablesize(unixHurdNapiAddon)
+    wasmLibcUnixHurdGetdtablesize(unixHurdNapiAddon).toCInt()
 
 public actual fun closeRange(first: CUint, last: CUint, flags: CInt): CInt =
-    wasmLibcUnixHurdCloseRange(unixHurdNapiAddon, first.toInt(), last.toInt(), flags)
+    wasmLibcUnixHurdCloseRange(unixHurdNapiAddon, first.toInt(), last.toInt(), flags.toInt()).toCInt()
 
 public actual fun openpty(amaster: MutPtr, aslave: MutPtr, name: MutPtr, termp: ConstPtr, winp: ConstPtr): CInt =
-    wasmLibcUnixHurdOpenpty(unixHurdNapiAddon, amaster.rawAddress.toString(), aslave.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString())
+    wasmLibcUnixHurdOpenpty(unixHurdNapiAddon, amaster.rawAddress.toString(), aslave.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString()).toCInt()
 
 public actual fun forkpty(amaster: MutPtr, name: MutPtr, termp: ConstPtr, winp: ConstPtr): PidT =
-    wasmLibcUnixHurdForkpty(unixHurdNapiAddon, amaster.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString())
+    wasmLibcUnixHurdForkpty(unixHurdNapiAddon, amaster.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString()).toCInt()
 
 public actual fun getpt(): CInt =
-    wasmLibcUnixHurdGetpt(unixHurdNapiAddon)
+    wasmLibcUnixHurdGetpt(unixHurdNapiAddon).toCInt()
 
 public actual fun ptsnameR(fd: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    wasmLibcUnixHurdPtsnameR(unixHurdNapiAddon, fd, buf.rawAddress.toString(), buflen.toLong().toString())
+    wasmLibcUnixHurdPtsnameR(unixHurdNapiAddon, fd.toInt(), buf.rawAddress.toString(), buflen.toLong().toString()).toCInt()
 
 public actual fun loginTty(fd: CInt): CInt =
-    wasmLibcUnixHurdLoginTty(unixHurdNapiAddon, fd)
+    wasmLibcUnixHurdLoginTty(unixHurdNapiAddon, fd.toInt()).toCInt()
 
 public actual fun ctermid(s: MutPtr): MutPtr =
     MutPtr(wasmLibcUnixHurdCtermid(unixHurdNapiAddon, s.rawAddress.toString()).toLong())
 
 public actual fun clearenv(): CInt =
-    wasmLibcUnixHurdClearenv(unixHurdNapiAddon)
+    wasmLibcUnixHurdClearenv(unixHurdNapiAddon).toCInt()
 
 public actual fun execveat(dirfd: CInt, pathname: ConstPtr, argv: ConstPtr, envp: ConstPtr, flags: CInt): CInt =
-    wasmLibcUnixHurdExecveat(unixHurdNapiAddon, dirfd, pathname.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString(), flags)
+    wasmLibcUnixHurdExecveat(unixHurdNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun execvpe(file: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcUnixHurdExecvpe(unixHurdNapiAddon, file.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString())
+    wasmLibcUnixHurdExecvpe(unixHurdNapiAddon, file.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()).toCInt()
 
 public actual fun fexecve(fd: CInt, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcUnixHurdFexecve(unixHurdNapiAddon, fd, argv.rawAddress.toString(), envp.rawAddress.toString())
+    wasmLibcUnixHurdFexecve(unixHurdNapiAddon, fd.toInt(), argv.rawAddress.toString(), envp.rawAddress.toString()).toCInt()
 
 public actual fun daemon(nochdir: CInt, noclose: CInt): CInt =
-    wasmLibcUnixHurdDaemon(unixHurdNapiAddon, nochdir, noclose)
+    wasmLibcUnixHurdDaemon(unixHurdNapiAddon, nochdir.toInt(), noclose.toInt()).toCInt()
 
 public actual fun posixSpawn(pid: MutPtr, path: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcUnixHurdPosixSpawn(unixHurdNapiAddon, pid.rawAddress.toString(), path.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString())
+    wasmLibcUnixHurdPosixSpawn(unixHurdNapiAddon, pid.rawAddress.toString(), path.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnp(pid: MutPtr, file: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcUnixHurdPosixSpawnp(unixHurdNapiAddon, pid.rawAddress.toString(), file.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString())
+    wasmLibcUnixHurdPosixSpawnp(unixHurdNapiAddon, pid.rawAddress.toString(), file.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrInit(attr: MutPtr): CInt =
-    wasmLibcUnixHurdPosixSpawnattrInit(unixHurdNapiAddon, attr.rawAddress.toString())
+    wasmLibcUnixHurdPosixSpawnattrInit(unixHurdNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrDestroy(attr: MutPtr): CInt =
-    wasmLibcUnixHurdPosixSpawnattrDestroy(unixHurdNapiAddon, attr.rawAddress.toString())
+    wasmLibcUnixHurdPosixSpawnattrDestroy(unixHurdNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrGetsigdefault(attr: ConstPtr, default: MutPtr): CInt =
-    wasmLibcUnixHurdPosixSpawnattrGetsigdefault(unixHurdNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString())
+    wasmLibcUnixHurdPosixSpawnattrGetsigdefault(unixHurdNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrSetsigdefault(attr: MutPtr, default: ConstPtr): CInt =
-    wasmLibcUnixHurdPosixSpawnattrSetsigdefault(unixHurdNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString())
+    wasmLibcUnixHurdPosixSpawnattrSetsigdefault(unixHurdNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrGetsigmask(attr: ConstPtr, default: MutPtr): CInt =
-    wasmLibcUnixHurdPosixSpawnattrGetsigmask(unixHurdNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString())
+    wasmLibcUnixHurdPosixSpawnattrGetsigmask(unixHurdNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrSetsigmask(attr: MutPtr, default: ConstPtr): CInt =
-    wasmLibcUnixHurdPosixSpawnattrSetsigmask(unixHurdNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString())
+    wasmLibcUnixHurdPosixSpawnattrSetsigmask(unixHurdNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrGetflags(attr: ConstPtr, flags: MutPtr): CInt =
-    wasmLibcUnixHurdPosixSpawnattrGetflags(unixHurdNapiAddon, attr.rawAddress.toString(), flags.rawAddress.toString())
+    wasmLibcUnixHurdPosixSpawnattrGetflags(unixHurdNapiAddon, attr.rawAddress.toString(), flags.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrSetflags(attr: MutPtr, flags: CShort): CInt =
-    wasmLibcUnixHurdPosixSpawnattrSetflags(unixHurdNapiAddon, attr.rawAddress.toString(), flags.toInt())
+    wasmLibcUnixHurdPosixSpawnattrSetflags(unixHurdNapiAddon, attr.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun posixSpawnattrGetpgroup(attr: ConstPtr, flags: MutPtr): CInt =
-    wasmLibcUnixHurdPosixSpawnattrGetpgroup(unixHurdNapiAddon, attr.rawAddress.toString(), flags.rawAddress.toString())
+    wasmLibcUnixHurdPosixSpawnattrGetpgroup(unixHurdNapiAddon, attr.rawAddress.toString(), flags.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrSetpgroup(attr: MutPtr, flags: PidT): CInt =
-    wasmLibcUnixHurdPosixSpawnattrSetpgroup(unixHurdNapiAddon, attr.rawAddress.toString(), flags)
+    wasmLibcUnixHurdPosixSpawnattrSetpgroup(unixHurdNapiAddon, attr.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun posixSpawnattrGetschedpolicy(attr: ConstPtr, flags: MutPtr): CInt =
-    wasmLibcUnixHurdPosixSpawnattrGetschedpolicy(unixHurdNapiAddon, attr.rawAddress.toString(), flags.rawAddress.toString())
+    wasmLibcUnixHurdPosixSpawnattrGetschedpolicy(unixHurdNapiAddon, attr.rawAddress.toString(), flags.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrSetschedpolicy(attr: MutPtr, flags: CInt): CInt =
-    wasmLibcUnixHurdPosixSpawnattrSetschedpolicy(unixHurdNapiAddon, attr.rawAddress.toString(), flags)
+    wasmLibcUnixHurdPosixSpawnattrSetschedpolicy(unixHurdNapiAddon, attr.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun posixSpawnattrGetschedparam(attr: ConstPtr, param: MutPtr): CInt =
-    wasmLibcUnixHurdPosixSpawnattrGetschedparam(unixHurdNapiAddon, attr.rawAddress.toString(), param.rawAddress.toString())
+    wasmLibcUnixHurdPosixSpawnattrGetschedparam(unixHurdNapiAddon, attr.rawAddress.toString(), param.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrSetschedparam(attr: MutPtr, param: ConstPtr): CInt =
-    wasmLibcUnixHurdPosixSpawnattrSetschedparam(unixHurdNapiAddon, attr.rawAddress.toString(), param.rawAddress.toString())
+    wasmLibcUnixHurdPosixSpawnattrSetschedparam(unixHurdNapiAddon, attr.rawAddress.toString(), param.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnFileActionsInit(actions: MutPtr): CInt =
-    wasmLibcUnixHurdPosixSpawnFileActionsInit(unixHurdNapiAddon, actions.rawAddress.toString())
+    wasmLibcUnixHurdPosixSpawnFileActionsInit(unixHurdNapiAddon, actions.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnFileActionsDestroy(actions: MutPtr): CInt =
-    wasmLibcUnixHurdPosixSpawnFileActionsDestroy(unixHurdNapiAddon, actions.rawAddress.toString())
+    wasmLibcUnixHurdPosixSpawnFileActionsDestroy(unixHurdNapiAddon, actions.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnFileActionsAddopen(actions: MutPtr, fd: CInt, path: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    wasmLibcUnixHurdPosixSpawnFileActionsAddopen(unixHurdNapiAddon, actions.rawAddress.toString(), fd, path.rawAddress.toString(), oflag, mode.toInt())
+    wasmLibcUnixHurdPosixSpawnFileActionsAddopen(unixHurdNapiAddon, actions.rawAddress.toString(), fd.toInt(), path.rawAddress.toString(), oflag.toInt(), mode.toInt()).toCInt()
 
 public actual fun posixSpawnFileActionsAddclose(actions: MutPtr, fd: CInt): CInt =
-    wasmLibcUnixHurdPosixSpawnFileActionsAddclose(unixHurdNapiAddon, actions.rawAddress.toString(), fd)
+    wasmLibcUnixHurdPosixSpawnFileActionsAddclose(unixHurdNapiAddon, actions.rawAddress.toString(), fd.toInt()).toCInt()
 
 public actual fun posixSpawnFileActionsAdddup2(actions: MutPtr, fd: CInt, newfd: CInt): CInt =
-    wasmLibcUnixHurdPosixSpawnFileActionsAdddup2(unixHurdNapiAddon, actions.rawAddress.toString(), fd, newfd)
+    wasmLibcUnixHurdPosixSpawnFileActionsAdddup2(unixHurdNapiAddon, actions.rawAddress.toString(), fd.toInt(), newfd.toInt()).toCInt()
 
 public actual fun posixSpawnFileActionsAddchdirNp(actions: MutPtr, path: ConstPtr): CInt =
-    wasmLibcUnixHurdPosixSpawnFileActionsAddchdirNp(unixHurdNapiAddon, actions.rawAddress.toString(), path.rawAddress.toString())
+    wasmLibcUnixHurdPosixSpawnFileActionsAddchdirNp(unixHurdNapiAddon, actions.rawAddress.toString(), path.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnFileActionsAddfchdirNp(actions: MutPtr, fd: CInt): CInt =
-    wasmLibcUnixHurdPosixSpawnFileActionsAddfchdirNp(unixHurdNapiAddon, actions.rawAddress.toString(), fd)
+    wasmLibcUnixHurdPosixSpawnFileActionsAddfchdirNp(unixHurdNapiAddon, actions.rawAddress.toString(), fd.toInt()).toCInt()
 
 public actual fun posixSpawnFileActionsAddclosefromNp(actions: MutPtr, from: CInt): CInt =
-    wasmLibcUnixHurdPosixSpawnFileActionsAddclosefromNp(unixHurdNapiAddon, actions.rawAddress.toString(), from)
+    wasmLibcUnixHurdPosixSpawnFileActionsAddclosefromNp(unixHurdNapiAddon, actions.rawAddress.toString(), from.toInt()).toCInt()
 
 public actual fun posixSpawnFileActionsAddtcsetpgrpNp(actions: MutPtr, tcfd: CInt): CInt =
-    wasmLibcUnixHurdPosixSpawnFileActionsAddtcsetpgrpNp(unixHurdNapiAddon, actions.rawAddress.toString(), tcfd)
+    wasmLibcUnixHurdPosixSpawnFileActionsAddtcsetpgrpNp(unixHurdNapiAddon, actions.rawAddress.toString(), tcfd.toInt()).toCInt()
 
 public actual fun shmOpen(name: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    wasmLibcUnixHurdShmOpen(unixHurdNapiAddon, name.rawAddress.toString(), oflag, mode.toInt())
+    wasmLibcUnixHurdShmOpen(unixHurdNapiAddon, name.rawAddress.toString(), oflag.toInt(), mode.toInt()).toCInt()
 
 public actual fun shmUnlink(name: ConstPtr): CInt =
-    wasmLibcUnixHurdShmUnlink(unixHurdNapiAddon, name.rawAddress.toString())
+    wasmLibcUnixHurdShmUnlink(unixHurdNapiAddon, name.rawAddress.toString()).toCInt()
 
 public actual fun euidaccess(pathname: ConstPtr, mode: CInt): CInt =
-    wasmLibcUnixHurdEuidaccess(unixHurdNapiAddon, pathname.rawAddress.toString(), mode)
+    wasmLibcUnixHurdEuidaccess(unixHurdNapiAddon, pathname.rawAddress.toString(), mode.toInt()).toCInt()
 
 public actual fun eaccess(pathname: ConstPtr, mode: CInt): CInt =
-    wasmLibcUnixHurdEaccess(unixHurdNapiAddon, pathname.rawAddress.toString(), mode)
+    wasmLibcUnixHurdEaccess(unixHurdNapiAddon, pathname.rawAddress.toString(), mode.toInt()).toCInt()
 
 public actual fun faccessat(dirfd: CInt, pathname: ConstPtr, mode: CInt, flags: CInt): CInt =
-    wasmLibcUnixHurdFaccessat(unixHurdNapiAddon, dirfd, pathname.rawAddress.toString(), mode, flags)
+    wasmLibcUnixHurdFaccessat(unixHurdNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), mode.toInt(), flags.toInt()).toCInt()
 
 public actual fun stat(file: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcUnixHurdStat(unixHurdNapiAddon, file.rawAddress.toString(), buf.rawAddress.toString())
+    wasmLibcUnixHurdStat(unixHurdNapiAddon, file.rawAddress.toString(), buf.rawAddress.toString()).toCInt()
 
 public actual fun stat64(file: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcUnixHurdStat64(unixHurdNapiAddon, file.rawAddress.toString(), buf.rawAddress.toString())
+    wasmLibcUnixHurdStat64(unixHurdNapiAddon, file.rawAddress.toString(), buf.rawAddress.toString()).toCInt()
 
 public actual fun readdir(dirp: MutPtr): MutPtr =
     MutPtr(wasmLibcUnixHurdReaddir(unixHurdNapiAddon, dirp.rawAddress.toString()).toLong())
@@ -1845,136 +1850,136 @@ public actual fun readdir64(dirp: MutPtr): MutPtr =
     MutPtr(wasmLibcUnixHurdReaddir64(unixHurdNapiAddon, dirp.rawAddress.toString()).toLong())
 
 public actual fun readdirR(dirp: MutPtr, entry: MutPtr, result: MutPtr): CInt =
-    wasmLibcUnixHurdReaddirR(unixHurdNapiAddon, dirp.rawAddress.toString(), entry.rawAddress.toString(), result.rawAddress.toString())
+    wasmLibcUnixHurdReaddirR(unixHurdNapiAddon, dirp.rawAddress.toString(), entry.rawAddress.toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun readdir64R(dirp: MutPtr, entry: MutPtr, result: MutPtr): CInt =
-    wasmLibcUnixHurdReaddir64R(unixHurdNapiAddon, dirp.rawAddress.toString(), entry.rawAddress.toString(), result.rawAddress.toString())
+    wasmLibcUnixHurdReaddir64R(unixHurdNapiAddon, dirp.rawAddress.toString(), entry.rawAddress.toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun seekdir(dirp: MutPtr, loc: CLong) {
-    wasmLibcUnixHurdSeekdir(unixHurdNapiAddon, dirp.rawAddress.toString(), loc.toString())
+    wasmLibcUnixHurdSeekdir(unixHurdNapiAddon, dirp.rawAddress.toString(), loc.toLong().toString())
 }
 
 public actual fun telldir(dirp: MutPtr): CLong =
-    wasmLibcUnixHurdTelldir(unixHurdNapiAddon, dirp.rawAddress.toString()).toLong()
+    wasmLibcUnixHurdTelldir(unixHurdNapiAddon, dirp.rawAddress.toString()).toLong().toCLong()
 
 public actual fun dirfd(dirp: MutPtr): CInt =
-    wasmLibcUnixHurdDirfd(unixHurdNapiAddon, dirp.rawAddress.toString())
+    wasmLibcUnixHurdDirfd(unixHurdNapiAddon, dirp.rawAddress.toString()).toCInt()
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    wasmLibcUnixHurdStrerrorR(unixHurdNapiAddon, errnum, buf.rawAddress.toString(), buflen.toLong().toString())
+    wasmLibcUnixHurdStrerrorR(unixHurdNapiAddon, errnum.toInt(), buf.rawAddress.toString(), buflen.toLong().toString()).toCInt()
 
 public actual fun errnoLocation(): MutPtr =
     MutPtr(wasmLibcUnixHurdErrnoLocation(unixHurdNapiAddon).toLong())
 
 public actual fun mmap64(addr: MutPtr, len: SizeT, prot: CInt, flags: CInt, fd: CInt, offset: Off64T): MutPtr =
-    MutPtr(wasmLibcUnixHurdMmap64(unixHurdNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot, flags, fd, offset.toString()).toLong())
+    MutPtr(wasmLibcUnixHurdMmap64(unixHurdNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot.toInt(), flags.toInt(), fd.toInt(), offset.toLong().toString()).toLong())
 
 public actual fun mremap(addr: MutPtr, len: SizeT, newLen: SizeT, flags: CInt, vararg variadicArgs: Long): MutPtr =
-    MutPtr(wasmLibcUnixHurdMremap(unixHurdNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), newLen.toLong().toString(), flags, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong())
+    MutPtr(wasmLibcUnixHurdMremap(unixHurdNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), newLen.toLong().toString(), flags.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong())
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    wasmLibcUnixHurdMprotect(unixHurdNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot)
+    wasmLibcUnixHurdMprotect(unixHurdNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot.toInt()).toCInt()
 
 public actual fun msync(addr: MutPtr, len: SizeT, flags: CInt): CInt =
-    wasmLibcUnixHurdMsync(unixHurdNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), flags)
+    wasmLibcUnixHurdMsync(unixHurdNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), flags.toInt()).toCInt()
 
 public actual fun sync() {
     wasmLibcUnixHurdSync(unixHurdNapiAddon)
 }
 
 public actual fun syncfs(fd: CInt): CInt =
-    wasmLibcUnixHurdSyncfs(unixHurdNapiAddon, fd)
+    wasmLibcUnixHurdSyncfs(unixHurdNapiAddon, fd.toInt()).toCInt()
 
 public actual fun fdatasync(fd: CInt): CInt =
-    wasmLibcUnixHurdFdatasync(unixHurdNapiAddon, fd)
+    wasmLibcUnixHurdFdatasync(unixHurdNapiAddon, fd.toInt()).toCInt()
 
 public actual fun fallocate64(fd: CInt, mode: CInt, offset: Off64T, len: Off64T): CInt =
-    wasmLibcUnixHurdFallocate64(unixHurdNapiAddon, fd, mode, offset.toString(), len.toString())
+    wasmLibcUnixHurdFallocate64(unixHurdNapiAddon, fd.toInt(), mode.toInt(), offset.toLong().toString(), len.toLong().toString()).toCInt()
 
 public actual fun posixFallocate(fd: CInt, offset: OffT, len: OffT): CInt =
-    wasmLibcUnixHurdPosixFallocate(unixHurdNapiAddon, fd, offset.toString(), len.toString())
+    wasmLibcUnixHurdPosixFallocate(unixHurdNapiAddon, fd.toInt(), offset.toLong().toString(), len.toLong().toString()).toCInt()
 
 public actual fun posixFallocate64(fd: CInt, offset: Off64T, len: Off64T): CInt =
-    wasmLibcUnixHurdPosixFallocate64(unixHurdNapiAddon, fd, offset.toString(), len.toString())
+    wasmLibcUnixHurdPosixFallocate64(unixHurdNapiAddon, fd.toInt(), offset.toLong().toString(), len.toLong().toString()).toCInt()
 
 public actual fun posixFadvise(fd: CInt, offset: OffT, len: OffT, advise: CInt): CInt =
-    wasmLibcUnixHurdPosixFadvise(unixHurdNapiAddon, fd, offset.toString(), len.toString(), advise)
+    wasmLibcUnixHurdPosixFadvise(unixHurdNapiAddon, fd.toInt(), offset.toLong().toString(), len.toLong().toString(), advise.toInt()).toCInt()
 
 public actual fun posixFadvise64(fd: CInt, offset: Off64T, len: Off64T, advise: CInt): CInt =
-    wasmLibcUnixHurdPosixFadvise64(unixHurdNapiAddon, fd, offset.toString(), len.toString(), advise)
+    wasmLibcUnixHurdPosixFadvise64(unixHurdNapiAddon, fd.toInt(), offset.toLong().toString(), len.toLong().toString(), advise.toInt()).toCInt()
 
 public actual fun madvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    wasmLibcUnixHurdMadvise(unixHurdNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), advice)
+    wasmLibcUnixHurdMadvise(unixHurdNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), advice.toInt()).toCInt()
 
 public actual fun posixMadvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    wasmLibcUnixHurdPosixMadvise(unixHurdNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), advice)
+    wasmLibcUnixHurdPosixMadvise(unixHurdNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), advice.toInt()).toCInt()
 
 public actual fun getrlimit(resource: RlimitResourceT, rlim: MutPtr): CInt =
-    wasmLibcUnixHurdGetrlimit(unixHurdNapiAddon, resource.toInt(), rlim.rawAddress.toString())
+    wasmLibcUnixHurdGetrlimit(unixHurdNapiAddon, resource.toInt(), rlim.rawAddress.toString()).toCInt()
 
 public actual fun getrlimit64(resource: RlimitResourceT, rlim: MutPtr): CInt =
-    wasmLibcUnixHurdGetrlimit64(unixHurdNapiAddon, resource.toInt(), rlim.rawAddress.toString())
+    wasmLibcUnixHurdGetrlimit64(unixHurdNapiAddon, resource.toInt(), rlim.rawAddress.toString()).toCInt()
 
 public actual fun setrlimit(resource: RlimitResourceT, rlim: ConstPtr): CInt =
-    wasmLibcUnixHurdSetrlimit(unixHurdNapiAddon, resource.toInt(), rlim.rawAddress.toString())
+    wasmLibcUnixHurdSetrlimit(unixHurdNapiAddon, resource.toInt(), rlim.rawAddress.toString()).toCInt()
 
 public actual fun setrlimit64(resource: RlimitResourceT, rlim: ConstPtr): CInt =
-    wasmLibcUnixHurdSetrlimit64(unixHurdNapiAddon, resource.toInt(), rlim.rawAddress.toString())
+    wasmLibcUnixHurdSetrlimit64(unixHurdNapiAddon, resource.toInt(), rlim.rawAddress.toString()).toCInt()
 
 public actual fun getpriority(which: PriorityWhich, who: IdT): CInt =
-    wasmLibcUnixHurdGetpriority(unixHurdNapiAddon, which.toInt(), who.toInt())
+    wasmLibcUnixHurdGetpriority(unixHurdNapiAddon, which.toInt(), who.toInt()).toCInt()
 
 public actual fun setpriority(which: PriorityWhich, who: IdT, prio: CInt): CInt =
-    wasmLibcUnixHurdSetpriority(unixHurdNapiAddon, which.toInt(), who.toInt(), prio)
+    wasmLibcUnixHurdSetpriority(unixHurdNapiAddon, which.toInt(), who.toInt(), prio.toInt()).toCInt()
 
 public actual fun getrandom(buffer: MutPtr, length: SizeT, flags: CUint): SsizeT =
-    wasmLibcUnixHurdGetrandom(unixHurdNapiAddon, buffer.rawAddress.toString(), length.toLong().toString(), flags.toInt()).toLong()
+    wasmLibcUnixHurdGetrandom(unixHurdNapiAddon, buffer.rawAddress.toString(), length.toLong().toString(), flags.toInt()).toLong().toCLong()
 
 public actual fun getentropy(buffer: MutPtr, length: SizeT): CInt =
-    wasmLibcUnixHurdGetentropy(unixHurdNapiAddon, buffer.rawAddress.toString(), length.toLong().toString())
+    wasmLibcUnixHurdGetentropy(unixHurdNapiAddon, buffer.rawAddress.toString(), length.toLong().toString()).toCInt()
 
 public actual fun memrchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(wasmLibcUnixHurdMemrchr(unixHurdNapiAddon, cx.rawAddress.toString(), c, n.toLong().toString()).toLong())
+    MutPtr(wasmLibcUnixHurdMemrchr(unixHurdNapiAddon, cx.rawAddress.toString(), c.toInt(), n.toLong().toString()).toLong())
 
 public actual fun memmem(haystack: ConstPtr, haystacklen: SizeT, needle: ConstPtr, needlelen: SizeT): MutPtr =
     MutPtr(wasmLibcUnixHurdMemmem(unixHurdNapiAddon, haystack.rawAddress.toString(), haystacklen.toLong().toString(), needle.rawAddress.toString(), needlelen.toLong().toString()).toLong())
 
 public actual fun strchrnul(s: ConstPtr, c: CInt): MutPtr =
-    MutPtr(wasmLibcUnixHurdStrchrnul(unixHurdNapiAddon, s.rawAddress.toString(), c).toLong())
+    MutPtr(wasmLibcUnixHurdStrchrnul(unixHurdNapiAddon, s.rawAddress.toString(), c.toInt()).toLong())
 
 public actual fun abs(i: CInt): CInt =
-    wasmLibcUnixHurdAbs(unixHurdNapiAddon, i)
+    wasmLibcUnixHurdAbs(unixHurdNapiAddon, i.toInt()).toCInt()
 
 public actual fun labs(i: CLong): CLong =
-    wasmLibcUnixHurdLabs(unixHurdNapiAddon, i.toString()).toLong()
+    wasmLibcUnixHurdLabs(unixHurdNapiAddon, i.toLong().toString()).toLong().toCLong()
 
 public actual fun rand(): CInt =
-    wasmLibcUnixHurdRand(unixHurdNapiAddon)
+    wasmLibcUnixHurdRand(unixHurdNapiAddon).toCInt()
 
 public actual fun srand(seed: CUint) {
     wasmLibcUnixHurdSrand(unixHurdNapiAddon, seed.toInt())
 }
 
 public actual fun drand48(): CDouble =
-    wasmLibcUnixHurdDrand48(unixHurdNapiAddon)
+    wasmLibcUnixHurdDrand48(unixHurdNapiAddon).toCDouble()
 
 public actual fun erand48(xseed: MutPtr): CDouble =
-    wasmLibcUnixHurdErand48(unixHurdNapiAddon, xseed.rawAddress.toString())
+    wasmLibcUnixHurdErand48(unixHurdNapiAddon, xseed.rawAddress.toString()).toCDouble()
 
 public actual fun lrand48(): CLong =
-    wasmLibcUnixHurdLrand48(unixHurdNapiAddon).toLong()
+    wasmLibcUnixHurdLrand48(unixHurdNapiAddon).toLong().toCLong()
 
 public actual fun nrand48(xseed: MutPtr): CLong =
-    wasmLibcUnixHurdNrand48(unixHurdNapiAddon, xseed.rawAddress.toString()).toLong()
+    wasmLibcUnixHurdNrand48(unixHurdNapiAddon, xseed.rawAddress.toString()).toLong().toCLong()
 
 public actual fun mrand48(): CLong =
-    wasmLibcUnixHurdMrand48(unixHurdNapiAddon).toLong()
+    wasmLibcUnixHurdMrand48(unixHurdNapiAddon).toLong().toCLong()
 
 public actual fun jrand48(xseed: MutPtr): CLong =
-    wasmLibcUnixHurdJrand48(unixHurdNapiAddon, xseed.rawAddress.toString()).toLong()
+    wasmLibcUnixHurdJrand48(unixHurdNapiAddon, xseed.rawAddress.toString()).toLong().toCLong()
 
 public actual fun srand48(seed: CLong) {
-    wasmLibcUnixHurdSrand48(unixHurdNapiAddon, seed.toString())
+    wasmLibcUnixHurdSrand48(unixHurdNapiAddon, seed.toLong().toString())
 }
 
 public actual fun seed48(xseed: MutPtr): MutPtr =
@@ -1989,16 +1994,16 @@ public actual fun qsortR(base: MutPtr, num: SizeT, size: SizeT, compar: CFnPtr?,
 }
 
 public actual fun brk(addr: MutPtr): CInt =
-    wasmLibcUnixHurdBrk(unixHurdNapiAddon, addr.rawAddress.toString())
+    wasmLibcUnixHurdBrk(unixHurdNapiAddon, addr.rawAddress.toString()).toCInt()
 
 public actual fun sbrk(increment: IntptrT): MutPtr =
-    MutPtr(wasmLibcUnixHurdSbrk(unixHurdNapiAddon, increment.toString()).toLong())
+    MutPtr(wasmLibcUnixHurdSbrk(unixHurdNapiAddon, increment.toLong().toString()).toLong())
 
 public actual fun memalign(align: SizeT, size: SizeT): MutPtr =
     MutPtr(wasmLibcUnixHurdMemalign(unixHurdNapiAddon, align.toLong().toString(), size.toLong().toString()).toLong())
 
 public actual fun mallopt(param: CInt, value: CInt): CInt =
-    wasmLibcUnixHurdMallopt(unixHurdNapiAddon, param, value)
+    wasmLibcUnixHurdMallopt(unixHurdNapiAddon, param.toInt(), value.toInt()).toCInt()
 
 public actual fun mallinfo(): Mallinfo {
     val kmRetLayout = Mallinfo.TYPE_LAYOUT
@@ -2029,94 +2034,94 @@ public actual fun mallinfo2(): Mallinfo2 {
 }
 
 public actual fun mallocInfo(options: CInt, stream: MutPtr): CInt =
-    wasmLibcUnixHurdMallocInfo(unixHurdNapiAddon, options, stream.rawAddress.toString())
+    wasmLibcUnixHurdMallocInfo(unixHurdNapiAddon, options.toInt(), stream.rawAddress.toString()).toCInt()
 
 public actual fun mallocUsableSize(ptr: MutPtr): SizeT =
-    wasmLibcUnixHurdMallocUsableSize(unixHurdNapiAddon, ptr.rawAddress.toString()).toULong()
+    wasmLibcUnixHurdMallocUsableSize(unixHurdNapiAddon, ptr.rawAddress.toString()).toULong().toUsize()
 
 public actual fun mallocTrim(pad: SizeT): CInt =
-    wasmLibcUnixHurdMallocTrim(unixHurdNapiAddon, pad.toLong().toString())
+    wasmLibcUnixHurdMallocTrim(unixHurdNapiAddon, pad.toLong().toString()).toCInt()
 
 public actual fun iconvOpen(tocode: ConstPtr, fromcode: ConstPtr): IconvT =
     MutPtr(wasmLibcUnixHurdIconvOpen(unixHurdNapiAddon, tocode.rawAddress.toString(), fromcode.rawAddress.toString()).toLong())
 
 public actual fun iconv(cd: IconvT, inbuf: MutPtr, inbytesleft: MutPtr, outbuf: MutPtr, outbytesleft: MutPtr): SizeT =
-    wasmLibcUnixHurdIconv(unixHurdNapiAddon, cd.rawAddress.toString(), inbuf.rawAddress.toString(), inbytesleft.rawAddress.toString(), outbuf.rawAddress.toString(), outbytesleft.rawAddress.toString()).toULong()
+    wasmLibcUnixHurdIconv(unixHurdNapiAddon, cd.rawAddress.toString(), inbuf.rawAddress.toString(), inbytesleft.rawAddress.toString(), outbuf.rawAddress.toString(), outbytesleft.rawAddress.toString()).toULong().toUsize()
 
 public actual fun iconvClose(cd: IconvT): CInt =
-    wasmLibcUnixHurdIconvClose(unixHurdNapiAddon, cd.rawAddress.toString())
+    wasmLibcUnixHurdIconvClose(unixHurdNapiAddon, cd.rawAddress.toString()).toCInt()
 
 public actual fun getoptLong(argc: CInt, argv: ConstPtr, optstring: ConstPtr, longopts: ConstPtr, longindex: MutPtr): CInt =
-    wasmLibcUnixHurdGetoptLong(unixHurdNapiAddon, argc, argv.rawAddress.toString(), optstring.rawAddress.toString(), longopts.rawAddress.toString(), longindex.rawAddress.toString())
+    wasmLibcUnixHurdGetoptLong(unixHurdNapiAddon, argc.toInt(), argv.rawAddress.toString(), optstring.rawAddress.toString(), longopts.rawAddress.toString(), longindex.rawAddress.toString()).toCInt()
 
 public actual fun backtrace(buf: MutPtr, sz: CInt): CInt =
-    wasmLibcUnixHurdBacktrace(unixHurdNapiAddon, buf.rawAddress.toString(), sz)
+    wasmLibcUnixHurdBacktrace(unixHurdNapiAddon, buf.rawAddress.toString(), sz.toInt()).toCInt()
 
 public actual fun reboot(howTo: CInt): CInt =
-    wasmLibcUnixHurdReboot(unixHurdNapiAddon, howTo)
+    wasmLibcUnixHurdReboot(unixHurdNapiAddon, howTo.toInt()).toCInt()
 
 public actual fun getloadavg(loadavg: MutPtr, nelem: CInt): CInt =
-    wasmLibcUnixHurdGetloadavg(unixHurdNapiAddon, loadavg.rawAddress.toString(), nelem)
+    wasmLibcUnixHurdGetloadavg(unixHurdNapiAddon, loadavg.rawAddress.toString(), nelem.toInt()).toCInt()
 
 public actual fun regexec(preg: ConstPtr, input: ConstPtr, nmatch: SizeT, pmatch: MutPtr, eflags: CInt): CInt =
-    wasmLibcUnixHurdRegexec(unixHurdNapiAddon, preg.rawAddress.toString(), input.rawAddress.toString(), nmatch.toLong().toString(), pmatch.rawAddress.toString(), eflags)
+    wasmLibcUnixHurdRegexec(unixHurdNapiAddon, preg.rawAddress.toString(), input.rawAddress.toString(), nmatch.toLong().toString(), pmatch.rawAddress.toString(), eflags.toInt()).toCInt()
 
 public actual fun regerror(errcode: CInt, preg: ConstPtr, errbuf: MutPtr, errbufSize: SizeT): SizeT =
-    wasmLibcUnixHurdRegerror(unixHurdNapiAddon, errcode, preg.rawAddress.toString(), errbuf.rawAddress.toString(), errbufSize.toLong().toString()).toULong()
+    wasmLibcUnixHurdRegerror(unixHurdNapiAddon, errcode.toInt(), preg.rawAddress.toString(), errbuf.rawAddress.toString(), errbufSize.toLong().toString()).toULong().toUsize()
 
 public actual fun regfree(preg: MutPtr) {
     wasmLibcUnixHurdRegfree(unixHurdNapiAddon, preg.rawAddress.toString())
 }
 
 public actual fun glob(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
-    wasmLibcUnixHurdGlob(unixHurdNapiAddon, pattern.rawAddress.toString(), flags, (errfunc?.rawAddress ?: 0L).toString(), pglob.rawAddress.toString())
+    wasmLibcUnixHurdGlob(unixHurdNapiAddon, pattern.rawAddress.toString(), flags.toInt(), (errfunc?.rawAddress ?: 0L).toString(), pglob.rawAddress.toString()).toCInt()
 
 public actual fun globfree(pglob: MutPtr) {
     wasmLibcUnixHurdGlobfree(unixHurdNapiAddon, pglob.rawAddress.toString())
 }
 
 public actual fun glob64(pattern: ConstPtr, flags: CInt, errfunc: CFnPtr?, pglob: MutPtr): CInt =
-    wasmLibcUnixHurdGlob64(unixHurdNapiAddon, pattern.rawAddress.toString(), flags, (errfunc?.rawAddress ?: 0L).toString(), pglob.rawAddress.toString())
+    wasmLibcUnixHurdGlob64(unixHurdNapiAddon, pattern.rawAddress.toString(), flags.toInt(), (errfunc?.rawAddress ?: 0L).toString(), pglob.rawAddress.toString()).toCInt()
 
 public actual fun globfree64(pglob: MutPtr) {
     wasmLibcUnixHurdGlobfree64(unixHurdNapiAddon, pglob.rawAddress.toString())
 }
 
 public actual fun getxattr(path: ConstPtr, name: ConstPtr, value: MutPtr, size: SizeT): SsizeT =
-    wasmLibcUnixHurdGetxattr(unixHurdNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString()).toLong()
+    wasmLibcUnixHurdGetxattr(unixHurdNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString()).toLong().toCLong()
 
 public actual fun lgetxattr(path: ConstPtr, name: ConstPtr, value: MutPtr, size: SizeT): SsizeT =
-    wasmLibcUnixHurdLgetxattr(unixHurdNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString()).toLong()
+    wasmLibcUnixHurdLgetxattr(unixHurdNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString()).toLong().toCLong()
 
 public actual fun fgetxattr(filedes: CInt, name: ConstPtr, value: MutPtr, size: SizeT): SsizeT =
-    wasmLibcUnixHurdFgetxattr(unixHurdNapiAddon, filedes, name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString()).toLong()
+    wasmLibcUnixHurdFgetxattr(unixHurdNapiAddon, filedes.toInt(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString()).toLong().toCLong()
 
 public actual fun setxattr(path: ConstPtr, name: ConstPtr, value: ConstPtr, size: SizeT, flags: CInt): CInt =
-    wasmLibcUnixHurdSetxattr(unixHurdNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString(), flags)
+    wasmLibcUnixHurdSetxattr(unixHurdNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString(), flags.toInt()).toCInt()
 
 public actual fun lsetxattr(path: ConstPtr, name: ConstPtr, value: ConstPtr, size: SizeT, flags: CInt): CInt =
-    wasmLibcUnixHurdLsetxattr(unixHurdNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString(), flags)
+    wasmLibcUnixHurdLsetxattr(unixHurdNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString(), flags.toInt()).toCInt()
 
 public actual fun fsetxattr(filedes: CInt, name: ConstPtr, value: ConstPtr, size: SizeT, flags: CInt): CInt =
-    wasmLibcUnixHurdFsetxattr(unixHurdNapiAddon, filedes, name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString(), flags)
+    wasmLibcUnixHurdFsetxattr(unixHurdNapiAddon, filedes.toInt(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString(), flags.toInt()).toCInt()
 
 public actual fun listxattr(path: ConstPtr, list: MutPtr, size: SizeT): SsizeT =
-    wasmLibcUnixHurdListxattr(unixHurdNapiAddon, path.rawAddress.toString(), list.rawAddress.toString(), size.toLong().toString()).toLong()
+    wasmLibcUnixHurdListxattr(unixHurdNapiAddon, path.rawAddress.toString(), list.rawAddress.toString(), size.toLong().toString()).toLong().toCLong()
 
 public actual fun llistxattr(path: ConstPtr, list: MutPtr, size: SizeT): SsizeT =
-    wasmLibcUnixHurdLlistxattr(unixHurdNapiAddon, path.rawAddress.toString(), list.rawAddress.toString(), size.toLong().toString()).toLong()
+    wasmLibcUnixHurdLlistxattr(unixHurdNapiAddon, path.rawAddress.toString(), list.rawAddress.toString(), size.toLong().toString()).toLong().toCLong()
 
 public actual fun flistxattr(filedes: CInt, list: MutPtr, size: SizeT): SsizeT =
-    wasmLibcUnixHurdFlistxattr(unixHurdNapiAddon, filedes, list.rawAddress.toString(), size.toLong().toString()).toLong()
+    wasmLibcUnixHurdFlistxattr(unixHurdNapiAddon, filedes.toInt(), list.rawAddress.toString(), size.toLong().toString()).toLong().toCLong()
 
 public actual fun removexattr(path: ConstPtr, name: ConstPtr): CInt =
-    wasmLibcUnixHurdRemovexattr(unixHurdNapiAddon, path.rawAddress.toString(), name.rawAddress.toString())
+    wasmLibcUnixHurdRemovexattr(unixHurdNapiAddon, path.rawAddress.toString(), name.rawAddress.toString()).toCInt()
 
 public actual fun lremovexattr(path: ConstPtr, name: ConstPtr): CInt =
-    wasmLibcUnixHurdLremovexattr(unixHurdNapiAddon, path.rawAddress.toString(), name.rawAddress.toString())
+    wasmLibcUnixHurdLremovexattr(unixHurdNapiAddon, path.rawAddress.toString(), name.rawAddress.toString()).toCInt()
 
 public actual fun fremovexattr(filedes: CInt, name: ConstPtr): CInt =
-    wasmLibcUnixHurdFremovexattr(unixHurdNapiAddon, filedes, name.rawAddress.toString())
+    wasmLibcUnixHurdFremovexattr(unixHurdNapiAddon, filedes.toInt(), name.rawAddress.toString()).toCInt()
 
 public actual fun dirname(path: MutPtr): MutPtr =
     MutPtr(wasmLibcUnixHurdDirname(unixHurdNapiAddon, path.rawAddress.toString()).toLong())
@@ -2128,13 +2133,13 @@ public actual fun gnuBasename(path: ConstPtr): MutPtr =
     MutPtr(wasmLibcUnixHurdGnuBasename(unixHurdNapiAddon, path.rawAddress.toString()).toLong())
 
 public actual fun dlmopen(lmid: LmidT, filename: ConstPtr, flag: CInt): MutPtr =
-    MutPtr(wasmLibcUnixHurdDlmopen(unixHurdNapiAddon, lmid.toString(), filename.rawAddress.toString(), flag).toLong())
+    MutPtr(wasmLibcUnixHurdDlmopen(unixHurdNapiAddon, lmid.toLong().toString(), filename.rawAddress.toString(), flag.toInt()).toLong())
 
 public actual fun dlinfo(handle: MutPtr, request: CInt, info: MutPtr): CInt =
-    wasmLibcUnixHurdDlinfo(unixHurdNapiAddon, handle.rawAddress.toString(), request, info.rawAddress.toString())
+    wasmLibcUnixHurdDlinfo(unixHurdNapiAddon, handle.rawAddress.toString(), request.toInt(), info.rawAddress.toString()).toCInt()
 
 public actual fun dladdr1(addr: ConstPtr, info: MutPtr, extraInfo: MutPtr, flags: CInt): CInt =
-    wasmLibcUnixHurdDladdr1(unixHurdNapiAddon, addr.rawAddress.toString(), info.rawAddress.toString(), extraInfo.rawAddress.toString(), flags)
+    wasmLibcUnixHurdDladdr1(unixHurdNapiAddon, addr.rawAddress.toString(), info.rawAddress.toString(), extraInfo.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun duplocale(base: LocaleT): LocaleT =
     MutPtr(wasmLibcUnixHurdDuplocale(unixHurdNapiAddon, base.rawAddress.toString()).toLong())
@@ -2144,19 +2149,19 @@ public actual fun freelocale(loc: LocaleT) {
 }
 
 public actual fun newlocale(mask: CInt, locale: ConstPtr, base: LocaleT): LocaleT =
-    MutPtr(wasmLibcUnixHurdNewlocale(unixHurdNapiAddon, mask, locale.rawAddress.toString(), base.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcUnixHurdNewlocale(unixHurdNapiAddon, mask.toInt(), locale.rawAddress.toString(), base.rawAddress.toString()).toLong())
 
 public actual fun uselocale(loc: LocaleT): LocaleT =
     MutPtr(wasmLibcUnixHurdUselocale(unixHurdNapiAddon, loc.rawAddress.toString()).toLong())
 
 public actual fun nlLanginfo(item: NlItem): MutPtr =
-    MutPtr(wasmLibcUnixHurdNlLanginfo(unixHurdNapiAddon, item).toLong())
+    MutPtr(wasmLibcUnixHurdNlLanginfo(unixHurdNapiAddon, item.toInt()).toLong())
 
 public actual fun nlLanginfoL(item: NlItem, locale: LocaleT): MutPtr =
-    MutPtr(wasmLibcUnixHurdNlLanginfoL(unixHurdNapiAddon, item, locale.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcUnixHurdNlLanginfoL(unixHurdNapiAddon, item.toInt(), locale.rawAddress.toString()).toLong())
 
 public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
-    wasmLibcUnixHurdDlIteratePhdr(unixHurdNapiAddon, (callback?.rawAddress ?: 0L).toString(), data.rawAddress.toString())
+    wasmLibcUnixHurdDlIteratePhdr(unixHurdNapiAddon, (callback?.rawAddress ?: 0L).toString(), data.rawAddress.toString()).toCInt()
 
 public actual fun gnuGetLibcRelease(): ConstPtr =
     ConstPtr(wasmLibcUnixHurdGnuGetLibcRelease(unixHurdNapiAddon).toLong())

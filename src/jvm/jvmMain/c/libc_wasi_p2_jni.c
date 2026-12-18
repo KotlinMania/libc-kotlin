@@ -322,7 +322,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_wasi_p2_WasiP2JniBridge_l
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_wasi_p2_WasiP2JniBridge_libcWasiP2Sendto(JNIEnv* km_env, jclass km_clazz, jint arg0Socket, jlong buffer, jlong length, jint flags, jlong addr, jint addrlen) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int32_t, void*, uint32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, int32_t, void*, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -342,7 +342,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_wasi_p2_WasiP2JniBridge_
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "sendto");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)arg0Socket, (void*)(uintptr_t)buffer, (uint64_t)length, (int32_t)flags, (void*)(uintptr_t)addr, (uint32_t)addrlen);
     } else {
@@ -355,7 +355,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_wasi_p2_WasiP2JniBridge_
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_wasi_p2_WasiP2JniBridge_libcWasiP2Recvfrom(JNIEnv* km_env, jclass km_clazz, jint arg0Socket, jlong buffer, jlong length, jint flags, jlong addr, jlong addrlen) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int32_t, void*, void*);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, int32_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -375,7 +375,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_wasi_p2_WasiP2JniBridge_
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "recvfrom");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)arg0Socket, (void*)(uintptr_t)buffer, (uint64_t)length, (int32_t)flags, (void*)(uintptr_t)addr, (void*)(uintptr_t)addrlen);
     } else {

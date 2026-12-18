@@ -16,10 +16,13 @@ import io.github.kotlinmania.libc.unix.bsd.OffT
 import io.github.kotlinmania.libc.unix.bsd.PthreadT
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.IdtypeT
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.openbsd.DevT
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
 
-@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
+@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} try { var nested = req('@kotlinmania/libc-native-bindings/node-libc/index.js'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = nested; return nested; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
 private external fun loadUnixBsdNetbsdlikeNapiAddon(): JsAny?
 
 private val unixBsdNetbsdlikeNapiAddon: JsAny? = loadUnixBsdNetbsdlikeNapiAddon()
@@ -269,223 +272,223 @@ public actual fun setgrent() {
 }
 
 public actual fun semDestroy(sem: MutPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikeSemDestroy(unixBsdNetbsdlikeNapiAddon, sem.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikeSemDestroy(unixBsdNetbsdlikeNapiAddon, sem.rawAddress.toString()).toCInt()
 
 public actual fun semInit(sem: MutPtr, pshared: CInt, value: CUint): CInt =
-    wasmLibcUnixBsdNetbsdlikeSemInit(unixBsdNetbsdlikeNapiAddon, sem.rawAddress.toString(), pshared, value.toInt())
+    wasmLibcUnixBsdNetbsdlikeSemInit(unixBsdNetbsdlikeNapiAddon, sem.rawAddress.toString(), pshared.toInt(), value.toInt()).toCInt()
 
 public actual fun daemon(nochdir: CInt, noclose: CInt): CInt =
-    wasmLibcUnixBsdNetbsdlikeDaemon(unixBsdNetbsdlikeNapiAddon, nochdir, noclose)
+    wasmLibcUnixBsdNetbsdlikeDaemon(unixBsdNetbsdlikeNapiAddon, nochdir.toInt(), noclose.toInt()).toCInt()
 
 public actual fun accept4(s: CInt, addr: MutPtr, addrlen: MutPtr, flags: CInt): CInt =
-    wasmLibcUnixBsdNetbsdlikeAccept4(unixBsdNetbsdlikeNapiAddon, s, addr.rawAddress.toString(), addrlen.rawAddress.toString(), flags)
+    wasmLibcUnixBsdNetbsdlikeAccept4(unixBsdNetbsdlikeNapiAddon, s.toInt(), addr.rawAddress.toString(), addrlen.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun mincore(addr: MutPtr, len: SizeT, vec: MutPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikeMincore(unixBsdNetbsdlikeNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), vec.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikeMincore(unixBsdNetbsdlikeNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), vec.rawAddress.toString()).toCInt()
 
 public actual fun clockGetres(clkId: ClockidT, tp: MutPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikeClockGetres(unixBsdNetbsdlikeNapiAddon, clkId, tp.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikeClockGetres(unixBsdNetbsdlikeNapiAddon, clkId.toInt(), tp.rawAddress.toString()).toCInt()
 
 public actual fun clockGettime(clkId: ClockidT, tp: MutPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikeClockGettime(unixBsdNetbsdlikeNapiAddon, clkId, tp.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikeClockGettime(unixBsdNetbsdlikeNapiAddon, clkId.toInt(), tp.rawAddress.toString()).toCInt()
 
 public actual fun clockSettime(clkId: ClockidT, tp: ConstPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikeClockSettime(unixBsdNetbsdlikeNapiAddon, clkId, tp.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikeClockSettime(unixBsdNetbsdlikeNapiAddon, clkId.toInt(), tp.rawAddress.toString()).toCInt()
 
 public actual fun errno(): MutPtr =
     MutPtr(wasmLibcUnixBsdNetbsdlikeErrno(unixBsdNetbsdlikeNapiAddon).toLong())
 
 public actual fun shmOpen(name: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    wasmLibcUnixBsdNetbsdlikeShmOpen(unixBsdNetbsdlikeNapiAddon, name.rawAddress.toString(), oflag, mode.toInt())
+    wasmLibcUnixBsdNetbsdlikeShmOpen(unixBsdNetbsdlikeNapiAddon, name.rawAddress.toString(), oflag.toInt(), mode.toInt()).toCInt()
 
 public actual fun memrchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(wasmLibcUnixBsdNetbsdlikeMemrchr(unixBsdNetbsdlikeNapiAddon, cx.rawAddress.toString(), c, n.toLong().toString()).toLong())
+    MutPtr(wasmLibcUnixBsdNetbsdlikeMemrchr(unixBsdNetbsdlikeNapiAddon, cx.rawAddress.toString(), c.toInt(), n.toLong().toString()).toLong())
 
 public actual fun mkostemp(template: MutPtr, flags: CInt): CInt =
-    wasmLibcUnixBsdNetbsdlikeMkostemp(unixBsdNetbsdlikeNapiAddon, template.rawAddress.toString(), flags)
+    wasmLibcUnixBsdNetbsdlikeMkostemp(unixBsdNetbsdlikeNapiAddon, template.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun mkostemps(template: MutPtr, suffixlen: CInt, flags: CInt): CInt =
-    wasmLibcUnixBsdNetbsdlikeMkostemps(unixBsdNetbsdlikeNapiAddon, template.rawAddress.toString(), suffixlen, flags)
+    wasmLibcUnixBsdNetbsdlikeMkostemps(unixBsdNetbsdlikeNapiAddon, template.rawAddress.toString(), suffixlen.toInt(), flags.toInt()).toCInt()
 
 public actual fun pwritev(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    wasmLibcUnixBsdNetbsdlikePwritev(unixBsdNetbsdlikeNapiAddon, fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong()
+    wasmLibcUnixBsdNetbsdlikePwritev(unixBsdNetbsdlikeNapiAddon, fd.toInt(), iov.rawAddress.toString(), iovcnt.toInt(), offset.toString()).toLong().toIsize()
 
 public actual fun preadv(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    wasmLibcUnixBsdNetbsdlikePreadv(unixBsdNetbsdlikeNapiAddon, fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong()
+    wasmLibcUnixBsdNetbsdlikePreadv(unixBsdNetbsdlikeNapiAddon, fd.toInt(), iov.rawAddress.toString(), iovcnt.toInt(), offset.toString()).toLong().toIsize()
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikeFutimens(unixBsdNetbsdlikeNapiAddon, fd, times.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikeFutimens(unixBsdNetbsdlikeNapiAddon, fd.toInt(), times.rawAddress.toString()).toCInt()
 
 public actual fun utimensat(dirfd: CInt, path: ConstPtr, times: ConstPtr, flag: CInt): CInt =
-    wasmLibcUnixBsdNetbsdlikeUtimensat(unixBsdNetbsdlikeNapiAddon, dirfd, path.rawAddress.toString(), times.rawAddress.toString(), flag)
+    wasmLibcUnixBsdNetbsdlikeUtimensat(unixBsdNetbsdlikeNapiAddon, dirfd.toInt(), path.rawAddress.toString(), times.rawAddress.toString(), flag.toInt()).toCInt()
 
 public actual fun fdatasync(fd: CInt): CInt =
-    wasmLibcUnixBsdNetbsdlikeFdatasync(unixBsdNetbsdlikeNapiAddon, fd)
+    wasmLibcUnixBsdNetbsdlikeFdatasync(unixBsdNetbsdlikeNapiAddon, fd.toInt()).toCInt()
 
 public actual fun loginTty(fd: CInt): CInt =
-    wasmLibcUnixBsdNetbsdlikeLoginTty(unixBsdNetbsdlikeNapiAddon, fd)
+    wasmLibcUnixBsdNetbsdlikeLoginTty(unixBsdNetbsdlikeNapiAddon, fd.toInt()).toCInt()
 
 public actual fun getpriority(which: CInt, who: IdT): CInt =
-    wasmLibcUnixBsdNetbsdlikeGetpriority(unixBsdNetbsdlikeNapiAddon, which, who.toInt())
+    wasmLibcUnixBsdNetbsdlikeGetpriority(unixBsdNetbsdlikeNapiAddon, which.toInt(), who.toInt()).toCInt()
 
 public actual fun setpriority(which: CInt, who: IdT, prio: CInt): CInt =
-    wasmLibcUnixBsdNetbsdlikeSetpriority(unixBsdNetbsdlikeNapiAddon, which, who.toInt(), prio)
+    wasmLibcUnixBsdNetbsdlikeSetpriority(unixBsdNetbsdlikeNapiAddon, which.toInt(), who.toInt(), prio.toInt()).toCInt()
 
 public actual fun mknodat(dirfd: CInt, pathname: ConstPtr, mode: ModeT, dev: DevT): CInt =
-    wasmLibcUnixBsdNetbsdlikeMknodat(unixBsdNetbsdlikeNapiAddon, dirfd, pathname.rawAddress.toString(), mode.toInt(), dev)
+    wasmLibcUnixBsdNetbsdlikeMknodat(unixBsdNetbsdlikeNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), mode.toInt(), dev).toCInt()
 
 public actual fun mkfifoat(dirfd: CInt, pathname: ConstPtr, mode: ModeT): CInt =
-    wasmLibcUnixBsdNetbsdlikeMkfifoat(unixBsdNetbsdlikeNapiAddon, dirfd, pathname.rawAddress.toString(), mode.toInt())
+    wasmLibcUnixBsdNetbsdlikeMkfifoat(unixBsdNetbsdlikeNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), mode.toInt()).toCInt()
 
 public actual fun semTimedwait(sem: MutPtr, abstime: ConstPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikeSemTimedwait(unixBsdNetbsdlikeNapiAddon, sem.rawAddress.toString(), abstime.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikeSemTimedwait(unixBsdNetbsdlikeNapiAddon, sem.rawAddress.toString(), abstime.rawAddress.toString()).toCInt()
 
 public actual fun semGetvalue(sem: MutPtr, sval: MutPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikeSemGetvalue(unixBsdNetbsdlikeNapiAddon, sem.rawAddress.toString(), sval.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikeSemGetvalue(unixBsdNetbsdlikeNapiAddon, sem.rawAddress.toString(), sval.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    wasmLibcUnixBsdNetbsdlikePthreadCondattrSetclock(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString(), clockId)
+    wasmLibcUnixBsdNetbsdlikePthreadCondattrSetclock(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString(), clockId.toInt()).toCInt()
 
 public actual fun sethostname(name: ConstPtr, len: SizeT): CInt =
-    wasmLibcUnixBsdNetbsdlikeSethostname(unixBsdNetbsdlikeNapiAddon, name.rawAddress.toString(), len.toLong().toString())
+    wasmLibcUnixBsdNetbsdlikeSethostname(unixBsdNetbsdlikeNapiAddon, name.rawAddress.toString(), len.toLong().toString()).toCInt()
 
 public actual fun pthreadMutexTimedlock(lock: MutPtr, abstime: ConstPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikePthreadMutexTimedlock(unixBsdNetbsdlikeNapiAddon, lock.rawAddress.toString(), abstime.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikePthreadMutexTimedlock(unixBsdNetbsdlikeNapiAddon, lock.rawAddress.toString(), abstime.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSpinInit(lock: MutPtr, pshared: CInt): CInt =
-    wasmLibcUnixBsdNetbsdlikePthreadSpinInit(unixBsdNetbsdlikeNapiAddon, lock.rawAddress.toString(), pshared)
+    wasmLibcUnixBsdNetbsdlikePthreadSpinInit(unixBsdNetbsdlikeNapiAddon, lock.rawAddress.toString(), pshared.toInt()).toCInt()
 
 public actual fun pthreadSpinDestroy(lock: MutPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikePthreadSpinDestroy(unixBsdNetbsdlikeNapiAddon, lock.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikePthreadSpinDestroy(unixBsdNetbsdlikeNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSpinLock(lock: MutPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikePthreadSpinLock(unixBsdNetbsdlikeNapiAddon, lock.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikePthreadSpinLock(unixBsdNetbsdlikeNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSpinTrylock(lock: MutPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikePthreadSpinTrylock(unixBsdNetbsdlikeNapiAddon, lock.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikePthreadSpinTrylock(unixBsdNetbsdlikeNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSpinUnlock(lock: MutPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikePthreadSpinUnlock(unixBsdNetbsdlikeNapiAddon, lock.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikePthreadSpinUnlock(unixBsdNetbsdlikeNapiAddon, lock.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSetschedparam(native: PthreadT, policy: CInt, param: ConstPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikePthreadSetschedparam(unixBsdNetbsdlikeNapiAddon, native.toLong().toString(), policy, param.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikePthreadSetschedparam(unixBsdNetbsdlikeNapiAddon, native.toLong().toString(), policy.toInt(), param.rawAddress.toString()).toCInt()
 
 public actual fun pthreadGetschedparam(native: PthreadT, policy: MutPtr, param: MutPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikePthreadGetschedparam(unixBsdNetbsdlikeNapiAddon, native.toLong().toString(), policy.rawAddress.toString(), param.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikePthreadGetschedparam(unixBsdNetbsdlikeNapiAddon, native.toLong().toString(), policy.rawAddress.toString(), param.rawAddress.toString()).toCInt()
 
 public actual fun pipe2(fds: MutPtr, flags: CInt): CInt =
-    wasmLibcUnixBsdNetbsdlikePipe2(unixBsdNetbsdlikeNapiAddon, fds.rawAddress.toString(), flags)
+    wasmLibcUnixBsdNetbsdlikePipe2(unixBsdNetbsdlikeNapiAddon, fds.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun ppoll(fds: MutPtr, nfds: NfdsT, ts: ConstPtr, sigmask: ConstPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikePpoll(unixBsdNetbsdlikeNapiAddon, fds.rawAddress.toString(), nfds.toInt(), ts.rawAddress.toString(), sigmask.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikePpoll(unixBsdNetbsdlikeNapiAddon, fds.rawAddress.toString(), nfds.toInt(), ts.rawAddress.toString(), sigmask.rawAddress.toString()).toCInt()
 
 public actual fun getgrouplist(name: ConstPtr, basegid: GidT, groups: MutPtr, ngroups: MutPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikeGetgrouplist(unixBsdNetbsdlikeNapiAddon, name.rawAddress.toString(), basegid.toInt(), groups.rawAddress.toString(), ngroups.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikeGetgrouplist(unixBsdNetbsdlikeNapiAddon, name.rawAddress.toString(), basegid.toInt(), groups.rawAddress.toString(), ngroups.rawAddress.toString()).toCInt()
 
 public actual fun initgroups(name: ConstPtr, basegid: GidT): CInt =
-    wasmLibcUnixBsdNetbsdlikeInitgroups(unixBsdNetbsdlikeNapiAddon, name.rawAddress.toString(), basegid.toInt())
+    wasmLibcUnixBsdNetbsdlikeInitgroups(unixBsdNetbsdlikeNapiAddon, name.rawAddress.toString(), basegid.toInt()).toCInt()
 
 public actual fun getdomainname(name: MutPtr, len: SizeT): CInt =
-    wasmLibcUnixBsdNetbsdlikeGetdomainname(unixBsdNetbsdlikeNapiAddon, name.rawAddress.toString(), len.toLong().toString())
+    wasmLibcUnixBsdNetbsdlikeGetdomainname(unixBsdNetbsdlikeNapiAddon, name.rawAddress.toString(), len.toLong().toString()).toCInt()
 
 public actual fun setdomainname(name: ConstPtr, len: SizeT): CInt =
-    wasmLibcUnixBsdNetbsdlikeSetdomainname(unixBsdNetbsdlikeNapiAddon, name.rawAddress.toString(), len.toLong().toString())
+    wasmLibcUnixBsdNetbsdlikeSetdomainname(unixBsdNetbsdlikeNapiAddon, name.rawAddress.toString(), len.toLong().toString()).toCInt()
 
 public actual fun uname(buf: MutPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikeUname(unixBsdNetbsdlikeNapiAddon, buf.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikeUname(unixBsdNetbsdlikeNapiAddon, buf.rawAddress.toString()).toCInt()
 
 public actual fun shmget(key: KeyT, size: SizeT, shmflg: CInt): CInt =
-    wasmLibcUnixBsdNetbsdlikeShmget(unixBsdNetbsdlikeNapiAddon, key.toString(), size.toLong().toString(), shmflg)
+    wasmLibcUnixBsdNetbsdlikeShmget(unixBsdNetbsdlikeNapiAddon, key.toLong().toString(), size.toLong().toString(), shmflg.toInt()).toCInt()
 
 public actual fun shmat(shmid: CInt, shmaddr: ConstPtr, shmflg: CInt): MutPtr =
-    MutPtr(wasmLibcUnixBsdNetbsdlikeShmat(unixBsdNetbsdlikeNapiAddon, shmid, shmaddr.rawAddress.toString(), shmflg).toLong())
+    MutPtr(wasmLibcUnixBsdNetbsdlikeShmat(unixBsdNetbsdlikeNapiAddon, shmid.toInt(), shmaddr.rawAddress.toString(), shmflg.toInt()).toLong())
 
 public actual fun shmdt(shmaddr: ConstPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikeShmdt(unixBsdNetbsdlikeNapiAddon, shmaddr.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikeShmdt(unixBsdNetbsdlikeNapiAddon, shmaddr.rawAddress.toString()).toCInt()
 
 public actual fun shmctl(shmid: CInt, cmd: CInt, buf: MutPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikeShmctl(unixBsdNetbsdlikeNapiAddon, shmid, cmd, buf.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikeShmctl(unixBsdNetbsdlikeNapiAddon, shmid.toInt(), cmd.toInt(), buf.rawAddress.toString()).toCInt()
 
 public actual fun execvpe(file: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikeExecvpe(unixBsdNetbsdlikeNapiAddon, file.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikeExecvpe(unixBsdNetbsdlikeNapiAddon, file.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()).toCInt()
 
 public actual fun waitid(idtype: IdtypeT, id: IdT, infop: MutPtr, options: CInt): CInt =
-    wasmLibcUnixBsdNetbsdlikeWaitid(unixBsdNetbsdlikeNapiAddon, idtype, id.toInt(), infop.rawAddress.toString(), options)
+    wasmLibcUnixBsdNetbsdlikeWaitid(unixBsdNetbsdlikeNapiAddon, idtype.toInt(), id.toInt(), infop.rawAddress.toString(), options.toInt()).toCInt()
 
 public actual fun posixSpawn(pid: MutPtr, path: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikePosixSpawn(unixBsdNetbsdlikeNapiAddon, pid.rawAddress.toString(), path.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikePosixSpawn(unixBsdNetbsdlikeNapiAddon, pid.rawAddress.toString(), path.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnp(pid: MutPtr, file: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikePosixSpawnp(unixBsdNetbsdlikeNapiAddon, pid.rawAddress.toString(), file.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikePosixSpawnp(unixBsdNetbsdlikeNapiAddon, pid.rawAddress.toString(), file.rawAddress.toString(), fileActions.rawAddress.toString(), attrp.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrInit(attr: MutPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikePosixSpawnattrInit(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikePosixSpawnattrInit(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrDestroy(attr: MutPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikePosixSpawnattrDestroy(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikePosixSpawnattrDestroy(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrGetsigdefault(attr: ConstPtr, default: MutPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikePosixSpawnattrGetsigdefault(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikePosixSpawnattrGetsigdefault(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrSetsigdefault(attr: MutPtr, default: ConstPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikePosixSpawnattrSetsigdefault(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikePosixSpawnattrSetsigdefault(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrGetsigmask(attr: ConstPtr, default: MutPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikePosixSpawnattrGetsigmask(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikePosixSpawnattrGetsigmask(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrSetsigmask(attr: MutPtr, default: ConstPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikePosixSpawnattrSetsigmask(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikePosixSpawnattrSetsigmask(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString(), default.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrGetflags(attr: ConstPtr, flags: MutPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikePosixSpawnattrGetflags(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString(), flags.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikePosixSpawnattrGetflags(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString(), flags.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrSetflags(attr: MutPtr, flags: CShort): CInt =
-    wasmLibcUnixBsdNetbsdlikePosixSpawnattrSetflags(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString(), flags.toInt())
+    wasmLibcUnixBsdNetbsdlikePosixSpawnattrSetflags(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun posixSpawnattrGetpgroup(attr: ConstPtr, flags: MutPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikePosixSpawnattrGetpgroup(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString(), flags.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikePosixSpawnattrGetpgroup(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString(), flags.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrSetpgroup(attr: MutPtr, flags: PidT): CInt =
-    wasmLibcUnixBsdNetbsdlikePosixSpawnattrSetpgroup(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString(), flags)
+    wasmLibcUnixBsdNetbsdlikePosixSpawnattrSetpgroup(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString(), flags).toCInt()
 
 public actual fun posixSpawnattrGetschedpolicy(attr: ConstPtr, flags: MutPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikePosixSpawnattrGetschedpolicy(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString(), flags.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikePosixSpawnattrGetschedpolicy(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString(), flags.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrSetschedpolicy(attr: MutPtr, flags: CInt): CInt =
-    wasmLibcUnixBsdNetbsdlikePosixSpawnattrSetschedpolicy(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString(), flags)
+    wasmLibcUnixBsdNetbsdlikePosixSpawnattrSetschedpolicy(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun posixSpawnattrGetschedparam(attr: ConstPtr, param: MutPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikePosixSpawnattrGetschedparam(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString(), param.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikePosixSpawnattrGetschedparam(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString(), param.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnattrSetschedparam(attr: MutPtr, param: ConstPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikePosixSpawnattrSetschedparam(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString(), param.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikePosixSpawnattrSetschedparam(unixBsdNetbsdlikeNapiAddon, attr.rawAddress.toString(), param.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnFileActionsInit(actions: MutPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikePosixSpawnFileActionsInit(unixBsdNetbsdlikeNapiAddon, actions.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikePosixSpawnFileActionsInit(unixBsdNetbsdlikeNapiAddon, actions.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnFileActionsDestroy(actions: MutPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikePosixSpawnFileActionsDestroy(unixBsdNetbsdlikeNapiAddon, actions.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikePosixSpawnFileActionsDestroy(unixBsdNetbsdlikeNapiAddon, actions.rawAddress.toString()).toCInt()
 
 public actual fun posixSpawnFileActionsAddopen(actions: MutPtr, fd: CInt, path: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    wasmLibcUnixBsdNetbsdlikePosixSpawnFileActionsAddopen(unixBsdNetbsdlikeNapiAddon, actions.rawAddress.toString(), fd, path.rawAddress.toString(), oflag, mode.toInt())
+    wasmLibcUnixBsdNetbsdlikePosixSpawnFileActionsAddopen(unixBsdNetbsdlikeNapiAddon, actions.rawAddress.toString(), fd.toInt(), path.rawAddress.toString(), oflag.toInt(), mode.toInt()).toCInt()
 
 public actual fun posixSpawnFileActionsAddclose(actions: MutPtr, fd: CInt): CInt =
-    wasmLibcUnixBsdNetbsdlikePosixSpawnFileActionsAddclose(unixBsdNetbsdlikeNapiAddon, actions.rawAddress.toString(), fd)
+    wasmLibcUnixBsdNetbsdlikePosixSpawnFileActionsAddclose(unixBsdNetbsdlikeNapiAddon, actions.rawAddress.toString(), fd.toInt()).toCInt()
 
 public actual fun posixSpawnFileActionsAdddup2(actions: MutPtr, fd: CInt, newfd: CInt): CInt =
-    wasmLibcUnixBsdNetbsdlikePosixSpawnFileActionsAdddup2(unixBsdNetbsdlikeNapiAddon, actions.rawAddress.toString(), fd, newfd)
+    wasmLibcUnixBsdNetbsdlikePosixSpawnFileActionsAdddup2(unixBsdNetbsdlikeNapiAddon, actions.rawAddress.toString(), fd.toInt(), newfd.toInt()).toCInt()
 
 public actual fun reallocarray(ptr: MutPtr, nmemb: SizeT, size: SizeT): MutPtr =
     MutPtr(wasmLibcUnixBsdNetbsdlikeReallocarray(unixBsdNetbsdlikeNapiAddon, ptr.rawAddress.toString(), nmemb.toLong().toString(), size.toLong().toString()).toLong())
 
 public actual fun gethostid(): CLong =
-    wasmLibcUnixBsdNetbsdlikeGethostid(unixBsdNetbsdlikeNapiAddon).toLong()
+    wasmLibcUnixBsdNetbsdlikeGethostid(unixBsdNetbsdlikeNapiAddon).toLong().toCLong()
 
 public actual fun sethostid(hostid: CLong): CInt =
-    wasmLibcUnixBsdNetbsdlikeSethostid(unixBsdNetbsdlikeNapiAddon, hostid.toString())
+    wasmLibcUnixBsdNetbsdlikeSethostid(unixBsdNetbsdlikeNapiAddon, hostid.toLong().toString()).toCInt()
 
 public actual fun ftok(path: ConstPtr, id: CInt): KeyT =
-    wasmLibcUnixBsdNetbsdlikeFtok(unixBsdNetbsdlikeNapiAddon, path.rawAddress.toString(), id).toLong()
+    wasmLibcUnixBsdNetbsdlikeFtok(unixBsdNetbsdlikeNapiAddon, path.rawAddress.toString(), id.toInt()).toLong().toCLong()
 
 public actual fun dirname(path: MutPtr): MutPtr =
     MutPtr(wasmLibcUnixBsdNetbsdlikeDirname(unixBsdNetbsdlikeNapiAddon, path.rawAddress.toString()).toLong())
@@ -494,13 +497,13 @@ public actual fun basename(path: MutPtr): MutPtr =
     MutPtr(wasmLibcUnixBsdNetbsdlikeBasename(unixBsdNetbsdlikeNapiAddon, path.rawAddress.toString()).toLong())
 
 public actual fun getentropy(buf: MutPtr, buflen: SizeT): CInt =
-    wasmLibcUnixBsdNetbsdlikeGetentropy(unixBsdNetbsdlikeNapiAddon, buf.rawAddress.toString(), buflen.toLong().toString())
+    wasmLibcUnixBsdNetbsdlikeGetentropy(unixBsdNetbsdlikeNapiAddon, buf.rawAddress.toString(), buflen.toLong().toString()).toCInt()
 
 public actual fun sendmmsg(sockfd: CInt, mmsg: MutPtr, vlen: CUint, flags: CInt): CInt =
-    wasmLibcUnixBsdNetbsdlikeSendmmsg(unixBsdNetbsdlikeNapiAddon, sockfd, mmsg.rawAddress.toString(), vlen.toInt(), flags)
+    wasmLibcUnixBsdNetbsdlikeSendmmsg(unixBsdNetbsdlikeNapiAddon, sockfd.toInt(), mmsg.rawAddress.toString(), vlen.toInt(), flags.toInt()).toCInt()
 
 public actual fun recvmmsg(sockfd: CInt, mmsg: MutPtr, vlen: CUint, flags: CInt, timeout: MutPtr): CInt =
-    wasmLibcUnixBsdNetbsdlikeRecvmmsg(unixBsdNetbsdlikeNapiAddon, sockfd, mmsg.rawAddress.toString(), vlen.toInt(), flags, timeout.rawAddress.toString())
+    wasmLibcUnixBsdNetbsdlikeRecvmmsg(unixBsdNetbsdlikeNapiAddon, sockfd.toInt(), mmsg.rawAddress.toString(), vlen.toInt(), flags.toInt(), timeout.rawAddress.toString()).toCInt()
 
 public actual fun closefrom(lowfd: CInt): CInt =
-    wasmLibcUnixBsdNetbsdlikeClosefrom(unixBsdNetbsdlikeNapiAddon, lowfd)
+    wasmLibcUnixBsdNetbsdlikeClosefrom(unixBsdNetbsdlikeNapiAddon, lowfd.toInt()).toCInt()

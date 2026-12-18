@@ -812,7 +812,7 @@ int32_t libcUnixNtoPthreadAttrGetstack(void* attr, void* stackaddr, void* stacks
 }
 
 void* libcUnixNtoMemalign(uint64_t align, uint64_t size) {
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1472,7 +1472,7 @@ int32_t libcUnixNtoPthreadRwlockattrSetpshared(void* attr, int32_t val) {
 }
 
 char* libcUnixNtoPtsnameR(int32_t fd, char* buf, uint64_t buflen) {
-    typedef char* (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef char* (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1861,7 +1861,7 @@ int32_t libcUnixNtoBind(int32_t arg0Socket, void* address, uint32_t addressLen) 
 }
 
 int64_t libcUnixNtoWritev(int32_t fd, void* iov, int32_t iovcnt) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1916,7 +1916,7 @@ int64_t libcUnixNtoWritev(int32_t fd, void* iov, int32_t iovcnt) {
 }
 
 int64_t libcUnixNtoReadv(int32_t fd, void* iov, int32_t iovcnt) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1971,7 +1971,7 @@ int64_t libcUnixNtoReadv(int32_t fd, void* iov, int32_t iovcnt) {
 }
 
 int64_t libcUnixNtoSendmsg(int32_t fd, void* msg, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2026,7 +2026,7 @@ int64_t libcUnixNtoSendmsg(int32_t fd, void* msg, int32_t flags) {
 }
 
 int64_t libcUnixNtoRecvmsg(int32_t fd, void* msg, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2356,7 +2356,7 @@ int32_t libcUnixNtoGetpeereid(int32_t arg0Socket, void* euid, void* egid) {
 }
 
 int32_t libcUnixNtoStrerrorR(int32_t errnum, char* buf, uint64_t buflen) {
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2415,7 +2415,7 @@ int32_t libcUnixNtoAbs(int32_t i) {
 }
 
 int64_t libcUnixNtoLabs(int64_t i) {
-    typedef int64_t (*km_fn_t)(int64_t);
+    typedef long (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3590,7 +3590,7 @@ void libcUnixNtoGlobfree(void* pglob) {
 }
 
 int32_t libcUnixNtoPosixMadvise(void* addr, uint64_t len, int32_t advice) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3700,7 +3700,7 @@ int32_t libcUnixNtoShmUnlink(const char* name) {
 }
 
 void libcUnixNtoSeekdir(void* dirp, int64_t loc) {
-    typedef void (*km_fn_t)(void*, int64_t);
+    typedef void (*km_fn_t)(void*, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3755,7 +3755,7 @@ void libcUnixNtoSeekdir(void* dirp, int64_t loc) {
 }
 
 int64_t libcUnixNtoTelldir(void* dirp) {
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3881,7 +3881,7 @@ int32_t libcUnixNtoMkstemps(char* arg0Template, int32_t suffixlen) {
 }
 
 int32_t libcUnixNtoGetdomainname(char* name, uint64_t len) {
-    typedef int32_t (*km_fn_t)(char*, uint64_t);
+    typedef int32_t (*km_fn_t)(char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3936,7 +3936,7 @@ int32_t libcUnixNtoGetdomainname(char* name, uint64_t len) {
 }
 
 int32_t libcUnixNtoSetdomainname(const char* name, uint64_t len) {
-    typedef int32_t (*km_fn_t)(const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5531,7 +5531,7 @@ int32_t libcUnixNtoPthreadAttrGetguardsize(void* attr, void* guardsize) {
 }
 
 int32_t libcUnixNtoPthreadAttrSetguardsize(void* attr, uint64_t guardsize) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5586,7 +5586,7 @@ int32_t libcUnixNtoPthreadAttrSetguardsize(void* attr, uint64_t guardsize) {
 }
 
 int32_t libcUnixNtoSethostname(const char* name, uint64_t len) {
-    typedef int32_t (*km_fn_t)(const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5916,7 +5916,7 @@ int32_t libcUnixNtoSigsuspend(void* mask) {
 }
 
 int32_t libcUnixNtoGetgrgidR(uint32_t gid, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6081,7 +6081,7 @@ int32_t libcUnixNtoGetdtablesize(void) {
 }
 
 int32_t libcUnixNtoGetgrnamR(const char* name, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6582,7 +6582,7 @@ int32_t libcUnixNtoDaemon(int32_t nochdir, int32_t noclose) {
 }
 
 int32_t libcUnixNtoGetpwnamR(const char* name, void* pwd, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6637,7 +6637,7 @@ int32_t libcUnixNtoGetpwnamR(const char* name, void* pwd, char* buf, uint64_t bu
 }
 
 int32_t libcUnixNtoGetpwuidR(uint32_t uid, void* pwd, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9283,7 +9283,7 @@ int32_t libcUnixNtoPthreadSetnameNp(int32_t thread, const char* name) {
 }
 
 int32_t libcUnixNtoSysctl(void* arg0, uint32_t arg1, void* arg2, void* arg3, void* arg4, uint64_t arg5) {
-    typedef int32_t (*km_fn_t)(void*, uint32_t, void*, void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, uint32_t, void*, void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9558,7 +9558,7 @@ int32_t libcUnixNtoDlIteratePhdr(void* callback, void* data) {
 }
 
 int32_t libcUnixNtoMemsetS(void* s, uint64_t smax, int32_t c, uint64_t n) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9668,7 +9668,7 @@ int32_t libcUnixNtoRegcomp(void* preg, const char* pattern, int32_t cflags) {
 }
 
 int32_t libcUnixNtoRegexec(void* preg, const char* str, uint64_t nmatch, void* pmatch, int32_t eflags) {
-    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t, void*, int32_t);
+    typedef int32_t (*km_fn_t)(void*, const char*, size_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9723,7 +9723,7 @@ int32_t libcUnixNtoRegexec(void* preg, const char* str, uint64_t nmatch, void* p
 }
 
 uint64_t libcUnixNtoRegerror(int32_t errcode, void* preg, char* errbuf, uint64_t errbufSize) {
-    typedef uint64_t (*km_fn_t)(int32_t, void*, char*, uint64_t);
+    typedef size_t (*km_fn_t)(int32_t, void*, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -10169,7 +10169,7 @@ int32_t libcUnixNtoAioRead(void* aiocbp) {
 }
 
 int64_t libcUnixNtoAioReturn(void* aiocpb) {
-    typedef int64_t (*km_fn_t)(void*);
+    typedef ptrdiff_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -10560,7 +10560,7 @@ int32_t libcUnixNtoMqOpen(const char* name, int32_t oflag, int32_t km_vac, int64
 }
 
 int64_t libcUnixNtoMqReceive(int32_t mqdes, char* msgPtr, uint64_t msgLen, void* msgPrio) {
-    typedef int64_t (*km_fn_t)(int32_t, char*, uint64_t, void*);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -10615,7 +10615,7 @@ int64_t libcUnixNtoMqReceive(int32_t mqdes, char* msgPtr, uint64_t msgLen, void*
 }
 
 int32_t libcUnixNtoMqSend(int32_t mqdes, const char* msgPtr, uint64_t msgLen, uint32_t msgPrio) {
-    typedef int32_t (*km_fn_t)(int32_t, const char*, uint64_t, uint32_t);
+    typedef int32_t (*km_fn_t)(int32_t, const char*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -10725,7 +10725,7 @@ int32_t libcUnixNtoMqSetattr(int32_t mqdes, void* mqstat, void* omqstat) {
 }
 
 int64_t libcUnixNtoMqTimedreceive(int32_t mqdes, char* msgPtr, uint64_t msgLen, void* msgPrio, void* absTimeout) {
-    typedef int64_t (*km_fn_t)(int32_t, char*, uint64_t, void*, void*);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, char*, size_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -10780,7 +10780,7 @@ int64_t libcUnixNtoMqTimedreceive(int32_t mqdes, char* msgPtr, uint64_t msgLen, 
 }
 
 int32_t libcUnixNtoMqTimedsend(int32_t mqdes, const char* msgPtr, uint64_t msgLen, uint32_t msgPrio, void* absTimeout) {
-    typedef int32_t (*km_fn_t)(int32_t, const char*, uint64_t, uint32_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, const char*, size_t, uint32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

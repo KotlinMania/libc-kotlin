@@ -5,6 +5,8 @@ import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.cfsetispeed
 import io.github.kotlinmania.libc.unix.cfsetospeed
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUchar
 import io.github.kotlinmania.rustlang.core.mem.NativeHandleTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
@@ -57,13 +59,13 @@ public fun cfmakeraw(termios: MutPtr) {
     (termios).let { targetPtr ->
         val targetLayout = NativeHandleTypeLayout<Termios>()
         val currentValue = targetLayout.readNative(targetPtr.rawAddress)
-        currentValue.cCc[VMIN] = 1u.toUByte()
+        currentValue.cCc[VMIN.toIndex()] = 1u.toCUchar()
         targetLayout.writeNative(targetPtr.rawAddress, currentValue)
     }
     (termios).let { targetPtr ->
         val targetLayout = NativeHandleTypeLayout<Termios>()
         val currentValue = targetLayout.readNative(targetPtr.rawAddress)
-        currentValue.cCc[VTIME] = 0u.toUByte()
+        currentValue.cCc[VTIME.toIndex()] = 0u.toCUchar()
         targetLayout.writeNative(targetPtr.rawAddress, currentValue)
     }
 }
@@ -71,37 +73,37 @@ public fun cfmakeraw(termios: MutPtr) {
 public fun cfsetspeed(termios: MutPtr, speed: SpeedT): CInt {
     // Neither of these functions on illumos or Solaris actually ever
     // return an error
-    cfsetispeed(termios, speed.toULong())
-    cfsetospeed(termios, speed.toULong())
-    return 0
+    cfsetispeed(termios, speed.toCUlong())
+    cfsetospeed(termios, speed.toCUlong())
+    return 0.toCInt()
 }
 
 public fun getpwentR(pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt {
     val result1 = result
-    val oldErrno = (PrimitiveLayouts.I32).readNative((errno()).rawAddress)
-    (PrimitiveLayouts.I32).writeNative((errno()).rawAddress, 0)
-    (PrimitiveLayouts.mutPtrLayout(64L)).writeNative((result1).rawAddress, nativeGetpwentR(pwd, buf, minOf(buflen, Int.MAX_VALUE.toULong()).toInt()))
+    val oldErrno = (PrimitiveLayouts.C_INT).readNative((errno()).rawAddress)
+    (PrimitiveLayouts.C_INT).writeNative((errno()).rawAddress, 0.toCInt())
+    (PrimitiveLayouts.MUT_PTR).writeNative((result1).rawAddress, nativeGetpwentR(pwd, buf, minOf(buflen, CInt.MAX_VALUE.toUsize()).toCInt()))
     val ret =
-        if (((PrimitiveLayouts.mutPtrLayout(64L)).readNative((result1).rawAddress)).isNull()) {
-            (PrimitiveLayouts.I32).readNative((errno()).rawAddress)
+        if ((PrimitiveLayouts.MUT_PTR).readNative((result1).rawAddress).isNull()) {
+            (PrimitiveLayouts.C_INT).readNative((errno()).rawAddress)
         } else {
-            0
+            0.toCInt()
         }
-    (PrimitiveLayouts.I32).writeNative((errno()).rawAddress, oldErrno)
+    (PrimitiveLayouts.C_INT).writeNative((errno()).rawAddress, oldErrno)
     return ret
 }
 
 public fun getgrentR(grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt {
     val result1 = result
-    val oldErrno = (PrimitiveLayouts.I32).readNative((errno()).rawAddress)
-    (PrimitiveLayouts.I32).writeNative((errno()).rawAddress, 0)
-    (PrimitiveLayouts.mutPtrLayout(64L)).writeNative((result1).rawAddress, nativeGetgrentR(grp, buf, minOf(buflen, Int.MAX_VALUE.toULong()).toInt()))
+    val oldErrno = (PrimitiveLayouts.C_INT).readNative((errno()).rawAddress)
+    (PrimitiveLayouts.C_INT).writeNative((errno()).rawAddress, 0.toCInt())
+    (PrimitiveLayouts.MUT_PTR).writeNative((result1).rawAddress, nativeGetgrentR(grp, buf, minOf(buflen, CInt.MAX_VALUE.toUsize()).toCInt()))
     val ret =
-        if (((PrimitiveLayouts.mutPtrLayout(64L)).readNative((result1).rawAddress)).isNull()) {
-            (PrimitiveLayouts.I32).readNative((errno()).rawAddress)
+        if ((PrimitiveLayouts.MUT_PTR).readNative((result1).rawAddress).isNull()) {
+            (PrimitiveLayouts.C_INT).readNative((errno()).rawAddress)
         } else {
-            0
+            0.toCInt()
         }
-    (PrimitiveLayouts.I32).writeNative((errno()).rawAddress, oldErrno)
+    (PrimitiveLayouts.C_INT).writeNative((errno()).rawAddress, oldErrno)
     return ret
 }

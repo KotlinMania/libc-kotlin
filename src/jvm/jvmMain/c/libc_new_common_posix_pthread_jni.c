@@ -256,7 +256,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_common_posix_pthread_
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_common_posix_pthread_NewCommonPosixPthreadJniBridge_libcNewCommonPosixPthreadPthreadAttrSetguardsize(JNIEnv* km_env, jclass km_clazz, jlong attr, jlong guardsize) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -388,7 +388,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_common_posix_pthread_
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_new_common_posix_pthread_NewCommonPosixPthreadJniBridge_libcNewCommonPosixPthreadPthreadAttrSetstack(JNIEnv* km_env, jclass km_clazz, jlong attr, jlong stackaddr, jlong stacksize) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

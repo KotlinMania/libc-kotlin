@@ -581,7 +581,7 @@ int32_t libcVxworksStrcasecmp(const char* s1, const char* s2) {
 }
 
 int32_t libcVxworksStrncasecmp(const char* s1, const char* s2, uint64_t n) {
-    typedef int32_t (*km_fn_t)(const char*, const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -629,7 +629,7 @@ uint64_t libcVxworksStrxfrm(char* s, const char* ct, uint64_t n) {
 }
 
 uint64_t libcVxworksWcslen(void* buf) {
-    typedef uint64_t (*km_fn_t)(void*);
+    typedef size_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -657,7 +657,7 @@ uint64_t libcVxworksWcslen(void* buf) {
 }
 
 uint64_t libcVxworksWcstombs(char* dest, void* src, uint64_t n) {
-    typedef uint64_t (*km_fn_t)(char*, void*, uint64_t);
+    typedef size_t (*km_fn_t)(char*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -689,7 +689,7 @@ void* libcVxworksMemchr(void* cx, int32_t c, uint64_t n) {
 }
 
 void* libcVxworksWmemchr(void* cx, uint32_t c, uint64_t n) {
-    typedef void* (*km_fn_t)(void*, uint32_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, uint32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -725,7 +725,7 @@ void* libcVxworksMemcpy(void* dest, void* src, uint64_t n) {
 }
 
 void* libcVxworksMemccpy(void* dest, void* src, int32_t c, uint64_t n) {
-    typedef void* (*km_fn_t)(void*, void*, int32_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, void*, int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -761,7 +761,7 @@ void* libcVxworksMemset(void* dest, int32_t c, uint64_t n) {
 }
 
 void* libcVxworksAlignedAlloc(uint64_t alignment, uint64_t size) {
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -817,7 +817,7 @@ int32_t libcVxworksUname(void* buf) {
 }
 
 int64_t libcVxworksTimes(void* buf) {
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1165,7 +1165,7 @@ int32_t libcVxworksPrintf(const char* format, int32_t km_vac, int64_t km_va0, in
 }
 
 int32_t libcVxworksSnprintf(char* s, uint64_t n, const char* format, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef int32_t (*km_fn_t)(char*, uint64_t, const char*, ...);
+    typedef int32_t (*km_fn_t)(char*, size_t, const char*, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1548,7 +1548,7 @@ int32_t libcVxworksChown(const char* path, uint16_t uid, uint16_t gid) {
 }
 
 int64_t libcVxworksFpathconf(int32_t filedes, int32_t name) {
-    typedef int64_t (*km_fn_t)(int32_t, int32_t);
+    typedef long (*km_fn_t)(int32_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1678,7 +1678,7 @@ int32_t libcVxworksGetopt(int32_t argc, void* argv, const char* optstr) {
 }
 
 int64_t libcVxworksPathconf(const char* path, int32_t name) {
-    typedef int64_t (*km_fn_t)(const char*, int32_t);
+    typedef long (*km_fn_t)(const char*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2121,7 +2121,7 @@ int32_t libcVxworksPthreadAttrSetdetachstate(void* attr, int32_t state) {
 }
 
 int32_t libcVxworksPthreadEqual(uint64_t t1, uint64_t t2) {
-    typedef int32_t (*km_fn_t)(uint64_t, uint64_t);
+    typedef int32_t (*km_fn_t)(unsigned long, unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2149,7 +2149,7 @@ int32_t libcVxworksPthreadEqual(uint64_t t1, uint64_t t2) {
 }
 
 int32_t libcVxworksStrerrorR(int32_t errnum, char* buf, uint64_t buflen) {
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2551,7 +2551,7 @@ double libcVxworksDifftime(int64_t time1, int64_t time0) {
 }
 
 int32_t libcVxworksGethostname(char* name, uint64_t len) {
-    typedef int32_t (*km_fn_t)(char*, uint64_t);
+    typedef int32_t (*km_fn_t)(char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2922,7 +2922,7 @@ void libcVxworksSyslog(int32_t priority, const char* message, int32_t km_vac, in
 }
 
 int64_t libcVxworksGetline(void* lineptr, void* n, void* stream) {
-    typedef int64_t (*km_fn_t)(void*, void*, void*);
+    typedef ptrdiff_t (*km_fn_t)(void*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3034,7 +3034,7 @@ int32_t libcVxworksTcsendbreak(int32_t fd, int32_t duration) {
 }
 
 uint64_t libcVxworksConfstr(int32_t name, char* buf, uint64_t len) {
-    typedef uint64_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef size_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3174,7 +3174,7 @@ int32_t libcVxworksUtime(const char* file, void* buf) {
 }
 
 void* libcVxworksMemalign(uint64_t blockSize, uint64_t sizeArg) {
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3490,7 +3490,7 @@ int32_t libcVxworksPthreadAttrSetname(void* pAttr, char* name) {
 }
 
 int32_t libcVxworksPthreadAttrSetstacksize(void* attr, uint64_t stacksize) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3602,7 +3602,7 @@ int32_t libcVxworksPthreadCreate(void* pThread, void* pAttr, void* startRoutine,
 }
 
 int32_t libcVxworksPthreadSetschedparam(uint64_t native, int32_t policy, void* param) {
-    typedef int32_t (*km_fn_t)(uint64_t, int32_t, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, int32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3630,7 +3630,7 @@ int32_t libcVxworksPthreadSetschedparam(uint64_t native, int32_t policy, void* p
 }
 
 int32_t libcVxworksPthreadGetschedparam(uint64_t native, void* policy, void* param) {
-    typedef int32_t (*km_fn_t)(uint64_t, void*, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3742,7 +3742,7 @@ int32_t libcVxworksPthreadAttrDestroy(void* thread) {
 }
 
 int32_t libcVxworksPthreadDetach(uint64_t thread) {
-    typedef int32_t (*km_fn_t)(uint64_t);
+    typedef int32_t (*km_fn_t)(unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4524,7 +4524,7 @@ int32_t libcVxworksPthreadKeyCreate(void* key, void* dtor) {
 }
 
 int32_t libcVxworksPthreadKeyDelete(uint64_t key) {
-    typedef int32_t (*km_fn_t)(uint64_t);
+    typedef int32_t (*km_fn_t)(unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4552,7 +4552,7 @@ int32_t libcVxworksPthreadKeyDelete(uint64_t key) {
 }
 
 int32_t libcVxworksPthreadSetspecific(uint64_t key, void* value) {
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4580,7 +4580,7 @@ int32_t libcVxworksPthreadSetspecific(uint64_t key, void* value) {
 }
 
 void* libcVxworksPthreadGetspecific(uint64_t key) {
-    typedef void* (*km_fn_t)(uint64_t);
+    typedef void* (*km_fn_t)(unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4664,7 +4664,7 @@ int32_t libcVxworksPthreadAttrGetname(void* attr, void* name) {
 }
 
 int32_t libcVxworksPthreadJoin(uint64_t thread, void* status) {
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4692,7 +4692,7 @@ int32_t libcVxworksPthreadJoin(uint64_t thread, void* status) {
 }
 
 uint64_t libcVxworksPthreadSelf(void) {
-    typedef uint64_t (*km_fn_t)(void);
+    typedef unsigned long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4896,7 +4896,7 @@ int64_t libcVxworksRecvfrom(int32_t s, void* buf, uint64_t bufLen, int32_t flags
 }
 
 int64_t libcVxworksRecvmsg(int32_t arg0Socket, void* mp, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4928,7 +4928,7 @@ int64_t libcVxworksSend(int32_t arg0Socket, void* buf, uint64_t len, int32_t fla
 }
 
 int64_t libcVxworksSendmsg(int32_t arg0Socket, void* mp, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -5166,7 +5166,7 @@ void libcVxworksFreeaddrinfo(void* res) {
 }
 
 uint64_t libcVxworksSignal(int32_t signum, uint64_t handler) {
-    typedef uint64_t (*km_fn_t)(int32_t, uint64_t);
+    typedef size_t (*km_fn_t)(int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6093,7 +6093,7 @@ int32_t libcVxworksTaskNameSet(int32_t taskId, char* taskName) {
 }
 
 int32_t libcVxworksTaskNameGet(int32_t taskId, char* bufName, uint64_t bufsize) {
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6149,7 +6149,7 @@ int32_t libcVxworksRtpInfoGet(int32_t rtpId, void* rtpStruct) {
 }
 
 int32_t libcVxworksRtpSpawn(const char* pubrtpFileName, void* argv, void* envp, int32_t priority, uint64_t uStackSize, int32_t options, int32_t taskOptions) {
-    typedef int32_t (*km_fn_t)(const char*, void*, void*, int32_t, uint64_t, int32_t, int32_t);
+    typedef int32_t (*km_fn_t)(const char*, void*, void*, int32_t, size_t, int32_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6203,7 +6203,7 @@ int32_t libcVxworksPathIsAbsolute(const char* filepath, void* pNameTail) {
 }
 
 int64_t libcVxworksWritev(int32_t fd, void* iov, int32_t iovcnt) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6231,7 +6231,7 @@ int64_t libcVxworksWritev(int32_t fd, void* iov, int32_t iovcnt) {
 }
 
 int64_t libcVxworksReadv(int32_t fd, void* iov, int32_t iovcnt) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6461,7 +6461,7 @@ int32_t libcVxworksMqUnlink(const char* name) {
 }
 
 int64_t libcVxworksMqReceive(int32_t mqd, char* msgPtr, uint64_t msgLen, void* msgPrio) {
-    typedef int64_t (*km_fn_t)(int32_t, char*, uint64_t, void*);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6489,7 +6489,7 @@ int64_t libcVxworksMqReceive(int32_t mqd, char* msgPtr, uint64_t msgLen, void* m
 }
 
 int64_t libcVxworksMqTimedreceive(int32_t mqd, char* msgPtr, uint64_t msgLen, void* msgPrio, void* absTimeout) {
-    typedef int64_t (*km_fn_t)(int32_t, char*, uint64_t, void*, void*);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, char*, size_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6517,7 +6517,7 @@ int64_t libcVxworksMqTimedreceive(int32_t mqd, char* msgPtr, uint64_t msgLen, vo
 }
 
 int32_t libcVxworksMqSend(int32_t mqd, const char* msgPtr, uint64_t msgLen, uint32_t msgPrio) {
-    typedef int32_t (*km_fn_t)(int32_t, const char*, uint64_t, uint32_t);
+    typedef int32_t (*km_fn_t)(int32_t, const char*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6545,7 +6545,7 @@ int32_t libcVxworksMqSend(int32_t mqd, const char* msgPtr, uint64_t msgLen, uint
 }
 
 int32_t libcVxworksMqTimedsend(int32_t mqd, const char* msgPtr, uint64_t msgLen, uint32_t msgPrio, void* absTimeout) {
-    typedef int32_t (*km_fn_t)(int32_t, const char*, uint64_t, uint32_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, const char*, size_t, uint32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

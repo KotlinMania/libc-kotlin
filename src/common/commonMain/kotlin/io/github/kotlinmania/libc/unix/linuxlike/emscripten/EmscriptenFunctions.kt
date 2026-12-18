@@ -10,21 +10,26 @@ import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.linuxlike.IdT
 import io.github.kotlinmania.libc.unix.linuxlike.cmsgAlign
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
 import io.github.kotlinmania.rustlang.core.mem.sizeOfVal
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
-import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
 import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
+import io.github.kotlinmania.rustlang.core.slice.get
+import io.github.kotlinmania.rustlang.core.slice.set
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
 public fun cmsgNxthdr(mhdr: ConstPtr, cmsg: ConstPtr): MutPtr {
-    if ((((Cmsghdr.typeLayout()).readNative((cmsg).rawAddress).cmsgLen).toInt()) < sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())) {
+    if ((((Cmsghdr.typeLayout()).readNative((cmsg).rawAddress).cmsgLen).toUsize()) < sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())) {
         return MutPtr(0L)
     }
-    val next = MutPtr((cmsg.rawAddress.toInt() + cmsgAlign(((Cmsghdr.typeLayout()).readNative((cmsg).rawAddress).cmsgLen).toInt())).toLong())
-    val max = ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControl).rawAddress.toInt() + ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControllen).toInt()
-    return if ((next.offset(1, Cmsghdr.typeLayout())).rawAddress.toInt() >= max) {
+    val next = MutPtr((cmsg.rawAddress.toUsize() + cmsgAlign(((Cmsghdr.typeLayout()).readNative((cmsg).rawAddress).cmsgLen).toUsize())).toLong())
+    val max = ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControl).rawAddress.toUsize() + ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControllen).toUsize()
+    return if ((next.offset(1.toIsize(), Cmsghdr.typeLayout())).rawAddress.toUsize() >= max) {
         MutPtr(0L)
     } else {
         next
@@ -37,31 +42,31 @@ public fun cpuZero(cpuset: CpuSetT) {
     }
 }
 
-public fun cpuSet(cpu: Int, cpuset: CpuSetT) {
-    val sizeInBits = 8 * sizeOfVal(cpuset.bits[0])
+public fun cpuSet(cpu: Usize, cpuset: CpuSetT) {
+    val sizeInBits = 8u.toUsize() * sizeOfVal(cpuset.bits[0])
     // 32, 64 etc
     val (idx, offset) = Pair(cpu / sizeInBits, cpu % sizeInBits)
-    cpuset.bits[idx] = cpuset.bits[idx] or (1u shl offset)
+    cpuset.bits[idx] = cpuset.bits[idx] or (1u shl offset.toInt())
 }
 
-public fun cpuClr(cpu: Int, cpuset: CpuSetT) {
-    val sizeInBits = 8 * sizeOfVal(cpuset.bits[0])
+public fun cpuClr(cpu: Usize, cpuset: CpuSetT) {
+    val sizeInBits = 8u.toUsize() * sizeOfVal(cpuset.bits[0])
     // 32, 64 etc
     val (idx, offset) = Pair(cpu / sizeInBits, cpu % sizeInBits)
-    cpuset.bits[idx] = cpuset.bits[idx] and (1u shl offset).inv()
+    cpuset.bits[idx] = cpuset.bits[idx] and (1u shl offset.toInt()).inv()
 }
 
-public fun cpuIsset(cpu: Int, cpuset: CpuSetT): Boolean {
-    val sizeInBits = 8 * sizeOfVal(cpuset.bits[0])
+public fun cpuIsset(cpu: Usize, cpuset: CpuSetT): Boolean {
+    val sizeInBits = 8u.toUsize() * sizeOfVal(cpuset.bits[0])
     val (idx, offset) = Pair(cpu / sizeInBits, cpu % sizeInBits)
-    return 0u != (cpuset.bits[idx] and (1u shl offset))
+    return 0u != (cpuset.bits[idx] and (1u shl offset.toInt()))
 }
 
 public fun cpuEqual(set1: CpuSetT, set2: CpuSetT): Boolean = set1.bits.contentEquals(set2.bits)
 
 public fun makedev(major: CUint, minor: CUint): DevT {
-    val major1 = major
-    val minor1 = minor
+    val major1 = major.toUInt()
+    val minor1 = minor.toUInt()
     var dev = 0u
     dev = dev or ((major1 and 0xfffff000u) shl 31 shl 1)
     dev = dev or ((major1 and 0x00000fffu) shl 8)
@@ -77,7 +82,7 @@ public fun major(dev: DevT): CUint {
     var major = 0u
     major = major or ((dev shr 31 shr 1) and 0xfffff000u)
     major = major or ((dev shr 8) and 0x00000fffu)
-    return major
+    return major.toCUint()
 }
 
 public fun minor(dev: DevT): CUint {
@@ -87,7 +92,7 @@ public fun minor(dev: DevT): CUint {
     var minor = 0u
     minor = minor or ((dev shr 12) and 0xffffff00u)
     minor = minor or (dev and 0x000000ffu)
-    return minor
+    return minor.toCUint()
 }
 
 public expect fun getrlimit(resource: CInt, rlim: MutPtr): CInt

@@ -1,6 +1,7 @@
 package io.github.kotlinmania.libc.unix.nuttx
 
 import io.github.kotlinmania.libc.*
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 public typealias NlinkT = UShort
@@ -41,7 +42,7 @@ public typealias SaFamilyT = UShort
 
 public typealias SocklenT = UInt
 
-public typealias SpeedT = ULong
+public typealias SpeedT = Usize
 
 public typealias SusecondsT = Int
 

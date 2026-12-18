@@ -85,7 +85,7 @@ int32_t libcUnixBsdSetrlimit(int32_t resource, void* rlim) {
 }
 
 int32_t libcUnixBsdStrerrorR(int32_t errnum, char* buf, uint64_t buflen) {
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -117,7 +117,7 @@ int32_t libcUnixBsdAbs(int32_t i) {
 }
 
 int64_t libcUnixBsdLabs(int64_t i) {
-    typedef int64_t (*km_fn_t)(int64_t);
+    typedef long (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -265,7 +265,7 @@ int32_t libcUnixBsdSetlogin(const char* name) {
 }
 
 int32_t libcUnixBsdIoctl(int32_t fd, uint64_t request, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, ...);
+    typedef int32_t (*km_fn_t)(int32_t, unsigned long, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -734,7 +734,7 @@ void libcUnixBsdGlobfree(void* pglob) {
 }
 
 int32_t libcUnixBsdPosixMadvise(void* addr, uint64_t len, int32_t advice) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -790,7 +790,7 @@ int32_t libcUnixBsdShmUnlink(const char* name) {
 }
 
 void libcUnixBsdSeekdir(void* dirp, int64_t loc) {
-    typedef void (*km_fn_t)(void*, int64_t);
+    typedef void (*km_fn_t)(void*, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -818,7 +818,7 @@ void libcUnixBsdSeekdir(void* dirp, int64_t loc) {
 }
 
 int64_t libcUnixBsdTelldir(void* dirp) {
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -846,7 +846,7 @@ int64_t libcUnixBsdTelldir(void* dirp) {
 }
 
 int32_t libcUnixBsdMadvise(void* addr, uint64_t len, int32_t advice) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -978,7 +978,7 @@ int32_t libcUnixBsdBind(int32_t arg0Socket, void* address, uint32_t addressLen) 
 }
 
 int64_t libcUnixBsdWritev(int32_t fd, void* iov, int32_t iovcnt) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1006,7 +1006,7 @@ int64_t libcUnixBsdWritev(int32_t fd, void* iov, int32_t iovcnt) {
 }
 
 int64_t libcUnixBsdReadv(int32_t fd, void* iov, int32_t iovcnt) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1034,7 +1034,7 @@ int64_t libcUnixBsdReadv(int32_t fd, void* iov, int32_t iovcnt) {
 }
 
 int64_t libcUnixBsdSendmsg(int32_t fd, void* msg, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1062,7 +1062,7 @@ int64_t libcUnixBsdSendmsg(int32_t fd, void* msg, int32_t flags) {
 }
 
 int64_t libcUnixBsdRecvmsg(int32_t fd, void* msg, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1118,7 +1118,7 @@ void libcUnixBsdSync(void) {
 }
 
 int32_t libcUnixBsdGetgrgidR(uint32_t gid, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1258,7 +1258,7 @@ int32_t libcUnixBsdGetdtablesize(void) {
 }
 
 int32_t libcUnixBsdGetgrnamR(const char* name, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1376,7 +1376,7 @@ void* libcUnixBsdGetgrnam(const char* name) {
 }
 
 int32_t libcUnixBsdPthreadCancel(uint64_t thread) {
-    typedef int32_t (*km_fn_t)(uint64_t);
+    typedef int32_t (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1404,7 +1404,7 @@ int32_t libcUnixBsdPthreadCancel(uint64_t thread) {
 }
 
 int32_t libcUnixBsdPthreadKill(uint64_t thread, int32_t sig) {
-    typedef int32_t (*km_fn_t)(uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1516,7 +1516,7 @@ int32_t libcUnixBsdSemUnlink(const char* name) {
 }
 
 int32_t libcUnixBsdGetpwnamR(const char* name, void* pwd, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1544,7 +1544,7 @@ int32_t libcUnixBsdGetpwnamR(const char* name, void* pwd, char* buf, uint64_t bu
 }
 
 int32_t libcUnixBsdGetpwuidR(uint32_t uid, void* pwd, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1880,7 +1880,7 @@ int32_t libcUnixBsdRegcomp(void* preg, const char* pattern, int32_t cflags) {
 }
 
 int32_t libcUnixBsdRegexec(void* preg, const char* input, uint64_t nmatch, void* pmatch, int32_t eflags) {
-    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t, void*, int32_t);
+    typedef int32_t (*km_fn_t)(void*, const char*, size_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1908,7 +1908,7 @@ int32_t libcUnixBsdRegexec(void* preg, const char* input, uint64_t nmatch, void*
 }
 
 uint64_t libcUnixBsdRegerror(int32_t errcode, void* preg, char* errbuf, uint64_t errbufSize) {
-    typedef uint64_t (*km_fn_t)(int32_t, void*, char*, uint64_t);
+    typedef size_t (*km_fn_t)(int32_t, void*, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1992,7 +1992,7 @@ uint32_t libcUnixBsdArc4random(void) {
 }
 
 void libcUnixBsdArc4randomBuf(void* buf, uint64_t size) {
-    typedef void (*km_fn_t)(void*, uint64_t);
+    typedef void (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2104,7 +2104,7 @@ double libcUnixBsdErand48(void* xseed) {
 }
 
 int64_t libcUnixBsdLrand48(void) {
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2132,7 +2132,7 @@ int64_t libcUnixBsdLrand48(void) {
 }
 
 int64_t libcUnixBsdNrand48(void* xseed) {
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2160,7 +2160,7 @@ int64_t libcUnixBsdNrand48(void* xseed) {
 }
 
 int64_t libcUnixBsdMrand48(void) {
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2188,7 +2188,7 @@ int64_t libcUnixBsdMrand48(void) {
 }
 
 int64_t libcUnixBsdJrand48(void* xseed) {
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2216,7 +2216,7 @@ int64_t libcUnixBsdJrand48(void* xseed) {
 }
 
 void libcUnixBsdSrand48(int64_t seed) {
-    typedef void (*km_fn_t)(int64_t);
+    typedef void (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2332,7 +2332,7 @@ uint64_t libcUnixBsdStrftime(char* buf, uint64_t maxsize, const char* format, vo
 }
 
 uint64_t libcUnixBsdStrftimeL(char* buf, uint64_t maxsize, const char* format, void* timeptr, void* locale) {
-    typedef uint64_t (*km_fn_t)(char*, uint64_t, const char*, void*, void*);
+    typedef size_t (*km_fn_t)(char*, size_t, const char*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

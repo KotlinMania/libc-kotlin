@@ -18,6 +18,7 @@ import io.github.kotlinmania.libc.unix.solarish.solaris.cinterop.libcUnixSolaris
 import io.github.kotlinmania.libc.unix.solarish.solaris.cinterop.libcUnixSolarishSolarisOpenpty
 import io.github.kotlinmania.libc.unix.solarish.solaris.cinterop.libcUnixSolarishSolarisPthreadGetattrNp
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import kotlinx.cinterop.ByteVar
@@ -25,31 +26,31 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 
 public actual fun fexecve(fd: CInt, argv: ConstPtr, envp: ConstPtr): CInt =
-    libcUnixSolarishSolarisFexecve(fd, argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>())
+    libcUnixSolarishSolarisFexecve(fd.toInt(), argv.rawAddress.toCPointer<ByteVar>(), envp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun mincore(addr: MutPtr, len: SizeT, vec: MutPtr): CInt =
-    libcUnixSolarishSolarisMincore(addr.rawAddress.toCPointer<ByteVar>(), len, vec.rawAddress.toCPointer<ByteVar>())
+    libcUnixSolarishSolarisMincore(addr.rawAddress.toCPointer<ByteVar>(), len.toULong(), vec.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun doorCall(d: CInt, params: MutPtr): CInt =
-    libcUnixSolarishSolarisDoorCall(d, params.rawAddress.toCPointer<ByteVar>())
+    libcUnixSolarishSolarisDoorCall(d.toInt(), params.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun doorReturn(dataPtr: MutPtr, dataSize: SizeT, descPtr: MutPtr, numDesc: CUint): CInt =
-    libcUnixSolarishSolarisDoorReturn(dataPtr.rawAddress.toCPointer<ByteVar>(), dataSize, descPtr.rawAddress.toCPointer<ByteVar>(), numDesc)
+    libcUnixSolarishSolarisDoorReturn(dataPtr.rawAddress.toCPointer<ByteVar>(), dataSize.toULong(), descPtr.rawAddress.toCPointer<ByteVar>(), numDesc.toUInt()).toCInt()
 
 public actual fun doorCreate(serverProcedure: CFnPtr, cookie: MutPtr, attributes: DoorAttrT): CInt =
-    libcUnixSolarishSolarisDoorCreate(serverProcedure.rawAddress.toCPointer<ByteVar>(), cookie.rawAddress.toCPointer<ByteVar>(), attributes)
+    libcUnixSolarishSolarisDoorCreate(serverProcedure.rawAddress.toCPointer<ByteVar>(), cookie.rawAddress.toCPointer<ByteVar>(), attributes.toUInt()).toCInt()
 
 public actual fun fattach(fildes: CInt, path: ConstPtr): CInt =
-    libcUnixSolarishSolarisFattach(fildes, path.rawAddress.toCPointer<ByteVar>())
+    libcUnixSolarishSolarisFattach(fildes.toInt(), path.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun pthreadGetattrNp(thread: PthreadT, attr: MutPtr): CInt =
-    libcUnixSolarishSolarisPthreadGetattrNp(thread, attr.rawAddress.toCPointer<ByteVar>())
+    libcUnixSolarishSolarisPthreadGetattrNp(thread.toUInt(), attr.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun euidaccess(path: ConstPtr, amode: CInt): CInt =
-    libcUnixSolarishSolarisEuidaccess(path.rawAddress.toCPointer<ByteVar>(), amode)
+    libcUnixSolarishSolarisEuidaccess(path.rawAddress.toCPointer<ByteVar>(), amode.toInt()).toCInt()
 
 public actual fun openpty(amain: MutPtr, asubord: MutPtr, name: MutPtr, termp: MutPtr, winp: MutPtr): CInt =
-    libcUnixSolarishSolarisOpenpty(amain.rawAddress.toCPointer<ByteVar>(), asubord.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), termp.rawAddress.toCPointer<ByteVar>(), winp.rawAddress.toCPointer<ByteVar>())
+    libcUnixSolarishSolarisOpenpty(amain.rawAddress.toCPointer<ByteVar>(), asubord.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), termp.rawAddress.toCPointer<ByteVar>(), winp.rawAddress.toCPointer<ByteVar>()).toCInt()
 
 public actual fun forkpty(amain: MutPtr, name: MutPtr, termp: MutPtr, winp: MutPtr): PidT =
     libcUnixSolarishSolarisForkpty(amain.rawAddress.toCPointer<ByteVar>(), name.rawAddress.toCPointer<ByteVar>(), termp.rawAddress.toCPointer<ByteVar>(), winp.rawAddress.toCPointer<ByteVar>())

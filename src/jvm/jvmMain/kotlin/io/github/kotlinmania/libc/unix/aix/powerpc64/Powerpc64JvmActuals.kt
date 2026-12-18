@@ -5,6 +5,7 @@ package io.github.kotlinmania.libc.unix.aix.powerpc64
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CUlong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
 
 private object UnixAixPowerpc64JniBridge {
     init {
@@ -84,4 +85,4 @@ private object UnixAixPowerpc64JniBridge {
 }
 
 public actual fun getsystemcfg(label: CInt): CUlong =
-    UnixAixPowerpc64JniBridge.libcUnixAixPowerpc64Getsystemcfg(label).toULong()
+    UnixAixPowerpc64JniBridge.libcUnixAixPowerpc64Getsystemcfg(label.toInt()).toCUlong()

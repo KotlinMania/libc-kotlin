@@ -19,7 +19,7 @@
 #endif
 
 uint64_t libcNewAppleLibpthreadPthreadStackNpPthreadStackFrameDecodeNp(uint64_t frameAddr, void* returnAddr) {
-    typedef uint64_t (*km_fn_t)(uint64_t, void*);
+    typedef size_t (*km_fn_t)(size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

@@ -54,7 +54,7 @@ namespace {
 static Napi::Value libcUnixAixPowerpc64Getsystemcfg_napi(const Napi::CallbackInfo& km_info) {
     Napi::Env km_env = km_info.Env();
     int32_t label = static_cast<int32_t>(km_info.Length() > 0 ? km_info[0].ToNumber().Int32Value() : 0);
-    typedef uint64_t (*km_fn_t)(int32_t);
+    typedef unsigned long (*km_fn_t)(int32_t);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -74,7 +74,7 @@ static Napi::Value libcUnixAixPowerpc64Getsystemcfg_napi(const Napi::CallbackInf
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "getsystemcfg"));
     }
 #endif
-    uint64_t km_res;
+    unsigned long km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(label);
     } else {

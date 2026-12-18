@@ -19,9 +19,9 @@ public open class DarwinMcontext64(
     public var ss: DarwinArmThreadState64,
     public var ns: DarwinArmNeonState64,
 ) {
-    public open fun clone(): DarwinMcontext64 = DarwinMcontext64(es, ss, ns)
+    public open fun clone(): DarwinMcontext64 = DarwinMcontext64(es.clone(), ss.clone(), ns.clone())
 
-    override fun toString(): String = "DarwinMcontext64(es=$es, ss=$ss, ns=$ns)"
+    override fun toString(): String = "__darwin_mcontext64 { __es: $es, __ss: $ss, __ns: $ns }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<DarwinMcontext64> =

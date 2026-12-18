@@ -10,8 +10,8 @@ extern "C" {
 #endif
 
 typedef struct km_c_Timezone {
-    int32_t tzMinuteswest;
-    int32_t tzDsttime;
+    int tzMinuteswest;
+    int tzDsttime;
 } km_c_Timezone_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_Timezone_t) == 8, "km_c_Timezone_t size mismatch");
@@ -20,13 +20,13 @@ _Static_assert(offsetof(km_c_Timezone_t, tzDsttime) == 4, "km_c_Timezone_t.tzDst
 #endif
 
 typedef struct km_c_Flock64 {
-    int16_t lType;
-    int16_t lWhence;
-    uint32_t lSysid;
+    short lType;
+    short lWhence;
+    unsigned int lSysid;
     int32_t lPid;
-    int32_t lVfs;
-    int64_t lStart;
-    int64_t lLen;
+    int lVfs;
+    long long lStart;
+    long long lLen;
 } km_c_Flock64_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_Flock64_t) == 32, "km_c_Flock64_t size mismatch");
@@ -41,12 +41,12 @@ _Static_assert(offsetof(km_c_Flock64_t, lLen) == 24, "km_c_Flock64_t.lLen offset
 
 typedef struct km_c_Msghdr {
     void* msgName;
-    uint32_t msgNamelen;
+    unsigned int msgNamelen;
     void* msgIov;
-    int32_t msgIovlen;
+    int msgIovlen;
     void* msgControl;
-    uint32_t msgControllen;
-    int32_t msgFlags;
+    unsigned int msgControllen;
+    int msgFlags;
 } km_c_Msghdr_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_Msghdr_t) == 48, "km_c_Msghdr_t size mismatch");
@@ -70,22 +70,22 @@ typedef struct km_c_Lconv {
     void* monGrouping;
     void* positiveSign;
     void* negativeSign;
-    uint8_t intFracDigits;
-    uint8_t fracDigits;
-    uint8_t pCsPrecedes;
-    uint8_t pSepBySpace;
-    uint8_t nCsPrecedes;
-    uint8_t nSepBySpace;
-    uint8_t pSignPosn;
-    uint8_t nSignPosn;
+    char intFracDigits;
+    char fracDigits;
+    char pCsPrecedes;
+    char pSepBySpace;
+    char nCsPrecedes;
+    char nSepBySpace;
+    char pSignPosn;
+    char nSignPosn;
     void* leftParenthesis;
     void* rightParenthesis;
-    uint8_t intPCsPrecedes;
-    uint8_t intPSepBySpace;
-    uint8_t intNCsPrecedes;
-    uint8_t intNSepBySpace;
-    uint8_t intPSignPosn;
-    uint8_t intNSignPosn;
+    char intPCsPrecedes;
+    char intPSepBySpace;
+    char intNCsPrecedes;
+    char intNSepBySpace;
+    char intPSignPosn;
+    char intNSignPosn;
 } km_c_Lconv_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_Lconv_t) == 112, "km_c_Lconv_t size mismatch");
@@ -118,15 +118,15 @@ _Static_assert(offsetof(km_c_Lconv_t, intNSignPosn) == 109, "km_c_Lconv_t.intNSi
 #endif
 
 typedef struct km_c_Tm {
-    int32_t tmSec;
-    int32_t tmMin;
-    int32_t tmHour;
-    int32_t tmMday;
-    int32_t tmMon;
-    int32_t tmYear;
-    int32_t tmWday;
-    int32_t tmYday;
-    int32_t tmIsdst;
+    int tmSec;
+    int tmMin;
+    int tmHour;
+    int tmMday;
+    int tmMon;
+    int tmYear;
+    int tmWday;
+    int tmYday;
+    int tmIsdst;
 } km_c_Tm_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_Tm_t) == 36, "km_c_Tm_t size mismatch");
@@ -141,46 +141,12 @@ _Static_assert(offsetof(km_c_Tm_t, tmYday) == 28, "km_c_Tm_t.tmYday offset misma
 _Static_assert(offsetof(km_c_Tm_t, tmIsdst) == 32, "km_c_Tm_t.tmIsdst offset mismatch");
 #endif
 
-typedef struct km_c_Addrinfo {
-    int32_t aiFlags;
-    int32_t aiFamily;
-    int32_t aiSocktype;
-    int32_t aiProtocol;
-    uint64_t aiAddrlen;
-    void* aiCanonname;
-    void* aiAddr;
-    void* aiNext;
-    int32_t aiEflags;
-} km_c_Addrinfo_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Addrinfo_t) == 56, "km_c_Addrinfo_t size mismatch");
-_Static_assert(offsetof(km_c_Addrinfo_t, aiFlags) == 0, "km_c_Addrinfo_t.aiFlags offset mismatch");
-_Static_assert(offsetof(km_c_Addrinfo_t, aiFamily) == 4, "km_c_Addrinfo_t.aiFamily offset mismatch");
-_Static_assert(offsetof(km_c_Addrinfo_t, aiSocktype) == 8, "km_c_Addrinfo_t.aiSocktype offset mismatch");
-_Static_assert(offsetof(km_c_Addrinfo_t, aiProtocol) == 12, "km_c_Addrinfo_t.aiProtocol offset mismatch");
-_Static_assert(offsetof(km_c_Addrinfo_t, aiAddrlen) == 16, "km_c_Addrinfo_t.aiAddrlen offset mismatch");
-_Static_assert(offsetof(km_c_Addrinfo_t, aiCanonname) == 24, "km_c_Addrinfo_t.aiCanonname offset mismatch");
-_Static_assert(offsetof(km_c_Addrinfo_t, aiAddr) == 32, "km_c_Addrinfo_t.aiAddr offset mismatch");
-_Static_assert(offsetof(km_c_Addrinfo_t, aiNext) == 40, "km_c_Addrinfo_t.aiNext offset mismatch");
-_Static_assert(offsetof(km_c_Addrinfo_t, aiEflags) == 48, "km_c_Addrinfo_t.aiEflags offset mismatch");
-#endif
-
 typedef struct km_c_InAddr {
     uint32_t sAddr;
 } km_c_InAddr_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_InAddr_t) == 4, "km_c_InAddr_t size mismatch");
 _Static_assert(offsetof(km_c_InAddr_t, sAddr) == 0, "km_c_InAddr_t.sAddr offset mismatch");
-#endif
-
-typedef struct km_c_StTimespec {
-    int64_t tvSec;
-    int32_t tvNsec;
-} km_c_StTimespec_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_StTimespec_t) == 16, "km_c_StTimespec_t size mismatch");
-_Static_assert(offsetof(km_c_StTimespec_t, tvSec) == 0, "km_c_StTimespec_t.tvSec offset mismatch");
-_Static_assert(offsetof(km_c_StTimespec_t, tvNsec) == 8, "km_c_StTimespec_t.tvNsec offset mismatch");
 #endif
 
 typedef struct km_c_Passwd {
@@ -204,9 +170,9 @@ _Static_assert(offsetof(km_c_Passwd_t, pwShell) == 40, "km_c_Passwd_t.pwShell of
 #endif
 
 typedef struct km_c_Xutsname {
-    uint32_t nid;
-    int32_t reserved;
-    uint64_t longnid;
+    unsigned int nid;
+    int reserved;
+    unsigned long long longnid;
 } km_c_Xutsname_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_Xutsname_t) == 16, "km_c_Xutsname_t size mismatch");
@@ -216,9 +182,9 @@ _Static_assert(offsetof(km_c_Xutsname_t, longnid) == 8, "km_c_Xutsname_t.longnid
 #endif
 
 typedef struct km_c_Cmsghdr {
-    uint32_t cmsgLen;
-    int32_t cmsgLevel;
-    int32_t cmsgType;
+    unsigned int cmsgLen;
+    int cmsgLevel;
+    int cmsgType;
 } km_c_Cmsghdr_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_Cmsghdr_t) == 12, "km_c_Cmsghdr_t size mismatch");
@@ -229,7 +195,7 @@ _Static_assert(offsetof(km_c_Cmsghdr_t, cmsgType) == 8, "km_c_Cmsghdr_t.cmsgType
 
 typedef struct km_c_Osigevent {
     void* sevtValue;
-    int32_t sevtSigno;
+    int sevtSigno;
 } km_c_Osigevent_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_Osigevent_t) == 16, "km_c_Osigevent_t size mismatch");
@@ -238,9 +204,9 @@ _Static_assert(offsetof(km_c_Osigevent_t, sevtSigno) == 8, "km_c_Osigevent_t.sev
 #endif
 
 typedef struct km_c_PollCtl {
-    int16_t cmd;
-    int16_t events;
-    int32_t fd;
+    short cmd;
+    short events;
+    int fd;
 } km_c_PollCtl_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_PollCtl_t) == 8, "km_c_PollCtl_t size mismatch");
@@ -251,13 +217,13 @@ _Static_assert(offsetof(km_c_PollCtl_t, fd) == 4, "km_c_PollCtl_t.fd offset mism
 
 typedef struct km_c_SfParms {
     void* headerData;
-    uint32_t headerLength;
-    int32_t fileDescriptor;
+    unsigned int headerLength;
+    int fileDescriptor;
     uint64_t fileSize;
     uint64_t fileOffset;
     int64_t fileBytes;
     void* trailerData;
-    uint32_t trailerLength;
+    unsigned int trailerLength;
     uint64_t bytesSent;
 } km_c_SfParms_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
@@ -273,51 +239,9 @@ _Static_assert(offsetof(km_c_SfParms_t, trailerLength) == 48, "km_c_SfParms_t.tr
 _Static_assert(offsetof(km_c_SfParms_t, bytesSent) == 56, "km_c_SfParms_t.bytesSent offset mismatch");
 #endif
 
-typedef struct km_c_GlobT {
-    uint64_t glPathc;
-    void* glPathv;
-    uint64_t glOffs;
-    void* glPadr;
-    void* glPtx;
-} km_c_GlobT_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_GlobT_t) == 40, "km_c_GlobT_t size mismatch");
-_Static_assert(offsetof(km_c_GlobT_t, glPathc) == 0, "km_c_GlobT_t.glPathc offset mismatch");
-_Static_assert(offsetof(km_c_GlobT_t, glPathv) == 8, "km_c_GlobT_t.glPathv offset mismatch");
-_Static_assert(offsetof(km_c_GlobT_t, glOffs) == 16, "km_c_GlobT_t.glOffs offset mismatch");
-_Static_assert(offsetof(km_c_GlobT_t, glPadr) == 24, "km_c_GlobT_t.glPadr offset mismatch");
-_Static_assert(offsetof(km_c_GlobT_t, glPtx) == 32, "km_c_GlobT_t.glPtx offset mismatch");
-#endif
-
-typedef struct km_c_Mallinfo {
-    uint64_t arena;
-    int32_t ordblks;
-    int32_t smblks;
-    int32_t hblks;
-    int32_t hblkhd;
-    uint64_t usmblks;
-    uint64_t fsmblks;
-    uint64_t uordblks;
-    uint64_t fordblks;
-    int32_t keepcost;
-} km_c_Mallinfo_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Mallinfo_t) == 64, "km_c_Mallinfo_t size mismatch");
-_Static_assert(offsetof(km_c_Mallinfo_t, arena) == 0, "km_c_Mallinfo_t.arena offset mismatch");
-_Static_assert(offsetof(km_c_Mallinfo_t, ordblks) == 8, "km_c_Mallinfo_t.ordblks offset mismatch");
-_Static_assert(offsetof(km_c_Mallinfo_t, smblks) == 12, "km_c_Mallinfo_t.smblks offset mismatch");
-_Static_assert(offsetof(km_c_Mallinfo_t, hblks) == 16, "km_c_Mallinfo_t.hblks offset mismatch");
-_Static_assert(offsetof(km_c_Mallinfo_t, hblkhd) == 20, "km_c_Mallinfo_t.hblkhd offset mismatch");
-_Static_assert(offsetof(km_c_Mallinfo_t, usmblks) == 24, "km_c_Mallinfo_t.usmblks offset mismatch");
-_Static_assert(offsetof(km_c_Mallinfo_t, fsmblks) == 32, "km_c_Mallinfo_t.fsmblks offset mismatch");
-_Static_assert(offsetof(km_c_Mallinfo_t, uordblks) == 40, "km_c_Mallinfo_t.uordblks offset mismatch");
-_Static_assert(offsetof(km_c_Mallinfo_t, fordblks) == 48, "km_c_Mallinfo_t.fordblks offset mismatch");
-_Static_assert(offsetof(km_c_Mallinfo_t, keepcost) == 56, "km_c_Mallinfo_t.keepcost offset mismatch");
-#endif
-
 typedef struct km_c_ExitStatus {
-    int16_t eTermination;
-    int16_t eExit;
+    short eTermination;
+    short eExit;
 } km_c_ExitStatus_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_ExitStatus_t) == 4, "km_c_ExitStatus_t size mismatch");
@@ -325,19 +249,9 @@ _Static_assert(offsetof(km_c_ExitStatus_t, eTermination) == 0, "km_c_ExitStatus_
 _Static_assert(offsetof(km_c_ExitStatus_t, eExit) == 2, "km_c_ExitStatus_t.eExit offset mismatch");
 #endif
 
-typedef struct km_c_RegmatchT {
-    int64_t rmSo;
-    int64_t rmEo;
-} km_c_RegmatchT_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_RegmatchT_t) == 16, "km_c_RegmatchT_t size mismatch");
-_Static_assert(offsetof(km_c_RegmatchT_t, rmSo) == 0, "km_c_RegmatchT_t.rmSo offset mismatch");
-_Static_assert(offsetof(km_c_RegmatchT_t, rmEo) == 8, "km_c_RegmatchT_t.rmEo offset mismatch");
-#endif
-
 typedef struct km_c_Rlimit64 {
-    uint64_t rlimCur;
-    uint64_t rlimMax;
+    unsigned long long rlimCur;
+    unsigned long long rlimMax;
 } km_c_Rlimit64_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_Rlimit64_t) == 16, "km_c_Rlimit64_t size mismatch");
@@ -350,8 +264,8 @@ typedef struct km_c_Mntent {
     void* mntDir;
     void* mntType;
     void* mntOpts;
-    int32_t mntFreq;
-    int32_t mntPassno;
+    int mntFreq;
+    int mntPassno;
 } km_c_Mntent_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_Mntent_t) == 40, "km_c_Mntent_t size mismatch");
@@ -368,10 +282,10 @@ typedef struct km_c_IpcPerm {
     uint32_t gid;
     uint32_t cuid;
     uint32_t cgid;
-    uint32_t mode;
-    uint16_t seq;
-    uint16_t reserved;
-    int32_t key;
+    unsigned int mode;
+    unsigned short seq;
+    unsigned short reserved;
+    int key;
 } km_c_IpcPerm_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_IpcPerm_t) == 28, "km_c_IpcPerm_t size mismatch");
@@ -395,24 +309,10 @@ _Static_assert(offsetof(km_c_Entry_t, key) == 0, "km_c_Entry_t.key offset mismat
 _Static_assert(offsetof(km_c_Entry_t, data) == 8, "km_c_Entry_t.data offset mismatch");
 #endif
 
-typedef struct km_c_MqAttr {
-    int64_t mqFlags;
-    int64_t mqMaxmsg;
-    int64_t mqMsgsize;
-    int64_t mqCurmsgs;
-} km_c_MqAttr_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_MqAttr_t) == 32, "km_c_MqAttr_t size mismatch");
-_Static_assert(offsetof(km_c_MqAttr_t, mqFlags) == 0, "km_c_MqAttr_t.mqFlags offset mismatch");
-_Static_assert(offsetof(km_c_MqAttr_t, mqMaxmsg) == 8, "km_c_MqAttr_t.mqMaxmsg offset mismatch");
-_Static_assert(offsetof(km_c_MqAttr_t, mqMsgsize) == 16, "km_c_MqAttr_t.mqMsgsize offset mismatch");
-_Static_assert(offsetof(km_c_MqAttr_t, mqCurmsgs) == 24, "km_c_MqAttr_t.mqCurmsgs offset mismatch");
-#endif
-
 typedef struct km_c_Sembuf {
-    uint16_t semNum;
-    int16_t semOp;
-    int16_t semFlg;
+    unsigned short semNum;
+    short semOp;
+    short semFlg;
 } km_c_Sembuf_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_Sembuf_t) == 6, "km_c_Sembuf_t size mismatch");
@@ -422,7 +322,7 @@ _Static_assert(offsetof(km_c_Sembuf_t, semFlg) == 4, "km_c_Sembuf_t.semFlg offse
 #endif
 
 typedef struct km_c_IfNameindex {
-    uint32_t ifIndex;
+    unsigned int ifIndex;
     void* ifName;
 } km_c_IfNameindex_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
@@ -437,15 +337,15 @@ typedef struct km_v_Entry {
 } km_v_Entry_t;
 
 typedef struct km_v_Mallinfo {
-    uint64_t m0;
+    unsigned long m0;
     int m1;
     int m2;
     int m3;
     int m4;
-    uint64_t m5;
-    uint64_t m6;
-    uint64_t m7;
-    uint64_t m8;
+    unsigned long m5;
+    unsigned long m6;
+    unsigned long m7;
+    unsigned long m8;
     int m9;
 } km_v_Mallinfo_t;
 

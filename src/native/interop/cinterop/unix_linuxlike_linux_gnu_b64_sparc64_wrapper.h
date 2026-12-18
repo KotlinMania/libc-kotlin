@@ -10,8 +10,8 @@ extern "C" {
 #endif
 
 typedef struct km_c_Flock {
-    int16_t lType;
-    int16_t lWhence;
+    short lType;
+    short lWhence;
     int64_t lStart;
     int64_t lLen;
     int32_t lPid;
@@ -26,12 +26,12 @@ _Static_assert(offsetof(km_c_Flock_t, lPid) == 24, "km_c_Flock_t.lPid offset mis
 #endif
 
 typedef struct km_c_Flock64 {
-    int16_t lType;
-    int16_t lWhence;
+    short lType;
+    short lWhence;
     int64_t lStart;
     int64_t lLen;
     int32_t lPid;
-    int16_t reserved;
+    short reserved;
 } km_c_Flock64_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_Flock64_t) == 32, "km_c_Flock64_t size mismatch");
@@ -43,29 +43,17 @@ _Static_assert(offsetof(km_c_Flock64_t, lPid) == 24, "km_c_Flock64_t.lPid offset
 _Static_assert(offsetof(km_c_Flock64_t, reserved) == 28, "km_c_Flock64_t.reserved offset mismatch");
 #endif
 
-typedef struct km_c_StackT {
-    void* ssSp;
-    int32_t ssFlags;
-    uint64_t ssSize;
-} km_c_StackT_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_StackT_t) == 24, "km_c_StackT_t size mismatch");
-_Static_assert(offsetof(km_c_StackT_t, ssSp) == 0, "km_c_StackT_t.ssSp offset mismatch");
-_Static_assert(offsetof(km_c_StackT_t, ssFlags) == 8, "km_c_StackT_t.ssFlags offset mismatch");
-_Static_assert(offsetof(km_c_StackT_t, ssSize) == 16, "km_c_StackT_t.ssSize offset mismatch");
-#endif
-
 typedef struct km_c_IpcPerm {
-    int32_t key;
+    int key;
     uint32_t uid;
     uint32_t gid;
     uint32_t cuid;
     uint32_t cgid;
     uint32_t mode;
     uint16_t pad0;
-    uint16_t seq;
-    uint64_t unused1;
-    uint64_t unused2;
+    unsigned short seq;
+    unsigned long long unused1;
+    unsigned long long unused2;
 } km_c_IpcPerm_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_IpcPerm_t) == 48, "km_c_IpcPerm_t size mismatch");

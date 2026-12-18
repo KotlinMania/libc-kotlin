@@ -15,7 +15,7 @@ public open class Timeval32(
 ) {
     public open fun clone(): Timeval32 = Timeval32(tvSec, tvUsec)
 
-    override fun toString(): String = "Timeval32(tvSec=$tvSec, tvUsec=$tvUsec)"
+    override fun toString(): String = "timeval32 { tv_sec: $tvSec, tv_usec: $tvUsec }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<Timeval32> =
@@ -76,9 +76,9 @@ public open class IfData(
     public var ifiReserved1: UInt,
     public var ifiReserved2: UInt,
 ) {
-    public open fun clone(): IfData = IfData(ifiType, ifiTypelen, ifiPhysical, ifiAddrlen, ifiHdrlen, ifiRecvquota, ifiXmitquota, ifiUnused1, ifiMtu, ifiMetric, ifiBaudrate, ifiIpackets, ifiIerrors, ifiOpackets, ifiOerrors, ifiCollisions, ifiIbytes, ifiObytes, ifiImcasts, ifiOmcasts, ifiIqdrops, ifiNoproto, ifiRecvtiming, ifiXmittiming, ifiLastchange, ifiUnused2, ifiHwassist, ifiReserved1, ifiReserved2)
+    public open fun clone(): IfData = IfData(ifiType, ifiTypelen, ifiPhysical, ifiAddrlen, ifiHdrlen, ifiRecvquota, ifiXmitquota, ifiUnused1, ifiMtu, ifiMetric, ifiBaudrate, ifiIpackets, ifiIerrors, ifiOpackets, ifiOerrors, ifiCollisions, ifiIbytes, ifiObytes, ifiImcasts, ifiOmcasts, ifiIqdrops, ifiNoproto, ifiRecvtiming, ifiXmittiming, ifiLastchange.clone(), ifiUnused2, ifiHwassist, ifiReserved1, ifiReserved2)
 
-    override fun toString(): String = "IfData(ifiType=$ifiType, ifiTypelen=$ifiTypelen, ifiPhysical=$ifiPhysical, ifiAddrlen=$ifiAddrlen, ifiHdrlen=$ifiHdrlen, ifiRecvquota=$ifiRecvquota, ifiXmitquota=$ifiXmitquota, ifiUnused1=$ifiUnused1, ifiMtu=$ifiMtu, ifiMetric=$ifiMetric, ifiBaudrate=$ifiBaudrate, ifiIpackets=$ifiIpackets, ifiIerrors=$ifiIerrors, ifiOpackets=$ifiOpackets, ifiOerrors=$ifiOerrors, ifiCollisions=$ifiCollisions, ifiIbytes=$ifiIbytes, ifiObytes=$ifiObytes, ifiImcasts=$ifiImcasts, ifiOmcasts=$ifiOmcasts, ifiIqdrops=$ifiIqdrops, ifiNoproto=$ifiNoproto, ifiRecvtiming=$ifiRecvtiming, ifiXmittiming=$ifiXmittiming, ifiLastchange=$ifiLastchange, ifiUnused2=$ifiUnused2, ifiHwassist=$ifiHwassist, ifiReserved1=$ifiReserved1, ifiReserved2=$ifiReserved2)"
+    override fun toString(): String = "if_data { ifi_type: $ifiType, ifi_typelen: $ifiTypelen, ifi_physical: $ifiPhysical, ifi_addrlen: $ifiAddrlen, ifi_hdrlen: $ifiHdrlen, ifi_recvquota: $ifiRecvquota, ifi_xmitquota: $ifiXmitquota, ifi_unused1: $ifiUnused1, ifi_mtu: $ifiMtu, ifi_metric: $ifiMetric, ifi_baudrate: $ifiBaudrate, ifi_ipackets: $ifiIpackets, ifi_ierrors: $ifiIerrors, ifi_opackets: $ifiOpackets, ifi_oerrors: $ifiOerrors, ifi_collisions: $ifiCollisions, ifi_ibytes: $ifiIbytes, ifi_obytes: $ifiObytes, ifi_imcasts: $ifiImcasts, ifi_omcasts: $ifiOmcasts, ifi_iqdrops: $ifiIqdrops, ifi_noproto: $ifiNoproto, ifi_recvtiming: $ifiRecvtiming, ifi_xmittiming: $ifiXmittiming, ifi_lastchange: $ifiLastchange, ifi_unused2: $ifiUnused2, ifi_hwassist: $ifiHwassist, ifi_reserved1: $ifiReserved1, ifi_reserved2: $ifiReserved2 }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<IfData> =
@@ -121,14 +121,14 @@ public open class IfData(
                 ),
                 { addr ->
                     IfData(
-                        (PrimitiveLayouts.U8).readNative(addr),
-                        (PrimitiveLayouts.U8).readNative(addr + 1L),
-                        (PrimitiveLayouts.U8).readNative(addr + 2L),
-                        (PrimitiveLayouts.U8).readNative(addr + 3L),
-                        (PrimitiveLayouts.U8).readNative(addr + 4L),
-                        (PrimitiveLayouts.U8).readNative(addr + 5L),
-                        (PrimitiveLayouts.U8).readNative(addr + 6L),
-                        (PrimitiveLayouts.U8).readNative(addr + 7L),
+                        (PrimitiveLayouts.C_UCHAR).readNative(addr),
+                        (PrimitiveLayouts.C_UCHAR).readNative(addr + 1L),
+                        (PrimitiveLayouts.C_UCHAR).readNative(addr + 2L),
+                        (PrimitiveLayouts.C_UCHAR).readNative(addr + 3L),
+                        (PrimitiveLayouts.C_UCHAR).readNative(addr + 4L),
+                        (PrimitiveLayouts.C_UCHAR).readNative(addr + 5L),
+                        (PrimitiveLayouts.C_UCHAR).readNative(addr + 6L),
+                        (PrimitiveLayouts.C_UCHAR).readNative(addr + 7L),
                         (PrimitiveLayouts.U32).readNative(addr + 8L),
                         (PrimitiveLayouts.U32).readNative(addr + 12L),
                         (PrimitiveLayouts.U32).readNative(addr + 16L),
@@ -153,14 +153,14 @@ public open class IfData(
                     )
                 },
                 { addr, value ->
-                    (PrimitiveLayouts.U8).writeNative(addr, value.ifiType)
-                    (PrimitiveLayouts.U8).writeNative(addr + 1L, value.ifiTypelen)
-                    (PrimitiveLayouts.U8).writeNative(addr + 2L, value.ifiPhysical)
-                    (PrimitiveLayouts.U8).writeNative(addr + 3L, value.ifiAddrlen)
-                    (PrimitiveLayouts.U8).writeNative(addr + 4L, value.ifiHdrlen)
-                    (PrimitiveLayouts.U8).writeNative(addr + 5L, value.ifiRecvquota)
-                    (PrimitiveLayouts.U8).writeNative(addr + 6L, value.ifiXmitquota)
-                    (PrimitiveLayouts.U8).writeNative(addr + 7L, value.ifiUnused1)
+                    (PrimitiveLayouts.C_UCHAR).writeNative(addr, value.ifiType)
+                    (PrimitiveLayouts.C_UCHAR).writeNative(addr + 1L, value.ifiTypelen)
+                    (PrimitiveLayouts.C_UCHAR).writeNative(addr + 2L, value.ifiPhysical)
+                    (PrimitiveLayouts.C_UCHAR).writeNative(addr + 3L, value.ifiAddrlen)
+                    (PrimitiveLayouts.C_UCHAR).writeNative(addr + 4L, value.ifiHdrlen)
+                    (PrimitiveLayouts.C_UCHAR).writeNative(addr + 5L, value.ifiRecvquota)
+                    (PrimitiveLayouts.C_UCHAR).writeNative(addr + 6L, value.ifiXmitquota)
+                    (PrimitiveLayouts.C_UCHAR).writeNative(addr + 7L, value.ifiUnused1)
                     (PrimitiveLayouts.U32).writeNative(addr + 8L, value.ifiMtu)
                     (PrimitiveLayouts.U32).writeNative(addr + 12L, value.ifiMetric)
                     (PrimitiveLayouts.U32).writeNative(addr + 16L, value.ifiBaudrate)
@@ -195,9 +195,9 @@ public open class BpfHdr(
     public var bhDatalen: UInt,
     public var bhHdrlen: CUshort,
 ) {
-    public open fun clone(): BpfHdr = BpfHdr(bhTstamp, bhCaplen, bhDatalen, bhHdrlen)
+    public open fun clone(): BpfHdr = BpfHdr(bhTstamp.clone(), bhCaplen, bhDatalen, bhHdrlen)
 
-    override fun toString(): String = "BpfHdr(bhTstamp=$bhTstamp, bhCaplen=$bhCaplen, bhDatalen=$bhDatalen, bhHdrlen=$bhHdrlen)"
+    override fun toString(): String = "bpf_hdr { bh_tstamp: $bhTstamp, bh_caplen: $bhCaplen, bh_datalen: $bhDatalen, bh_hdrlen: $bhHdrlen }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<BpfHdr> =
@@ -218,14 +218,14 @@ public open class BpfHdr(
                         (Timeval32.typeLayout()).readNative(addr),
                         (PrimitiveLayouts.U32).readNative(addr + 8L),
                         (PrimitiveLayouts.U32).readNative(addr + 12L),
-                        (PrimitiveLayouts.U16).readNative(addr + 16L),
+                        (PrimitiveLayouts.C_USHORT).readNative(addr + 16L),
                     )
                 },
                 { addr, value ->
                     (Timeval32.typeLayout()).writeNative(addr, value.bhTstamp)
                     (PrimitiveLayouts.U32).writeNative(addr + 8L, value.bhCaplen)
                     (PrimitiveLayouts.U32).writeNative(addr + 12L, value.bhDatalen)
-                    (PrimitiveLayouts.U16).writeNative(addr + 16L, value.bhHdrlen)
+                    (PrimitiveLayouts.C_USHORT).writeNative(addr + 16L, value.bhHdrlen)
                 },
             )
 

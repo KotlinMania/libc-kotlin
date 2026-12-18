@@ -7,9 +7,15 @@ import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CLong
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.unix.PidT
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
 
 private object UnixNtoNeutrinoJniBridge {
     init {
@@ -597,580 +603,580 @@ private object UnixNtoNeutrinoJniBridge {
 }
 
 public actual fun channelCreate(flags: CUint): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoChannelCreate(flags.toInt())
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoChannelCreate(flags.toInt()).toCInt()
 
 public actual fun channelCreateR(flags: CUint): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoChannelCreateR(flags.toInt())
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoChannelCreateR(flags.toInt()).toCInt()
 
 public actual fun channelCreatePulsePool(flags: CUint, config: ConstPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoChannelCreatePulsePool(flags.toInt(), config.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoChannelCreatePulsePool(flags.toInt(), config.rawAddress).toCInt()
 
-public actual fun channelCreateExt(flags: CUint, mode: ModeT, bufsize: ULong, maxnumbuf: CUint, ev: ConstPtr, cred: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoChannelCreateExt(flags.toInt(), mode.toInt(), bufsize.toLong(), maxnumbuf.toInt(), ev.rawAddress, cred.rawAddress)
+public actual fun channelCreateExt(flags: CUint, mode: ModeT, bufsize: Usize, maxnumbuf: CUint, ev: ConstPtr, cred: MutPtr): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoChannelCreateExt(flags.toInt(), mode.toInt(), bufsize.toLong(), maxnumbuf.toInt(), ev.rawAddress, cred.rawAddress).toCInt()
 
 public actual fun channelDestroy(chid: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoChannelDestroy(chid)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoChannelDestroy(chid.toInt()).toCInt()
 
 public actual fun channelDestroyR(chid: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoChannelDestroyR(chid)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoChannelDestroyR(chid.toInt()).toCInt()
 
 public actual fun connectAttach(nd: UInt, pid: PidT, chid: CInt, index: CUint, flags: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectAttach(nd.toInt(), pid, chid, index.toInt(), flags)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectAttach(nd.toInt(), pid, chid.toInt(), index.toInt(), flags.toInt()).toCInt()
 
 public actual fun connectAttachR(nd: UInt, pid: PidT, chid: CInt, index: CUint, flags: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectAttachR(nd.toInt(), pid, chid, index.toInt(), flags)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectAttachR(nd.toInt(), pid, chid.toInt(), index.toInt(), flags.toInt()).toCInt()
 
 public actual fun connectDetach(coid: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectDetach(coid)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectDetach(coid.toInt()).toCInt()
 
 public actual fun connectDetachR(coid: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectDetachR(coid)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectDetachR(coid.toInt()).toCInt()
 
 public actual fun connectServerInfo(pid: PidT, coid: CInt, info: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectServerInfo(pid, coid, info.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectServerInfo(pid, coid.toInt(), info.rawAddress).toCInt()
 
 public actual fun connectServerInfoR(pid: PidT, coid: CInt, info: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectServerInfoR(pid, coid, info.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectServerInfoR(pid, coid.toInt(), info.rawAddress).toCInt()
 
 public actual fun connectClientInfoExtraArgs(scoid: CInt, infoPp: MutPtr, ngroups: CInt, abilities: MutPtr, nable: CInt, typeId: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectClientInfoExtraArgs(scoid, infoPp.rawAddress, ngroups, abilities.rawAddress, nable, typeId.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectClientInfoExtraArgs(scoid.toInt(), infoPp.rawAddress, ngroups.toInt(), abilities.rawAddress, nable.toInt(), typeId.rawAddress).toCInt()
 
 public actual fun connectClientInfoExtraArgsR(scoid: CInt, infoPp: MutPtr, ngroups: CInt, abilities: MutPtr, nable: CInt, typeId: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectClientInfoExtraArgsR(scoid, infoPp.rawAddress, ngroups, abilities.rawAddress, nable, typeId.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectClientInfoExtraArgsR(scoid.toInt(), infoPp.rawAddress, ngroups.toInt(), abilities.rawAddress, nable.toInt(), typeId.rawAddress).toCInt()
 
 public actual fun connectClientInfo(scoid: CInt, info: MutPtr, ngroups: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectClientInfo(scoid, info.rawAddress, ngroups)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectClientInfo(scoid.toInt(), info.rawAddress, ngroups.toInt()).toCInt()
 
 public actual fun connectClientInfoR(scoid: CInt, info: MutPtr, ngroups: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectClientInfoR(scoid, info.rawAddress, ngroups)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectClientInfoR(scoid.toInt(), info.rawAddress, ngroups.toInt()).toCInt()
 
 public actual fun connectClientInfoExt(scoid: CInt, infoPp: MutPtr, flags: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectClientInfoExt(scoid, infoPp.rawAddress, flags)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectClientInfoExt(scoid.toInt(), infoPp.rawAddress, flags.toInt()).toCInt()
 
 public actual fun clientInfoExtFree(infoPp: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoClientInfoExtFree(infoPp.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoClientInfoExtFree(infoPp.rawAddress).toCInt()
 
 public actual fun connectClientInfoAble(scoid: CInt, infoPp: MutPtr, flags: CInt, abilities: MutPtr, nable: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectClientInfoAble(scoid, infoPp.rawAddress, flags, abilities.rawAddress, nable)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectClientInfoAble(scoid.toInt(), infoPp.rawAddress, flags.toInt(), abilities.rawAddress, nable.toInt()).toCInt()
 
 public actual fun connectFlags(pid: PidT, coid: CInt, mask: CUint, bits: CUint): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectFlags(pid, coid, mask.toInt(), bits.toInt())
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectFlags(pid, coid.toInt(), mask.toInt(), bits.toInt()).toCInt()
 
 public actual fun connectFlagsR(pid: PidT, coid: CInt, mask: CUint, bits: CUint): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectFlagsR(pid, coid, mask.toInt(), bits.toInt())
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoConnectFlagsR(pid, coid.toInt(), mask.toInt(), bits.toInt()).toCInt()
 
 public actual fun channelConnectAttr(id: CUint, oldAttr: MutPtr, newAttr: MutPtr, flags: CUint): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoChannelConnectAttr(id.toInt(), oldAttr.rawAddress, newAttr.rawAddress, flags.toInt())
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoChannelConnectAttr(id.toInt(), oldAttr.rawAddress, newAttr.rawAddress, flags.toInt()).toCInt()
 
-public actual fun msgSend(coid: CInt, smsg: ConstPtr, sbytes: ULong, rmsg: MutPtr, rbytes: ULong): CLong =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSend(coid, smsg.rawAddress, sbytes.toLong(), rmsg.rawAddress, rbytes.toLong())
+public actual fun msgSend(coid: CInt, smsg: ConstPtr, sbytes: Usize, rmsg: MutPtr, rbytes: Usize): CLong =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSend(coid.toInt(), smsg.rawAddress, sbytes.toLong(), rmsg.rawAddress, rbytes.toLong()).toCLong()
 
-public actual fun msgSendR(coid: CInt, smsg: ConstPtr, sbytes: ULong, rmsg: MutPtr, rbytes: ULong): CLong =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendR(coid, smsg.rawAddress, sbytes.toLong(), rmsg.rawAddress, rbytes.toLong())
+public actual fun msgSendR(coid: CInt, smsg: ConstPtr, sbytes: Usize, rmsg: MutPtr, rbytes: Usize): CLong =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendR(coid.toInt(), smsg.rawAddress, sbytes.toLong(), rmsg.rawAddress, rbytes.toLong()).toCLong()
 
-public actual fun msgSendnc(coid: CInt, smsg: ConstPtr, sbytes: ULong, rmsg: MutPtr, rbytes: ULong): CLong =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendnc(coid, smsg.rawAddress, sbytes.toLong(), rmsg.rawAddress, rbytes.toLong())
+public actual fun msgSendnc(coid: CInt, smsg: ConstPtr, sbytes: Usize, rmsg: MutPtr, rbytes: Usize): CLong =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendnc(coid.toInt(), smsg.rawAddress, sbytes.toLong(), rmsg.rawAddress, rbytes.toLong()).toCLong()
 
-public actual fun msgSendncR(coid: CInt, smsg: ConstPtr, sbytes: ULong, rmsg: MutPtr, rbytes: ULong): CLong =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendncR(coid, smsg.rawAddress, sbytes.toLong(), rmsg.rawAddress, rbytes.toLong())
+public actual fun msgSendncR(coid: CInt, smsg: ConstPtr, sbytes: Usize, rmsg: MutPtr, rbytes: Usize): CLong =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendncR(coid.toInt(), smsg.rawAddress, sbytes.toLong(), rmsg.rawAddress, rbytes.toLong()).toCLong()
 
-public actual fun msgSendsv(coid: CInt, smsg: ConstPtr, sbytes: ULong, riov: ConstPtr, rparts: ULong): CLong =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendsv(coid, smsg.rawAddress, sbytes.toLong(), riov.rawAddress, rparts.toLong())
+public actual fun msgSendsv(coid: CInt, smsg: ConstPtr, sbytes: Usize, riov: ConstPtr, rparts: Usize): CLong =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendsv(coid.toInt(), smsg.rawAddress, sbytes.toLong(), riov.rawAddress, rparts.toLong()).toCLong()
 
-public actual fun msgSendsvR(coid: CInt, smsg: ConstPtr, sbytes: ULong, riov: ConstPtr, rparts: ULong): CLong =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendsvR(coid, smsg.rawAddress, sbytes.toLong(), riov.rawAddress, rparts.toLong())
+public actual fun msgSendsvR(coid: CInt, smsg: ConstPtr, sbytes: Usize, riov: ConstPtr, rparts: Usize): CLong =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendsvR(coid.toInt(), smsg.rawAddress, sbytes.toLong(), riov.rawAddress, rparts.toLong()).toCLong()
 
-public actual fun msgSendsvnc(coid: CInt, smsg: ConstPtr, sbytes: ULong, riov: ConstPtr, rparts: ULong): CLong =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendsvnc(coid, smsg.rawAddress, sbytes.toLong(), riov.rawAddress, rparts.toLong())
+public actual fun msgSendsvnc(coid: CInt, smsg: ConstPtr, sbytes: Usize, riov: ConstPtr, rparts: Usize): CLong =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendsvnc(coid.toInt(), smsg.rawAddress, sbytes.toLong(), riov.rawAddress, rparts.toLong()).toCLong()
 
-public actual fun msgSendsvncR(coid: CInt, smsg: ConstPtr, sbytes: ULong, riov: ConstPtr, rparts: ULong): CLong =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendsvncR(coid, smsg.rawAddress, sbytes.toLong(), riov.rawAddress, rparts.toLong())
+public actual fun msgSendsvncR(coid: CInt, smsg: ConstPtr, sbytes: Usize, riov: ConstPtr, rparts: Usize): CLong =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendsvncR(coid.toInt(), smsg.rawAddress, sbytes.toLong(), riov.rawAddress, rparts.toLong()).toCLong()
 
-public actual fun msgSendvs(coid: CInt, siov: ConstPtr, sparts: ULong, rmsg: MutPtr, rbytes: ULong): CLong =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendvs(coid, siov.rawAddress, sparts.toLong(), rmsg.rawAddress, rbytes.toLong())
+public actual fun msgSendvs(coid: CInt, siov: ConstPtr, sparts: Usize, rmsg: MutPtr, rbytes: Usize): CLong =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendvs(coid.toInt(), siov.rawAddress, sparts.toLong(), rmsg.rawAddress, rbytes.toLong()).toCLong()
 
-public actual fun msgSendvsR(coid: CInt, siov: ConstPtr, sparts: ULong, rmsg: MutPtr, rbytes: ULong): CLong =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendvsR(coid, siov.rawAddress, sparts.toLong(), rmsg.rawAddress, rbytes.toLong())
+public actual fun msgSendvsR(coid: CInt, siov: ConstPtr, sparts: Usize, rmsg: MutPtr, rbytes: Usize): CLong =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendvsR(coid.toInt(), siov.rawAddress, sparts.toLong(), rmsg.rawAddress, rbytes.toLong()).toCLong()
 
-public actual fun msgSendvsnc(coid: CInt, siov: ConstPtr, sparts: ULong, rmsg: MutPtr, rbytes: ULong): CLong =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendvsnc(coid, siov.rawAddress, sparts.toLong(), rmsg.rawAddress, rbytes.toLong())
+public actual fun msgSendvsnc(coid: CInt, siov: ConstPtr, sparts: Usize, rmsg: MutPtr, rbytes: Usize): CLong =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendvsnc(coid.toInt(), siov.rawAddress, sparts.toLong(), rmsg.rawAddress, rbytes.toLong()).toCLong()
 
-public actual fun msgSendvsncR(coid: CInt, siov: ConstPtr, sparts: ULong, rmsg: MutPtr, rbytes: ULong): CLong =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendvsncR(coid, siov.rawAddress, sparts.toLong(), rmsg.rawAddress, rbytes.toLong())
+public actual fun msgSendvsncR(coid: CInt, siov: ConstPtr, sparts: Usize, rmsg: MutPtr, rbytes: Usize): CLong =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendvsncR(coid.toInt(), siov.rawAddress, sparts.toLong(), rmsg.rawAddress, rbytes.toLong()).toCLong()
 
-public actual fun msgSendv(coid: CInt, siov: ConstPtr, sparts: ULong, riov: ConstPtr, rparts: ULong): CLong =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendv(coid, siov.rawAddress, sparts.toLong(), riov.rawAddress, rparts.toLong())
+public actual fun msgSendv(coid: CInt, siov: ConstPtr, sparts: Usize, riov: ConstPtr, rparts: Usize): CLong =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendv(coid.toInt(), siov.rawAddress, sparts.toLong(), riov.rawAddress, rparts.toLong()).toCLong()
 
-public actual fun msgSendvR(coid: CInt, siov: ConstPtr, sparts: ULong, riov: ConstPtr, rparts: ULong): CLong =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendvR(coid, siov.rawAddress, sparts.toLong(), riov.rawAddress, rparts.toLong())
+public actual fun msgSendvR(coid: CInt, siov: ConstPtr, sparts: Usize, riov: ConstPtr, rparts: Usize): CLong =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendvR(coid.toInt(), siov.rawAddress, sparts.toLong(), riov.rawAddress, rparts.toLong()).toCLong()
 
-public actual fun msgSendvnc(coid: CInt, siov: ConstPtr, sparts: ULong, riov: ConstPtr, rparts: ULong): CLong =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendvnc(coid, siov.rawAddress, sparts.toLong(), riov.rawAddress, rparts.toLong())
+public actual fun msgSendvnc(coid: CInt, siov: ConstPtr, sparts: Usize, riov: ConstPtr, rparts: Usize): CLong =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendvnc(coid.toInt(), siov.rawAddress, sparts.toLong(), riov.rawAddress, rparts.toLong()).toCLong()
 
-public actual fun msgSendvncR(coid: CInt, siov: ConstPtr, sparts: ULong, riov: ConstPtr, rparts: ULong): CLong =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendvncR(coid, siov.rawAddress, sparts.toLong(), riov.rawAddress, rparts.toLong())
+public actual fun msgSendvncR(coid: CInt, siov: ConstPtr, sparts: Usize, riov: ConstPtr, rparts: Usize): CLong =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendvncR(coid.toInt(), siov.rawAddress, sparts.toLong(), riov.rawAddress, rparts.toLong()).toCLong()
 
-public actual fun msgReceive(chid: CInt, msg: MutPtr, bytes: ULong, info: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReceive(chid, msg.rawAddress, bytes.toLong(), info.rawAddress)
+public actual fun msgReceive(chid: CInt, msg: MutPtr, bytes: Usize, info: MutPtr): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReceive(chid.toInt(), msg.rawAddress, bytes.toLong(), info.rawAddress).toCInt()
 
-public actual fun msgReceiveR(chid: CInt, msg: MutPtr, bytes: ULong, info: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReceiveR(chid, msg.rawAddress, bytes.toLong(), info.rawAddress)
+public actual fun msgReceiveR(chid: CInt, msg: MutPtr, bytes: Usize, info: MutPtr): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReceiveR(chid.toInt(), msg.rawAddress, bytes.toLong(), info.rawAddress).toCInt()
 
-public actual fun msgReceivev(chid: CInt, iov: ConstPtr, parts: ULong, info: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReceivev(chid, iov.rawAddress, parts.toLong(), info.rawAddress)
+public actual fun msgReceivev(chid: CInt, iov: ConstPtr, parts: Usize, info: MutPtr): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReceivev(chid.toInt(), iov.rawAddress, parts.toLong(), info.rawAddress).toCInt()
 
-public actual fun msgReceivevR(chid: CInt, iov: ConstPtr, parts: ULong, info: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReceivevR(chid, iov.rawAddress, parts.toLong(), info.rawAddress)
+public actual fun msgReceivevR(chid: CInt, iov: ConstPtr, parts: Usize, info: MutPtr): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReceivevR(chid.toInt(), iov.rawAddress, parts.toLong(), info.rawAddress).toCInt()
 
-public actual fun msgReceivePulse(chid: CInt, pulse: MutPtr, bytes: ULong, info: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReceivePulse(chid, pulse.rawAddress, bytes.toLong(), info.rawAddress)
+public actual fun msgReceivePulse(chid: CInt, pulse: MutPtr, bytes: Usize, info: MutPtr): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReceivePulse(chid.toInt(), pulse.rawAddress, bytes.toLong(), info.rawAddress).toCInt()
 
-public actual fun msgReceivePulseR(chid: CInt, pulse: MutPtr, bytes: ULong, info: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReceivePulseR(chid, pulse.rawAddress, bytes.toLong(), info.rawAddress)
+public actual fun msgReceivePulseR(chid: CInt, pulse: MutPtr, bytes: Usize, info: MutPtr): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReceivePulseR(chid.toInt(), pulse.rawAddress, bytes.toLong(), info.rawAddress).toCInt()
 
-public actual fun msgReceivePulsev(chid: CInt, iov: ConstPtr, parts: ULong, info: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReceivePulsev(chid, iov.rawAddress, parts.toLong(), info.rawAddress)
+public actual fun msgReceivePulsev(chid: CInt, iov: ConstPtr, parts: Usize, info: MutPtr): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReceivePulsev(chid.toInt(), iov.rawAddress, parts.toLong(), info.rawAddress).toCInt()
 
-public actual fun msgReceivePulsevR(chid: CInt, iov: ConstPtr, parts: ULong, info: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReceivePulsevR(chid, iov.rawAddress, parts.toLong(), info.rawAddress)
+public actual fun msgReceivePulsevR(chid: CInt, iov: ConstPtr, parts: Usize, info: MutPtr): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReceivePulsevR(chid.toInt(), iov.rawAddress, parts.toLong(), info.rawAddress).toCInt()
 
-public actual fun msgReply(rcvid: CInt, status: CLong, msg: ConstPtr, bytes: ULong): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReply(rcvid, status, msg.rawAddress, bytes.toLong())
+public actual fun msgReply(rcvid: CInt, status: CLong, msg: ConstPtr, bytes: Usize): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReply(rcvid.toInt(), status.toLong(), msg.rawAddress, bytes.toLong()).toCInt()
 
-public actual fun msgReplyR(rcvid: CInt, status: CLong, msg: ConstPtr, bytes: ULong): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReplyR(rcvid, status, msg.rawAddress, bytes.toLong())
+public actual fun msgReplyR(rcvid: CInt, status: CLong, msg: ConstPtr, bytes: Usize): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReplyR(rcvid.toInt(), status.toLong(), msg.rawAddress, bytes.toLong()).toCInt()
 
-public actual fun msgReplyv(rcvid: CInt, status: CLong, iov: ConstPtr, parts: ULong): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReplyv(rcvid, status, iov.rawAddress, parts.toLong())
+public actual fun msgReplyv(rcvid: CInt, status: CLong, iov: ConstPtr, parts: Usize): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReplyv(rcvid.toInt(), status.toLong(), iov.rawAddress, parts.toLong()).toCInt()
 
-public actual fun msgReplyvR(rcvid: CInt, status: CLong, iov: ConstPtr, parts: ULong): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReplyvR(rcvid, status, iov.rawAddress, parts.toLong())
+public actual fun msgReplyvR(rcvid: CInt, status: CLong, iov: ConstPtr, parts: Usize): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReplyvR(rcvid.toInt(), status.toLong(), iov.rawAddress, parts.toLong()).toCInt()
 
-public actual fun msgReadiov(rcvid: CInt, iov: ConstPtr, parts: ULong, offset: ULong, flags: CInt): Long =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReadiov(rcvid, iov.rawAddress, parts.toLong(), offset.toLong(), flags)
+public actual fun msgReadiov(rcvid: CInt, iov: ConstPtr, parts: Usize, offset: Usize, flags: CInt): Isize =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReadiov(rcvid.toInt(), iov.rawAddress, parts.toLong(), offset.toLong(), flags.toInt()).toIsize()
 
-public actual fun msgReadiovR(rcvid: CInt, iov: ConstPtr, parts: ULong, offset: ULong, flags: CInt): Long =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReadiovR(rcvid, iov.rawAddress, parts.toLong(), offset.toLong(), flags)
+public actual fun msgReadiovR(rcvid: CInt, iov: ConstPtr, parts: Usize, offset: Usize, flags: CInt): Isize =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReadiovR(rcvid.toInt(), iov.rawAddress, parts.toLong(), offset.toLong(), flags.toInt()).toIsize()
 
-public actual fun msgRead(rcvid: CInt, msg: MutPtr, bytes: ULong, offset: ULong): Long =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgRead(rcvid, msg.rawAddress, bytes.toLong(), offset.toLong())
+public actual fun msgRead(rcvid: CInt, msg: MutPtr, bytes: Usize, offset: Usize): Isize =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgRead(rcvid.toInt(), msg.rawAddress, bytes.toLong(), offset.toLong()).toIsize()
 
-public actual fun msgReadR(rcvid: CInt, msg: MutPtr, bytes: ULong, offset: ULong): Long =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReadR(rcvid, msg.rawAddress, bytes.toLong(), offset.toLong())
+public actual fun msgReadR(rcvid: CInt, msg: MutPtr, bytes: Usize, offset: Usize): Isize =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReadR(rcvid.toInt(), msg.rawAddress, bytes.toLong(), offset.toLong()).toIsize()
 
-public actual fun msgReadv(rcvid: CInt, iov: ConstPtr, parts: ULong, offset: ULong): Long =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReadv(rcvid, iov.rawAddress, parts.toLong(), offset.toLong())
+public actual fun msgReadv(rcvid: CInt, iov: ConstPtr, parts: Usize, offset: Usize): Isize =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReadv(rcvid.toInt(), iov.rawAddress, parts.toLong(), offset.toLong()).toIsize()
 
-public actual fun msgReadvR(rcvid: CInt, iov: ConstPtr, parts: ULong, offset: ULong): Long =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReadvR(rcvid, iov.rawAddress, parts.toLong(), offset.toLong())
+public actual fun msgReadvR(rcvid: CInt, iov: ConstPtr, parts: Usize, offset: Usize): Isize =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReadvR(rcvid.toInt(), iov.rawAddress, parts.toLong(), offset.toLong()).toIsize()
 
-public actual fun msgWrite(rcvid: CInt, msg: ConstPtr, bytes: ULong, offset: ULong): Long =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgWrite(rcvid, msg.rawAddress, bytes.toLong(), offset.toLong())
+public actual fun msgWrite(rcvid: CInt, msg: ConstPtr, bytes: Usize, offset: Usize): Isize =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgWrite(rcvid.toInt(), msg.rawAddress, bytes.toLong(), offset.toLong()).toIsize()
 
-public actual fun msgWriteR(rcvid: CInt, msg: ConstPtr, bytes: ULong, offset: ULong): Long =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgWriteR(rcvid, msg.rawAddress, bytes.toLong(), offset.toLong())
+public actual fun msgWriteR(rcvid: CInt, msg: ConstPtr, bytes: Usize, offset: Usize): Isize =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgWriteR(rcvid.toInt(), msg.rawAddress, bytes.toLong(), offset.toLong()).toIsize()
 
-public actual fun msgWritev(rcvid: CInt, iov: ConstPtr, parts: ULong, offset: ULong): Long =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgWritev(rcvid, iov.rawAddress, parts.toLong(), offset.toLong())
+public actual fun msgWritev(rcvid: CInt, iov: ConstPtr, parts: Usize, offset: Usize): Isize =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgWritev(rcvid.toInt(), iov.rawAddress, parts.toLong(), offset.toLong()).toIsize()
 
-public actual fun msgWritevR(rcvid: CInt, iov: ConstPtr, parts: ULong, offset: ULong): Long =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgWritevR(rcvid, iov.rawAddress, parts.toLong(), offset.toLong())
+public actual fun msgWritevR(rcvid: CInt, iov: ConstPtr, parts: Usize, offset: Usize): Isize =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgWritevR(rcvid.toInt(), iov.rawAddress, parts.toLong(), offset.toLong()).toIsize()
 
 public actual fun msgSendPulse(coid: CInt, priority: CInt, code: CInt, value: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendPulse(coid, priority, code, value)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendPulse(coid.toInt(), priority.toInt(), code.toInt(), value.toInt()).toCInt()
 
 public actual fun msgSendPulseR(coid: CInt, priority: CInt, code: CInt, value: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendPulseR(coid, priority, code, value)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendPulseR(coid.toInt(), priority.toInt(), code.toInt(), value.toInt()).toCInt()
 
 public actual fun msgSendPulsePtr(coid: CInt, priority: CInt, code: CInt, value: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendPulsePtr(coid, priority, code, value.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendPulsePtr(coid.toInt(), priority.toInt(), code.toInt(), value.rawAddress).toCInt()
 
 public actual fun msgSendPulsePtrR(coid: CInt, priority: CInt, code: CInt, value: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendPulsePtrR(coid, priority, code, value.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendPulsePtrR(coid.toInt(), priority.toInt(), code.toInt(), value.rawAddress).toCInt()
 
 public actual fun msgDeliverEvent(rcvid: CInt, event: ConstPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgDeliverEvent(rcvid, event.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgDeliverEvent(rcvid.toInt(), event.rawAddress).toCInt()
 
 public actual fun msgDeliverEventR(rcvid: CInt, event: ConstPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgDeliverEventR(rcvid, event.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgDeliverEventR(rcvid.toInt(), event.rawAddress).toCInt()
 
 public actual fun msgVerifyEvent(rcvid: CInt, event: ConstPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgVerifyEvent(rcvid, event.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgVerifyEvent(rcvid.toInt(), event.rawAddress).toCInt()
 
 public actual fun msgVerifyEventR(rcvid: CInt, event: ConstPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgVerifyEventR(rcvid, event.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgVerifyEventR(rcvid.toInt(), event.rawAddress).toCInt()
 
 public actual fun msgRegisterEvent(event: MutPtr, coid: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgRegisterEvent(event.rawAddress, coid)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgRegisterEvent(event.rawAddress, coid.toInt()).toCInt()
 
 public actual fun msgRegisterEventR(event: MutPtr, coid: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgRegisterEventR(event.rawAddress, coid)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgRegisterEventR(event.rawAddress, coid.toInt()).toCInt()
 
 public actual fun msgUnregisterEvent(event: ConstPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgUnregisterEvent(event.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgUnregisterEvent(event.rawAddress).toCInt()
 
 public actual fun msgUnregisterEventR(event: ConstPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgUnregisterEventR(event.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgUnregisterEventR(event.rawAddress).toCInt()
 
 public actual fun msgInfo(rcvid: CInt, info: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgInfo(rcvid, info.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgInfo(rcvid.toInt(), info.rawAddress).toCInt()
 
 public actual fun msgInfoR(rcvid: CInt, info: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgInfoR(rcvid, info.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgInfoR(rcvid.toInt(), info.rawAddress).toCInt()
 
 public actual fun msgKeyData(rcvid: CInt, oper: CInt, key: UInt, newkey: MutPtr, iov: ConstPtr, parts: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgKeyData(rcvid, oper, key.toInt(), newkey.rawAddress, iov.rawAddress, parts)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgKeyData(rcvid.toInt(), oper.toInt(), key.toInt(), newkey.rawAddress, iov.rawAddress, parts.toInt()).toCInt()
 
 public actual fun msgKeyDataR(rcvid: CInt, oper: CInt, key: UInt, newkey: MutPtr, iov: ConstPtr, parts: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgKeyDataR(rcvid, oper, key.toInt(), newkey.rawAddress, iov.rawAddress, parts)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgKeyDataR(rcvid.toInt(), oper.toInt(), key.toInt(), newkey.rawAddress, iov.rawAddress, parts.toInt()).toCInt()
 
 public actual fun msgError(rcvid: CInt, err: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgError(rcvid, err)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgError(rcvid.toInt(), err.toInt()).toCInt()
 
 public actual fun msgErrorR(rcvid: CInt, err: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgErrorR(rcvid, err)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgErrorR(rcvid.toInt(), err.toInt()).toCInt()
 
 public actual fun msgCurrent(rcvid: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgCurrent(rcvid)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgCurrent(rcvid.toInt()).toCInt()
 
 public actual fun msgCurrentR(rcvid: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgCurrentR(rcvid)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgCurrentR(rcvid.toInt()).toCInt()
 
-public actual fun msgSendAsyncGbl(coid: CInt, smsg: ConstPtr, sbytes: ULong, msgPrio: CUint): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendAsyncGbl(coid, smsg.rawAddress, sbytes.toLong(), msgPrio.toInt())
+public actual fun msgSendAsyncGbl(coid: CInt, smsg: ConstPtr, sbytes: Usize, msgPrio: CUint): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendAsyncGbl(coid.toInt(), smsg.rawAddress, sbytes.toLong(), msgPrio.toInt()).toCInt()
 
 public actual fun msgSendAsync(coid: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendAsync(coid)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgSendAsync(coid.toInt()).toCInt()
 
-public actual fun msgReceiveAsyncGbl(chid: CInt, rmsg: MutPtr, rbytes: ULong, info: MutPtr, coid: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReceiveAsyncGbl(chid, rmsg.rawAddress, rbytes.toLong(), info.rawAddress, coid)
+public actual fun msgReceiveAsyncGbl(chid: CInt, rmsg: MutPtr, rbytes: Usize, info: MutPtr, coid: CInt): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReceiveAsyncGbl(chid.toInt(), rmsg.rawAddress, rbytes.toLong(), info.rawAddress, coid.toInt()).toCInt()
 
 public actual fun msgReceiveAsync(chid: CInt, iov: ConstPtr, parts: CUint): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReceiveAsync(chid, iov.rawAddress, parts.toInt())
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgReceiveAsync(chid.toInt(), iov.rawAddress, parts.toInt()).toCInt()
 
 public actual fun msgPause(rcvid: CInt, cookie: CUint): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgPause(rcvid, cookie.toInt())
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgPause(rcvid.toInt(), cookie.toInt()).toCInt()
 
 public actual fun msgPauseR(rcvid: CInt, cookie: CUint): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgPauseR(rcvid, cookie.toInt())
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoMsgPauseR(rcvid.toInt(), cookie.toInt()).toCInt()
 
 public actual fun signalKill(nd: UInt, pid: PidT, tid: CInt, signo: CInt, code: CInt, value: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalKill(nd.toInt(), pid, tid, signo, code, value)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalKill(nd.toInt(), pid, tid.toInt(), signo.toInt(), code.toInt(), value.toInt()).toCInt()
 
 public actual fun signalKillR(nd: UInt, pid: PidT, tid: CInt, signo: CInt, code: CInt, value: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalKillR(nd.toInt(), pid, tid, signo, code, value)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalKillR(nd.toInt(), pid, tid.toInt(), signo.toInt(), code.toInt(), value.toInt()).toCInt()
 
 public actual fun signalKillSigval(nd: UInt, pid: PidT, tid: CInt, signo: CInt, code: CInt, value: ConstPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalKillSigval(nd.toInt(), pid, tid, signo, code, value.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalKillSigval(nd.toInt(), pid, tid.toInt(), signo.toInt(), code.toInt(), value.rawAddress).toCInt()
 
 public actual fun signalKillSigvalR(nd: UInt, pid: PidT, tid: CInt, signo: CInt, code: CInt, value: ConstPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalKillSigvalR(nd.toInt(), pid, tid, signo, code, value.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalKillSigvalR(nd.toInt(), pid, tid.toInt(), signo.toInt(), code.toInt(), value.rawAddress).toCInt()
 
 public actual fun signalReturn(info: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalReturn(info.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalReturn(info.rawAddress).toCInt()
 
-public actual fun signalFault(sigcode: CUint, regs: MutPtr, refaddr: ULong): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalFault(sigcode.toInt(), regs.rawAddress, refaddr.toLong())
+public actual fun signalFault(sigcode: CUint, regs: MutPtr, refaddr: Usize): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalFault(sigcode.toInt(), regs.rawAddress, refaddr.toLong()).toCInt()
 
 public actual fun signalAction(pid: PidT, sigstub: CFnPtr, signo: CInt, act: ConstPtr, oact: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalAction(pid, sigstub.rawAddress, signo, act.rawAddress, oact.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalAction(pid, sigstub.rawAddress, signo.toInt(), act.rawAddress, oact.rawAddress).toCInt()
 
 public actual fun signalActionR(pid: PidT, sigstub: CFnPtr, signo: CInt, act: ConstPtr, oact: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalActionR(pid, sigstub.rawAddress, signo, act.rawAddress, oact.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalActionR(pid, sigstub.rawAddress, signo.toInt(), act.rawAddress, oact.rawAddress).toCInt()
 
 public actual fun signalProcmask(pid: PidT, tid: CInt, how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalProcmask(pid, tid, how, set.rawAddress, oldset.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalProcmask(pid, tid.toInt(), how.toInt(), set.rawAddress, oldset.rawAddress).toCInt()
 
 public actual fun signalProcmaskR(pid: PidT, tid: CInt, how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalProcmaskR(pid, tid, how, set.rawAddress, oldset.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalProcmaskR(pid, tid.toInt(), how.toInt(), set.rawAddress, oldset.rawAddress).toCInt()
 
 public actual fun signalSuspend(set: ConstPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalSuspend(set.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalSuspend(set.rawAddress).toCInt()
 
 public actual fun signalSuspendR(set: ConstPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalSuspendR(set.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalSuspendR(set.rawAddress).toCInt()
 
 public actual fun signalWaitinfo(set: ConstPtr, info: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalWaitinfo(set.rawAddress, info.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalWaitinfo(set.rawAddress, info.rawAddress).toCInt()
 
 public actual fun signalWaitinfoR(set: ConstPtr, info: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalWaitinfoR(set.rawAddress, info.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalWaitinfoR(set.rawAddress, info.rawAddress).toCInt()
 
 public actual fun signalWaitinfoMask(set: ConstPtr, info: MutPtr, mask: ConstPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalWaitinfoMask(set.rawAddress, info.rawAddress, mask.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalWaitinfoMask(set.rawAddress, info.rawAddress, mask.rawAddress).toCInt()
 
 public actual fun signalWaitinfoMaskR(set: ConstPtr, info: MutPtr, mask: ConstPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalWaitinfoMaskR(set.rawAddress, info.rawAddress, mask.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSignalWaitinfoMaskR(set.rawAddress, info.rawAddress, mask.rawAddress).toCInt()
 
 public actual fun threadCreate(pid: PidT, func: CFnPtr, arg: MutPtr, attr: ConstPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadCreate(pid, func.rawAddress, arg.rawAddress, attr.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadCreate(pid, func.rawAddress, arg.rawAddress, attr.rawAddress).toCInt()
 
 public actual fun threadCreateR(pid: PidT, func: CFnPtr, arg: MutPtr, attr: ConstPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadCreateR(pid, func.rawAddress, arg.rawAddress, attr.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadCreateR(pid, func.rawAddress, arg.rawAddress, attr.rawAddress).toCInt()
 
 public actual fun threadDestroy(tid: CInt, priority: CInt, status: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadDestroy(tid, priority, status.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadDestroy(tid.toInt(), priority.toInt(), status.rawAddress).toCInt()
 
 public actual fun threadDestroyR(tid: CInt, priority: CInt, status: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadDestroyR(tid, priority, status.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadDestroyR(tid.toInt(), priority.toInt(), status.rawAddress).toCInt()
 
 public actual fun threadDetach(tid: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadDetach(tid)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadDetach(tid.toInt()).toCInt()
 
 public actual fun threadDetachR(tid: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadDetachR(tid)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadDetachR(tid.toInt()).toCInt()
 
 public actual fun threadJoin(tid: CInt, status: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadJoin(tid, status.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadJoin(tid.toInt(), status.rawAddress).toCInt()
 
 public actual fun threadJoinR(tid: CInt, status: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadJoinR(tid, status.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadJoinR(tid.toInt(), status.rawAddress).toCInt()
 
 public actual fun threadCancel(tid: CInt, canstub: CFnPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadCancel(tid, canstub.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadCancel(tid.toInt(), canstub.rawAddress).toCInt()
 
 public actual fun threadCancelR(tid: CInt, canstub: CFnPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadCancelR(tid, canstub.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadCancelR(tid.toInt(), canstub.rawAddress).toCInt()
 
 public actual fun threadCtl(cmd: CInt, data: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadCtl(cmd, data.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadCtl(cmd.toInt(), data.rawAddress).toCInt()
 
 public actual fun threadCtlR(cmd: CInt, data: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadCtlR(cmd, data.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadCtlR(cmd.toInt(), data.rawAddress).toCInt()
 
 public actual fun threadCtlExt(pid: PidT, tid: CInt, cmd: CInt, data: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadCtlExt(pid, tid, cmd, data.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadCtlExt(pid, tid.toInt(), cmd.toInt(), data.rawAddress).toCInt()
 
 public actual fun threadCtlExtR(pid: PidT, tid: CInt, cmd: CInt, data: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadCtlExtR(pid, tid, cmd, data.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoThreadCtlExtR(pid, tid.toInt(), cmd.toInt(), data.rawAddress).toCInt()
 
 public actual fun interruptHookTrace(handler: CFnPtr?, flags: CUint): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptHookTrace((handler?.rawAddress ?: 0L), flags.toInt())
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptHookTrace((handler?.rawAddress ?: 0L), flags.toInt()).toCInt()
 
 public actual fun interruptHookIdle(handler: CFnPtr?, flags: CUint): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptHookIdle((handler?.rawAddress ?: 0L), flags.toInt())
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptHookIdle((handler?.rawAddress ?: 0L), flags.toInt()).toCInt()
 
 public actual fun interruptHookIdle2(handler: CFnPtr?, flags: CUint): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptHookIdle2((handler?.rawAddress ?: 0L), flags.toInt())
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptHookIdle2((handler?.rawAddress ?: 0L), flags.toInt()).toCInt()
 
 public actual fun interruptHookOverdriveEvent(event: ConstPtr, flags: CUint): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptHookOverdriveEvent(event.rawAddress, flags.toInt())
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptHookOverdriveEvent(event.rawAddress, flags.toInt()).toCInt()
 
 public actual fun interruptAttachEvent(intr: CInt, event: ConstPtr, flags: CUint): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptAttachEvent(intr, event.rawAddress, flags.toInt())
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptAttachEvent(intr.toInt(), event.rawAddress, flags.toInt()).toCInt()
 
 public actual fun interruptAttachEventR(intr: CInt, event: ConstPtr, flags: CUint): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptAttachEventR(intr, event.rawAddress, flags.toInt())
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptAttachEventR(intr.toInt(), event.rawAddress, flags.toInt()).toCInt()
 
 public actual fun interruptAttach(intr: CInt, handler: CFnPtr?, area: ConstPtr, size: CInt, flags: CUint): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptAttach(intr, (handler?.rawAddress ?: 0L), area.rawAddress, size, flags.toInt())
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptAttach(intr.toInt(), (handler?.rawAddress ?: 0L), area.rawAddress, size.toInt(), flags.toInt()).toCInt()
 
 public actual fun interruptAttachR(intr: CInt, handler: CFnPtr?, area: ConstPtr, size: CInt, flags: CUint): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptAttachR(intr, (handler?.rawAddress ?: 0L), area.rawAddress, size, flags.toInt())
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptAttachR(intr.toInt(), (handler?.rawAddress ?: 0L), area.rawAddress, size.toInt(), flags.toInt()).toCInt()
 
 public actual fun interruptAttachArray(intr: CInt, handler: CFnPtr?, area: ConstPtr, size: CInt, flags: CUint): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptAttachArray(intr, (handler?.rawAddress ?: 0L), area.rawAddress, size, flags.toInt())
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptAttachArray(intr.toInt(), (handler?.rawAddress ?: 0L), area.rawAddress, size.toInt(), flags.toInt()).toCInt()
 
 public actual fun interruptAttachArrayR(intr: CInt, handler: CFnPtr?, area: ConstPtr, size: CInt, flags: CUint): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptAttachArrayR(intr, (handler?.rawAddress ?: 0L), area.rawAddress, size, flags.toInt())
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptAttachArrayR(intr.toInt(), (handler?.rawAddress ?: 0L), area.rawAddress, size.toInt(), flags.toInt()).toCInt()
 
 public actual fun interruptDetach(id: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptDetach(id)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptDetach(id.toInt()).toCInt()
 
 public actual fun interruptDetachR(id: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptDetachR(id)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptDetachR(id.toInt()).toCInt()
 
 public actual fun interruptWait(flags: CInt, timeout: ConstPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptWait(flags, timeout.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptWait(flags.toInt(), timeout.rawAddress).toCInt()
 
 public actual fun interruptWaitR(flags: CInt, timeout: ConstPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptWaitR(flags, timeout.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptWaitR(flags.toInt(), timeout.rawAddress).toCInt()
 
 public actual fun interruptCharacteristic(type: CInt, id: CInt, new: MutPtr, old: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptCharacteristic(type, id, new.rawAddress, old.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptCharacteristic(type.toInt(), id.toInt(), new.rawAddress, old.rawAddress).toCInt()
 
 public actual fun interruptCharacteristicR(type: CInt, id: CInt, new: MutPtr, old: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptCharacteristicR(type, id, new.rawAddress, old.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptCharacteristicR(type.toInt(), id.toInt(), new.rawAddress, old.rawAddress).toCInt()
 
 public actual fun schedGet(pid: PidT, tid: CInt, param: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedGet(pid, tid, param.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedGet(pid, tid.toInt(), param.rawAddress).toCInt()
 
 public actual fun schedGetR(pid: PidT, tid: CInt, param: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedGetR(pid, tid, param.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedGetR(pid, tid.toInt(), param.rawAddress).toCInt()
 
 public actual fun schedGetCpuNum(): CUint =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedGetCpuNum().toUInt()
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedGetCpuNum().toCUint()
 
 public actual fun schedSet(pid: PidT, tid: CInt, algorithm: CInt, param: ConstPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedSet(pid, tid, algorithm, param.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedSet(pid, tid.toInt(), algorithm.toInt(), param.rawAddress).toCInt()
 
 public actual fun schedSetR(pid: PidT, tid: CInt, algorithm: CInt, param: ConstPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedSetR(pid, tid, algorithm, param.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedSetR(pid, tid.toInt(), algorithm.toInt(), param.rawAddress).toCInt()
 
 public actual fun schedInfo(pid: PidT, algorithm: CInt, info: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedInfo(pid, algorithm, info.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedInfo(pid, algorithm.toInt(), info.rawAddress).toCInt()
 
 public actual fun schedInfoR(pid: PidT, algorithm: CInt, info: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedInfoR(pid, algorithm, info.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedInfoR(pid, algorithm.toInt(), info.rawAddress).toCInt()
 
 public actual fun schedYield(): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedYield()
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedYield().toCInt()
 
 public actual fun schedYieldR(): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedYieldR()
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedYieldR().toCInt()
 
-public actual fun schedCtl(cmd: CInt, data: MutPtr, length: ULong): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedCtl(cmd, data.rawAddress, length.toLong())
+public actual fun schedCtl(cmd: CInt, data: MutPtr, length: Usize): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedCtl(cmd.toInt(), data.rawAddress, length.toLong()).toCInt()
 
-public actual fun schedCtlR(cmd: CInt, data: MutPtr, length: ULong): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedCtlR(cmd, data.rawAddress, length.toLong())
+public actual fun schedCtlR(cmd: CInt, data: MutPtr, length: Usize): CInt =
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedCtlR(cmd.toInt(), data.rawAddress, length.toLong()).toCInt()
 
 public actual fun schedJobCreate(job: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedJobCreate(job.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedJobCreate(job.rawAddress).toCInt()
 
 public actual fun schedJobCreateR(job: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedJobCreateR(job.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedJobCreateR(job.rawAddress).toCInt()
 
 public actual fun schedJobDestroy(job: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedJobDestroy(job.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedJobDestroy(job.rawAddress).toCInt()
 
 public actual fun schedJobDestroyR(job: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedJobDestroyR(job.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedJobDestroyR(job.rawAddress).toCInt()
 
 public actual fun schedWaypoint(job: MutPtr, new: ConstPtr, max: ConstPtr, old: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedWaypoint(job.rawAddress, new.rawAddress, max.rawAddress, old.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedWaypoint(job.rawAddress, new.rawAddress, max.rawAddress, old.rawAddress).toCInt()
 
 public actual fun schedWaypointR(job: MutPtr, new: ConstPtr, max: ConstPtr, old: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedWaypointR(job.rawAddress, new.rawAddress, max.rawAddress, old.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSchedWaypointR(job.rawAddress, new.rawAddress, max.rawAddress, old.rawAddress).toCInt()
 
 public actual fun timerCreate(id: ClockidT, notify: ConstPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerCreate(id, notify.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerCreate(id.toInt(), notify.rawAddress).toCInt()
 
 public actual fun timerCreateR(id: ClockidT, notify: ConstPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerCreateR(id, notify.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerCreateR(id.toInt(), notify.rawAddress).toCInt()
 
 public actual fun timerDestroy(id: TimerT): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerDestroy(id)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerDestroy(id.toInt()).toCInt()
 
 public actual fun timerDestroyR(id: TimerT): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerDestroyR(id)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerDestroyR(id.toInt()).toCInt()
 
 public actual fun timerSettime(id: TimerT, flags: CInt, itime: ConstPtr, oitime: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerSettime(id, flags, itime.rawAddress, oitime.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerSettime(id.toInt(), flags.toInt(), itime.rawAddress, oitime.rawAddress).toCInt()
 
 public actual fun timerSettimeR(id: TimerT, flags: CInt, itime: ConstPtr, oitime: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerSettimeR(id, flags, itime.rawAddress, oitime.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerSettimeR(id.toInt(), flags.toInt(), itime.rawAddress, oitime.rawAddress).toCInt()
 
 public actual fun timerInfo(pid: PidT, id: TimerT, flags: CInt, info: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerInfo(pid, id, flags, info.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerInfo(pid, id.toInt(), flags.toInt(), info.rawAddress).toCInt()
 
 public actual fun timerInfoR(pid: PidT, id: TimerT, flags: CInt, info: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerInfoR(pid, id, flags, info.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerInfoR(pid, id.toInt(), flags.toInt(), info.rawAddress).toCInt()
 
 public actual fun timerAlarm(id: ClockidT, itime: ConstPtr, otime: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerAlarm(id, itime.rawAddress, otime.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerAlarm(id.toInt(), itime.rawAddress, otime.rawAddress).toCInt()
 
 public actual fun timerAlarmR(id: ClockidT, itime: ConstPtr, otime: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerAlarmR(id, itime.rawAddress, otime.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerAlarmR(id.toInt(), itime.rawAddress, otime.rawAddress).toCInt()
 
 public actual fun timerTimeout(id: ClockidT, flags: CInt, notify: ConstPtr, ntime: ConstPtr, otime: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerTimeout(id, flags, notify.rawAddress, ntime.rawAddress, otime.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerTimeout(id.toInt(), flags.toInt(), notify.rawAddress, ntime.rawAddress, otime.rawAddress).toCInt()
 
 public actual fun timerTimeoutR(id: ClockidT, flags: CInt, notify: ConstPtr, ntime: ConstPtr, otime: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerTimeoutR(id, flags, notify.rawAddress, ntime.rawAddress, otime.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoTimerTimeoutR(id.toInt(), flags.toInt(), notify.rawAddress, ntime.rawAddress, otime.rawAddress).toCInt()
 
 public actual fun syncTypeCreate(type: CUint, sync: MutPtr, attr: ConstPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncTypeCreate(type.toInt(), sync.rawAddress, attr.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncTypeCreate(type.toInt(), sync.rawAddress, attr.rawAddress).toCInt()
 
 public actual fun syncTypeCreateR(type: CUint, sync: MutPtr, attr: ConstPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncTypeCreateR(type.toInt(), sync.rawAddress, attr.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncTypeCreateR(type.toInt(), sync.rawAddress, attr.rawAddress).toCInt()
 
 public actual fun syncDestroy(sync: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncDestroy(sync.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncDestroy(sync.rawAddress).toCInt()
 
 public actual fun syncDestroyR(sync: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncDestroyR(sync.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncDestroyR(sync.rawAddress).toCInt()
 
 public actual fun syncCtl(cmd: CInt, sync: MutPtr, data: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncCtl(cmd, sync.rawAddress, data.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncCtl(cmd.toInt(), sync.rawAddress, data.rawAddress).toCInt()
 
 public actual fun syncCtlR(cmd: CInt, sync: MutPtr, data: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncCtlR(cmd, sync.rawAddress, data.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncCtlR(cmd.toInt(), sync.rawAddress, data.rawAddress).toCInt()
 
 public actual fun syncMutexEvent(sync: MutPtr, event: ConstPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncMutexEvent(sync.rawAddress, event.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncMutexEvent(sync.rawAddress, event.rawAddress).toCInt()
 
 public actual fun syncMutexEventR(sync: MutPtr, event: ConstPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncMutexEventR(sync.rawAddress, event.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncMutexEventR(sync.rawAddress, event.rawAddress).toCInt()
 
 public actual fun syncMutexLock(sync: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncMutexLock(sync.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncMutexLock(sync.rawAddress).toCInt()
 
 public actual fun syncMutexLockR(sync: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncMutexLockR(sync.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncMutexLockR(sync.rawAddress).toCInt()
 
 public actual fun syncMutexUnlock(sync: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncMutexUnlock(sync.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncMutexUnlock(sync.rawAddress).toCInt()
 
 public actual fun syncMutexUnlockR(sync: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncMutexUnlockR(sync.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncMutexUnlockR(sync.rawAddress).toCInt()
 
 public actual fun syncMutexRevive(sync: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncMutexRevive(sync.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncMutexRevive(sync.rawAddress).toCInt()
 
 public actual fun syncMutexReviveR(sync: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncMutexReviveR(sync.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncMutexReviveR(sync.rawAddress).toCInt()
 
 public actual fun syncCondvarWait(sync: MutPtr, mutex: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncCondvarWait(sync.rawAddress, mutex.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncCondvarWait(sync.rawAddress, mutex.rawAddress).toCInt()
 
 public actual fun syncCondvarWaitR(sync: MutPtr, mutex: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncCondvarWaitR(sync.rawAddress, mutex.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncCondvarWaitR(sync.rawAddress, mutex.rawAddress).toCInt()
 
 public actual fun syncCondvarSignal(sync: MutPtr, all: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncCondvarSignal(sync.rawAddress, all)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncCondvarSignal(sync.rawAddress, all.toInt()).toCInt()
 
 public actual fun syncCondvarSignalR(sync: MutPtr, all: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncCondvarSignalR(sync.rawAddress, all)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncCondvarSignalR(sync.rawAddress, all.toInt()).toCInt()
 
 public actual fun syncSemPost(sync: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncSemPost(sync.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncSemPost(sync.rawAddress).toCInt()
 
 public actual fun syncSemPostR(sync: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncSemPostR(sync.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncSemPostR(sync.rawAddress).toCInt()
 
 public actual fun syncSemWait(sync: MutPtr, tryto: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncSemWait(sync.rawAddress, tryto)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncSemWait(sync.rawAddress, tryto.toInt()).toCInt()
 
 public actual fun syncSemWaitR(sync: MutPtr, tryto: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncSemWaitR(sync.rawAddress, tryto)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoSyncSemWaitR(sync.rawAddress, tryto.toInt()).toCInt()
 
 public actual fun clockTime(id: ClockidT, new: ConstPtr, old: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoClockTime(id, new.rawAddress, old.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoClockTime(id.toInt(), new.rawAddress, old.rawAddress).toCInt()
 
 public actual fun clockTimeR(id: ClockidT, new: ConstPtr, old: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoClockTimeR(id, new.rawAddress, old.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoClockTimeR(id.toInt(), new.rawAddress, old.rawAddress).toCInt()
 
 public actual fun clockAdjust(id: ClockidT, new: ConstPtr, old: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoClockAdjust(id, new.rawAddress, old.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoClockAdjust(id.toInt(), new.rawAddress, old.rawAddress).toCInt()
 
 public actual fun clockAdjustR(id: ClockidT, new: ConstPtr, old: MutPtr): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoClockAdjustR(id, new.rawAddress, old.rawAddress)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoClockAdjustR(id.toInt(), new.rawAddress, old.rawAddress).toCInt()
 
 public actual fun clockPeriod(id: ClockidT, new: ConstPtr, old: MutPtr, reserved: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoClockPeriod(id, new.rawAddress, old.rawAddress, reserved)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoClockPeriod(id.toInt(), new.rawAddress, old.rawAddress, reserved.toInt()).toCInt()
 
 public actual fun clockPeriodR(id: ClockidT, new: ConstPtr, old: MutPtr, reserved: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoClockPeriodR(id, new.rawAddress, old.rawAddress, reserved)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoClockPeriodR(id.toInt(), new.rawAddress, old.rawAddress, reserved.toInt()).toCInt()
 
 public actual fun clockId(pid: PidT, tid: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoClockId(pid, tid)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoClockId(pid, tid.toInt()).toCInt()
 
 public actual fun clockIdR(pid: PidT, tid: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoClockIdR(pid, tid)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoClockIdR(pid, tid.toInt()).toCInt()
 
 public actual fun interruptMask(intr: CInt, id: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptMask(intr, id)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptMask(intr.toInt(), id.toInt()).toCInt()
 
 public actual fun interruptUnmask(intr: CInt, id: CInt): CInt =
-    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptUnmask(intr, id)
+    UnixNtoNeutrinoJniBridge.libcUnixNtoNeutrinoInterruptUnmask(intr.toInt(), id.toInt()).toCInt()

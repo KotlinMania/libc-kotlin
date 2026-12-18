@@ -17,14 +17,20 @@ import io.github.kotlinmania.libc.unix.linuxlike.IdT
 import io.github.kotlinmania.libc.unix.linuxlike.android.b64.Off64T
 import io.github.kotlinmania.libc.unix.linuxlike.android.b64.SocklenT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
 import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
 import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
+import io.github.kotlinmania.rustlang.core.slice.set
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
-@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
+@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} try { var nested = req('@kotlinmania/libc-native-bindings/node-libc/index.js'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = nested; return nested; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
 private external fun loadUnixLinuxlikeAndroidNapiAddon(): JsAny?
 
 private val unixLinuxlikeAndroidNapiAddon: JsAny? = loadUnixLinuxlikeAndroidNapiAddon()
@@ -491,64 +497,64 @@ public actual fun getgrent(): MutPtr =
     MutPtr(wasmLibcUnixLinuxlikeAndroidGetgrent(unixLinuxlikeAndroidNapiAddon).toLong())
 
 public actual fun getrlimit64(resource: CInt, rlim: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidGetrlimit64(unixLinuxlikeAndroidNapiAddon, resource, rlim.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidGetrlimit64(unixLinuxlikeAndroidNapiAddon, resource.toInt(), rlim.rawAddress.toString()).toCInt()
 
 public actual fun setrlimit64(resource: CInt, rlim: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidSetrlimit64(unixLinuxlikeAndroidNapiAddon, resource, rlim.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidSetrlimit64(unixLinuxlikeAndroidNapiAddon, resource.toInt(), rlim.rawAddress.toString()).toCInt()
 
 public actual fun getrlimit(resource: CInt, rlim: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidGetrlimit(unixLinuxlikeAndroidNapiAddon, resource, rlim.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidGetrlimit(unixLinuxlikeAndroidNapiAddon, resource.toInt(), rlim.rawAddress.toString()).toCInt()
 
 public actual fun setrlimit(resource: CInt, rlim: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidSetrlimit(unixLinuxlikeAndroidNapiAddon, resource, rlim.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidSetrlimit(unixLinuxlikeAndroidNapiAddon, resource.toInt(), rlim.rawAddress.toString()).toCInt()
 
 public actual fun prlimit(pid: PidT, resource: CInt, newLimit: ConstPtr, oldLimit: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidPrlimit(unixLinuxlikeAndroidNapiAddon, pid, resource, newLimit.rawAddress.toString(), oldLimit.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidPrlimit(unixLinuxlikeAndroidNapiAddon, pid, resource.toInt(), newLimit.rawAddress.toString(), oldLimit.rawAddress.toString()).toCInt()
 
 public actual fun prlimit64(pid: PidT, resource: CInt, newLimit: ConstPtr, oldLimit: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidPrlimit64(unixLinuxlikeAndroidNapiAddon, pid, resource, newLimit.rawAddress.toString(), oldLimit.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidPrlimit64(unixLinuxlikeAndroidNapiAddon, pid, resource.toInt(), newLimit.rawAddress.toString(), oldLimit.rawAddress.toString()).toCInt()
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    wasmLibcUnixLinuxlikeAndroidStrerrorR(unixLinuxlikeAndroidNapiAddon, errnum, buf.rawAddress.toString(), buflen.toLong().toString())
+    wasmLibcUnixLinuxlikeAndroidStrerrorR(unixLinuxlikeAndroidNapiAddon, errnum.toInt(), buf.rawAddress.toString(), buflen.toLong().toString()).toCInt()
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidGettimeofday(unixLinuxlikeAndroidNapiAddon, tp.rawAddress.toString(), tz.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidGettimeofday(unixLinuxlikeAndroidNapiAddon, tp.rawAddress.toString(), tz.rawAddress.toString()).toCInt()
 
 public actual fun mlock2(addr: ConstPtr, len: SizeT, flags: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidMlock2(unixLinuxlikeAndroidNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), flags)
+    wasmLibcUnixLinuxlikeAndroidMlock2(unixLinuxlikeAndroidNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), flags.toInt()).toCInt()
 
 public actual fun madvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidMadvise(unixLinuxlikeAndroidNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), advice)
+    wasmLibcUnixLinuxlikeAndroidMadvise(unixLinuxlikeAndroidNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), advice.toInt()).toCInt()
 
 public actual fun msync(addr: MutPtr, len: SizeT, flags: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidMsync(unixLinuxlikeAndroidNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), flags)
+    wasmLibcUnixLinuxlikeAndroidMsync(unixLinuxlikeAndroidNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), flags.toInt()).toCInt()
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidMprotect(unixLinuxlikeAndroidNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot)
+    wasmLibcUnixLinuxlikeAndroidMprotect(unixLinuxlikeAndroidNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot.toInt()).toCInt()
 
 public actual fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostlen: SizeT, serv: MutPtr, servlen: SizeT, flags: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidGetnameinfo(unixLinuxlikeAndroidNapiAddon, sa.rawAddress.toString(), salen.toInt(), host.rawAddress.toString(), hostlen.toLong().toString(), serv.rawAddress.toString(), servlen.toLong().toString(), flags)
+    wasmLibcUnixLinuxlikeAndroidGetnameinfo(unixLinuxlikeAndroidNapiAddon, sa.rawAddress.toString(), salen.toInt(), host.rawAddress.toString(), hostlen.toLong().toString(), serv.rawAddress.toString(), servlen.toLong().toString(), flags.toInt()).toCInt()
 
 public actual fun preadv(fd: CInt, iov: ConstPtr, count: CInt, offset: OffT): SsizeT =
-    wasmLibcUnixLinuxlikeAndroidPreadv(unixLinuxlikeAndroidNapiAddon, fd, iov.rawAddress.toString(), count, offset.toString()).toLong()
+    wasmLibcUnixLinuxlikeAndroidPreadv(unixLinuxlikeAndroidNapiAddon, fd.toInt(), iov.rawAddress.toString(), count.toInt(), offset.toLong().toString()).toLong().toIsize()
 
 public actual fun pwritev(fd: CInt, iov: ConstPtr, count: CInt, offset: OffT): SsizeT =
-    wasmLibcUnixLinuxlikeAndroidPwritev(unixLinuxlikeAndroidNapiAddon, fd, iov.rawAddress.toString(), count, offset.toString()).toLong()
+    wasmLibcUnixLinuxlikeAndroidPwritev(unixLinuxlikeAndroidNapiAddon, fd.toInt(), iov.rawAddress.toString(), count.toInt(), offset.toLong().toString()).toLong().toIsize()
 
 public actual fun processVmReadv(pid: PidT, localIov: ConstPtr, localIovCount: CUlong, remoteIov: ConstPtr, remoteIovCount: CUlong, flags: CUlong): SsizeT =
-    wasmLibcUnixLinuxlikeAndroidProcessVmReadv(unixLinuxlikeAndroidNapiAddon, pid, localIov.rawAddress.toString(), localIovCount.toLong().toString(), remoteIov.rawAddress.toString(), remoteIovCount.toLong().toString(), flags.toLong().toString()).toLong()
+    wasmLibcUnixLinuxlikeAndroidProcessVmReadv(unixLinuxlikeAndroidNapiAddon, pid, localIov.rawAddress.toString(), localIovCount.toLong().toString(), remoteIov.rawAddress.toString(), remoteIovCount.toLong().toString(), flags.toLong().toString()).toLong().toIsize()
 
 public actual fun processVmWritev(pid: PidT, localIov: ConstPtr, localIovCount: CUlong, remoteIov: ConstPtr, remoteIovCount: CUlong, flags: CUlong): SsizeT =
-    wasmLibcUnixLinuxlikeAndroidProcessVmWritev(unixLinuxlikeAndroidNapiAddon, pid, localIov.rawAddress.toString(), localIovCount.toLong().toString(), remoteIov.rawAddress.toString(), remoteIovCount.toLong().toString(), flags.toLong().toString()).toLong()
+    wasmLibcUnixLinuxlikeAndroidProcessVmWritev(unixLinuxlikeAndroidNapiAddon, pid, localIov.rawAddress.toString(), localIovCount.toLong().toString(), remoteIov.rawAddress.toString(), remoteIovCount.toLong().toString(), flags.toLong().toString()).toLong().toIsize()
 
 public actual fun ptrace(request: CInt, vararg variadicArgs: Long): CLong =
-    wasmLibcUnixLinuxlikeAndroidPtrace(unixLinuxlikeAndroidNapiAddon, request, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()
+    wasmLibcUnixLinuxlikeAndroidPtrace(unixLinuxlikeAndroidNapiAddon, request.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong().toCLong()
 
 public actual fun getpriority(which: CInt, who: IdT): CInt =
-    wasmLibcUnixLinuxlikeAndroidGetpriority(unixLinuxlikeAndroidNapiAddon, which, who.toInt())
+    wasmLibcUnixLinuxlikeAndroidGetpriority(unixLinuxlikeAndroidNapiAddon, which.toInt(), who.toInt()).toCInt()
 
 public actual fun setpriority(which: CInt, who: IdT, prio: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidSetpriority(unixLinuxlikeAndroidNapiAddon, which, who.toInt(), prio)
+    wasmLibcUnixLinuxlikeAndroidSetpriority(unixLinuxlikeAndroidNapiAddon, which.toInt(), who.toInt(), prio.toInt()).toCInt()
 
 public actual fun schedCpualloc(count: SizeT): MutPtr =
     MutPtr(wasmLibcUnixLinuxlikeAndroidSchedCpualloc(unixLinuxlikeAndroidNapiAddon, count.toLong().toString()).toLong())
@@ -558,10 +564,10 @@ public actual fun schedCpufree(set: MutPtr) {
 }
 
 public actual fun schedCpucount(setsize: SizeT, set: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidSchedCpucount(unixLinuxlikeAndroidNapiAddon, setsize.toLong().toString(), set.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidSchedCpucount(unixLinuxlikeAndroidNapiAddon, setsize.toLong().toString(), set.rawAddress.toString()).toCInt()
 
 public actual fun schedGetcpu(): CInt =
-    wasmLibcUnixLinuxlikeAndroidSchedGetcpu(unixLinuxlikeAndroidNapiAddon)
+    wasmLibcUnixLinuxlikeAndroidSchedGetcpu(unixLinuxlikeAndroidNapiAddon).toCInt()
 
 public actual fun mallinfo(): Mallinfo {
     val kmRetLayout = Mallinfo.TYPE_LAYOUT
@@ -578,13 +584,13 @@ public actual fun mallinfo(): Mallinfo {
 }
 
 public actual fun mallocInfo(options: CInt, stream: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidMallocInfo(unixLinuxlikeAndroidNapiAddon, options, stream.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidMallocInfo(unixLinuxlikeAndroidNapiAddon, options.toInt(), stream.rawAddress.toString()).toCInt()
 
 public actual fun mallocUsableSize(ptr: ConstPtr): SizeT =
-    wasmLibcUnixLinuxlikeAndroidMallocUsableSize(unixLinuxlikeAndroidNapiAddon, ptr.rawAddress.toString()).toULong()
+    wasmLibcUnixLinuxlikeAndroidMallocUsableSize(unixLinuxlikeAndroidNapiAddon, ptr.rawAddress.toString()).toULong().toUsize()
 
 public actual fun utmpname(name: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidUtmpname(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidUtmpname(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString()).toCInt()
 
 public actual fun setutent() {
     wasmLibcUnixLinuxlikeAndroidSetutent(unixLinuxlikeAndroidNapiAddon)
@@ -594,266 +600,266 @@ public actual fun getutent(): MutPtr =
     MutPtr(wasmLibcUnixLinuxlikeAndroidGetutent(unixLinuxlikeAndroidNapiAddon).toLong())
 
 public actual fun seekdir(dirp: MutPtr, loc: CLong) {
-    wasmLibcUnixLinuxlikeAndroidSeekdir(unixLinuxlikeAndroidNapiAddon, dirp.rawAddress.toString(), loc.toString())
+    wasmLibcUnixLinuxlikeAndroidSeekdir(unixLinuxlikeAndroidNapiAddon, dirp.rawAddress.toString(), loc.toLong().toString())
 }
 
 public actual fun telldir(dirp: MutPtr): CLong =
-    wasmLibcUnixLinuxlikeAndroidTelldir(unixLinuxlikeAndroidNapiAddon, dirp.rawAddress.toString()).toLong()
+    wasmLibcUnixLinuxlikeAndroidTelldir(unixLinuxlikeAndroidNapiAddon, dirp.rawAddress.toString()).toLong().toCLong()
 
 public actual fun fallocate(fd: CInt, mode: CInt, offset: OffT, len: OffT): CInt =
-    wasmLibcUnixLinuxlikeAndroidFallocate(unixLinuxlikeAndroidNapiAddon, fd, mode, offset.toString(), len.toString())
+    wasmLibcUnixLinuxlikeAndroidFallocate(unixLinuxlikeAndroidNapiAddon, fd.toInt(), mode.toInt(), offset.toLong().toString(), len.toLong().toString()).toCInt()
 
 public actual fun fallocate64(fd: CInt, mode: CInt, offset: Off64T, len: Off64T): CInt =
-    wasmLibcUnixLinuxlikeAndroidFallocate64(unixLinuxlikeAndroidNapiAddon, fd, mode, offset.toString(), len.toString())
+    wasmLibcUnixLinuxlikeAndroidFallocate64(unixLinuxlikeAndroidNapiAddon, fd.toInt(), mode.toInt(), offset.toString(), len.toString()).toCInt()
 
 public actual fun posixFallocate(fd: CInt, offset: OffT, len: OffT): CInt =
-    wasmLibcUnixLinuxlikeAndroidPosixFallocate(unixLinuxlikeAndroidNapiAddon, fd, offset.toString(), len.toString())
+    wasmLibcUnixLinuxlikeAndroidPosixFallocate(unixLinuxlikeAndroidNapiAddon, fd.toInt(), offset.toLong().toString(), len.toLong().toString()).toCInt()
 
 public actual fun posixFallocate64(fd: CInt, offset: Off64T, len: Off64T): CInt =
-    wasmLibcUnixLinuxlikeAndroidPosixFallocate64(unixLinuxlikeAndroidNapiAddon, fd, offset.toString(), len.toString())
+    wasmLibcUnixLinuxlikeAndroidPosixFallocate64(unixLinuxlikeAndroidNapiAddon, fd.toInt(), offset.toString(), len.toString()).toCInt()
 
 public actual fun getxattr(path: ConstPtr, name: ConstPtr, value: MutPtr, size: SizeT): SsizeT =
-    wasmLibcUnixLinuxlikeAndroidGetxattr(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString()).toLong()
+    wasmLibcUnixLinuxlikeAndroidGetxattr(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString()).toLong().toIsize()
 
 public actual fun lgetxattr(path: ConstPtr, name: ConstPtr, value: MutPtr, size: SizeT): SsizeT =
-    wasmLibcUnixLinuxlikeAndroidLgetxattr(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString()).toLong()
+    wasmLibcUnixLinuxlikeAndroidLgetxattr(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString()).toLong().toIsize()
 
 public actual fun fgetxattr(filedes: CInt, name: ConstPtr, value: MutPtr, size: SizeT): SsizeT =
-    wasmLibcUnixLinuxlikeAndroidFgetxattr(unixLinuxlikeAndroidNapiAddon, filedes, name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString()).toLong()
+    wasmLibcUnixLinuxlikeAndroidFgetxattr(unixLinuxlikeAndroidNapiAddon, filedes.toInt(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString()).toLong().toIsize()
 
 public actual fun setxattr(path: ConstPtr, name: ConstPtr, value: ConstPtr, size: SizeT, flags: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidSetxattr(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString(), flags)
+    wasmLibcUnixLinuxlikeAndroidSetxattr(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString(), flags.toInt()).toCInt()
 
 public actual fun lsetxattr(path: ConstPtr, name: ConstPtr, value: ConstPtr, size: SizeT, flags: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidLsetxattr(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString(), flags)
+    wasmLibcUnixLinuxlikeAndroidLsetxattr(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString(), flags.toInt()).toCInt()
 
 public actual fun fsetxattr(filedes: CInt, name: ConstPtr, value: ConstPtr, size: SizeT, flags: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidFsetxattr(unixLinuxlikeAndroidNapiAddon, filedes, name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString(), flags)
+    wasmLibcUnixLinuxlikeAndroidFsetxattr(unixLinuxlikeAndroidNapiAddon, filedes.toInt(), name.rawAddress.toString(), value.rawAddress.toString(), size.toLong().toString(), flags.toInt()).toCInt()
 
 public actual fun listxattr(path: ConstPtr, list: MutPtr, size: SizeT): SsizeT =
-    wasmLibcUnixLinuxlikeAndroidListxattr(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString(), list.rawAddress.toString(), size.toLong().toString()).toLong()
+    wasmLibcUnixLinuxlikeAndroidListxattr(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString(), list.rawAddress.toString(), size.toLong().toString()).toLong().toIsize()
 
 public actual fun llistxattr(path: ConstPtr, list: MutPtr, size: SizeT): SsizeT =
-    wasmLibcUnixLinuxlikeAndroidLlistxattr(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString(), list.rawAddress.toString(), size.toLong().toString()).toLong()
+    wasmLibcUnixLinuxlikeAndroidLlistxattr(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString(), list.rawAddress.toString(), size.toLong().toString()).toLong().toIsize()
 
 public actual fun flistxattr(filedes: CInt, list: MutPtr, size: SizeT): SsizeT =
-    wasmLibcUnixLinuxlikeAndroidFlistxattr(unixLinuxlikeAndroidNapiAddon, filedes, list.rawAddress.toString(), size.toLong().toString()).toLong()
+    wasmLibcUnixLinuxlikeAndroidFlistxattr(unixLinuxlikeAndroidNapiAddon, filedes.toInt(), list.rawAddress.toString(), size.toLong().toString()).toLong().toIsize()
 
 public actual fun removexattr(path: ConstPtr, name: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidRemovexattr(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString(), name.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidRemovexattr(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString(), name.rawAddress.toString()).toCInt()
 
 public actual fun lremovexattr(path: ConstPtr, name: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidLremovexattr(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString(), name.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidLremovexattr(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString(), name.rawAddress.toString()).toCInt()
 
 public actual fun fremovexattr(filedes: CInt, name: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidFremovexattr(unixLinuxlikeAndroidNapiAddon, filedes, name.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidFremovexattr(unixLinuxlikeAndroidNapiAddon, filedes.toInt(), name.rawAddress.toString()).toCInt()
 
 public actual fun signalfd(fd: CInt, mask: ConstPtr, flags: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidSignalfd(unixLinuxlikeAndroidNapiAddon, fd, mask.rawAddress.toString(), flags)
+    wasmLibcUnixLinuxlikeAndroidSignalfd(unixLinuxlikeAndroidNapiAddon, fd.toInt(), mask.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun timerfdCreate(clock: ClockidT, flags: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidTimerfdCreate(unixLinuxlikeAndroidNapiAddon, clock, flags)
+    wasmLibcUnixLinuxlikeAndroidTimerfdCreate(unixLinuxlikeAndroidNapiAddon, clock.toInt(), flags.toInt()).toCInt()
 
 public actual fun timerfdGettime(fd: CInt, currentValue: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidTimerfdGettime(unixLinuxlikeAndroidNapiAddon, fd, currentValue.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidTimerfdGettime(unixLinuxlikeAndroidNapiAddon, fd.toInt(), currentValue.rawAddress.toString()).toCInt()
 
 public actual fun timerfdSettime(fd: CInt, flags: CInt, newValue: ConstPtr, oldValue: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidTimerfdSettime(unixLinuxlikeAndroidNapiAddon, fd, flags, newValue.rawAddress.toString(), oldValue.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidTimerfdSettime(unixLinuxlikeAndroidNapiAddon, fd.toInt(), flags.toInt(), newValue.rawAddress.toString(), oldValue.rawAddress.toString()).toCInt()
 
 public actual fun syscall(num: CLong, vararg variadicArgs: Long): CLong =
-    wasmLibcUnixLinuxlikeAndroidSyscall(unixLinuxlikeAndroidNapiAddon, num.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong()
+    wasmLibcUnixLinuxlikeAndroidSyscall(unixLinuxlikeAndroidNapiAddon, num.toLong().toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong().toCLong()
 
 public actual fun schedGetaffinity(pid: PidT, cpusetsize: SizeT, cpuset: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidSchedGetaffinity(unixLinuxlikeAndroidNapiAddon, pid, cpusetsize.toLong().toString(), cpuset.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidSchedGetaffinity(unixLinuxlikeAndroidNapiAddon, pid, cpusetsize.toLong().toString(), cpuset.rawAddress.toString()).toCInt()
 
 public actual fun schedSetaffinity(pid: PidT, cpusetsize: SizeT, cpuset: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidSchedSetaffinity(unixLinuxlikeAndroidNapiAddon, pid, cpusetsize.toLong().toString(), cpuset.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidSchedSetaffinity(unixLinuxlikeAndroidNapiAddon, pid, cpusetsize.toLong().toString(), cpuset.rawAddress.toString()).toCInt()
 
 public actual fun epollCreate(size: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidEpollCreate(unixLinuxlikeAndroidNapiAddon, size)
+    wasmLibcUnixLinuxlikeAndroidEpollCreate(unixLinuxlikeAndroidNapiAddon, size.toInt()).toCInt()
 
 public actual fun epollCreate1(flags: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidEpollCreate1(unixLinuxlikeAndroidNapiAddon, flags)
+    wasmLibcUnixLinuxlikeAndroidEpollCreate1(unixLinuxlikeAndroidNapiAddon, flags.toInt()).toCInt()
 
 public actual fun epollWait(epfd: CInt, events: MutPtr, maxevents: CInt, timeout: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidEpollWait(unixLinuxlikeAndroidNapiAddon, epfd, events.rawAddress.toString(), maxevents, timeout)
+    wasmLibcUnixLinuxlikeAndroidEpollWait(unixLinuxlikeAndroidNapiAddon, epfd.toInt(), events.rawAddress.toString(), maxevents.toInt(), timeout.toInt()).toCInt()
 
 public actual fun epollCtl(epfd: CInt, op: CInt, fd: CInt, event: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidEpollCtl(unixLinuxlikeAndroidNapiAddon, epfd, op, fd, event.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidEpollCtl(unixLinuxlikeAndroidNapiAddon, epfd.toInt(), op.toInt(), fd.toInt(), event.rawAddress.toString()).toCInt()
 
 public actual fun unshare(flags: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidUnshare(unixLinuxlikeAndroidNapiAddon, flags)
+    wasmLibcUnixLinuxlikeAndroidUnshare(unixLinuxlikeAndroidNapiAddon, flags.toInt()).toCInt()
 
 public actual fun umount(target: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidUmount(unixLinuxlikeAndroidNapiAddon, target.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidUmount(unixLinuxlikeAndroidNapiAddon, target.rawAddress.toString()).toCInt()
 
 public actual fun schedGetPriorityMax(policy: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidSchedGetPriorityMax(unixLinuxlikeAndroidNapiAddon, policy)
+    wasmLibcUnixLinuxlikeAndroidSchedGetPriorityMax(unixLinuxlikeAndroidNapiAddon, policy.toInt()).toCInt()
 
 public actual fun tee(fdIn: CInt, fdOut: CInt, len: SizeT, flags: CUint): SsizeT =
-    wasmLibcUnixLinuxlikeAndroidTee(unixLinuxlikeAndroidNapiAddon, fdIn, fdOut, len.toLong().toString(), flags.toInt()).toLong()
+    wasmLibcUnixLinuxlikeAndroidTee(unixLinuxlikeAndroidNapiAddon, fdIn.toInt(), fdOut.toInt(), len.toLong().toString(), flags.toInt()).toLong().toIsize()
 
 public actual fun settimeofday(tv: ConstPtr, tz: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidSettimeofday(unixLinuxlikeAndroidNapiAddon, tv.rawAddress.toString(), tz.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidSettimeofday(unixLinuxlikeAndroidNapiAddon, tv.rawAddress.toString(), tz.rawAddress.toString()).toCInt()
 
 public actual fun splice(fdIn: CInt, offIn: MutPtr, fdOut: CInt, offOut: MutPtr, len: SizeT, flags: CUint): SsizeT =
-    wasmLibcUnixLinuxlikeAndroidSplice(unixLinuxlikeAndroidNapiAddon, fdIn, offIn.rawAddress.toString(), fdOut, offOut.rawAddress.toString(), len.toLong().toString(), flags.toInt()).toLong()
+    wasmLibcUnixLinuxlikeAndroidSplice(unixLinuxlikeAndroidNapiAddon, fdIn.toInt(), offIn.rawAddress.toString(), fdOut.toInt(), offOut.rawAddress.toString(), len.toLong().toString(), flags.toInt()).toLong().toIsize()
 
 public actual fun eventfd(initval: CUint, flags: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidEventfd(unixLinuxlikeAndroidNapiAddon, initval.toInt(), flags)
+    wasmLibcUnixLinuxlikeAndroidEventfd(unixLinuxlikeAndroidNapiAddon, initval.toInt(), flags.toInt()).toCInt()
 
 public actual fun eventfdRead(fd: CInt, value: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidEventfdRead(unixLinuxlikeAndroidNapiAddon, fd, value.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidEventfdRead(unixLinuxlikeAndroidNapiAddon, fd.toInt(), value.rawAddress.toString()).toCInt()
 
 public actual fun eventfdWrite(fd: CInt, value: EventfdT): CInt =
-    wasmLibcUnixLinuxlikeAndroidEventfdWrite(unixLinuxlikeAndroidNapiAddon, fd, value.toLong().toString())
+    wasmLibcUnixLinuxlikeAndroidEventfdWrite(unixLinuxlikeAndroidNapiAddon, fd.toInt(), value.toLong().toString()).toCInt()
 
 public actual fun schedRrGetInterval(pid: PidT, tp: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidSchedRrGetInterval(unixLinuxlikeAndroidNapiAddon, pid, tp.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidSchedRrGetInterval(unixLinuxlikeAndroidNapiAddon, pid, tp.rawAddress.toString()).toCInt()
 
 public actual fun semTimedwait(sem: MutPtr, abstime: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidSemTimedwait(unixLinuxlikeAndroidNapiAddon, sem.rawAddress.toString(), abstime.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidSemTimedwait(unixLinuxlikeAndroidNapiAddon, sem.rawAddress.toString(), abstime.rawAddress.toString()).toCInt()
 
 public actual fun semGetvalue(sem: MutPtr, sval: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidSemGetvalue(unixLinuxlikeAndroidNapiAddon, sem.rawAddress.toString(), sval.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidSemGetvalue(unixLinuxlikeAndroidNapiAddon, sem.rawAddress.toString(), sval.rawAddress.toString()).toCInt()
 
 public actual fun schedSetparam(pid: PidT, param: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidSchedSetparam(unixLinuxlikeAndroidNapiAddon, pid, param.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidSchedSetparam(unixLinuxlikeAndroidNapiAddon, pid, param.rawAddress.toString()).toCInt()
 
 public actual fun setns(fd: CInt, nstype: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidSetns(unixLinuxlikeAndroidNapiAddon, fd, nstype)
+    wasmLibcUnixLinuxlikeAndroidSetns(unixLinuxlikeAndroidNapiAddon, fd.toInt(), nstype.toInt()).toCInt()
 
 public actual fun swapoff(puath: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidSwapoff(unixLinuxlikeAndroidNapiAddon, puath.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidSwapoff(unixLinuxlikeAndroidNapiAddon, puath.rawAddress.toString()).toCInt()
 
 public actual fun vmsplice(fd: CInt, iov: ConstPtr, nrSegs: SizeT, flags: CUint): SsizeT =
-    wasmLibcUnixLinuxlikeAndroidVmsplice(unixLinuxlikeAndroidNapiAddon, fd, iov.rawAddress.toString(), nrSegs.toLong().toString(), flags.toInt()).toLong()
+    wasmLibcUnixLinuxlikeAndroidVmsplice(unixLinuxlikeAndroidNapiAddon, fd.toInt(), iov.rawAddress.toString(), nrSegs.toLong().toString(), flags.toInt()).toLong().toIsize()
 
 public actual fun mount(src: ConstPtr, target: ConstPtr, fstype: ConstPtr, flags: CUlong, data: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidMount(unixLinuxlikeAndroidNapiAddon, src.rawAddress.toString(), target.rawAddress.toString(), fstype.rawAddress.toString(), flags.toLong().toString(), data.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidMount(unixLinuxlikeAndroidNapiAddon, src.rawAddress.toString(), target.rawAddress.toString(), fstype.rawAddress.toString(), flags.toLong().toString(), data.rawAddress.toString()).toCInt()
 
 public actual fun personality(persona: CUint): CInt =
-    wasmLibcUnixLinuxlikeAndroidPersonality(unixLinuxlikeAndroidNapiAddon, persona.toInt())
+    wasmLibcUnixLinuxlikeAndroidPersonality(unixLinuxlikeAndroidNapiAddon, persona.toInt()).toCInt()
 
 public actual fun prctl(option: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcUnixLinuxlikeAndroidPrctl(unixLinuxlikeAndroidNapiAddon, option, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcUnixLinuxlikeAndroidPrctl(unixLinuxlikeAndroidNapiAddon, option.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun schedGetparam(pid: PidT, param: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidSchedGetparam(unixLinuxlikeAndroidNapiAddon, pid, param.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidSchedGetparam(unixLinuxlikeAndroidNapiAddon, pid, param.rawAddress.toString()).toCInt()
 
 public actual fun ppoll(fds: MutPtr, nfds: NfdsT, timeout: ConstPtr, sigmask: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidPpoll(unixLinuxlikeAndroidNapiAddon, fds.rawAddress.toString(), nfds.toInt(), timeout.rawAddress.toString(), sigmask.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidPpoll(unixLinuxlikeAndroidNapiAddon, fds.rawAddress.toString(), nfds.toInt(), timeout.rawAddress.toString(), sigmask.rawAddress.toString()).toCInt()
 
 public actual fun clone(cb: CFnPtr, childStack: MutPtr, flags: CInt, arg: MutPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcUnixLinuxlikeAndroidClone(unixLinuxlikeAndroidNapiAddon, cb.rawAddress.toString(), childStack.rawAddress.toString(), flags, arg.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcUnixLinuxlikeAndroidClone(unixLinuxlikeAndroidNapiAddon, cb.rawAddress.toString(), childStack.rawAddress.toString(), flags.toInt(), arg.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun schedGetscheduler(pid: PidT): CInt =
-    wasmLibcUnixLinuxlikeAndroidSchedGetscheduler(unixLinuxlikeAndroidNapiAddon, pid)
+    wasmLibcUnixLinuxlikeAndroidSchedGetscheduler(unixLinuxlikeAndroidNapiAddon, pid).toCInt()
 
 public actual fun clockNanosleep(clkId: ClockidT, flags: CInt, rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidClockNanosleep(unixLinuxlikeAndroidNapiAddon, clkId, flags, rqtp.rawAddress.toString(), rmtp.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidClockNanosleep(unixLinuxlikeAndroidNapiAddon, clkId.toInt(), flags.toInt(), rqtp.rawAddress.toString(), rmtp.rawAddress.toString()).toCInt()
 
 public actual fun sethostname(name: ConstPtr, len: SizeT): CInt =
-    wasmLibcUnixLinuxlikeAndroidSethostname(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString(), len.toLong().toString())
+    wasmLibcUnixLinuxlikeAndroidSethostname(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString(), len.toLong().toString()).toCInt()
 
 public actual fun schedGetPriorityMin(policy: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidSchedGetPriorityMin(unixLinuxlikeAndroidNapiAddon, policy)
+    wasmLibcUnixLinuxlikeAndroidSchedGetPriorityMin(unixLinuxlikeAndroidNapiAddon, policy.toInt()).toCInt()
 
 public actual fun sysinfo(info: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidSysinfo(unixLinuxlikeAndroidNapiAddon, info.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidSysinfo(unixLinuxlikeAndroidNapiAddon, info.rawAddress.toString()).toCInt()
 
 public actual fun umount2(target: ConstPtr, flags: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidUmount2(unixLinuxlikeAndroidNapiAddon, target.rawAddress.toString(), flags)
+    wasmLibcUnixLinuxlikeAndroidUmount2(unixLinuxlikeAndroidNapiAddon, target.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun swapon(path: ConstPtr, swapflags: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidSwapon(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString(), swapflags)
+    wasmLibcUnixLinuxlikeAndroidSwapon(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString(), swapflags.toInt()).toCInt()
 
 public actual fun schedSetscheduler(pid: PidT, policy: CInt, param: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidSchedSetscheduler(unixLinuxlikeAndroidNapiAddon, pid, policy, param.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidSchedSetscheduler(unixLinuxlikeAndroidNapiAddon, pid, policy.toInt(), param.rawAddress.toString()).toCInt()
 
 public actual fun sendfile(outFd: CInt, inFd: CInt, offset: MutPtr, count: SizeT): SsizeT =
-    wasmLibcUnixLinuxlikeAndroidSendfile(unixLinuxlikeAndroidNapiAddon, outFd, inFd, offset.rawAddress.toString(), count.toLong().toString()).toLong()
+    wasmLibcUnixLinuxlikeAndroidSendfile(unixLinuxlikeAndroidNapiAddon, outFd.toInt(), inFd.toInt(), offset.rawAddress.toString(), count.toLong().toString()).toLong().toIsize()
 
 public actual fun sendfile64(outFd: CInt, inFd: CInt, offset: MutPtr, count: SizeT): SsizeT =
-    wasmLibcUnixLinuxlikeAndroidSendfile64(unixLinuxlikeAndroidNapiAddon, outFd, inFd, offset.rawAddress.toString(), count.toLong().toString()).toLong()
+    wasmLibcUnixLinuxlikeAndroidSendfile64(unixLinuxlikeAndroidNapiAddon, outFd.toInt(), inFd.toInt(), offset.rawAddress.toString(), count.toLong().toString()).toLong().toIsize()
 
 public actual fun setfsgid(gid: GidT): CInt =
-    wasmLibcUnixLinuxlikeAndroidSetfsgid(unixLinuxlikeAndroidNapiAddon, gid.toInt())
+    wasmLibcUnixLinuxlikeAndroidSetfsgid(unixLinuxlikeAndroidNapiAddon, gid.toInt()).toCInt()
 
 public actual fun setfsuid(uid: UidT): CInt =
-    wasmLibcUnixLinuxlikeAndroidSetfsuid(unixLinuxlikeAndroidNapiAddon, uid.toInt())
+    wasmLibcUnixLinuxlikeAndroidSetfsuid(unixLinuxlikeAndroidNapiAddon, uid.toInt()).toCInt()
 
 public actual fun sigsuspend(mask: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidSigsuspend(unixLinuxlikeAndroidNapiAddon, mask.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidSigsuspend(unixLinuxlikeAndroidNapiAddon, mask.rawAddress.toString()).toCInt()
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidGetgrgidR(unixLinuxlikeAndroidNapiAddon, gid.toInt(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidGetgrgidR(unixLinuxlikeAndroidNapiAddon, gid.toInt(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun sigaltstack(ss: ConstPtr, oss: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidSigaltstack(unixLinuxlikeAndroidNapiAddon, ss.rawAddress.toString(), oss.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidSigaltstack(unixLinuxlikeAndroidNapiAddon, ss.rawAddress.toString(), oss.rawAddress.toString()).toCInt()
 
 public actual fun semClose(sem: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidSemClose(unixLinuxlikeAndroidNapiAddon, sem.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidSemClose(unixLinuxlikeAndroidNapiAddon, sem.rawAddress.toString()).toCInt()
 
 public actual fun getgrnamR(name: ConstPtr, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidGetgrnamR(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidGetgrnamR(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun semOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MutPtr =
-    MutPtr(wasmLibcUnixLinuxlikeAndroidSemOpen(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong())
+    MutPtr(wasmLibcUnixLinuxlikeAndroidSemOpen(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString(), oflag.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toLong())
 
 public actual fun getgrnam(name: ConstPtr): MutPtr =
     MutPtr(wasmLibcUnixLinuxlikeAndroidGetgrnam(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString()).toLong())
 
 public actual fun semUnlink(name: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidSemUnlink(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidSemUnlink(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString()).toCInt()
 
 public actual fun daemon(nochdir: CInt, noclose: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidDaemon(unixLinuxlikeAndroidNapiAddon, nochdir, noclose)
+    wasmLibcUnixLinuxlikeAndroidDaemon(unixLinuxlikeAndroidNapiAddon, nochdir.toInt(), noclose.toInt()).toCInt()
 
 public actual fun sigtimedwait(set: ConstPtr, info: MutPtr, timeout: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidSigtimedwait(unixLinuxlikeAndroidNapiAddon, set.rawAddress.toString(), info.rawAddress.toString(), timeout.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidSigtimedwait(unixLinuxlikeAndroidNapiAddon, set.rawAddress.toString(), info.rawAddress.toString(), timeout.rawAddress.toString()).toCInt()
 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidSigwait(unixLinuxlikeAndroidNapiAddon, set.rawAddress.toString(), sig.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidSigwait(unixLinuxlikeAndroidNapiAddon, set.rawAddress.toString(), sig.rawAddress.toString()).toCInt()
 
 public actual fun getgrgid(gid: GidT): MutPtr =
     MutPtr(wasmLibcUnixLinuxlikeAndroidGetgrgid(unixLinuxlikeAndroidNapiAddon, gid.toInt()).toLong())
 
 public actual fun getgrouplist(user: ConstPtr, group: GidT, groups: MutPtr, ngroups: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidGetgrouplist(unixLinuxlikeAndroidNapiAddon, user.rawAddress.toString(), group.toInt(), groups.rawAddress.toString(), ngroups.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidGetgrouplist(unixLinuxlikeAndroidNapiAddon, user.rawAddress.toString(), group.toInt(), groups.rawAddress.toString(), ngroups.rawAddress.toString()).toCInt()
 
 public actual fun initgroups(user: ConstPtr, group: GidT): CInt =
-    wasmLibcUnixLinuxlikeAndroidInitgroups(unixLinuxlikeAndroidNapiAddon, user.rawAddress.toString(), group.toInt())
+    wasmLibcUnixLinuxlikeAndroidInitgroups(unixLinuxlikeAndroidNapiAddon, user.rawAddress.toString(), group.toInt()).toCInt()
 
 public actual fun popen(command: ConstPtr, mode: ConstPtr): MutPtr =
     MutPtr(wasmLibcUnixLinuxlikeAndroidPopen(unixLinuxlikeAndroidNapiAddon, command.rawAddress.toString(), mode.rawAddress.toString()).toLong())
 
 public actual fun faccessat(dirfd: CInt, pathname: ConstPtr, mode: CInt, flags: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidFaccessat(unixLinuxlikeAndroidNapiAddon, dirfd, pathname.rawAddress.toString(), mode, flags)
+    wasmLibcUnixLinuxlikeAndroidFaccessat(unixLinuxlikeAndroidNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), mode.toInt(), flags.toInt()).toCInt()
 
 public actual fun errno(): MutPtr =
     MutPtr(wasmLibcUnixLinuxlikeAndroidErrno(unixLinuxlikeAndroidNapiAddon).toLong())
 
 public actual fun inotifyRmWatch(fd: CInt, wd: UInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidInotifyRmWatch(unixLinuxlikeAndroidNapiAddon, fd, wd.toInt())
+    wasmLibcUnixLinuxlikeAndroidInotifyRmWatch(unixLinuxlikeAndroidNapiAddon, fd.toInt(), wd.toInt()).toCInt()
 
 public actual fun inotifyInit(): CInt =
-    wasmLibcUnixLinuxlikeAndroidInotifyInit(unixLinuxlikeAndroidNapiAddon)
+    wasmLibcUnixLinuxlikeAndroidInotifyInit(unixLinuxlikeAndroidNapiAddon).toCInt()
 
 public actual fun inotifyInit1(flags: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidInotifyInit1(unixLinuxlikeAndroidNapiAddon, flags)
+    wasmLibcUnixLinuxlikeAndroidInotifyInit1(unixLinuxlikeAndroidNapiAddon, flags.toInt()).toCInt()
 
 public actual fun inotifyAddWatch(fd: CInt, path: ConstPtr, mask: UInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidInotifyAddWatch(unixLinuxlikeAndroidNapiAddon, fd, path.rawAddress.toString(), mask.toInt())
+    wasmLibcUnixLinuxlikeAndroidInotifyAddWatch(unixLinuxlikeAndroidNapiAddon, fd.toInt(), path.rawAddress.toString(), mask.toInt()).toCInt()
 
 public actual fun regcomp(preg: MutPtr, pattern: ConstPtr, cflags: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidRegcomp(unixLinuxlikeAndroidNapiAddon, preg.rawAddress.toString(), pattern.rawAddress.toString(), cflags)
+    wasmLibcUnixLinuxlikeAndroidRegcomp(unixLinuxlikeAndroidNapiAddon, preg.rawAddress.toString(), pattern.rawAddress.toString(), cflags.toInt()).toCInt()
 
 public actual fun regexec(preg: ConstPtr, input: ConstPtr, nmatch: SizeT, pmatch: MutPtr, eflags: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidRegexec(unixLinuxlikeAndroidNapiAddon, preg.rawAddress.toString(), input.rawAddress.toString(), nmatch.toLong().toString(), pmatch.rawAddress.toString(), eflags)
+    wasmLibcUnixLinuxlikeAndroidRegexec(unixLinuxlikeAndroidNapiAddon, preg.rawAddress.toString(), input.rawAddress.toString(), nmatch.toLong().toString(), pmatch.rawAddress.toString(), eflags.toInt()).toCInt()
 
 public actual fun regerror(errcode: CInt, preg: ConstPtr, errbuf: MutPtr, errbufSize: SizeT): SizeT =
-    wasmLibcUnixLinuxlikeAndroidRegerror(unixLinuxlikeAndroidNapiAddon, errcode, preg.rawAddress.toString(), errbuf.rawAddress.toString(), errbufSize.toLong().toString()).toULong()
+    wasmLibcUnixLinuxlikeAndroidRegerror(unixLinuxlikeAndroidNapiAddon, errcode.toInt(), preg.rawAddress.toString(), errbuf.rawAddress.toString(), errbufSize.toLong().toString()).toULong().toUsize()
 
 public actual fun regfree(preg: MutPtr) {
     wasmLibcUnixLinuxlikeAndroidRegfree(unixLinuxlikeAndroidNapiAddon, preg.rawAddress.toString())
@@ -867,22 +873,22 @@ public actual fun gettid(): PidT =
     wasmLibcUnixLinuxlikeAndroidGettid(unixLinuxlikeAndroidNapiAddon)
 
 public actual fun tgkill(tgid: PidT, tid: PidT, sig: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidTgkill(unixLinuxlikeAndroidNapiAddon, tgid, tid, sig)
+    wasmLibcUnixLinuxlikeAndroidTgkill(unixLinuxlikeAndroidNapiAddon, tgid, tid, sig.toInt()).toCInt()
 
 public actual fun getauxval(type: CUlong): CUlong =
-    wasmLibcUnixLinuxlikeAndroidGetauxval(unixLinuxlikeAndroidNapiAddon, type.toLong().toString()).toULong()
+    wasmLibcUnixLinuxlikeAndroidGetauxval(unixLinuxlikeAndroidNapiAddon, type.toLong().toString()).toULong().toCUlong()
 
 public actual fun getrandom(buf: MutPtr, buflen: SizeT, flags: CUint): SsizeT =
-    wasmLibcUnixLinuxlikeAndroidGetrandom(unixLinuxlikeAndroidNapiAddon, buf.rawAddress.toString(), buflen.toLong().toString(), flags.toInt()).toLong()
+    wasmLibcUnixLinuxlikeAndroidGetrandom(unixLinuxlikeAndroidNapiAddon, buf.rawAddress.toString(), buflen.toLong().toString(), flags.toInt()).toLong().toIsize()
 
 public actual fun getentropy(buf: MutPtr, buflen: SizeT): CInt =
-    wasmLibcUnixLinuxlikeAndroidGetentropy(unixLinuxlikeAndroidNapiAddon, buf.rawAddress.toString(), buflen.toLong().toString())
+    wasmLibcUnixLinuxlikeAndroidGetentropy(unixLinuxlikeAndroidNapiAddon, buf.rawAddress.toString(), buflen.toLong().toString()).toCInt()
 
 public actual fun systemPropertySet(name: ConstPtr, value: ConstPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidSystemPropertySet(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString(), value.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidSystemPropertySet(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString(), value.rawAddress.toString()).toCInt()
 
 public actual fun systemPropertyGet(name: ConstPtr, value: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidSystemPropertyGet(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString(), value.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidSystemPropertyGet(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString(), value.rawAddress.toString()).toCInt()
 
 public actual fun systemPropertyFind(name: ConstPtr): ConstPtr =
     ConstPtr(wasmLibcUnixLinuxlikeAndroidSystemPropertyFind(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString()).toLong())
@@ -891,10 +897,10 @@ public actual fun systemPropertyFindNth(n: CUint): ConstPtr =
     ConstPtr(wasmLibcUnixLinuxlikeAndroidSystemPropertyFindNth(unixLinuxlikeAndroidNapiAddon, n.toInt()).toLong())
 
 public actual fun systemPropertyForeach(callback: CFnPtr, cookie: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidSystemPropertyForeach(unixLinuxlikeAndroidNapiAddon, callback.rawAddress.toString(), cookie.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidSystemPropertyForeach(unixLinuxlikeAndroidNapiAddon, callback.rawAddress.toString(), cookie.rawAddress.toString()).toCInt()
 
 public actual fun dlIteratePhdr(callback: CFnPtr?, data: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidDlIteratePhdr(unixLinuxlikeAndroidNapiAddon, (callback?.rawAddress ?: 0L).toString(), data.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidDlIteratePhdr(unixLinuxlikeAndroidNapiAddon, (callback?.rawAddress ?: 0L).toString(), data.rawAddress.toString()).toCInt()
 
 public actual fun arc4random(): UInt =
     wasmLibcUnixLinuxlikeAndroidArc4random(unixLinuxlikeAndroidNapiAddon).toUInt()
@@ -916,35 +922,35 @@ public actual fun basename(path: ConstPtr): MutPtr =
     MutPtr(wasmLibcUnixLinuxlikeAndroidBasename(unixLinuxlikeAndroidNapiAddon, path.rawAddress.toString()).toLong())
 
 public actual fun getoptLong(argc: CInt, argv: ConstPtr, optstring: ConstPtr, longopts: ConstPtr, longindex: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidGetoptLong(unixLinuxlikeAndroidNapiAddon, argc, argv.rawAddress.toString(), optstring.rawAddress.toString(), longopts.rawAddress.toString(), longindex.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidGetoptLong(unixLinuxlikeAndroidNapiAddon, argc.toInt(), argv.rawAddress.toString(), optstring.rawAddress.toString(), longopts.rawAddress.toString(), longindex.rawAddress.toString()).toCInt()
 
 public actual fun sync() {
     wasmLibcUnixLinuxlikeAndroidSync(unixLinuxlikeAndroidNapiAddon)
 }
 
 public actual fun syncfs(fd: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidSyncfs(unixLinuxlikeAndroidNapiAddon, fd)
+    wasmLibcUnixLinuxlikeAndroidSyncfs(unixLinuxlikeAndroidNapiAddon, fd.toInt()).toCInt()
 
 public actual fun memmem(haystack: ConstPtr, haystacklen: SizeT, needle: ConstPtr, needlelen: SizeT): MutPtr =
     MutPtr(wasmLibcUnixLinuxlikeAndroidMemmem(unixLinuxlikeAndroidNapiAddon, haystack.rawAddress.toString(), haystacklen.toLong().toString(), needle.rawAddress.toString(), needlelen.toLong().toString()).toLong())
 
 public actual fun freadUnlocked(buf: MutPtr, size: SizeT, nobj: SizeT, stream: MutPtr): SizeT =
-    wasmLibcUnixLinuxlikeAndroidFreadUnlocked(unixLinuxlikeAndroidNapiAddon, buf.rawAddress.toString(), size.toLong().toString(), nobj.toLong().toString(), stream.rawAddress.toString()).toULong()
+    wasmLibcUnixLinuxlikeAndroidFreadUnlocked(unixLinuxlikeAndroidNapiAddon, buf.rawAddress.toString(), size.toLong().toString(), nobj.toLong().toString(), stream.rawAddress.toString()).toULong().toUsize()
 
 public actual fun fwriteUnlocked(buf: ConstPtr, size: SizeT, nobj: SizeT, stream: MutPtr): SizeT =
-    wasmLibcUnixLinuxlikeAndroidFwriteUnlocked(unixLinuxlikeAndroidNapiAddon, buf.rawAddress.toString(), size.toLong().toString(), nobj.toLong().toString(), stream.rawAddress.toString()).toULong()
+    wasmLibcUnixLinuxlikeAndroidFwriteUnlocked(unixLinuxlikeAndroidNapiAddon, buf.rawAddress.toString(), size.toLong().toString(), nobj.toLong().toString(), stream.rawAddress.toString()).toULong().toUsize()
 
 public actual fun fflushUnlocked(stream: MutPtr): CInt =
-    wasmLibcUnixLinuxlikeAndroidFflushUnlocked(unixLinuxlikeAndroidNapiAddon, stream.rawAddress.toString())
+    wasmLibcUnixLinuxlikeAndroidFflushUnlocked(unixLinuxlikeAndroidNapiAddon, stream.rawAddress.toString()).toCInt()
 
 public actual fun fgetsUnlocked(buf: MutPtr, size: CInt, stream: MutPtr): MutPtr =
-    MutPtr(wasmLibcUnixLinuxlikeAndroidFgetsUnlocked(unixLinuxlikeAndroidNapiAddon, buf.rawAddress.toString(), size, stream.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcUnixLinuxlikeAndroidFgetsUnlocked(unixLinuxlikeAndroidNapiAddon, buf.rawAddress.toString(), size.toInt(), stream.rawAddress.toString()).toLong())
 
 public actual fun klogctl(syslogType: CInt, bufp: MutPtr, len: CInt): CInt =
-    wasmLibcUnixLinuxlikeAndroidKlogctl(unixLinuxlikeAndroidNapiAddon, syslogType, bufp.rawAddress.toString(), len)
+    wasmLibcUnixLinuxlikeAndroidKlogctl(unixLinuxlikeAndroidNapiAddon, syslogType.toInt(), bufp.rawAddress.toString(), len.toInt()).toCInt()
 
 public actual fun memfdCreate(name: ConstPtr, flags: CUint): CInt =
-    wasmLibcUnixLinuxlikeAndroidMemfdCreate(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString(), flags.toInt())
+    wasmLibcUnixLinuxlikeAndroidMemfdCreate(unixLinuxlikeAndroidNapiAddon, name.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun renameat2(olddirfd: CInt, oldpath: ConstPtr, newdirfd: CInt, newpath: ConstPtr, flags: CUint): CInt =
-    wasmLibcUnixLinuxlikeAndroidRenameat2(unixLinuxlikeAndroidNapiAddon, olddirfd, oldpath.rawAddress.toString(), newdirfd, newpath.rawAddress.toString(), flags.toInt())
+    wasmLibcUnixLinuxlikeAndroidRenameat2(unixLinuxlikeAndroidNapiAddon, olddirfd.toInt(), oldpath.rawAddress.toString(), newdirfd.toInt(), newpath.rawAddress.toString(), flags.toInt()).toCInt()

@@ -10,11 +10,15 @@ import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
 import io.github.kotlinmania.libc.CUshort
 import io.github.kotlinmania.libc.unix.UintptrT
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.TransparentTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.TypeLayout
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
 public fun interface FnCallback {
     public operator fun invoke(ctx: MutPtr): CInt
@@ -350,6 +354,38 @@ public sealed class SysdirSearchPathDirectoryT(
 
     public fun toULong(): ULong = value.toULong()
 
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
+    final override fun toString(): String =
+        when (this) {
+            SysdirDirectoryApplication -> "SYSDIR_DIRECTORY_APPLICATION"
+            SysdirDirectoryDemoApplication -> "SYSDIR_DIRECTORY_DEMO_APPLICATION"
+            SysdirDirectoryDeveloperApplication -> "SYSDIR_DIRECTORY_DEVELOPER_APPLICATION"
+            SysdirDirectoryAdminApplication -> "SYSDIR_DIRECTORY_ADMIN_APPLICATION"
+            SysdirDirectoryLibrary -> "SYSDIR_DIRECTORY_LIBRARY"
+            SysdirDirectoryDeveloper -> "SYSDIR_DIRECTORY_DEVELOPER"
+            SysdirDirectoryUser -> "SYSDIR_DIRECTORY_USER"
+            SysdirDirectoryDocumentation -> "SYSDIR_DIRECTORY_DOCUMENTATION"
+            SysdirDirectoryDocument -> "SYSDIR_DIRECTORY_DOCUMENT"
+            SysdirDirectoryCoreservice -> "SYSDIR_DIRECTORY_CORESERVICE"
+            SysdirDirectoryAutosavedInformation -> "SYSDIR_DIRECTORY_AUTOSAVED_INFORMATION"
+            SysdirDirectoryDesktop -> "SYSDIR_DIRECTORY_DESKTOP"
+            SysdirDirectoryCaches -> "SYSDIR_DIRECTORY_CACHES"
+            SysdirDirectoryApplicationSupport -> "SYSDIR_DIRECTORY_APPLICATION_SUPPORT"
+            SysdirDirectoryDownloads -> "SYSDIR_DIRECTORY_DOWNLOADS"
+            SysdirDirectoryInputMethods -> "SYSDIR_DIRECTORY_INPUT_METHODS"
+            SysdirDirectoryMovies -> "SYSDIR_DIRECTORY_MOVIES"
+            SysdirDirectoryMusic -> "SYSDIR_DIRECTORY_MUSIC"
+            SysdirDirectoryPictures -> "SYSDIR_DIRECTORY_PICTURES"
+            SysdirDirectoryPrinterDescription -> "SYSDIR_DIRECTORY_PRINTER_DESCRIPTION"
+            SysdirDirectorySharedPublic -> "SYSDIR_DIRECTORY_SHARED_PUBLIC"
+            SysdirDirectoryPreferencePanes -> "SYSDIR_DIRECTORY_PREFERENCE_PANES"
+            SysdirDirectoryAllApplications -> "SYSDIR_DIRECTORY_ALL_APPLICATIONS"
+            SysdirDirectoryAllLibraries -> "SYSDIR_DIRECTORY_ALL_LIBRARIES"
+        }
+
     public open fun clone(): SysdirSearchPathDirectoryT = this
 
     public companion object {
@@ -411,6 +447,19 @@ public sealed class SysdirSearchPathDomainMaskT(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
+    final override fun toString(): String =
+        when (this) {
+            SysdirDomainMaskUser -> "SYSDIR_DOMAIN_MASK_USER"
+            SysdirDomainMaskLocal -> "SYSDIR_DOMAIN_MASK_LOCAL"
+            SysdirDomainMaskNetwork -> "SYSDIR_DOMAIN_MASK_NETWORK"
+            SysdirDomainMaskSystem -> "SYSDIR_DOMAIN_MASK_SYSTEM"
+            SysdirDomainMaskAll -> "SYSDIR_DOMAIN_MASK_ALL"
+        }
 
     public open fun clone(): SysdirSearchPathDomainMaskT = this
 

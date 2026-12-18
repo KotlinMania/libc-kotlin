@@ -15,18 +15,19 @@ import io.github.kotlinmania.libc.new.qurt.LdivT
 import io.github.kotlinmania.libc.new.qurt.LldivT
 import io.github.kotlinmania.libc.new.qurt.SizeT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 // Header: `stdlib.h`
 
 // Exit status constants
-public val EXIT_SUCCESS: CInt = 0
+public val EXIT_SUCCESS: CInt = 0.toCInt()
 
-public val EXIT_FAILURE: CInt = 1
+public val EXIT_FAILURE: CInt = 1.toCInt()
 
 // Maximum values
-public val RAND_MAX: CInt = 32767
+public val RAND_MAX: CInt = 32767.toCInt()
 
 // Memory management
 public expect fun malloc(size: SizeT): MutPtr

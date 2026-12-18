@@ -55,7 +55,7 @@ static Napi::Value libcNewAppleLibpthreadPthreadStackNpPthreadStackFrameDecodeNp
     Napi::Env km_env = km_info.Env();
     uint64_t frameAddr = km_info.Length() > 0 ? km_napi_arg_u64(km_info[0]) : 0;
     void* returnAddr = reinterpret_cast<void*>(static_cast<uintptr_t>(km_info.Length() > 1 ? km_napi_arg_u64(km_info[1]) : 0));
-    typedef uint64_t (*km_fn_t)(uint64_t, void*);
+    typedef size_t (*km_fn_t)(size_t, void*);
     static km_fn_t km_fn_ptr = nullptr;
 #ifdef _WIN32
     if (km_fn_ptr == nullptr) {
@@ -75,7 +75,7 @@ static Napi::Value libcNewAppleLibpthreadPthreadStackNpPthreadStackFrameDecodeNp
         km_fn_ptr = reinterpret_cast<km_fn_t>(dlsym(RTLD_DEFAULT, "pthread_stack_frame_decode_np"));
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != nullptr) {
         km_res = km_fn_ptr(frameAddr, returnAddr);
     } else {

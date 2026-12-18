@@ -11,6 +11,8 @@ import io.github.kotlinmania.libc.unix.bsd.netbsdlike.StackT
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.PT_FIRSTMACH
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.netbsd.SigsetT
 import io.github.kotlinmania.rustlang.core.U128
+import io.github.kotlinmania.rustlang.core.Usize
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.TypeLayout
@@ -30,7 +32,7 @@ public open class Fregset(
 ) {
     public open fun clone(): Fregset = Fregset(qregs, fpcr, fpsr)
 
-    override fun toString(): String = "Fregset(qregs=$qregs, fpcr=$fpcr, fpsr=$fpsr)"
+    override fun toString(): String = "__fregset { __qregs: $qregs, __fpcr: $fpcr, __fpsr: $fpsr }"
 
     public companion object
 }
@@ -40,9 +42,9 @@ public open class McontextT(
     public var fregs: Fregset,
     public var spare: ULongArray,
 ) {
-    public open fun clone(): McontextT = McontextT(gregs, fregs, spare)
+    public open fun clone(): McontextT = McontextT(gregs.copyOf(), fregs, spare.copyOf())
 
-    override fun toString(): String = "McontextT(gregs=$gregs, fregs=$fregs, spare=$spare)"
+    override fun toString(): String = "mcontext_t { __gregs: ${gregs.asList()}, __fregs: $fregs, __spare: ${spare.asList()} }"
 
     public companion object
 }
@@ -62,7 +64,7 @@ public open class UcontextT internal constructor(
 
     public open fun clone(): UcontextT = UcontextT(ucFlags, ucLink, ucSigmask, ucStack, ucMcontext)
 
-    override fun toString(): String = "UcontextT(ucFlags=$ucFlags, ucLink=$ucLink, ucSigmask=$ucSigmask, ucStack=$ucStack, ucMcontext=$ucMcontext)"
+    override fun toString(): String = "ucontext_t { uc_flags: $ucFlags, uc_link: $ucLink, uc_sigmask: $ucSigmask, uc_stack: $ucStack, uc_mcontext: $ucMcontext }"
 
     public companion object {
         public operator fun invoke(
@@ -127,117 +129,117 @@ public open class CAnonymousFreg(
     }
 }
 
-public val PT_GETREGS: CInt = PT_FIRSTMACH + 0
+public val PT_GETREGS: CInt = PT_FIRSTMACH + 0.toCInt()
 
-public val PT_SETREGS: CInt = PT_FIRSTMACH + 1
+public val PT_SETREGS: CInt = PT_FIRSTMACH + 1.toCInt()
 
-public val PT_GETFPREGS: CInt = PT_FIRSTMACH + 2
+public val PT_GETFPREGS: CInt = PT_FIRSTMACH + 2.toCInt()
 
-public val PT_SETFPREGS: CInt = PT_FIRSTMACH + 3
+public val PT_SETFPREGS: CInt = PT_FIRSTMACH + 3.toCInt()
 
-public val REG_R0: CInt = 0
+public val REG_R0: CInt = 0.toCInt()
 
-public val REG_R1: CInt = 1
+public val REG_R1: CInt = 1.toCInt()
 
-public val REG_R2: CInt = 2
+public val REG_R2: CInt = 2.toCInt()
 
-public val REG_R3: CInt = 3
+public val REG_R3: CInt = 3.toCInt()
 
-public val REG_R4: CInt = 4
+public val REG_R4: CInt = 4.toCInt()
 
-public val REG_R5: CInt = 5
+public val REG_R5: CInt = 5.toCInt()
 
-public val REG_R6: CInt = 6
+public val REG_R6: CInt = 6.toCInt()
 
-public val REG_R7: CInt = 7
+public val REG_R7: CInt = 7.toCInt()
 
-public val REG_R8: CInt = 8
+public val REG_R8: CInt = 8.toCInt()
 
-public val REG_R9: CInt = 9
+public val REG_R9: CInt = 9.toCInt()
 
-public val REG_R10: CInt = 10
+public val REG_R10: CInt = 10.toCInt()
 
-public val REG_R11: CInt = 11
+public val REG_R11: CInt = 11.toCInt()
 
-public val REG_R12: CInt = 12
+public val REG_R12: CInt = 12.toCInt()
 
-public val REG_R13: CInt = 13
+public val REG_R13: CInt = 13.toCInt()
 
-public val REG_R14: CInt = 14
+public val REG_R14: CInt = 14.toCInt()
 
-public val REG_R15: CInt = 15
+public val REG_R15: CInt = 15.toCInt()
 
-public val REG_CPSR: CInt = 16
+public val REG_CPSR: CInt = 16.toCInt()
 
-public val REG_X0: CInt = 0
+public val REG_X0: CInt = 0.toCInt()
 
-public val REG_X1: CInt = 1
+public val REG_X1: CInt = 1.toCInt()
 
-public val REG_X2: CInt = 2
+public val REG_X2: CInt = 2.toCInt()
 
-public val REG_X3: CInt = 3
+public val REG_X3: CInt = 3.toCInt()
 
-public val REG_X4: CInt = 4
+public val REG_X4: CInt = 4.toCInt()
 
-public val REG_X5: CInt = 5
+public val REG_X5: CInt = 5.toCInt()
 
-public val REG_X6: CInt = 6
+public val REG_X6: CInt = 6.toCInt()
 
-public val REG_X7: CInt = 7
+public val REG_X7: CInt = 7.toCInt()
 
-public val REG_X8: CInt = 8
+public val REG_X8: CInt = 8.toCInt()
 
-public val REG_X9: CInt = 9
+public val REG_X9: CInt = 9.toCInt()
 
-public val REG_X10: CInt = 10
+public val REG_X10: CInt = 10.toCInt()
 
-public val REG_X11: CInt = 11
+public val REG_X11: CInt = 11.toCInt()
 
-public val REG_X12: CInt = 12
+public val REG_X12: CInt = 12.toCInt()
 
-public val REG_X13: CInt = 13
+public val REG_X13: CInt = 13.toCInt()
 
-public val REG_X14: CInt = 14
+public val REG_X14: CInt = 14.toCInt()
 
-public val REG_X15: CInt = 15
+public val REG_X15: CInt = 15.toCInt()
 
-public val REG_X16: CInt = 16
+public val REG_X16: CInt = 16.toCInt()
 
-public val REG_X17: CInt = 17
+public val REG_X17: CInt = 17.toCInt()
 
-public val REG_X18: CInt = 18
+public val REG_X18: CInt = 18.toCInt()
 
-public val REG_X19: CInt = 19
+public val REG_X19: CInt = 19.toCInt()
 
-public val REG_X20: CInt = 20
+public val REG_X20: CInt = 20.toCInt()
 
-public val REG_X21: CInt = 21
+public val REG_X21: CInt = 21.toCInt()
 
-public val REG_X22: CInt = 22
+public val REG_X22: CInt = 22.toCInt()
 
-public val REG_X23: CInt = 23
+public val REG_X23: CInt = 23.toCInt()
 
-public val REG_X24: CInt = 24
+public val REG_X24: CInt = 24.toCInt()
 
-public val REG_X25: CInt = 25
+public val REG_X25: CInt = 25.toCInt()
 
-public val REG_X26: CInt = 26
+public val REG_X26: CInt = 26.toCInt()
 
-public val REG_X27: CInt = 27
+public val REG_X27: CInt = 27.toCInt()
 
-public val REG_X28: CInt = 28
+public val REG_X28: CInt = 28.toCInt()
 
-public val REG_X29: CInt = 29
+public val REG_X29: CInt = 29.toCInt()
 
-public val REG_X30: CInt = 30
+public val REG_X30: CInt = 30.toCInt()
 
-public val REG_X31: CInt = 31
+public val REG_X31: CInt = 31.toCInt()
 
-public val REG_ELR: CInt = 32
+public val REG_ELR: CInt = 32.toCInt()
 
-public val REG_SPSR: CInt = 33
+public val REG_SPSR: CInt = 33.toCInt()
 
-public val REG_TIPDR: CInt = 34
+public val REG_TIPDR: CInt = 34.toCInt()
 
 public val REG_RV: CInt = REG_X0
 
@@ -249,4 +251,4 @@ public val REG_SP: CInt = REG_X31
 
 public val REG_PC: CInt = REG_ELR
 
-public val ALIGNBYTES: Int = sizeOf<CInt>(typeLayoutT = PrimitiveLayouts.I32) - 1
+public val ALIGNBYTES: Usize = sizeOf<CInt>(typeLayoutT = PrimitiveLayouts.C_INT) - 1u

@@ -4,6 +4,7 @@
 package io.github.kotlinmania.libc.new.apple.xnu.mach.i386.structs
 
 import io.github.kotlinmania.libc.*
+import io.github.kotlinmania.libc.CChar
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CShort
 import io.github.kotlinmania.rustlang.core.mem.FieldSpec
@@ -12,18 +13,19 @@ import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.ReprKind
 import io.github.kotlinmania.rustlang.core.mem.StructLayout
 import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
+import io.github.kotlinmania.rustlang.core.mem.fixedListTypeLayout
 
 // Header: `i386 / _structs.h`
 //
 // <https://github.com/apple-oss-distributions/xnu/blob/main/osfmk/mach/i386/_structs.h>
 
 public open class DarwinMmstReg(
-    public var mmstReg: UByteArray,
-    public var mmstRsrv: UByteArray,
+    public var mmstReg: MutableList<CChar>,
+    public var mmstRsrv: MutableList<CChar>,
 ) {
-    public open fun clone(): DarwinMmstReg = DarwinMmstReg(mmstReg, mmstRsrv)
+    public open fun clone(): DarwinMmstReg = DarwinMmstReg(mmstReg.toMutableList(), mmstRsrv.toMutableList())
 
-    override fun toString(): String = "DarwinMmstReg(mmstReg=$mmstReg, mmstRsrv=$mmstRsrv)"
+    override fun toString(): String = "__darwin_mmst_reg { __mmst_reg: $mmstReg, __mmst_rsrv: $mmstRsrv }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<DarwinMmstReg> =
@@ -39,13 +41,13 @@ public open class DarwinMmstReg(
                 ),
                 { addr ->
                     DarwinMmstReg(
-                        (PrimitiveArrayLayouts.uByteArray(10)).readNative(addr),
-                        (PrimitiveArrayLayouts.uByteArray(6)).readNative(addr + 10L),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 10)).readNative(addr).toMutableList(),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 6)).readNative(addr + 10L).toMutableList(),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveArrayLayouts.uByteArray(10)).writeNative(addr, value.mmstReg)
-                    (PrimitiveArrayLayouts.uByteArray(6)).writeNative(addr + 10L, value.mmstRsrv)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 10)).writeNative(addr, value.mmstReg)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 6)).writeNative(addr + 10L, value.mmstRsrv)
                 },
             )
 
@@ -54,11 +56,11 @@ public open class DarwinMmstReg(
 }
 
 public open class DarwinXmmReg(
-    public var xmmReg: UByteArray,
+    public var xmmReg: MutableList<CChar>,
 ) {
-    public open fun clone(): DarwinXmmReg = DarwinXmmReg(xmmReg)
+    public open fun clone(): DarwinXmmReg = DarwinXmmReg(xmmReg.toMutableList())
 
-    override fun toString(): String = "DarwinXmmReg(xmmReg=$xmmReg)"
+    override fun toString(): String = "__darwin_xmm_reg { __xmm_reg: $xmmReg }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<DarwinXmmReg> =
@@ -73,11 +75,11 @@ public open class DarwinXmmReg(
                 ),
                 { addr ->
                     DarwinXmmReg(
-                        (PrimitiveArrayLayouts.uByteArray(16)).readNative(addr),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 16)).readNative(addr).toMutableList(),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveArrayLayouts.uByteArray(16)).writeNative(addr, value.xmmReg)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_CHAR, 16)).writeNative(addr, value.xmmReg)
                 },
             )
 
@@ -110,7 +112,7 @@ public open class DarwinX86ThreadState64(
 ) {
     public open fun clone(): DarwinX86ThreadState64 = DarwinX86ThreadState64(rax, rbx, rcx, rdx, rdi, rsi, rbp, rsp, r8, r9, r10, r11, r12, r13, r14, r15, rip, rflags, cs, fs, gs)
 
-    override fun toString(): String = "DarwinX86ThreadState64(rax=$rax, rbx=$rbx, rcx=$rcx, rdx=$rdx, rdi=$rdi, rsi=$rsi, rbp=$rbp, rsp=$rsp, r8=$r8, r9=$r9, r10=$r10, r11=$r11, r12=$r12, r13=$r13, r14=$r14, r15=$r15, rip=$rip, rflags=$rflags, cs=$cs, fs=$fs, gs=$gs)"
+    override fun toString(): String = "__darwin_x86_thread_state64 { __rax: $rax, __rbx: $rbx, __rcx: $rcx, __rdx: $rdx, __rdi: $rdi, __rsi: $rsi, __rbp: $rbp, __rsp: $rsp, __r8: $r8, __r9: $r9, __r10: $r10, __r11: $r11, __r12: $r12, __r13: $r13, __r14: $r14, __r15: $r15, __rip: $rip, __rflags: $rflags, __cs: $cs, __fs: $fs, __gs: $gs }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<DarwinX86ThreadState64> =
@@ -205,7 +207,7 @@ public open class DarwinX86ExceptionState64(
 ) {
     public open fun clone(): DarwinX86ExceptionState64 = DarwinX86ExceptionState64(trapno, cpu, err, faultvaddr)
 
-    override fun toString(): String = "DarwinX86ExceptionState64(trapno=$trapno, cpu=$cpu, err=$err, faultvaddr=$faultvaddr)"
+    override fun toString(): String = "__darwin_x86_exception_state64 { __trapno: $trapno, __cpu: $cpu, __err: $err, __faultvaddr: $faultvaddr }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<DarwinX86ExceptionState64> =
@@ -242,7 +244,7 @@ public open class DarwinX86ExceptionState64(
 }
 
 public open class DarwinX86FloatState64(
-    public var fpuReserved: IntArray,
+    public var fpuReserved: MutableList<CInt>,
     public var fpuFcw: CShort,
     public var fpuFsw: CShort,
     public var fpuFtw: UByte,
@@ -285,9 +287,9 @@ public open class DarwinX86FloatState64(
     public var fpuRsrv4: UIntArray,
     public var fpuReserved1: CInt,
 ) {
-    public open fun clone(): DarwinX86FloatState64 = DarwinX86FloatState64(fpuReserved, fpuFcw, fpuFsw, fpuFtw, fpuRsrv1, fpuFop, fpuIp, fpuCs, fpuRsrv2, fpuDp, fpuDs, fpuRsrv3, fpuMxcsr, fpuMxcsrmask, fpuStmm0, fpuStmm1, fpuStmm2, fpuStmm3, fpuStmm4, fpuStmm5, fpuStmm6, fpuStmm7, fpuXmm0, fpuXmm1, fpuXmm2, fpuXmm3, fpuXmm4, fpuXmm5, fpuXmm6, fpuXmm7, fpuXmm8, fpuXmm9, fpuXmm10, fpuXmm11, fpuXmm12, fpuXmm13, fpuXmm14, fpuXmm15, fpuRsrv4, fpuReserved1)
+    public open fun clone(): DarwinX86FloatState64 = DarwinX86FloatState64(fpuReserved.toMutableList(), fpuFcw, fpuFsw, fpuFtw, fpuRsrv1, fpuFop, fpuIp, fpuCs, fpuRsrv2, fpuDp, fpuDs, fpuRsrv3, fpuMxcsr, fpuMxcsrmask, fpuStmm0.clone(), fpuStmm1.clone(), fpuStmm2.clone(), fpuStmm3.clone(), fpuStmm4.clone(), fpuStmm5.clone(), fpuStmm6.clone(), fpuStmm7.clone(), fpuXmm0.clone(), fpuXmm1.clone(), fpuXmm2.clone(), fpuXmm3.clone(), fpuXmm4.clone(), fpuXmm5.clone(), fpuXmm6.clone(), fpuXmm7.clone(), fpuXmm8.clone(), fpuXmm9.clone(), fpuXmm10.clone(), fpuXmm11.clone(), fpuXmm12.clone(), fpuXmm13.clone(), fpuXmm14.clone(), fpuXmm15.clone(), fpuRsrv4.copyOf(), fpuReserved1)
 
-    override fun toString(): String = "DarwinX86FloatState64(fpuReserved=$fpuReserved, fpuFcw=$fpuFcw, fpuFsw=$fpuFsw, fpuFtw=$fpuFtw, fpuRsrv1=$fpuRsrv1, fpuFop=$fpuFop, fpuIp=$fpuIp, fpuCs=$fpuCs, fpuRsrv2=$fpuRsrv2, fpuDp=$fpuDp, fpuDs=$fpuDs, fpuRsrv3=$fpuRsrv3, fpuMxcsr=$fpuMxcsr, fpuMxcsrmask=$fpuMxcsrmask, fpuStmm0=$fpuStmm0, fpuStmm1=$fpuStmm1, fpuStmm2=$fpuStmm2, fpuStmm3=$fpuStmm3, fpuStmm4=$fpuStmm4, fpuStmm5=$fpuStmm5, fpuStmm6=$fpuStmm6, fpuStmm7=$fpuStmm7, fpuXmm0=$fpuXmm0, fpuXmm1=$fpuXmm1, fpuXmm2=$fpuXmm2, fpuXmm3=$fpuXmm3, fpuXmm4=$fpuXmm4, fpuXmm5=$fpuXmm5, fpuXmm6=$fpuXmm6, fpuXmm7=$fpuXmm7, fpuXmm8=$fpuXmm8, fpuXmm9=$fpuXmm9, fpuXmm10=$fpuXmm10, fpuXmm11=$fpuXmm11, fpuXmm12=$fpuXmm12, fpuXmm13=$fpuXmm13, fpuXmm14=$fpuXmm14, fpuXmm15=$fpuXmm15, fpuRsrv4=$fpuRsrv4, fpuReserved1=$fpuReserved1)"
+    override fun toString(): String = "__darwin_x86_float_state64 { __fpu_reserved: $fpuReserved, __fpu_fcw: $fpuFcw, __fpu_fsw: $fpuFsw, __fpu_ftw: $fpuFtw, __fpu_rsrv1: $fpuRsrv1, __fpu_fop: $fpuFop, __fpu_ip: $fpuIp, __fpu_cs: $fpuCs, __fpu_rsrv2: $fpuRsrv2, __fpu_dp: $fpuDp, __fpu_ds: $fpuDs, __fpu_rsrv3: $fpuRsrv3, __fpu_mxcsr: $fpuMxcsr, __fpu_mxcsrmask: $fpuMxcsrmask, __fpu_stmm0: $fpuStmm0, __fpu_stmm1: $fpuStmm1, __fpu_stmm2: $fpuStmm2, __fpu_stmm3: $fpuStmm3, __fpu_stmm4: $fpuStmm4, __fpu_stmm5: $fpuStmm5, __fpu_stmm6: $fpuStmm6, __fpu_stmm7: $fpuStmm7, __fpu_xmm0: $fpuXmm0, __fpu_xmm1: $fpuXmm1, __fpu_xmm2: $fpuXmm2, __fpu_xmm3: $fpuXmm3, __fpu_xmm4: $fpuXmm4, __fpu_xmm5: $fpuXmm5, __fpu_xmm6: $fpuXmm6, __fpu_xmm7: $fpuXmm7, __fpu_xmm8: $fpuXmm8, __fpu_xmm9: $fpuXmm9, __fpu_xmm10: $fpuXmm10, __fpu_xmm11: $fpuXmm11, __fpu_xmm12: $fpuXmm12, __fpu_xmm13: $fpuXmm13, __fpu_xmm14: $fpuXmm14, __fpu_xmm15: $fpuXmm15, __fpu_rsrv4: ${fpuRsrv4.asList()}, __fpu_reserved1: $fpuReserved1 }"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<DarwinX86FloatState64> =
@@ -341,9 +343,9 @@ public open class DarwinX86FloatState64(
                 ),
                 { addr ->
                     DarwinX86FloatState64(
-                        (PrimitiveArrayLayouts.intArray(2)).readNative(addr),
-                        (PrimitiveLayouts.I16).readNative(addr + 8L),
-                        (PrimitiveLayouts.I16).readNative(addr + 10L),
+                        (fixedListTypeLayout(PrimitiveLayouts.C_INT, 2)).readNative(addr).toMutableList(),
+                        (PrimitiveLayouts.C_SHORT).readNative(addr + 8L),
+                        (PrimitiveLayouts.C_SHORT).readNative(addr + 10L),
                         (PrimitiveLayouts.U8).readNative(addr + 12L),
                         (PrimitiveLayouts.U8).readNative(addr + 13L),
                         (PrimitiveLayouts.U16).readNative(addr + 14L),
@@ -380,13 +382,13 @@ public open class DarwinX86FloatState64(
                         (DarwinXmmReg.typeLayout()).readNative(addr + 392L),
                         (DarwinXmmReg.typeLayout()).readNative(addr + 408L),
                         (PrimitiveArrayLayouts.uIntArray(24)).readNative(addr + 424L),
-                        (PrimitiveLayouts.I32).readNative(addr + 520L),
+                        (PrimitiveLayouts.C_INT).readNative(addr + 520L),
                     )
                 },
                 { addr, value ->
-                    (PrimitiveArrayLayouts.intArray(2)).writeNative(addr, value.fpuReserved)
-                    (PrimitiveLayouts.I16).writeNative(addr + 8L, value.fpuFcw)
-                    (PrimitiveLayouts.I16).writeNative(addr + 10L, value.fpuFsw)
+                    (fixedListTypeLayout(PrimitiveLayouts.C_INT, 2)).writeNative(addr, value.fpuReserved)
+                    (PrimitiveLayouts.C_SHORT).writeNative(addr + 8L, value.fpuFcw)
+                    (PrimitiveLayouts.C_SHORT).writeNative(addr + 10L, value.fpuFsw)
                     (PrimitiveLayouts.U8).writeNative(addr + 12L, value.fpuFtw)
                     (PrimitiveLayouts.U8).writeNative(addr + 13L, value.fpuRsrv1)
                     (PrimitiveLayouts.U16).writeNative(addr + 14L, value.fpuFop)
@@ -423,7 +425,7 @@ public open class DarwinX86FloatState64(
                     (DarwinXmmReg.typeLayout()).writeNative(addr + 392L, value.fpuXmm14)
                     (DarwinXmmReg.typeLayout()).writeNative(addr + 408L, value.fpuXmm15)
                     (PrimitiveArrayLayouts.uIntArray(24)).writeNative(addr + 424L, value.fpuRsrv4)
-                    (PrimitiveLayouts.I32).writeNative(addr + 520L, value.fpuReserved1)
+                    (PrimitiveLayouts.C_INT).writeNative(addr + 520L, value.fpuReserved1)
                 },
             )
 

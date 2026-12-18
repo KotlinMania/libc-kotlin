@@ -333,7 +333,7 @@ int32_t libcUnixHaikuFutimens(int32_t fd, void* times) {
 }
 
 int32_t libcUnixHaikuStrerrorR(int32_t errnum, char* buf, uint64_t buflen) {
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -391,7 +391,7 @@ int32_t libcUnixHaikuAbs(int32_t i) {
 }
 
 int64_t libcUnixHaikuLabs(int64_t i) {
-    typedef int64_t (*km_fn_t)(int64_t);
+    typedef long (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -483,7 +483,7 @@ void libcUnixHaikuFreeifaddrs(void* ifa) {
 }
 
 int32_t libcUnixHaikuPpoll(void* fds, uint64_t numfds, void* timeout, void* sigMask) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, void*, void*);
+    typedef int32_t (*km_fn_t)(void*, unsigned long, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -539,7 +539,7 @@ void* libcUnixHaikuGetspent(void) {
 }
 
 int32_t libcUnixHaikuGetspentR(void* pwd, char* buf, uint64_t bufferSize, void* res) {
-    typedef int32_t (*km_fn_t)(void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -651,7 +651,7 @@ void* libcUnixHaikuGetspnam(const char* name) {
 }
 
 int32_t libcUnixHaikuGetspnamR(const char* name, void* spwd, char* buffer, uint64_t bufferSize, void* res) {
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -707,7 +707,7 @@ void* libcUnixHaikuSgetspent(const char* line) {
 }
 
 int32_t libcUnixHaikuSgetspentR(const char* line, void* spwd, char* buffer, uint64_t bufferSize, void* res) {
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -763,7 +763,7 @@ void* libcUnixHaikuFgetspent(void* file) {
 }
 
 int32_t libcUnixHaikuFgetspentR(void* file, void* spwd, char* buffer, uint64_t bufferSize, void* res) {
-    typedef int32_t (*km_fn_t)(void*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1071,7 +1071,7 @@ int32_t libcUnixHaikuPthreadAttrGetguardsize(void* attr, void* guardsize) {
 }
 
 int32_t libcUnixHaikuPthreadAttrSetguardsize(void* attr, uint64_t guardsize) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1183,7 +1183,7 @@ int32_t libcUnixHaikuPthreadCondattrSetclock(void* attr, int32_t clockId) {
 }
 
 void* libcUnixHaikuValloc(uint64_t numBytes) {
-    typedef void* (*km_fn_t)(uint64_t);
+    typedef void* (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1211,7 +1211,7 @@ void* libcUnixHaikuValloc(uint64_t numBytes) {
 }
 
 uint64_t libcUnixHaikuMallocUsableSize(void* ptr) {
-    typedef uint64_t (*km_fn_t)(void*);
+    typedef size_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1239,7 +1239,7 @@ uint64_t libcUnixHaikuMallocUsableSize(void* ptr) {
 }
 
 void* libcUnixHaikuMemalign(uint64_t align, uint64_t size) {
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1323,7 +1323,7 @@ int32_t libcUnixHaikuInitgroups(const char* name, uint32_t basegid) {
 }
 
 int32_t libcUnixHaikuIoctl(int32_t fd, uint64_t request, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, ...);
+    typedef int32_t (*km_fn_t)(int32_t, unsigned long, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1453,7 +1453,7 @@ int32_t libcUnixHaikuPthreadMutexTimedlock(void* lock, void* abstime) {
 }
 
 int32_t libcUnixHaikuPthreadSigqueue(uint64_t thread, int32_t sig, void* value) {
-    typedef int32_t (*km_fn_t)(uint64_t, int32_t, km_v_Sigval_t);
+    typedef int32_t (*km_fn_t)(size_t, int32_t, km_v_Sigval_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1733,7 +1733,7 @@ int32_t libcUnixHaikuGettimeofday(void* tp, void* tz) {
 }
 
 int32_t libcUnixHaikuPosixMadvise(void* addr, uint64_t len, int32_t advice) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1873,7 +1873,7 @@ int32_t libcUnixHaikuShmUnlink(const char* name) {
 }
 
 void libcUnixHaikuSeekdir(void* dirp, int64_t loc) {
-    typedef void (*km_fn_t)(void*, int64_t);
+    typedef void (*km_fn_t)(void*, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1901,7 +1901,7 @@ void libcUnixHaikuSeekdir(void* dirp, int64_t loc) {
 }
 
 int64_t libcUnixHaikuTelldir(void* dirp) {
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1929,7 +1929,7 @@ int64_t libcUnixHaikuTelldir(void* dirp) {
 }
 
 int32_t libcUnixHaikuMadvise(void* addr, uint64_t len, int32_t advice) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2033,7 +2033,7 @@ int32_t libcUnixHaikuAccept4(int32_t arg0Socket, void* address, void* addressLen
 }
 
 int64_t libcUnixHaikuWritev(int32_t fd, void* iov, int32_t count) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2061,7 +2061,7 @@ int64_t libcUnixHaikuWritev(int32_t fd, void* iov, int32_t count) {
 }
 
 int64_t libcUnixHaikuReadv(int32_t fd, void* iov, int32_t count) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2089,7 +2089,7 @@ int64_t libcUnixHaikuReadv(int32_t fd, void* iov, int32_t count) {
 }
 
 int64_t libcUnixHaikuSendmsg(int32_t fd, void* msg, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2117,7 +2117,7 @@ int64_t libcUnixHaikuSendmsg(int32_t fd, void* msg, int32_t flags) {
 }
 
 int64_t libcUnixHaikuRecvmsg(int32_t fd, void* msg, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2173,7 +2173,7 @@ int32_t libcUnixHaikuExecvpe(const char* file, void* argv, void* environment) {
 }
 
 int32_t libcUnixHaikuGetgrgidR(uint32_t gid, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2341,7 +2341,7 @@ int32_t libcUnixHaikuGetdtablesize(void) {
 }
 
 int32_t libcUnixHaikuGetgrnamR(const char* name, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2459,7 +2459,7 @@ void* libcUnixHaikuGetgrnam(const char* name) {
 }
 
 int32_t libcUnixHaikuPthreadKill(uint64_t thread, int32_t sig) {
-    typedef int32_t (*km_fn_t)(uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2515,7 +2515,7 @@ int32_t libcUnixHaikuSemUnlink(const char* name) {
 }
 
 int32_t libcUnixHaikuGetpwnamR(const char* name, void* pwd, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2543,7 +2543,7 @@ int32_t libcUnixHaikuGetpwnamR(const char* name, void* pwd, char* buf, uint64_t 
 }
 
 int32_t libcUnixHaikuGetpwuidR(uint32_t uid, void* pwd, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2851,7 +2851,7 @@ void* libcUnixHaikuPopen(const char* command, const char* mode) {
 }
 
 int32_t libcUnixHaikuSethostname(const char* name, uint64_t len) {
-    typedef int32_t (*km_fn_t)(const char*, uint64_t);
+    typedef int32_t (*km_fn_t)(const char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3243,7 +3243,7 @@ int32_t libcUnixHaikuRegcomp(void* preg, const char* pattern, int32_t cflags) {
 }
 
 int32_t libcUnixHaikuRegexec(void* preg, const char* input, uint64_t nmatch, void* pmatch, int32_t eflags) {
-    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t, void*, int32_t);
+    typedef int32_t (*km_fn_t)(void*, const char*, size_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3271,7 +3271,7 @@ int32_t libcUnixHaikuRegexec(void* preg, const char* input, uint64_t nmatch, voi
 }
 
 uint64_t libcUnixHaikuRegerror(int32_t errcode, void* preg, char* errbuf, uint64_t errbufSize) {
-    typedef uint64_t (*km_fn_t)(int32_t, void*, char*, uint64_t);
+    typedef size_t (*km_fn_t)(int32_t, void*, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3383,7 +3383,7 @@ int32_t libcUnixHaikuMsgget(int32_t key, int32_t msgflg) {
 }
 
 int64_t libcUnixHaikuMsgrcv(int32_t msqid, void* msgp, uint64_t msgsz, int64_t msgtype, int32_t msgflg) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int64_t, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, long, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3411,7 +3411,7 @@ int64_t libcUnixHaikuMsgrcv(int32_t msqid, void* msgp, uint64_t msgsz, int64_t m
 }
 
 int32_t libcUnixHaikuMsgsnd(int32_t msqid, void* msgp, uint64_t msgsz, int32_t msgflg) {
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3501,7 +3501,7 @@ int32_t libcUnixHaikuSemctl(int32_t semid, int32_t semnum, int32_t cmd, int32_t 
 }
 
 int32_t libcUnixHaikuSemop(int32_t semid, void* sops, uint64_t nsops) {
-    typedef int32_t (*km_fn_t)(int32_t, void*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3557,7 +3557,7 @@ int32_t libcUnixHaikuFtok(const char* pathname, int32_t projId) {
 }
 
 void* libcUnixHaikuMemrchr(void* cx, int32_t c, uint64_t n) {
-    typedef void* (*km_fn_t)(void*, int32_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3585,7 +3585,7 @@ void* libcUnixHaikuMemrchr(void* cx, int32_t c, uint64_t n) {
 }
 
 void* libcUnixHaikuLsearch(void* key, void* base, void* nelp, uint64_t width, void* compar) {
-    typedef void* (*km_fn_t)(void*, void*, void*, uint64_t, void*);
+    typedef void* (*km_fn_t)(void*, void*, void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3613,7 +3613,7 @@ void* libcUnixHaikuLsearch(void* key, void* base, void* nelp, uint64_t width, vo
 }
 
 void* libcUnixHaikuLfind(void* key, void* base, void* nelp, uint64_t width, void* compar) {
-    typedef void* (*km_fn_t)(void*, void*, void*, uint64_t, void*);
+    typedef void* (*km_fn_t)(void*, void*, void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3641,7 +3641,7 @@ void* libcUnixHaikuLfind(void* key, void* base, void* nelp, uint64_t width, void
 }
 
 int32_t libcUnixHaikuHcreate(uint64_t nelt) {
-    typedef int32_t (*km_fn_t)(uint64_t);
+    typedef int32_t (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3781,7 +3781,7 @@ double libcUnixHaikuErand48(void* xseed) {
 }
 
 int64_t libcUnixHaikuLrand48(void) {
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3809,7 +3809,7 @@ int64_t libcUnixHaikuLrand48(void) {
 }
 
 int64_t libcUnixHaikuNrand48(void* xseed) {
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3837,7 +3837,7 @@ int64_t libcUnixHaikuNrand48(void* xseed) {
 }
 
 int64_t libcUnixHaikuMrand48(void) {
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3865,7 +3865,7 @@ int64_t libcUnixHaikuMrand48(void) {
 }
 
 int64_t libcUnixHaikuJrand48(void* xseed) {
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3893,7 +3893,7 @@ int64_t libcUnixHaikuJrand48(void* xseed) {
 }
 
 void libcUnixHaikuSrand48(int64_t seed) {
-    typedef void (*km_fn_t)(int64_t);
+    typedef void (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4117,7 +4117,7 @@ int32_t libcUnixHaikuBrk(void* addr) {
 }
 
 void* libcUnixHaikuSbrk(int64_t increment) {
-    typedef void* (*km_fn_t)(int64_t);
+    typedef void* (*km_fn_t)(ptrdiff_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4677,7 +4677,7 @@ int32_t libcUnixHaikuStrcasecmpL(const char* string1, const char* string2, void*
 }
 
 int32_t libcUnixHaikuStrncasecmpL(const char* string1, const char* string2, uint64_t length, void* locale) {
-    typedef int32_t (*km_fn_t)(const char*, const char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, const char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4705,7 +4705,7 @@ int32_t libcUnixHaikuStrncasecmpL(const char* string1, const char* string2, uint
 }
 
 int32_t libcUnixHaikuGetentropy(void* buf, uint64_t buflen) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4733,7 +4733,7 @@ int32_t libcUnixHaikuGetentropy(void* buf, uint64_t buflen) {
 }
 
 void* libcUnixHaikuMemmem(void* source, uint64_t sourceLength, void* search, uint64_t searchLength) {
-    typedef void* (*km_fn_t)(void*, uint64_t, void*, uint64_t);
+    typedef void* (*km_fn_t)(void*, size_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4788,7 +4788,7 @@ void* libcUnixHaikuMemmem(void* source, uint64_t sourceLength, void* search, uin
 }
 
 int32_t libcUnixHaikuPthreadGetattrNp(uint64_t thread, void* attr) {
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+    typedef int32_t (*km_fn_t)(size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4843,7 +4843,7 @@ int32_t libcUnixHaikuPthreadGetattrNp(uint64_t thread, void* attr) {
 }
 
 int32_t libcUnixHaikuPthreadGetnameNp(uint64_t thread, char* buffer, uint64_t length) {
-    typedef int32_t (*km_fn_t)(uint64_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(size_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4898,7 +4898,7 @@ int32_t libcUnixHaikuPthreadGetnameNp(uint64_t thread, char* buffer, uint64_t le
 }
 
 int32_t libcUnixHaikuPthreadSetnameNp(uint64_t thread, const char* name) {
-    typedef int32_t (*km_fn_t)(uint64_t, const char*);
+    typedef int32_t (*km_fn_t)(size_t, const char*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

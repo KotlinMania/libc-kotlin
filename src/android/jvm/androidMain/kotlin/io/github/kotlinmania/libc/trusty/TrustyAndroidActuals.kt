@@ -5,8 +5,12 @@ package io.github.kotlinmania.libc.trusty
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CUlong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
 private object TrustyJniBridge {
     init {
@@ -76,31 +80,31 @@ public actual fun memalign(align: SizeT, size: SizeT): MutPtr =
     MutPtr(TrustyJniBridge.libcTrustyMemalign(align.toLong(), size.toLong()))
 
 public actual fun posixMemalign(memptr: MutPtr, align: SizeT, size: SizeT): CInt =
-    TrustyJniBridge.libcTrustyPosixMemalign(memptr.rawAddress, align.toLong(), size.toLong())
+    TrustyJniBridge.libcTrustyPosixMemalign(memptr.rawAddress, align.toLong(), size.toLong()).toCInt()
 
 public actual fun write(fd: CInt, buf: ConstPtr, count: SizeT): SsizeT =
-    TrustyJniBridge.libcTrustyWrite(fd, buf.rawAddress, count.toLong())
+    TrustyJniBridge.libcTrustyWrite(fd.toInt(), buf.rawAddress, count.toLong()).toIsize()
 
 public actual fun writev(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    TrustyJniBridge.libcTrustyWritev(fd, iov.rawAddress, iovcnt)
+    TrustyJniBridge.libcTrustyWritev(fd.toInt(), iov.rawAddress, iovcnt.toInt()).toIsize()
 
 public actual fun close(fd: CInt): CInt =
-    TrustyJniBridge.libcTrustyClose(fd)
+    TrustyJniBridge.libcTrustyClose(fd.toInt()).toCInt()
 
 public actual fun strlen(cs: ConstPtr): SizeT =
-    TrustyJniBridge.libcTrustyStrlen(cs.rawAddress).toULong()
+    TrustyJniBridge.libcTrustyStrlen(cs.rawAddress).toUsize()
 
 public actual fun getauxval(type: CUlong): CUlong =
-    TrustyJniBridge.libcTrustyGetauxval(type.toLong()).toULong()
+    TrustyJniBridge.libcTrustyGetauxval(type.toLong()).toCUlong()
 
 public actual fun mmap(addr: MutPtr, len: SizeT, prot: CInt, flags: CInt, fd: CInt, offset: OffT): MutPtr =
-    MutPtr(TrustyJniBridge.libcTrustyMmap(addr.rawAddress, len.toLong(), prot, flags, fd, offset))
+    MutPtr(TrustyJniBridge.libcTrustyMmap(addr.rawAddress, len.toLong(), prot.toInt(), flags.toInt(), fd.toInt(), offset))
 
 public actual fun munmap(addr: MutPtr, len: SizeT): CInt =
-    TrustyJniBridge.libcTrustyMunmap(addr.rawAddress, len.toLong())
+    TrustyJniBridge.libcTrustyMunmap(addr.rawAddress, len.toLong()).toCInt()
 
 public actual fun clockGettime(clkId: ClockidT, tp: MutPtr): CInt =
-    TrustyJniBridge.libcTrustyClockGettime(clkId, tp.rawAddress)
+    TrustyJniBridge.libcTrustyClockGettime(clkId.toInt(), tp.rawAddress).toCInt()
 
 public actual fun nanosleep(rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    TrustyJniBridge.libcTrustyNanosleep(rqtp.rawAddress, rmtp.rawAddress)
+    TrustyJniBridge.libcTrustyNanosleep(rqtp.rawAddress, rmtp.rawAddress).toCInt()

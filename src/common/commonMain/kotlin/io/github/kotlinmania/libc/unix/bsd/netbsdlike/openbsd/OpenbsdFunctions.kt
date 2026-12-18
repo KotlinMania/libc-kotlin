@@ -18,7 +18,11 @@ import io.github.kotlinmania.libc.unix.bsd.SocklenT
 import io.github.kotlinmania.libc.unix.bsd.cmsgFirsthdr
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.IOCPARM_MASK
 import io.github.kotlinmania.libc.unix.bsd.netbsdlike.openbsd.aarch64.ALIGNBYTES
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
 import io.github.kotlinmania.rustlang.core.mem.NativeHandleTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.rustDerefPtr
@@ -27,6 +31,7 @@ import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.ptr.constptr.isNull
 import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
+import io.github.kotlinmania.rustlang.core.toUsize
 
 // sys/ioccom.h
 public fun iocparmLen(x: UInt): UInt = (x shr 16) and IOCPARM_MASK
@@ -35,36 +40,36 @@ public fun iocbasecmd(x: UInt): UInt = x and ((IOCPARM_MASK shl 16).inv())
 
 public fun iocgroup(x: UInt): UInt = (x shr 8) and 0xffu
 
-public fun ioc(inout: CUlong, group: CUlong, num: CUlong, len: CUlong): CUlong = (inout) or (((len) and IOCPARM_MASK.toULong()) shl 16) or ((group) shl 8) or (num)
+public fun ioc(inout: CUlong, group: CUlong, num: CUlong, len: CUlong): CUlong = (inout) or (((len) and IOCPARM_MASK.toCUlong()) shl 16) or ((group) shl 8) or (num)
 
-internal fun align(p: Int): Int = (p + ALIGNBYTES) and ALIGNBYTES.inv()
+internal fun align(p: Usize): Usize = (p + ALIGNBYTES) and ALIGNBYTES.inv()
 
-public fun cmsgData(cmsg: ConstPtr): MutPtr = (MutPtr(cmsg.rawAddress, cmsg.rawMeta)).offset(align(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())), PrimitiveLayouts.U8)
+public fun cmsgData(cmsg: ConstPtr): MutPtr = (MutPtr(cmsg.rawAddress, cmsg.rawMeta)).offset(align(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())).toIsize(), PrimitiveLayouts.C_UCHAR)
 
-public fun cmsgLen(length: CUint): CUint = align(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())).toUInt() + length
+public fun cmsgLen(length: CUint): CUint = align(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())).toCUint() + length
 
 public fun cmsgNxthdr(mhdr: ConstPtr, cmsg: ConstPtr): MutPtr {
     if (cmsg.isNull()) {
         return cmsgFirsthdr(mhdr)
     }
-    val next = cmsg.rawAddress.toInt() + align((rustDerefPtr<Cmsghdr>(cmsg).cmsgLen).toInt()) + align(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>()))
-    val max = (rustDerefPtr<Msghdr>(mhdr).msgControl).rawAddress.toInt() + (rustDerefPtr<Msghdr>(mhdr).msgControllen).toInt()
+    val next = cmsg.rawAddress.toUsize() + align((rustDerefPtr<Cmsghdr>(cmsg).cmsgLen).toUsize()) + align(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>()))
+    val max = (rustDerefPtr<Msghdr>(mhdr).msgControl).rawAddress.toUsize() + (rustDerefPtr<Msghdr>(mhdr).msgControllen).toUsize()
     return if (next > max) {
         MutPtr(0L)
     } else {
-        MutPtr((cmsg.rawAddress.toInt() + align((rustDerefPtr<Cmsghdr>(cmsg).cmsgLen).toInt())).toLong())
+        MutPtr((cmsg.rawAddress.toUsize() + align((rustDerefPtr<Cmsghdr>(cmsg).cmsgLen).toUsize())).toLong())
     }
 }
 
-public fun cmsgSpace(length: CUint): CUint = (align(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())) + align(length.toInt())).toUInt()
+public fun cmsgSpace(length: CUint): CUint = (align(sizeOf<Cmsghdr>(typeLayoutT = NativeHandleTypeLayout<Cmsghdr>())) + align(length.toUsize())).toCUint()
 
 public fun wstopsig(status: CInt): CInt = status shr 8
 
-public fun wifsignaled(status: CInt): Boolean = (status and 127) != 127 && (status and 127) != 0
+public fun wifsignaled(status: CInt): Boolean = (status and 127.toCInt()) != 127.toCInt() && (status and 127.toCInt()) != 0.toCInt()
 
-public fun wifstopped(status: CInt): Boolean = (status and 0xff) == 127
+public fun wifstopped(status: CInt): Boolean = (status and 0xff.toCInt()) == 127.toCInt()
 
-public fun wifcontinued(status: CInt): Boolean = (status and 65535) == 65535
+public fun wifcontinued(status: CInt): Boolean = (status and 65535.toCInt()) == 65535.toCInt()
 
 public fun makedev(major: CUint, minor: CUint): DevT {
     val major1 = major.toInt()
@@ -76,13 +81,13 @@ public fun makedev(major: CUint, minor: CUint): DevT {
     return dev
 }
 
-public fun major(dev: DevT): CUint = ((dev.toUInt()) shr 8) and 0xffu
+public fun major(dev: DevT): CUint = ((dev.toCUint()) shr 8) and 0xffu.toCUint()
 
 public fun minor(dev: DevT): CUint {
-    val dev1 = dev.toUInt()
-    var res = 0u
-    res = res or ((dev1) and 0xffu)
-    res = res or (((dev1) and 0xffff0000u) shr 8)
+    val dev1 = dev.toCUint()
+    var res = 0u.toCUint()
+    res = res or ((dev1) and 0xffu.toCUint())
+    res = res or (((dev1) and 0xffff0000u.toCUint()) shr 8)
     return res
 }
 

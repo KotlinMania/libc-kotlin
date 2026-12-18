@@ -7,8 +7,11 @@ import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CLong
 import io.github.kotlinmania.libc.new.qurt.SizeT
 import io.github.kotlinmania.libc.new.qurt.VaList
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toUsize
 
 private object NewQurtStdioJniBridge {
     init {
@@ -146,112 +149,112 @@ public actual fun freopen(filename: ConstPtr, mode: ConstPtr, stream: MutPtr): M
     MutPtr(NewQurtStdioJniBridge.libcNewQurtStdioFreopen(filename.rawAddress, mode.rawAddress, stream.rawAddress))
 
 public actual fun fclose(stream: MutPtr): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioFclose(stream.rawAddress)
+    NewQurtStdioJniBridge.libcNewQurtStdioFclose(stream.rawAddress).toCInt()
 
 public actual fun fflush(stream: MutPtr): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioFflush(stream.rawAddress)
+    NewQurtStdioJniBridge.libcNewQurtStdioFflush(stream.rawAddress).toCInt()
 
 public actual fun fread(ptr: MutPtr, size: SizeT, nmemb: SizeT, stream: MutPtr): SizeT =
-    NewQurtStdioJniBridge.libcNewQurtStdioFread(ptr.rawAddress, size.toLong(), nmemb.toLong(), stream.rawAddress).toULong()
+    NewQurtStdioJniBridge.libcNewQurtStdioFread(ptr.rawAddress, size.toLong(), nmemb.toLong(), stream.rawAddress).toUsize()
 
 public actual fun fwrite(ptr: ConstPtr, size: SizeT, nmemb: SizeT, stream: MutPtr): SizeT =
-    NewQurtStdioJniBridge.libcNewQurtStdioFwrite(ptr.rawAddress, size.toLong(), nmemb.toLong(), stream.rawAddress).toULong()
+    NewQurtStdioJniBridge.libcNewQurtStdioFwrite(ptr.rawAddress, size.toLong(), nmemb.toLong(), stream.rawAddress).toUsize()
 
 public actual fun fgetc(stream: MutPtr): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioFgetc(stream.rawAddress)
+    NewQurtStdioJniBridge.libcNewQurtStdioFgetc(stream.rawAddress).toCInt()
 
 public actual fun fputc(c: CInt, stream: MutPtr): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioFputc(c, stream.rawAddress)
+    NewQurtStdioJniBridge.libcNewQurtStdioFputc(c.toInt(), stream.rawAddress).toCInt()
 
 public actual fun getchar(): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioGetchar()
+    NewQurtStdioJniBridge.libcNewQurtStdioGetchar().toCInt()
 
 public actual fun putchar(c: CInt): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioPutchar(c)
+    NewQurtStdioJniBridge.libcNewQurtStdioPutchar(c.toInt()).toCInt()
 
 public actual fun ungetc(c: CInt, stream: MutPtr): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioUngetc(c, stream.rawAddress)
+    NewQurtStdioJniBridge.libcNewQurtStdioUngetc(c.toInt(), stream.rawAddress).toCInt()
 
 public actual fun fgets(s: MutPtr, size: CInt, stream: MutPtr): MutPtr =
-    MutPtr(NewQurtStdioJniBridge.libcNewQurtStdioFgets(s.rawAddress, size, stream.rawAddress))
+    MutPtr(NewQurtStdioJniBridge.libcNewQurtStdioFgets(s.rawAddress, size.toInt(), stream.rawAddress))
 
 public actual fun fputs(s: ConstPtr, stream: MutPtr): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioFputs(s.rawAddress, stream.rawAddress)
+    NewQurtStdioJniBridge.libcNewQurtStdioFputs(s.rawAddress, stream.rawAddress).toCInt()
 
 public actual fun gets(s: MutPtr): MutPtr =
     MutPtr(NewQurtStdioJniBridge.libcNewQurtStdioGets(s.rawAddress))
 
 public actual fun puts(s: ConstPtr): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioPuts(s.rawAddress)
+    NewQurtStdioJniBridge.libcNewQurtStdioPuts(s.rawAddress).toCInt()
 
 public actual fun printf(format: ConstPtr, vararg variadicArgs: Long): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioPrintf(format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    NewQurtStdioJniBridge.libcNewQurtStdioPrintf(format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun fprintf(stream: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioFprintf(stream.rawAddress, format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    NewQurtStdioJniBridge.libcNewQurtStdioFprintf(stream.rawAddress, format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun sprintf(s: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioSprintf(s.rawAddress, format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    NewQurtStdioJniBridge.libcNewQurtStdioSprintf(s.rawAddress, format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun snprintf(s: MutPtr, n: SizeT, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioSnprintf(s.rawAddress, n.toLong(), format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    NewQurtStdioJniBridge.libcNewQurtStdioSnprintf(s.rawAddress, n.toLong(), format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun vprintf(format: ConstPtr, ap: VaList): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioVprintf(format.rawAddress, ap.rawAddress)
+    NewQurtStdioJniBridge.libcNewQurtStdioVprintf(format.rawAddress, ap.rawAddress).toCInt()
 
 public actual fun vfprintf(stream: MutPtr, format: ConstPtr, ap: VaList): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioVfprintf(stream.rawAddress, format.rawAddress, ap.rawAddress)
+    NewQurtStdioJniBridge.libcNewQurtStdioVfprintf(stream.rawAddress, format.rawAddress, ap.rawAddress).toCInt()
 
 public actual fun vsprintf(s: MutPtr, format: ConstPtr, ap: VaList): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioVsprintf(s.rawAddress, format.rawAddress, ap.rawAddress)
+    NewQurtStdioJniBridge.libcNewQurtStdioVsprintf(s.rawAddress, format.rawAddress, ap.rawAddress).toCInt()
 
 public actual fun vsnprintf(s: MutPtr, n: SizeT, format: ConstPtr, ap: VaList): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioVsnprintf(s.rawAddress, n.toLong(), format.rawAddress, ap.rawAddress)
+    NewQurtStdioJniBridge.libcNewQurtStdioVsnprintf(s.rawAddress, n.toLong(), format.rawAddress, ap.rawAddress).toCInt()
 
 public actual fun scanf(format: ConstPtr, vararg variadicArgs: Long): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioScanf(format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    NewQurtStdioJniBridge.libcNewQurtStdioScanf(format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun fscanf(stream: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioFscanf(stream.rawAddress, format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    NewQurtStdioJniBridge.libcNewQurtStdioFscanf(stream.rawAddress, format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun sscanf(s: ConstPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioSscanf(s.rawAddress, format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    NewQurtStdioJniBridge.libcNewQurtStdioSscanf(s.rawAddress, format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun fseek(stream: MutPtr, offset: CLong, whence: CInt): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioFseek(stream.rawAddress, offset, whence)
+    NewQurtStdioJniBridge.libcNewQurtStdioFseek(stream.rawAddress, offset.toLong(), whence.toInt()).toCInt()
 
 public actual fun ftell(stream: MutPtr): CLong =
-    NewQurtStdioJniBridge.libcNewQurtStdioFtell(stream.rawAddress)
+    NewQurtStdioJniBridge.libcNewQurtStdioFtell(stream.rawAddress).toCLong()
 
 public actual fun rewind(stream: MutPtr) {
     NewQurtStdioJniBridge.libcNewQurtStdioRewind(stream.rawAddress)
 }
 
 public actual fun fgetpos(stream: MutPtr, pos: MutPtr): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioFgetpos(stream.rawAddress, pos.rawAddress)
+    NewQurtStdioJniBridge.libcNewQurtStdioFgetpos(stream.rawAddress, pos.rawAddress).toCInt()
 
 public actual fun fsetpos(stream: MutPtr, pos: ConstPtr): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioFsetpos(stream.rawAddress, pos.rawAddress)
+    NewQurtStdioJniBridge.libcNewQurtStdioFsetpos(stream.rawAddress, pos.rawAddress).toCInt()
 
 public actual fun clearerr(stream: MutPtr) {
     NewQurtStdioJniBridge.libcNewQurtStdioClearerr(stream.rawAddress)
 }
 
 public actual fun feof(stream: MutPtr): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioFeof(stream.rawAddress)
+    NewQurtStdioJniBridge.libcNewQurtStdioFeof(stream.rawAddress).toCInt()
 
 public actual fun ferror(stream: MutPtr): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioFerror(stream.rawAddress)
+    NewQurtStdioJniBridge.libcNewQurtStdioFerror(stream.rawAddress).toCInt()
 
 public actual fun perror(s: ConstPtr) {
     NewQurtStdioJniBridge.libcNewQurtStdioPerror(s.rawAddress)
 }
 
 public actual fun remove(filename: ConstPtr): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioRemove(filename.rawAddress)
+    NewQurtStdioJniBridge.libcNewQurtStdioRemove(filename.rawAddress).toCInt()
 
 public actual fun rename(old: ConstPtr, new: ConstPtr): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioRename(old.rawAddress, new.rawAddress)
+    NewQurtStdioJniBridge.libcNewQurtStdioRename(old.rawAddress, new.rawAddress).toCInt()
 
 public actual fun tmpfile(): MutPtr =
     MutPtr(NewQurtStdioJniBridge.libcNewQurtStdioTmpfile())
@@ -260,7 +263,7 @@ public actual fun tmpnam(s: MutPtr): MutPtr =
     MutPtr(NewQurtStdioJniBridge.libcNewQurtStdioTmpnam(s.rawAddress))
 
 public actual fun setvbuf(stream: MutPtr, buffer: MutPtr, mode: CInt, size: SizeT): CInt =
-    NewQurtStdioJniBridge.libcNewQurtStdioSetvbuf(stream.rawAddress, buffer.rawAddress, mode, size.toLong())
+    NewQurtStdioJniBridge.libcNewQurtStdioSetvbuf(stream.rawAddress, buffer.rawAddress, mode.toInt(), size.toLong()).toCInt()
 
 public actual fun setbuf(stream: MutPtr, buffer: MutPtr) {
     NewQurtStdioJniBridge.libcNewQurtStdioSetbuf(stream.rawAddress, buffer.rawAddress)

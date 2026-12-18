@@ -8,7 +8,12 @@ import io.github.kotlinmania.libc.CShort
 import io.github.kotlinmania.libc.CUint
 import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.unix.SizeT
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
 import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
@@ -19,31 +24,35 @@ import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.ptr.mutptr.cast
 import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
+import io.github.kotlinmania.rustlang.core.slice.get
+import io.github.kotlinmania.rustlang.core.slice.set
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
-internal fun cmsgAlign(len: Int): Int = (len + sizeOf<Int>(typeLayoutT = PrimitiveLayouts.USIZE32) - 1) and (sizeOf<Int>(typeLayoutT = PrimitiveLayouts.USIZE32) - 1).inv()
+internal fun cmsgAlign(len: Usize): Usize = (len + sizeOf<Usize>(typeLayoutT = PrimitiveLayouts.USIZE) - 1u) and (sizeOf<Usize>(typeLayoutT = PrimitiveLayouts.USIZE) - 1u).inv()
 
 // structs
 // functions
 public fun cmsgFirsthdr(mhdr: ConstPtr): MutPtr =
-    if (((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControllen).toInt() >= sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())) {
+    if (((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControllen).toUsize() >= sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())) {
         ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControl).cast()
     } else {
         MutPtr(0L)
     }
 
-public fun cmsgData(cmsg: ConstPtr): MutPtr = (MutPtr(cmsg.rawAddress, cmsg.rawMeta)).offset(cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())), PrimitiveLayouts.U8)
+public fun cmsgData(cmsg: ConstPtr): MutPtr = (MutPtr(cmsg.rawAddress, cmsg.rawMeta)).offset(cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())).toIsize(), PrimitiveLayouts.C_UCHAR)
 
-public fun cmsgSpace(length: CUint): CUint = (cmsgAlign(length.toInt()) + cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout()))).toUInt()
+public fun cmsgSpace(length: CUint): CUint = (cmsgAlign(length.toUsize()) + cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout()))).toCUint()
 
-public fun cmsgLen(length: CUint): CUint = cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())).toUInt() + length
+public fun cmsgLen(length: CUint): CUint = cmsgAlign(sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())).toCUint() + length
 
 public fun cmsgNxthdr(mhdr: ConstPtr, cmsg: ConstPtr): MutPtr {
-    if ((((Cmsghdr.typeLayout()).readNative((cmsg).rawAddress).cmsgLen).toInt()) < sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())) {
+    if ((((Cmsghdr.typeLayout()).readNative((cmsg).rawAddress).cmsgLen).toUsize()) < sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())) {
         return MutPtr(0L)
     }
-    val next = MutPtr((cmsg.rawAddress.toInt() + cmsgAlign(((Cmsghdr.typeLayout()).readNative((cmsg).rawAddress).cmsgLen).toInt())).toLong())
-    val max = ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControl).rawAddress.toInt() + ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControllen).toInt()
-    return if ((next.offset(1, Cmsghdr.typeLayout())).rawAddress.toInt() > max || next.rawAddress.toInt() + cmsgAlign(((Cmsghdr.typeLayout()).readNative((next).rawAddress).cmsgLen).toInt()) > max) {
+    val next = MutPtr((cmsg.rawAddress.toUsize() + cmsgAlign(((Cmsghdr.typeLayout()).readNative((cmsg).rawAddress).cmsgLen).toUsize())).toLong())
+    val max = ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControl).rawAddress.toUsize() + ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControllen).toUsize()
+    return if ((next.offset(1.toIsize(), Cmsghdr.typeLayout())).rawAddress.toUsize() > max || next.rawAddress.toUsize() + cmsgAlign(((Cmsghdr.typeLayout()).readNative((next).rawAddress).cmsgLen).toUsize()) > max) {
         MutPtr(0L)
     } else {
         next
@@ -58,8 +67,8 @@ public fun cpuAllocSize(count: CInt): SizeT {
             kmDealloc(ptr, maxOf(1L, (CpuSetT.typeLayout()).sizeBytes), maxOf(1L, (CpuSetT.typeLayout()).alignBytes))
             res
         }
-    val sizeInBits = 8 * sizeOfVal(dummy.bits[0])
-    return ((count.toULong() + sizeInBits.toULong() - 1uL) / 8uL)
+    val sizeInBits = 8u.toUsize() * sizeOfVal(dummy.bits[0])
+    return ((count.toUsize() + sizeInBits - 1u) / 8u)
 }
 
 public fun cpuZero(cpuset: CpuSetT) {
@@ -68,33 +77,33 @@ public fun cpuZero(cpuset: CpuSetT) {
     }
 }
 
-public fun cpuSet(cpu: Int, cpuset: CpuSetT) {
-    val sizeInBits = 8 * sizeOfVal(cpuset.bits[0])
+public fun cpuSet(cpu: Usize, cpuset: CpuSetT) {
+    val sizeInBits = 8u.toUsize() * sizeOfVal(cpuset.bits[0])
     // 32, 64 etc
     val (idx, offset) = Pair(cpu / sizeInBits, cpu % sizeInBits)
-    cpuset.bits[idx] = cpuset.bits[idx] or (1uL shl offset)
+    cpuset.bits[idx] = cpuset.bits[idx] or (1uL shl offset.toInt())
 }
 
-public fun cpuClr(cpu: Int, cpuset: CpuSetT) {
-    val sizeInBits = 8 * sizeOfVal(cpuset.bits[0])
+public fun cpuClr(cpu: Usize, cpuset: CpuSetT) {
+    val sizeInBits = 8u.toUsize() * sizeOfVal(cpuset.bits[0])
     // 32, 64 etc
     val (idx, offset) = Pair(cpu / sizeInBits, cpu % sizeInBits)
-    cpuset.bits[idx] = cpuset.bits[idx] and (1uL shl offset).inv()
+    cpuset.bits[idx] = cpuset.bits[idx] and (1uL shl offset.toInt()).inv()
 }
 
-public fun cpuIsset(cpu: Int, cpuset: CpuSetT): Boolean {
-    val sizeInBits = 8 * sizeOfVal(cpuset.bits[0])
+public fun cpuIsset(cpu: Usize, cpuset: CpuSetT): Boolean {
+    val sizeInBits = 8u.toUsize() * sizeOfVal(cpuset.bits[0])
     val (idx, offset) = Pair(cpu / sizeInBits, cpu % sizeInBits)
-    return 0uL != (cpuset.bits[idx] and (1uL shl offset))
+    return 0uL != (cpuset.bits[idx] and (1uL shl offset.toInt()))
 }
 
-public fun cpuCountS(size: Int, cpuset: CpuSetT): CInt {
+public fun cpuCountS(size: Usize, cpuset: CpuSetT): CInt {
     var s: kotlin.UInt = 0u
     val sizeOfMask = sizeOfVal(cpuset.bits[0])
-    for (i in ((cpuset.bits).sliceArray(0 until (size / sizeOfMask)))) {
+    for (i in ((cpuset.bits).sliceArray(0 until (size / sizeOfMask).toIndex()))) {
         s += i.countOnes()
     }
-    return s.toInt()
+    return s.toCInt()
 }
 
 public fun cpuCount(cpuset: CpuSetT): CInt = cpuCountS(sizeOf<CpuSetT>(typeLayoutT = CpuSetT.typeLayout()), cpuset)
@@ -106,30 +115,30 @@ public fun iptosTos(tos: UByte): UByte = tos and IPTOS_TOS_MASK
 public fun iptosPrec(tos: UByte): UByte = tos and IPTOS_PREC_MASK
 
 public fun fdClr(fd: CInt, set: MutPtr) {
-    val fd1 = fd
-    val size = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8
+    val fd1 = fd.toUsize()
+    val size = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8u
     (set).let { targetPtr ->
         val targetLayout = FdSet.typeLayout()
         val currentValue = targetLayout.readNative(targetPtr.rawAddress)
-        currentValue.fdsBits[fd1 / size] = currentValue.fdsBits[fd1 / size] and ((1L shl (fd1 % size)).inv())
+        currentValue.fdsBits[(fd1 / size).toIndex()] = currentValue.fdsBits[(fd1 / size).toIndex()] and ((1.toCLong() shl (fd1 % size).toInt()).inv())
         targetLayout.writeNative(targetPtr.rawAddress, currentValue)
     }
     return
 }
 
 public fun fdIsset(fd: CInt, set: ConstPtr): Boolean {
-    val fd1 = fd
-    val size = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8
-    return ((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[fd1 / size] and (1L shl (fd1 % size))) != 0L
+    val fd1 = fd.toUsize()
+    val size = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8u
+    return ((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[fd1 / size] and (1.toCLong() shl (fd1 % size).toInt())) != 0.toCLong()
 }
 
 public fun fdSet(fd: CInt, set: MutPtr) {
-    val fd1 = fd
-    val size = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8
+    val fd1 = fd.toUsize()
+    val size = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8u
     (set).let { targetPtr ->
         val targetLayout = FdSet.typeLayout()
         val currentValue = targetLayout.readNative(targetPtr.rawAddress)
-        currentValue.fdsBits[fd1 / size] = currentValue.fdsBits[fd1 / size] or (1L shl (fd1 % size))
+        currentValue.fdsBits[(fd1 / size).toIndex()] = currentValue.fdsBits[(fd1 / size).toIndex()] or (1.toCLong() shl (fd1 % size).toInt())
         targetLayout.writeNative(targetPtr.rawAddress, currentValue)
     }
     return
@@ -137,7 +146,7 @@ public fun fdSet(fd: CInt, set: MutPtr) {
 
 public fun fdZero(set: MutPtr) {
     for (idx in ((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits).indices) {
-        ((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits)[idx] = 0L
+        ((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits)[idx] = 0.toCLong()
     }
 }
 
@@ -856,43 +865,43 @@ public expect fun gnuGetLibcRelease(): ConstPtr
 public expect fun gnuGetLibcVersion(): ConstPtr
 
 public fun makedev(major: CUint, minor: CUint): DevT {
-    val major1 = major.toULong()
-    val minor1 = minor.toULong()
-    var dev = 0uL
+    val major1 = major.toUInt().toCUlong()
+    val minor1 = minor.toUInt().toCUlong()
+    var dev = 0u.toCUlong()
     dev = dev or (major1 shl 8)
     dev = dev or minor1
     return dev
 }
 
-public fun major(dev: DevT): CUint = ((dev shr 8) and 0xffuL).toUInt()
+public fun major(dev: DevT): CUint = ((dev shr 8) and 0xffu.toCUlong()).toULong().toCUint()
 
-public fun minor(dev: DevT): CUint = (dev and 0xffff00ffuL).toUInt()
+public fun minor(dev: DevT): CUint = (dev and 0xffff00ffu.toCUlong()).toULong().toCUint()
 
 public fun sigrtmax(): CInt = libcCurrentSigrtmax()
 
 public fun sigrtmin(): CInt = libcCurrentSigrtmin()
 
-public fun wifstopped(status: CInt): Boolean = (status and 0xff) == 0x7f
+public fun wifstopped(status: CInt): Boolean = (status and 0xff.toCInt()) == 0x7f.toCInt()
 
-public fun wstopsig(status: CInt): CInt = (status shr 8) and 0xff
+public fun wstopsig(status: CInt): CInt = (status shr 8) and 0xff.toCInt()
 
-public fun wifcontinued(status: CInt): Boolean = status == 0xffff
+public fun wifcontinued(status: CInt): Boolean = status == 0xffff.toCInt()
 
-public fun wifsignaled(status: CInt): Boolean = ((status and 0x7f) + 1).toByte() >= 2.toByte()
+public fun wifsignaled(status: CInt): Boolean = ((status and 0x7f.toCInt()) + 1.toCInt()).toByte() >= 2.toByte()
 
-public fun wtermsig(status: CInt): CInt = status and 0x7f
+public fun wtermsig(status: CInt): CInt = status and 0x7f.toCInt()
 
-public fun wifexited(status: CInt): Boolean = (status and 0x7f) == 0
+public fun wifexited(status: CInt): Boolean = (status and 0x7f.toCInt()) == 0.toCInt()
 
-public fun wexitstatus(status: CInt): CInt = (status shr 8) and 0xff
+public fun wexitstatus(status: CInt): CInt = (status shr 8) and 0xff.toCInt()
 
-public fun wcoredump(status: CInt): Boolean = (status and 0x80) != 0
+public fun wcoredump(status: CInt): Boolean = (status and 0x80.toCInt()) != 0.toCInt()
 
 public fun wExitcode(ret: CInt, sig: CInt): CInt = (ret shl 8) or sig
 
-public fun wStopcode(sig: CInt): CInt = (sig shl 8) or 0x7f
+public fun wStopcode(sig: CInt): CInt = (sig shl 8) or 0x7f.toCInt()
 
-public fun qcmd(cmd: CInt, type: CInt): CInt = (cmd shl 8) or (type and 0x00ff)
+public fun qcmd(cmd: CInt, type: CInt): CInt = (cmd shl 8) or (type and 0x00ff.toCInt())
 
 public fun ipoptCopied(o: UByte): UByte = o and IPOPT_COPY
 

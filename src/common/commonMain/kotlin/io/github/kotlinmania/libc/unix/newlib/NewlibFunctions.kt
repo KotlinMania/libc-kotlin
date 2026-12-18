@@ -8,37 +8,42 @@ import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.unix.GidT
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.UidT
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
 import io.github.kotlinmania.rustlang.core.mem.sizeOfVal
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.slice.get
+import io.github.kotlinmania.rustlang.core.slice.set
 
 // supports multicast
 public fun fdClr(fd: CInt, set: MutPtr) {
-    val bits = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8
-    val fd1 = fd
+    val bits = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8u
+    val fd1 = fd.toUsize()
     (set).let { targetPtr ->
         val targetLayout = FdSet.typeLayout()
         val currentValue = targetLayout.readNative(targetPtr.rawAddress)
-        currentValue.fdsBits[fd1 / bits] = currentValue.fdsBits[fd1 / bits] and ((1uL shl (fd1 % bits)).inv())
+        currentValue.fdsBits[(fd1 / bits).toIndex()] = currentValue.fdsBits[(fd1 / bits).toIndex()] and ((1u.toCUlong() shl (fd1 % bits).toInt()).inv())
         targetLayout.writeNative(targetPtr.rawAddress, currentValue)
     }
     return
 }
 
 public fun fdIsset(fd: CInt, set: ConstPtr): Boolean {
-    val bits = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8
-    val fd1 = fd
-    return ((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[fd1 / bits] and (1uL shl (fd1 % bits))) != 0uL
+    val bits = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8u
+    val fd1 = fd.toUsize()
+    return ((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[fd1 / bits] and (1u.toCUlong() shl (fd1 % bits).toInt())) != 0u.toCUlong()
 }
 
 public fun fdSet(fd: CInt, set: MutPtr) {
-    val bits = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8
-    val fd1 = fd
+    val bits = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8u
+    val fd1 = fd.toUsize()
     (set).let { targetPtr ->
         val targetLayout = FdSet.typeLayout()
         val currentValue = targetLayout.readNative(targetPtr.rawAddress)
-        currentValue.fdsBits[fd1 / bits] = currentValue.fdsBits[fd1 / bits] or (1uL shl (fd1 % bits))
+        currentValue.fdsBits[(fd1 / bits).toIndex()] = currentValue.fdsBits[(fd1 / bits).toIndex()] or (1u.toCUlong() shl (fd1 % bits).toInt())
         targetLayout.writeNative(targetPtr.rawAddress, currentValue)
     }
     return
@@ -46,7 +51,7 @@ public fun fdSet(fd: CInt, set: MutPtr) {
 
 public fun fdZero(set: MutPtr) {
     for (idx in ((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits).indices) {
-        ((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits)[idx] = 0uL
+        ((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits)[idx] = 0u.toCUlong()
     }
 }
 
@@ -80,7 +85,7 @@ public expect fun closesocket(sockfd: CInt): CInt
 
 public expect fun ioctl(fd: CInt, request: CUlong, vararg variadicArgs: Long): CInt
 
-public expect fun recvfrom(fd: CInt, buf: MutPtr, n: ULong, flags: CInt, addr: MutPtr, addrLen: MutPtr): Long
+public expect fun recvfrom(fd: CInt, buf: MutPtr, n: Usize, flags: CInt, addr: MutPtr, addrLen: MutPtr): Isize
 
 public expect fun getnameinfo(sa: ConstPtr, salen: SocklenT, host: MutPtr, hostlen: SocklenT, serv: MutPtr, servlen: SocklenT, flags: CInt): CInt
 

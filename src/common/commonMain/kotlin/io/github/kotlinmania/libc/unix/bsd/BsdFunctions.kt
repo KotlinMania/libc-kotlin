@@ -16,44 +16,48 @@ import io.github.kotlinmania.libc.unix.bsd.apple.DevT
 import io.github.kotlinmania.libc.unix.bsd.apple.ModeT
 import io.github.kotlinmania.libc.unix.bsd.apple.NlItem
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.mem.sizeOf
 import io.github.kotlinmania.rustlang.core.mem.sizeOfVal
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.ptr.mutptr.cast
+import io.github.kotlinmania.rustlang.core.slice.get
+import io.github.kotlinmania.rustlang.core.slice.set
+import io.github.kotlinmania.rustlang.core.toUsize
 
 public fun cmsgFirsthdr(mhdr: ConstPtr): MutPtr =
-    if (((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControllen).toInt() >= sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())) {
+    if (((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControllen).toUsize() >= sizeOf<Cmsghdr>(typeLayoutT = Cmsghdr.typeLayout())) {
         ((Msghdr.typeLayout()).readNative((mhdr).rawAddress).msgControl).cast()
     } else {
         MutPtr(0L)
     }
 
 public fun fdClr(fd: CInt, set: MutPtr) {
-    val bits = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8
-    val fd1 = fd
+    val bits = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8u
+    val fd1 = fd.toUsize()
     (set).let { targetPtr ->
         val targetLayout = FdSet.typeLayout()
         val currentValue = targetLayout.readNative(targetPtr.rawAddress)
-        currentValue.fdsBits[fd1 / bits] = currentValue.fdsBits[fd1 / bits] and ((1 shl (fd1 % bits)).inv())
+        currentValue.fdsBits[(fd1 / bits).toIndex()] = currentValue.fdsBits[(fd1 / bits).toIndex()] and ((1 shl (fd1 % bits).toInt()).inv())
         targetLayout.writeNative(targetPtr.rawAddress, currentValue)
     }
     return
 }
 
 public fun fdIsset(fd: CInt, set: ConstPtr): Boolean {
-    val bits = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8
-    val fd1 = fd
-    return ((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[fd1 / bits] and (1 shl (fd1 % bits))) != 0
+    val bits = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8u
+    val fd1 = fd.toUsize()
+    return ((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[fd1 / bits] and (1 shl (fd1 % bits).toInt())) != 0
 }
 
 public fun fdSet(fd: CInt, set: MutPtr) {
-    val bits = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8
-    val fd1 = fd
+    val bits = sizeOfVal((FdSet.typeLayout()).readNative((set).rawAddress).fdsBits[0]) * 8u
+    val fd1 = fd.toUsize()
     (set).let { targetPtr ->
         val targetLayout = FdSet.typeLayout()
         val currentValue = targetLayout.readNative(targetPtr.rawAddress)
-        currentValue.fdsBits[fd1 / bits] = currentValue.fdsBits[fd1 / bits] or (1 shl (fd1 % bits))
+        currentValue.fdsBits[(fd1 / bits).toIndex()] = currentValue.fdsBits[(fd1 / bits).toIndex()] or ((1u.toUsize() shl (fd1 % bits).toInt()).toIndex())
         targetLayout.writeNative(targetPtr.rawAddress, currentValue)
     }
     return
@@ -65,15 +69,15 @@ public fun fdZero(set: MutPtr) {
     }
 }
 
-public fun wtermsig(status: CInt): CInt = status and 127
+public fun wtermsig(status: CInt): CInt = status and 127.toCInt()
 
-public fun wifexited(status: CInt): Boolean = (status and 127) == 0
+public fun wifexited(status: CInt): Boolean = (status and 127.toCInt()) == 0.toCInt()
 
-public fun wexitstatus(status: CInt): CInt = (status shr 8) and 0x00ff
+public fun wexitstatus(status: CInt): CInt = (status shr 8) and 0x00ff.toCInt()
 
-public fun wcoredump(status: CInt): Boolean = (status and 128) != 0
+public fun wcoredump(status: CInt): Boolean = (status and 128.toCInt()) != 0.toCInt()
 
-public fun qcmd(cmd: CInt, type: CInt): CInt = (cmd shl 8) or (type and 0x00ff)
+public fun qcmd(cmd: CInt, type: CInt): CInt = (cmd shl 8) or (type and 0x00ff.toCInt())
 
 public expect fun getrlimit(resource: CInt, rlim: MutPtr): CInt
 

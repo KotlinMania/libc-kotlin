@@ -5,6 +5,7 @@ package io.github.kotlinmania.libc.new.qurt.semaphore
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
 import io.github.kotlinmania.libc.CUint
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
 private object NewQurtSemaphoreJniBridge {
@@ -100,19 +101,19 @@ private object NewQurtSemaphoreJniBridge {
 }
 
 public actual fun semInit(sem: MutPtr, pshared: CInt, value: CUint): CInt =
-    NewQurtSemaphoreJniBridge.libcNewQurtSemaphoreSemInit(sem.rawAddress, pshared, value.toInt())
+    NewQurtSemaphoreJniBridge.libcNewQurtSemaphoreSemInit(sem.rawAddress, pshared.toInt(), value.toInt()).toCInt()
 
 public actual fun semDestroy(sem: MutPtr): CInt =
-    NewQurtSemaphoreJniBridge.libcNewQurtSemaphoreSemDestroy(sem.rawAddress)
+    NewQurtSemaphoreJniBridge.libcNewQurtSemaphoreSemDestroy(sem.rawAddress).toCInt()
 
 public actual fun semWait(sem: MutPtr): CInt =
-    NewQurtSemaphoreJniBridge.libcNewQurtSemaphoreSemWait(sem.rawAddress)
+    NewQurtSemaphoreJniBridge.libcNewQurtSemaphoreSemWait(sem.rawAddress).toCInt()
 
 public actual fun semTrywait(sem: MutPtr): CInt =
-    NewQurtSemaphoreJniBridge.libcNewQurtSemaphoreSemTrywait(sem.rawAddress)
+    NewQurtSemaphoreJniBridge.libcNewQurtSemaphoreSemTrywait(sem.rawAddress).toCInt()
 
 public actual fun semPost(sem: MutPtr): CInt =
-    NewQurtSemaphoreJniBridge.libcNewQurtSemaphoreSemPost(sem.rawAddress)
+    NewQurtSemaphoreJniBridge.libcNewQurtSemaphoreSemPost(sem.rawAddress).toCInt()
 
 public actual fun semGetvalue(sem: MutPtr, sval: MutPtr): CInt =
-    NewQurtSemaphoreJniBridge.libcNewQurtSemaphoreSemGetvalue(sem.rawAddress, sval.rawAddress)
+    NewQurtSemaphoreJniBridge.libcNewQurtSemaphoreSemGetvalue(sem.rawAddress, sval.rawAddress).toCInt()

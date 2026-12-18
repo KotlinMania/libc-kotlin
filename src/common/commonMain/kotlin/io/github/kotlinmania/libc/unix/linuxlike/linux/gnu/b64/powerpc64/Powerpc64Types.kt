@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
-
 package io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.powerpc64
 
 import io.github.kotlinmania.libc.*
@@ -18,6 +16,6 @@ public typealias U64 = CUlong
 
 public typealias S64 = CLong
 
-public typealias GregsetT = ULongArray
+public typealias GregsetT = MutableList<CUlong>
 
-public typealias FpregsetT = ULongArray
+public typealias FpregsetT = MutableList<CUlong>

@@ -9,38 +9,10 @@
 extern "C" {
 #endif
 
-typedef struct km_c_Passwd {
-    void* pwName;
-    void* pwPasswd;
-    uint32_t pwUid;
-    uint32_t pwGid;
-    int64_t pwChange;
-    void* pwClass;
-    void* pwGecos;
-    void* pwDir;
-    void* pwShell;
-    int64_t pwExpire;
-    int32_t pwFields;
-} km_c_Passwd_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_Passwd_t) == 80, "km_c_Passwd_t size mismatch");
-_Static_assert(offsetof(km_c_Passwd_t, pwName) == 0, "km_c_Passwd_t.pwName offset mismatch");
-_Static_assert(offsetof(km_c_Passwd_t, pwPasswd) == 8, "km_c_Passwd_t.pwPasswd offset mismatch");
-_Static_assert(offsetof(km_c_Passwd_t, pwUid) == 16, "km_c_Passwd_t.pwUid offset mismatch");
-_Static_assert(offsetof(km_c_Passwd_t, pwGid) == 20, "km_c_Passwd_t.pwGid offset mismatch");
-_Static_assert(offsetof(km_c_Passwd_t, pwChange) == 24, "km_c_Passwd_t.pwChange offset mismatch");
-_Static_assert(offsetof(km_c_Passwd_t, pwClass) == 32, "km_c_Passwd_t.pwClass offset mismatch");
-_Static_assert(offsetof(km_c_Passwd_t, pwGecos) == 40, "km_c_Passwd_t.pwGecos offset mismatch");
-_Static_assert(offsetof(km_c_Passwd_t, pwDir) == 48, "km_c_Passwd_t.pwDir offset mismatch");
-_Static_assert(offsetof(km_c_Passwd_t, pwShell) == 56, "km_c_Passwd_t.pwShell offset mismatch");
-_Static_assert(offsetof(km_c_Passwd_t, pwExpire) == 64, "km_c_Passwd_t.pwExpire offset mismatch");
-_Static_assert(offsetof(km_c_Passwd_t, pwFields) == 72, "km_c_Passwd_t.pwFields offset mismatch");
-#endif
-
 typedef struct km_c_Ifaddrs {
     void* ifaNext;
     void* ifaName;
-    uint32_t ifaFlags;
+    unsigned int ifaFlags;
     void* ifaAddr;
     void* ifaNetmask;
     void* ifaDstaddr;
@@ -61,10 +33,10 @@ typedef struct km_c_Msghdr {
     void* msgName;
     uint32_t msgNamelen;
     void* msgIov;
-    int32_t msgIovlen;
+    int msgIovlen;
     void* msgControl;
     uint32_t msgControllen;
-    int32_t msgFlags;
+    int msgFlags;
 } km_c_Msghdr_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_Msghdr_t) == 48, "km_c_Msghdr_t size mismatch");
@@ -79,8 +51,8 @@ _Static_assert(offsetof(km_c_Msghdr_t, msgFlags) == 44, "km_c_Msghdr_t.msgFlags 
 
 typedef struct km_c_Cmsghdr {
     uint32_t cmsgLen;
-    int32_t cmsgLevel;
-    int32_t cmsgType;
+    int cmsgLevel;
+    int cmsgType;
 } km_c_Cmsghdr_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_Cmsghdr_t) == 12, "km_c_Cmsghdr_t size mismatch");
@@ -90,27 +62,13 @@ _Static_assert(offsetof(km_c_Cmsghdr_t, cmsgType) == 8, "km_c_Cmsghdr_t.cmsgType
 #endif
 
 typedef struct km_c_IfNameindex {
-    uint32_t ifIndex;
+    unsigned int ifIndex;
     void* ifName;
 } km_c_IfNameindex_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_IfNameindex_t) == 16, "km_c_IfNameindex_t size mismatch");
 _Static_assert(offsetof(km_c_IfNameindex_t, ifIndex) == 0, "km_c_IfNameindex_t.ifIndex offset mismatch");
 _Static_assert(offsetof(km_c_IfNameindex_t, ifName) == 8, "km_c_IfNameindex_t.ifName offset mismatch");
-#endif
-
-typedef struct km_c_RegexT {
-    int32_t reMagic;
-    uint64_t reNsub;
-    void* reEndp;
-    void* reG;
-} km_c_RegexT_t;
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Static_assert(sizeof(km_c_RegexT_t) == 32, "km_c_RegexT_t size mismatch");
-_Static_assert(offsetof(km_c_RegexT_t, reMagic) == 0, "km_c_RegexT_t.reMagic offset mismatch");
-_Static_assert(offsetof(km_c_RegexT_t, reNsub) == 8, "km_c_RegexT_t.reNsub offset mismatch");
-_Static_assert(offsetof(km_c_RegexT_t, reEndp) == 16, "km_c_RegexT_t.reEndp offset mismatch");
-_Static_assert(offsetof(km_c_RegexT_t, reG) == 24, "km_c_RegexT_t.reG offset mismatch");
 #endif
 
 typedef struct km_c_RegmatchT {
@@ -125,9 +83,9 @@ _Static_assert(offsetof(km_c_RegmatchT_t, rmEo) == 8, "km_c_RegmatchT_t.rmEo off
 
 typedef struct km_c_Option {
     void* name;
-    int32_t hasArg;
+    int hasArg;
     void* flag;
-    int32_t value;
+    int value;
 } km_c_Option_t;
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(km_c_Option_t) == 32, "km_c_Option_t size mismatch");

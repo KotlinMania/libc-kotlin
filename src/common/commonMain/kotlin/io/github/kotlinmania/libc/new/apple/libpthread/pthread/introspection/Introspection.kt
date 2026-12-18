@@ -8,6 +8,7 @@ import io.github.kotlinmania.libc.new.apple.libpthread.sys.pthread.pthreadtypes.
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.PthreadT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -19,13 +20,29 @@ public fun interface FnCallback {
     public operator fun invoke(event: CUint, thread: PthreadT, addr: MutPtr, size: SizeT)
 }
 
-public val PTHREAD_INTROSPECTION_THREAD_CREATE: CUint = 1u
+public val PTHREAD_INTROSPECTION_THREAD_CREATE: CUint =
+    run {
+        val r1 = 1u
+        r1.toCUint()
+    }
 
-public val PTHREAD_INTROSPECTION_THREAD_START: CUint = PTHREAD_INTROSPECTION_THREAD_CREATE + 1u
+public val PTHREAD_INTROSPECTION_THREAD_START: CUint =
+    run {
+        val r = PTHREAD_INTROSPECTION_THREAD_CREATE + 1u.toCUint()
+        r.toCUint()
+    }
 
-public val PTHREAD_INTROSPECTION_THREAD_TERMINATE: CUint = PTHREAD_INTROSPECTION_THREAD_START + 1u
+public val PTHREAD_INTROSPECTION_THREAD_TERMINATE: CUint =
+    run {
+        val r = PTHREAD_INTROSPECTION_THREAD_START + 1u.toCUint()
+        r.toCUint()
+    }
 
-public val PTHREAD_INTROSPECTION_THREAD_DESTROY: CUint = PTHREAD_INTROSPECTION_THREAD_TERMINATE + 1u
+public val PTHREAD_INTROSPECTION_THREAD_DESTROY: CUint =
+    run {
+        val r = PTHREAD_INTROSPECTION_THREAD_TERMINATE + 1u.toCUint()
+        r.toCUint()
+    }
 
 public fun interface PthreadIntrospectionHookT {
     public operator fun invoke(event: CUint, thread: PthreadT, addr: MutPtr, size: SizeT)

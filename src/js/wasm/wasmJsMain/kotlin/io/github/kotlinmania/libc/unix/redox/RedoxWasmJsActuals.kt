@@ -9,10 +9,14 @@ import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.slice.set
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
-@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
+@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} try { var nested = req('@kotlinmania/libc-native-bindings/node-libc/index.js'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = nested; return nested; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
 private external fun loadUnixRedoxNapiAddon(): JsAny?
 
 private val unixRedoxNapiAddon: JsAny? = loadUnixRedoxNapiAddon()
@@ -237,28 +241,28 @@ public actual fun errnoLocation(): MutPtr =
     MutPtr(wasmLibcUnixRedoxErrnoLocation(unixRedoxNapiAddon).toLong())
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    wasmLibcUnixRedoxStrerrorR(unixRedoxNapiAddon, errnum, buf.rawAddress.toString(), buflen.toLong().toString())
+    wasmLibcUnixRedoxStrerrorR(unixRedoxNapiAddon, errnum.toInt(), buf.rawAddress.toString(), buflen.toLong().toString()).toCInt()
 
 public actual fun dirfd(dirp: MutPtr): CInt =
-    wasmLibcUnixRedoxDirfd(unixRedoxNapiAddon, dirp.rawAddress.toString())
+    wasmLibcUnixRedoxDirfd(unixRedoxNapiAddon, dirp.rawAddress.toString()).toCInt()
 
 public actual fun pipe2(fds: MutPtr, flags: CInt): CInt =
-    wasmLibcUnixRedoxPipe2(unixRedoxNapiAddon, fds.rawAddress.toString(), flags)
+    wasmLibcUnixRedoxPipe2(unixRedoxNapiAddon, fds.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun getdtablesize(): CInt =
-    wasmLibcUnixRedoxGetdtablesize(unixRedoxNapiAddon)
+    wasmLibcUnixRedoxGetdtablesize(unixRedoxNapiAddon).toCInt()
 
 public actual fun getresgid(rgid: MutPtr, egid: MutPtr, sgid: MutPtr): CInt =
-    wasmLibcUnixRedoxGetresgid(unixRedoxNapiAddon, rgid.rawAddress.toString(), egid.rawAddress.toString(), sgid.rawAddress.toString())
+    wasmLibcUnixRedoxGetresgid(unixRedoxNapiAddon, rgid.rawAddress.toString(), egid.rawAddress.toString(), sgid.rawAddress.toString()).toCInt()
 
 public actual fun getresuid(ruid: MutPtr, euid: MutPtr, suid: MutPtr): CInt =
-    wasmLibcUnixRedoxGetresuid(unixRedoxNapiAddon, ruid.rawAddress.toString(), euid.rawAddress.toString(), suid.rawAddress.toString())
+    wasmLibcUnixRedoxGetresuid(unixRedoxNapiAddon, ruid.rawAddress.toString(), euid.rawAddress.toString(), suid.rawAddress.toString()).toCInt()
 
 public actual fun setresgid(rgid: GidT, egid: GidT, sgid: GidT): CInt =
-    wasmLibcUnixRedoxSetresgid(unixRedoxNapiAddon, rgid, egid, sgid)
+    wasmLibcUnixRedoxSetresgid(unixRedoxNapiAddon, rgid.toInt(), egid.toInt(), sgid.toInt()).toCInt()
 
 public actual fun setresuid(ruid: UidT, euid: UidT, suid: UidT): CInt =
-    wasmLibcUnixRedoxSetresuid(unixRedoxNapiAddon, ruid, euid, suid)
+    wasmLibcUnixRedoxSetresuid(unixRedoxNapiAddon, ruid.toInt(), euid.toInt(), suid.toInt()).toCInt()
 
 public actual fun getgrent(): MutPtr =
     MutPtr(wasmLibcUnixRedoxGetgrent(unixRedoxNapiAddon).toLong())
@@ -272,37 +276,37 @@ public actual fun endgrent() {
 }
 
 public actual fun getgrgid(gid: GidT): MutPtr =
-    MutPtr(wasmLibcUnixRedoxGetgrgid(unixRedoxNapiAddon, gid).toLong())
+    MutPtr(wasmLibcUnixRedoxGetgrgid(unixRedoxNapiAddon, gid.toInt()).toLong())
 
 public actual fun getgrgidR(gid: GidT, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixRedoxGetgrgidR(unixRedoxNapiAddon, gid, grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    wasmLibcUnixRedoxGetgrgidR(unixRedoxNapiAddon, gid.toInt(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun getgrnam(name: ConstPtr): MutPtr =
     MutPtr(wasmLibcUnixRedoxGetgrnam(unixRedoxNapiAddon, name.rawAddress.toString()).toLong())
 
 public actual fun getgrnamR(name: ConstPtr, grp: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixRedoxGetgrnamR(unixRedoxNapiAddon, name.rawAddress.toString(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    wasmLibcUnixRedoxGetgrnamR(unixRedoxNapiAddon, name.rawAddress.toString(), grp.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun getgrouplist(user: ConstPtr, group: GidT, groups: MutPtr, ngroups: MutPtr): CInt =
-    wasmLibcUnixRedoxGetgrouplist(unixRedoxNapiAddon, user.rawAddress.toString(), group, groups.rawAddress.toString(), ngroups.rawAddress.toString())
+    wasmLibcUnixRedoxGetgrouplist(unixRedoxNapiAddon, user.rawAddress.toString(), group.toInt(), groups.rawAddress.toString(), ngroups.rawAddress.toString()).toCInt()
 
 public actual fun memalign(align: SizeT, size: SizeT): MutPtr =
     MutPtr(wasmLibcUnixRedoxMemalign(unixRedoxNapiAddon, align.toLong().toString(), size.toLong().toString()).toLong())
 
 public actual fun getnameinfo(addr: ConstPtr, addrlen: SocklenT, host: MutPtr, hostlen: SocklenT, serv: MutPtr, servlen: SocklenT, flags: CInt): CInt =
-    wasmLibcUnixRedoxGetnameinfo(unixRedoxNapiAddon, addr.rawAddress.toString(), addrlen.toInt(), host.rawAddress.toString(), hostlen.toInt(), serv.rawAddress.toString(), servlen.toInt(), flags)
+    wasmLibcUnixRedoxGetnameinfo(unixRedoxNapiAddon, addr.rawAddress.toString(), addrlen.toInt(), host.rawAddress.toString(), hostlen.toInt(), serv.rawAddress.toString(), servlen.toInt(), flags.toInt()).toCInt()
 
 public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    wasmLibcUnixRedoxPthreadAtfork(unixRedoxNapiAddon, (prepare?.rawAddress ?: 0L).toString(), (parent?.rawAddress ?: 0L).toString(), (child?.rawAddress ?: 0L).toString())
+    wasmLibcUnixRedoxPthreadAtfork(unixRedoxNapiAddon, (prepare?.rawAddress ?: 0L).toString(), (parent?.rawAddress ?: 0L).toString(), (child?.rawAddress ?: 0L).toString()).toCInt()
 
 public actual fun pthreadCreate(tid: MutPtr, attr: ConstPtr, start: CFnPtr, arg: MutPtr): CInt =
-    wasmLibcUnixRedoxPthreadCreate(unixRedoxNapiAddon, tid.rawAddress.toString(), attr.rawAddress.toString(), start.rawAddress.toString(), arg.rawAddress.toString())
+    wasmLibcUnixRedoxPthreadCreate(unixRedoxNapiAddon, tid.rawAddress.toString(), attr.rawAddress.toString(), start.rawAddress.toString(), arg.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondattrSetclock(attr: MutPtr, clockId: ClockidT): CInt =
-    wasmLibcUnixRedoxPthreadCondattrSetclock(unixRedoxNapiAddon, attr.rawAddress.toString(), clockId)
+    wasmLibcUnixRedoxPthreadCondattrSetclock(unixRedoxNapiAddon, attr.rawAddress.toString(), clockId.toInt()).toCInt()
 
 public actual fun openpty(amaster: MutPtr, aslave: MutPtr, name: MutPtr, termp: ConstPtr, winp: ConstPtr): CInt =
-    wasmLibcUnixRedoxOpenpty(unixRedoxNapiAddon, amaster.rawAddress.toString(), aslave.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString())
+    wasmLibcUnixRedoxOpenpty(unixRedoxNapiAddon, amaster.rawAddress.toString(), aslave.rawAddress.toString(), name.rawAddress.toString(), termp.rawAddress.toString(), winp.rawAddress.toString()).toCInt()
 
 public actual fun getpwent(): MutPtr =
     MutPtr(wasmLibcUnixRedoxGetpwent(unixRedoxNapiAddon).toLong())
@@ -316,92 +320,92 @@ public actual fun endpwent() {
 }
 
 public actual fun getpwnamR(name: ConstPtr, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixRedoxGetpwnamR(unixRedoxNapiAddon, name.rawAddress.toString(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    wasmLibcUnixRedoxGetpwnamR(unixRedoxNapiAddon, name.rawAddress.toString(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun getpwuidR(uid: UidT, pwd: MutPtr, buf: MutPtr, buflen: SizeT, result: MutPtr): CInt =
-    wasmLibcUnixRedoxGetpwuidR(unixRedoxNapiAddon, uid, pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString())
+    wasmLibcUnixRedoxGetpwuidR(unixRedoxNapiAddon, uid.toInt(), pwd.rawAddress.toString(), buf.rawAddress.toString(), buflen.toLong().toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSigmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    wasmLibcUnixRedoxPthreadSigmask(unixRedoxNapiAddon, how, set.rawAddress.toString(), oldset.rawAddress.toString())
+    wasmLibcUnixRedoxPthreadSigmask(unixRedoxNapiAddon, how.toInt(), set.rawAddress.toString(), oldset.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCancel(thread: PthreadT): CInt =
-    wasmLibcUnixRedoxPthreadCancel(unixRedoxNapiAddon, thread.rawAddress.toString())
+    wasmLibcUnixRedoxPthreadCancel(unixRedoxNapiAddon, thread.rawAddress.toString()).toCInt()
 
 public actual fun pthreadKill(thread: PthreadT, sig: CInt): CInt =
-    wasmLibcUnixRedoxPthreadKill(unixRedoxNapiAddon, thread.rawAddress.toString(), sig)
+    wasmLibcUnixRedoxPthreadKill(unixRedoxNapiAddon, thread.rawAddress.toString(), sig.toInt()).toCInt()
 
 public actual fun sigtimedwait(set: ConstPtr, sig: MutPtr, timeout: ConstPtr): CInt =
-    wasmLibcUnixRedoxSigtimedwait(unixRedoxNapiAddon, set.rawAddress.toString(), sig.rawAddress.toString(), timeout.rawAddress.toString())
+    wasmLibcUnixRedoxSigtimedwait(unixRedoxNapiAddon, set.rawAddress.toString(), sig.rawAddress.toString(), timeout.rawAddress.toString()).toCInt()
 
 public actual fun sigwait(set: ConstPtr, sig: MutPtr): CInt =
-    wasmLibcUnixRedoxSigwait(unixRedoxNapiAddon, set.rawAddress.toString(), sig.rawAddress.toString())
+    wasmLibcUnixRedoxSigwait(unixRedoxNapiAddon, set.rawAddress.toString(), sig.rawAddress.toString()).toCInt()
 
 public actual fun getsubopt(optionp: MutPtr, tokens: ConstPtr, valuep: MutPtr): CInt =
-    wasmLibcUnixRedoxGetsubopt(unixRedoxNapiAddon, optionp.rawAddress.toString(), tokens.rawAddress.toString(), valuep.rawAddress.toString())
+    wasmLibcUnixRedoxGetsubopt(unixRedoxNapiAddon, optionp.rawAddress.toString(), tokens.rawAddress.toString(), valuep.rawAddress.toString()).toCInt()
 
 public actual fun mkostemp(template: MutPtr, flags: CInt): CInt =
-    wasmLibcUnixRedoxMkostemp(unixRedoxNapiAddon, template.rawAddress.toString(), flags)
+    wasmLibcUnixRedoxMkostemp(unixRedoxNapiAddon, template.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun mkostemps(template: MutPtr, suffixlen: CInt, flags: CInt): CInt =
-    wasmLibcUnixRedoxMkostemps(unixRedoxNapiAddon, template.rawAddress.toString(), suffixlen, flags)
+    wasmLibcUnixRedoxMkostemps(unixRedoxNapiAddon, template.rawAddress.toString(), suffixlen.toInt(), flags.toInt()).toCInt()
 
 public actual fun reallocarray(ptr: MutPtr, nmemb: SizeT, size: SizeT): MutPtr =
     MutPtr(wasmLibcUnixRedoxReallocarray(unixRedoxNapiAddon, ptr.rawAddress.toString(), nmemb.toLong().toString(), size.toLong().toString()).toLong())
 
 public actual fun renameat2(olddirfd: CInt, oldpath: ConstPtr, newdirfd: CInt, newpath: ConstPtr, flags: CUint): CInt =
-    wasmLibcUnixRedoxRenameat2(unixRedoxNapiAddon, olddirfd, oldpath.rawAddress.toString(), newdirfd, newpath.rawAddress.toString(), flags.toInt())
+    wasmLibcUnixRedoxRenameat2(unixRedoxNapiAddon, olddirfd.toInt(), oldpath.rawAddress.toString(), newdirfd.toInt(), newpath.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun explicitBzero(p: MutPtr, len: SizeT) {
     wasmLibcUnixRedoxExplicitBzero(unixRedoxNapiAddon, p.rawAddress.toString(), len.toLong().toString())
 }
 
 public actual fun strlcat(dst: MutPtr, src: ConstPtr, siz: SizeT): SizeT =
-    wasmLibcUnixRedoxStrlcat(unixRedoxNapiAddon, dst.rawAddress.toString(), src.rawAddress.toString(), siz.toLong().toString()).toULong()
+    wasmLibcUnixRedoxStrlcat(unixRedoxNapiAddon, dst.rawAddress.toString(), src.rawAddress.toString(), siz.toLong().toString()).toULong().toUsize()
 
 public actual fun strlcpy(dst: MutPtr, src: ConstPtr, siz: SizeT): SizeT =
-    wasmLibcUnixRedoxStrlcpy(unixRedoxNapiAddon, dst.rawAddress.toString(), src.rawAddress.toString(), siz.toLong().toString()).toULong()
+    wasmLibcUnixRedoxStrlcpy(unixRedoxNapiAddon, dst.rawAddress.toString(), src.rawAddress.toString(), siz.toLong().toString()).toULong().toUsize()
 
 public actual fun epollCreate(size: CInt): CInt =
-    wasmLibcUnixRedoxEpollCreate(unixRedoxNapiAddon, size)
+    wasmLibcUnixRedoxEpollCreate(unixRedoxNapiAddon, size.toInt()).toCInt()
 
 public actual fun epollCreate1(flags: CInt): CInt =
-    wasmLibcUnixRedoxEpollCreate1(unixRedoxNapiAddon, flags)
+    wasmLibcUnixRedoxEpollCreate1(unixRedoxNapiAddon, flags.toInt()).toCInt()
 
 public actual fun epollWait(epfd: CInt, events: MutPtr, maxevents: CInt, timeout: CInt): CInt =
-    wasmLibcUnixRedoxEpollWait(unixRedoxNapiAddon, epfd, events.rawAddress.toString(), maxevents, timeout)
+    wasmLibcUnixRedoxEpollWait(unixRedoxNapiAddon, epfd.toInt(), events.rawAddress.toString(), maxevents.toInt(), timeout.toInt()).toCInt()
 
 public actual fun epollCtl(epfd: CInt, op: CInt, fd: CInt, event: MutPtr): CInt =
-    wasmLibcUnixRedoxEpollCtl(unixRedoxNapiAddon, epfd, op, fd, event.rawAddress.toString())
+    wasmLibcUnixRedoxEpollCtl(unixRedoxNapiAddon, epfd.toInt(), op.toInt(), fd.toInt(), event.rawAddress.toString()).toCInt()
 
 public actual fun ioctl(fd: CInt, request: CUlong, vararg variadicArgs: Long): CInt =
-    wasmLibcUnixRedoxIoctl(unixRedoxNapiAddon, fd, request.toLong().toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcUnixRedoxIoctl(unixRedoxNapiAddon, fd.toInt(), request.toLong().toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun madvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    wasmLibcUnixRedoxMadvise(unixRedoxNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), advice)
+    wasmLibcUnixRedoxMadvise(unixRedoxNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), advice.toInt()).toCInt()
 
 public actual fun msync(addr: MutPtr, len: SizeT, flags: CInt): CInt =
-    wasmLibcUnixRedoxMsync(unixRedoxNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), flags)
+    wasmLibcUnixRedoxMsync(unixRedoxNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), flags.toInt()).toCInt()
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    wasmLibcUnixRedoxMprotect(unixRedoxNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot)
+    wasmLibcUnixRedoxMprotect(unixRedoxNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot.toInt()).toCInt()
 
 public actual fun shmOpen(name: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    wasmLibcUnixRedoxShmOpen(unixRedoxNapiAddon, name.rawAddress.toString(), oflag, mode)
+    wasmLibcUnixRedoxShmOpen(unixRedoxNapiAddon, name.rawAddress.toString(), oflag.toInt(), mode.toInt()).toCInt()
 
 public actual fun shmUnlink(name: ConstPtr): CInt =
-    wasmLibcUnixRedoxShmUnlink(unixRedoxNapiAddon, name.rawAddress.toString())
+    wasmLibcUnixRedoxShmUnlink(unixRedoxNapiAddon, name.rawAddress.toString()).toCInt()
 
 public actual fun getpriority(which: CInt, who: IdT): CInt =
-    wasmLibcUnixRedoxGetpriority(unixRedoxNapiAddon, which, who.toInt())
+    wasmLibcUnixRedoxGetpriority(unixRedoxNapiAddon, which.toInt(), who.toInt()).toCInt()
 
 public actual fun setpriority(which: CInt, who: IdT, prio: CInt): CInt =
-    wasmLibcUnixRedoxSetpriority(unixRedoxNapiAddon, which, who.toInt(), prio)
+    wasmLibcUnixRedoxSetpriority(unixRedoxNapiAddon, which.toInt(), who.toInt(), prio.toInt()).toCInt()
 
 public actual fun getrlimit(resource: CInt, rlim: MutPtr): CInt =
-    wasmLibcUnixRedoxGetrlimit(unixRedoxNapiAddon, resource, rlim.rawAddress.toString())
+    wasmLibcUnixRedoxGetrlimit(unixRedoxNapiAddon, resource.toInt(), rlim.rawAddress.toString()).toCInt()
 
 public actual fun setrlimit(resource: CInt, rlim: ConstPtr): CInt =
-    wasmLibcUnixRedoxSetrlimit(unixRedoxNapiAddon, resource, rlim.rawAddress.toString())
+    wasmLibcUnixRedoxSetrlimit(unixRedoxNapiAddon, resource.toInt(), rlim.rawAddress.toString()).toCInt()
 
 public actual fun cmsgData(cmsg: ConstPtr): MutPtr =
     MutPtr(wasmLibcUnixRedoxCmsgData(unixRedoxNapiAddon, cmsg.rawAddress.toString()).toLong())
@@ -413,43 +417,43 @@ public actual fun cmsgNxthdr(mhdr: ConstPtr, cmsg: ConstPtr): MutPtr =
     MutPtr(wasmLibcUnixRedoxCmsgNxthdr(unixRedoxNapiAddon, mhdr.rawAddress.toString(), cmsg.rawAddress.toString()).toLong())
 
 public actual fun bind(socket: CInt, address: ConstPtr, addressLen: SocklenT): CInt =
-    wasmLibcUnixRedoxBind(unixRedoxNapiAddon, socket, address.rawAddress.toString(), addressLen.toInt())
+    wasmLibcUnixRedoxBind(unixRedoxNapiAddon, socket.toInt(), address.rawAddress.toString(), addressLen.toInt()).toCInt()
 
 public actual fun recvfrom(socket: CInt, buf: MutPtr, len: SizeT, flags: CInt, addr: MutPtr, addrlen: MutPtr): SsizeT =
-    wasmLibcUnixRedoxRecvfrom(unixRedoxNapiAddon, socket, buf.rawAddress.toString(), len.toLong().toString(), flags, addr.rawAddress.toString(), addrlen.rawAddress.toString()).toLong()
+    wasmLibcUnixRedoxRecvfrom(unixRedoxNapiAddon, socket.toInt(), buf.rawAddress.toString(), len.toLong().toString(), flags.toInt(), addr.rawAddress.toString(), addrlen.rawAddress.toString()).toLong().toIsize()
 
 public actual fun recvmsg(socket: CInt, msg: MutPtr, flags: CInt): SsizeT =
-    wasmLibcUnixRedoxRecvmsg(unixRedoxNapiAddon, socket, msg.rawAddress.toString(), flags).toLong()
+    wasmLibcUnixRedoxRecvmsg(unixRedoxNapiAddon, socket.toInt(), msg.rawAddress.toString(), flags.toInt()).toLong().toIsize()
 
 public actual fun sendmsg(socket: CInt, msg: ConstPtr, flags: CInt): SsizeT =
-    wasmLibcUnixRedoxSendmsg(unixRedoxNapiAddon, socket, msg.rawAddress.toString(), flags).toLong()
+    wasmLibcUnixRedoxSendmsg(unixRedoxNapiAddon, socket.toInt(), msg.rawAddress.toString(), flags.toInt()).toLong().toIsize()
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
-    wasmLibcUnixRedoxFutimens(unixRedoxNapiAddon, fd, times.rawAddress.toString())
+    wasmLibcUnixRedoxFutimens(unixRedoxNapiAddon, fd.toInt(), times.rawAddress.toString()).toCInt()
 
 public actual fun preadv(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    wasmLibcUnixRedoxPreadv(unixRedoxNapiAddon, fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong()
+    wasmLibcUnixRedoxPreadv(unixRedoxNapiAddon, fd.toInt(), iov.rawAddress.toString(), iovcnt.toInt(), offset.toLong().toString()).toLong().toIsize()
 
 public actual fun pwritev(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT): SsizeT =
-    wasmLibcUnixRedoxPwritev(unixRedoxNapiAddon, fd, iov.rawAddress.toString(), iovcnt, offset.toString()).toLong()
+    wasmLibcUnixRedoxPwritev(unixRedoxNapiAddon, fd.toInt(), iov.rawAddress.toString(), iovcnt.toInt(), offset.toLong().toString()).toLong().toIsize()
 
 public actual fun readv(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    wasmLibcUnixRedoxReadv(unixRedoxNapiAddon, fd, iov.rawAddress.toString(), iovcnt).toLong()
+    wasmLibcUnixRedoxReadv(unixRedoxNapiAddon, fd.toInt(), iov.rawAddress.toString(), iovcnt.toInt()).toLong().toIsize()
 
 public actual fun writev(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    wasmLibcUnixRedoxWritev(unixRedoxNapiAddon, fd, iov.rawAddress.toString(), iovcnt).toLong()
+    wasmLibcUnixRedoxWritev(unixRedoxNapiAddon, fd.toInt(), iov.rawAddress.toString(), iovcnt.toInt()).toLong().toIsize()
 
 public actual fun uname(utsname: MutPtr): CInt =
-    wasmLibcUnixRedoxUname(unixRedoxNapiAddon, utsname.rawAddress.toString())
+    wasmLibcUnixRedoxUname(unixRedoxNapiAddon, utsname.rawAddress.toString()).toCInt()
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    wasmLibcUnixRedoxGettimeofday(unixRedoxNapiAddon, tp.rawAddress.toString(), tz.rawAddress.toString())
+    wasmLibcUnixRedoxGettimeofday(unixRedoxNapiAddon, tp.rawAddress.toString(), tz.rawAddress.toString()).toCInt()
 
 public actual fun clockGettime(clkId: ClockidT, tp: MutPtr): CInt =
-    wasmLibcUnixRedoxClockGettime(unixRedoxNapiAddon, clkId, tp.rawAddress.toString())
+    wasmLibcUnixRedoxClockGettime(unixRedoxNapiAddon, clkId.toInt(), tp.rawAddress.toString()).toCInt()
 
 public actual fun strftime(s: MutPtr, max: SizeT, format: ConstPtr, tm: ConstPtr): SizeT =
-    wasmLibcUnixRedoxStrftime(unixRedoxNapiAddon, s.rawAddress.toString(), max.toLong().toString(), format.rawAddress.toString(), tm.rawAddress.toString()).toULong()
+    wasmLibcUnixRedoxStrftime(unixRedoxNapiAddon, s.rawAddress.toString(), max.toLong().toString(), format.rawAddress.toString(), tm.rawAddress.toString()).toULong().toUsize()
 
 public actual fun loginTty(fd: CInt): CInt =
-    wasmLibcUnixRedoxLoginTty(unixRedoxNapiAddon, fd)
+    wasmLibcUnixRedoxLoginTty(unixRedoxNapiAddon, fd.toInt()).toCInt()

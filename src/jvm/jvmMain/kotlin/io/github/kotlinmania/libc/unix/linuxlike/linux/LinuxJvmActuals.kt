@@ -18,9 +18,13 @@ import io.github.kotlinmania.libc.unix.linuxlike.KeyT
 import io.github.kotlinmania.libc.unix.linuxlike.io
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.b64.OffT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
 private object UnixLinuxlikeLinuxJniBridge {
     init {
@@ -472,37 +476,37 @@ private object UnixLinuxlikeLinuxJniBridge {
 }
 
 public actual fun getspnamR(name: ConstPtr, spbuf: MutPtr, buf: MutPtr, buflen: SizeT, spbufp: MutPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxGetspnamR(name.rawAddress, spbuf.rawAddress, buf.rawAddress, buflen.toLong(), spbufp.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxGetspnamR(name.rawAddress, spbuf.rawAddress, buf.rawAddress, buflen.toLong(), spbufp.rawAddress).toCInt()
 
 public actual fun mqOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MqdT =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMqOpen(name.rawAddress, oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMqOpen(name.rawAddress, oflag.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun mqClose(mqd: MqdT): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMqClose(mqd)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMqClose(mqd.toInt()).toCInt()
 
 public actual fun mqUnlink(name: ConstPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMqUnlink(name.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMqUnlink(name.rawAddress).toCInt()
 
 public actual fun mqReceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr): SsizeT =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMqReceive(mqd, msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMqReceive(mqd.toInt(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress).toIsize()
 
 public actual fun mqTimedreceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr, absTimeout: ConstPtr): SsizeT =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMqTimedreceive(mqd, msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress, absTimeout.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMqTimedreceive(mqd.toInt(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress, absTimeout.rawAddress).toIsize()
 
 public actual fun mqSend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMqSend(mqd, msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt())
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMqSend(mqd.toInt(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt()).toCInt()
 
 public actual fun mqTimedsend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint, absTimeout: ConstPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMqTimedsend(mqd, msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt(), absTimeout.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMqTimedsend(mqd.toInt(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt(), absTimeout.rawAddress).toCInt()
 
 public actual fun mqGetattr(mqd: MqdT, attr: MutPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMqGetattr(mqd, attr.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMqGetattr(mqd.toInt(), attr.rawAddress).toCInt()
 
 public actual fun mqSetattr(mqd: MqdT, newattr: ConstPtr, oldattr: MutPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMqSetattr(mqd, newattr.rawAddress, oldattr.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMqSetattr(mqd.toInt(), newattr.rawAddress, oldattr.rawAddress).toCInt()
 
 public actual fun mrand48(): CLong =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMrand48()
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMrand48().toCLong()
 
 public actual fun seed48(xseed: MutPtr): MutPtr =
     MutPtr(UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSeed48(xseed.rawAddress))
@@ -512,338 +516,338 @@ public actual fun lcong48(p: MutPtr) {
 }
 
 public actual fun lutimes(file: ConstPtr, times: ConstPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxLutimes(file.rawAddress, times.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxLutimes(file.rawAddress, times.rawAddress).toCInt()
 
 public actual fun shmOpen(name: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxShmOpen(name.rawAddress, oflag, mode.toInt())
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxShmOpen(name.rawAddress, oflag.toInt(), mode.toInt()).toCInt()
 
 public actual fun shmUnlink(name: ConstPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxShmUnlink(name.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxShmUnlink(name.rawAddress).toCInt()
 
 public actual fun ftok(pathname: ConstPtr, projId: CInt): KeyT =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxFtok(pathname.rawAddress, projId)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxFtok(pathname.rawAddress, projId.toInt()).toCInt()
 
 public actual fun semget(key: KeyT, nsems: CInt, semflag: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSemget(key, nsems, semflag)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSemget(key.toInt(), nsems.toInt(), semflag.toInt()).toCInt()
 
 public actual fun semop(semid: CInt, sops: MutPtr, nsops: SizeT): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSemop(semid, sops.rawAddress, nsops.toLong())
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSemop(semid.toInt(), sops.rawAddress, nsops.toLong()).toCInt()
 
 public actual fun semctl(semid: CInt, semnum: CInt, cmd: CInt, vararg variadicArgs: Long): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSemctl(semid, semnum, cmd, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSemctl(semid.toInt(), semnum.toInt(), cmd.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun msgctl(msqid: CInt, cmd: CInt, buf: MutPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMsgctl(msqid, cmd, buf.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMsgctl(msqid.toInt(), cmd.toInt(), buf.rawAddress).toCInt()
 
 public actual fun msgget(key: KeyT, msgflg: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMsgget(key, msgflg)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMsgget(key.toInt(), msgflg.toInt()).toCInt()
 
 public actual fun msgrcv(msqid: CInt, msgp: MutPtr, msgsz: SizeT, msgtyp: CLong, msgflg: CInt): SsizeT =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMsgrcv(msqid, msgp.rawAddress, msgsz.toLong(), msgtyp, msgflg)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMsgrcv(msqid.toInt(), msgp.rawAddress, msgsz.toLong(), msgtyp.toLong(), msgflg.toInt()).toIsize()
 
 public actual fun msgsnd(msqid: CInt, msgp: ConstPtr, msgsz: SizeT, msgflg: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMsgsnd(msqid, msgp.rawAddress, msgsz.toLong(), msgflg)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMsgsnd(msqid.toInt(), msgp.rawAddress, msgsz.toLong(), msgflg.toInt()).toCInt()
 
 public actual fun fallocate(fd: CInt, mode: CInt, offset: OffT, len: OffT): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxFallocate(fd, mode, offset, len)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxFallocate(fd.toInt(), mode.toInt(), offset, len).toCInt()
 
 public actual fun posixFallocate(fd: CInt, offset: OffT, len: OffT): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixFallocate(fd, offset, len)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixFallocate(fd.toInt(), offset, len).toCInt()
 
 public actual fun readahead(fd: CInt, offset: Off64T, count: SizeT): SsizeT =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxReadahead(fd, offset, count.toLong())
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxReadahead(fd.toInt(), offset, count.toLong()).toIsize()
 
 public actual fun getxattr(path: ConstPtr, name: ConstPtr, value: MutPtr, size: SizeT): SsizeT =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxGetxattr(path.rawAddress, name.rawAddress, value.rawAddress, size.toLong())
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxGetxattr(path.rawAddress, name.rawAddress, value.rawAddress, size.toLong()).toIsize()
 
 public actual fun lgetxattr(path: ConstPtr, name: ConstPtr, value: MutPtr, size: SizeT): SsizeT =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxLgetxattr(path.rawAddress, name.rawAddress, value.rawAddress, size.toLong())
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxLgetxattr(path.rawAddress, name.rawAddress, value.rawAddress, size.toLong()).toIsize()
 
 public actual fun fgetxattr(filedes: CInt, name: ConstPtr, value: MutPtr, size: SizeT): SsizeT =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxFgetxattr(filedes, name.rawAddress, value.rawAddress, size.toLong())
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxFgetxattr(filedes.toInt(), name.rawAddress, value.rawAddress, size.toLong()).toIsize()
 
 public actual fun setxattr(path: ConstPtr, name: ConstPtr, value: ConstPtr, size: SizeT, flags: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSetxattr(path.rawAddress, name.rawAddress, value.rawAddress, size.toLong(), flags)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSetxattr(path.rawAddress, name.rawAddress, value.rawAddress, size.toLong(), flags.toInt()).toCInt()
 
 public actual fun lsetxattr(path: ConstPtr, name: ConstPtr, value: ConstPtr, size: SizeT, flags: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxLsetxattr(path.rawAddress, name.rawAddress, value.rawAddress, size.toLong(), flags)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxLsetxattr(path.rawAddress, name.rawAddress, value.rawAddress, size.toLong(), flags.toInt()).toCInt()
 
 public actual fun fsetxattr(filedes: CInt, name: ConstPtr, value: ConstPtr, size: SizeT, flags: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxFsetxattr(filedes, name.rawAddress, value.rawAddress, size.toLong(), flags)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxFsetxattr(filedes.toInt(), name.rawAddress, value.rawAddress, size.toLong(), flags.toInt()).toCInt()
 
 public actual fun listxattr(path: ConstPtr, list: MutPtr, size: SizeT): SsizeT =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxListxattr(path.rawAddress, list.rawAddress, size.toLong())
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxListxattr(path.rawAddress, list.rawAddress, size.toLong()).toIsize()
 
 public actual fun llistxattr(path: ConstPtr, list: MutPtr, size: SizeT): SsizeT =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxLlistxattr(path.rawAddress, list.rawAddress, size.toLong())
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxLlistxattr(path.rawAddress, list.rawAddress, size.toLong()).toIsize()
 
 public actual fun flistxattr(filedes: CInt, list: MutPtr, size: SizeT): SsizeT =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxFlistxattr(filedes, list.rawAddress, size.toLong())
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxFlistxattr(filedes.toInt(), list.rawAddress, size.toLong()).toIsize()
 
 public actual fun removexattr(path: ConstPtr, name: ConstPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxRemovexattr(path.rawAddress, name.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxRemovexattr(path.rawAddress, name.rawAddress).toCInt()
 
 public actual fun lremovexattr(path: ConstPtr, name: ConstPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxLremovexattr(path.rawAddress, name.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxLremovexattr(path.rawAddress, name.rawAddress).toCInt()
 
 public actual fun fremovexattr(filedes: CInt, name: ConstPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxFremovexattr(filedes, name.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxFremovexattr(filedes.toInt(), name.rawAddress).toCInt()
 
 public actual fun signalfd(fd: CInt, mask: ConstPtr, flags: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSignalfd(fd, mask.rawAddress, flags)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSignalfd(fd.toInt(), mask.rawAddress, flags.toInt()).toCInt()
 
 public actual fun timerfdCreate(clockid: ClockidT, flags: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxTimerfdCreate(clockid, flags)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxTimerfdCreate(clockid.toInt(), flags.toInt()).toCInt()
 
 public actual fun timerfdGettime(fd: CInt, currValue: MutPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxTimerfdGettime(fd, currValue.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxTimerfdGettime(fd.toInt(), currValue.rawAddress).toCInt()
 
 public actual fun timerfdSettime(fd: CInt, flags: CInt, newValue: ConstPtr, oldValue: MutPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxTimerfdSettime(fd, flags, newValue.rawAddress, oldValue.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxTimerfdSettime(fd.toInt(), flags.toInt(), newValue.rawAddress, oldValue.rawAddress).toCInt()
 
 public actual fun quotactl(cmd: CInt, special: ConstPtr, id: CInt, data: MutPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxQuotactl(cmd, special.rawAddress, id, data.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxQuotactl(cmd.toInt(), special.rawAddress, id.toInt(), data.rawAddress).toCInt()
 
 public actual fun epollPwait(epfd: CInt, events: MutPtr, maxevents: CInt, timeout: CInt, sigmask: ConstPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxEpollPwait(epfd, events.rawAddress, maxevents, timeout, sigmask.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxEpollPwait(epfd.toInt(), events.rawAddress, maxevents.toInt(), timeout.toInt(), sigmask.rawAddress).toCInt()
 
 public actual fun dup3(oldfd: CInt, newfd: CInt, flags: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxDup3(oldfd, newfd, flags)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxDup3(oldfd.toInt(), newfd.toInt(), flags.toInt()).toCInt()
 
 public actual fun sigtimedwait(set: ConstPtr, info: MutPtr, timeout: ConstPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSigtimedwait(set.rawAddress, info.rawAddress, timeout.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSigtimedwait(set.rawAddress, info.rawAddress, timeout.rawAddress).toCInt()
 
 public actual fun sigwaitinfo(set: ConstPtr, info: MutPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSigwaitinfo(set.rawAddress, info.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSigwaitinfo(set.rawAddress, info.rawAddress).toCInt()
 
 public actual fun accept4(fd: CInt, addr: MutPtr, len: MutPtr, flg: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxAccept4(fd, addr.rawAddress, len.rawAddress, flg)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxAccept4(fd.toInt(), addr.rawAddress, len.rawAddress, flg.toInt()).toCInt()
 
 public actual fun reboot(howTo: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxReboot(howTo)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxReboot(howTo.toInt()).toCInt()
 
 public actual fun setfsgid(gid: GidT): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSetfsgid(gid.toInt())
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSetfsgid(gid.toInt()).toCInt()
 
 public actual fun setfsuid(uid: UidT): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSetfsuid(uid.toInt())
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSetfsuid(uid.toInt()).toCInt()
 
 public actual fun mkfifoat(dirfd: CInt, pathname: ConstPtr, mode: ModeT): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMkfifoat(dirfd, pathname.rawAddress, mode.toInt())
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMkfifoat(dirfd.toInt(), pathname.rawAddress, mode.toInt()).toCInt()
 
 public actual fun syncFileRange(fd: CInt, offset: Off64T, nbytes: Off64T, flags: CUint): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSyncFileRange(fd, offset, nbytes, flags.toInt())
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSyncFileRange(fd.toInt(), offset, nbytes, flags.toInt()).toCInt()
 
 public actual fun posixMadvise(addr: MutPtr, len: SizeT, advice: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixMadvise(addr.rawAddress, len.toLong(), advice)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixMadvise(addr.rawAddress, len.toLong(), advice.toInt()).toCInt()
 
 public actual fun remapFilePages(addr: MutPtr, size: SizeT, prot: CInt, pgoff: SizeT, flags: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxRemapFilePages(addr.rawAddress, size.toLong(), prot, pgoff.toLong(), flags)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxRemapFilePages(addr.rawAddress, size.toLong(), prot.toInt(), pgoff.toLong(), flags.toInt()).toCInt()
 
 public actual fun mkstemps(template: MutPtr, suffixlen: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMkstemps(template.rawAddress, suffixlen)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxMkstemps(template.rawAddress, suffixlen.toInt()).toCInt()
 
 public actual fun vhangup(): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxVhangup()
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxVhangup().toCInt()
 
 public actual fun sync() {
     UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSync()
 }
 
 public actual fun syncfs(fd: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSyncfs(fd)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSyncfs(fd.toInt()).toCInt()
 
 public actual fun syscall(num: CLong, vararg variadicArgs: Long): CLong =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSyscall(num, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSyscall(num.toLong(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCLong()
 
 public actual fun schedSetaffinity(pid: PidT, cpusetsize: SizeT, cpuset: ConstPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSchedSetaffinity(pid, cpusetsize.toLong(), cpuset.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSchedSetaffinity(pid, cpusetsize.toLong(), cpuset.rawAddress).toCInt()
 
 public actual fun epollCreate(size: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxEpollCreate(size)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxEpollCreate(size.toInt()).toCInt()
 
 public actual fun epollCreate1(flags: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxEpollCreate1(flags)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxEpollCreate1(flags.toInt()).toCInt()
 
 public actual fun epollWait(epfd: CInt, events: MutPtr, maxevents: CInt, timeout: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxEpollWait(epfd, events.rawAddress, maxevents, timeout)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxEpollWait(epfd.toInt(), events.rawAddress, maxevents.toInt(), timeout.toInt()).toCInt()
 
 public actual fun epollCtl(epfd: CInt, op: CInt, fd: CInt, event: MutPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxEpollCtl(epfd, op, fd, event.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxEpollCtl(epfd.toInt(), op.toInt(), fd.toInt(), event.rawAddress).toCInt()
 
 public actual fun unshare(flags: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxUnshare(flags)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxUnshare(flags.toInt()).toCInt()
 
 public actual fun umount(target: ConstPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxUmount(target.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxUmount(target.rawAddress).toCInt()
 
 public actual fun tee(fdIn: CInt, fdOut: CInt, len: SizeT, flags: CUint): SsizeT =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxTee(fdIn, fdOut, len.toLong(), flags.toInt())
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxTee(fdIn.toInt(), fdOut.toInt(), len.toLong(), flags.toInt()).toIsize()
 
 public actual fun splice(fdIn: CInt, offIn: MutPtr, fdOut: CInt, offOut: MutPtr, len: SizeT, flags: CUint): SsizeT =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSplice(fdIn, offIn.rawAddress, fdOut, offOut.rawAddress, len.toLong(), flags.toInt())
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSplice(fdIn.toInt(), offIn.rawAddress, fdOut.toInt(), offOut.rawAddress, len.toLong(), flags.toInt()).toIsize()
 
 public actual fun eventfd(initval: CUint, flags: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxEventfd(initval.toInt(), flags)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxEventfd(initval.toInt(), flags.toInt()).toCInt()
 
 public actual fun eventfdRead(fd: CInt, value: MutPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxEventfdRead(fd, value.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxEventfdRead(fd.toInt(), value.rawAddress).toCInt()
 
 public actual fun eventfdWrite(fd: CInt, value: EventfdT): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxEventfdWrite(fd, value.toLong())
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxEventfdWrite(fd.toInt(), value.toLong()).toCInt()
 
 public actual fun schedRrGetInterval(pid: PidT, tp: MutPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSchedRrGetInterval(pid, tp.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSchedRrGetInterval(pid, tp.rawAddress).toCInt()
 
 public actual fun schedSetparam(pid: PidT, param: ConstPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSchedSetparam(pid, param.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSchedSetparam(pid, param.rawAddress).toCInt()
 
 public actual fun setns(fd: CInt, nstype: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSetns(fd, nstype)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSetns(fd.toInt(), nstype.toInt()).toCInt()
 
 public actual fun swapoff(path: ConstPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSwapoff(path.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSwapoff(path.rawAddress).toCInt()
 
 public actual fun vmsplice(fd: CInt, iov: ConstPtr, nrSegs: SizeT, flags: CUint): SsizeT =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxVmsplice(fd, iov.rawAddress, nrSegs.toLong(), flags.toInt())
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxVmsplice(fd.toInt(), iov.rawAddress, nrSegs.toLong(), flags.toInt()).toIsize()
 
 public actual fun personality(persona: CUlong): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPersonality(persona.toLong())
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPersonality(persona.toLong()).toCInt()
 
 public actual fun schedGetparam(pid: PidT, param: MutPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSchedGetparam(pid, param.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSchedGetparam(pid, param.rawAddress).toCInt()
 
 public actual fun clone(cb: CFnPtr, childStack: MutPtr, flags: CInt, arg: MutPtr, vararg variadicArgs: Long): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxClone(cb.rawAddress, childStack.rawAddress, flags, arg.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxClone(cb.rawAddress, childStack.rawAddress, flags.toInt(), arg.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun schedGetscheduler(pid: PidT): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSchedGetscheduler(pid)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSchedGetscheduler(pid).toCInt()
 
 public actual fun clockNanosleep(clkId: ClockidT, flags: CInt, rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxClockNanosleep(clkId, flags, rqtp.rawAddress, rmtp.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxClockNanosleep(clkId.toInt(), flags.toInt(), rqtp.rawAddress, rmtp.rawAddress).toCInt()
 
 public actual fun umount2(target: ConstPtr, flags: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxUmount2(target.rawAddress, flags)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxUmount2(target.rawAddress, flags.toInt()).toCInt()
 
 public actual fun swapon(path: ConstPtr, swapflags: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSwapon(path.rawAddress, swapflags)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSwapon(path.rawAddress, swapflags.toInt()).toCInt()
 
 public actual fun schedSetscheduler(pid: PidT, policy: CInt, param: ConstPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSchedSetscheduler(pid, policy, param.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSchedSetscheduler(pid, policy.toInt(), param.rawAddress).toCInt()
 
 public actual fun sendfile(outFd: CInt, inFd: CInt, offset: MutPtr, count: SizeT): SsizeT =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSendfile(outFd, inFd, offset.rawAddress, count.toLong())
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSendfile(outFd.toInt(), inFd.toInt(), offset.rawAddress, count.toLong()).toIsize()
 
 public actual fun sigaltstack(ss: ConstPtr, oss: MutPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSigaltstack(ss.rawAddress, oss.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSigaltstack(ss.rawAddress, oss.rawAddress).toCInt()
 
 public actual fun getdtablesize(): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxGetdtablesize()
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxGetdtablesize().toCInt()
 
 public actual fun getgrouplist(user: ConstPtr, group: GidT, groups: MutPtr, ngroups: MutPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxGetgrouplist(user.rawAddress, group.toInt(), groups.rawAddress, ngroups.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxGetgrouplist(user.rawAddress, group.toInt(), groups.rawAddress, ngroups.rawAddress).toCInt()
 
 public actual fun posixSpawn(pid: MutPtr, path: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawn(pid.rawAddress, path.rawAddress, fileActions.rawAddress, attrp.rawAddress, argv.rawAddress, envp.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawn(pid.rawAddress, path.rawAddress, fileActions.rawAddress, attrp.rawAddress, argv.rawAddress, envp.rawAddress).toCInt()
 
 public actual fun posixSpawnp(pid: MutPtr, file: ConstPtr, fileActions: ConstPtr, attrp: ConstPtr, argv: ConstPtr, envp: ConstPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnp(pid.rawAddress, file.rawAddress, fileActions.rawAddress, attrp.rawAddress, argv.rawAddress, envp.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnp(pid.rawAddress, file.rawAddress, fileActions.rawAddress, attrp.rawAddress, argv.rawAddress, envp.rawAddress).toCInt()
 
 public actual fun posixSpawnattrInit(attr: MutPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrInit(attr.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrInit(attr.rawAddress).toCInt()
 
 public actual fun posixSpawnattrDestroy(attr: MutPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrDestroy(attr.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrDestroy(attr.rawAddress).toCInt()
 
 public actual fun posixSpawnattrGetsigdefault(attr: ConstPtr, default: MutPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrGetsigdefault(attr.rawAddress, default.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrGetsigdefault(attr.rawAddress, default.rawAddress).toCInt()
 
 public actual fun posixSpawnattrSetsigdefault(attr: MutPtr, default: ConstPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrSetsigdefault(attr.rawAddress, default.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrSetsigdefault(attr.rawAddress, default.rawAddress).toCInt()
 
 public actual fun posixSpawnattrGetsigmask(attr: ConstPtr, default: MutPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrGetsigmask(attr.rawAddress, default.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrGetsigmask(attr.rawAddress, default.rawAddress).toCInt()
 
 public actual fun posixSpawnattrSetsigmask(attr: MutPtr, default: ConstPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrSetsigmask(attr.rawAddress, default.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrSetsigmask(attr.rawAddress, default.rawAddress).toCInt()
 
 public actual fun posixSpawnattrGetflags(attr: ConstPtr, flags: MutPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrGetflags(attr.rawAddress, flags.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrGetflags(attr.rawAddress, flags.rawAddress).toCInt()
 
 public actual fun posixSpawnattrSetflags(attr: MutPtr, flags: CShort): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrSetflags(attr.rawAddress, flags)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrSetflags(attr.rawAddress, flags.toShort()).toCInt()
 
 public actual fun posixSpawnattrGetpgroup(attr: ConstPtr, flags: MutPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrGetpgroup(attr.rawAddress, flags.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrGetpgroup(attr.rawAddress, flags.rawAddress).toCInt()
 
 public actual fun posixSpawnattrSetpgroup(attr: MutPtr, flags: PidT): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrSetpgroup(attr.rawAddress, flags)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrSetpgroup(attr.rawAddress, flags).toCInt()
 
 public actual fun posixSpawnattrGetschedpolicy(attr: ConstPtr, flags: MutPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrGetschedpolicy(attr.rawAddress, flags.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrGetschedpolicy(attr.rawAddress, flags.rawAddress).toCInt()
 
 public actual fun posixSpawnattrSetschedpolicy(attr: MutPtr, flags: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrSetschedpolicy(attr.rawAddress, flags)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrSetschedpolicy(attr.rawAddress, flags.toInt()).toCInt()
 
 public actual fun posixSpawnattrGetschedparam(attr: ConstPtr, param: MutPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrGetschedparam(attr.rawAddress, param.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrGetschedparam(attr.rawAddress, param.rawAddress).toCInt()
 
 public actual fun posixSpawnattrSetschedparam(attr: MutPtr, param: ConstPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrSetschedparam(attr.rawAddress, param.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnattrSetschedparam(attr.rawAddress, param.rawAddress).toCInt()
 
 public actual fun posixSpawnFileActionsInit(actions: MutPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnFileActionsInit(actions.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnFileActionsInit(actions.rawAddress).toCInt()
 
 public actual fun posixSpawnFileActionsDestroy(actions: MutPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnFileActionsDestroy(actions.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnFileActionsDestroy(actions.rawAddress).toCInt()
 
 public actual fun posixSpawnFileActionsAddopen(actions: MutPtr, fd: CInt, path: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnFileActionsAddopen(actions.rawAddress, fd, path.rawAddress, oflag, mode.toInt())
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnFileActionsAddopen(actions.rawAddress, fd.toInt(), path.rawAddress, oflag.toInt(), mode.toInt()).toCInt()
 
 public actual fun posixSpawnFileActionsAddclose(actions: MutPtr, fd: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnFileActionsAddclose(actions.rawAddress, fd)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnFileActionsAddclose(actions.rawAddress, fd.toInt()).toCInt()
 
 public actual fun posixSpawnFileActionsAdddup2(actions: MutPtr, fd: CInt, newfd: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnFileActionsAdddup2(actions.rawAddress, fd, newfd)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixSpawnFileActionsAdddup2(actions.rawAddress, fd.toInt(), newfd.toInt()).toCInt()
 
 public actual fun freadUnlocked(buf: MutPtr, size: SizeT, nobj: SizeT, stream: MutPtr): SizeT =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxFreadUnlocked(buf.rawAddress, size.toLong(), nobj.toLong(), stream.rawAddress).toULong()
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxFreadUnlocked(buf.rawAddress, size.toLong(), nobj.toLong(), stream.rawAddress).toUsize()
 
 public actual fun inotifyRmWatch(fd: CInt, wd: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxInotifyRmWatch(fd, wd)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxInotifyRmWatch(fd.toInt(), wd.toInt()).toCInt()
 
 public actual fun inotifyInit(): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxInotifyInit()
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxInotifyInit().toCInt()
 
 public actual fun inotifyInit1(flags: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxInotifyInit1(flags)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxInotifyInit1(flags.toInt()).toCInt()
 
 public actual fun inotifyAddWatch(fd: CInt, path: ConstPtr, mask: UInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxInotifyAddWatch(fd, path.rawAddress, mask.toInt())
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxInotifyAddWatch(fd.toInt(), path.rawAddress, mask.toInt()).toCInt()
 
 public actual fun fanotifyInit(flags: CUint, eventFFlags: CUint): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxFanotifyInit(flags.toInt(), eventFFlags.toInt())
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxFanotifyInit(flags.toInt(), eventFFlags.toInt()).toCInt()
 
 public actual fun gethostid(): CLong =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxGethostid()
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxGethostid().toCLong()
 
 public actual fun klogctl(syslogType: CInt, bufp: MutPtr, len: CInt): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxKlogctl(syslogType, bufp.rawAddress, len)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxKlogctl(syslogType.toInt(), bufp.rawAddress, len.toInt()).toCInt()
 
 public actual fun fallocate64(fd: CInt, mode: CInt, offset: Off64T, len: Off64T): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxFallocate64(fd, mode, offset, len)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxFallocate64(fd.toInt(), mode.toInt(), offset, len).toCInt()
 
 public actual fun fgetpos64(stream: MutPtr, ptr: MutPtr): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxFgetpos64(stream.rawAddress, ptr.rawAddress)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxFgetpos64(stream.rawAddress, ptr.rawAddress).toCInt()
 
 public actual fun fopen64(filename: ConstPtr, mode: ConstPtr): MutPtr =
     MutPtr(UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxFopen64(filename.rawAddress, mode.rawAddress))
 
 public actual fun posixFallocate64(fd: CInt, offset: Off64T, len: Off64T): CInt =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixFallocate64(fd, offset, len)
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxPosixFallocate64(fd.toInt(), offset, len).toCInt()
 
 public actual fun sendfile64(outFd: CInt, inFd: CInt, offset: MutPtr, count: SizeT): SsizeT =
-    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSendfile64(outFd, inFd, offset.rawAddress, count.toLong())
+    UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxSendfile64(outFd.toInt(), inFd.toInt(), offset.rawAddress, count.toLong()).toIsize()
 
 public actual fun tmpfile64(): MutPtr =
     MutPtr(UnixLinuxlikeLinuxJniBridge.libcUnixLinuxlikeLinuxTmpfile64())

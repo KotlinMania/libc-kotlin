@@ -4,6 +4,7 @@ package io.github.kotlinmania.libc.new.qurt.sys.sched
 
 import io.github.kotlinmania.libc.*
 import io.github.kotlinmania.libc.CInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 
 private object NewQurtSysSchedJniBridge {
     init {
@@ -21,10 +22,10 @@ private object NewQurtSysSchedJniBridge {
 }
 
 public actual fun schedYield(): CInt =
-    NewQurtSysSchedJniBridge.libcNewQurtSysSchedSchedYield()
+    NewQurtSysSchedJniBridge.libcNewQurtSysSchedSchedYield().toCInt()
 
 public actual fun schedGetPriorityMax(policy: CInt): CInt =
-    NewQurtSysSchedJniBridge.libcNewQurtSysSchedSchedGetPriorityMax(policy)
+    NewQurtSysSchedJniBridge.libcNewQurtSysSchedSchedGetPriorityMax(policy.toInt()).toCInt()
 
 public actual fun schedGetPriorityMin(policy: CInt): CInt =
-    NewQurtSysSchedJniBridge.libcNewQurtSysSchedSchedGetPriorityMin(policy)
+    NewQurtSysSchedJniBridge.libcNewQurtSysSchedSchedGetPriorityMin(policy.toInt()).toCInt()

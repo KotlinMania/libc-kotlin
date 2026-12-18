@@ -124,7 +124,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishStrerrorR(JNIEnv* km_env, jclass km_clazz, jint errnum, jlong buf, jlong buflen) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -322,7 +322,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishLabs(JNIEnv* km_env, jclass km_clazz, jlong i) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int64_t);
+    typedef long (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -342,7 +342,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "labs");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int64_t)i);
     } else {
@@ -418,7 +418,7 @@ JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishGetentropy(JNIEnv* km_env, jclass km_clazz, jlong buf, jlong buflen) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -451,7 +451,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishGetrandom(JNIEnv* km_env, jclass km_clazz, jlong bbuf, jlong buflen, jint flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(void*, uint64_t, uint32_t);
+    typedef ptrdiff_t (*km_fn_t)(void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -471,7 +471,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "getrandom");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((void*)(uintptr_t)bbuf, (uint64_t)buflen, (uint32_t)flags);
     } else {
@@ -783,7 +783,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishMprotect(JNIEnv* km_env, jclass km_clazz, jlong addr, jlong len, jint prot) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1462,7 +1462,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishMknodat(JNIEnv* km_env, jclass km_clazz, jint dirfd, jlong pathname, jint mode, jlong dev) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, const char*, uint32_t, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, const char*, uint32_t, unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1855,7 +1855,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishPthreadGetnameNp(JNIEnv* km_env, jclass km_clazz, jint tid, jlong name, jlong len) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(uint32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2017,7 +2017,7 @@ JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishPosixFallocate(JNIEnv* km_env, jclass km_clazz, jint fd, jlong offset, jlong len) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, int64_t, int64_t);
+    typedef int32_t (*km_fn_t)(int32_t, long, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2050,7 +2050,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishPosixMadvise(JNIEnv* km_env, jclass km_clazz, jlong addr, jlong len, jint advice) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3073,7 +3073,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishShmget(JNIEnv* km_env, jclass km_clazz, jint key, jlong size, jint shmflg) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(int32_t, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3172,7 +3172,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishSeekdir(JNIEnv* km_env, jclass km_clazz, jlong dirp, jlong loc) {
     (void)km_env;
     (void)km_clazz;
-    typedef void (*km_fn_t)(void*, int64_t);
+    typedef void (*km_fn_t)(void*, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3202,7 +3202,7 @@ JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishTelldir(JNIEnv* km_env, jclass km_clazz, jlong dirp) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(void*);
+    typedef long (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3222,7 +3222,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "telldir");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((void*)(uintptr_t)dirp);
     } else {
@@ -3235,7 +3235,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishMadvise(JNIEnv* km_env, jclass km_clazz, jlong addr, jlong len, jint advice) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3268,7 +3268,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishMsync(JNIEnv* km_env, jclass km_clazz, jlong addr, jlong len, jint flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3301,7 +3301,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishMemalign(JNIEnv* km_env, jclass km_clazz, jlong align, jlong size) {
     (void)km_env;
     (void)km_clazz;
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3334,7 +3334,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishRecvfrom(JNIEnv* km_env, jclass km_clazz, jint arg0Socket, jlong buf, jlong len, jint flags, jlong addr, jlong addrlen) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, uint64_t, int32_t, void*, void*);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, size_t, int32_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3354,7 +3354,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "recvfrom");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)arg0Socket, (void*)(uintptr_t)buf, (uint64_t)len, (int32_t)flags, (void*)(uintptr_t)addr, (void*)(uintptr_t)addrlen);
     } else {
@@ -3563,7 +3563,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishWritev(JNIEnv* km_env, jclass km_clazz, jint fd, jlong iov, jint iovcnt) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3583,7 +3583,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "writev");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)fd, (void*)(uintptr_t)iov, (int32_t)iovcnt);
     } else {
@@ -3596,7 +3596,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishReadv(JNIEnv* km_env, jclass km_clazz, jint fd, jlong iov, jint iovcnt) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3616,7 +3616,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "readv");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)fd, (void*)(uintptr_t)iov, (int32_t)iovcnt);
     } else {
@@ -3629,7 +3629,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishSendmsg(JNIEnv* km_env, jclass km_clazz, jint fd, jlong msg, jint flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3647,7 +3647,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "__xnet_sendmsg");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)fd, (void*)(uintptr_t)msg, (int32_t)flags);
     } else {
@@ -3660,7 +3660,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishRecvmsg(JNIEnv* km_env, jclass km_clazz, jint fd, jlong msg, jint flags) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3678,7 +3678,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "__xnet_recvmsg");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)fd, (void*)(uintptr_t)msg, (int32_t)flags);
     } else {
@@ -3828,7 +3828,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishMqReceive(JNIEnv* km_env, jclass km_clazz, jlong mqd, jlong msgPtr, jlong msgLen, jlong msgPrio) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(void*, char*, uint64_t, void*);
+    typedef ptrdiff_t (*km_fn_t)(void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3848,7 +3848,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "mq_receive");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((void*)(uintptr_t)mqd, (char*)(uintptr_t)msgPtr, (uint64_t)msgLen, (void*)(uintptr_t)msgPrio);
     } else {
@@ -3861,7 +3861,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishMqTimedreceive(JNIEnv* km_env, jclass km_clazz, jlong mqd, jlong msgPtr, jlong msgLen, jlong msgPrio, jlong absTimeout) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(void*, char*, uint64_t, void*, void*);
+    typedef ptrdiff_t (*km_fn_t)(void*, char*, size_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3881,7 +3881,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "mq_timedreceive");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((void*)(uintptr_t)mqd, (char*)(uintptr_t)msgPtr, (uint64_t)msgLen, (void*)(uintptr_t)msgPrio, (void*)(uintptr_t)absTimeout);
     } else {
@@ -3894,7 +3894,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishMqSend(JNIEnv* km_env, jclass km_clazz, jlong mqd, jlong msgPtr, jlong msgLen, jint msgPrio) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t, uint32_t);
+    typedef int32_t (*km_fn_t)(void*, const char*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -3927,7 +3927,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishMqTimedsend(JNIEnv* km_env, jclass km_clazz, jlong mqd, jlong msgPtr, jlong msgLen, jint msgPrio, jlong absTimeout) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(void*, const char*, uint64_t, uint32_t, void*);
+    typedef int32_t (*km_fn_t)(void*, const char*, size_t, uint32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4059,7 +4059,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishPortAssociate(JNIEnv* km_env, jclass km_clazz, jint port, jint source, jlong object, jint events, jlong user) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, int32_t, uint64_t, int32_t, void*);
+    typedef int32_t (*km_fn_t)(int32_t, int32_t, size_t, int32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4092,7 +4092,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishPortDissociate(JNIEnv* km_env, jclass km_clazz, jint port, jint source, jlong object) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, int32_t, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, int32_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4257,7 +4257,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishGetgrgidR(JNIEnv* km_env, jclass km_clazz, jint gid, jlong grp, jlong buf, jlong buflen, jlong result) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4422,7 +4422,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishGetgrnamR(JNIEnv* km_env, jclass km_clazz, jlong name, jlong grp, jlong buf, jlong buflen, jlong result) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4889,7 +4889,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishGetpwnamR(JNIEnv* km_env, jclass km_clazz, jlong name, jlong pwd, jlong buf, jlong buflen, jlong result) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -4922,7 +4922,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishGetpwuidR(JNIEnv* km_env, jclass km_clazz, jint uid, jlong pwd, jlong buf, jlong buflen, jlong result) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6671,7 +6671,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishUcredSize(JNIEnv* km_env, jclass km_clazz) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(void);
+    typedef size_t (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -6691,7 +6691,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "ucred_size");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr();
     } else {
@@ -7100,7 +7100,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishGethostid(JNIEnv* km_env, jclass km_clazz) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(void);
+    typedef long (*km_fn_t)(void);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7120,7 +7120,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "gethostid");
     }
 #endif
-    int64_t km_res;
+    long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr();
     } else {
@@ -7199,7 +7199,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishSysinfo(JNIEnv* km_env, jclass km_clazz, jint command, jlong buf, jlong count) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(int32_t, char*, int64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7787,7 +7787,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishAioReturn(JNIEnv* km_env, jclass km_clazz, jlong aiocbp) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(void*);
+    typedef ptrdiff_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7807,7 +7807,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "aio_return");
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((void*)(uintptr_t)aiocbp);
     } else {
@@ -7952,7 +7952,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishExternMajor(JNIEnv* km_env, jclass km_clazz, jint version, jlong devnum) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint32_t (*km_fn_t)(int32_t, uint64_t);
+    typedef uint32_t (*km_fn_t)(int32_t, unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -7983,7 +7983,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishExternMinor(JNIEnv* km_env, jclass km_clazz, jint version, jlong devnum) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint32_t (*km_fn_t)(int32_t, uint64_t);
+    typedef uint32_t (*km_fn_t)(int32_t, unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8014,7 +8014,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishExternMakedev(JNIEnv* km_env, jclass km_clazz, jint version, jint majdev, jint mindev) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(int32_t, uint32_t, uint32_t);
+    typedef unsigned long (*km_fn_t)(int32_t, uint32_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8032,7 +8032,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "__makedev");
     }
 #endif
-    uint64_t km_res;
+    unsigned long km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)version, (uint32_t)majdev, (uint32_t)mindev);
     } else {
@@ -8078,7 +8078,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT void JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishArc4randomBuf(JNIEnv* km_env, jclass km_clazz, jlong buf, jlong nbytes) {
     (void)km_env;
     (void)km_clazz;
-    typedef void (*km_fn_t)(void*, uint64_t);
+    typedef void (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8174,7 +8174,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishStrftime(JNIEnv* km_env, jclass km_clazz, jlong s, jlong maxsize, jlong format, jlong timeptr) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(char*, uint64_t, const char*, void*);
+    typedef size_t (*km_fn_t)(char*, size_t, const char*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8194,7 +8194,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "strftime");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((char*)(uintptr_t)s, (uint64_t)maxsize, (const char*)(uintptr_t)format, (void*)(uintptr_t)timeptr);
     } else {
@@ -8207,7 +8207,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishStrftimeL(JNIEnv* km_env, jclass km_clazz, jlong s, jlong maxsize, jlong format, jlong timeptr, jlong loc) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(char*, uint64_t, const char*, void*, void*);
+    typedef size_t (*km_fn_t)(char*, size_t, const char*, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8227,7 +8227,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
         km_fn_ptr = (km_fn_t)dlsym(RTLD_DEFAULT, "strftime_l");
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((char*)(uintptr_t)s, (uint64_t)maxsize, (const char*)(uintptr_t)format, (void*)(uintptr_t)timeptr, (void*)(uintptr_t)loc);
     } else {
@@ -8240,7 +8240,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishSendfile(JNIEnv* km_env, jclass km_clazz, jint outFd, jint inFd, jlong off, jlong len) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, int32_t, void*, uint64_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, int32_t, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8287,7 +8287,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
 #endif
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)outFd, (int32_t)inFd, (void*)(uintptr_t)off, (uint64_t)len);
     } else {
@@ -8300,7 +8300,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishSendfilev(JNIEnv* km_env, jclass km_clazz, jint fildes, jlong vec, jint sfvcnt, jlong xferred) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, void*);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8347,7 +8347,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
 #endif
     }
 #endif
-    int64_t km_res;
+    ptrdiff_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((int32_t)fildes, (void*)(uintptr_t)vec, (int32_t)sfvcnt, (void*)(uintptr_t)xferred);
     } else {
@@ -8360,7 +8360,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishLgrpInit(JNIEnv* km_env, jclass km_clazz, jint view) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint64_t (*km_fn_t)(uint32_t);
+    typedef size_t (*km_fn_t)(uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8407,7 +8407,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
 #endif
     }
 #endif
-    uint64_t km_res;
+    size_t km_res;
     if (km_fn_ptr != NULL) {
         km_res = km_fn_ptr((uint32_t)view);
     } else {
@@ -8420,7 +8420,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishLgrpFini(JNIEnv* km_env, jclass km_clazz, jlong cookie) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint64_t);
+    typedef int32_t (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8600,7 +8600,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishLgrpCpus(JNIEnv* km_env, jclass km_clazz, jlong cookie, jint lgrp, jlong cpuids, jint count, jint content) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint64_t, int32_t, void*, uint32_t, uint32_t);
+    typedef int32_t (*km_fn_t)(size_t, int32_t, void*, uint32_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8660,7 +8660,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishLgrpMemSize(JNIEnv* km_env, jclass km_clazz, jlong cookie, jint lgrp, jint tpe, jint content) {
     (void)km_env;
     (void)km_clazz;
-    typedef int64_t (*km_fn_t)(uint64_t, int32_t, uint32_t, uint32_t);
+    typedef int64_t (*km_fn_t)(size_t, int32_t, uint32_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8720,7 +8720,7 @@ JNIEXPORT jlong JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolari
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishLgrpNlgrps(JNIEnv* km_env, jclass km_clazz, jlong cookie) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint64_t);
+    typedef int32_t (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8780,7 +8780,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishLgrpView(JNIEnv* km_env, jclass km_clazz, jlong cookie) {
     (void)km_env;
     (void)km_clazz;
-    typedef uint32_t (*km_fn_t)(uint64_t);
+    typedef uint32_t (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -8960,7 +8960,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishLgrpResources(JNIEnv* km_env, jclass km_clazz, jlong cookie, jint lgrp, jlong lgrps, jint count, jint tpe) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint64_t, int32_t, void*, uint32_t, int32_t);
+    typedef int32_t (*km_fn_t)(size_t, int32_t, void*, uint32_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -9020,7 +9020,7 @@ JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolaris
 JNIEXPORT jint JNICALL Java_io_github_kotlinmania_libc_unix_solarish_UnixSolarishJniBridge_libcUnixSolarishLgrpRoot(JNIEnv* km_env, jclass km_clazz, jlong cookie) {
     (void)km_env;
     (void)km_clazz;
-    typedef int32_t (*km_fn_t)(uint64_t);
+    typedef int32_t (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

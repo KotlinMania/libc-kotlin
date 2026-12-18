@@ -16,7 +16,7 @@
 #endif
 
 int32_t libcUnixLinuxlikeLinuxGnuFgetspentR(void* fp, void* spbuf, char* buf, uint64_t buflen, void* spbufp) {
-    typedef int32_t (*km_fn_t)(void*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -44,7 +44,7 @@ int32_t libcUnixLinuxlikeLinuxGnuFgetspentR(void* fp, void* spbuf, char* buf, ui
 }
 
 int32_t libcUnixLinuxlikeLinuxGnuSgetspentR(const char* s, void* spbuf, char* buf, uint64_t buflen, void* spbufp) {
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -72,7 +72,7 @@ int32_t libcUnixLinuxlikeLinuxGnuSgetspentR(const char* s, void* spbuf, char* bu
 }
 
 int32_t libcUnixLinuxlikeLinuxGnuGetspentR(void* spbuf, char* buf, uint64_t buflen, void* spbufp) {
-    typedef int32_t (*km_fn_t)(void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -100,7 +100,7 @@ int32_t libcUnixLinuxlikeLinuxGnuGetspentR(void* spbuf, char* buf, uint64_t bufl
 }
 
 void libcUnixLinuxlikeLinuxGnuQsortR(void* base, uint64_t num, uint64_t size, void* compar, void* arg) {
-    typedef void (*km_fn_t)(void*, uint64_t, uint64_t, void*, void*);
+    typedef void (*km_fn_t)(void*, size_t, size_t, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -675,7 +675,7 @@ int32_t libcUnixLinuxlikeLinuxGnuGettimeofday(void* tp, void* tz) {
 }
 
 int32_t libcUnixLinuxlikeLinuxGnuGetentropy(void* buf, uint64_t buflen) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t);
+    typedef int32_t (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -703,7 +703,7 @@ int32_t libcUnixLinuxlikeLinuxGnuGetentropy(void* buf, uint64_t buflen) {
 }
 
 int64_t libcUnixLinuxlikeLinuxGnuGetrandom(void* buf, uint64_t buflen, uint32_t flags) {
-    typedef int64_t (*km_fn_t)(void*, uint64_t, uint32_t);
+    typedef ptrdiff_t (*km_fn_t)(void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -731,7 +731,7 @@ int64_t libcUnixLinuxlikeLinuxGnuGetrandom(void* buf, uint64_t buflen, uint32_t 
 }
 
 uint64_t libcUnixLinuxlikeLinuxGnuGetauxval(uint64_t type) {
-    typedef uint64_t (*km_fn_t)(uint64_t);
+    typedef unsigned long (*km_fn_t)(unsigned long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -899,7 +899,7 @@ int32_t libcUnixLinuxlikeLinuxGnuFanotifyMark(int32_t fd, uint32_t flags, uint64
 }
 
 int64_t libcUnixLinuxlikeLinuxGnuPreadv2(int32_t fd, void* iov, int32_t iovcnt, int64_t offset, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -927,7 +927,7 @@ int64_t libcUnixLinuxlikeLinuxGnuPreadv2(int32_t fd, void* iov, int32_t iovcnt, 
 }
 
 int64_t libcUnixLinuxlikeLinuxGnuPwritev2(int32_t fd, void* iov, int32_t iovcnt, int64_t offset, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -955,7 +955,7 @@ int64_t libcUnixLinuxlikeLinuxGnuPwritev2(int32_t fd, void* iov, int32_t iovcnt,
 }
 
 int64_t libcUnixLinuxlikeLinuxGnuPreadv64v2(int32_t fd, void* iov, int32_t iovcnt, int64_t offset, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -983,7 +983,7 @@ int64_t libcUnixLinuxlikeLinuxGnuPreadv64v2(int32_t fd, void* iov, int32_t iovcn
 }
 
 int64_t libcUnixLinuxlikeLinuxGnuPwritev64v2(int32_t fd, void* iov, int32_t iovcnt, int64_t offset, int32_t flags) {
-    typedef int64_t (*km_fn_t)(int32_t, void*, int32_t, int64_t, int32_t);
+    typedef ptrdiff_t (*km_fn_t)(int32_t, void*, int32_t, int64_t, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1039,7 +1039,7 @@ int32_t libcUnixLinuxlikeLinuxGnuRenameat2(int32_t olddirfd, const char* oldpath
 }
 
 void libcUnixLinuxlikeLinuxGnuExplicitBzero(void* s, uint64_t len) {
-    typedef void (*km_fn_t)(void*, uint64_t);
+    typedef void (*km_fn_t)(void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1067,7 +1067,7 @@ void libcUnixLinuxlikeLinuxGnuExplicitBzero(void* s, uint64_t len) {
 }
 
 void* libcUnixLinuxlikeLinuxGnuReallocarray(void* ptr, uint64_t nmemb, uint64_t size) {
-    typedef void* (*km_fn_t)(void*, uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(void*, size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1273,7 +1273,7 @@ void libcUnixLinuxlikeLinuxGnuGlobfree64(void* pglob) {
 }
 
 int64_t libcUnixLinuxlikeLinuxGnuPtrace(uint32_t request, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef int64_t (*km_fn_t)(uint32_t, ...);
+    typedef long (*km_fn_t)(uint32_t, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1307,7 +1307,7 @@ int64_t libcUnixLinuxlikeLinuxGnuPtrace(uint32_t request, int32_t km_vac, int64_
 }
 
 int32_t libcUnixLinuxlikeLinuxGnuPthreadAttrGetaffinityNp(void* attr, uint64_t cpusetsize, void* cpuset) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1335,7 +1335,7 @@ int32_t libcUnixLinuxlikeLinuxGnuPthreadAttrGetaffinityNp(void* attr, uint64_t c
 }
 
 int32_t libcUnixLinuxlikeLinuxGnuPthreadAttrSetaffinityNp(void* attr, uint64_t cpusetsize, void* cpuset) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1475,7 +1475,7 @@ int32_t libcUnixLinuxlikeLinuxGnuPthreadRwlockattrSetkindNp(void* attr, int32_t 
 }
 
 int32_t libcUnixLinuxlikeLinuxGnuPthreadSigqueue(uint64_t thread, int32_t sig, void* value) {
-    typedef int32_t (*km_fn_t)(uint64_t, int32_t, km_v_Sigval_t);
+    typedef int32_t (*km_fn_t)(unsigned long, int32_t, km_v_Sigval_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1503,7 +1503,7 @@ int32_t libcUnixLinuxlikeLinuxGnuPthreadSigqueue(uint64_t thread, int32_t sig, v
 }
 
 int32_t libcUnixLinuxlikeLinuxGnuPthreadTryjoinNp(uint64_t thread, void* retval) {
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1531,7 +1531,7 @@ int32_t libcUnixLinuxlikeLinuxGnuPthreadTryjoinNp(uint64_t thread, void* retval)
 }
 
 int32_t libcUnixLinuxlikeLinuxGnuPthreadTimedjoinNp(uint64_t thread, void* retval, void* abstime) {
-    typedef int32_t (*km_fn_t)(uint64_t, void*, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, void*, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1671,7 +1671,7 @@ int32_t libcUnixLinuxlikeLinuxGnuMallocInfo(int32_t options, void* stream) {
 }
 
 uint64_t libcUnixLinuxlikeLinuxGnuMallocUsableSize(void* ptr) {
-    typedef uint64_t (*km_fn_t)(void*);
+    typedef size_t (*km_fn_t)(void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1699,7 +1699,7 @@ uint64_t libcUnixLinuxlikeLinuxGnuMallocUsableSize(void* ptr) {
 }
 
 int32_t libcUnixLinuxlikeLinuxGnuGetpwentR(void* pwd, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1727,7 +1727,7 @@ int32_t libcUnixLinuxlikeLinuxGnuGetpwentR(void* pwd, char* buf, uint64_t buflen
 }
 
 int32_t libcUnixLinuxlikeLinuxGnuGetgrentR(void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1755,7 +1755,7 @@ int32_t libcUnixLinuxlikeLinuxGnuGetgrentR(void* grp, char* buf, uint64_t buflen
 }
 
 int32_t libcUnixLinuxlikeLinuxGnuFgetpwentR(void* stream, void* pwd, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(void*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1783,7 +1783,7 @@ int32_t libcUnixLinuxlikeLinuxGnuFgetpwentR(void* stream, void* pwd, char* buf, 
 }
 
 int32_t libcUnixLinuxlikeLinuxGnuFgetgrentR(void* stream, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(void*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(void*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1867,7 +1867,7 @@ int32_t libcUnixLinuxlikeLinuxGnuPutgrent(void* grp, void* stream) {
 }
 
 int32_t libcUnixLinuxlikeLinuxGnuSethostid(int64_t hostid) {
-    typedef int32_t (*km_fn_t)(int64_t);
+    typedef int32_t (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -1923,7 +1923,7 @@ int32_t libcUnixLinuxlikeLinuxGnuMemfdCreate(const char* name, uint32_t flags) {
 }
 
 int32_t libcUnixLinuxlikeLinuxGnuMlock2(void* addr, uint64_t len, uint32_t flags) {
-    typedef int32_t (*km_fn_t)(void*, uint64_t, uint32_t);
+    typedef int32_t (*km_fn_t)(void*, size_t, uint32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2145,7 +2145,7 @@ char* libcUnixLinuxlikeLinuxGnuGnuBasename(const char* path) {
 }
 
 void* libcUnixLinuxlikeLinuxGnuDlmopen(int64_t lmid, const char* filename, int32_t flag) {
-    typedef void* (*km_fn_t)(int64_t, const char*, int32_t);
+    typedef void* (*km_fn_t)(long, const char*, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2257,7 +2257,7 @@ void* libcUnixLinuxlikeLinuxGnuDlvsym(void* handle, const char* symbol, const ch
 }
 
 int32_t libcUnixLinuxlikeLinuxGnuMallocTrim(uint64_t pad) {
-    typedef int32_t (*km_fn_t)(uint64_t);
+    typedef int32_t (*km_fn_t)(size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -2593,7 +2593,7 @@ int32_t libcUnixLinuxlikeLinuxGnuEpollPwait2(int32_t epfd, void* events, int32_t
 }
 
 void* libcUnixLinuxlikeLinuxGnuMempcpy(void* dest, void* src, uint64_t n) {
-    typedef void* (*km_fn_t)(void*, void*, uint64_t);
+    typedef void* (*km_fn_t)(void*, void*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

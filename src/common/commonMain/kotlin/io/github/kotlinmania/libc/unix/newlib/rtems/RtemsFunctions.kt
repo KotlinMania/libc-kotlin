@@ -6,23 +6,24 @@ import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.newlib.ClockidT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
-public fun wifstopped(status: CInt): Boolean = (status and 0xff) == 0x7f
+public fun wifstopped(status: CInt): Boolean = (status and 0xff.toCInt()) == 0x7f.toCInt()
 
 public fun wstopsig(status: CInt): CInt {
     // (status >> 8) & 0xff
     return wexitstatus(status)
 }
 
-public fun wifsignaled(status: CInt): Boolean = ((status and 0x7f) > 0) && ((status and 0x7f) < 0x7f)
+public fun wifsignaled(status: CInt): Boolean = ((status and 0x7f.toCInt()) > 0.toCInt()) && ((status and 0x7f.toCInt()) < 0x7f.toCInt())
 
-public fun wtermsig(status: CInt): CInt = status and 0x7f
+public fun wtermsig(status: CInt): CInt = status and 0x7f.toCInt()
 
-public fun wifexited(status: CInt): Boolean = (status and 0xff) == 0
+public fun wifexited(status: CInt): Boolean = (status and 0xff.toCInt()) == 0.toCInt()
 
-public fun wexitstatus(status: CInt): CInt = (status shr 8) and 0xff
+public fun wexitstatus(status: CInt): CInt = (status shr 8) and 0xff.toCInt()
 
 public fun wifcontinued(status: CInt): Boolean = true
 

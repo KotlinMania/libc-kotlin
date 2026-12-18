@@ -8,6 +8,7 @@ import io.github.kotlinmania.libc.CLong
 import io.github.kotlinmania.libc.unix.LocaleT
 import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 
@@ -107,16 +108,16 @@ private object UnixBsdFreebsdlikeFreebsdFreebsd11JniBridge {
 }
 
 public actual fun setgrent(): CInt =
-    UnixBsdFreebsdlikeFreebsdFreebsd11JniBridge.libcUnixBsdFreebsdlikeFreebsdFreebsd11Setgrent()
+    UnixBsdFreebsdlikeFreebsdFreebsd11JniBridge.libcUnixBsdFreebsdlikeFreebsdFreebsd11Setgrent().toCInt()
 
 public actual fun mprotect(addr: ConstPtr, len: SizeT, prot: CInt): CInt =
-    UnixBsdFreebsdlikeFreebsdFreebsd11JniBridge.libcUnixBsdFreebsdlikeFreebsdFreebsd11Mprotect(addr.rawAddress, len.toLong(), prot)
+    UnixBsdFreebsdlikeFreebsdFreebsd11JniBridge.libcUnixBsdFreebsdlikeFreebsdFreebsd11Mprotect(addr.rawAddress, len.toLong(), prot.toInt()).toCInt()
 
 public actual fun freelocale(loc: LocaleT): CInt =
-    UnixBsdFreebsdlikeFreebsdFreebsd11JniBridge.libcUnixBsdFreebsdlikeFreebsdFreebsd11Freelocale(loc.rawAddress)
+    UnixBsdFreebsdlikeFreebsdFreebsd11JniBridge.libcUnixBsdFreebsdlikeFreebsdFreebsd11Freelocale(loc.rawAddress).toCInt()
 
 public actual fun msgrcv(msqid: CInt, msgp: MutPtr, msgsz: SizeT, msgtyp: CLong, msgflg: CInt): CInt =
-    UnixBsdFreebsdlikeFreebsdFreebsd11JniBridge.libcUnixBsdFreebsdlikeFreebsdFreebsd11Msgrcv(msqid, msgp.rawAddress, msgsz.toLong(), msgtyp, msgflg)
+    UnixBsdFreebsdlikeFreebsdFreebsd11JniBridge.libcUnixBsdFreebsdlikeFreebsdFreebsd11Msgrcv(msqid.toInt(), msgp.rawAddress, msgsz.toLong(), msgtyp.toLong(), msgflg.toInt()).toCInt()
 
 public actual fun dirname(path: ConstPtr): MutPtr =
     MutPtr(UnixBsdFreebsdlikeFreebsdFreebsd11JniBridge.libcUnixBsdFreebsdlikeFreebsdFreebsd11Dirname(path.rawAddress))

@@ -13,8 +13,13 @@ import io.github.kotlinmania.libc.unix.SizeT
 import io.github.kotlinmania.libc.unix.SsizeT
 import io.github.kotlinmania.libc.unix.linuxlike.ClockidT
 import io.github.kotlinmania.libc.unix.linuxlike.IdT
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
 private object UnixLinuxlikeLinuxMuslJniBridge {
     init {
@@ -131,37 +136,37 @@ private object UnixLinuxlikeLinuxMuslJniBridge {
 }
 
 public actual fun getrlimit(resource: CInt, rlim: MutPtr): CInt =
-    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslGetrlimit(resource, rlim.rawAddress)
+    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslGetrlimit(resource.toInt(), rlim.rawAddress).toCInt()
 
 public actual fun setrlimit(resource: CInt, rlim: ConstPtr): CInt =
-    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslSetrlimit(resource, rlim.rawAddress)
+    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslSetrlimit(resource.toInt(), rlim.rawAddress).toCInt()
 
 public actual fun prlimit(pid: PidT, resource: CInt, newLimit: ConstPtr, oldLimit: MutPtr): CInt =
-    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslPrlimit(pid, resource, newLimit.rawAddress, oldLimit.rawAddress)
+    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslPrlimit(pid, resource.toInt(), newLimit.rawAddress, oldLimit.rawAddress).toCInt()
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslGettimeofday(tp.rawAddress, tz.rawAddress)
+    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslGettimeofday(tp.rawAddress, tz.rawAddress).toCInt()
 
 public actual fun ptrace(request: CInt, vararg variadicArgs: Long): CLong =
-    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslPtrace(request, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslPtrace(request.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCLong()
 
 public actual fun getpriority(which: CInt, who: IdT): CInt =
-    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslGetpriority(which, who.toInt())
+    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslGetpriority(which.toInt(), who.toInt()).toCInt()
 
 public actual fun setpriority(which: CInt, who: IdT, prio: CInt): CInt =
-    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslSetpriority(which, who.toInt(), prio)
+    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslSetpriority(which.toInt(), who.toInt(), prio.toInt()).toCInt()
 
 public actual fun fanotifyMark(fd: CInt, flags: CUint, mask: CUlonglong, dirfd: CInt, path: ConstPtr): CInt =
-    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslFanotifyMark(fd, flags.toInt(), mask.toLong(), dirfd, path.rawAddress)
+    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslFanotifyMark(fd.toInt(), flags.toInt(), mask.toLong(), dirfd.toInt(), path.rawAddress).toCInt()
 
 public actual fun preadv2(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT, flags: CInt): SsizeT =
-    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslPreadv2(fd, iov.rawAddress, iovcnt, offset, flags)
+    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslPreadv2(fd.toInt(), iov.rawAddress, iovcnt.toInt(), offset, flags.toInt()).toIsize()
 
 public actual fun pwritev2(fd: CInt, iov: ConstPtr, iovcnt: CInt, offset: OffT, flags: CInt): SsizeT =
-    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslPwritev2(fd, iov.rawAddress, iovcnt, offset, flags)
+    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslPwritev2(fd.toInt(), iov.rawAddress, iovcnt.toInt(), offset, flags.toInt()).toIsize()
 
 public actual fun getauxval(type: CUlong): CUlong =
-    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslGetauxval(type.toLong()).toULong()
+    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslGetauxval(type.toLong()).toCUlong()
 
 public actual fun explicitBzero(s: MutPtr, len: SizeT) {
     UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslExplicitBzero(s.rawAddress, len.toLong())
@@ -171,28 +176,28 @@ public actual fun reallocarray(ptr: MutPtr, nmemb: SizeT, size: SizeT): MutPtr =
     MutPtr(UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslReallocarray(ptr.rawAddress, nmemb.toLong(), size.toLong()))
 
 public actual fun adjtimex(buf: MutPtr): CInt =
-    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslAdjtimex(buf.rawAddress)
+    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslAdjtimex(buf.rawAddress).toCInt()
 
 public actual fun clockAdjtime(clkId: ClockidT, buf: MutPtr): CInt =
-    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslClockAdjtime(clkId, buf.rawAddress)
+    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslClockAdjtime(clkId.toInt(), buf.rawAddress).toCInt()
 
 public actual fun ctermid(s: MutPtr): MutPtr =
     MutPtr(UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslCtermid(s.rawAddress))
 
 public actual fun memfdCreate(name: ConstPtr, flags: CUint): CInt =
-    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslMemfdCreate(name.rawAddress, flags.toInt())
+    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslMemfdCreate(name.rawAddress, flags.toInt()).toCInt()
 
 public actual fun mlock2(addr: ConstPtr, len: SizeT, flags: CUint): CInt =
-    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslMlock2(addr.rawAddress, len.toLong(), flags.toInt())
+    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslMlock2(addr.rawAddress, len.toLong(), flags.toInt()).toCInt()
 
 public actual fun mallocUsableSize(ptr: MutPtr): SizeT =
-    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslMallocUsableSize(ptr.rawAddress).toULong()
+    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslMallocUsableSize(ptr.rawAddress).toUsize()
 
 public actual fun euidaccess(pathname: ConstPtr, mode: CInt): CInt =
-    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslEuidaccess(pathname.rawAddress, mode)
+    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslEuidaccess(pathname.rawAddress, mode.toInt()).toCInt()
 
 public actual fun eaccess(pathname: ConstPtr, mode: CInt): CInt =
-    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslEaccess(pathname.rawAddress, mode)
+    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslEaccess(pathname.rawAddress, mode.toInt()).toCInt()
 
 public actual fun asctimeR(tm: ConstPtr, buf: MutPtr): MutPtr =
     MutPtr(UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslAsctimeR(tm.rawAddress, buf.rawAddress))
@@ -204,13 +209,13 @@ public actual fun basename(path: MutPtr): MutPtr =
     MutPtr(UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslBasename(path.rawAddress))
 
 public actual fun getrandom(buf: MutPtr, buflen: SizeT, flags: CUint): SsizeT =
-    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslGetrandom(buf.rawAddress, buflen.toLong(), flags.toInt())
+    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslGetrandom(buf.rawAddress, buflen.toLong(), flags.toInt()).toIsize()
 
 public actual fun posixSpawnFileActionsAddchdirNp(actions: MutPtr, path: ConstPtr): CInt =
-    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslPosixSpawnFileActionsAddchdirNp(actions.rawAddress, path.rawAddress)
+    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslPosixSpawnFileActionsAddchdirNp(actions.rawAddress, path.rawAddress).toCInt()
 
 public actual fun posixSpawnFileActionsAddfchdirNp(actions: MutPtr, fd: CInt): CInt =
-    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslPosixSpawnFileActionsAddfchdirNp(actions.rawAddress, fd)
+    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslPosixSpawnFileActionsAddfchdirNp(actions.rawAddress, fd.toInt()).toCInt()
 
 public actual fun getutxent(): MutPtr =
     MutPtr(UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslGetutxent())
@@ -233,10 +238,10 @@ public actual fun endutxent() {
 }
 
 public actual fun utmpxname(file: ConstPtr): CInt =
-    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslUtmpxname(file.rawAddress)
+    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslUtmpxname(file.rawAddress).toCInt()
 
 public actual fun pthreadTryjoinNp(thread: PthreadT, retval: MutPtr): CInt =
-    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslPthreadTryjoinNp(thread.rawAddress, retval.rawAddress)
+    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslPthreadTryjoinNp(thread.rawAddress, retval.rawAddress).toCInt()
 
 public actual fun pthreadTimedjoinNp(thread: PthreadT, retval: MutPtr, abstime: ConstPtr): CInt =
-    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslPthreadTimedjoinNp(thread.rawAddress, retval.rawAddress, abstime.rawAddress)
+    UnixLinuxlikeLinuxMuslJniBridge.libcUnixLinuxlikeLinuxMuslPthreadTimedjoinNp(thread.rawAddress, retval.rawAddress, abstime.rawAddress).toCInt()

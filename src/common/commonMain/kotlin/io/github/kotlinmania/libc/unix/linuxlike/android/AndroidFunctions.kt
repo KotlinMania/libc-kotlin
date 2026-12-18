@@ -17,7 +17,10 @@ import io.github.kotlinmania.libc.unix.linuxlike.android.b64.SocklenT
 import io.github.kotlinmania.libc.unix.linuxlike.cmsgAlign
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.Cmsghdr
 import io.github.kotlinmania.libc.unix.linuxlike.linux.gnu.Msghdr
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
 import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.mem.NativeHandleTypeLayout
@@ -29,14 +32,18 @@ import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.ptr.constptr.offset
 import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
+import io.github.kotlinmania.rustlang.core.slice.get
+import io.github.kotlinmania.rustlang.core.slice.set
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
 // Most `* _SUPER_MAGIC` constants are defined at the `linuxLike` level; the
 // following are only available on newer Linux versions than the versions
 // currently used in CI in some configurations, so we define them here.
 public fun cmsgNxthdr(mhdr: ConstPtr, cmsg: ConstPtr): MutPtr {
-    val next = MutPtr((cmsg.rawAddress.toInt() + cmsgAlign((rustDerefPtr<Cmsghdr>(cmsg).cmsgLen).toInt())).toLong())
-    val max = (rustDerefPtr<Msghdr>(mhdr).msgControl).rawAddress.toInt() + (rustDerefPtr<Msghdr>(mhdr).msgControllen).toInt()
-    return if ((next.offset(1, NativeHandleTypeLayout<Cmsghdr>())).rawAddress.toInt() > max) {
+    val next = MutPtr((cmsg.rawAddress.toUsize() + cmsgAlign(rustDerefPtr<Cmsghdr>(cmsg).cmsgLen)).toLong())
+    val max = (rustDerefPtr<Msghdr>(mhdr).msgControl).rawAddress.toUsize() + rustDerefPtr<Msghdr>(mhdr).msgControllen
+    return if ((next.offset(1.toIsize(), NativeHandleTypeLayout<Cmsghdr>())).rawAddress.toUsize() > max) {
         MutPtr(0L)
     } else {
         next
@@ -51,62 +58,62 @@ public fun cpuAllocSize(count: CInt): SizeT {
             kmDealloc(ptr, maxOf(1L, (CpuSetT.typeLayout()).sizeBytes), maxOf(1L, (CpuSetT.typeLayout()).alignBytes))
             res
         }
-    val sizeInBits = 8 * sizeOfVal(dummy.bits[0])
-    return ((count.toULong() + sizeInBits.toULong() - 1uL) / 8uL)
+    val sizeInBits = 8u.toUsize() * sizeOfVal(dummy.bits[0])
+    return ((count.toUsize() + sizeInBits - 1u) / 8u)
 }
 
 public fun cpuZero(cpuset: CpuSetT) {
     for (idx in cpuset.bits.indices) {
-        cpuset.bits[idx] = 0uL
+        cpuset.bits[idx] = 0u.toCUlong()
     }
 }
 
-public fun cpuSet(cpu: Int, cpuset: CpuSetT) {
-    val sizeInBits = 8 * sizeOfVal(cpuset.bits[0])
+public fun cpuSet(cpu: Usize, cpuset: CpuSetT) {
+    val sizeInBits = 8u.toUsize() * sizeOfVal(cpuset.bits[0])
     // 32, 64 etc
     val (idx, offset) = Pair(cpu / sizeInBits, cpu % sizeInBits)
-    cpuset.bits[idx] = cpuset.bits[idx] or (1uL shl offset)
+    cpuset.bits[idx] = cpuset.bits[idx] or (1u.toCUlong() shl offset.toInt())
 }
 
-public fun cpuClr(cpu: Int, cpuset: CpuSetT) {
-    val sizeInBits = 8 * sizeOfVal(cpuset.bits[0])
+public fun cpuClr(cpu: Usize, cpuset: CpuSetT) {
+    val sizeInBits = 8u.toUsize() * sizeOfVal(cpuset.bits[0])
     // 32, 64 etc
     val (idx, offset) = Pair(cpu / sizeInBits, cpu % sizeInBits)
-    cpuset.bits[idx] = cpuset.bits[idx] and (1uL shl offset).inv()
+    cpuset.bits[idx] = cpuset.bits[idx] and (1u.toCUlong() shl offset.toInt()).inv()
 }
 
-public fun cpuIsset(cpu: Int, cpuset: CpuSetT): Boolean {
-    val sizeInBits = 8 * sizeOfVal(cpuset.bits[0])
+public fun cpuIsset(cpu: Usize, cpuset: CpuSetT): Boolean {
+    val sizeInBits = 8u.toUsize() * sizeOfVal(cpuset.bits[0])
     val (idx, offset) = Pair(cpu / sizeInBits, cpu % sizeInBits)
-    return 0uL != (cpuset.bits[idx] and (1uL shl offset))
+    return 0u.toCUlong() != (cpuset.bits[idx] and (1u.toCUlong() shl offset.toInt()))
 }
 
-public fun cpuCountS(size: Int, cpuset: CpuSetT): CInt {
+public fun cpuCountS(size: Usize, cpuset: CpuSetT): CInt {
     var s: UInt = 0u
     val sizeOfMask = sizeOfVal(cpuset.bits[0])
-    for (i in ((cpuset.bits).sliceArray(0 until (size / sizeOfMask)))) {
-        s += i.countOnes()
+    for (i in ((cpuset.bits).subList(0, (size / sizeOfMask).toIndex()))) {
+        s += (i.toULong()).countOnes()
     }
-    return s.toInt()
+    return s.toCInt()
 }
 
 public fun cpuCount(cpuset: CpuSetT): CInt = cpuCountS(sizeOf<CpuSetT>(typeLayoutT = CpuSetT.typeLayout()), cpuset)
 
-public fun cpuEqual(set1: CpuSetT, set2: CpuSetT): Boolean = set1.bits.contentEquals(set2.bits)
+public fun cpuEqual(set1: CpuSetT, set2: CpuSetT): Boolean = set1.bits == set2.bits
 
-public fun nlaAlign(len: CInt): CInt = ((len) + NLA_ALIGNTO - 1) and (NLA_ALIGNTO - 1).inv()
+public fun nlaAlign(len: CInt): CInt = ((len) + NLA_ALIGNTO - 1.toCInt()) and (NLA_ALIGNTO - 1.toCInt()).inv()
 
-public fun soEeOffender(ee: ConstPtr): MutPtr = (ee.offset(1, SockExtendedErr.typeLayout())).let { ptrSrc -> MutPtr(ptrSrc.rawAddress, ptrSrc.rawMeta) }
+public fun soEeOffender(ee: ConstPtr): MutPtr = (ee.offset(1.toIsize(), SockExtendedErr.typeLayout())).let { ptrSrc -> MutPtr(ptrSrc.rawAddress, ptrSrc.rawMeta) }
 
 public fun makedev(ma: CUint, mi: CUint): DevT {
-    val ma1 = ma.toULong()
-    val mi1 = mi.toULong()
-    return ((ma1 and 0xfffuL) shl 8) or (mi1 and 0xffuL) or ((mi1 and 0xfff00uL) shl 12)
+    val ma1 = ma.toUInt().toCUlong()
+    val mi1 = mi.toUInt().toCUlong()
+    return ((ma1 and 0xfffu.toCUlong()) shl 8) or (mi1 and 0xffu.toCUlong()) or ((mi1 and 0xfff00u.toCUlong()) shl 12)
 }
 
-public fun major(dev: DevT): CInt = ((dev shr 8) and 0xfffuL).toInt()
+public fun major(dev: DevT): CInt = ((dev shr 8) and 0xfffu.toCUlong()).toULong().toCInt()
 
-public fun minor(dev: DevT): CInt = ((dev and 0xffuL) or ((dev shr 12) and 0xfff00uL)).toInt()
+public fun minor(dev: DevT): CInt = ((dev and 0xffu.toCUlong()) or ((dev shr 12) and 0xfff00u.toCUlong())).toULong().toCInt()
 
 public expect fun setgrent()
 

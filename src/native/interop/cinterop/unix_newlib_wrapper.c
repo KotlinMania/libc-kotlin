@@ -80,7 +80,7 @@ int32_t libcUnixNewlibSetrlimit(int32_t resource, void* rlim) {
 }
 
 int32_t libcUnixNewlibStrerrorR(int32_t errnum, char* buf, uint64_t buflen) {
-    typedef int32_t (*km_fn_t)(int32_t, char*, uint64_t);
+    typedef int32_t (*km_fn_t)(int32_t, char*, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -168,7 +168,7 @@ int32_t libcUnixNewlibAbs(int32_t i) {
 }
 
 int64_t libcUnixNewlibLabs(int64_t i) {
-    typedef int64_t (*km_fn_t)(int64_t);
+    typedef long (*km_fn_t)(long);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -208,7 +208,7 @@ int32_t libcUnixNewlibBind(int32_t fd, void* addr, uint32_t len) {
 }
 
 int32_t libcUnixNewlibClockSettime(uint64_t clockId, void* tp) {
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -236,7 +236,7 @@ int32_t libcUnixNewlibClockSettime(uint64_t clockId, void* tp) {
 }
 
 int32_t libcUnixNewlibClockGettime(uint64_t clockId, void* tp) {
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -264,7 +264,7 @@ int32_t libcUnixNewlibClockGettime(uint64_t clockId, void* tp) {
 }
 
 int32_t libcUnixNewlibClockGetres(uint64_t clockId, void* res) {
-    typedef int32_t (*km_fn_t)(uint64_t, void*);
+    typedef int32_t (*km_fn_t)(unsigned long, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -326,7 +326,7 @@ int32_t libcUnixNewlibClosesocket(int32_t sockfd) {
 }
 
 int32_t libcUnixNewlibIoctl(int32_t fd, uint64_t request, int32_t km_vac, int64_t km_va0, int64_t km_va1, int64_t km_va2, int64_t km_va3) {
-    typedef int32_t (*km_fn_t)(int32_t, uint64_t, ...);
+    typedef int32_t (*km_fn_t)(int32_t, unsigned long, ...);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -392,7 +392,7 @@ int32_t libcUnixNewlibGetnameinfo(void* sa, uint32_t salen, char* host, uint32_t
 }
 
 void* libcUnixNewlibMemalign(uint64_t align, uint64_t size) {
-    typedef void* (*km_fn_t)(uint64_t, uint64_t);
+    typedef void* (*km_fn_t)(size_t, size_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -476,7 +476,7 @@ int32_t libcUnixNewlibGettimeofday(void* tp, void* tz) {
 }
 
 int32_t libcUnixNewlibGetgrgidR(uint32_t gid, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -588,7 +588,7 @@ int32_t libcUnixNewlibGetdtablesize(void) {
 }
 
 int32_t libcUnixNewlibGetgrnamR(const char* name, void* grp, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -706,7 +706,7 @@ void* libcUnixNewlibGetgrnam(const char* name) {
 }
 
 int32_t libcUnixNewlibPthreadKill(uint64_t thread, int32_t sig) {
-    typedef int32_t (*km_fn_t)(uint64_t, int32_t);
+    typedef int32_t (*km_fn_t)(unsigned long, int32_t);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -790,7 +790,7 @@ int32_t libcUnixNewlibDaemon(int32_t nochdir, int32_t noclose) {
 }
 
 int32_t libcUnixNewlibGetpwnamR(const char* name, void* pwd, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(const char*, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(const char*, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {
@@ -818,7 +818,7 @@ int32_t libcUnixNewlibGetpwnamR(const char* name, void* pwd, char* buf, uint64_t
 }
 
 int32_t libcUnixNewlibGetpwuidR(uint32_t uid, void* pwd, char* buf, uint64_t buflen, void* result) {
-    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, uint64_t, void*);
+    typedef int32_t (*km_fn_t)(uint32_t, void*, char*, size_t, void*);
     static km_fn_t km_fn_ptr = NULL;
 #ifdef _WIN32
     if (km_fn_ptr == NULL) {

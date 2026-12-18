@@ -2,9 +2,13 @@
 package io.github.kotlinmania.libc.new.apple.libpthread.sys.qos
 
 import io.github.kotlinmania.libc.*
+import io.github.kotlinmania.rustlang.core.Isize
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
 import io.github.kotlinmania.rustlang.core.mem.TransparentTypeLayout
 import io.github.kotlinmania.rustlang.core.mem.TypeLayout
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
 // Header: `sys / qos.h`
 //
@@ -35,6 +39,20 @@ public sealed class QosClassT(
     public fun toLong(): Long = value.toLong()
 
     public fun toULong(): ULong = value.toULong()
+
+    public fun toIsize(): Isize = value.toIsize()
+
+    public fun toUsize(): Usize = value.toUsize()
+
+    final override fun toString(): String =
+        when (this) {
+            QosClassUserInteractive -> "QOS_CLASS_USER_INTERACTIVE"
+            QosClassUserInitiated -> "QOS_CLASS_USER_INITIATED"
+            QosClassDefault -> "QOS_CLASS_DEFAULT"
+            QosClassUtility -> "QOS_CLASS_UTILITY"
+            QosClassBackground -> "QOS_CLASS_BACKGROUND"
+            QosClassUnspecified -> "QOS_CLASS_UNSPECIFIED"
+        }
 
     public open fun clone(): QosClassT = this
 

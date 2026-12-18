@@ -13,12 +13,23 @@ import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
 import io.github.kotlinmania.libc.vxworks.aarch64.WcharT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCDouble
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCFloat
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLonglong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlonglong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUshort
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAlloc
 import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
 private object VxworksJniBridge {
     init {
@@ -1104,46 +1115,46 @@ private object VxworksJniBridge {
 }
 
 public actual fun isalnum(c: CInt): CInt =
-    VxworksJniBridge.libcVxworksIsalnum(c)
+    VxworksJniBridge.libcVxworksIsalnum(c.toInt()).toCInt()
 
 public actual fun isalpha(c: CInt): CInt =
-    VxworksJniBridge.libcVxworksIsalpha(c)
+    VxworksJniBridge.libcVxworksIsalpha(c.toInt()).toCInt()
 
 public actual fun iscntrl(c: CInt): CInt =
-    VxworksJniBridge.libcVxworksIscntrl(c)
+    VxworksJniBridge.libcVxworksIscntrl(c.toInt()).toCInt()
 
 public actual fun isdigit(c: CInt): CInt =
-    VxworksJniBridge.libcVxworksIsdigit(c)
+    VxworksJniBridge.libcVxworksIsdigit(c.toInt()).toCInt()
 
 public actual fun isgraph(c: CInt): CInt =
-    VxworksJniBridge.libcVxworksIsgraph(c)
+    VxworksJniBridge.libcVxworksIsgraph(c.toInt()).toCInt()
 
 public actual fun islower(c: CInt): CInt =
-    VxworksJniBridge.libcVxworksIslower(c)
+    VxworksJniBridge.libcVxworksIslower(c.toInt()).toCInt()
 
 public actual fun isprint(c: CInt): CInt =
-    VxworksJniBridge.libcVxworksIsprint(c)
+    VxworksJniBridge.libcVxworksIsprint(c.toInt()).toCInt()
 
 public actual fun ispunct(c: CInt): CInt =
-    VxworksJniBridge.libcVxworksIspunct(c)
+    VxworksJniBridge.libcVxworksIspunct(c.toInt()).toCInt()
 
 public actual fun isspace(c: CInt): CInt =
-    VxworksJniBridge.libcVxworksIsspace(c)
+    VxworksJniBridge.libcVxworksIsspace(c.toInt()).toCInt()
 
 public actual fun isupper(c: CInt): CInt =
-    VxworksJniBridge.libcVxworksIsupper(c)
+    VxworksJniBridge.libcVxworksIsupper(c.toInt()).toCInt()
 
 public actual fun isxdigit(c: CInt): CInt =
-    VxworksJniBridge.libcVxworksIsxdigit(c)
+    VxworksJniBridge.libcVxworksIsxdigit(c.toInt()).toCInt()
 
 public actual fun isblank(c: CInt): CInt =
-    VxworksJniBridge.libcVxworksIsblank(c)
+    VxworksJniBridge.libcVxworksIsblank(c.toInt()).toCInt()
 
 public actual fun tolower(c: CInt): CInt =
-    VxworksJniBridge.libcVxworksTolower(c)
+    VxworksJniBridge.libcVxworksTolower(c.toInt()).toCInt()
 
 public actual fun toupper(c: CInt): CInt =
-    VxworksJniBridge.libcVxworksToupper(c)
+    VxworksJniBridge.libcVxworksToupper(c.toInt()).toCInt()
 
 public actual fun fopen(filename: ConstPtr, mode: ConstPtr): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksFopen(filename.rawAddress, mode.rawAddress))
@@ -1152,112 +1163,112 @@ public actual fun freopen(filename: ConstPtr, mode: ConstPtr, file: MutPtr): Mut
     MutPtr(VxworksJniBridge.libcVxworksFreopen(filename.rawAddress, mode.rawAddress, file.rawAddress))
 
 public actual fun fflush(file: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksFflush(file.rawAddress)
+    VxworksJniBridge.libcVxworksFflush(file.rawAddress).toCInt()
 
 public actual fun fclose(file: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksFclose(file.rawAddress)
+    VxworksJniBridge.libcVxworksFclose(file.rawAddress).toCInt()
 
 public actual fun remove(filename: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksRemove(filename.rawAddress)
+    VxworksJniBridge.libcVxworksRemove(filename.rawAddress).toCInt()
 
 public actual fun rename(oldname: ConstPtr, newname: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksRename(oldname.rawAddress, newname.rawAddress)
+    VxworksJniBridge.libcVxworksRename(oldname.rawAddress, newname.rawAddress).toCInt()
 
 public actual fun tmpfile(): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksTmpfile())
 
 public actual fun setvbuf(stream: MutPtr, buffer: MutPtr, mode: CInt, size: SizeT): CInt =
-    VxworksJniBridge.libcVxworksSetvbuf(stream.rawAddress, buffer.rawAddress, mode, size.toLong())
+    VxworksJniBridge.libcVxworksSetvbuf(stream.rawAddress, buffer.rawAddress, mode.toInt(), size.toLong()).toCInt()
 
 public actual fun setbuf(stream: MutPtr, buf: MutPtr) {
     VxworksJniBridge.libcVxworksSetbuf(stream.rawAddress, buf.rawAddress)
 }
 
 public actual fun getchar(): CInt =
-    VxworksJniBridge.libcVxworksGetchar()
+    VxworksJniBridge.libcVxworksGetchar().toCInt()
 
 public actual fun putchar(c: CInt): CInt =
-    VxworksJniBridge.libcVxworksPutchar(c)
+    VxworksJniBridge.libcVxworksPutchar(c.toInt()).toCInt()
 
 public actual fun fgetc(stream: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksFgetc(stream.rawAddress)
+    VxworksJniBridge.libcVxworksFgetc(stream.rawAddress).toCInt()
 
 public actual fun fgets(buf: MutPtr, n: CInt, stream: MutPtr): MutPtr =
-    MutPtr(VxworksJniBridge.libcVxworksFgets(buf.rawAddress, n, stream.rawAddress))
+    MutPtr(VxworksJniBridge.libcVxworksFgets(buf.rawAddress, n.toInt(), stream.rawAddress))
 
 public actual fun fputc(c: CInt, stream: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksFputc(c, stream.rawAddress)
+    VxworksJniBridge.libcVxworksFputc(c.toInt(), stream.rawAddress).toCInt()
 
 public actual fun fputs(s: ConstPtr, stream: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksFputs(s.rawAddress, stream.rawAddress)
+    VxworksJniBridge.libcVxworksFputs(s.rawAddress, stream.rawAddress).toCInt()
 
 public actual fun puts(s: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksPuts(s.rawAddress)
+    VxworksJniBridge.libcVxworksPuts(s.rawAddress).toCInt()
 
 public actual fun ungetc(c: CInt, stream: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksUngetc(c, stream.rawAddress)
+    VxworksJniBridge.libcVxworksUngetc(c.toInt(), stream.rawAddress).toCInt()
 
 public actual fun fread(ptr: MutPtr, size: SizeT, nobj: SizeT, stream: MutPtr): SizeT =
-    VxworksJniBridge.libcVxworksFread(ptr.rawAddress, size.toLong(), nobj.toLong(), stream.rawAddress).toULong()
+    VxworksJniBridge.libcVxworksFread(ptr.rawAddress, size.toLong(), nobj.toLong(), stream.rawAddress).toUsize()
 
 public actual fun fwrite(ptr: ConstPtr, size: SizeT, nobj: SizeT, stream: MutPtr): SizeT =
-    VxworksJniBridge.libcVxworksFwrite(ptr.rawAddress, size.toLong(), nobj.toLong(), stream.rawAddress).toULong()
+    VxworksJniBridge.libcVxworksFwrite(ptr.rawAddress, size.toLong(), nobj.toLong(), stream.rawAddress).toUsize()
 
 public actual fun fseek(stream: MutPtr, offset: CLong, whence: CInt): CInt =
-    VxworksJniBridge.libcVxworksFseek(stream.rawAddress, offset, whence)
+    VxworksJniBridge.libcVxworksFseek(stream.rawAddress, offset.toLong(), whence.toInt()).toCInt()
 
 public actual fun ftell(stream: MutPtr): CLong =
-    VxworksJniBridge.libcVxworksFtell(stream.rawAddress)
+    VxworksJniBridge.libcVxworksFtell(stream.rawAddress).toCLong()
 
 public actual fun rewind(stream: MutPtr) {
     VxworksJniBridge.libcVxworksRewind(stream.rawAddress)
 }
 
 public actual fun fgetpos(stream: MutPtr, ptr: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksFgetpos(stream.rawAddress, ptr.rawAddress)
+    VxworksJniBridge.libcVxworksFgetpos(stream.rawAddress, ptr.rawAddress).toCInt()
 
 public actual fun fsetpos(stream: MutPtr, ptr: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksFsetpos(stream.rawAddress, ptr.rawAddress)
+    VxworksJniBridge.libcVxworksFsetpos(stream.rawAddress, ptr.rawAddress).toCInt()
 
 public actual fun feof(stream: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksFeof(stream.rawAddress)
+    VxworksJniBridge.libcVxworksFeof(stream.rawAddress).toCInt()
 
 public actual fun ferror(stream: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksFerror(stream.rawAddress)
+    VxworksJniBridge.libcVxworksFerror(stream.rawAddress).toCInt()
 
 public actual fun perror(s: ConstPtr) {
     VxworksJniBridge.libcVxworksPerror(s.rawAddress)
 }
 
 public actual fun atof(s: ConstPtr): CDouble =
-    VxworksJniBridge.libcVxworksAtof(s.rawAddress)
+    VxworksJniBridge.libcVxworksAtof(s.rawAddress).toCDouble()
 
 public actual fun atoi(s: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksAtoi(s.rawAddress)
+    VxworksJniBridge.libcVxworksAtoi(s.rawAddress).toCInt()
 
 public actual fun atol(s: ConstPtr): CLong =
-    VxworksJniBridge.libcVxworksAtol(s.rawAddress)
+    VxworksJniBridge.libcVxworksAtol(s.rawAddress).toCLong()
 
 public actual fun atoll(s: ConstPtr): CLonglong =
-    VxworksJniBridge.libcVxworksAtoll(s.rawAddress)
+    VxworksJniBridge.libcVxworksAtoll(s.rawAddress).toCLonglong()
 
 public actual fun strtod(s: ConstPtr, endp: MutPtr): CDouble =
-    VxworksJniBridge.libcVxworksStrtod(s.rawAddress, endp.rawAddress)
+    VxworksJniBridge.libcVxworksStrtod(s.rawAddress, endp.rawAddress).toCDouble()
 
 public actual fun strtof(s: ConstPtr, endp: MutPtr): CFloat =
-    VxworksJniBridge.libcVxworksStrtof(s.rawAddress, endp.rawAddress)
+    VxworksJniBridge.libcVxworksStrtof(s.rawAddress, endp.rawAddress).toCFloat()
 
 public actual fun strtol(s: ConstPtr, endp: MutPtr, base: CInt): CLong =
-    VxworksJniBridge.libcVxworksStrtol(s.rawAddress, endp.rawAddress, base)
+    VxworksJniBridge.libcVxworksStrtol(s.rawAddress, endp.rawAddress, base.toInt()).toCLong()
 
 public actual fun strtoll(s: ConstPtr, endp: MutPtr, base: CInt): CLonglong =
-    VxworksJniBridge.libcVxworksStrtoll(s.rawAddress, endp.rawAddress, base)
+    VxworksJniBridge.libcVxworksStrtoll(s.rawAddress, endp.rawAddress, base.toInt()).toCLonglong()
 
 public actual fun strtoul(s: ConstPtr, endp: MutPtr, base: CInt): CUlong =
-    VxworksJniBridge.libcVxworksStrtoul(s.rawAddress, endp.rawAddress, base).toULong()
+    VxworksJniBridge.libcVxworksStrtoul(s.rawAddress, endp.rawAddress, base.toInt()).toCUlong()
 
 public actual fun strtoull(s: ConstPtr, endp: MutPtr, base: CInt): CUlonglong =
-    VxworksJniBridge.libcVxworksStrtoull(s.rawAddress, endp.rawAddress, base).toULong()
+    VxworksJniBridge.libcVxworksStrtoull(s.rawAddress, endp.rawAddress, base.toInt()).toCUlonglong()
 
 public actual fun calloc(nobj: SizeT, size: SizeT): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksCalloc(nobj.toLong(), size.toLong()))
@@ -1278,30 +1289,30 @@ public actual fun abort(): Nothing {
 }
 
 public actual fun exit(status: CInt): Nothing {
-    VxworksJniBridge.libcVxworksExit(status)
+    VxworksJniBridge.libcVxworksExit(status.toInt())
     kmAbort()
 }
 
 public actual fun atexit(cb: CFnPtr): CInt =
-    VxworksJniBridge.libcVxworksAtexit(cb.rawAddress)
+    VxworksJniBridge.libcVxworksAtexit(cb.rawAddress).toCInt()
 
 public actual fun system(s: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksSystem(s.rawAddress)
+    VxworksJniBridge.libcVxworksSystem(s.rawAddress).toCInt()
 
 public actual fun getenv(s: ConstPtr): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksGetenv(s.rawAddress))
 
 public actual fun cfgetospeed(termios: ConstPtr): SpeedT =
-    VxworksJniBridge.libcVxworksCfgetospeed(termios.rawAddress).toUInt()
+    VxworksJniBridge.libcVxworksCfgetospeed(termios.rawAddress).toCUint()
 
 public actual fun cfmakeraw(termios: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksCfmakeraw(termios.rawAddress)
+    VxworksJniBridge.libcVxworksCfmakeraw(termios.rawAddress).toCInt()
 
 public actual fun cfsetispeed(termios: MutPtr, speed: SpeedT): CInt =
-    VxworksJniBridge.libcVxworksCfsetispeed(termios.rawAddress, speed.toInt())
+    VxworksJniBridge.libcVxworksCfsetispeed(termios.rawAddress, speed.toInt()).toCInt()
 
 public actual fun cfsetospeed(termios: MutPtr, speed: SpeedT): CInt =
-    VxworksJniBridge.libcVxworksCfsetospeed(termios.rawAddress, speed.toInt())
+    VxworksJniBridge.libcVxworksCfsetospeed(termios.rawAddress, speed.toInt()).toCInt()
 
 public actual fun strcpy(dst: MutPtr, src: ConstPtr): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksStrcpy(dst.rawAddress, src.rawAddress))
@@ -1316,25 +1327,25 @@ public actual fun strncat(s: MutPtr, ct: ConstPtr, n: SizeT): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksStrncat(s.rawAddress, ct.rawAddress, n.toLong()))
 
 public actual fun strcmp(cs: ConstPtr, ct: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksStrcmp(cs.rawAddress, ct.rawAddress)
+    VxworksJniBridge.libcVxworksStrcmp(cs.rawAddress, ct.rawAddress).toCInt()
 
 public actual fun strncmp(cs: ConstPtr, ct: ConstPtr, n: SizeT): CInt =
-    VxworksJniBridge.libcVxworksStrncmp(cs.rawAddress, ct.rawAddress, n.toLong())
+    VxworksJniBridge.libcVxworksStrncmp(cs.rawAddress, ct.rawAddress, n.toLong()).toCInt()
 
 public actual fun strcoll(cs: ConstPtr, ct: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksStrcoll(cs.rawAddress, ct.rawAddress)
+    VxworksJniBridge.libcVxworksStrcoll(cs.rawAddress, ct.rawAddress).toCInt()
 
 public actual fun strchr(cs: ConstPtr, c: CInt): MutPtr =
-    MutPtr(VxworksJniBridge.libcVxworksStrchr(cs.rawAddress, c))
+    MutPtr(VxworksJniBridge.libcVxworksStrchr(cs.rawAddress, c.toInt()))
 
 public actual fun strrchr(cs: ConstPtr, c: CInt): MutPtr =
-    MutPtr(VxworksJniBridge.libcVxworksStrrchr(cs.rawAddress, c))
+    MutPtr(VxworksJniBridge.libcVxworksStrrchr(cs.rawAddress, c.toInt()))
 
 public actual fun strspn(cs: ConstPtr, ct: ConstPtr): SizeT =
-    VxworksJniBridge.libcVxworksStrspn(cs.rawAddress, ct.rawAddress).toULong()
+    VxworksJniBridge.libcVxworksStrspn(cs.rawAddress, ct.rawAddress).toUsize()
 
 public actual fun strcspn(cs: ConstPtr, ct: ConstPtr): SizeT =
-    VxworksJniBridge.libcVxworksStrcspn(cs.rawAddress, ct.rawAddress).toULong()
+    VxworksJniBridge.libcVxworksStrcspn(cs.rawAddress, ct.rawAddress).toUsize()
 
 public actual fun strdup(cs: ConstPtr): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksStrdup(cs.rawAddress))
@@ -1346,224 +1357,224 @@ public actual fun strstr(cs: ConstPtr, ct: ConstPtr): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksStrstr(cs.rawAddress, ct.rawAddress))
 
 public actual fun strcasecmp(s1: ConstPtr, s2: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksStrcasecmp(s1.rawAddress, s2.rawAddress)
+    VxworksJniBridge.libcVxworksStrcasecmp(s1.rawAddress, s2.rawAddress).toCInt()
 
 public actual fun strncasecmp(s1: ConstPtr, s2: ConstPtr, n: SizeT): CInt =
-    VxworksJniBridge.libcVxworksStrncasecmp(s1.rawAddress, s2.rawAddress, n.toLong())
+    VxworksJniBridge.libcVxworksStrncasecmp(s1.rawAddress, s2.rawAddress, n.toLong()).toCInt()
 
 public actual fun strlen(cs: ConstPtr): SizeT =
-    VxworksJniBridge.libcVxworksStrlen(cs.rawAddress).toULong()
+    VxworksJniBridge.libcVxworksStrlen(cs.rawAddress).toUsize()
 
 public actual fun strnlen(cs: ConstPtr, n: SizeT): SizeT =
-    VxworksJniBridge.libcVxworksStrnlen(cs.rawAddress, n.toLong()).toULong()
+    VxworksJniBridge.libcVxworksStrnlen(cs.rawAddress, n.toLong()).toUsize()
 
 public actual fun strerror(n: CInt): MutPtr =
-    MutPtr(VxworksJniBridge.libcVxworksStrerror(n))
+    MutPtr(VxworksJniBridge.libcVxworksStrerror(n.toInt()))
 
 public actual fun strtok(s: MutPtr, t: ConstPtr): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksStrtok(s.rawAddress, t.rawAddress))
 
 public actual fun strxfrm(s: MutPtr, ct: ConstPtr, n: SizeT): SizeT =
-    VxworksJniBridge.libcVxworksStrxfrm(s.rawAddress, ct.rawAddress, n.toLong()).toULong()
+    VxworksJniBridge.libcVxworksStrxfrm(s.rawAddress, ct.rawAddress, n.toLong()).toUsize()
 
 public actual fun wcslen(buf: ConstPtr): SizeT =
-    VxworksJniBridge.libcVxworksWcslen(buf.rawAddress).toULong()
+    VxworksJniBridge.libcVxworksWcslen(buf.rawAddress).toUsize()
 
 public actual fun wcstombs(dest: MutPtr, src: ConstPtr, n: SizeT): SizeT =
-    VxworksJniBridge.libcVxworksWcstombs(dest.rawAddress, src.rawAddress, n.toLong()).toULong()
+    VxworksJniBridge.libcVxworksWcstombs(dest.rawAddress, src.rawAddress, n.toLong()).toUsize()
 
 public actual fun memchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(VxworksJniBridge.libcVxworksMemchr(cx.rawAddress, c, n.toLong()))
+    MutPtr(VxworksJniBridge.libcVxworksMemchr(cx.rawAddress, c.toInt(), n.toLong()))
 
 public actual fun wmemchr(cx: ConstPtr, c: WcharT, n: SizeT): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksWmemchr(cx.rawAddress, c.toInt(), n.toLong()))
 
 public actual fun memcmp(cx: ConstPtr, ct: ConstPtr, n: SizeT): CInt =
-    VxworksJniBridge.libcVxworksMemcmp(cx.rawAddress, ct.rawAddress, n.toLong())
+    VxworksJniBridge.libcVxworksMemcmp(cx.rawAddress, ct.rawAddress, n.toLong()).toCInt()
 
 public actual fun memcpy(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksMemcpy(dest.rawAddress, src.rawAddress, n.toLong()))
 
 public actual fun memccpy(dest: MutPtr, src: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(VxworksJniBridge.libcVxworksMemccpy(dest.rawAddress, src.rawAddress, c, n.toLong()))
+    MutPtr(VxworksJniBridge.libcVxworksMemccpy(dest.rawAddress, src.rawAddress, c.toInt(), n.toLong()))
 
 public actual fun memmove(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksMemmove(dest.rawAddress, src.rawAddress, n.toLong()))
 
 public actual fun memset(dest: MutPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(VxworksJniBridge.libcVxworksMemset(dest.rawAddress, c, n.toLong()))
+    MutPtr(VxworksJniBridge.libcVxworksMemset(dest.rawAddress, c.toInt(), n.toLong()))
 
 public actual fun alignedAlloc(alignment: SizeT, size: SizeT): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksAlignedAlloc(alignment.toLong(), size.toLong()))
 
 public actual fun uname(buf: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksUname(buf.rawAddress)
+    VxworksJniBridge.libcVxworksUname(buf.rawAddress).toCInt()
 
 public actual fun times(buf: MutPtr): ClockT =
-    VxworksJniBridge.libcVxworksTimes(buf.rawAddress)
+    VxworksJniBridge.libcVxworksTimes(buf.rawAddress).toCLong()
 
 public actual fun tcflush(fd: CInt, action: CInt): CInt =
-    VxworksJniBridge.libcVxworksTcflush(fd, action)
+    VxworksJniBridge.libcVxworksTcflush(fd.toInt(), action.toInt()).toCInt()
 
 public actual fun pclose(stream: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPclose(stream.rawAddress)
+    VxworksJniBridge.libcVxworksPclose(stream.rawAddress).toCInt()
 
 public actual fun mkdtemp(template: MutPtr): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksMkdtemp(template.rawAddress))
 
 public actual fun linkat(olddirfd: CInt, oldpath: ConstPtr, newdirfd: CInt, newpath: ConstPtr, flags: CInt): CInt =
-    VxworksJniBridge.libcVxworksLinkat(olddirfd, oldpath.rawAddress, newdirfd, newpath.rawAddress, flags)
+    VxworksJniBridge.libcVxworksLinkat(olddirfd.toInt(), oldpath.rawAddress, newdirfd.toInt(), newpath.rawAddress, flags.toInt()).toCInt()
 
 public actual fun unlinkat(dirfd: CInt, pathname: ConstPtr, flags: CInt): CInt =
-    VxworksJniBridge.libcVxworksUnlinkat(dirfd, pathname.rawAddress, flags)
+    VxworksJniBridge.libcVxworksUnlinkat(dirfd.toInt(), pathname.rawAddress, flags.toInt()).toCInt()
 
 public actual fun getprotobyname(name: ConstPtr): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksGetprotobyname(name.rawAddress))
 
 public actual fun getprotobynumber(proto: CInt): MutPtr =
-    MutPtr(VxworksJniBridge.libcVxworksGetprotobynumber(proto))
+    MutPtr(VxworksJniBridge.libcVxworksGetprotobynumber(proto.toInt()))
 
 public actual fun getservbyname(name: ConstPtr, proto: ConstPtr): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksGetservbyname(name.rawAddress, proto.rawAddress))
 
 public actual fun fchownat(dirfd: CInt, pathname: ConstPtr, owner: UidT, group: GidT, flags: CInt): CInt =
-    VxworksJniBridge.libcVxworksFchownat(dirfd, pathname.rawAddress, owner.toShort(), group.toShort(), flags)
+    VxworksJniBridge.libcVxworksFchownat(dirfd.toInt(), pathname.rawAddress, owner.toShort(), group.toShort(), flags.toInt()).toCInt()
 
 public actual fun fprintf(stream: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    VxworksJniBridge.libcVxworksFprintf(stream.rawAddress, format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    VxworksJniBridge.libcVxworksFprintf(stream.rawAddress, format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun printf(format: ConstPtr, vararg variadicArgs: Long): CInt =
-    VxworksJniBridge.libcVxworksPrintf(format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    VxworksJniBridge.libcVxworksPrintf(format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun snprintf(s: MutPtr, n: SizeT, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    VxworksJniBridge.libcVxworksSnprintf(s.rawAddress, n.toLong(), format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    VxworksJniBridge.libcVxworksSnprintf(s.rawAddress, n.toLong(), format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun sprintf(s: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    VxworksJniBridge.libcVxworksSprintf(s.rawAddress, format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    VxworksJniBridge.libcVxworksSprintf(s.rawAddress, format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun fscanf(stream: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    VxworksJniBridge.libcVxworksFscanf(stream.rawAddress, format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    VxworksJniBridge.libcVxworksFscanf(stream.rawAddress, format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun scanf(format: ConstPtr, vararg variadicArgs: Long): CInt =
-    VxworksJniBridge.libcVxworksScanf(format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    VxworksJniBridge.libcVxworksScanf(format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun sscanf(s: ConstPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    VxworksJniBridge.libcVxworksSscanf(s.rawAddress, format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    VxworksJniBridge.libcVxworksSscanf(s.rawAddress, format.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun getcharUnlocked(): CInt =
-    VxworksJniBridge.libcVxworksGetcharUnlocked()
+    VxworksJniBridge.libcVxworksGetcharUnlocked().toCInt()
 
 public actual fun putcharUnlocked(c: CInt): CInt =
-    VxworksJniBridge.libcVxworksPutcharUnlocked(c)
+    VxworksJniBridge.libcVxworksPutcharUnlocked(c.toInt()).toCInt()
 
 public actual fun stat(path: ConstPtr, buf: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksStat(path.rawAddress, buf.rawAddress)
+    VxworksJniBridge.libcVxworksStat(path.rawAddress, buf.rawAddress).toCInt()
 
 public actual fun fdopen(fd: CInt, mode: ConstPtr): MutPtr =
-    MutPtr(VxworksJniBridge.libcVxworksFdopen(fd, mode.rawAddress))
+    MutPtr(VxworksJniBridge.libcVxworksFdopen(fd.toInt(), mode.rawAddress))
 
 public actual fun fileno(stream: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksFileno(stream.rawAddress)
+    VxworksJniBridge.libcVxworksFileno(stream.rawAddress).toCInt()
 
 public actual fun creat(path: ConstPtr, mode: ModeT): CInt =
-    VxworksJniBridge.libcVxworksCreat(path.rawAddress, mode)
+    VxworksJniBridge.libcVxworksCreat(path.rawAddress, mode.toInt()).toCInt()
 
 public actual fun rewinddir(dirp: MutPtr) {
     VxworksJniBridge.libcVxworksRewinddir(dirp.rawAddress)
 }
 
 public actual fun fchown(fd: CInt, owner: UidT, group: GidT): CInt =
-    VxworksJniBridge.libcVxworksFchown(fd, owner.toShort(), group.toShort())
+    VxworksJniBridge.libcVxworksFchown(fd.toInt(), owner.toShort(), group.toShort()).toCInt()
 
 public actual fun access(path: ConstPtr, amode: CInt): CInt =
-    VxworksJniBridge.libcVxworksAccess(path.rawAddress, amode)
+    VxworksJniBridge.libcVxworksAccess(path.rawAddress, amode.toInt()).toCInt()
 
 public actual fun alarm(seconds: CUint): CUint =
-    VxworksJniBridge.libcVxworksAlarm(seconds.toInt()).toUInt()
+    VxworksJniBridge.libcVxworksAlarm(seconds.toInt()).toCUint()
 
 public actual fun fchdir(dirfd: CInt): CInt =
-    VxworksJniBridge.libcVxworksFchdir(dirfd)
+    VxworksJniBridge.libcVxworksFchdir(dirfd.toInt()).toCInt()
 
 public actual fun chown(path: ConstPtr, uid: UidT, gid: GidT): CInt =
-    VxworksJniBridge.libcVxworksChown(path.rawAddress, uid.toShort(), gid.toShort())
+    VxworksJniBridge.libcVxworksChown(path.rawAddress, uid.toShort(), gid.toShort()).toCInt()
 
 public actual fun fpathconf(filedes: CInt, name: CInt): CLong =
-    VxworksJniBridge.libcVxworksFpathconf(filedes, name)
+    VxworksJniBridge.libcVxworksFpathconf(filedes.toInt(), name.toInt()).toCLong()
 
 public actual fun getegid(): GidT =
-    VxworksJniBridge.libcVxworksGetegid().toUShort()
+    VxworksJniBridge.libcVxworksGetegid().toCUshort()
 
 public actual fun geteuid(): UidT =
-    VxworksJniBridge.libcVxworksGeteuid().toUShort()
+    VxworksJniBridge.libcVxworksGeteuid().toCUshort()
 
 public actual fun getgroups(ngroupsMax: CInt, groups: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksGetgroups(ngroupsMax, groups.rawAddress)
+    VxworksJniBridge.libcVxworksGetgroups(ngroupsMax.toInt(), groups.rawAddress).toCInt()
 
 public actual fun getlogin(): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksGetlogin())
 
 public actual fun getopt(argc: CInt, argv: ConstPtr, optstr: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksGetopt(argc, argv.rawAddress, optstr.rawAddress)
+    VxworksJniBridge.libcVxworksGetopt(argc.toInt(), argv.rawAddress, optstr.rawAddress).toCInt()
 
 public actual fun pathconf(path: ConstPtr, name: CInt): CLong =
-    VxworksJniBridge.libcVxworksPathconf(path.rawAddress, name)
+    VxworksJniBridge.libcVxworksPathconf(path.rawAddress, name.toInt()).toCLong()
 
 public actual fun pause(): CInt =
-    VxworksJniBridge.libcVxworksPause()
+    VxworksJniBridge.libcVxworksPause().toCInt()
 
 public actual fun seteuid(uid: UidT): CInt =
-    VxworksJniBridge.libcVxworksSeteuid(uid.toShort())
+    VxworksJniBridge.libcVxworksSeteuid(uid.toShort()).toCInt()
 
 public actual fun setegid(gid: GidT): CInt =
-    VxworksJniBridge.libcVxworksSetegid(gid.toShort())
+    VxworksJniBridge.libcVxworksSetegid(gid.toShort()).toCInt()
 
 public actual fun sleep(secs: CUint): CUint =
-    VxworksJniBridge.libcVxworksSleep(secs.toInt()).toUInt()
+    VxworksJniBridge.libcVxworksSleep(secs.toInt()).toCUint()
 
 public actual fun ttyname(fd: CInt): MutPtr =
-    MutPtr(VxworksJniBridge.libcVxworksTtyname(fd))
+    MutPtr(VxworksJniBridge.libcVxworksTtyname(fd.toInt()))
 
 public actual fun wait(status: MutPtr): PidT =
-    VxworksJniBridge.libcVxworksWait(status.rawAddress)
+    VxworksJniBridge.libcVxworksWait(status.rawAddress).toCInt()
 
 public actual fun umask(mask: ModeT): ModeT =
-    VxworksJniBridge.libcVxworksUmask(mask)
+    VxworksJniBridge.libcVxworksUmask(mask.toInt()).toCInt()
 
 public actual fun mlock(addr: ConstPtr, len: SizeT): CInt =
-    VxworksJniBridge.libcVxworksMlock(addr.rawAddress, len.toLong())
+    VxworksJniBridge.libcVxworksMlock(addr.rawAddress, len.toLong()).toCInt()
 
 public actual fun mlockall(flags: CInt): CInt =
-    VxworksJniBridge.libcVxworksMlockall(flags)
+    VxworksJniBridge.libcVxworksMlockall(flags.toInt()).toCInt()
 
 public actual fun munlock(addr: ConstPtr, len: SizeT): CInt =
-    VxworksJniBridge.libcVxworksMunlock(addr.rawAddress, len.toLong())
+    VxworksJniBridge.libcVxworksMunlock(addr.rawAddress, len.toLong()).toCInt()
 
 public actual fun munlockall(): CInt =
-    VxworksJniBridge.libcVxworksMunlockall()
+    VxworksJniBridge.libcVxworksMunlockall().toCInt()
 
 public actual fun mmap(addr: MutPtr, len: SizeT, prot: CInt, flags: CInt, fd: CInt, offset: OffT): MutPtr =
-    MutPtr(VxworksJniBridge.libcVxworksMmap(addr.rawAddress, len.toLong(), prot, flags, fd, offset))
+    MutPtr(VxworksJniBridge.libcVxworksMmap(addr.rawAddress, len.toLong(), prot.toInt(), flags.toInt(), fd.toInt(), offset.toLong()))
 
 public actual fun munmap(addr: MutPtr, len: SizeT): CInt =
-    VxworksJniBridge.libcVxworksMunmap(addr.rawAddress, len.toLong())
+    VxworksJniBridge.libcVxworksMunmap(addr.rawAddress, len.toLong()).toCInt()
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    VxworksJniBridge.libcVxworksMprotect(addr.rawAddress, len.toLong(), prot)
+    VxworksJniBridge.libcVxworksMprotect(addr.rawAddress, len.toLong(), prot.toInt()).toCInt()
 
 public actual fun msync(addr: MutPtr, len: SizeT, flags: CInt): CInt =
-    VxworksJniBridge.libcVxworksMsync(addr.rawAddress, len.toLong(), flags)
+    VxworksJniBridge.libcVxworksMsync(addr.rawAddress, len.toLong(), flags.toInt()).toCInt()
 
 public actual fun truncate(path: ConstPtr, length: OffT): CInt =
-    VxworksJniBridge.libcVxworksTruncate(path.rawAddress, length)
+    VxworksJniBridge.libcVxworksTruncate(path.rawAddress, length.toLong()).toCInt()
 
 public actual fun shmOpen(name: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    VxworksJniBridge.libcVxworksShmOpen(name.rawAddress, oflag, mode)
+    VxworksJniBridge.libcVxworksShmOpen(name.rawAddress, oflag.toInt(), mode.toInt()).toCInt()
 
 public actual fun shmUnlink(name: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksShmUnlink(name.rawAddress)
+    VxworksJniBridge.libcVxworksShmUnlink(name.rawAddress).toCInt()
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksGettimeofday(tp.rawAddress, tz.rawAddress)
+    VxworksJniBridge.libcVxworksGettimeofday(tp.rawAddress, tz.rawAddress).toCInt()
 
 public actual fun pthreadExit(value: MutPtr): Nothing {
     VxworksJniBridge.libcVxworksPthreadExit(value.rawAddress)
@@ -1571,31 +1582,31 @@ public actual fun pthreadExit(value: MutPtr): Nothing {
 }
 
 public actual fun pthreadAttrSetdetachstate(attr: MutPtr, state: CInt): CInt =
-    VxworksJniBridge.libcVxworksPthreadAttrSetdetachstate(attr.rawAddress, state)
+    VxworksJniBridge.libcVxworksPthreadAttrSetdetachstate(attr.rawAddress, state.toInt()).toCInt()
 
 public actual fun pthreadEqual(t1: PthreadT, t2: PthreadT): CInt =
-    VxworksJniBridge.libcVxworksPthreadEqual(t1.toLong(), t2.toLong())
+    VxworksJniBridge.libcVxworksPthreadEqual(t1.toLong(), t2.toLong()).toCInt()
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    VxworksJniBridge.libcVxworksStrerrorR(errnum, buf.rawAddress, buflen.toLong())
+    VxworksJniBridge.libcVxworksStrerrorR(errnum.toInt(), buf.rawAddress, buflen.toLong()).toCInt()
 
 public actual fun sigaddset(set: MutPtr, signum: CInt): CInt =
-    VxworksJniBridge.libcVxworksSigaddset(set.rawAddress, signum)
+    VxworksJniBridge.libcVxworksSigaddset(set.rawAddress, signum.toInt()).toCInt()
 
 public actual fun sigaction(signum: CInt, act: ConstPtr, oldact: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksSigaction(signum, act.rawAddress, oldact.rawAddress)
+    VxworksJniBridge.libcVxworksSigaction(signum.toInt(), act.rawAddress, oldact.rawAddress).toCInt()
 
 public actual fun utimes(filename: ConstPtr, times: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksUtimes(filename.rawAddress, times.rawAddress)
+    VxworksJniBridge.libcVxworksUtimes(filename.rawAddress, times.rawAddress).toCInt()
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksFutimens(fd, times.rawAddress)
+    VxworksJniBridge.libcVxworksFutimens(fd.toInt(), times.rawAddress).toCInt()
 
 public actual fun utimensat(dirfd: CInt, path: ConstPtr, times: ConstPtr, flag: CInt): CInt =
-    VxworksJniBridge.libcVxworksUtimensat(dirfd, path.rawAddress, times.rawAddress, flag)
+    VxworksJniBridge.libcVxworksUtimensat(dirfd.toInt(), path.rawAddress, times.rawAddress, flag.toInt()).toCInt()
 
 public actual fun dlopen(filename: ConstPtr, flag: CInt): MutPtr =
-    MutPtr(VxworksJniBridge.libcVxworksDlopen(filename.rawAddress, flag))
+    MutPtr(VxworksJniBridge.libcVxworksDlopen(filename.rawAddress, flag.toInt()))
 
 public actual fun dlerror(): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksDlerror())
@@ -1604,10 +1615,10 @@ public actual fun dlsym(handle: MutPtr, symbol: ConstPtr): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksDlsym(handle.rawAddress, symbol.rawAddress))
 
 public actual fun dlclose(handle: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksDlclose(handle.rawAddress)
+    VxworksJniBridge.libcVxworksDlclose(handle.rawAddress).toCInt()
 
 public actual fun dladdr(addr: MutPtr, info: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksDladdr(addr.rawAddress, info.rawAddress)
+    VxworksJniBridge.libcVxworksDladdr(addr.rawAddress, info.rawAddress).toCInt()
 
 public actual fun gmtimeR(timeP: ConstPtr, result: MutPtr): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksGmtimeR(timeP.rawAddress, result.rawAddress))
@@ -1616,10 +1627,10 @@ public actual fun localtimeR(timeP: ConstPtr, result: MutPtr): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksLocaltimeR(timeP.rawAddress, result.rawAddress))
 
 public actual fun mktime(tm: MutPtr): TimeT =
-    VxworksJniBridge.libcVxworksMktime(tm.rawAddress)
+    VxworksJniBridge.libcVxworksMktime(tm.rawAddress).toCLonglong()
 
 public actual fun time(time: MutPtr): TimeT =
-    VxworksJniBridge.libcVxworksTime(time.rawAddress)
+    VxworksJniBridge.libcVxworksTime(time.rawAddress).toCLonglong()
 
 public actual fun gmtime(timeP: ConstPtr): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksGmtime(timeP.rawAddress))
@@ -1628,49 +1639,49 @@ public actual fun localtime(timeP: ConstPtr): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksLocaltime(timeP.rawAddress))
 
 public actual fun timegm(tm: MutPtr): TimeT =
-    VxworksJniBridge.libcVxworksTimegm(tm.rawAddress)
+    VxworksJniBridge.libcVxworksTimegm(tm.rawAddress).toCLonglong()
 
 public actual fun difftime(time1: TimeT, time0: TimeT): CDouble =
-    VxworksJniBridge.libcVxworksDifftime(time1, time0)
+    VxworksJniBridge.libcVxworksDifftime(time1.toLong(), time0.toLong()).toCDouble()
 
 public actual fun gethostname(name: MutPtr, len: SizeT): CInt =
-    VxworksJniBridge.libcVxworksGethostname(name.rawAddress, len.toLong())
+    VxworksJniBridge.libcVxworksGethostname(name.rawAddress, len.toLong()).toCInt()
 
 public actual fun usleep(secs: UsecondsT): CInt =
-    VxworksJniBridge.libcVxworksUsleep(secs.toLong())
+    VxworksJniBridge.libcVxworksUsleep(secs.toLong()).toCInt()
 
 public actual fun putenv(string: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPutenv(string.rawAddress)
+    VxworksJniBridge.libcVxworksPutenv(string.rawAddress).toCInt()
 
 public actual fun setlocale(category: CInt, locale: ConstPtr): MutPtr =
-    MutPtr(VxworksJniBridge.libcVxworksSetlocale(category, locale.rawAddress))
+    MutPtr(VxworksJniBridge.libcVxworksSetlocale(category.toInt(), locale.rawAddress))
 
 public actual fun localeconv(): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksLocaleconv())
 
 public actual fun sigprocmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksSigprocmask(how, set.rawAddress, oldset.rawAddress)
+    VxworksJniBridge.libcVxworksSigprocmask(how.toInt(), set.rawAddress, oldset.rawAddress).toCInt()
 
 public actual fun sigpending(set: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksSigpending(set.rawAddress)
+    VxworksJniBridge.libcVxworksSigpending(set.rawAddress).toCInt()
 
 public actual fun mkfifo(path: ConstPtr, mode: ModeT): CInt =
-    VxworksJniBridge.libcVxworksMkfifo(path.rawAddress, mode)
+    VxworksJniBridge.libcVxworksMkfifo(path.rawAddress, mode.toInt()).toCInt()
 
 public actual fun fseeko(stream: MutPtr, offset: OffT, whence: CInt): CInt =
-    VxworksJniBridge.libcVxworksFseeko(stream.rawAddress, offset, whence)
+    VxworksJniBridge.libcVxworksFseeko(stream.rawAddress, offset.toLong(), whence.toInt()).toCInt()
 
 public actual fun ftello(stream: MutPtr): OffT =
-    VxworksJniBridge.libcVxworksFtello(stream.rawAddress)
+    VxworksJniBridge.libcVxworksFtello(stream.rawAddress).toCLonglong()
 
 public actual fun mkstemp(template: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksMkstemp(template.rawAddress)
+    VxworksJniBridge.libcVxworksMkstemp(template.rawAddress).toCInt()
 
 public actual fun tmpnam(ptr: MutPtr): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksTmpnam(ptr.rawAddress))
 
 public actual fun openlog(ident: ConstPtr, logopt: CInt, facility: CInt) {
-    VxworksJniBridge.libcVxworksOpenlog(ident.rawAddress, logopt, facility)
+    VxworksJniBridge.libcVxworksOpenlog(ident.rawAddress, logopt.toInt(), facility.toInt())
 }
 
 public actual fun closelog() {
@@ -1678,38 +1689,38 @@ public actual fun closelog() {
 }
 
 public actual fun setlogmask(maskpri: CInt): CInt =
-    VxworksJniBridge.libcVxworksSetlogmask(maskpri)
+    VxworksJniBridge.libcVxworksSetlogmask(maskpri.toInt()).toCInt()
 
 public actual fun syslog(priority: CInt, message: ConstPtr, vararg variadicArgs: Long) {
-    VxworksJniBridge.libcVxworksSyslog(priority, message.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    VxworksJniBridge.libcVxworksSyslog(priority.toInt(), message.rawAddress, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
 }
 
 public actual fun getline(lineptr: MutPtr, n: MutPtr, stream: MutPtr): SsizeT =
-    VxworksJniBridge.libcVxworksGetline(lineptr.rawAddress, n.rawAddress, stream.rawAddress)
+    VxworksJniBridge.libcVxworksGetline(lineptr.rawAddress, n.rawAddress, stream.rawAddress).toIsize()
 
 public actual fun tcsetattr(fd: CInt, optionalActions: CInt, termios: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksTcsetattr(fd, optionalActions, termios.rawAddress)
+    VxworksJniBridge.libcVxworksTcsetattr(fd.toInt(), optionalActions.toInt(), termios.rawAddress).toCInt()
 
 public actual fun tcgetattr(fd: CInt, termios: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksTcgetattr(fd, termios.rawAddress)
+    VxworksJniBridge.libcVxworksTcgetattr(fd.toInt(), termios.rawAddress).toCInt()
 
 public actual fun tcsendbreak(fd: CInt, duration: CInt): CInt =
-    VxworksJniBridge.libcVxworksTcsendbreak(fd, duration)
+    VxworksJniBridge.libcVxworksTcsendbreak(fd.toInt(), duration.toInt()).toCInt()
 
 public actual fun confstr(name: CInt, buf: MutPtr, len: SizeT): SizeT =
-    VxworksJniBridge.libcVxworksConfstr(name, buf.rawAddress, len.toLong()).toULong()
+    VxworksJniBridge.libcVxworksConfstr(name.toInt(), buf.rawAddress, len.toLong()).toUsize()
 
 public actual fun fnmatch(pattern: ConstPtr, name: ConstPtr, flags: CInt): CInt =
-    VxworksJniBridge.libcVxworksFnmatch(pattern.rawAddress, name.rawAddress, flags)
+    VxworksJniBridge.libcVxworksFnmatch(pattern.rawAddress, name.rawAddress, flags.toInt()).toCInt()
 
 public actual fun symlinkat(target: ConstPtr, newdirfd: CInt, linkpath: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksSymlinkat(target.rawAddress, newdirfd, linkpath.rawAddress)
+    VxworksJniBridge.libcVxworksSymlinkat(target.rawAddress, newdirfd.toInt(), linkpath.rawAddress).toCInt()
 
 public actual fun fchmodat(dirfd: CInt, pathname: ConstPtr, mode: ModeT, flags: CInt): CInt =
-    VxworksJniBridge.libcVxworksFchmodat(dirfd, pathname.rawAddress, mode, flags)
+    VxworksJniBridge.libcVxworksFchmodat(dirfd.toInt(), pathname.rawAddress, mode.toInt(), flags.toInt()).toCInt()
 
 public actual fun utime(file: ConstPtr, buf: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksUtime(file.rawAddress, buf.rawAddress)
+    VxworksJniBridge.libcVxworksUtime(file.rawAddress, buf.rawAddress).toCInt()
 
 public actual fun memalign(blockSize: SizeT, sizeArg: SizeT): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksMemalign(blockSize.toLong(), sizeArg.toLong()))
@@ -1718,401 +1729,401 @@ public actual fun getcwd(buf: MutPtr, size: SizeT): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksGetcwd(buf.rawAddress, size.toLong()))
 
 public actual fun chdir(attr: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksChdir(attr.rawAddress)
+    VxworksJniBridge.libcVxworksChdir(attr.rawAddress).toCInt()
 
 public actual fun pthreadMutexattrInit(attr: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadMutexattrInit(attr.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadMutexattrInit(attr.rawAddress).toCInt()
 
 public actual fun pthreadMutexattrDestroy(attr: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadMutexattrDestroy(attr.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadMutexattrDestroy(attr.rawAddress).toCInt()
 
 public actual fun pthreadMutexattrSettype(pAttr: MutPtr, pType: CInt): CInt =
-    VxworksJniBridge.libcVxworksPthreadMutexattrSettype(pAttr.rawAddress, pType)
+    VxworksJniBridge.libcVxworksPthreadMutexattrSettype(pAttr.rawAddress, pType.toInt()).toCInt()
 
 public actual fun pthreadMutexInit(mutex: MutPtr, attr: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadMutexInit(mutex.rawAddress, attr.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadMutexInit(mutex.rawAddress, attr.rawAddress).toCInt()
 
 public actual fun pthreadMutexDestroy(mutex: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadMutexDestroy(mutex.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadMutexDestroy(mutex.rawAddress).toCInt()
 
 public actual fun pthreadMutexLock(mutex: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadMutexLock(mutex.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadMutexLock(mutex.rawAddress).toCInt()
 
 public actual fun pthreadMutexTrylock(mutex: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadMutexTrylock(mutex.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadMutexTrylock(mutex.rawAddress).toCInt()
 
 public actual fun pthreadMutexTimedlock(attr: MutPtr, spec: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadMutexTimedlock(attr.rawAddress, spec.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadMutexTimedlock(attr.rawAddress, spec.rawAddress).toCInt()
 
 public actual fun pthreadMutexUnlock(mutex: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadMutexUnlock(mutex.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadMutexUnlock(mutex.rawAddress).toCInt()
 
 public actual fun pthreadAttrSetname(pAttr: MutPtr, name: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadAttrSetname(pAttr.rawAddress, name.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadAttrSetname(pAttr.rawAddress, name.rawAddress).toCInt()
 
 public actual fun pthreadAttrSetstacksize(attr: MutPtr, stacksize: SizeT): CInt =
-    VxworksJniBridge.libcVxworksPthreadAttrSetstacksize(attr.rawAddress, stacksize.toLong())
+    VxworksJniBridge.libcVxworksPthreadAttrSetstacksize(attr.rawAddress, stacksize.toLong()).toCInt()
 
 public actual fun pthreadAttrGetstacksize(attr: ConstPtr, size: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadAttrGetstacksize(attr.rawAddress, size.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadAttrGetstacksize(attr.rawAddress, size.rawAddress).toCInt()
 
 public actual fun pthreadAttrInit(attr: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadAttrInit(attr.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadAttrInit(attr.rawAddress).toCInt()
 
 public actual fun pthreadCreate(pThread: MutPtr, pAttr: ConstPtr, startRoutine: CFnPtr, value: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadCreate(pThread.rawAddress, pAttr.rawAddress, startRoutine.rawAddress, value.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadCreate(pThread.rawAddress, pAttr.rawAddress, startRoutine.rawAddress, value.rawAddress).toCInt()
 
 public actual fun pthreadSetschedparam(native: PthreadT, policy: CInt, param: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadSetschedparam(native.toLong(), policy, param.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadSetschedparam(native.toLong(), policy.toInt(), param.rawAddress).toCInt()
 
 public actual fun pthreadGetschedparam(native: PthreadT, policy: MutPtr, param: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadGetschedparam(native.toLong(), policy.rawAddress, param.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadGetschedparam(native.toLong(), policy.rawAddress, param.rawAddress).toCInt()
 
 public actual fun pthreadAttrSetinheritsched(attr: MutPtr, inheritsched: CInt): CInt =
-    VxworksJniBridge.libcVxworksPthreadAttrSetinheritsched(attr.rawAddress, inheritsched)
+    VxworksJniBridge.libcVxworksPthreadAttrSetinheritsched(attr.rawAddress, inheritsched.toInt()).toCInt()
 
 public actual fun pthreadAttrSetschedpolicy(attr: MutPtr, policy: CInt): CInt =
-    VxworksJniBridge.libcVxworksPthreadAttrSetschedpolicy(attr.rawAddress, policy)
+    VxworksJniBridge.libcVxworksPthreadAttrSetschedpolicy(attr.rawAddress, policy.toInt()).toCInt()
 
 public actual fun pthreadAttrDestroy(thread: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadAttrDestroy(thread.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadAttrDestroy(thread.rawAddress).toCInt()
 
 public actual fun pthreadDetach(thread: PthreadT): CInt =
-    VxworksJniBridge.libcVxworksPthreadDetach(thread.toLong())
+    VxworksJniBridge.libcVxworksPthreadDetach(thread.toLong()).toCInt()
 
 public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    VxworksJniBridge.libcVxworksPthreadAtfork((prepare?.rawAddress ?: 0L), (parent?.rawAddress ?: 0L), (child?.rawAddress ?: 0L))
+    VxworksJniBridge.libcVxworksPthreadAtfork((prepare?.rawAddress ?: 0L), (parent?.rawAddress ?: 0L), (child?.rawAddress ?: 0L)).toCInt()
 
 public actual fun fstat(fildes: CInt, buf: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksFstat(fildes, buf.rawAddress)
+    VxworksJniBridge.libcVxworksFstat(fildes.toInt(), buf.rawAddress).toCInt()
 
 public actual fun lstat(path: ConstPtr, buf: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksLstat(path.rawAddress, buf.rawAddress)
+    VxworksJniBridge.libcVxworksLstat(path.rawAddress, buf.rawAddress).toCInt()
 
 public actual fun ftruncate(fd: CInt, length: OffT): CInt =
-    VxworksJniBridge.libcVxworksFtruncate(fd, length)
+    VxworksJniBridge.libcVxworksFtruncate(fd.toInt(), length.toLong()).toCInt()
 
 public actual fun readdirR(pDir: MutPtr, entry: MutPtr, result: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksReaddirR(pDir.rawAddress, entry.rawAddress, result.rawAddress)
+    VxworksJniBridge.libcVxworksReaddirR(pDir.rawAddress, entry.rawAddress, result.rawAddress).toCInt()
 
 public actual fun readdir(pDir: MutPtr): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksReaddir(pDir.rawAddress))
 
 public actual fun open(path: ConstPtr, oflag: CInt, vararg variadicArgs: Long): CInt =
-    VxworksJniBridge.libcVxworksOpen(path.rawAddress, oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    VxworksJniBridge.libcVxworksOpen(path.rawAddress, oflag.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun poll(fds: MutPtr, nfds: NfdsT, timeout: CInt): CInt =
-    VxworksJniBridge.libcVxworksPoll(fds.rawAddress, nfds.toInt(), timeout)
+    VxworksJniBridge.libcVxworksPoll(fds.rawAddress, nfds.toInt(), timeout.toInt()).toCInt()
 
 public actual fun pthreadCondattrInit(attr: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadCondattrInit(attr.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadCondattrInit(attr.rawAddress).toCInt()
 
 public actual fun pthreadCondattrDestroy(attr: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadCondattrDestroy(attr.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadCondattrDestroy(attr.rawAddress).toCInt()
 
 public actual fun pthreadCondattrGetclock(pAttr: ConstPtr, pClockId: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadCondattrGetclock(pAttr.rawAddress, pClockId.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadCondattrGetclock(pAttr.rawAddress, pClockId.rawAddress).toCInt()
 
 public actual fun pthreadCondattrSetclock(pAttr: MutPtr, clockId: ClockidT): CInt =
-    VxworksJniBridge.libcVxworksPthreadCondattrSetclock(pAttr.rawAddress, clockId)
+    VxworksJniBridge.libcVxworksPthreadCondattrSetclock(pAttr.rawAddress, clockId.toInt()).toCInt()
 
 public actual fun pthreadCondInit(cond: MutPtr, attr: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadCondInit(cond.rawAddress, attr.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadCondInit(cond.rawAddress, attr.rawAddress).toCInt()
 
 public actual fun pthreadCondDestroy(cond: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadCondDestroy(cond.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadCondDestroy(cond.rawAddress).toCInt()
 
 public actual fun pthreadCondSignal(cond: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadCondSignal(cond.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadCondSignal(cond.rawAddress).toCInt()
 
 public actual fun pthreadCondBroadcast(cond: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadCondBroadcast(cond.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadCondBroadcast(cond.rawAddress).toCInt()
 
 public actual fun pthreadCondWait(cond: MutPtr, mutex: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadCondWait(cond.rawAddress, mutex.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadCondWait(cond.rawAddress, mutex.rawAddress).toCInt()
 
 public actual fun pthreadRwlockattrInit(attr: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadRwlockattrInit(attr.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadRwlockattrInit(attr.rawAddress).toCInt()
 
 public actual fun pthreadRwlockattrDestroy(attr: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadRwlockattrDestroy(attr.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadRwlockattrDestroy(attr.rawAddress).toCInt()
 
 public actual fun pthreadRwlockattrSetmaxreaders(attr: MutPtr, attr2: CUint): CInt =
-    VxworksJniBridge.libcVxworksPthreadRwlockattrSetmaxreaders(attr.rawAddress, attr2.toInt())
+    VxworksJniBridge.libcVxworksPthreadRwlockattrSetmaxreaders(attr.rawAddress, attr2.toInt()).toCInt()
 
 public actual fun pthreadRwlockInit(attr: MutPtr, host: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadRwlockInit(attr.rawAddress, host.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadRwlockInit(attr.rawAddress, host.rawAddress).toCInt()
 
 public actual fun pthreadRwlockDestroy(attr: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadRwlockDestroy(attr.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadRwlockDestroy(attr.rawAddress).toCInt()
 
 public actual fun pthreadRwlockRdlock(attr: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadRwlockRdlock(attr.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadRwlockRdlock(attr.rawAddress).toCInt()
 
 public actual fun pthreadRwlockTryrdlock(attr: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadRwlockTryrdlock(attr.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadRwlockTryrdlock(attr.rawAddress).toCInt()
 
 public actual fun pthreadRwlockTimedrdlock(attr: MutPtr, host: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadRwlockTimedrdlock(attr.rawAddress, host.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadRwlockTimedrdlock(attr.rawAddress, host.rawAddress).toCInt()
 
 public actual fun pthreadRwlockWrlock(attr: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadRwlockWrlock(attr.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadRwlockWrlock(attr.rawAddress).toCInt()
 
 public actual fun pthreadRwlockTrywrlock(attr: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadRwlockTrywrlock(attr.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadRwlockTrywrlock(attr.rawAddress).toCInt()
 
 public actual fun pthreadRwlockTimedwrlock(attr: MutPtr, host: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadRwlockTimedwrlock(attr.rawAddress, host.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadRwlockTimedwrlock(attr.rawAddress, host.rawAddress).toCInt()
 
 public actual fun pthreadRwlockUnlock(attr: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadRwlockUnlock(attr.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadRwlockUnlock(attr.rawAddress).toCInt()
 
 public actual fun pthreadKeyCreate(key: MutPtr, dtor: CFnPtr?): CInt =
-    VxworksJniBridge.libcVxworksPthreadKeyCreate(key.rawAddress, (dtor?.rawAddress ?: 0L))
+    VxworksJniBridge.libcVxworksPthreadKeyCreate(key.rawAddress, (dtor?.rawAddress ?: 0L)).toCInt()
 
 public actual fun pthreadKeyDelete(key: PthreadKeyT): CInt =
-    VxworksJniBridge.libcVxworksPthreadKeyDelete(key.toLong())
+    VxworksJniBridge.libcVxworksPthreadKeyDelete(key.toLong()).toCInt()
 
 public actual fun pthreadSetspecific(key: PthreadKeyT, value: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadSetspecific(key.toLong(), value.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadSetspecific(key.toLong(), value.rawAddress).toCInt()
 
 public actual fun pthreadGetspecific(key: PthreadKeyT): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksPthreadGetspecific(key.toLong()))
 
 public actual fun pthreadCondTimedwait(cond: MutPtr, mutex: MutPtr, abstime: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadCondTimedwait(cond.rawAddress, mutex.rawAddress, abstime.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadCondTimedwait(cond.rawAddress, mutex.rawAddress, abstime.rawAddress).toCInt()
 
 public actual fun pthreadAttrGetname(attr: MutPtr, name: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadAttrGetname(attr.rawAddress, name.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadAttrGetname(attr.rawAddress, name.rawAddress).toCInt()
 
 public actual fun pthreadJoin(thread: PthreadT, status: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadJoin(thread.toLong(), status.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadJoin(thread.toLong(), status.rawAddress).toCInt()
 
 public actual fun pthreadSelf(): PthreadT =
-    VxworksJniBridge.libcVxworksPthreadSelf().toULong()
+    VxworksJniBridge.libcVxworksPthreadSelf().toCUlong()
 
 public actual fun clockGettime(clockId: ClockidT, tp: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksClockGettime(clockId, tp.rawAddress)
+    VxworksJniBridge.libcVxworksClockGettime(clockId.toInt(), tp.rawAddress).toCInt()
 
 public actual fun clockSettime(clockId: ClockidT, tp: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksClockSettime(clockId, tp.rawAddress)
+    VxworksJniBridge.libcVxworksClockSettime(clockId.toInt(), tp.rawAddress).toCInt()
 
 public actual fun clockGetres(clockId: ClockidT, res: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksClockGetres(clockId, res.rawAddress)
+    VxworksJniBridge.libcVxworksClockGetres(clockId.toInt(), res.rawAddress).toCInt()
 
 public actual fun clockNanosleep(clockId: ClockidT, flags: CInt, rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksClockNanosleep(clockId, flags, rqtp.rawAddress, rmtp.rawAddress)
+    VxworksJniBridge.libcVxworksClockNanosleep(clockId.toInt(), flags.toInt(), rqtp.rawAddress, rmtp.rawAddress).toCInt()
 
 public actual fun nanosleep(rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksNanosleep(rqtp.rawAddress, rmtp.rawAddress)
+    VxworksJniBridge.libcVxworksNanosleep(rqtp.rawAddress, rmtp.rawAddress).toCInt()
 
 public actual fun accept(s: CInt, addr: MutPtr, addrlen: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksAccept(s, addr.rawAddress, addrlen.rawAddress)
+    VxworksJniBridge.libcVxworksAccept(s.toInt(), addr.rawAddress, addrlen.rawAddress).toCInt()
 
 public actual fun bind(fd: CInt, addr: ConstPtr, len: SocklenT): CInt =
-    VxworksJniBridge.libcVxworksBind(fd, addr.rawAddress, len.toInt())
+    VxworksJniBridge.libcVxworksBind(fd.toInt(), addr.rawAddress, len.toInt()).toCInt()
 
 public actual fun connect(s: CInt, name: ConstPtr, namelen: SocklenT): CInt =
-    VxworksJniBridge.libcVxworksConnect(s, name.rawAddress, namelen.toInt())
+    VxworksJniBridge.libcVxworksConnect(s.toInt(), name.rawAddress, namelen.toInt()).toCInt()
 
 public actual fun getpeername(s: CInt, name: MutPtr, namelen: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksGetpeername(s, name.rawAddress, namelen.rawAddress)
+    VxworksJniBridge.libcVxworksGetpeername(s.toInt(), name.rawAddress, namelen.rawAddress).toCInt()
 
 public actual fun getsockname(socket: CInt, address: MutPtr, addressLen: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksGetsockname(socket, address.rawAddress, addressLen.rawAddress)
+    VxworksJniBridge.libcVxworksGetsockname(socket.toInt(), address.rawAddress, addressLen.rawAddress).toCInt()
 
 public actual fun getsockopt(sockfd: CInt, level: CInt, optname: CInt, optval: MutPtr, optlen: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksGetsockopt(sockfd, level, optname, optval.rawAddress, optlen.rawAddress)
+    VxworksJniBridge.libcVxworksGetsockopt(sockfd.toInt(), level.toInt(), optname.toInt(), optval.rawAddress, optlen.rawAddress).toCInt()
 
 public actual fun listen(socket: CInt, backlog: CInt): CInt =
-    VxworksJniBridge.libcVxworksListen(socket, backlog)
+    VxworksJniBridge.libcVxworksListen(socket.toInt(), backlog.toInt()).toCInt()
 
 public actual fun recv(s: CInt, buf: MutPtr, bufLen: SizeT, flags: CInt): SsizeT =
-    VxworksJniBridge.libcVxworksRecv(s, buf.rawAddress, bufLen.toLong(), flags)
+    VxworksJniBridge.libcVxworksRecv(s.toInt(), buf.rawAddress, bufLen.toLong(), flags.toInt()).toIsize()
 
 public actual fun recvfrom(s: CInt, buf: MutPtr, bufLen: SizeT, flags: CInt, from: MutPtr, pFromLen: MutPtr): SsizeT =
-    VxworksJniBridge.libcVxworksRecvfrom(s, buf.rawAddress, bufLen.toLong(), flags, from.rawAddress, pFromLen.rawAddress)
+    VxworksJniBridge.libcVxworksRecvfrom(s.toInt(), buf.rawAddress, bufLen.toLong(), flags.toInt(), from.rawAddress, pFromLen.rawAddress).toIsize()
 
 public actual fun recvmsg(socket: CInt, mp: MutPtr, flags: CInt): SsizeT =
-    VxworksJniBridge.libcVxworksRecvmsg(socket, mp.rawAddress, flags)
+    VxworksJniBridge.libcVxworksRecvmsg(socket.toInt(), mp.rawAddress, flags.toInt()).toIsize()
 
 public actual fun send(socket: CInt, buf: ConstPtr, len: SizeT, flags: CInt): SsizeT =
-    VxworksJniBridge.libcVxworksSend(socket, buf.rawAddress, len.toLong(), flags)
+    VxworksJniBridge.libcVxworksSend(socket.toInt(), buf.rawAddress, len.toLong(), flags.toInt()).toIsize()
 
 public actual fun sendmsg(socket: CInt, mp: ConstPtr, flags: CInt): SsizeT =
-    VxworksJniBridge.libcVxworksSendmsg(socket, mp.rawAddress, flags)
+    VxworksJniBridge.libcVxworksSendmsg(socket.toInt(), mp.rawAddress, flags.toInt()).toIsize()
 
 public actual fun sendto(socket: CInt, buf: ConstPtr, len: SizeT, flags: CInt, addr: ConstPtr, addrlen: SocklenT): SsizeT =
-    VxworksJniBridge.libcVxworksSendto(socket, buf.rawAddress, len.toLong(), flags, addr.rawAddress, addrlen.toInt())
+    VxworksJniBridge.libcVxworksSendto(socket.toInt(), buf.rawAddress, len.toLong(), flags.toInt(), addr.rawAddress, addrlen.toInt()).toIsize()
 
 public actual fun setsockopt(socket: CInt, level: CInt, name: CInt, value: ConstPtr, optionLen: SocklenT): CInt =
-    VxworksJniBridge.libcVxworksSetsockopt(socket, level, name, value.rawAddress, optionLen.toInt())
+    VxworksJniBridge.libcVxworksSetsockopt(socket.toInt(), level.toInt(), name.toInt(), value.rawAddress, optionLen.toInt()).toCInt()
 
 public actual fun shutdown(s: CInt, how: CInt): CInt =
-    VxworksJniBridge.libcVxworksShutdown(s, how)
+    VxworksJniBridge.libcVxworksShutdown(s.toInt(), how.toInt()).toCInt()
 
 public actual fun socket(domain: CInt, type: CInt, protocol: CInt): CInt =
-    VxworksJniBridge.libcVxworksSocket(domain, type, protocol)
+    VxworksJniBridge.libcVxworksSocket(domain.toInt(), type.toInt(), protocol.toInt()).toCInt()
 
 public actual fun ioctl(fd: CInt, request: CInt, vararg variadicArgs: Long): CInt =
-    VxworksJniBridge.libcVxworksIoctl(fd, request, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    VxworksJniBridge.libcVxworksIoctl(fd.toInt(), request.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun fcntl(fd: CInt, cmd: CInt, vararg variadicArgs: Long): CInt =
-    VxworksJniBridge.libcVxworksFcntl(fd, cmd, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    VxworksJniBridge.libcVxworksFcntl(fd.toInt(), cmd.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun gaiStrerror(errcode: CInt): MutPtr =
-    MutPtr(VxworksJniBridge.libcVxworksGaiStrerror(errcode))
+    MutPtr(VxworksJniBridge.libcVxworksGaiStrerror(errcode.toInt()))
 
 public actual fun close(fd: CInt): CInt =
-    VxworksJniBridge.libcVxworksClose(fd)
+    VxworksJniBridge.libcVxworksClose(fd.toInt()).toCInt()
 
 public actual fun read(fd: CInt, buf: MutPtr, count: SizeT): SsizeT =
-    VxworksJniBridge.libcVxworksRead(fd, buf.rawAddress, count.toLong())
+    VxworksJniBridge.libcVxworksRead(fd.toInt(), buf.rawAddress, count.toLong()).toIsize()
 
 public actual fun write(fd: CInt, buf: ConstPtr, count: SizeT): SsizeT =
-    VxworksJniBridge.libcVxworksWrite(fd, buf.rawAddress, count.toLong())
+    VxworksJniBridge.libcVxworksWrite(fd.toInt(), buf.rawAddress, count.toLong()).toIsize()
 
 public actual fun isatty(fd: CInt): CInt =
-    VxworksJniBridge.libcVxworksIsatty(fd)
+    VxworksJniBridge.libcVxworksIsatty(fd.toInt()).toCInt()
 
 public actual fun dup(src: CInt): CInt =
-    VxworksJniBridge.libcVxworksDup(src)
+    VxworksJniBridge.libcVxworksDup(src.toInt()).toCInt()
 
 public actual fun dup2(src: CInt, dst: CInt): CInt =
-    VxworksJniBridge.libcVxworksDup2(src, dst)
+    VxworksJniBridge.libcVxworksDup2(src.toInt(), dst.toInt()).toCInt()
 
 public actual fun pipe(fds: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPipe(fds.rawAddress)
+    VxworksJniBridge.libcVxworksPipe(fds.rawAddress).toCInt()
 
 public actual fun unlink(pathname: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksUnlink(pathname.rawAddress)
+    VxworksJniBridge.libcVxworksUnlink(pathname.rawAddress).toCInt()
 
 public actual fun lseek(fd: CInt, offset: OffT, whence: CInt): OffT =
-    VxworksJniBridge.libcVxworksLseek(fd, offset, whence)
+    VxworksJniBridge.libcVxworksLseek(fd.toInt(), offset.toLong(), whence.toInt()).toCLonglong()
 
 public actual fun getaddrinfo(node: ConstPtr, service: ConstPtr, hints: ConstPtr, res: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksGetaddrinfo(node.rawAddress, service.rawAddress, hints.rawAddress, res.rawAddress)
+    VxworksJniBridge.libcVxworksGetaddrinfo(node.rawAddress, service.rawAddress, hints.rawAddress, res.rawAddress).toCInt()
 
 public actual fun freeaddrinfo(res: MutPtr) {
     VxworksJniBridge.libcVxworksFreeaddrinfo(res.rawAddress)
 }
 
 public actual fun signal(signum: CInt, handler: SighandlerT): SighandlerT =
-    VxworksJniBridge.libcVxworksSignal(signum, handler.toLong()).toULong()
+    VxworksJniBridge.libcVxworksSignal(signum.toInt(), handler.toLong()).toUsize()
 
 public actual fun getpid(): PidT =
-    VxworksJniBridge.libcVxworksGetpid()
+    VxworksJniBridge.libcVxworksGetpid().toCInt()
 
 public actual fun getppid(): PidT =
-    VxworksJniBridge.libcVxworksGetppid()
+    VxworksJniBridge.libcVxworksGetppid().toCInt()
 
 public actual fun setpgid(pid: PidT, pgid: PidT): PidT =
-    VxworksJniBridge.libcVxworksSetpgid(pid, pgid)
+    VxworksJniBridge.libcVxworksSetpgid(pid.toInt(), pgid.toInt()).toCInt()
 
 public actual fun waitpid(pid: PidT, status: MutPtr, options: CInt): PidT =
-    VxworksJniBridge.libcVxworksWaitpid(pid, status.rawAddress, options)
+    VxworksJniBridge.libcVxworksWaitpid(pid.toInt(), status.rawAddress, options.toInt()).toCInt()
 
 public actual fun sysconf(attr: CInt): CLong =
-    VxworksJniBridge.libcVxworksSysconf(attr)
+    VxworksJniBridge.libcVxworksSysconf(attr.toInt()).toCLong()
 
 public actual fun setenv(envVarName: ConstPtr, envVarValue: ConstPtr, overwrite: CInt): CInt =
-    VxworksJniBridge.libcVxworksSetenv(envVarName.rawAddress, envVarValue.rawAddress, overwrite)
+    VxworksJniBridge.libcVxworksSetenv(envVarName.rawAddress, envVarValue.rawAddress, overwrite.toInt()).toCInt()
 
 public actual fun unsetenv(envVarName: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksUnsetenv(envVarName.rawAddress)
+    VxworksJniBridge.libcVxworksUnsetenv(envVarName.rawAddress).toCInt()
 
 public actual fun realpath(fileName: ConstPtr, resolvedName: MutPtr): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksRealpath(fileName.rawAddress, resolvedName.rawAddress))
 
 public actual fun link(src: ConstPtr, dst: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksLink(src.rawAddress, dst.rawAddress)
+    VxworksJniBridge.libcVxworksLink(src.rawAddress, dst.rawAddress).toCInt()
 
 public actual fun readlink(path: ConstPtr, buf: MutPtr, bufsize: SizeT): SsizeT =
-    VxworksJniBridge.libcVxworksReadlink(path.rawAddress, buf.rawAddress, bufsize.toLong())
+    VxworksJniBridge.libcVxworksReadlink(path.rawAddress, buf.rawAddress, bufsize.toLong()).toIsize()
 
 public actual fun symlink(path1: ConstPtr, path2: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksSymlink(path1.rawAddress, path2.rawAddress)
+    VxworksJniBridge.libcVxworksSymlink(path1.rawAddress, path2.rawAddress).toCInt()
 
 public actual fun opendir(name: ConstPtr): MutPtr =
     MutPtr(VxworksJniBridge.libcVxworksOpendir(name.rawAddress))
 
 public actual fun rmdir(path: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksRmdir(path.rawAddress)
+    VxworksJniBridge.libcVxworksRmdir(path.rawAddress).toCInt()
 
 public actual fun mkdir(dirName: ConstPtr, mode: ModeT): CInt =
-    VxworksJniBridge.libcVxworksMkdir(dirName.rawAddress, mode)
+    VxworksJniBridge.libcVxworksMkdir(dirName.rawAddress, mode.toInt()).toCInt()
 
 public actual fun chmod(path: ConstPtr, mode: ModeT): CInt =
-    VxworksJniBridge.libcVxworksChmod(path.rawAddress, mode)
+    VxworksJniBridge.libcVxworksChmod(path.rawAddress, mode.toInt()).toCInt()
 
 public actual fun fchmod(attr1: CInt, attr2: ModeT): CInt =
-    VxworksJniBridge.libcVxworksFchmod(attr1, attr2)
+    VxworksJniBridge.libcVxworksFchmod(attr1.toInt(), attr2.toInt()).toCInt()
 
 public actual fun fsync(fd: CInt): CInt =
-    VxworksJniBridge.libcVxworksFsync(fd)
+    VxworksJniBridge.libcVxworksFsync(fd.toInt()).toCInt()
 
 public actual fun closedir(ptr: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksClosedir(ptr.rawAddress)
+    VxworksJniBridge.libcVxworksClosedir(ptr.rawAddress).toCInt()
 
 public actual fun schedGetPriorityMax(policy: CInt): CInt =
-    VxworksJniBridge.libcVxworksSchedGetPriorityMax(policy)
+    VxworksJniBridge.libcVxworksSchedGetPriorityMax(policy.toInt()).toCInt()
 
 public actual fun schedGetPriorityMin(policy: CInt): CInt =
-    VxworksJniBridge.libcVxworksSchedGetPriorityMin(policy)
+    VxworksJniBridge.libcVxworksSchedGetPriorityMin(policy.toInt()).toCInt()
 
 public actual fun schedSetparam(pid: PidT, param: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksSchedSetparam(pid, param.rawAddress)
+    VxworksJniBridge.libcVxworksSchedSetparam(pid.toInt(), param.rawAddress).toCInt()
 
 public actual fun schedGetparam(pid: PidT, param: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksSchedGetparam(pid, param.rawAddress)
+    VxworksJniBridge.libcVxworksSchedGetparam(pid.toInt(), param.rawAddress).toCInt()
 
 public actual fun schedSetscheduler(pid: PidT, policy: CInt, param: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksSchedSetscheduler(pid, policy, param.rawAddress)
+    VxworksJniBridge.libcVxworksSchedSetscheduler(pid.toInt(), policy.toInt(), param.rawAddress).toCInt()
 
 public actual fun schedGetscheduler(pid: PidT): CInt =
-    VxworksJniBridge.libcVxworksSchedGetscheduler(pid)
+    VxworksJniBridge.libcVxworksSchedGetscheduler(pid.toInt()).toCInt()
 
 public actual fun schedRrGetInterval(pid: PidT, tp: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksSchedRrGetInterval(pid, tp.rawAddress)
+    VxworksJniBridge.libcVxworksSchedRrGetInterval(pid.toInt(), tp.rawAddress).toCInt()
 
 public actual fun schedYield(): CInt =
-    VxworksJniBridge.libcVxworksSchedYield()
+    VxworksJniBridge.libcVxworksSchedYield().toCInt()
 
 public actual fun errnoSet(err: CInt): CInt =
-    VxworksJniBridge.libcVxworksErrnoSet(err)
+    VxworksJniBridge.libcVxworksErrnoSet(err.toInt()).toCInt()
 
 public actual fun errnoGet(): CInt =
-    VxworksJniBridge.libcVxworksErrnoGet()
+    VxworksJniBridge.libcVxworksErrnoGet().toCInt()
 
 public actual fun setgid(gid: GidT): CInt =
-    VxworksJniBridge.libcVxworksSetgid(gid.toShort())
+    VxworksJniBridge.libcVxworksSetgid(gid.toShort()).toCInt()
 
 public actual fun getgid(): GidT =
-    VxworksJniBridge.libcVxworksGetgid().toUShort()
+    VxworksJniBridge.libcVxworksGetgid().toCUshort()
 
 public actual fun setuid(uid: UidT): CInt =
-    VxworksJniBridge.libcVxworksSetuid(uid.toShort())
+    VxworksJniBridge.libcVxworksSetuid(uid.toShort()).toCInt()
 
 public actual fun getuid(): UidT =
-    VxworksJniBridge.libcVxworksGetuid().toUShort()
+    VxworksJniBridge.libcVxworksGetuid().toCUshort()
 
 public actual fun sigemptyset(set: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksSigemptyset(set.rawAddress)
+    VxworksJniBridge.libcVxworksSigemptyset(set.rawAddress).toCInt()
 
 public actual fun sigfillset(set: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksSigfillset(set.rawAddress)
+    VxworksJniBridge.libcVxworksSigfillset(set.rawAddress).toCInt()
 
 public actual fun sigdelset(set: MutPtr, signum: CInt): CInt =
-    VxworksJniBridge.libcVxworksSigdelset(set.rawAddress, signum)
+    VxworksJniBridge.libcVxworksSigdelset(set.rawAddress, signum.toInt()).toCInt()
 
 public actual fun sigismember(set: ConstPtr, signum: CInt): CInt =
-    VxworksJniBridge.libcVxworksSigismember(set.rawAddress, signum)
+    VxworksJniBridge.libcVxworksSigismember(set.rawAddress, signum.toInt()).toCInt()
 
 public actual fun pthreadSigmask(how: CInt, set: ConstPtr, oset: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksPthreadSigmask(how, set.rawAddress, oset.rawAddress)
+    VxworksJniBridge.libcVxworksPthreadSigmask(how.toInt(), set.rawAddress, oset.rawAddress).toCInt()
 
 public actual fun kill(pid: PidT, signo: CInt): CInt =
-    VxworksJniBridge.libcVxworksKill(pid, signo)
+    VxworksJniBridge.libcVxworksKill(pid.toInt(), signo.toInt()).toCInt()
 
 public actual fun sigqueue(pid: PidT, signo: CInt, value: Sigval): CInt {
     val valueLayout = Sigval.typeLayout()
@@ -2122,7 +2133,7 @@ public actual fun sigqueue(pid: PidT, signo: CInt, value: Sigval): CInt {
     try {
         valueAddr = kmAlloc(valueSize, valueAlign)
         valueLayout.writeNative(valueAddr, value)
-        val kmResult = VxworksJniBridge.libcVxworksSigqueue(pid, signo, valueAddr)
+        val kmResult = VxworksJniBridge.libcVxworksSigqueue(pid.toInt(), signo.toInt(), valueAddr).toCInt()
         return kmResult
     } finally {
         if (valueAddr != 0L) kmDealloc(valueAddr, valueSize, valueAlign)
@@ -2130,76 +2141,76 @@ public actual fun sigqueue(pid: PidT, signo: CInt, value: Sigval): CInt {
 }
 
 public actual fun taskKill(taskId: TaskId, signo: CInt): CInt =
-    VxworksJniBridge.libcVxworksTaskKill(taskId, signo)
+    VxworksJniBridge.libcVxworksTaskKill(taskId.toInt(), signo.toInt()).toCInt()
 
 public actual fun raise(signo: CInt): CInt =
-    VxworksJniBridge.libcVxworksRaise(signo)
+    VxworksJniBridge.libcVxworksRaise(signo.toInt()).toCInt()
 
 public actual fun taskIdSelf(): TaskId =
-    VxworksJniBridge.libcVxworksTaskIdSelf()
+    VxworksJniBridge.libcVxworksTaskIdSelf().toCInt()
 
 public actual fun taskDelay(ticks: VxTicksT): CInt =
-    VxworksJniBridge.libcVxworksTaskDelay(ticks.toInt())
+    VxworksJniBridge.libcVxworksTaskDelay(ticks.toInt()).toCInt()
 
 public actual fun taskNameSet(taskId: TaskId, taskName: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksTaskNameSet(taskId, taskName.rawAddress)
+    VxworksJniBridge.libcVxworksTaskNameSet(taskId.toInt(), taskName.rawAddress).toCInt()
 
 public actual fun taskNameGet(taskId: TaskId, bufName: MutPtr, bufsize: SizeT): CInt =
-    VxworksJniBridge.libcVxworksTaskNameGet(taskId, bufName.rawAddress, bufsize.toLong())
+    VxworksJniBridge.libcVxworksTaskNameGet(taskId.toInt(), bufName.rawAddress, bufsize.toLong()).toCInt()
 
 public actual fun rtpInfoGet(rtpId: RtpId, rtpStruct: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksRtpInfoGet(rtpId, rtpStruct.rawAddress)
+    VxworksJniBridge.libcVxworksRtpInfoGet(rtpId.toInt(), rtpStruct.rawAddress).toCInt()
 
 public actual fun rtpSpawn(pubrtpFileName: ConstPtr, argv: MutPtr, envp: MutPtr, priority: CInt, uStackSize: SizeT, options: CInt, taskOptions: CInt): RtpId =
-    VxworksJniBridge.libcVxworksRtpSpawn(pubrtpFileName.rawAddress, argv.rawAddress, envp.rawAddress, priority, uStackSize.toLong(), options, taskOptions)
+    VxworksJniBridge.libcVxworksRtpSpawn(pubrtpFileName.rawAddress, argv.rawAddress, envp.rawAddress, priority.toInt(), uStackSize.toLong(), options.toInt(), taskOptions.toInt()).toCInt()
 
 public actual fun pathIsAbsolute(filepath: ConstPtr, pNameTail: MutPtr): Bool =
-    VxworksJniBridge.libcVxworksPathIsAbsolute(filepath.rawAddress, pNameTail.rawAddress)
+    VxworksJniBridge.libcVxworksPathIsAbsolute(filepath.rawAddress, pNameTail.rawAddress).toCInt()
 
 public actual fun writev(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    VxworksJniBridge.libcVxworksWritev(fd, iov.rawAddress, iovcnt)
+    VxworksJniBridge.libcVxworksWritev(fd.toInt(), iov.rawAddress, iovcnt.toInt()).toIsize()
 
 public actual fun readv(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    VxworksJniBridge.libcVxworksReadv(fd, iov.rawAddress, iovcnt)
+    VxworksJniBridge.libcVxworksReadv(fd.toInt(), iov.rawAddress, iovcnt.toInt()).toIsize()
 
 public actual fun randBytes(buf: MutPtr, length: CInt): CInt =
-    VxworksJniBridge.libcVxworksRandBytes(buf.rawAddress, length)
+    VxworksJniBridge.libcVxworksRandBytes(buf.rawAddress, length.toInt()).toCInt()
 
 public actual fun randABytes(buf: MutPtr, length: CInt): CInt =
-    VxworksJniBridge.libcVxworksRandABytes(buf.rawAddress, length)
+    VxworksJniBridge.libcVxworksRandABytes(buf.rawAddress, length.toInt()).toCInt()
 
 public actual fun randUBytes(buf: MutPtr, length: CInt): CInt =
-    VxworksJniBridge.libcVxworksRandUBytes(buf.rawAddress, length)
+    VxworksJniBridge.libcVxworksRandUBytes(buf.rawAddress, length.toInt()).toCInt()
 
 public actual fun randSecure(): CInt =
-    VxworksJniBridge.libcVxworksRandSecure()
+    VxworksJniBridge.libcVxworksRandSecure().toCInt()
 
 public actual fun mqOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MqdT =
-    VxworksJniBridge.libcVxworksMqOpen(name.rawAddress, oflag, variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L)
+    VxworksJniBridge.libcVxworksMqOpen(name.rawAddress, oflag.toInt(), variadicArgs.size.coerceAtMost(4), if (variadicArgs.size > 0) variadicArgs[0] else 0L, if (variadicArgs.size > 1) variadicArgs[1] else 0L, if (variadicArgs.size > 2) variadicArgs[2] else 0L, if (variadicArgs.size > 3) variadicArgs[3] else 0L).toCInt()
 
 public actual fun mqClose(mqd: MqdT): CInt =
-    VxworksJniBridge.libcVxworksMqClose(mqd)
+    VxworksJniBridge.libcVxworksMqClose(mqd.toInt()).toCInt()
 
 public actual fun mqUnlink(name: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksMqUnlink(name.rawAddress)
+    VxworksJniBridge.libcVxworksMqUnlink(name.rawAddress).toCInt()
 
 public actual fun mqReceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr): SsizeT =
-    VxworksJniBridge.libcVxworksMqReceive(mqd, msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress)
+    VxworksJniBridge.libcVxworksMqReceive(mqd.toInt(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress).toIsize()
 
 public actual fun mqTimedreceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr, absTimeout: ConstPtr): SsizeT =
-    VxworksJniBridge.libcVxworksMqTimedreceive(mqd, msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress, absTimeout.rawAddress)
+    VxworksJniBridge.libcVxworksMqTimedreceive(mqd.toInt(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.rawAddress, absTimeout.rawAddress).toIsize()
 
 public actual fun mqSend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint): CInt =
-    VxworksJniBridge.libcVxworksMqSend(mqd, msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt())
+    VxworksJniBridge.libcVxworksMqSend(mqd.toInt(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt()).toCInt()
 
 public actual fun mqTimedsend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint, absTimeout: ConstPtr): CInt =
-    VxworksJniBridge.libcVxworksMqTimedsend(mqd, msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt(), absTimeout.rawAddress)
+    VxworksJniBridge.libcVxworksMqTimedsend(mqd.toInt(), msgPtr.rawAddress, msgLen.toLong(), msgPrio.toInt(), absTimeout.rawAddress).toCInt()
 
 public actual fun mqGetattr(mqd: MqdT, attr: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksMqGetattr(mqd, attr.rawAddress)
+    VxworksJniBridge.libcVxworksMqGetattr(mqd.toInt(), attr.rawAddress).toCInt()
 
 public actual fun mqSetattr(mqd: MqdT, newattr: ConstPtr, oldattr: MutPtr): CInt =
-    VxworksJniBridge.libcVxworksMqSetattr(mqd, newattr.rawAddress, oldattr.rawAddress)
+    VxworksJniBridge.libcVxworksMqSetattr(mqd.toInt(), newattr.rawAddress, oldattr.rawAddress).toCInt()
 
 public actual fun vxCpuEnabledGet(): CpusetT =
     VxworksJniBridge.libcVxworksVxCpuEnabledGet().toUInt()

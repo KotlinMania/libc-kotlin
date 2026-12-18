@@ -13,14 +13,25 @@ import io.github.kotlinmania.libc.CUlong
 import io.github.kotlinmania.libc.CUlonglong
 import io.github.kotlinmania.libc.vxworks.aarch64.WcharT
 import io.github.kotlinmania.rustlang.core.ffi.CFnPtr
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCDouble
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCFloat
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCInt
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCLonglong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUint
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUlonglong
+import io.github.kotlinmania.rustlang.core.ffi.primitives.toCUshort
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAbort
 import io.github.kotlinmania.rustlang.core.intrinsics.kmAlloc
 import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.rustlang.core.ptr.ConstPtr
 import io.github.kotlinmania.rustlang.core.ptr.MutPtr
 import io.github.kotlinmania.rustlang.core.ptr.mutptr.offset
+import io.github.kotlinmania.rustlang.core.toIsize
+import io.github.kotlinmania.rustlang.core.toUsize
 
-@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
+@JsFun("() => { if (typeof globalThis !== 'undefined' && typeof globalThis.__km_napi_libc !== 'undefined') return globalThis.__km_napi_libc; if (typeof process === 'undefined' || !process.versions || !process.versions.node) return null; var mod = process.getBuiltinModule ? process.getBuiltinModule('module') : (process.mainModule && process.mainModule.constructor); var req = (mod && mod.createRequire) ? mod.createRequire((process.cwd ? process.cwd() : '.') + '/package.json') : (process.mainModule ? process.mainModule.require : null); if (!req) return null; try { var pkg = req('@kotlinmania/libc-native-bindings'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = pkg; return pkg; } catch (_) {} try { var nested = req('@kotlinmania/libc-native-bindings/node-libc/index.js'); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = nested; return nested; } catch (_) {} var fs = req('fs'); var path = req('path'); var dir = process.cwd ? process.cwd() : '.'; var rels = ['node-libc/index.js', 'kotlin/node-libc/index.js', 'src/js/node-libc/dist/index.js', 'libc_native.node', 'build/node-ffi/libc_native.node', 'build/node-ffi/release/libc_native.node', 'build/node-ffi/debug/libc_native.node', 'src/js/node-libc/build/Release/libc_native.node', 'src/js/node-libc/build/Debug/libc_native.node', 'src/js/node-libc/dist/build/Release/libc_native.node', 'src/js/node-libc/dist/build/Debug/libc_native.node', 'c_native.node', 'build/node-ffi/c_native.node', 'build/node-ffi/release/c_native.node', 'build/node-ffi/debug/c_native.node', 'src/js/node-libc/build/Release/c_native.node', 'src/js/node-libc/build/Debug/c_native.node', 'src/js/node-libc/dist/build/Release/c_native.node', 'src/js/node-libc/dist/build/Debug/c_native.node']; for (var d = 0; d < 8; d++) { for (var i = 0; i < rels.length; i++) { var c = path.resolve(dir, rels[i]); if (fs.existsSync(c)) { var loaded = req(c); if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = loaded; return loaded; } } var parent = path.dirname(dir); if (parent === dir) break; dir = parent; } if (typeof globalThis !== 'undefined') globalThis.__km_napi_libc = null; return null; }")
 private external fun loadVxworksNapiAddon(): JsAny?
 
 private val vxworksNapiAddon: JsAny? = loadVxworksNapiAddon()
@@ -1103,46 +1114,46 @@ private external fun wasmLibcVxworksVxCpuEnabledGet(addon: JsAny?): Int
 private external fun wasmLibcVxworksVxCpuConfiguredGet(addon: JsAny?): Int
 
 public actual fun isalnum(c: CInt): CInt =
-    wasmLibcVxworksIsalnum(vxworksNapiAddon, c)
+    wasmLibcVxworksIsalnum(vxworksNapiAddon, c.toInt()).toCInt()
 
 public actual fun isalpha(c: CInt): CInt =
-    wasmLibcVxworksIsalpha(vxworksNapiAddon, c)
+    wasmLibcVxworksIsalpha(vxworksNapiAddon, c.toInt()).toCInt()
 
 public actual fun iscntrl(c: CInt): CInt =
-    wasmLibcVxworksIscntrl(vxworksNapiAddon, c)
+    wasmLibcVxworksIscntrl(vxworksNapiAddon, c.toInt()).toCInt()
 
 public actual fun isdigit(c: CInt): CInt =
-    wasmLibcVxworksIsdigit(vxworksNapiAddon, c)
+    wasmLibcVxworksIsdigit(vxworksNapiAddon, c.toInt()).toCInt()
 
 public actual fun isgraph(c: CInt): CInt =
-    wasmLibcVxworksIsgraph(vxworksNapiAddon, c)
+    wasmLibcVxworksIsgraph(vxworksNapiAddon, c.toInt()).toCInt()
 
 public actual fun islower(c: CInt): CInt =
-    wasmLibcVxworksIslower(vxworksNapiAddon, c)
+    wasmLibcVxworksIslower(vxworksNapiAddon, c.toInt()).toCInt()
 
 public actual fun isprint(c: CInt): CInt =
-    wasmLibcVxworksIsprint(vxworksNapiAddon, c)
+    wasmLibcVxworksIsprint(vxworksNapiAddon, c.toInt()).toCInt()
 
 public actual fun ispunct(c: CInt): CInt =
-    wasmLibcVxworksIspunct(vxworksNapiAddon, c)
+    wasmLibcVxworksIspunct(vxworksNapiAddon, c.toInt()).toCInt()
 
 public actual fun isspace(c: CInt): CInt =
-    wasmLibcVxworksIsspace(vxworksNapiAddon, c)
+    wasmLibcVxworksIsspace(vxworksNapiAddon, c.toInt()).toCInt()
 
 public actual fun isupper(c: CInt): CInt =
-    wasmLibcVxworksIsupper(vxworksNapiAddon, c)
+    wasmLibcVxworksIsupper(vxworksNapiAddon, c.toInt()).toCInt()
 
 public actual fun isxdigit(c: CInt): CInt =
-    wasmLibcVxworksIsxdigit(vxworksNapiAddon, c)
+    wasmLibcVxworksIsxdigit(vxworksNapiAddon, c.toInt()).toCInt()
 
 public actual fun isblank(c: CInt): CInt =
-    wasmLibcVxworksIsblank(vxworksNapiAddon, c)
+    wasmLibcVxworksIsblank(vxworksNapiAddon, c.toInt()).toCInt()
 
 public actual fun tolower(c: CInt): CInt =
-    wasmLibcVxworksTolower(vxworksNapiAddon, c)
+    wasmLibcVxworksTolower(vxworksNapiAddon, c.toInt()).toCInt()
 
 public actual fun toupper(c: CInt): CInt =
-    wasmLibcVxworksToupper(vxworksNapiAddon, c)
+    wasmLibcVxworksToupper(vxworksNapiAddon, c.toInt()).toCInt()
 
 public actual fun fopen(filename: ConstPtr, mode: ConstPtr): MutPtr =
     MutPtr(wasmLibcVxworksFopen(vxworksNapiAddon, filename.rawAddress.toString(), mode.rawAddress.toString()).toLong())
@@ -1151,112 +1162,112 @@ public actual fun freopen(filename: ConstPtr, mode: ConstPtr, file: MutPtr): Mut
     MutPtr(wasmLibcVxworksFreopen(vxworksNapiAddon, filename.rawAddress.toString(), mode.rawAddress.toString(), file.rawAddress.toString()).toLong())
 
 public actual fun fflush(file: MutPtr): CInt =
-    wasmLibcVxworksFflush(vxworksNapiAddon, file.rawAddress.toString())
+    wasmLibcVxworksFflush(vxworksNapiAddon, file.rawAddress.toString()).toCInt()
 
 public actual fun fclose(file: MutPtr): CInt =
-    wasmLibcVxworksFclose(vxworksNapiAddon, file.rawAddress.toString())
+    wasmLibcVxworksFclose(vxworksNapiAddon, file.rawAddress.toString()).toCInt()
 
 public actual fun remove(filename: ConstPtr): CInt =
-    wasmLibcVxworksRemove(vxworksNapiAddon, filename.rawAddress.toString())
+    wasmLibcVxworksRemove(vxworksNapiAddon, filename.rawAddress.toString()).toCInt()
 
 public actual fun rename(oldname: ConstPtr, newname: ConstPtr): CInt =
-    wasmLibcVxworksRename(vxworksNapiAddon, oldname.rawAddress.toString(), newname.rawAddress.toString())
+    wasmLibcVxworksRename(vxworksNapiAddon, oldname.rawAddress.toString(), newname.rawAddress.toString()).toCInt()
 
 public actual fun tmpfile(): MutPtr =
     MutPtr(wasmLibcVxworksTmpfile(vxworksNapiAddon).toLong())
 
 public actual fun setvbuf(stream: MutPtr, buffer: MutPtr, mode: CInt, size: SizeT): CInt =
-    wasmLibcVxworksSetvbuf(vxworksNapiAddon, stream.rawAddress.toString(), buffer.rawAddress.toString(), mode, size.toLong().toString())
+    wasmLibcVxworksSetvbuf(vxworksNapiAddon, stream.rawAddress.toString(), buffer.rawAddress.toString(), mode.toInt(), size.toLong().toString()).toCInt()
 
 public actual fun setbuf(stream: MutPtr, buf: MutPtr) {
     wasmLibcVxworksSetbuf(vxworksNapiAddon, stream.rawAddress.toString(), buf.rawAddress.toString())
 }
 
 public actual fun getchar(): CInt =
-    wasmLibcVxworksGetchar(vxworksNapiAddon)
+    wasmLibcVxworksGetchar(vxworksNapiAddon).toCInt()
 
 public actual fun putchar(c: CInt): CInt =
-    wasmLibcVxworksPutchar(vxworksNapiAddon, c)
+    wasmLibcVxworksPutchar(vxworksNapiAddon, c.toInt()).toCInt()
 
 public actual fun fgetc(stream: MutPtr): CInt =
-    wasmLibcVxworksFgetc(vxworksNapiAddon, stream.rawAddress.toString())
+    wasmLibcVxworksFgetc(vxworksNapiAddon, stream.rawAddress.toString()).toCInt()
 
 public actual fun fgets(buf: MutPtr, n: CInt, stream: MutPtr): MutPtr =
-    MutPtr(wasmLibcVxworksFgets(vxworksNapiAddon, buf.rawAddress.toString(), n, stream.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcVxworksFgets(vxworksNapiAddon, buf.rawAddress.toString(), n.toInt(), stream.rawAddress.toString()).toLong())
 
 public actual fun fputc(c: CInt, stream: MutPtr): CInt =
-    wasmLibcVxworksFputc(vxworksNapiAddon, c, stream.rawAddress.toString())
+    wasmLibcVxworksFputc(vxworksNapiAddon, c.toInt(), stream.rawAddress.toString()).toCInt()
 
 public actual fun fputs(s: ConstPtr, stream: MutPtr): CInt =
-    wasmLibcVxworksFputs(vxworksNapiAddon, s.rawAddress.toString(), stream.rawAddress.toString())
+    wasmLibcVxworksFputs(vxworksNapiAddon, s.rawAddress.toString(), stream.rawAddress.toString()).toCInt()
 
 public actual fun puts(s: ConstPtr): CInt =
-    wasmLibcVxworksPuts(vxworksNapiAddon, s.rawAddress.toString())
+    wasmLibcVxworksPuts(vxworksNapiAddon, s.rawAddress.toString()).toCInt()
 
 public actual fun ungetc(c: CInt, stream: MutPtr): CInt =
-    wasmLibcVxworksUngetc(vxworksNapiAddon, c, stream.rawAddress.toString())
+    wasmLibcVxworksUngetc(vxworksNapiAddon, c.toInt(), stream.rawAddress.toString()).toCInt()
 
 public actual fun fread(ptr: MutPtr, size: SizeT, nobj: SizeT, stream: MutPtr): SizeT =
-    wasmLibcVxworksFread(vxworksNapiAddon, ptr.rawAddress.toString(), size.toLong().toString(), nobj.toLong().toString(), stream.rawAddress.toString()).toULong()
+    wasmLibcVxworksFread(vxworksNapiAddon, ptr.rawAddress.toString(), size.toLong().toString(), nobj.toLong().toString(), stream.rawAddress.toString()).toULong().toUsize()
 
 public actual fun fwrite(ptr: ConstPtr, size: SizeT, nobj: SizeT, stream: MutPtr): SizeT =
-    wasmLibcVxworksFwrite(vxworksNapiAddon, ptr.rawAddress.toString(), size.toLong().toString(), nobj.toLong().toString(), stream.rawAddress.toString()).toULong()
+    wasmLibcVxworksFwrite(vxworksNapiAddon, ptr.rawAddress.toString(), size.toLong().toString(), nobj.toLong().toString(), stream.rawAddress.toString()).toULong().toUsize()
 
 public actual fun fseek(stream: MutPtr, offset: CLong, whence: CInt): CInt =
-    wasmLibcVxworksFseek(vxworksNapiAddon, stream.rawAddress.toString(), offset.toString(), whence)
+    wasmLibcVxworksFseek(vxworksNapiAddon, stream.rawAddress.toString(), offset.toLong().toString(), whence.toInt()).toCInt()
 
 public actual fun ftell(stream: MutPtr): CLong =
-    wasmLibcVxworksFtell(vxworksNapiAddon, stream.rawAddress.toString()).toLong()
+    wasmLibcVxworksFtell(vxworksNapiAddon, stream.rawAddress.toString()).toLong().toCLong()
 
 public actual fun rewind(stream: MutPtr) {
     wasmLibcVxworksRewind(vxworksNapiAddon, stream.rawAddress.toString())
 }
 
 public actual fun fgetpos(stream: MutPtr, ptr: MutPtr): CInt =
-    wasmLibcVxworksFgetpos(vxworksNapiAddon, stream.rawAddress.toString(), ptr.rawAddress.toString())
+    wasmLibcVxworksFgetpos(vxworksNapiAddon, stream.rawAddress.toString(), ptr.rawAddress.toString()).toCInt()
 
 public actual fun fsetpos(stream: MutPtr, ptr: ConstPtr): CInt =
-    wasmLibcVxworksFsetpos(vxworksNapiAddon, stream.rawAddress.toString(), ptr.rawAddress.toString())
+    wasmLibcVxworksFsetpos(vxworksNapiAddon, stream.rawAddress.toString(), ptr.rawAddress.toString()).toCInt()
 
 public actual fun feof(stream: MutPtr): CInt =
-    wasmLibcVxworksFeof(vxworksNapiAddon, stream.rawAddress.toString())
+    wasmLibcVxworksFeof(vxworksNapiAddon, stream.rawAddress.toString()).toCInt()
 
 public actual fun ferror(stream: MutPtr): CInt =
-    wasmLibcVxworksFerror(vxworksNapiAddon, stream.rawAddress.toString())
+    wasmLibcVxworksFerror(vxworksNapiAddon, stream.rawAddress.toString()).toCInt()
 
 public actual fun perror(s: ConstPtr) {
     wasmLibcVxworksPerror(vxworksNapiAddon, s.rawAddress.toString())
 }
 
 public actual fun atof(s: ConstPtr): CDouble =
-    wasmLibcVxworksAtof(vxworksNapiAddon, s.rawAddress.toString())
+    wasmLibcVxworksAtof(vxworksNapiAddon, s.rawAddress.toString()).toCDouble()
 
 public actual fun atoi(s: ConstPtr): CInt =
-    wasmLibcVxworksAtoi(vxworksNapiAddon, s.rawAddress.toString())
+    wasmLibcVxworksAtoi(vxworksNapiAddon, s.rawAddress.toString()).toCInt()
 
 public actual fun atol(s: ConstPtr): CLong =
-    wasmLibcVxworksAtol(vxworksNapiAddon, s.rawAddress.toString()).toLong()
+    wasmLibcVxworksAtol(vxworksNapiAddon, s.rawAddress.toString()).toLong().toCLong()
 
 public actual fun atoll(s: ConstPtr): CLonglong =
-    wasmLibcVxworksAtoll(vxworksNapiAddon, s.rawAddress.toString()).toLong()
+    wasmLibcVxworksAtoll(vxworksNapiAddon, s.rawAddress.toString()).toLong().toCLonglong()
 
 public actual fun strtod(s: ConstPtr, endp: MutPtr): CDouble =
-    wasmLibcVxworksStrtod(vxworksNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString())
+    wasmLibcVxworksStrtod(vxworksNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString()).toCDouble()
 
 public actual fun strtof(s: ConstPtr, endp: MutPtr): CFloat =
-    wasmLibcVxworksStrtof(vxworksNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString()).toFloat()
+    wasmLibcVxworksStrtof(vxworksNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString()).toFloat().toCFloat()
 
 public actual fun strtol(s: ConstPtr, endp: MutPtr, base: CInt): CLong =
-    wasmLibcVxworksStrtol(vxworksNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base).toLong()
+    wasmLibcVxworksStrtol(vxworksNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base.toInt()).toLong().toCLong()
 
 public actual fun strtoll(s: ConstPtr, endp: MutPtr, base: CInt): CLonglong =
-    wasmLibcVxworksStrtoll(vxworksNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base).toLong()
+    wasmLibcVxworksStrtoll(vxworksNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base.toInt()).toLong().toCLonglong()
 
 public actual fun strtoul(s: ConstPtr, endp: MutPtr, base: CInt): CUlong =
-    wasmLibcVxworksStrtoul(vxworksNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base).toULong()
+    wasmLibcVxworksStrtoul(vxworksNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base.toInt()).toULong().toCUlong()
 
 public actual fun strtoull(s: ConstPtr, endp: MutPtr, base: CInt): CUlonglong =
-    wasmLibcVxworksStrtoull(vxworksNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base).toULong()
+    wasmLibcVxworksStrtoull(vxworksNapiAddon, s.rawAddress.toString(), endp.rawAddress.toString(), base.toInt()).toULong().toCUlonglong()
 
 public actual fun calloc(nobj: SizeT, size: SizeT): MutPtr =
     MutPtr(wasmLibcVxworksCalloc(vxworksNapiAddon, nobj.toLong().toString(), size.toLong().toString()).toLong())
@@ -1277,30 +1288,30 @@ public actual fun abort(): Nothing {
 }
 
 public actual fun exit(status: CInt): Nothing {
-    wasmLibcVxworksExit(vxworksNapiAddon, status)
+    wasmLibcVxworksExit(vxworksNapiAddon, status.toInt())
     kmAbort()
 }
 
 public actual fun atexit(cb: CFnPtr): CInt =
-    wasmLibcVxworksAtexit(vxworksNapiAddon, cb.rawAddress.toString())
+    wasmLibcVxworksAtexit(vxworksNapiAddon, cb.rawAddress.toString()).toCInt()
 
 public actual fun system(s: ConstPtr): CInt =
-    wasmLibcVxworksSystem(vxworksNapiAddon, s.rawAddress.toString())
+    wasmLibcVxworksSystem(vxworksNapiAddon, s.rawAddress.toString()).toCInt()
 
 public actual fun getenv(s: ConstPtr): MutPtr =
     MutPtr(wasmLibcVxworksGetenv(vxworksNapiAddon, s.rawAddress.toString()).toLong())
 
 public actual fun cfgetospeed(termios: ConstPtr): SpeedT =
-    wasmLibcVxworksCfgetospeed(vxworksNapiAddon, termios.rawAddress.toString()).toUInt()
+    wasmLibcVxworksCfgetospeed(vxworksNapiAddon, termios.rawAddress.toString()).toCUint()
 
 public actual fun cfmakeraw(termios: MutPtr): CInt =
-    wasmLibcVxworksCfmakeraw(vxworksNapiAddon, termios.rawAddress.toString())
+    wasmLibcVxworksCfmakeraw(vxworksNapiAddon, termios.rawAddress.toString()).toCInt()
 
 public actual fun cfsetispeed(termios: MutPtr, speed: SpeedT): CInt =
-    wasmLibcVxworksCfsetispeed(vxworksNapiAddon, termios.rawAddress.toString(), speed.toInt())
+    wasmLibcVxworksCfsetispeed(vxworksNapiAddon, termios.rawAddress.toString(), speed.toInt()).toCInt()
 
 public actual fun cfsetospeed(termios: MutPtr, speed: SpeedT): CInt =
-    wasmLibcVxworksCfsetospeed(vxworksNapiAddon, termios.rawAddress.toString(), speed.toInt())
+    wasmLibcVxworksCfsetospeed(vxworksNapiAddon, termios.rawAddress.toString(), speed.toInt()).toCInt()
 
 public actual fun strcpy(dst: MutPtr, src: ConstPtr): MutPtr =
     MutPtr(wasmLibcVxworksStrcpy(vxworksNapiAddon, dst.rawAddress.toString(), src.rawAddress.toString()).toLong())
@@ -1315,25 +1326,25 @@ public actual fun strncat(s: MutPtr, ct: ConstPtr, n: SizeT): MutPtr =
     MutPtr(wasmLibcVxworksStrncat(vxworksNapiAddon, s.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString()).toLong())
 
 public actual fun strcmp(cs: ConstPtr, ct: ConstPtr): CInt =
-    wasmLibcVxworksStrcmp(vxworksNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString())
+    wasmLibcVxworksStrcmp(vxworksNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toCInt()
 
 public actual fun strncmp(cs: ConstPtr, ct: ConstPtr, n: SizeT): CInt =
-    wasmLibcVxworksStrncmp(vxworksNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString())
+    wasmLibcVxworksStrncmp(vxworksNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString()).toCInt()
 
 public actual fun strcoll(cs: ConstPtr, ct: ConstPtr): CInt =
-    wasmLibcVxworksStrcoll(vxworksNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString())
+    wasmLibcVxworksStrcoll(vxworksNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toCInt()
 
 public actual fun strchr(cs: ConstPtr, c: CInt): MutPtr =
-    MutPtr(wasmLibcVxworksStrchr(vxworksNapiAddon, cs.rawAddress.toString(), c).toLong())
+    MutPtr(wasmLibcVxworksStrchr(vxworksNapiAddon, cs.rawAddress.toString(), c.toInt()).toLong())
 
 public actual fun strrchr(cs: ConstPtr, c: CInt): MutPtr =
-    MutPtr(wasmLibcVxworksStrrchr(vxworksNapiAddon, cs.rawAddress.toString(), c).toLong())
+    MutPtr(wasmLibcVxworksStrrchr(vxworksNapiAddon, cs.rawAddress.toString(), c.toInt()).toLong())
 
 public actual fun strspn(cs: ConstPtr, ct: ConstPtr): SizeT =
-    wasmLibcVxworksStrspn(vxworksNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toULong()
+    wasmLibcVxworksStrspn(vxworksNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toULong().toUsize()
 
 public actual fun strcspn(cs: ConstPtr, ct: ConstPtr): SizeT =
-    wasmLibcVxworksStrcspn(vxworksNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toULong()
+    wasmLibcVxworksStrcspn(vxworksNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toULong().toUsize()
 
 public actual fun strdup(cs: ConstPtr): MutPtr =
     MutPtr(wasmLibcVxworksStrdup(vxworksNapiAddon, cs.rawAddress.toString()).toLong())
@@ -1345,224 +1356,224 @@ public actual fun strstr(cs: ConstPtr, ct: ConstPtr): MutPtr =
     MutPtr(wasmLibcVxworksStrstr(vxworksNapiAddon, cs.rawAddress.toString(), ct.rawAddress.toString()).toLong())
 
 public actual fun strcasecmp(s1: ConstPtr, s2: ConstPtr): CInt =
-    wasmLibcVxworksStrcasecmp(vxworksNapiAddon, s1.rawAddress.toString(), s2.rawAddress.toString())
+    wasmLibcVxworksStrcasecmp(vxworksNapiAddon, s1.rawAddress.toString(), s2.rawAddress.toString()).toCInt()
 
 public actual fun strncasecmp(s1: ConstPtr, s2: ConstPtr, n: SizeT): CInt =
-    wasmLibcVxworksStrncasecmp(vxworksNapiAddon, s1.rawAddress.toString(), s2.rawAddress.toString(), n.toLong().toString())
+    wasmLibcVxworksStrncasecmp(vxworksNapiAddon, s1.rawAddress.toString(), s2.rawAddress.toString(), n.toLong().toString()).toCInt()
 
 public actual fun strlen(cs: ConstPtr): SizeT =
-    wasmLibcVxworksStrlen(vxworksNapiAddon, cs.rawAddress.toString()).toULong()
+    wasmLibcVxworksStrlen(vxworksNapiAddon, cs.rawAddress.toString()).toULong().toUsize()
 
 public actual fun strnlen(cs: ConstPtr, n: SizeT): SizeT =
-    wasmLibcVxworksStrnlen(vxworksNapiAddon, cs.rawAddress.toString(), n.toLong().toString()).toULong()
+    wasmLibcVxworksStrnlen(vxworksNapiAddon, cs.rawAddress.toString(), n.toLong().toString()).toULong().toUsize()
 
 public actual fun strerror(n: CInt): MutPtr =
-    MutPtr(wasmLibcVxworksStrerror(vxworksNapiAddon, n).toLong())
+    MutPtr(wasmLibcVxworksStrerror(vxworksNapiAddon, n.toInt()).toLong())
 
 public actual fun strtok(s: MutPtr, t: ConstPtr): MutPtr =
     MutPtr(wasmLibcVxworksStrtok(vxworksNapiAddon, s.rawAddress.toString(), t.rawAddress.toString()).toLong())
 
 public actual fun strxfrm(s: MutPtr, ct: ConstPtr, n: SizeT): SizeT =
-    wasmLibcVxworksStrxfrm(vxworksNapiAddon, s.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString()).toULong()
+    wasmLibcVxworksStrxfrm(vxworksNapiAddon, s.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString()).toULong().toUsize()
 
 public actual fun wcslen(buf: ConstPtr): SizeT =
-    wasmLibcVxworksWcslen(vxworksNapiAddon, buf.rawAddress.toString()).toULong()
+    wasmLibcVxworksWcslen(vxworksNapiAddon, buf.rawAddress.toString()).toULong().toUsize()
 
 public actual fun wcstombs(dest: MutPtr, src: ConstPtr, n: SizeT): SizeT =
-    wasmLibcVxworksWcstombs(vxworksNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toULong()
+    wasmLibcVxworksWcstombs(vxworksNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toULong().toUsize()
 
 public actual fun memchr(cx: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(wasmLibcVxworksMemchr(vxworksNapiAddon, cx.rawAddress.toString(), c, n.toLong().toString()).toLong())
+    MutPtr(wasmLibcVxworksMemchr(vxworksNapiAddon, cx.rawAddress.toString(), c.toInt(), n.toLong().toString()).toLong())
 
 public actual fun wmemchr(cx: ConstPtr, c: WcharT, n: SizeT): MutPtr =
     MutPtr(wasmLibcVxworksWmemchr(vxworksNapiAddon, cx.rawAddress.toString(), c.toInt(), n.toLong().toString()).toLong())
 
 public actual fun memcmp(cx: ConstPtr, ct: ConstPtr, n: SizeT): CInt =
-    wasmLibcVxworksMemcmp(vxworksNapiAddon, cx.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString())
+    wasmLibcVxworksMemcmp(vxworksNapiAddon, cx.rawAddress.toString(), ct.rawAddress.toString(), n.toLong().toString()).toCInt()
 
 public actual fun memcpy(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
     MutPtr(wasmLibcVxworksMemcpy(vxworksNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toLong())
 
 public actual fun memccpy(dest: MutPtr, src: ConstPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(wasmLibcVxworksMemccpy(vxworksNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), c, n.toLong().toString()).toLong())
+    MutPtr(wasmLibcVxworksMemccpy(vxworksNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), c.toInt(), n.toLong().toString()).toLong())
 
 public actual fun memmove(dest: MutPtr, src: ConstPtr, n: SizeT): MutPtr =
     MutPtr(wasmLibcVxworksMemmove(vxworksNapiAddon, dest.rawAddress.toString(), src.rawAddress.toString(), n.toLong().toString()).toLong())
 
 public actual fun memset(dest: MutPtr, c: CInt, n: SizeT): MutPtr =
-    MutPtr(wasmLibcVxworksMemset(vxworksNapiAddon, dest.rawAddress.toString(), c, n.toLong().toString()).toLong())
+    MutPtr(wasmLibcVxworksMemset(vxworksNapiAddon, dest.rawAddress.toString(), c.toInt(), n.toLong().toString()).toLong())
 
 public actual fun alignedAlloc(alignment: SizeT, size: SizeT): MutPtr =
     MutPtr(wasmLibcVxworksAlignedAlloc(vxworksNapiAddon, alignment.toLong().toString(), size.toLong().toString()).toLong())
 
 public actual fun uname(buf: MutPtr): CInt =
-    wasmLibcVxworksUname(vxworksNapiAddon, buf.rawAddress.toString())
+    wasmLibcVxworksUname(vxworksNapiAddon, buf.rawAddress.toString()).toCInt()
 
 public actual fun times(buf: MutPtr): ClockT =
-    wasmLibcVxworksTimes(vxworksNapiAddon, buf.rawAddress.toString()).toLong()
+    wasmLibcVxworksTimes(vxworksNapiAddon, buf.rawAddress.toString()).toLong().toCLong()
 
 public actual fun tcflush(fd: CInt, action: CInt): CInt =
-    wasmLibcVxworksTcflush(vxworksNapiAddon, fd, action)
+    wasmLibcVxworksTcflush(vxworksNapiAddon, fd.toInt(), action.toInt()).toCInt()
 
 public actual fun pclose(stream: MutPtr): CInt =
-    wasmLibcVxworksPclose(vxworksNapiAddon, stream.rawAddress.toString())
+    wasmLibcVxworksPclose(vxworksNapiAddon, stream.rawAddress.toString()).toCInt()
 
 public actual fun mkdtemp(template: MutPtr): MutPtr =
     MutPtr(wasmLibcVxworksMkdtemp(vxworksNapiAddon, template.rawAddress.toString()).toLong())
 
 public actual fun linkat(olddirfd: CInt, oldpath: ConstPtr, newdirfd: CInt, newpath: ConstPtr, flags: CInt): CInt =
-    wasmLibcVxworksLinkat(vxworksNapiAddon, olddirfd, oldpath.rawAddress.toString(), newdirfd, newpath.rawAddress.toString(), flags)
+    wasmLibcVxworksLinkat(vxworksNapiAddon, olddirfd.toInt(), oldpath.rawAddress.toString(), newdirfd.toInt(), newpath.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun unlinkat(dirfd: CInt, pathname: ConstPtr, flags: CInt): CInt =
-    wasmLibcVxworksUnlinkat(vxworksNapiAddon, dirfd, pathname.rawAddress.toString(), flags)
+    wasmLibcVxworksUnlinkat(vxworksNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun getprotobyname(name: ConstPtr): MutPtr =
     MutPtr(wasmLibcVxworksGetprotobyname(vxworksNapiAddon, name.rawAddress.toString()).toLong())
 
 public actual fun getprotobynumber(proto: CInt): MutPtr =
-    MutPtr(wasmLibcVxworksGetprotobynumber(vxworksNapiAddon, proto).toLong())
+    MutPtr(wasmLibcVxworksGetprotobynumber(vxworksNapiAddon, proto.toInt()).toLong())
 
 public actual fun getservbyname(name: ConstPtr, proto: ConstPtr): MutPtr =
     MutPtr(wasmLibcVxworksGetservbyname(vxworksNapiAddon, name.rawAddress.toString(), proto.rawAddress.toString()).toLong())
 
 public actual fun fchownat(dirfd: CInt, pathname: ConstPtr, owner: UidT, group: GidT, flags: CInt): CInt =
-    wasmLibcVxworksFchownat(vxworksNapiAddon, dirfd, pathname.rawAddress.toString(), owner.toInt(), group.toInt(), flags)
+    wasmLibcVxworksFchownat(vxworksNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), owner.toInt(), group.toInt(), flags.toInt()).toCInt()
 
 public actual fun fprintf(stream: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcVxworksFprintf(vxworksNapiAddon, stream.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcVxworksFprintf(vxworksNapiAddon, stream.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun printf(format: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcVxworksPrintf(vxworksNapiAddon, format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcVxworksPrintf(vxworksNapiAddon, format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun snprintf(s: MutPtr, n: SizeT, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcVxworksSnprintf(vxworksNapiAddon, s.rawAddress.toString(), n.toLong().toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcVxworksSnprintf(vxworksNapiAddon, s.rawAddress.toString(), n.toLong().toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun sprintf(s: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcVxworksSprintf(vxworksNapiAddon, s.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcVxworksSprintf(vxworksNapiAddon, s.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun fscanf(stream: MutPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcVxworksFscanf(vxworksNapiAddon, stream.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcVxworksFscanf(vxworksNapiAddon, stream.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun scanf(format: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcVxworksScanf(vxworksNapiAddon, format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcVxworksScanf(vxworksNapiAddon, format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun sscanf(s: ConstPtr, format: ConstPtr, vararg variadicArgs: Long): CInt =
-    wasmLibcVxworksSscanf(vxworksNapiAddon, s.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcVxworksSscanf(vxworksNapiAddon, s.rawAddress.toString(), format.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun getcharUnlocked(): CInt =
-    wasmLibcVxworksGetcharUnlocked(vxworksNapiAddon)
+    wasmLibcVxworksGetcharUnlocked(vxworksNapiAddon).toCInt()
 
 public actual fun putcharUnlocked(c: CInt): CInt =
-    wasmLibcVxworksPutcharUnlocked(vxworksNapiAddon, c)
+    wasmLibcVxworksPutcharUnlocked(vxworksNapiAddon, c.toInt()).toCInt()
 
 public actual fun stat(path: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcVxworksStat(vxworksNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString())
+    wasmLibcVxworksStat(vxworksNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString()).toCInt()
 
 public actual fun fdopen(fd: CInt, mode: ConstPtr): MutPtr =
-    MutPtr(wasmLibcVxworksFdopen(vxworksNapiAddon, fd, mode.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcVxworksFdopen(vxworksNapiAddon, fd.toInt(), mode.rawAddress.toString()).toLong())
 
 public actual fun fileno(stream: MutPtr): CInt =
-    wasmLibcVxworksFileno(vxworksNapiAddon, stream.rawAddress.toString())
+    wasmLibcVxworksFileno(vxworksNapiAddon, stream.rawAddress.toString()).toCInt()
 
 public actual fun creat(path: ConstPtr, mode: ModeT): CInt =
-    wasmLibcVxworksCreat(vxworksNapiAddon, path.rawAddress.toString(), mode)
+    wasmLibcVxworksCreat(vxworksNapiAddon, path.rawAddress.toString(), mode.toInt()).toCInt()
 
 public actual fun rewinddir(dirp: MutPtr) {
     wasmLibcVxworksRewinddir(vxworksNapiAddon, dirp.rawAddress.toString())
 }
 
 public actual fun fchown(fd: CInt, owner: UidT, group: GidT): CInt =
-    wasmLibcVxworksFchown(vxworksNapiAddon, fd, owner.toInt(), group.toInt())
+    wasmLibcVxworksFchown(vxworksNapiAddon, fd.toInt(), owner.toInt(), group.toInt()).toCInt()
 
 public actual fun access(path: ConstPtr, amode: CInt): CInt =
-    wasmLibcVxworksAccess(vxworksNapiAddon, path.rawAddress.toString(), amode)
+    wasmLibcVxworksAccess(vxworksNapiAddon, path.rawAddress.toString(), amode.toInt()).toCInt()
 
 public actual fun alarm(seconds: CUint): CUint =
-    wasmLibcVxworksAlarm(vxworksNapiAddon, seconds.toInt()).toUInt()
+    wasmLibcVxworksAlarm(vxworksNapiAddon, seconds.toInt()).toCUint()
 
 public actual fun fchdir(dirfd: CInt): CInt =
-    wasmLibcVxworksFchdir(vxworksNapiAddon, dirfd)
+    wasmLibcVxworksFchdir(vxworksNapiAddon, dirfd.toInt()).toCInt()
 
 public actual fun chown(path: ConstPtr, uid: UidT, gid: GidT): CInt =
-    wasmLibcVxworksChown(vxworksNapiAddon, path.rawAddress.toString(), uid.toInt(), gid.toInt())
+    wasmLibcVxworksChown(vxworksNapiAddon, path.rawAddress.toString(), uid.toInt(), gid.toInt()).toCInt()
 
 public actual fun fpathconf(filedes: CInt, name: CInt): CLong =
-    wasmLibcVxworksFpathconf(vxworksNapiAddon, filedes, name).toLong()
+    wasmLibcVxworksFpathconf(vxworksNapiAddon, filedes.toInt(), name.toInt()).toLong().toCLong()
 
 public actual fun getegid(): GidT =
-    wasmLibcVxworksGetegid(vxworksNapiAddon).toUShort()
+    wasmLibcVxworksGetegid(vxworksNapiAddon).toCUshort()
 
 public actual fun geteuid(): UidT =
-    wasmLibcVxworksGeteuid(vxworksNapiAddon).toUShort()
+    wasmLibcVxworksGeteuid(vxworksNapiAddon).toCUshort()
 
 public actual fun getgroups(ngroupsMax: CInt, groups: MutPtr): CInt =
-    wasmLibcVxworksGetgroups(vxworksNapiAddon, ngroupsMax, groups.rawAddress.toString())
+    wasmLibcVxworksGetgroups(vxworksNapiAddon, ngroupsMax.toInt(), groups.rawAddress.toString()).toCInt()
 
 public actual fun getlogin(): MutPtr =
     MutPtr(wasmLibcVxworksGetlogin(vxworksNapiAddon).toLong())
 
 public actual fun getopt(argc: CInt, argv: ConstPtr, optstr: ConstPtr): CInt =
-    wasmLibcVxworksGetopt(vxworksNapiAddon, argc, argv.rawAddress.toString(), optstr.rawAddress.toString())
+    wasmLibcVxworksGetopt(vxworksNapiAddon, argc.toInt(), argv.rawAddress.toString(), optstr.rawAddress.toString()).toCInt()
 
 public actual fun pathconf(path: ConstPtr, name: CInt): CLong =
-    wasmLibcVxworksPathconf(vxworksNapiAddon, path.rawAddress.toString(), name).toLong()
+    wasmLibcVxworksPathconf(vxworksNapiAddon, path.rawAddress.toString(), name.toInt()).toLong().toCLong()
 
 public actual fun pause(): CInt =
-    wasmLibcVxworksPause(vxworksNapiAddon)
+    wasmLibcVxworksPause(vxworksNapiAddon).toCInt()
 
 public actual fun seteuid(uid: UidT): CInt =
-    wasmLibcVxworksSeteuid(vxworksNapiAddon, uid.toInt())
+    wasmLibcVxworksSeteuid(vxworksNapiAddon, uid.toInt()).toCInt()
 
 public actual fun setegid(gid: GidT): CInt =
-    wasmLibcVxworksSetegid(vxworksNapiAddon, gid.toInt())
+    wasmLibcVxworksSetegid(vxworksNapiAddon, gid.toInt()).toCInt()
 
 public actual fun sleep(secs: CUint): CUint =
-    wasmLibcVxworksSleep(vxworksNapiAddon, secs.toInt()).toUInt()
+    wasmLibcVxworksSleep(vxworksNapiAddon, secs.toInt()).toCUint()
 
 public actual fun ttyname(fd: CInt): MutPtr =
-    MutPtr(wasmLibcVxworksTtyname(vxworksNapiAddon, fd).toLong())
+    MutPtr(wasmLibcVxworksTtyname(vxworksNapiAddon, fd.toInt()).toLong())
 
 public actual fun wait(status: MutPtr): PidT =
-    wasmLibcVxworksWait(vxworksNapiAddon, status.rawAddress.toString())
+    wasmLibcVxworksWait(vxworksNapiAddon, status.rawAddress.toString()).toCInt()
 
 public actual fun umask(mask: ModeT): ModeT =
-    wasmLibcVxworksUmask(vxworksNapiAddon, mask)
+    wasmLibcVxworksUmask(vxworksNapiAddon, mask.toInt()).toCInt()
 
 public actual fun mlock(addr: ConstPtr, len: SizeT): CInt =
-    wasmLibcVxworksMlock(vxworksNapiAddon, addr.rawAddress.toString(), len.toLong().toString())
+    wasmLibcVxworksMlock(vxworksNapiAddon, addr.rawAddress.toString(), len.toLong().toString()).toCInt()
 
 public actual fun mlockall(flags: CInt): CInt =
-    wasmLibcVxworksMlockall(vxworksNapiAddon, flags)
+    wasmLibcVxworksMlockall(vxworksNapiAddon, flags.toInt()).toCInt()
 
 public actual fun munlock(addr: ConstPtr, len: SizeT): CInt =
-    wasmLibcVxworksMunlock(vxworksNapiAddon, addr.rawAddress.toString(), len.toLong().toString())
+    wasmLibcVxworksMunlock(vxworksNapiAddon, addr.rawAddress.toString(), len.toLong().toString()).toCInt()
 
 public actual fun munlockall(): CInt =
-    wasmLibcVxworksMunlockall(vxworksNapiAddon)
+    wasmLibcVxworksMunlockall(vxworksNapiAddon).toCInt()
 
 public actual fun mmap(addr: MutPtr, len: SizeT, prot: CInt, flags: CInt, fd: CInt, offset: OffT): MutPtr =
-    MutPtr(wasmLibcVxworksMmap(vxworksNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot, flags, fd, offset.toString()).toLong())
+    MutPtr(wasmLibcVxworksMmap(vxworksNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot.toInt(), flags.toInt(), fd.toInt(), offset.toLong().toString()).toLong())
 
 public actual fun munmap(addr: MutPtr, len: SizeT): CInt =
-    wasmLibcVxworksMunmap(vxworksNapiAddon, addr.rawAddress.toString(), len.toLong().toString())
+    wasmLibcVxworksMunmap(vxworksNapiAddon, addr.rawAddress.toString(), len.toLong().toString()).toCInt()
 
 public actual fun mprotect(addr: MutPtr, len: SizeT, prot: CInt): CInt =
-    wasmLibcVxworksMprotect(vxworksNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot)
+    wasmLibcVxworksMprotect(vxworksNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), prot.toInt()).toCInt()
 
 public actual fun msync(addr: MutPtr, len: SizeT, flags: CInt): CInt =
-    wasmLibcVxworksMsync(vxworksNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), flags)
+    wasmLibcVxworksMsync(vxworksNapiAddon, addr.rawAddress.toString(), len.toLong().toString(), flags.toInt()).toCInt()
 
 public actual fun truncate(path: ConstPtr, length: OffT): CInt =
-    wasmLibcVxworksTruncate(vxworksNapiAddon, path.rawAddress.toString(), length.toString())
+    wasmLibcVxworksTruncate(vxworksNapiAddon, path.rawAddress.toString(), length.toLong().toString()).toCInt()
 
 public actual fun shmOpen(name: ConstPtr, oflag: CInt, mode: ModeT): CInt =
-    wasmLibcVxworksShmOpen(vxworksNapiAddon, name.rawAddress.toString(), oflag, mode)
+    wasmLibcVxworksShmOpen(vxworksNapiAddon, name.rawAddress.toString(), oflag.toInt(), mode.toInt()).toCInt()
 
 public actual fun shmUnlink(name: ConstPtr): CInt =
-    wasmLibcVxworksShmUnlink(vxworksNapiAddon, name.rawAddress.toString())
+    wasmLibcVxworksShmUnlink(vxworksNapiAddon, name.rawAddress.toString()).toCInt()
 
 public actual fun gettimeofday(tp: MutPtr, tz: MutPtr): CInt =
-    wasmLibcVxworksGettimeofday(vxworksNapiAddon, tp.rawAddress.toString(), tz.rawAddress.toString())
+    wasmLibcVxworksGettimeofday(vxworksNapiAddon, tp.rawAddress.toString(), tz.rawAddress.toString()).toCInt()
 
 public actual fun pthreadExit(value: MutPtr): Nothing {
     wasmLibcVxworksPthreadExit(vxworksNapiAddon, value.rawAddress.toString())
@@ -1570,31 +1581,31 @@ public actual fun pthreadExit(value: MutPtr): Nothing {
 }
 
 public actual fun pthreadAttrSetdetachstate(attr: MutPtr, state: CInt): CInt =
-    wasmLibcVxworksPthreadAttrSetdetachstate(vxworksNapiAddon, attr.rawAddress.toString(), state)
+    wasmLibcVxworksPthreadAttrSetdetachstate(vxworksNapiAddon, attr.rawAddress.toString(), state.toInt()).toCInt()
 
 public actual fun pthreadEqual(t1: PthreadT, t2: PthreadT): CInt =
-    wasmLibcVxworksPthreadEqual(vxworksNapiAddon, t1.toLong().toString(), t2.toLong().toString())
+    wasmLibcVxworksPthreadEqual(vxworksNapiAddon, t1.toLong().toString(), t2.toLong().toString()).toCInt()
 
 public actual fun strerrorR(errnum: CInt, buf: MutPtr, buflen: SizeT): CInt =
-    wasmLibcVxworksStrerrorR(vxworksNapiAddon, errnum, buf.rawAddress.toString(), buflen.toLong().toString())
+    wasmLibcVxworksStrerrorR(vxworksNapiAddon, errnum.toInt(), buf.rawAddress.toString(), buflen.toLong().toString()).toCInt()
 
 public actual fun sigaddset(set: MutPtr, signum: CInt): CInt =
-    wasmLibcVxworksSigaddset(vxworksNapiAddon, set.rawAddress.toString(), signum)
+    wasmLibcVxworksSigaddset(vxworksNapiAddon, set.rawAddress.toString(), signum.toInt()).toCInt()
 
 public actual fun sigaction(signum: CInt, act: ConstPtr, oldact: MutPtr): CInt =
-    wasmLibcVxworksSigaction(vxworksNapiAddon, signum, act.rawAddress.toString(), oldact.rawAddress.toString())
+    wasmLibcVxworksSigaction(vxworksNapiAddon, signum.toInt(), act.rawAddress.toString(), oldact.rawAddress.toString()).toCInt()
 
 public actual fun utimes(filename: ConstPtr, times: ConstPtr): CInt =
-    wasmLibcVxworksUtimes(vxworksNapiAddon, filename.rawAddress.toString(), times.rawAddress.toString())
+    wasmLibcVxworksUtimes(vxworksNapiAddon, filename.rawAddress.toString(), times.rawAddress.toString()).toCInt()
 
 public actual fun futimens(fd: CInt, times: ConstPtr): CInt =
-    wasmLibcVxworksFutimens(vxworksNapiAddon, fd, times.rawAddress.toString())
+    wasmLibcVxworksFutimens(vxworksNapiAddon, fd.toInt(), times.rawAddress.toString()).toCInt()
 
 public actual fun utimensat(dirfd: CInt, path: ConstPtr, times: ConstPtr, flag: CInt): CInt =
-    wasmLibcVxworksUtimensat(vxworksNapiAddon, dirfd, path.rawAddress.toString(), times.rawAddress.toString(), flag)
+    wasmLibcVxworksUtimensat(vxworksNapiAddon, dirfd.toInt(), path.rawAddress.toString(), times.rawAddress.toString(), flag.toInt()).toCInt()
 
 public actual fun dlopen(filename: ConstPtr, flag: CInt): MutPtr =
-    MutPtr(wasmLibcVxworksDlopen(vxworksNapiAddon, filename.rawAddress.toString(), flag).toLong())
+    MutPtr(wasmLibcVxworksDlopen(vxworksNapiAddon, filename.rawAddress.toString(), flag.toInt()).toLong())
 
 public actual fun dlerror(): MutPtr =
     MutPtr(wasmLibcVxworksDlerror(vxworksNapiAddon).toLong())
@@ -1603,10 +1614,10 @@ public actual fun dlsym(handle: MutPtr, symbol: ConstPtr): MutPtr =
     MutPtr(wasmLibcVxworksDlsym(vxworksNapiAddon, handle.rawAddress.toString(), symbol.rawAddress.toString()).toLong())
 
 public actual fun dlclose(handle: MutPtr): CInt =
-    wasmLibcVxworksDlclose(vxworksNapiAddon, handle.rawAddress.toString())
+    wasmLibcVxworksDlclose(vxworksNapiAddon, handle.rawAddress.toString()).toCInt()
 
 public actual fun dladdr(addr: MutPtr, info: MutPtr): CInt =
-    wasmLibcVxworksDladdr(vxworksNapiAddon, addr.rawAddress.toString(), info.rawAddress.toString())
+    wasmLibcVxworksDladdr(vxworksNapiAddon, addr.rawAddress.toString(), info.rawAddress.toString()).toCInt()
 
 public actual fun gmtimeR(timeP: ConstPtr, result: MutPtr): MutPtr =
     MutPtr(wasmLibcVxworksGmtimeR(vxworksNapiAddon, timeP.rawAddress.toString(), result.rawAddress.toString()).toLong())
@@ -1615,10 +1626,10 @@ public actual fun localtimeR(timeP: ConstPtr, result: MutPtr): MutPtr =
     MutPtr(wasmLibcVxworksLocaltimeR(vxworksNapiAddon, timeP.rawAddress.toString(), result.rawAddress.toString()).toLong())
 
 public actual fun mktime(tm: MutPtr): TimeT =
-    wasmLibcVxworksMktime(vxworksNapiAddon, tm.rawAddress.toString()).toLong()
+    wasmLibcVxworksMktime(vxworksNapiAddon, tm.rawAddress.toString()).toLong().toCLonglong()
 
 public actual fun time(time: MutPtr): TimeT =
-    wasmLibcVxworksTime(vxworksNapiAddon, time.rawAddress.toString()).toLong()
+    wasmLibcVxworksTime(vxworksNapiAddon, time.rawAddress.toString()).toLong().toCLonglong()
 
 public actual fun gmtime(timeP: ConstPtr): MutPtr =
     MutPtr(wasmLibcVxworksGmtime(vxworksNapiAddon, timeP.rawAddress.toString()).toLong())
@@ -1627,49 +1638,49 @@ public actual fun localtime(timeP: ConstPtr): MutPtr =
     MutPtr(wasmLibcVxworksLocaltime(vxworksNapiAddon, timeP.rawAddress.toString()).toLong())
 
 public actual fun timegm(tm: MutPtr): TimeT =
-    wasmLibcVxworksTimegm(vxworksNapiAddon, tm.rawAddress.toString()).toLong()
+    wasmLibcVxworksTimegm(vxworksNapiAddon, tm.rawAddress.toString()).toLong().toCLonglong()
 
 public actual fun difftime(time1: TimeT, time0: TimeT): CDouble =
-    wasmLibcVxworksDifftime(vxworksNapiAddon, time1.toString(), time0.toString())
+    wasmLibcVxworksDifftime(vxworksNapiAddon, time1.toLong().toString(), time0.toLong().toString()).toCDouble()
 
 public actual fun gethostname(name: MutPtr, len: SizeT): CInt =
-    wasmLibcVxworksGethostname(vxworksNapiAddon, name.rawAddress.toString(), len.toLong().toString())
+    wasmLibcVxworksGethostname(vxworksNapiAddon, name.rawAddress.toString(), len.toLong().toString()).toCInt()
 
 public actual fun usleep(secs: UsecondsT): CInt =
-    wasmLibcVxworksUsleep(vxworksNapiAddon, secs.toLong().toString())
+    wasmLibcVxworksUsleep(vxworksNapiAddon, secs.toLong().toString()).toCInt()
 
 public actual fun putenv(string: MutPtr): CInt =
-    wasmLibcVxworksPutenv(vxworksNapiAddon, string.rawAddress.toString())
+    wasmLibcVxworksPutenv(vxworksNapiAddon, string.rawAddress.toString()).toCInt()
 
 public actual fun setlocale(category: CInt, locale: ConstPtr): MutPtr =
-    MutPtr(wasmLibcVxworksSetlocale(vxworksNapiAddon, category, locale.rawAddress.toString()).toLong())
+    MutPtr(wasmLibcVxworksSetlocale(vxworksNapiAddon, category.toInt(), locale.rawAddress.toString()).toLong())
 
 public actual fun localeconv(): MutPtr =
     MutPtr(wasmLibcVxworksLocaleconv(vxworksNapiAddon).toLong())
 
 public actual fun sigprocmask(how: CInt, set: ConstPtr, oldset: MutPtr): CInt =
-    wasmLibcVxworksSigprocmask(vxworksNapiAddon, how, set.rawAddress.toString(), oldset.rawAddress.toString())
+    wasmLibcVxworksSigprocmask(vxworksNapiAddon, how.toInt(), set.rawAddress.toString(), oldset.rawAddress.toString()).toCInt()
 
 public actual fun sigpending(set: MutPtr): CInt =
-    wasmLibcVxworksSigpending(vxworksNapiAddon, set.rawAddress.toString())
+    wasmLibcVxworksSigpending(vxworksNapiAddon, set.rawAddress.toString()).toCInt()
 
 public actual fun mkfifo(path: ConstPtr, mode: ModeT): CInt =
-    wasmLibcVxworksMkfifo(vxworksNapiAddon, path.rawAddress.toString(), mode)
+    wasmLibcVxworksMkfifo(vxworksNapiAddon, path.rawAddress.toString(), mode.toInt()).toCInt()
 
 public actual fun fseeko(stream: MutPtr, offset: OffT, whence: CInt): CInt =
-    wasmLibcVxworksFseeko(vxworksNapiAddon, stream.rawAddress.toString(), offset.toString(), whence)
+    wasmLibcVxworksFseeko(vxworksNapiAddon, stream.rawAddress.toString(), offset.toLong().toString(), whence.toInt()).toCInt()
 
 public actual fun ftello(stream: MutPtr): OffT =
-    wasmLibcVxworksFtello(vxworksNapiAddon, stream.rawAddress.toString()).toLong()
+    wasmLibcVxworksFtello(vxworksNapiAddon, stream.rawAddress.toString()).toLong().toCLonglong()
 
 public actual fun mkstemp(template: MutPtr): CInt =
-    wasmLibcVxworksMkstemp(vxworksNapiAddon, template.rawAddress.toString())
+    wasmLibcVxworksMkstemp(vxworksNapiAddon, template.rawAddress.toString()).toCInt()
 
 public actual fun tmpnam(ptr: MutPtr): MutPtr =
     MutPtr(wasmLibcVxworksTmpnam(vxworksNapiAddon, ptr.rawAddress.toString()).toLong())
 
 public actual fun openlog(ident: ConstPtr, logopt: CInt, facility: CInt) {
-    wasmLibcVxworksOpenlog(vxworksNapiAddon, ident.rawAddress.toString(), logopt, facility)
+    wasmLibcVxworksOpenlog(vxworksNapiAddon, ident.rawAddress.toString(), logopt.toInt(), facility.toInt())
 }
 
 public actual fun closelog() {
@@ -1677,38 +1688,38 @@ public actual fun closelog() {
 }
 
 public actual fun setlogmask(maskpri: CInt): CInt =
-    wasmLibcVxworksSetlogmask(vxworksNapiAddon, maskpri)
+    wasmLibcVxworksSetlogmask(vxworksNapiAddon, maskpri.toInt()).toCInt()
 
 public actual fun syslog(priority: CInt, message: ConstPtr, vararg variadicArgs: Long) {
-    wasmLibcVxworksSyslog(vxworksNapiAddon, priority, message.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcVxworksSyslog(vxworksNapiAddon, priority.toInt(), message.rawAddress.toString(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
 }
 
 public actual fun getline(lineptr: MutPtr, n: MutPtr, stream: MutPtr): SsizeT =
-    wasmLibcVxworksGetline(vxworksNapiAddon, lineptr.rawAddress.toString(), n.rawAddress.toString(), stream.rawAddress.toString()).toLong()
+    wasmLibcVxworksGetline(vxworksNapiAddon, lineptr.rawAddress.toString(), n.rawAddress.toString(), stream.rawAddress.toString()).toLong().toIsize()
 
 public actual fun tcsetattr(fd: CInt, optionalActions: CInt, termios: ConstPtr): CInt =
-    wasmLibcVxworksTcsetattr(vxworksNapiAddon, fd, optionalActions, termios.rawAddress.toString())
+    wasmLibcVxworksTcsetattr(vxworksNapiAddon, fd.toInt(), optionalActions.toInt(), termios.rawAddress.toString()).toCInt()
 
 public actual fun tcgetattr(fd: CInt, termios: MutPtr): CInt =
-    wasmLibcVxworksTcgetattr(vxworksNapiAddon, fd, termios.rawAddress.toString())
+    wasmLibcVxworksTcgetattr(vxworksNapiAddon, fd.toInt(), termios.rawAddress.toString()).toCInt()
 
 public actual fun tcsendbreak(fd: CInt, duration: CInt): CInt =
-    wasmLibcVxworksTcsendbreak(vxworksNapiAddon, fd, duration)
+    wasmLibcVxworksTcsendbreak(vxworksNapiAddon, fd.toInt(), duration.toInt()).toCInt()
 
 public actual fun confstr(name: CInt, buf: MutPtr, len: SizeT): SizeT =
-    wasmLibcVxworksConfstr(vxworksNapiAddon, name, buf.rawAddress.toString(), len.toLong().toString()).toULong()
+    wasmLibcVxworksConfstr(vxworksNapiAddon, name.toInt(), buf.rawAddress.toString(), len.toLong().toString()).toULong().toUsize()
 
 public actual fun fnmatch(pattern: ConstPtr, name: ConstPtr, flags: CInt): CInt =
-    wasmLibcVxworksFnmatch(vxworksNapiAddon, pattern.rawAddress.toString(), name.rawAddress.toString(), flags)
+    wasmLibcVxworksFnmatch(vxworksNapiAddon, pattern.rawAddress.toString(), name.rawAddress.toString(), flags.toInt()).toCInt()
 
 public actual fun symlinkat(target: ConstPtr, newdirfd: CInt, linkpath: ConstPtr): CInt =
-    wasmLibcVxworksSymlinkat(vxworksNapiAddon, target.rawAddress.toString(), newdirfd, linkpath.rawAddress.toString())
+    wasmLibcVxworksSymlinkat(vxworksNapiAddon, target.rawAddress.toString(), newdirfd.toInt(), linkpath.rawAddress.toString()).toCInt()
 
 public actual fun fchmodat(dirfd: CInt, pathname: ConstPtr, mode: ModeT, flags: CInt): CInt =
-    wasmLibcVxworksFchmodat(vxworksNapiAddon, dirfd, pathname.rawAddress.toString(), mode, flags)
+    wasmLibcVxworksFchmodat(vxworksNapiAddon, dirfd.toInt(), pathname.rawAddress.toString(), mode.toInt(), flags.toInt()).toCInt()
 
 public actual fun utime(file: ConstPtr, buf: ConstPtr): CInt =
-    wasmLibcVxworksUtime(vxworksNapiAddon, file.rawAddress.toString(), buf.rawAddress.toString())
+    wasmLibcVxworksUtime(vxworksNapiAddon, file.rawAddress.toString(), buf.rawAddress.toString()).toCInt()
 
 public actual fun memalign(blockSize: SizeT, sizeArg: SizeT): MutPtr =
     MutPtr(wasmLibcVxworksMemalign(vxworksNapiAddon, blockSize.toLong().toString(), sizeArg.toLong().toString()).toLong())
@@ -1717,401 +1728,401 @@ public actual fun getcwd(buf: MutPtr, size: SizeT): MutPtr =
     MutPtr(wasmLibcVxworksGetcwd(vxworksNapiAddon, buf.rawAddress.toString(), size.toLong().toString()).toLong())
 
 public actual fun chdir(attr: ConstPtr): CInt =
-    wasmLibcVxworksChdir(vxworksNapiAddon, attr.rawAddress.toString())
+    wasmLibcVxworksChdir(vxworksNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexattrInit(attr: MutPtr): CInt =
-    wasmLibcVxworksPthreadMutexattrInit(vxworksNapiAddon, attr.rawAddress.toString())
+    wasmLibcVxworksPthreadMutexattrInit(vxworksNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexattrDestroy(attr: MutPtr): CInt =
-    wasmLibcVxworksPthreadMutexattrDestroy(vxworksNapiAddon, attr.rawAddress.toString())
+    wasmLibcVxworksPthreadMutexattrDestroy(vxworksNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexattrSettype(pAttr: MutPtr, pType: CInt): CInt =
-    wasmLibcVxworksPthreadMutexattrSettype(vxworksNapiAddon, pAttr.rawAddress.toString(), pType)
+    wasmLibcVxworksPthreadMutexattrSettype(vxworksNapiAddon, pAttr.rawAddress.toString(), pType.toInt()).toCInt()
 
 public actual fun pthreadMutexInit(mutex: MutPtr, attr: ConstPtr): CInt =
-    wasmLibcVxworksPthreadMutexInit(vxworksNapiAddon, mutex.rawAddress.toString(), attr.rawAddress.toString())
+    wasmLibcVxworksPthreadMutexInit(vxworksNapiAddon, mutex.rawAddress.toString(), attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexDestroy(mutex: MutPtr): CInt =
-    wasmLibcVxworksPthreadMutexDestroy(vxworksNapiAddon, mutex.rawAddress.toString())
+    wasmLibcVxworksPthreadMutexDestroy(vxworksNapiAddon, mutex.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexLock(mutex: MutPtr): CInt =
-    wasmLibcVxworksPthreadMutexLock(vxworksNapiAddon, mutex.rawAddress.toString())
+    wasmLibcVxworksPthreadMutexLock(vxworksNapiAddon, mutex.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexTrylock(mutex: MutPtr): CInt =
-    wasmLibcVxworksPthreadMutexTrylock(vxworksNapiAddon, mutex.rawAddress.toString())
+    wasmLibcVxworksPthreadMutexTrylock(vxworksNapiAddon, mutex.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexTimedlock(attr: MutPtr, spec: ConstPtr): CInt =
-    wasmLibcVxworksPthreadMutexTimedlock(vxworksNapiAddon, attr.rawAddress.toString(), spec.rawAddress.toString())
+    wasmLibcVxworksPthreadMutexTimedlock(vxworksNapiAddon, attr.rawAddress.toString(), spec.rawAddress.toString()).toCInt()
 
 public actual fun pthreadMutexUnlock(mutex: MutPtr): CInt =
-    wasmLibcVxworksPthreadMutexUnlock(vxworksNapiAddon, mutex.rawAddress.toString())
+    wasmLibcVxworksPthreadMutexUnlock(vxworksNapiAddon, mutex.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrSetname(pAttr: MutPtr, name: MutPtr): CInt =
-    wasmLibcVxworksPthreadAttrSetname(vxworksNapiAddon, pAttr.rawAddress.toString(), name.rawAddress.toString())
+    wasmLibcVxworksPthreadAttrSetname(vxworksNapiAddon, pAttr.rawAddress.toString(), name.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrSetstacksize(attr: MutPtr, stacksize: SizeT): CInt =
-    wasmLibcVxworksPthreadAttrSetstacksize(vxworksNapiAddon, attr.rawAddress.toString(), stacksize.toLong().toString())
+    wasmLibcVxworksPthreadAttrSetstacksize(vxworksNapiAddon, attr.rawAddress.toString(), stacksize.toLong().toString()).toCInt()
 
 public actual fun pthreadAttrGetstacksize(attr: ConstPtr, size: MutPtr): CInt =
-    wasmLibcVxworksPthreadAttrGetstacksize(vxworksNapiAddon, attr.rawAddress.toString(), size.rawAddress.toString())
+    wasmLibcVxworksPthreadAttrGetstacksize(vxworksNapiAddon, attr.rawAddress.toString(), size.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrInit(attr: MutPtr): CInt =
-    wasmLibcVxworksPthreadAttrInit(vxworksNapiAddon, attr.rawAddress.toString())
+    wasmLibcVxworksPthreadAttrInit(vxworksNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCreate(pThread: MutPtr, pAttr: ConstPtr, startRoutine: CFnPtr, value: MutPtr): CInt =
-    wasmLibcVxworksPthreadCreate(vxworksNapiAddon, pThread.rawAddress.toString(), pAttr.rawAddress.toString(), startRoutine.rawAddress.toString(), value.rawAddress.toString())
+    wasmLibcVxworksPthreadCreate(vxworksNapiAddon, pThread.rawAddress.toString(), pAttr.rawAddress.toString(), startRoutine.rawAddress.toString(), value.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSetschedparam(native: PthreadT, policy: CInt, param: ConstPtr): CInt =
-    wasmLibcVxworksPthreadSetschedparam(vxworksNapiAddon, native.toLong().toString(), policy, param.rawAddress.toString())
+    wasmLibcVxworksPthreadSetschedparam(vxworksNapiAddon, native.toLong().toString(), policy.toInt(), param.rawAddress.toString()).toCInt()
 
 public actual fun pthreadGetschedparam(native: PthreadT, policy: MutPtr, param: MutPtr): CInt =
-    wasmLibcVxworksPthreadGetschedparam(vxworksNapiAddon, native.toLong().toString(), policy.rawAddress.toString(), param.rawAddress.toString())
+    wasmLibcVxworksPthreadGetschedparam(vxworksNapiAddon, native.toLong().toString(), policy.rawAddress.toString(), param.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrSetinheritsched(attr: MutPtr, inheritsched: CInt): CInt =
-    wasmLibcVxworksPthreadAttrSetinheritsched(vxworksNapiAddon, attr.rawAddress.toString(), inheritsched)
+    wasmLibcVxworksPthreadAttrSetinheritsched(vxworksNapiAddon, attr.rawAddress.toString(), inheritsched.toInt()).toCInt()
 
 public actual fun pthreadAttrSetschedpolicy(attr: MutPtr, policy: CInt): CInt =
-    wasmLibcVxworksPthreadAttrSetschedpolicy(vxworksNapiAddon, attr.rawAddress.toString(), policy)
+    wasmLibcVxworksPthreadAttrSetschedpolicy(vxworksNapiAddon, attr.rawAddress.toString(), policy.toInt()).toCInt()
 
 public actual fun pthreadAttrDestroy(thread: MutPtr): CInt =
-    wasmLibcVxworksPthreadAttrDestroy(vxworksNapiAddon, thread.rawAddress.toString())
+    wasmLibcVxworksPthreadAttrDestroy(vxworksNapiAddon, thread.rawAddress.toString()).toCInt()
 
 public actual fun pthreadDetach(thread: PthreadT): CInt =
-    wasmLibcVxworksPthreadDetach(vxworksNapiAddon, thread.toLong().toString())
+    wasmLibcVxworksPthreadDetach(vxworksNapiAddon, thread.toLong().toString()).toCInt()
 
 public actual fun pthreadAtfork(prepare: CFnPtr?, parent: CFnPtr?, child: CFnPtr?): CInt =
-    wasmLibcVxworksPthreadAtfork(vxworksNapiAddon, (prepare?.rawAddress ?: 0L).toString(), (parent?.rawAddress ?: 0L).toString(), (child?.rawAddress ?: 0L).toString())
+    wasmLibcVxworksPthreadAtfork(vxworksNapiAddon, (prepare?.rawAddress ?: 0L).toString(), (parent?.rawAddress ?: 0L).toString(), (child?.rawAddress ?: 0L).toString()).toCInt()
 
 public actual fun fstat(fildes: CInt, buf: MutPtr): CInt =
-    wasmLibcVxworksFstat(vxworksNapiAddon, fildes, buf.rawAddress.toString())
+    wasmLibcVxworksFstat(vxworksNapiAddon, fildes.toInt(), buf.rawAddress.toString()).toCInt()
 
 public actual fun lstat(path: ConstPtr, buf: MutPtr): CInt =
-    wasmLibcVxworksLstat(vxworksNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString())
+    wasmLibcVxworksLstat(vxworksNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString()).toCInt()
 
 public actual fun ftruncate(fd: CInt, length: OffT): CInt =
-    wasmLibcVxworksFtruncate(vxworksNapiAddon, fd, length.toString())
+    wasmLibcVxworksFtruncate(vxworksNapiAddon, fd.toInt(), length.toLong().toString()).toCInt()
 
 public actual fun readdirR(pDir: MutPtr, entry: MutPtr, result: MutPtr): CInt =
-    wasmLibcVxworksReaddirR(vxworksNapiAddon, pDir.rawAddress.toString(), entry.rawAddress.toString(), result.rawAddress.toString())
+    wasmLibcVxworksReaddirR(vxworksNapiAddon, pDir.rawAddress.toString(), entry.rawAddress.toString(), result.rawAddress.toString()).toCInt()
 
 public actual fun readdir(pDir: MutPtr): MutPtr =
     MutPtr(wasmLibcVxworksReaddir(vxworksNapiAddon, pDir.rawAddress.toString()).toLong())
 
 public actual fun open(path: ConstPtr, oflag: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcVxworksOpen(vxworksNapiAddon, path.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcVxworksOpen(vxworksNapiAddon, path.rawAddress.toString(), oflag.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun poll(fds: MutPtr, nfds: NfdsT, timeout: CInt): CInt =
-    wasmLibcVxworksPoll(vxworksNapiAddon, fds.rawAddress.toString(), nfds.toInt(), timeout)
+    wasmLibcVxworksPoll(vxworksNapiAddon, fds.rawAddress.toString(), nfds.toInt(), timeout.toInt()).toCInt()
 
 public actual fun pthreadCondattrInit(attr: MutPtr): CInt =
-    wasmLibcVxworksPthreadCondattrInit(vxworksNapiAddon, attr.rawAddress.toString())
+    wasmLibcVxworksPthreadCondattrInit(vxworksNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondattrDestroy(attr: MutPtr): CInt =
-    wasmLibcVxworksPthreadCondattrDestroy(vxworksNapiAddon, attr.rawAddress.toString())
+    wasmLibcVxworksPthreadCondattrDestroy(vxworksNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondattrGetclock(pAttr: ConstPtr, pClockId: MutPtr): CInt =
-    wasmLibcVxworksPthreadCondattrGetclock(vxworksNapiAddon, pAttr.rawAddress.toString(), pClockId.rawAddress.toString())
+    wasmLibcVxworksPthreadCondattrGetclock(vxworksNapiAddon, pAttr.rawAddress.toString(), pClockId.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondattrSetclock(pAttr: MutPtr, clockId: ClockidT): CInt =
-    wasmLibcVxworksPthreadCondattrSetclock(vxworksNapiAddon, pAttr.rawAddress.toString(), clockId)
+    wasmLibcVxworksPthreadCondattrSetclock(vxworksNapiAddon, pAttr.rawAddress.toString(), clockId.toInt()).toCInt()
 
 public actual fun pthreadCondInit(cond: MutPtr, attr: ConstPtr): CInt =
-    wasmLibcVxworksPthreadCondInit(vxworksNapiAddon, cond.rawAddress.toString(), attr.rawAddress.toString())
+    wasmLibcVxworksPthreadCondInit(vxworksNapiAddon, cond.rawAddress.toString(), attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondDestroy(cond: MutPtr): CInt =
-    wasmLibcVxworksPthreadCondDestroy(vxworksNapiAddon, cond.rawAddress.toString())
+    wasmLibcVxworksPthreadCondDestroy(vxworksNapiAddon, cond.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondSignal(cond: MutPtr): CInt =
-    wasmLibcVxworksPthreadCondSignal(vxworksNapiAddon, cond.rawAddress.toString())
+    wasmLibcVxworksPthreadCondSignal(vxworksNapiAddon, cond.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondBroadcast(cond: MutPtr): CInt =
-    wasmLibcVxworksPthreadCondBroadcast(vxworksNapiAddon, cond.rawAddress.toString())
+    wasmLibcVxworksPthreadCondBroadcast(vxworksNapiAddon, cond.rawAddress.toString()).toCInt()
 
 public actual fun pthreadCondWait(cond: MutPtr, mutex: MutPtr): CInt =
-    wasmLibcVxworksPthreadCondWait(vxworksNapiAddon, cond.rawAddress.toString(), mutex.rawAddress.toString())
+    wasmLibcVxworksPthreadCondWait(vxworksNapiAddon, cond.rawAddress.toString(), mutex.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockattrInit(attr: MutPtr): CInt =
-    wasmLibcVxworksPthreadRwlockattrInit(vxworksNapiAddon, attr.rawAddress.toString())
+    wasmLibcVxworksPthreadRwlockattrInit(vxworksNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockattrDestroy(attr: MutPtr): CInt =
-    wasmLibcVxworksPthreadRwlockattrDestroy(vxworksNapiAddon, attr.rawAddress.toString())
+    wasmLibcVxworksPthreadRwlockattrDestroy(vxworksNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockattrSetmaxreaders(attr: MutPtr, attr2: CUint): CInt =
-    wasmLibcVxworksPthreadRwlockattrSetmaxreaders(vxworksNapiAddon, attr.rawAddress.toString(), attr2.toInt())
+    wasmLibcVxworksPthreadRwlockattrSetmaxreaders(vxworksNapiAddon, attr.rawAddress.toString(), attr2.toInt()).toCInt()
 
 public actual fun pthreadRwlockInit(attr: MutPtr, host: ConstPtr): CInt =
-    wasmLibcVxworksPthreadRwlockInit(vxworksNapiAddon, attr.rawAddress.toString(), host.rawAddress.toString())
+    wasmLibcVxworksPthreadRwlockInit(vxworksNapiAddon, attr.rawAddress.toString(), host.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockDestroy(attr: MutPtr): CInt =
-    wasmLibcVxworksPthreadRwlockDestroy(vxworksNapiAddon, attr.rawAddress.toString())
+    wasmLibcVxworksPthreadRwlockDestroy(vxworksNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockRdlock(attr: MutPtr): CInt =
-    wasmLibcVxworksPthreadRwlockRdlock(vxworksNapiAddon, attr.rawAddress.toString())
+    wasmLibcVxworksPthreadRwlockRdlock(vxworksNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockTryrdlock(attr: MutPtr): CInt =
-    wasmLibcVxworksPthreadRwlockTryrdlock(vxworksNapiAddon, attr.rawAddress.toString())
+    wasmLibcVxworksPthreadRwlockTryrdlock(vxworksNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockTimedrdlock(attr: MutPtr, host: ConstPtr): CInt =
-    wasmLibcVxworksPthreadRwlockTimedrdlock(vxworksNapiAddon, attr.rawAddress.toString(), host.rawAddress.toString())
+    wasmLibcVxworksPthreadRwlockTimedrdlock(vxworksNapiAddon, attr.rawAddress.toString(), host.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockWrlock(attr: MutPtr): CInt =
-    wasmLibcVxworksPthreadRwlockWrlock(vxworksNapiAddon, attr.rawAddress.toString())
+    wasmLibcVxworksPthreadRwlockWrlock(vxworksNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockTrywrlock(attr: MutPtr): CInt =
-    wasmLibcVxworksPthreadRwlockTrywrlock(vxworksNapiAddon, attr.rawAddress.toString())
+    wasmLibcVxworksPthreadRwlockTrywrlock(vxworksNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockTimedwrlock(attr: MutPtr, host: ConstPtr): CInt =
-    wasmLibcVxworksPthreadRwlockTimedwrlock(vxworksNapiAddon, attr.rawAddress.toString(), host.rawAddress.toString())
+    wasmLibcVxworksPthreadRwlockTimedwrlock(vxworksNapiAddon, attr.rawAddress.toString(), host.rawAddress.toString()).toCInt()
 
 public actual fun pthreadRwlockUnlock(attr: MutPtr): CInt =
-    wasmLibcVxworksPthreadRwlockUnlock(vxworksNapiAddon, attr.rawAddress.toString())
+    wasmLibcVxworksPthreadRwlockUnlock(vxworksNapiAddon, attr.rawAddress.toString()).toCInt()
 
 public actual fun pthreadKeyCreate(key: MutPtr, dtor: CFnPtr?): CInt =
-    wasmLibcVxworksPthreadKeyCreate(vxworksNapiAddon, key.rawAddress.toString(), (dtor?.rawAddress ?: 0L).toString())
+    wasmLibcVxworksPthreadKeyCreate(vxworksNapiAddon, key.rawAddress.toString(), (dtor?.rawAddress ?: 0L).toString()).toCInt()
 
 public actual fun pthreadKeyDelete(key: PthreadKeyT): CInt =
-    wasmLibcVxworksPthreadKeyDelete(vxworksNapiAddon, key.toLong().toString())
+    wasmLibcVxworksPthreadKeyDelete(vxworksNapiAddon, key.toLong().toString()).toCInt()
 
 public actual fun pthreadSetspecific(key: PthreadKeyT, value: ConstPtr): CInt =
-    wasmLibcVxworksPthreadSetspecific(vxworksNapiAddon, key.toLong().toString(), value.rawAddress.toString())
+    wasmLibcVxworksPthreadSetspecific(vxworksNapiAddon, key.toLong().toString(), value.rawAddress.toString()).toCInt()
 
 public actual fun pthreadGetspecific(key: PthreadKeyT): MutPtr =
     MutPtr(wasmLibcVxworksPthreadGetspecific(vxworksNapiAddon, key.toLong().toString()).toLong())
 
 public actual fun pthreadCondTimedwait(cond: MutPtr, mutex: MutPtr, abstime: ConstPtr): CInt =
-    wasmLibcVxworksPthreadCondTimedwait(vxworksNapiAddon, cond.rawAddress.toString(), mutex.rawAddress.toString(), abstime.rawAddress.toString())
+    wasmLibcVxworksPthreadCondTimedwait(vxworksNapiAddon, cond.rawAddress.toString(), mutex.rawAddress.toString(), abstime.rawAddress.toString()).toCInt()
 
 public actual fun pthreadAttrGetname(attr: MutPtr, name: MutPtr): CInt =
-    wasmLibcVxworksPthreadAttrGetname(vxworksNapiAddon, attr.rawAddress.toString(), name.rawAddress.toString())
+    wasmLibcVxworksPthreadAttrGetname(vxworksNapiAddon, attr.rawAddress.toString(), name.rawAddress.toString()).toCInt()
 
 public actual fun pthreadJoin(thread: PthreadT, status: MutPtr): CInt =
-    wasmLibcVxworksPthreadJoin(vxworksNapiAddon, thread.toLong().toString(), status.rawAddress.toString())
+    wasmLibcVxworksPthreadJoin(vxworksNapiAddon, thread.toLong().toString(), status.rawAddress.toString()).toCInt()
 
 public actual fun pthreadSelf(): PthreadT =
-    wasmLibcVxworksPthreadSelf(vxworksNapiAddon).toULong()
+    wasmLibcVxworksPthreadSelf(vxworksNapiAddon).toULong().toCUlong()
 
 public actual fun clockGettime(clockId: ClockidT, tp: MutPtr): CInt =
-    wasmLibcVxworksClockGettime(vxworksNapiAddon, clockId, tp.rawAddress.toString())
+    wasmLibcVxworksClockGettime(vxworksNapiAddon, clockId.toInt(), tp.rawAddress.toString()).toCInt()
 
 public actual fun clockSettime(clockId: ClockidT, tp: ConstPtr): CInt =
-    wasmLibcVxworksClockSettime(vxworksNapiAddon, clockId, tp.rawAddress.toString())
+    wasmLibcVxworksClockSettime(vxworksNapiAddon, clockId.toInt(), tp.rawAddress.toString()).toCInt()
 
 public actual fun clockGetres(clockId: ClockidT, res: MutPtr): CInt =
-    wasmLibcVxworksClockGetres(vxworksNapiAddon, clockId, res.rawAddress.toString())
+    wasmLibcVxworksClockGetres(vxworksNapiAddon, clockId.toInt(), res.rawAddress.toString()).toCInt()
 
 public actual fun clockNanosleep(clockId: ClockidT, flags: CInt, rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    wasmLibcVxworksClockNanosleep(vxworksNapiAddon, clockId, flags, rqtp.rawAddress.toString(), rmtp.rawAddress.toString())
+    wasmLibcVxworksClockNanosleep(vxworksNapiAddon, clockId.toInt(), flags.toInt(), rqtp.rawAddress.toString(), rmtp.rawAddress.toString()).toCInt()
 
 public actual fun nanosleep(rqtp: ConstPtr, rmtp: MutPtr): CInt =
-    wasmLibcVxworksNanosleep(vxworksNapiAddon, rqtp.rawAddress.toString(), rmtp.rawAddress.toString())
+    wasmLibcVxworksNanosleep(vxworksNapiAddon, rqtp.rawAddress.toString(), rmtp.rawAddress.toString()).toCInt()
 
 public actual fun accept(s: CInt, addr: MutPtr, addrlen: MutPtr): CInt =
-    wasmLibcVxworksAccept(vxworksNapiAddon, s, addr.rawAddress.toString(), addrlen.rawAddress.toString())
+    wasmLibcVxworksAccept(vxworksNapiAddon, s.toInt(), addr.rawAddress.toString(), addrlen.rawAddress.toString()).toCInt()
 
 public actual fun bind(fd: CInt, addr: ConstPtr, len: SocklenT): CInt =
-    wasmLibcVxworksBind(vxworksNapiAddon, fd, addr.rawAddress.toString(), len.toInt())
+    wasmLibcVxworksBind(vxworksNapiAddon, fd.toInt(), addr.rawAddress.toString(), len.toInt()).toCInt()
 
 public actual fun connect(s: CInt, name: ConstPtr, namelen: SocklenT): CInt =
-    wasmLibcVxworksConnect(vxworksNapiAddon, s, name.rawAddress.toString(), namelen.toInt())
+    wasmLibcVxworksConnect(vxworksNapiAddon, s.toInt(), name.rawAddress.toString(), namelen.toInt()).toCInt()
 
 public actual fun getpeername(s: CInt, name: MutPtr, namelen: MutPtr): CInt =
-    wasmLibcVxworksGetpeername(vxworksNapiAddon, s, name.rawAddress.toString(), namelen.rawAddress.toString())
+    wasmLibcVxworksGetpeername(vxworksNapiAddon, s.toInt(), name.rawAddress.toString(), namelen.rawAddress.toString()).toCInt()
 
 public actual fun getsockname(socket: CInt, address: MutPtr, addressLen: MutPtr): CInt =
-    wasmLibcVxworksGetsockname(vxworksNapiAddon, socket, address.rawAddress.toString(), addressLen.rawAddress.toString())
+    wasmLibcVxworksGetsockname(vxworksNapiAddon, socket.toInt(), address.rawAddress.toString(), addressLen.rawAddress.toString()).toCInt()
 
 public actual fun getsockopt(sockfd: CInt, level: CInt, optname: CInt, optval: MutPtr, optlen: MutPtr): CInt =
-    wasmLibcVxworksGetsockopt(vxworksNapiAddon, sockfd, level, optname, optval.rawAddress.toString(), optlen.rawAddress.toString())
+    wasmLibcVxworksGetsockopt(vxworksNapiAddon, sockfd.toInt(), level.toInt(), optname.toInt(), optval.rawAddress.toString(), optlen.rawAddress.toString()).toCInt()
 
 public actual fun listen(socket: CInt, backlog: CInt): CInt =
-    wasmLibcVxworksListen(vxworksNapiAddon, socket, backlog)
+    wasmLibcVxworksListen(vxworksNapiAddon, socket.toInt(), backlog.toInt()).toCInt()
 
 public actual fun recv(s: CInt, buf: MutPtr, bufLen: SizeT, flags: CInt): SsizeT =
-    wasmLibcVxworksRecv(vxworksNapiAddon, s, buf.rawAddress.toString(), bufLen.toLong().toString(), flags).toLong()
+    wasmLibcVxworksRecv(vxworksNapiAddon, s.toInt(), buf.rawAddress.toString(), bufLen.toLong().toString(), flags.toInt()).toLong().toIsize()
 
 public actual fun recvfrom(s: CInt, buf: MutPtr, bufLen: SizeT, flags: CInt, from: MutPtr, pFromLen: MutPtr): SsizeT =
-    wasmLibcVxworksRecvfrom(vxworksNapiAddon, s, buf.rawAddress.toString(), bufLen.toLong().toString(), flags, from.rawAddress.toString(), pFromLen.rawAddress.toString()).toLong()
+    wasmLibcVxworksRecvfrom(vxworksNapiAddon, s.toInt(), buf.rawAddress.toString(), bufLen.toLong().toString(), flags.toInt(), from.rawAddress.toString(), pFromLen.rawAddress.toString()).toLong().toIsize()
 
 public actual fun recvmsg(socket: CInt, mp: MutPtr, flags: CInt): SsizeT =
-    wasmLibcVxworksRecvmsg(vxworksNapiAddon, socket, mp.rawAddress.toString(), flags).toLong()
+    wasmLibcVxworksRecvmsg(vxworksNapiAddon, socket.toInt(), mp.rawAddress.toString(), flags.toInt()).toLong().toIsize()
 
 public actual fun send(socket: CInt, buf: ConstPtr, len: SizeT, flags: CInt): SsizeT =
-    wasmLibcVxworksSend(vxworksNapiAddon, socket, buf.rawAddress.toString(), len.toLong().toString(), flags).toLong()
+    wasmLibcVxworksSend(vxworksNapiAddon, socket.toInt(), buf.rawAddress.toString(), len.toLong().toString(), flags.toInt()).toLong().toIsize()
 
 public actual fun sendmsg(socket: CInt, mp: ConstPtr, flags: CInt): SsizeT =
-    wasmLibcVxworksSendmsg(vxworksNapiAddon, socket, mp.rawAddress.toString(), flags).toLong()
+    wasmLibcVxworksSendmsg(vxworksNapiAddon, socket.toInt(), mp.rawAddress.toString(), flags.toInt()).toLong().toIsize()
 
 public actual fun sendto(socket: CInt, buf: ConstPtr, len: SizeT, flags: CInt, addr: ConstPtr, addrlen: SocklenT): SsizeT =
-    wasmLibcVxworksSendto(vxworksNapiAddon, socket, buf.rawAddress.toString(), len.toLong().toString(), flags, addr.rawAddress.toString(), addrlen.toInt()).toLong()
+    wasmLibcVxworksSendto(vxworksNapiAddon, socket.toInt(), buf.rawAddress.toString(), len.toLong().toString(), flags.toInt(), addr.rawAddress.toString(), addrlen.toInt()).toLong().toIsize()
 
 public actual fun setsockopt(socket: CInt, level: CInt, name: CInt, value: ConstPtr, optionLen: SocklenT): CInt =
-    wasmLibcVxworksSetsockopt(vxworksNapiAddon, socket, level, name, value.rawAddress.toString(), optionLen.toInt())
+    wasmLibcVxworksSetsockopt(vxworksNapiAddon, socket.toInt(), level.toInt(), name.toInt(), value.rawAddress.toString(), optionLen.toInt()).toCInt()
 
 public actual fun shutdown(s: CInt, how: CInt): CInt =
-    wasmLibcVxworksShutdown(vxworksNapiAddon, s, how)
+    wasmLibcVxworksShutdown(vxworksNapiAddon, s.toInt(), how.toInt()).toCInt()
 
 public actual fun socket(domain: CInt, type: CInt, protocol: CInt): CInt =
-    wasmLibcVxworksSocket(vxworksNapiAddon, domain, type, protocol)
+    wasmLibcVxworksSocket(vxworksNapiAddon, domain.toInt(), type.toInt(), protocol.toInt()).toCInt()
 
 public actual fun ioctl(fd: CInt, request: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcVxworksIoctl(vxworksNapiAddon, fd, request, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcVxworksIoctl(vxworksNapiAddon, fd.toInt(), request.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun fcntl(fd: CInt, cmd: CInt, vararg variadicArgs: Long): CInt =
-    wasmLibcVxworksFcntl(vxworksNapiAddon, fd, cmd, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcVxworksFcntl(vxworksNapiAddon, fd.toInt(), cmd.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun gaiStrerror(errcode: CInt): MutPtr =
-    MutPtr(wasmLibcVxworksGaiStrerror(vxworksNapiAddon, errcode).toLong())
+    MutPtr(wasmLibcVxworksGaiStrerror(vxworksNapiAddon, errcode.toInt()).toLong())
 
 public actual fun close(fd: CInt): CInt =
-    wasmLibcVxworksClose(vxworksNapiAddon, fd)
+    wasmLibcVxworksClose(vxworksNapiAddon, fd.toInt()).toCInt()
 
 public actual fun read(fd: CInt, buf: MutPtr, count: SizeT): SsizeT =
-    wasmLibcVxworksRead(vxworksNapiAddon, fd, buf.rawAddress.toString(), count.toLong().toString()).toLong()
+    wasmLibcVxworksRead(vxworksNapiAddon, fd.toInt(), buf.rawAddress.toString(), count.toLong().toString()).toLong().toIsize()
 
 public actual fun write(fd: CInt, buf: ConstPtr, count: SizeT): SsizeT =
-    wasmLibcVxworksWrite(vxworksNapiAddon, fd, buf.rawAddress.toString(), count.toLong().toString()).toLong()
+    wasmLibcVxworksWrite(vxworksNapiAddon, fd.toInt(), buf.rawAddress.toString(), count.toLong().toString()).toLong().toIsize()
 
 public actual fun isatty(fd: CInt): CInt =
-    wasmLibcVxworksIsatty(vxworksNapiAddon, fd)
+    wasmLibcVxworksIsatty(vxworksNapiAddon, fd.toInt()).toCInt()
 
 public actual fun dup(src: CInt): CInt =
-    wasmLibcVxworksDup(vxworksNapiAddon, src)
+    wasmLibcVxworksDup(vxworksNapiAddon, src.toInt()).toCInt()
 
 public actual fun dup2(src: CInt, dst: CInt): CInt =
-    wasmLibcVxworksDup2(vxworksNapiAddon, src, dst)
+    wasmLibcVxworksDup2(vxworksNapiAddon, src.toInt(), dst.toInt()).toCInt()
 
 public actual fun pipe(fds: MutPtr): CInt =
-    wasmLibcVxworksPipe(vxworksNapiAddon, fds.rawAddress.toString())
+    wasmLibcVxworksPipe(vxworksNapiAddon, fds.rawAddress.toString()).toCInt()
 
 public actual fun unlink(pathname: ConstPtr): CInt =
-    wasmLibcVxworksUnlink(vxworksNapiAddon, pathname.rawAddress.toString())
+    wasmLibcVxworksUnlink(vxworksNapiAddon, pathname.rawAddress.toString()).toCInt()
 
 public actual fun lseek(fd: CInt, offset: OffT, whence: CInt): OffT =
-    wasmLibcVxworksLseek(vxworksNapiAddon, fd, offset.toString(), whence).toLong()
+    wasmLibcVxworksLseek(vxworksNapiAddon, fd.toInt(), offset.toLong().toString(), whence.toInt()).toLong().toCLonglong()
 
 public actual fun getaddrinfo(node: ConstPtr, service: ConstPtr, hints: ConstPtr, res: MutPtr): CInt =
-    wasmLibcVxworksGetaddrinfo(vxworksNapiAddon, node.rawAddress.toString(), service.rawAddress.toString(), hints.rawAddress.toString(), res.rawAddress.toString())
+    wasmLibcVxworksGetaddrinfo(vxworksNapiAddon, node.rawAddress.toString(), service.rawAddress.toString(), hints.rawAddress.toString(), res.rawAddress.toString()).toCInt()
 
 public actual fun freeaddrinfo(res: MutPtr) {
     wasmLibcVxworksFreeaddrinfo(vxworksNapiAddon, res.rawAddress.toString())
 }
 
 public actual fun signal(signum: CInt, handler: SighandlerT): SighandlerT =
-    wasmLibcVxworksSignal(vxworksNapiAddon, signum, handler.toLong().toString()).toULong()
+    wasmLibcVxworksSignal(vxworksNapiAddon, signum.toInt(), handler.toLong().toString()).toULong().toUsize()
 
 public actual fun getpid(): PidT =
-    wasmLibcVxworksGetpid(vxworksNapiAddon)
+    wasmLibcVxworksGetpid(vxworksNapiAddon).toCInt()
 
 public actual fun getppid(): PidT =
-    wasmLibcVxworksGetppid(vxworksNapiAddon)
+    wasmLibcVxworksGetppid(vxworksNapiAddon).toCInt()
 
 public actual fun setpgid(pid: PidT, pgid: PidT): PidT =
-    wasmLibcVxworksSetpgid(vxworksNapiAddon, pid, pgid)
+    wasmLibcVxworksSetpgid(vxworksNapiAddon, pid.toInt(), pgid.toInt()).toCInt()
 
 public actual fun waitpid(pid: PidT, status: MutPtr, options: CInt): PidT =
-    wasmLibcVxworksWaitpid(vxworksNapiAddon, pid, status.rawAddress.toString(), options)
+    wasmLibcVxworksWaitpid(vxworksNapiAddon, pid.toInt(), status.rawAddress.toString(), options.toInt()).toCInt()
 
 public actual fun sysconf(attr: CInt): CLong =
-    wasmLibcVxworksSysconf(vxworksNapiAddon, attr).toLong()
+    wasmLibcVxworksSysconf(vxworksNapiAddon, attr.toInt()).toLong().toCLong()
 
 public actual fun setenv(envVarName: ConstPtr, envVarValue: ConstPtr, overwrite: CInt): CInt =
-    wasmLibcVxworksSetenv(vxworksNapiAddon, envVarName.rawAddress.toString(), envVarValue.rawAddress.toString(), overwrite)
+    wasmLibcVxworksSetenv(vxworksNapiAddon, envVarName.rawAddress.toString(), envVarValue.rawAddress.toString(), overwrite.toInt()).toCInt()
 
 public actual fun unsetenv(envVarName: ConstPtr): CInt =
-    wasmLibcVxworksUnsetenv(vxworksNapiAddon, envVarName.rawAddress.toString())
+    wasmLibcVxworksUnsetenv(vxworksNapiAddon, envVarName.rawAddress.toString()).toCInt()
 
 public actual fun realpath(fileName: ConstPtr, resolvedName: MutPtr): MutPtr =
     MutPtr(wasmLibcVxworksRealpath(vxworksNapiAddon, fileName.rawAddress.toString(), resolvedName.rawAddress.toString()).toLong())
 
 public actual fun link(src: ConstPtr, dst: ConstPtr): CInt =
-    wasmLibcVxworksLink(vxworksNapiAddon, src.rawAddress.toString(), dst.rawAddress.toString())
+    wasmLibcVxworksLink(vxworksNapiAddon, src.rawAddress.toString(), dst.rawAddress.toString()).toCInt()
 
 public actual fun readlink(path: ConstPtr, buf: MutPtr, bufsize: SizeT): SsizeT =
-    wasmLibcVxworksReadlink(vxworksNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString(), bufsize.toLong().toString()).toLong()
+    wasmLibcVxworksReadlink(vxworksNapiAddon, path.rawAddress.toString(), buf.rawAddress.toString(), bufsize.toLong().toString()).toLong().toIsize()
 
 public actual fun symlink(path1: ConstPtr, path2: ConstPtr): CInt =
-    wasmLibcVxworksSymlink(vxworksNapiAddon, path1.rawAddress.toString(), path2.rawAddress.toString())
+    wasmLibcVxworksSymlink(vxworksNapiAddon, path1.rawAddress.toString(), path2.rawAddress.toString()).toCInt()
 
 public actual fun opendir(name: ConstPtr): MutPtr =
     MutPtr(wasmLibcVxworksOpendir(vxworksNapiAddon, name.rawAddress.toString()).toLong())
 
 public actual fun rmdir(path: ConstPtr): CInt =
-    wasmLibcVxworksRmdir(vxworksNapiAddon, path.rawAddress.toString())
+    wasmLibcVxworksRmdir(vxworksNapiAddon, path.rawAddress.toString()).toCInt()
 
 public actual fun mkdir(dirName: ConstPtr, mode: ModeT): CInt =
-    wasmLibcVxworksMkdir(vxworksNapiAddon, dirName.rawAddress.toString(), mode)
+    wasmLibcVxworksMkdir(vxworksNapiAddon, dirName.rawAddress.toString(), mode.toInt()).toCInt()
 
 public actual fun chmod(path: ConstPtr, mode: ModeT): CInt =
-    wasmLibcVxworksChmod(vxworksNapiAddon, path.rawAddress.toString(), mode)
+    wasmLibcVxworksChmod(vxworksNapiAddon, path.rawAddress.toString(), mode.toInt()).toCInt()
 
 public actual fun fchmod(attr1: CInt, attr2: ModeT): CInt =
-    wasmLibcVxworksFchmod(vxworksNapiAddon, attr1, attr2)
+    wasmLibcVxworksFchmod(vxworksNapiAddon, attr1.toInt(), attr2.toInt()).toCInt()
 
 public actual fun fsync(fd: CInt): CInt =
-    wasmLibcVxworksFsync(vxworksNapiAddon, fd)
+    wasmLibcVxworksFsync(vxworksNapiAddon, fd.toInt()).toCInt()
 
 public actual fun closedir(ptr: MutPtr): CInt =
-    wasmLibcVxworksClosedir(vxworksNapiAddon, ptr.rawAddress.toString())
+    wasmLibcVxworksClosedir(vxworksNapiAddon, ptr.rawAddress.toString()).toCInt()
 
 public actual fun schedGetPriorityMax(policy: CInt): CInt =
-    wasmLibcVxworksSchedGetPriorityMax(vxworksNapiAddon, policy)
+    wasmLibcVxworksSchedGetPriorityMax(vxworksNapiAddon, policy.toInt()).toCInt()
 
 public actual fun schedGetPriorityMin(policy: CInt): CInt =
-    wasmLibcVxworksSchedGetPriorityMin(vxworksNapiAddon, policy)
+    wasmLibcVxworksSchedGetPriorityMin(vxworksNapiAddon, policy.toInt()).toCInt()
 
 public actual fun schedSetparam(pid: PidT, param: ConstPtr): CInt =
-    wasmLibcVxworksSchedSetparam(vxworksNapiAddon, pid, param.rawAddress.toString())
+    wasmLibcVxworksSchedSetparam(vxworksNapiAddon, pid.toInt(), param.rawAddress.toString()).toCInt()
 
 public actual fun schedGetparam(pid: PidT, param: MutPtr): CInt =
-    wasmLibcVxworksSchedGetparam(vxworksNapiAddon, pid, param.rawAddress.toString())
+    wasmLibcVxworksSchedGetparam(vxworksNapiAddon, pid.toInt(), param.rawAddress.toString()).toCInt()
 
 public actual fun schedSetscheduler(pid: PidT, policy: CInt, param: ConstPtr): CInt =
-    wasmLibcVxworksSchedSetscheduler(vxworksNapiAddon, pid, policy, param.rawAddress.toString())
+    wasmLibcVxworksSchedSetscheduler(vxworksNapiAddon, pid.toInt(), policy.toInt(), param.rawAddress.toString()).toCInt()
 
 public actual fun schedGetscheduler(pid: PidT): CInt =
-    wasmLibcVxworksSchedGetscheduler(vxworksNapiAddon, pid)
+    wasmLibcVxworksSchedGetscheduler(vxworksNapiAddon, pid.toInt()).toCInt()
 
 public actual fun schedRrGetInterval(pid: PidT, tp: MutPtr): CInt =
-    wasmLibcVxworksSchedRrGetInterval(vxworksNapiAddon, pid, tp.rawAddress.toString())
+    wasmLibcVxworksSchedRrGetInterval(vxworksNapiAddon, pid.toInt(), tp.rawAddress.toString()).toCInt()
 
 public actual fun schedYield(): CInt =
-    wasmLibcVxworksSchedYield(vxworksNapiAddon)
+    wasmLibcVxworksSchedYield(vxworksNapiAddon).toCInt()
 
 public actual fun errnoSet(err: CInt): CInt =
-    wasmLibcVxworksErrnoSet(vxworksNapiAddon, err)
+    wasmLibcVxworksErrnoSet(vxworksNapiAddon, err.toInt()).toCInt()
 
 public actual fun errnoGet(): CInt =
-    wasmLibcVxworksErrnoGet(vxworksNapiAddon)
+    wasmLibcVxworksErrnoGet(vxworksNapiAddon).toCInt()
 
 public actual fun setgid(gid: GidT): CInt =
-    wasmLibcVxworksSetgid(vxworksNapiAddon, gid.toInt())
+    wasmLibcVxworksSetgid(vxworksNapiAddon, gid.toInt()).toCInt()
 
 public actual fun getgid(): GidT =
-    wasmLibcVxworksGetgid(vxworksNapiAddon).toUShort()
+    wasmLibcVxworksGetgid(vxworksNapiAddon).toCUshort()
 
 public actual fun setuid(uid: UidT): CInt =
-    wasmLibcVxworksSetuid(vxworksNapiAddon, uid.toInt())
+    wasmLibcVxworksSetuid(vxworksNapiAddon, uid.toInt()).toCInt()
 
 public actual fun getuid(): UidT =
-    wasmLibcVxworksGetuid(vxworksNapiAddon).toUShort()
+    wasmLibcVxworksGetuid(vxworksNapiAddon).toCUshort()
 
 public actual fun sigemptyset(set: MutPtr): CInt =
-    wasmLibcVxworksSigemptyset(vxworksNapiAddon, set.rawAddress.toString())
+    wasmLibcVxworksSigemptyset(vxworksNapiAddon, set.rawAddress.toString()).toCInt()
 
 public actual fun sigfillset(set: MutPtr): CInt =
-    wasmLibcVxworksSigfillset(vxworksNapiAddon, set.rawAddress.toString())
+    wasmLibcVxworksSigfillset(vxworksNapiAddon, set.rawAddress.toString()).toCInt()
 
 public actual fun sigdelset(set: MutPtr, signum: CInt): CInt =
-    wasmLibcVxworksSigdelset(vxworksNapiAddon, set.rawAddress.toString(), signum)
+    wasmLibcVxworksSigdelset(vxworksNapiAddon, set.rawAddress.toString(), signum.toInt()).toCInt()
 
 public actual fun sigismember(set: ConstPtr, signum: CInt): CInt =
-    wasmLibcVxworksSigismember(vxworksNapiAddon, set.rawAddress.toString(), signum)
+    wasmLibcVxworksSigismember(vxworksNapiAddon, set.rawAddress.toString(), signum.toInt()).toCInt()
 
 public actual fun pthreadSigmask(how: CInt, set: ConstPtr, oset: MutPtr): CInt =
-    wasmLibcVxworksPthreadSigmask(vxworksNapiAddon, how, set.rawAddress.toString(), oset.rawAddress.toString())
+    wasmLibcVxworksPthreadSigmask(vxworksNapiAddon, how.toInt(), set.rawAddress.toString(), oset.rawAddress.toString()).toCInt()
 
 public actual fun kill(pid: PidT, signo: CInt): CInt =
-    wasmLibcVxworksKill(vxworksNapiAddon, pid, signo)
+    wasmLibcVxworksKill(vxworksNapiAddon, pid.toInt(), signo.toInt()).toCInt()
 
 public actual fun sigqueue(pid: PidT, signo: CInt, value: Sigval): CInt {
     val valueLayout = Sigval.typeLayout()
@@ -2121,7 +2132,7 @@ public actual fun sigqueue(pid: PidT, signo: CInt, value: Sigval): CInt {
     try {
         valueAddr = kmAlloc(valueSize, valueAlign)
         valueLayout.writeNative(valueAddr, value)
-        val kmResult = wasmLibcVxworksSigqueue(vxworksNapiAddon, pid, signo, valueAddr.toString())
+        val kmResult = wasmLibcVxworksSigqueue(vxworksNapiAddon, pid.toInt(), signo.toInt(), valueAddr.toString()).toCInt()
         return kmResult
     } finally {
         if (valueAddr != 0L) kmDealloc(valueAddr, valueSize, valueAlign)
@@ -2129,76 +2140,76 @@ public actual fun sigqueue(pid: PidT, signo: CInt, value: Sigval): CInt {
 }
 
 public actual fun taskKill(taskId: TaskId, signo: CInt): CInt =
-    wasmLibcVxworksTaskKill(vxworksNapiAddon, taskId, signo)
+    wasmLibcVxworksTaskKill(vxworksNapiAddon, taskId.toInt(), signo.toInt()).toCInt()
 
 public actual fun raise(signo: CInt): CInt =
-    wasmLibcVxworksRaise(vxworksNapiAddon, signo)
+    wasmLibcVxworksRaise(vxworksNapiAddon, signo.toInt()).toCInt()
 
 public actual fun taskIdSelf(): TaskId =
-    wasmLibcVxworksTaskIdSelf(vxworksNapiAddon)
+    wasmLibcVxworksTaskIdSelf(vxworksNapiAddon).toCInt()
 
 public actual fun taskDelay(ticks: VxTicksT): CInt =
-    wasmLibcVxworksTaskDelay(vxworksNapiAddon, ticks.toInt())
+    wasmLibcVxworksTaskDelay(vxworksNapiAddon, ticks.toInt()).toCInt()
 
 public actual fun taskNameSet(taskId: TaskId, taskName: MutPtr): CInt =
-    wasmLibcVxworksTaskNameSet(vxworksNapiAddon, taskId, taskName.rawAddress.toString())
+    wasmLibcVxworksTaskNameSet(vxworksNapiAddon, taskId.toInt(), taskName.rawAddress.toString()).toCInt()
 
 public actual fun taskNameGet(taskId: TaskId, bufName: MutPtr, bufsize: SizeT): CInt =
-    wasmLibcVxworksTaskNameGet(vxworksNapiAddon, taskId, bufName.rawAddress.toString(), bufsize.toLong().toString())
+    wasmLibcVxworksTaskNameGet(vxworksNapiAddon, taskId.toInt(), bufName.rawAddress.toString(), bufsize.toLong().toString()).toCInt()
 
 public actual fun rtpInfoGet(rtpId: RtpId, rtpStruct: MutPtr): CInt =
-    wasmLibcVxworksRtpInfoGet(vxworksNapiAddon, rtpId, rtpStruct.rawAddress.toString())
+    wasmLibcVxworksRtpInfoGet(vxworksNapiAddon, rtpId.toInt(), rtpStruct.rawAddress.toString()).toCInt()
 
 public actual fun rtpSpawn(pubrtpFileName: ConstPtr, argv: MutPtr, envp: MutPtr, priority: CInt, uStackSize: SizeT, options: CInt, taskOptions: CInt): RtpId =
-    wasmLibcVxworksRtpSpawn(vxworksNapiAddon, pubrtpFileName.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString(), priority, uStackSize.toLong().toString(), options, taskOptions)
+    wasmLibcVxworksRtpSpawn(vxworksNapiAddon, pubrtpFileName.rawAddress.toString(), argv.rawAddress.toString(), envp.rawAddress.toString(), priority.toInt(), uStackSize.toLong().toString(), options.toInt(), taskOptions.toInt()).toCInt()
 
 public actual fun pathIsAbsolute(filepath: ConstPtr, pNameTail: MutPtr): Bool =
-    wasmLibcVxworksPathIsAbsolute(vxworksNapiAddon, filepath.rawAddress.toString(), pNameTail.rawAddress.toString())
+    wasmLibcVxworksPathIsAbsolute(vxworksNapiAddon, filepath.rawAddress.toString(), pNameTail.rawAddress.toString()).toCInt()
 
 public actual fun writev(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    wasmLibcVxworksWritev(vxworksNapiAddon, fd, iov.rawAddress.toString(), iovcnt).toLong()
+    wasmLibcVxworksWritev(vxworksNapiAddon, fd.toInt(), iov.rawAddress.toString(), iovcnt.toInt()).toLong().toIsize()
 
 public actual fun readv(fd: CInt, iov: ConstPtr, iovcnt: CInt): SsizeT =
-    wasmLibcVxworksReadv(vxworksNapiAddon, fd, iov.rawAddress.toString(), iovcnt).toLong()
+    wasmLibcVxworksReadv(vxworksNapiAddon, fd.toInt(), iov.rawAddress.toString(), iovcnt.toInt()).toLong().toIsize()
 
 public actual fun randBytes(buf: MutPtr, length: CInt): CInt =
-    wasmLibcVxworksRandBytes(vxworksNapiAddon, buf.rawAddress.toString(), length)
+    wasmLibcVxworksRandBytes(vxworksNapiAddon, buf.rawAddress.toString(), length.toInt()).toCInt()
 
 public actual fun randABytes(buf: MutPtr, length: CInt): CInt =
-    wasmLibcVxworksRandABytes(vxworksNapiAddon, buf.rawAddress.toString(), length)
+    wasmLibcVxworksRandABytes(vxworksNapiAddon, buf.rawAddress.toString(), length.toInt()).toCInt()
 
 public actual fun randUBytes(buf: MutPtr, length: CInt): CInt =
-    wasmLibcVxworksRandUBytes(vxworksNapiAddon, buf.rawAddress.toString(), length)
+    wasmLibcVxworksRandUBytes(vxworksNapiAddon, buf.rawAddress.toString(), length.toInt()).toCInt()
 
 public actual fun randSecure(): CInt =
-    wasmLibcVxworksRandSecure(vxworksNapiAddon)
+    wasmLibcVxworksRandSecure(vxworksNapiAddon).toCInt()
 
 public actual fun mqOpen(name: ConstPtr, oflag: CInt, vararg variadicArgs: Long): MqdT =
-    wasmLibcVxworksMqOpen(vxworksNapiAddon, name.rawAddress.toString(), oflag, variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString())
+    wasmLibcVxworksMqOpen(vxworksNapiAddon, name.rawAddress.toString(), oflag.toInt(), variadicArgs.size.coerceAtMost(4), (if (variadicArgs.size > 0) variadicArgs[0] else 0L).toString(), (if (variadicArgs.size > 1) variadicArgs[1] else 0L).toString(), (if (variadicArgs.size > 2) variadicArgs[2] else 0L).toString(), (if (variadicArgs.size > 3) variadicArgs[3] else 0L).toString()).toCInt()
 
 public actual fun mqClose(mqd: MqdT): CInt =
-    wasmLibcVxworksMqClose(vxworksNapiAddon, mqd)
+    wasmLibcVxworksMqClose(vxworksNapiAddon, mqd.toInt()).toCInt()
 
 public actual fun mqUnlink(name: ConstPtr): CInt =
-    wasmLibcVxworksMqUnlink(vxworksNapiAddon, name.rawAddress.toString())
+    wasmLibcVxworksMqUnlink(vxworksNapiAddon, name.rawAddress.toString()).toCInt()
 
 public actual fun mqReceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr): SsizeT =
-    wasmLibcVxworksMqReceive(vxworksNapiAddon, mqd, msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.rawAddress.toString()).toLong()
+    wasmLibcVxworksMqReceive(vxworksNapiAddon, mqd.toInt(), msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.rawAddress.toString()).toLong().toIsize()
 
 public actual fun mqTimedreceive(mqd: MqdT, msgPtr: MutPtr, msgLen: SizeT, msgPrio: MutPtr, absTimeout: ConstPtr): SsizeT =
-    wasmLibcVxworksMqTimedreceive(vxworksNapiAddon, mqd, msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.rawAddress.toString(), absTimeout.rawAddress.toString()).toLong()
+    wasmLibcVxworksMqTimedreceive(vxworksNapiAddon, mqd.toInt(), msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.rawAddress.toString(), absTimeout.rawAddress.toString()).toLong().toIsize()
 
 public actual fun mqSend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint): CInt =
-    wasmLibcVxworksMqSend(vxworksNapiAddon, mqd, msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.toInt())
+    wasmLibcVxworksMqSend(vxworksNapiAddon, mqd.toInt(), msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.toInt()).toCInt()
 
 public actual fun mqTimedsend(mqd: MqdT, msgPtr: ConstPtr, msgLen: SizeT, msgPrio: CUint, absTimeout: ConstPtr): CInt =
-    wasmLibcVxworksMqTimedsend(vxworksNapiAddon, mqd, msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.toInt(), absTimeout.rawAddress.toString())
+    wasmLibcVxworksMqTimedsend(vxworksNapiAddon, mqd.toInt(), msgPtr.rawAddress.toString(), msgLen.toLong().toString(), msgPrio.toInt(), absTimeout.rawAddress.toString()).toCInt()
 
 public actual fun mqGetattr(mqd: MqdT, attr: MutPtr): CInt =
-    wasmLibcVxworksMqGetattr(vxworksNapiAddon, mqd, attr.rawAddress.toString())
+    wasmLibcVxworksMqGetattr(vxworksNapiAddon, mqd.toInt(), attr.rawAddress.toString()).toCInt()
 
 public actual fun mqSetattr(mqd: MqdT, newattr: ConstPtr, oldattr: MutPtr): CInt =
-    wasmLibcVxworksMqSetattr(vxworksNapiAddon, mqd, newattr.rawAddress.toString(), oldattr.rawAddress.toString())
+    wasmLibcVxworksMqSetattr(vxworksNapiAddon, mqd.toInt(), newattr.rawAddress.toString(), oldattr.rawAddress.toString()).toCInt()
 
 public actual fun vxCpuEnabledGet(): CpusetT =
     wasmLibcVxworksVxCpuEnabledGet(vxworksNapiAddon).toUInt()
